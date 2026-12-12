@@ -411,3 +411,16 @@ All 288 live crops on X11 matched Wayland byte for byte on software Vulkan at 2�
 The [first](shadow/regions/first/summary.json) and [repeat](shadow/regions/repeat/summary.json) Vulkan runs on llvmpipe each matched all 192 full, bounded and direct snapshot comparisons plus 144 standalone and mixed comparisons. The group cases include a shadow with both frost and refraction disabled. The separate moving-thumb benchmark copied 48.00% to 94.36% fewer pixels with bounded snapshots. At 1920 × 1080, median serialized times for full, bounded and direct output were 14.10, 8.79 and 5.05 ms in the first run and 13.70, 8.80 and 5.31 ms in the repeat. These are offscreen timings.
 
 WGSL and generated HLSL passed the offscreen orientation, intensity, scope and clipping checks at 1×, 1.5× and 2× on llvmpipe. The [Windows run](https://github.com/cloakyard/glassloom/actions/runs/48962034973) passed the D3D11 WARP readback, including the shadow uniform and the probes above, inside and below a group. Physical GPU and fresh Metal measurements remain open.
+
+## Slider capture timing
+
+We repeated the [two-CPU test](#separate-slider-timing-check) in light mode at 2× on llvmpipe after adding the group shadow. The standalone slider uses the default profile. The first run compressed each frame during capture. The next run kept uncompressed RGB in memory until after release, then saved the PNGs. Both used 64 drags, two launch orders and the direct and intermediate renderers. The screenshot programs read the same window or rectangle in each run. All eight settled images in the second run matched a separate PNG capture in RGB.
+
+| Desktop | Median capture time with [inline PNG](slider-capture/png.json) | Median with [deferred encoding](slider-capture/ppm.json) | Starts over 60 ms late, before → after |
+| --- | ---: | ---: | ---: |
+| X11 | 53.55 ms | 26.85 ms | 7 → 2 of 160 |
+| Wayland | 34.90 ms | 21.78 ms | 3 → 0 of 160 |
+
+**Both runs failed the timing check.** X11 still had one late sample on each rendering path. Its longest capture in the second run took 149.09 ms. These intervals measure the capture command. They cannot identify the exact moment it read the pixels or establish display latency.
+
+The linked reports preserve all 320 screenshot intervals for each run. The motion checks still require screenshots. In a separate inspection of the live captures, 35 of 36 held and released image pairs matched in the first run and all 36 matched in the second. Two first samples in the first run and three in the second missed the requested center by more than 1 pt, all on X11. All later centers were within 1 pt. Stretch appeared in 62 of 64 drags and then all 64. Recoil appeared in all 64 each time. Trace pointer delivery and paint separately before attributing early misses to the renderer.

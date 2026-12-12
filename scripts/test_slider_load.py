@@ -7,7 +7,8 @@ import tempfile
 import unittest
 
 scripts = Path(__file__).resolve().parent
-grade = runpy.run_path(str(scripts/"verify-slider-load.py"))["grade"]
+load = runpy.run_path(str(scripts/"verify-slider-load.py"))
+grade = load["grade"]
 
 
 class SliderLoadTests(unittest.TestCase):
@@ -39,3 +40,24 @@ class SliderLoadTests(unittest.TestCase):
         shutil.copyfile(self.path/"1-0.png", self.path/"0-0.png")
         result = grade(self.path, "x11", "direct")
         self.assertGreater(result["drags"][0]["error_pt"][0], 90)
+
+    def test_capture_intervals_remain_available_on_failure(self):
+        for method in ("png", "ppm"):
+            path = scripts.parent/f"evidence/linux/calibration/slider-capture/{method}.json"
+            report = json.loads(path.read_text())
+            self.assertEqual(report["capture"], method)
+            self.assertEqual(report["summary"], load["capture_times"](report["intervals_ms"]))
+            self.assertEqual(sum(row["shots"] for row in report["summary"].values()), 320)
+            self.assertTrue(report["summary"]["x11"]["late"])
+
+    def test_reject_missing_or_overlapping_intervals(self):
+        path = scripts.parent/"evidence/linux/calibration/slider-capture/ppm.json"
+        runs = json.loads(path.read_text())["intervals_ms"]
+        shots = runs["forward/x11/direct"][0]
+        shots.pop()
+        with self.assertRaises(ValueError):
+            load["capture_times"](runs)
+        shots[-1][1] = 460
+        shots.append([440, 475])
+        with self.assertRaises(AssertionError):
+            load["capture_times"](runs)

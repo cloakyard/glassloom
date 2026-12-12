@@ -50,9 +50,19 @@ def fixture_pointer(backend, scale, geometry):
             assert device.wait(timeout=3) == 0
 
 
-def snapshot(backend, geometry, path):
+def _capture(backend, geometry):
     if backend == "x11":
-        subprocess.run(["import", "-window", geometry, "+repage", "-define", "png:exclude-chunk=time", path], check=True)
-    else:
-        rect = "{x},{y} {width}x{height}".format(**json.loads(geometry))
-        subprocess.run(["grim", "-g", rect, path], check=True)
+        return ["import", "-window", geometry, "+repage"]
+    rect = "{x},{y} {width}x{height}".format(**json.loads(geometry))
+    return ["grim", "-g", rect]
+
+
+def snapshot(backend, geometry, path):
+    options = ["-define", "png:exclude-chunk=time"] if backend == "x11" else []
+    subprocess.run([*_capture(backend, geometry), *options, path], check=True)
+
+
+def read_frame(backend, geometry):
+    """Get uncompressed RGB so PNG encoding can wait until after a timed replay."""
+    options = ["-depth", "8", "ppm:-"] if backend == "x11" else ["-t", "ppm", "-"]
+    return subprocess.check_output([*_capture(backend, geometry), *options])
