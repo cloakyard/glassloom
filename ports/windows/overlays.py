@@ -4,6 +4,8 @@ from contextlib import nullcontext
 import json
 from pathlib import Path
 
+from PIL import Image, ImageChops
+
 from appearance import dark_apps
 from desktop import desktop
 from library_workflows import operate
@@ -107,9 +109,20 @@ def nested_menu(executable, folder):
             for item in commands:
                 enabled = item["name"] not in ("Currents", "No fill", "Unavailable", "Medium")
                 assert item["enabled"] == item["invoke"] == enabled, (step, item)
+            return snapshot
 
         operate(hwnd, "invoke", "Button", "Layers")
-        check("layers", "Layers", ["Layers"])
+        # The screenshot precedes the UIA query. On a cold launch the image
+        # can still show the closed trigger. Keep it and sample again before
+        # requesting another command so the two panels cannot be confused.
+        check("layers-first", "Layers", ["Layers"])
+        opened = check("layers", "Layers", ["Layers"])
+        panel, = [n for n in opened["controls"] if n["role"] == "Menu"]
+        x, y, width, height = map(round, panel["rect"])
+        box = (x, y, x+width, y+height)
+        with Image.open(folder/"initial.png") as rest, Image.open(folder/"layers.png") as painted:
+            change = ImageChops.difference(rest.crop(box).convert("RGB"), painted.crop(box).convert("RGB"))
+            assert sum(change.convert("L").histogram()[12:]) > 250, "Root menu did not become visible"
         operate(hwnd, "invoke", "MenuItem", "Style")
         check("style", "Ink", ["Layers", "Style"])
         operate(hwnd, "invoke", "MenuItem", "Weight")
