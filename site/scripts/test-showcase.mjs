@@ -126,6 +126,9 @@ async function checkShell(page, route, width, textSize) {
       assert.equal(await page.locator(".highlight video:visible").count(), 4);
     } else {
       assert(await page.locator(".measurement-study").count() >= 38);
+      const stepped = page.locator("#stepped-slider");
+      assert(await stepped.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      assert.equal(await stepped.locator('a[href="/source/slider-presentation.txt"]').count(), 1);
       assert(await page.locator(".study-index a").evaluateAll(items =>
         items.every(a => document.getElementById(a.hash.slice(1))?.getAttribute("tabindex") === "-1")));
     }
@@ -163,6 +166,11 @@ async function checkComponents(page) {
   assert.equal(await rows.locator(".component-evidence a").count(), 2);
   await query.fill("glassslider");
   assert.equal(await rows.locator(".component-evidence a").count(), 3);
+  const trace = await rows.locator(".component-evidence a").nth(1).getAttribute("href");
+  assert.equal(trace, "/source/slider-presentation.txt");
+  const { totals } = await (await page.request.get(new URL(trace, origin).href)).json();
+  assert.equal(totals.painted.first_capture.after.miss, 1);
+  assert.equal(totals.presented.first_capture.before.hit, totals.presented.drags);
   assert.equal(await rows.locator(".component-evidence a").last().getAttribute("href"), "/source/settings-access.txt");
   assert.equal(await count.innerText(), "1 entry");
   assert.equal(await rows.locator("dt a").innerText(), "Slider");

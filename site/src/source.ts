@@ -221,6 +221,7 @@ export const sources = [
   { path: "evidence/interaction/slider/tracking/results.json", file: "slider-tracking", label: "Slider position and final redraw against SwiftUI" },
   { path: "evidence/interaction/slider/stepped/results.json", file: "slider-stepped", label: "Stepped thumb travel and value changes against SwiftUI" },
   { path: "evidence/interaction/slider/dispatch/summary.json", file: "slider-dispatch", label: "Linux slider input, paint and compositor readback" },
+  { path: "evidence/interaction/slider/presentation/summary.json", file: "slider-presentation", label: "Wayland slider paints, screenshot intervals and presentation feedback" },
   { path: "evidence/interaction/slider/travel/results.json", file: "slider-travel", label: "Smooth slider tracking and intermediate frames against SwiftUI" },
   { path: "evidence/interaction/slider/macos/slider.json", file: "slider-results", label: "SwiftUI slider width, color and GPUI interruptions" },
   { path: "evidence/interaction/slider/macos/ax.json", file: "slider-ax", label: "Mac slider accessibility actions" },

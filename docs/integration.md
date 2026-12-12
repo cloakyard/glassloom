@@ -69,6 +69,21 @@ The Linux renderer [limits each backdrop copy](research.md#linux-backdrop-copies
 
 Run `./scripts/compare-linux --regions` with Docker to compare full copies, local copies and direct rendering on software Vulkan. For a controlled 2× slider test, run `./scripts/compare-linux --slider --load` with CPUs 0 and 1 available to Docker and `PYTHON` pointing to the measurement environment. This exercises both rendering paths on X11 and Wayland in both launch orders. The load and trace fixtures capture uncompressed RGB during each drag and encode the images after release. They compare the settled result with a conventional PNG capture. The load verifier writes `capture.json` with start and end times before it checks motion, so a late sample still leaves a [timing report](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/README.md#slider-capture-timing). The normal `--slider` test keeps its stricter checks on every moving frame.
 
+To inspect the [Wayland drag timings](research.md#wayland-slider-presentation) offline, generate a self-contained viewer with the measurement environment. Select a capture to see its recorded window and the corresponding events. The viewer opens on the seventh light drag after CPU paint.
+
+```sh
+python3 scripts/verify-slider-presentation.py evidence/interaction/slider/presentation \
+    --check-recorded --report target/slider-presentation.html
+```
+
+For fresh 2× recordings on CPUs 0 and 1, use the following commands. The fixture enables the Linux `presentation-probe` feature for the trace example. It requires a Wayland compositor supporting `wp_presentation` on `CLOCK_MONOTONIC`. The ordinary slider never waits for feedback.
+
+```sh
+./scripts/compare-linux --slider --presentation target/slider-wayland
+python3 scripts/verify-slider-presentation.py target/slider-wayland \
+    --pack target/slider-archive --report target/slider-fresh.html
+```
+
 To reproduce the visual checks on a machine with Docker, run `./scripts/compare-linux` for light windows or `GLASS_APPEARANCE=dark ./scripts/compare-linux` for dark windows. The dark suite changes the GTK settings portal in a private session while each window is open and verifies the return to light. It builds the lab and captures real GPUI client windows under Xvfb/Openbox and headless Sway using Mesa software Vulkan. Pass an output directory to retain the screenshots, adapter logs and comparison sheet at a known path. To compare with a fresh native run, use `python3 ports/linux/verify.py LINUX_CAPTURES --native MACOS_CAPTURES` with NumPy and Pillow installed.
 
 ## Check Clear reflections

@@ -1871,6 +1871,23 @@ A later standalone consumer replay on dark X11 at 2× showed a 130 pt thumb cent
 
 The same standalone check also caught a late rightward move on light X11 at 1×. The first readback spanned 60–116 ms after the last command and showed 192.5 pt. The next showed 205 pt and release retained 205 pt. The repeat passed on both compositors. [Light 1× frames and intervals](../evidence/interaction/slider/linux/late-consumer/light/x11-1/motion.json)
 
+#### Wayland slider presentation
+
+A screenshot can show an older thumb position even after GPUI has painted the endpoint. In a new 2× light run, the seventh drag published 20% at 1.525 ms and painted tag 344 at 5.092 ms after the final pointer command. The screenshot ran from 5.80 to 31.56 ms and contained tag 343 at 117.5 pt. Sway reported the target presentation at 35.812 ms and the application received that report at 48.723 ms. The next capture showed the correct 105 pt center. The first capture ended **4.25 ms before presentation**. The [earlier delayed frame](../evidence/linux/calibration/README.md#matching-a-screenshot-to-a-paint) has no presentation timestamp, so its cause remains open.
+
+Each schedule ran eight drags per appearance on headless Sway and software Vulkan with two CPU cores. We used the locked Linux examples in an offline container and pinned the capture sessions to CPUs 0 and 1. All 64 accepted drags reached the endpoint by the second readback and showed stretch and recoil. The [first immediate light run](../evidence/interaction/slider/presentation/early-light-interrupted.json) had a 65.68 ms gap between input commands. We repeated the run with the same settings and kept the limit below 60 ms.
+
+| First screenshot starts | First screenshot at target | Median time to presentation | Longest time to presentation |
+| --- | ---: | ---: | ---: |
+| At nominal 32 ms | 15 / 16 | 27.840 ms | 65.236 ms |
+| Immediately after the final command | 1 / 16 | 27.056 ms | 40.247 ms |
+| After observing the target CPU paint | 15 / 16 | 31.076 ms | 64.541 ms |
+| After receiving target presentation feedback | 16 / 16 | 18.541 ms | 31.209 ms |
+
+Times start at the final pointer command. In the 32 ms schedule the miss spanned 32.27–70.58 ms and overlapped presentation at 65.236 ms. The exact pixel sampling time is unknown. Waiting for feedback moves the screenshot later. These separate runs cannot establish a rendering speedup.
+
+The [probe](../ports/linux/renderer/glass_presentation.rs) requests Wayland presentation feedback for the marked window before each draw. A redraw can reuse a paint tag, so a separate serial identifies each request. The draw timestamps bracket the renderer call. Of 3,690 requests, Sway reported 3,674 presentations and 16 discards. The median delay from target paint to presentation was 15.05 ms, followed by a median 12.06 ms to receive feedback. The virtual output reported no hardware timing or vertical sync flags. Repeat on a physical display before changing redraw policy. [Recordings and timings](../evidence/interaction/slider/presentation/summary.json) · [Generate the interactive viewer](integration.md#linux-renderer-studies) · [Verifier](../scripts/verify-slider-presentation.py)
+
 #### Slider lift, recoil and release
 
 A still taken after release missed the original GPUI thumb snapping to rest. We replayed the same [pointer path](../reference/interaction/SliderReplay.swift) with a continuous [SwiftUI Slider](../reference/interaction/SliderReference.swift) and the public Rust control in 252 pt hosts. Each active Mac window used 2× scale on M2 Max, macOS 27.2.1, with standard motion, transparency and contrast. ScreenCaptureKit recorded a 400 × 80 pixel strip and presentation timestamps. The [light](../evidence/interaction/slider/motion/light.mp4) and [dark](../evidence/interaction/slider/motion/dark.mp4) clips play recorded frames at quarter speed. The blue lines above and below GPUI are its focus ring.
