@@ -1,9 +1,13 @@
 //! Compare the app profile with recorded 2× SwiftUI samples. An optional
 //! first argument selects the text profile used for Save and Reload.
+#[path = "calibration/atlas.rs"]
+mod atlas;
 #[path = "calibration/motion.rs"]
 mod motion;
 #[path = "calibration/timeline.rs"]
 mod timeline;
+#[path = "calibration/tracks.rs"]
+mod tracks;
 use glassloom::{
     GlassButton, GlassButtonSize, GlassCalibration, GlassImage, GlassMaterial, GlassMenu,
     GlassParameter, GlassSegmentedPicker, GlassSlider, GlassSurface, GlassSwitch,
@@ -17,6 +21,7 @@ use std::{
     fs,
     path::{Path, PathBuf},
 };
+use tracks::Track;
 
 const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
 const MATERIALS: [GlassMaterial; 3] = [
@@ -79,13 +84,13 @@ struct Workbench {
     samples: [[Option<Samples>; 2]; 2],
     enabled: bool,
     amount: f64,
-    showing_motion: bool,
+    track: Option<Track>,
     motion: Motion,
 }
 
 impl Workbench {
-    fn switch_study(&mut self, motion: bool, window: &mut Window, cx: &mut Context<Self>) {
-        if self.showing_motion == motion {
+    fn switch_study(&mut self, track: Option<Track>, window: &mut Window, cx: &mut Context<Self>) {
+        if self.track == track {
             return;
         }
         // The focused control may be part of the outgoing study. Keep shortcuts
@@ -95,7 +100,7 @@ impl Workbench {
         #[cfg(not(gpui_accesskit))]
         window.focus(&self.focus);
         self.motion.pause();
-        self.showing_motion = motion;
+        self.track = track;
         self.status.clear();
         cx.notify();
     }
@@ -384,10 +389,19 @@ impl Render for Workbench {
         let mode = GlassSegmentedPicker::new(
             "mode",
             "Calibration study",
-            ["Surface", "Slider motion"],
-            self.showing_motion as usize,
+            ["Surface", "Slider", "Switch"],
+            match self.track {
+                None => 0,
+                Some(Track::Slider) => 1,
+                _ => 2,
+            },
             move |index, window, cx| {
-                let _ = view.update(cx, |this, cx| this.switch_study(index == 1, window, cx));
+                let track = match index {
+                    1 => Some(Track::Slider),
+                    2 => Some(Track::Switch),
+                    _ => None,
+                };
+                let _ = view.update(cx, |this, cx| this.switch_study(track, window, cx));
             },
         )
         .strength(0.5);
@@ -399,9 +413,31 @@ impl Render for Workbench {
             .flex()
             .flex_col()
             .justify_between();
-        let study = if self.showing_motion {
+        let study = if let Some(track) = self.track {
+            let mut header = div().flex().items_center().justify_between().child(mode);
+            if track != Track::Slider {
+                let view = cx.weak_entity();
+                header = header.child(
+                    GlassSegmentedPicker::new(
+                        "switch-motion",
+                        "Switch motion recording",
+                        ["Standard", "Reduced"],
+                        usize::from(track == Track::ReducedSwitch),
+                        move |index, window, cx| {
+                            let track = if index == 0 {
+                                Track::Switch
+                            } else {
+                                Track::ReducedSwitch
+                            };
+                            let _ = view
+                                .update(cx, |this, cx| this.switch_study(Some(track), window, cx));
+                        },
+                    )
+                    .strength(0.5),
+                );
+            }
             self.motion
-                .render(column.child(div().child(mode)), dark, self.baseline, w, cx)
+                .render(column.child(header), dark, track, self.baseline, w, cx)
         } else {
             self.surface(column, mode, dark, w, cx)
         };
@@ -471,11 +507,34 @@ impl Render for Workbench {
                 }
                 let action = match event.keystroke.key.as_str() {
                     "b" => Action::Compare,
-                    "m" => return this.switch_study(!this.showing_motion, window, cx),
-                    "p" if this.showing_motion => Action::Playback(Transport::Toggle),
-                    "[" if this.showing_motion => Action::Playback(Transport::Step(false)),
-                    "]" if this.showing_motion => Action::Playback(Transport::Step(true)),
-                    "t" if !this.showing_motion => Action::Backdrop,
+                    "m" => {
+                        return this.switch_study(
+                            (this.track != Some(Track::Slider)).then_some(Track::Slider),
+                            window,
+                            cx,
+                        );
+                    }
+                    "w" => {
+                        return this.switch_study(
+                            if matches!(this.track, Some(Track::Switch | Track::ReducedSwitch)) {
+                                None
+                            } else {
+                                Some(Track::Switch)
+                            },
+                            window,
+                            cx,
+                        );
+                    }
+                    "t" if this.track == Some(Track::Switch) => {
+                        return this.switch_study(Some(Track::ReducedSwitch), window, cx);
+                    }
+                    "t" if this.track == Some(Track::ReducedSwitch) => {
+                        return this.switch_study(Some(Track::Switch), window, cx);
+                    }
+                    "p" if this.track.is_some() => Action::Playback(Transport::Toggle),
+                    "[" if this.track.is_some() => Action::Playback(Transport::Step(false)),
+                    "]" if this.track.is_some() => Action::Playback(Transport::Step(true)),
+                    "t" if this.track.is_none() => Action::Backdrop,
                     "s" => Action::Save,
                     "l" => Action::Reload,
                     "r" => Action::Reset,
@@ -529,7 +588,7 @@ fn main() {
                     steps: false,
                     enabled: true,
                     amount: 0.55,
-                    showing_motion: false,
+                    track: None,
                     motion: Motion::default(),
                 })
             },

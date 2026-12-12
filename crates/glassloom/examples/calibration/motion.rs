@@ -1,78 +1,19 @@
 //! Three lanes share one transport. Only the last lane uses the app's profile.
 use super::{
-    Action, ROOT, Workbench,
-    timeline::{Clock, Replay},
+    Action, Workbench,
+    atlas::{Atlas, Section},
+    timeline::{Clock, Replay, SwitchPosition},
+    tracks::{Frame, Track},
 };
 use glassloom::{
     GlassButton, GlassButtonSize, GlassCalibration, GlassImage, GlassMenu, GlassSegmentedPicker,
     GlassSlider, GlassSliderThumbFrame, GlassSurface,
     gpui::{
-        App, Bounds, Context, Div, FontWeight, Pixels, Window, canvas, div, fill, point,
+        App, Bounds, Context, Div, FontWeight, Pixels, Task, Window, canvas, div, fill, point,
         prelude::*, px, rgb, rgba, size,
     },
 };
-use image::{RgbImage, imageops};
-use std::{path::Path, time::Instant};
-
-const WIDTH: u32 = 400;
-const HEIGHT: u32 = 80;
-const COLUMNS: u32 = 10;
-
-struct Atlas(RgbImage);
-
-#[derive(Clone, Copy)]
-struct Section {
-    width: f32,
-    center: f32,
-}
-
-impl Atlas {
-    fn load(dir: &Path, count: usize) -> Result<Self, String> {
-        let path = dir.join("frames.webp");
-        let image = image::open(&path).map_err(|e| format!("{}: {e}", path.display()))?;
-        let rows = count.div_ceil(COLUMNS as usize) as u32;
-        if (image.width(), image.height()) != (COLUMNS * WIDTH, rows * HEIGHT) {
-            return Err(format!("Wrong atlas dimensions in {}", path.display()));
-        }
-        Ok(Self(image.into_rgb8()))
-    }
-
-    fn tile(&self, index: usize) -> RgbImage {
-        let i = index as u32;
-        imageops::crop_imm(
-            &self.0,
-            i % COLUMNS * WIDTH,
-            i / COLUMNS * HEIGHT,
-            WIDTH,
-            HEIGHT,
-        )
-        .to_image()
-    }
-}
-
-impl Section {
-    // Match scripts/verify-slider-motion.py at four points above the track.
-    fn measure(tile: &RgbImage) -> Option<Self> {
-        let mut paper = [0.; 3];
-        for (channel, value) in paper.iter_mut().enumerate() {
-            let mut samples: [u8; 16] =
-                std::array::from_fn(|x| tile.get_pixel(x as u32, 32)[channel]);
-            samples.sort_unstable();
-            *value = (samples[7] as f32 + samples[8] as f32) / 2.;
-        }
-        let mut xs = (0..WIDTH).filter(|&x| {
-            let pixel = tile.get_pixel(x, 32);
-            (0..3).any(|c| (pixel[c] as f32 - paper[c]).abs() > 15.)
-        });
-        let left = xs.next()?;
-        let right = xs.next_back()? + 1;
-        let width = (right - left) as f32 / 2.;
-        (left > 0 && right < WIDTH && (15. ..=35.).contains(&width)).then_some(Self {
-            width,
-            center: (left + right) as f32 / 4. - 100.,
-        })
-    }
-}
+use std::time::Instant;
 
 // Keep just the current two crops on the GPU. GlassImage releases its old
 // atlas entry when the view stops referencing it.
@@ -86,14 +27,16 @@ struct Picture {
 impl Picture {
     fn get(slot: &mut Option<Self>, atlas: &Atlas, index: usize, cx: &mut App) -> Self {
         if let Some(picture) = slot
-            && picture.index == index
+            && atlas.slot(picture.index) == atlas.slot(index)
         {
+            picture.index = index;
             return picture.clone();
         }
         let tile = atlas.tile(index);
-        let section = Section::measure(&tile);
+        let section = atlas.section(&tile);
         let rgba = image::DynamicImage::ImageRgb8(tile).into_rgba8();
-        let image = GlassImage::from_rgba8(WIDTH, HEIGHT, 2., rgba.into_raw(), cx).unwrap();
+        let image =
+            GlassImage::from_rgba8(rgba.width(), rgba.height(), 2., rgba.into_raw(), cx).unwrap();
         let picture = Self {
             index,
             image,
@@ -111,15 +54,13 @@ struct Study {
 }
 
 impl Study {
-    fn load(dark: bool) -> Result<Self, String> {
-        let root = Path::new(ROOT)
-            .join("evidence/interaction/slider/motion")
-            .join(if dark { "dark" } else { "light" });
-        let replay = Replay::load(&root, dark)?;
+    fn load(dark: bool, track: Track) -> Result<Self, String> {
+        let root = track.root(dark);
+        let replay = Replay::load(&root, dark, track)?;
         let (native, recorded) = replay.counts();
         std::thread::scope(|scope| {
-            let native = scope.spawn(|| Atlas::load(&root.join("swiftui"), native));
-            let recorded = Atlas::load(&root.join("gpui"), recorded)?;
+            let native = scope.spawn(|| Atlas::load(&root.join("swiftui"), native, track));
+            let recorded = Atlas::load(&root.join("gpui"), recorded, track)?;
             let native = native
                 .join()
                 .map_err(|_| "Failed to decode the SwiftUI recording")??;
@@ -142,8 +83,10 @@ pub(super) enum Transport {
 
 #[derive(Default)]
 pub(super) struct Motion {
-    appearance: Option<bool>,
+    source: Option<(bool, Track)>,
     study: Option<Result<Study, String>>,
+    loader: Option<Task<()>>,
+    position: Option<SwitchPosition>,
     pictures: [Option<Picture>; 2],
     clock: Clock,
 }
@@ -168,36 +111,43 @@ impl Motion {
         }
     }
 
-    fn load(&mut self, dark: bool, cx: &mut Context<Workbench>) {
-        self.appearance = Some(dark);
+    fn load(&mut self, dark: bool, track: Track, cx: &mut Context<Workbench>) {
+        if track == Track::Slider || self.source.is_some_and(|(_, t)| t == Track::Slider) {
+            self.position = None;
+        } else if let Some(Ok(study)) = &self.study {
+            self.position = Some(study.replay.switch_position(self.clock.ms));
+        }
+        self.source = Some((dark, track));
         self.study = None;
         self.pictures = Default::default();
         self.clock.seek(0.);
         let task = cx
             .background_executor()
-            .spawn(async move { Study::load(dark) });
-        cx.spawn(async move |view, cx| {
+            .spawn(async move { Study::load(dark, track) });
+        // Replacing the task cancels the previous receiver, including A → B → A changes.
+        self.loader = Some(cx.spawn(async move |view, cx| {
             let result = task.await;
             let _ = view.update(cx, |view, cx| {
-                if view.motion.appearance == Some(dark) {
-                    view.motion.study = Some(result);
-                    cx.notify();
+                if let (Ok(study), Some(position)) = (&result, &view.motion.position) {
+                    view.motion.clock.seek(study.replay.switch_time(position));
                 }
+                view.motion.study = Some(result);
+                cx.notify();
             });
-        })
-        .detach();
+        }));
     }
 
     pub fn render(
         &mut self,
         mut column: Div,
         dark: bool,
+        track: Track,
         baseline: bool,
         window: &mut Window,
         cx: &mut Context<Workbench>,
     ) -> Div {
-        if self.appearance != Some(dark) {
-            self.load(dark, cx);
+        if self.source != Some((dark, track)) {
+            self.load(dark, track, cx);
         }
         if !window.is_window_active() {
             self.pause();
@@ -210,13 +160,13 @@ impl Motion {
                     .flex_col()
                     .justify_center()
                     .gap(px(8.))
-                    .child(title("Loading slider motion"))
+                    .child(title("Loading motion"))
                     .child("Decoding the two macOS recordings…"),
             );
         };
         let study = match study {
             Ok(study) => study,
-            Err(error) => return column.child(format!("Slider recordings unavailable · {error}")),
+            Err(error) => return column.child(format!("Recordings unavailable · {error}")),
         };
         let replay = &study.replay;
         let end = replay.duration();
@@ -229,13 +179,47 @@ impl Motion {
         let native = Picture::get(&mut self.pictures[0], &study.native, sample.native, cx);
         let recorded = Picture::get(&mut self.pictures[1], &study.recorded, sample.recorded, cx);
         let profile = *GlassCalibration::current(cx);
-        let bounds = sample.frame.size(&profile);
+        let (live, bounds, offset, detail) = match sample.frame {
+            Frame::Slider(frame, offset) => (
+                live_thumb(frame, offset, dark, profile),
+                frame.size(&profile),
+                offset,
+                "Simulated input",
+            ),
+            Frame::Switch(frame, checked) => (
+                div()
+                    .w(px(80.))
+                    .h(px(52.))
+                    .flex_none()
+                    .overflow_hidden()
+                    // Match the Metal recording's color-managed paper in the 2× capture.
+                    .bg(rgb(study.recorded.backdrop()))
+                    .child(
+                        canvas(
+                            |_, _, _| (),
+                            move |bounds, _, w, _| {
+                                frame.paint(bounds.center(), w, &profile);
+                            },
+                        )
+                        .size_full(),
+                    ),
+                frame.size(&profile),
+                f32::from(frame.offset()),
+                if checked {
+                    "Simulated input  ·  Value on"
+                } else {
+                    "Simulated input  ·  Value off"
+                },
+            ),
+        };
         let difference = match (native.section, recorded.section) {
-            (Some(a), Some(b)) => format!(
-                "Width {:+.2} pt     Center {:+.2} pt",
+            (Some(a), Some(b)) if a.feature == b.feature => format!(
+                "{} {:+.2} pt     Center {:+.2} pt",
+                a.feature.name(),
                 b.width - a.width,
                 b.center - a.center
             ),
+            (Some(_), Some(_)) => "Waiting for matching features".into(),
             _ => "No measurable section".into(),
         };
 
@@ -254,7 +238,8 @@ impl Motion {
             },
         )
         .strength(0.5);
-        let mut phases = GlassMenu::new("phases", sample.phase);
+        // The long switch menu opens over the specimens. Keep its labels legible.
+        let mut phases = GlassMenu::new("phases", sample.phase).opaque(track != Track::Slider);
         for (name, start) in replay.phases() {
             let view = cx.weak_entity();
             phases = phases.item(name, move |_, cx| {
@@ -263,20 +248,14 @@ impl Motion {
                 });
             });
         }
-        let scrub = GlassSlider::new(
-            "timeline",
-            "Slider playback in milliseconds",
-            0.0..=end,
-            ms,
-            {
-                let view = cx.weak_entity();
-                move |value, _, cx| {
-                    let _ = view.update(cx, |view, cx| {
-                        view.perform(Action::Playback(Transport::Seek(value)), cx)
-                    });
-                }
-            },
-        )
+        let scrub = GlassSlider::new("timeline", "Playback in milliseconds", 0.0..=end, ms, {
+            let view = cx.weak_entity();
+            move |value, _, cx| {
+                let _ = view.update(cx, |view, cx| {
+                    view.perform(Action::Playback(Transport::Seek(value)), cx)
+                });
+            }
+        })
         .step(1.)
         .reduce_motion(true);
         let button = |id: &'static str, title: &'static str, transport| {
@@ -310,14 +289,14 @@ impl Motion {
                 } else {
                     "Glassloom · Live profile"
                 },
-                "Simulated input".to_owned(),
-                live_thumb(sample.frame, sample.offset, dark, profile),
+                detail.to_owned(),
+                live,
                 format!(
                     "Box  {:.1}×{:.1} pt",
                     f32::from(bounds.width),
                     f32::from(bounds.height)
                 ),
-                format!("Center  {:+.2} pt", sample.offset),
+                format!("Center  {offset:+.2} pt"),
             ))
             .child(
                 div()
@@ -333,11 +312,11 @@ impl Motion {
                     .child(button("play", play, Transport::Toggle))
                     .child(button("next", "Next frame", Transport::Step(true))),
             )
-            .child(
-                div()
-                    .text_size(px(13.))
-                    .child("P  Play or pause     [  ]  Step frames     B  Compare defaults"),
-            );
+            .child(div().text_size(px(13.)).child(if track == Track::Slider {
+                "P  Play or pause     [  ]  Step frames     B  Compare defaults"
+            } else {
+                "P  Play or pause     [  ]  Step     T  Motion     B  Compare defaults"
+            }));
         column
     }
 }
@@ -380,7 +359,7 @@ fn lane(
 fn recording(label: &'static str, picture: Picture, count: usize) -> Div {
     let (width, center) = match picture.section {
         Some(s) => (
-            format!("Width  {:.1} pt", s.width),
+            format!("{}  {:.1} pt", s.feature.name(), s.width),
             format!("Center  {:+.2} pt", s.center),
         ),
         None => ("Width unavailable".into(), "Center unavailable".into()),
@@ -441,13 +420,43 @@ mod tests {
     #[test]
     fn both_atlases_cover_every_frame_and_match_the_recorded_extents() {
         for dark in [false, true] {
-            let study = Study::load(dark).unwrap();
+            let study = Study::load(dark, Track::Slider).unwrap();
             let (native, recorded) = study.replay.counts();
             for (capture, count) in [(&study.native, native), (&study.recorded, recorded)] {
                 for i in 0..count {
-                    let section = Section::measure(&capture.tile(i)).expect("missing thumb");
+                    let section = capture.section(&capture.tile(i)).expect("missing thumb");
                     if i == 0 || i + 1 == count {
                         assert_eq!((section.width, section.center), (19., 0.));
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn indexed_switch_presentations_reach_the_correct_core_and_rim() {
+        use crate::atlas::Feature;
+        for dark in [false, true] {
+            for track in [Track::Switch, Track::ReducedSwitch] {
+                let study = Study::load(dark, track).unwrap();
+                let (native, recorded) = study.replay.counts();
+                for (capture, count) in [(&study.native, native), (&study.recorded, recorded)] {
+                    let mut rims = 0;
+                    for i in 0..count {
+                        let section = capture.section(&capture.tile(i));
+                        if track == Track::ReducedSwitch || i == 0 || i + 1 == count {
+                            let s = section.expect("missing white thumb");
+                            assert!(s.feature == Feature::Core && (31. ..=33.).contains(&s.width));
+                            if i == 0 || i + 1 == count {
+                                assert!((s.center + 9.).abs() <= 1.);
+                            }
+                        }
+                        if section.is_some_and(|s| s.feature == Feature::Rim) {
+                            rims += 1;
+                        }
+                    }
+                    if track == Track::Switch {
+                        assert!(rims > count / 2);
                     }
                 }
             }

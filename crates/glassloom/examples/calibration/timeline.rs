@@ -1,24 +1,11 @@
 //! Match the two capture clocks at each input command. Only time is interpolated.
 //! The recorded pictures are held until the next actual presentation.
-use glassloom::{GlassSliderThumb, GlassSliderThumbFrame, gpui::px};
+use super::tracks::{self, Commands, Frame, Phase, Track, duration};
 use serde::Deserialize;
-use std::{
-    fs,
-    path::Path,
-    time::{Duration, Instant},
-};
+use std::{fs, path::Path, time::Instant};
 
 #[derive(Deserialize)]
-struct Event {
-    name: String,
-    from: f32,
-    to: f32,
-    times: Vec<f64>,
-    end: f64,
-}
-
-#[derive(Deserialize)]
-struct Timeline {
+struct Capture<E> {
     dark: bool,
     scale: u32,
     key: bool,
@@ -30,66 +17,78 @@ struct Timeline {
     contrast: bool,
     os: String,
     frames_ms: Vec<f64>,
-    events: Vec<Event>,
+    events: Vec<E>,
 }
 
-// From reference/interaction/SliderReplay.swift. Positions are logical window
-// coordinates. The 200 pt capture is centered on x = 180.
-const PHASES: [(&str, &str, f32, usize); 10] = [
-    ("rest", "Rest", 180., 1),
-    ("lift", "Lift", 180., 1),
-    ("slow", "Slow drag", 240., 12),
-    ("fast", "Fast drag", 120., 12),
-    ("out", "Outward", 216., 8),
-    ("back", "Reversal", 144., 6),
-    ("release", "Release", 144., 1),
-    ("relift", "Lift again", 144., 1),
-    ("return", "Return", 180., 6),
-    ("drop", "Drop", 180., 1),
-];
+struct Timeline {
+    os: String,
+    frames_ms: Vec<f64>,
+    events: Vec<Phase>,
+}
 
 impl Timeline {
-    fn read(dir: &Path, dark: bool) -> Result<Self, String> {
+    fn read(
+        dir: &Path,
+        dark: bool,
+        track: Track,
+        origin: Instant,
+    ) -> Result<(Self, Commands), String> {
         let path = dir.join("timeline.json");
         let bytes = fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
-        let timeline: Self = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
-        timeline.validate(dark)?;
-        Ok(timeline)
+        Self::decode(&bytes, dark, track, origin).map_err(|e| format!("{}: {e}", path.display()))
     }
 
-    fn validate(&self, dark: bool) -> Result<(), String> {
-        if self.dark != dark
-            || self.scale != 2
-            || !self.key
-            || self.reduced
-            || self.opaque
-            || self.contrast
+    fn decode(
+        bytes: &[u8],
+        dark: bool,
+        track: Track,
+        origin: Instant,
+    ) -> Result<(Self, Commands), String> {
+        let reduced = track == Track::ReducedSwitch;
+        match track {
+            Track::Slider => Self::parse(bytes, dark, reduced, |events| {
+                tracks::slider(events, origin)
+            }),
+            Track::Switch | Track::ReducedSwitch => Self::parse(bytes, dark, reduced, |events| {
+                tracks::switch(events, origin, reduced)
+            }),
+        }
+    }
+
+    fn parse<E: serde::de::DeserializeOwned>(
+        bytes: &[u8],
+        dark: bool,
+        reduced: bool,
+        build: impl FnOnce(Vec<E>) -> Result<(Vec<Phase>, Commands), String>,
+    ) -> Result<(Self, Commands), String> {
+        let capture: Capture<E> = serde_json::from_slice(bytes).map_err(|e| e.to_string())?;
+        if capture.dark != dark
+            || capture.scale != 2
+            || !capture.key
+            || capture.reduced != reduced
+            || capture.opaque
+            || capture.contrast
         {
-            return Err("Expected an active standard 2× slider capture in this appearance".into());
+            return Err(
+                "Expected an active 2× capture in the selected appearance and motion mode".into(),
+            );
         }
-        if self.events.len() != PHASES.len()
-            || self.frames_ms.first().is_none_or(|&t| t > 0.)
-            || self.frames_ms.windows(2).any(|pair| pair[0] >= pair[1])
+        let (events, commands) = build(capture.events)?;
+        let timeline = Self {
+            os: capture.os,
+            frames_ms: capture.frames_ms,
+            events,
+        };
+        if timeline.frames_ms.first().is_none_or(|&t| t > 0.)
+            || timeline.frames_ms.windows(2).any(|pair| pair[0] >= pair[1])
+            || timeline
+                .frames_ms
+                .last()
+                .is_some_and(|&t| t > timeline.duration())
         {
-            return Err("Missing phases or invalid presentation order".into());
+            return Err("Invalid presentation order or duration".into());
         }
-        let (mut end, mut x) = (0., 180.);
-        for (e, (name, _, to, count)) in self.events.iter().zip(PHASES) {
-            if e.name != name
-                || e.from != x
-                || e.to != to
-                || e.times.len() != count
-                || e.times[0] < end
-                || e.times.windows(2).any(|p| p[0] >= p[1])
-                || e.times[count - 1] >= e.end
-                || e.end > 60_000.
-            {
-                return Err(format!("Invalid slider event sequence at {name}"));
-            }
-            end = e.end;
-            x = to;
-        }
-        Ok(())
+        Ok((timeline, commands))
     }
 
     fn index(&self, ms: f64) -> usize {
@@ -108,6 +107,12 @@ impl Timeline {
         self.events.last().unwrap().end
     }
 
+    fn hold_limit(&self, phase: usize) -> f64 {
+        self.events
+            .get(phase + 1)
+            .map_or_else(|| self.duration(), |event| event.times[0].next_down())
+    }
+
     fn aligned(&self, target: &Self, ms: f64) -> f64 {
         // Both runs have completed when the transport reaches the end.
         // Their final settled holds differ slightly in length.
@@ -124,68 +129,40 @@ impl Timeline {
         } else {
             // Preserve real milliseconds during lift, recoil and release. A
             // shorter hold in the other run must never show the next input.
-            let limit = target
-                .events
-                .get(phase + 1)
-                .map_or_else(|| target.duration(), |event| event.times[0].next_down());
-            (b[i] + (ms - a[i]).max(0.)).min(limit)
+            (b[i] + (ms - a[i]).max(0.)).min(target.hold_limit(phase))
         }
     }
 }
 
-struct Command {
-    ms: f64,
-    offset: f32,
-    thumb: GlassSliderThumb,
+// Switch recordings have one input per phase. Save the time since that input
+// when changing motion preferences, even while new pictures are loading.
+pub(super) struct SwitchPosition {
+    phase: usize,
+    elapsed: f64,
+    finished: bool,
 }
 
 pub(super) struct Replay {
     native: Timeline,
     recorded: Timeline,
     origin: Instant,
-    commands: Vec<Command>,
+    commands: Commands,
 }
 
 pub(super) struct Sample {
     pub native: usize,
     pub recorded: usize,
     pub phase: &'static str,
-    pub offset: f32,
-    pub frame: GlassSliderThumbFrame,
-}
-
-fn duration(ms: f64) -> Duration {
-    Duration::from_secs_f64(ms / 1000.)
+    pub frame: Frame,
 }
 
 impl Replay {
-    pub fn load(root: &Path, dark: bool) -> Result<Self, String> {
-        let native = Timeline::read(&root.join("swiftui"), dark)?;
-        let recorded = Timeline::read(&root.join("gpui"), dark)?;
+    pub fn load(root: &Path, dark: bool, track: Track) -> Result<Self, String> {
+        let origin = Instant::now();
+        let (native, commands) = Timeline::read(&root.join("swiftui"), dark, track, origin)?;
+        let (recorded, _) = Timeline::read(&root.join("gpui"), dark, track, origin)?;
         if native.os != recorded.os {
             return Err("Mismatched macOS recordings".into());
-        }
-        // Checkpoint the real input state after each event. Sampling is a
-        // binary search and a pure geometry calculation, even on reverse seeks.
-        let origin = Instant::now();
-        let mut thumb = GlassSliderThumb::default();
-        let mut commands = vec![];
-        for e in &native.events {
-            for (step, &ms) in e.times.iter().enumerate() {
-                let at = origin + duration(ms);
-                let x = e.from + (e.to - e.from) * (step + 1) as f32 / e.times.len() as f32;
-                match e.name.as_str() {
-                    "rest" => (),
-                    "lift" | "relift" => thumb.press_at(px(x), at),
-                    "release" | "drop" => thumb.release_at(at),
-                    _ => thumb.move_at(px(x), at),
-                }
-                commands.push(Command {
-                    ms,
-                    offset: x - 180.,
-                    thumb,
-                });
-            }
         }
         Ok(Self {
             native,
@@ -193,6 +170,26 @@ impl Replay {
             origin,
             commands,
         })
+    }
+
+    pub fn switch_position(&self, ms: f64) -> SwitchPosition {
+        let phase = self.native.phase(ms);
+        SwitchPosition {
+            phase,
+            elapsed: ms - self.native.events[phase].times[0],
+            finished: ms >= self.duration(),
+        }
+    }
+
+    pub fn switch_time(&self, position: &SwitchPosition) -> f64 {
+        if position.finished {
+            return self.duration();
+        }
+        if position.elapsed < 0. {
+            return 0.;
+        }
+        (self.native.events[position.phase].times[0] + position.elapsed)
+            .min(self.native.hold_limit(position.phase))
     }
 
     pub fn counts(&self) -> (usize, usize) {
@@ -204,10 +201,7 @@ impl Replay {
     }
 
     pub fn phases(&self) -> impl Iterator<Item = (&'static str, f64)> + '_ {
-        PHASES
-            .into_iter()
-            .zip(&self.native.events)
-            .map(|((_, label, _, _), e)| (label, e.times[0]))
+        self.native.events.iter().map(|e| (e.label, e.times[0]))
     }
 
     pub fn adjacent(&self, ms: f64, forward: bool) -> f64 {
@@ -226,15 +220,14 @@ impl Replay {
         let ms = ms.clamp(0., self.duration());
         let i = self
             .commands
-            .partition_point(|c| c.ms <= ms)
+            .partition_point(|(time, _)| *time <= ms)
             .saturating_sub(1);
-        let command = &self.commands[i];
+        let (_, command) = &self.commands[i];
         Sample {
             native: self.native.index(ms),
             recorded: self.recorded.index(self.native.aligned(&self.recorded, ms)),
-            phase: PHASES[self.native.phase(ms)].1,
-            offset: command.offset,
-            frame: command.thumb.sample_at(self.origin + duration(ms), false),
+            phase: self.native.events[self.native.phase(ms)].label,
+            frame: command.sample(self.origin + duration(ms)),
         }
     }
 }
@@ -280,84 +273,74 @@ impl Clock {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ROOT;
-    use glassloom::GlassCalibration;
+    use glassloom::{GlassCalibration, GlassSliderThumbFrame, gpui::px};
 
-    fn replay(dark: bool) -> Replay {
-        let path = Path::new(ROOT)
-            .join("evidence/interaction/slider/motion")
-            .join(if dark { "dark" } else { "light" });
-        Replay::load(&path, dark).unwrap()
+    fn replay(dark: bool, track: Track) -> Replay {
+        Replay::load(&track.root(dark), dark, track).unwrap()
+    }
+
+    fn slider(sample: Sample) -> (GlassSliderThumbFrame, f32) {
+        let Frame::Slider(frame, offset) = sample.frame else {
+            panic!()
+        };
+        (frame, offset)
     }
 
     #[test]
     fn each_command_matches_the_other_clock_without_looking_ahead() {
         for dark in [false, true] {
-            let replay = replay(dark);
-            let (a, b) = (&replay.native, &replay.recorded);
-            assert_ne!(a.frames_ms.len(), b.frames_ms.len());
-            for (left, right) in a.events.iter().zip(&b.events) {
-                for (&start, &matched) in left.times.iter().zip(&right.times) {
-                    assert_eq!(a.aligned(b, start), matched);
-                    let pair = replay.sample(start);
-                    assert_eq!(pair.native, a.index(start));
-                    assert_eq!(pair.recorded, b.index(matched));
+            for track in [Track::Slider, Track::Switch, Track::ReducedSwitch] {
+                let replay = replay(dark, track);
+                let (a, b) = (&replay.native, &replay.recorded);
+                assert_ne!(a.frames_ms.len(), b.frames_ms.len());
+                for (left, right) in a.events.iter().zip(&b.events) {
+                    for (&start, &matched) in left.times.iter().zip(&right.times) {
+                        assert_eq!(a.aligned(b, start), matched);
+                        let pair = replay.sample(start);
+                        assert_eq!(pair.native, a.index(start));
+                        assert_eq!(pair.recorded, b.index(matched));
+                    }
+                    assert_eq!(
+                        a.phase(left.end.next_down()),
+                        b.phase(a.aligned(b, left.end.next_down()))
+                    );
                 }
-                assert_eq!(
-                    a.phase(left.end.next_down()),
-                    b.phase(a.aligned(b, left.end.next_down()))
-                );
-            }
-            let mut previous = (0, 0);
-            for ms in 0..=replay.duration().floor() as u32 {
-                let ms = ms as f64;
-                let pair = replay.sample(ms);
-                assert!(pair.native >= previous.0 && pair.recorded >= previous.1);
-                for (timeline, i, time) in
-                    [(a, pair.native, ms), (b, pair.recorded, a.aligned(b, ms))]
-                {
-                    assert!(timeline.frames_ms[i] <= time);
-                    assert!(timeline.frames_ms.get(i + 1).is_none_or(|&t| t > time));
+                let mut previous = (0, 0);
+                for ms in 0..=replay.duration().floor() as u32 {
+                    let ms = ms as f64;
+                    let pair = replay.sample(ms);
+                    assert!(pair.native >= previous.0 && pair.recorded >= previous.1);
+                    for (timeline, i, time) in
+                        [(a, pair.native, ms), (b, pair.recorded, a.aligned(b, ms))]
+                    {
+                        assert!(timeline.frames_ms[i] <= time);
+                        assert!(timeline.frames_ms.get(i + 1).is_none_or(|&t| t > time));
+                    }
+                    previous = (pair.native, pair.recorded);
                 }
-                previous = (pair.native, pair.recorded);
+                let end = replay.sample(replay.duration());
+                assert_eq!((end.native + 1, end.recorded + 1), replay.counts());
             }
-            let end = replay.sample(replay.duration());
-            assert_eq!((end.native + 1, end.recorded + 1), replay.counts());
         }
     }
 
     #[test]
     fn seeking_back_over_a_release_restores_the_same_input_history() {
         for dark in [false, true] {
-            let replay = replay(dark);
+            let replay = replay(dark, Track::Slider);
             let profile = GlassCalibration::default();
             let phase = |name| replay.phases().find(|(label, _)| *label == name).unwrap().1;
             let turn = phase("Reversal");
             let fast = phase("Fast drag") + 160.;
             let first = replay.sample(fast);
-            assert!(first.frame.size(&profile).width > px(27.));
-            assert_eq!(replay.sample(turn - 1.).offset, 36.);
-            assert_eq!(replay.sample(turn).offset, 24.);
-            assert_eq!(
-                replay
-                    .sample(phase("Release") + 200.)
-                    .frame
-                    .size(&profile)
-                    .width,
-                px(20.)
-            );
-            assert_eq!(
-                replay
-                    .sample(phase("Lift again") + 200.)
-                    .frame
-                    .size(&profile)
-                    .width,
-                px(27.)
-            );
-            assert_eq!(replay.sample(replay.duration()).offset, 0.);
-            let second = replay.sample(fast);
-            assert_eq!(first.frame, second.frame);
-            assert_eq!(first.offset, second.offset);
+            let width = |ms| slider(replay.sample(ms)).0.size(&profile).width;
+            assert!(width(fast) > px(27.));
+            assert_eq!(slider(replay.sample(turn - 1.)).1, 36.);
+            assert_eq!(slider(replay.sample(turn)).1, 24.);
+            assert_eq!(width(phase("Release") + 200.), px(20.));
+            assert_eq!(width(phase("Lift again") + 200.), px(27.));
+            assert_eq!(slider(replay.sample(replay.duration())).1, 0.);
+            assert_eq!(first.frame, replay.sample(fast).frame);
             let next = replay.adjacent(fast, true);
             assert_eq!(replay.sample(next).native, first.native + 1);
             assert_eq!(
@@ -370,14 +353,87 @@ mod tests {
     }
 
     #[test]
+    fn switch_turns_keep_the_host_value_until_release() {
+        for dark in [false, true] {
+            for track in [Track::Switch, Track::ReducedSwitch] {
+                let replay = replay(dark, track);
+                let at = |ms| {
+                    let Frame::Switch(thumb, value) = replay.sample(ms).frame else {
+                        panic!()
+                    };
+                    (
+                        thumb.offset(),
+                        thumb.size(&GlassCalibration::default()).width,
+                        value,
+                    )
+                };
+                let phase = |name| replay.phases().find(|(label, _)| *label == name).unwrap().1;
+                for label in ["Turn · 90 ms", "Turn · 150 ms", "Turn · 230 ms"] {
+                    let ms = phase(label);
+                    let turn = at(ms);
+                    assert!(!turn.2 && turn.0 > px(-9.));
+                    assert_eq!(turn.1 == px(32.), track == Track::ReducedSwitch);
+                    assert_eq!(at(ms + 700.).0, px(-9.));
+                    assert_eq!(turn, at(ms));
+                }
+                let on = phase("Release on");
+                assert!(!at(on - 1.).2);
+                assert!(at(on).2 && at(on).0 < px(9.));
+                assert_eq!(at(on + 650.), (px(9.), px(32.), true));
+                let off = phase("Release off");
+                assert!(at(off - 1.).2);
+                assert!(!at(off).2 && at(off).0 > px(-9.));
+                assert_eq!(at(replay.duration()), (px(-9.), px(32.), false));
+            }
+        }
+    }
+
+    #[test]
+    fn preference_changes_preserve_elapsed_time_and_never_skip_a_turn() {
+        let a = replay(false, Track::Switch);
+        let b = replay(false, Track::ReducedSwitch);
+        for (from, to) in [(&a, &b), (&b, &a)] {
+            for (i, e) in from.native.events.iter().enumerate() {
+                let time = |ms| to.switch_time(&from.switch_position(ms));
+                assert_eq!(time(e.times[0] + 45.), to.native.events[i].times[0] + 45.);
+                assert_eq!(to.native.phase(time(e.end.next_down())), i);
+            }
+            assert_eq!(
+                to.switch_time(&from.switch_position(from.duration())),
+                to.duration()
+            );
+        }
+    }
+
+    #[test]
     fn invalid_tracks_are_rejected_before_indexing() {
-        let mut track = replay(false).native;
-        assert!(track.validate(true).is_err());
-        track.frames_ms[1] = track.frames_ms[0];
-        assert!(track.validate(false).is_err());
-        let mut track = replay(false).recorded;
-        track.events[3].times.clear();
-        assert!(track.validate(false).is_err());
+        use serde_json::{Value, json};
+        for track in [Track::Slider, Track::Switch] {
+            let bytes = fs::read(track.root(false).join("swiftui/timeline.json")).unwrap();
+            let mut raw: Value = serde_json::from_slice(&bytes).unwrap();
+            let invalid = |raw: &Value| {
+                Timeline::decode(
+                    &serde_json::to_vec(raw).unwrap(),
+                    false,
+                    track,
+                    Instant::now(),
+                )
+                .is_err()
+            };
+            assert!(Timeline::decode(&bytes, true, track, Instant::now()).is_err());
+            assert!(!invalid(&raw));
+            let mut bad = raw.clone();
+            bad["frames_ms"][1] = bad["frames_ms"][0].clone();
+            assert!(invalid(&bad));
+            bad = raw.clone();
+            bad["reduceMotion"] = json!(true);
+            assert!(invalid(&bad));
+            match track {
+                Track::Slider => raw["events"][3]["times"] = json!([]),
+                _ => raw["events"][3]["value"] = json!(1),
+            }
+            assert!(invalid(&raw));
+        }
     }
 
     #[test]
