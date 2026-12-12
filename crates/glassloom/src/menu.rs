@@ -347,6 +347,10 @@ impl RenderOnce for GlassMenu {
                     canvas(
                         |_, _, _| (),
                         move |bounds, _, w, cx| {
+                            #[cfg(all(target_os = "linux", gpui_accesskit))]
+                            if !disabled && !self.opaque && !tracking.open {
+                                w.prepare_glass(bounds, gpui::GlassPreparation::Surface);
+                            }
                             if geometry.read(cx).trigger_y != bounds.top() {
                                 geometry.update(cx, |s, cx| {
                                     s.trigger_y = bounds.top();

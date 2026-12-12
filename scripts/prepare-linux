@@ -19,7 +19,8 @@ apply_patches() {
         "$PWD/patches/zed-linux-glass-group-edge.patch" \
         "$PWD/patches/zed-linux-glass-group-shadow.patch" \
         "$PWD/patches/zed-linux-presentation-probe.patch" \
-        "$PWD/patches/zed-linux-accesskit-cache.patch"
+        "$PWD/patches/zed-linux-accesskit-cache.patch" \
+        "$PWD/patches/zed-linux-glass-preparation.patch"
     cmp -s patches/glass.rs "$1/crates/gpui/src/glass.rs" || cp patches/glass.rs "$1/crates/gpui/src/glass.rs"
 }
 install_file() {

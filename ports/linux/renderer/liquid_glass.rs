@@ -78,6 +78,34 @@ fn backdrop_regions(
     regions
 }
 
+type PipelineSlot = std::sync::Arc<std::sync::OnceLock<gpu::RenderPipeline>>;
+
+/// Only the pipeline can be shared before the worker submits its private draw.
+/// If input arrives early, either thread can initialize this slot. The first
+/// real frame never waits on the worker's queue submission or target handoff.
+#[derive(Clone)]
+pub(crate) struct Warmup {
+    format: gpu::TextureFormat,
+    surface: Option<PipelineSlot>,
+}
+
+impl Warmup {
+    pub(crate) fn new(format: gpu::TextureFormat, kind: gpui::GlassPreparation) -> Self {
+        Self {
+            format,
+            surface: (kind == gpui::GlassPreparation::Surface).then(PipelineSlot::default),
+        }
+    }
+
+    pub(crate) fn share_surface(&self, target: &mut GlassTarget) {
+        if self.format == target.snapshot.format()
+            && let (Some(slot), Some(ordinary)) = (&self.surface, &mut target.ordinary)
+        {
+            *ordinary = slot.clone();
+        }
+    }
+}
+
 pub(crate) struct GlassTarget {
     // Never retain a surface view across frames. Only the fallback owns a scene.
     intermediate: Option<(gpu::TextureView, gpu::BindGroup)>,
@@ -86,11 +114,11 @@ pub(crate) struct GlassTarget {
     sampler: gpu::Sampler,
     mips: Vec<(gpu::BindGroup, gpu::TextureView)>,
     copy: gpu::RenderPipeline,
-    // Software renderers can warm only the single-lens shader. Keep the
-    // general pipeline lazy in that case and share both across resizes.
-    lens: std::sync::Arc<std::sync::OnceLock<gpu::RenderPipeline>>,
+    // Software renderers prepare the requested single-lens variant. Keep
+    // the general pipeline lazy and share compiled pipelines across resizes.
+    lens: PipelineSlot,
     lifted: Option<gpu::RenderPipeline>,
-    ordinary: Option<std::sync::Arc<std::sync::OnceLock<gpu::RenderPipeline>>>,
+    ordinary: Option<PipelineSlot>,
 }
 
 fn pipeline(
@@ -352,11 +380,14 @@ impl GlassTarget {
     pub(crate) fn prepare(
         device: &gpu::Device,
         queue: &gpu::Queue,
-        format: gpu::TextureFormat,
         software: bool,
+        warmup: &Warmup,
     ) -> Self {
+        let format = warmup.format;
         let mut target = Self::new(device, (16, 16), format, false, software, None);
-        if software {
+        warmup.share_surface(&mut target);
+        let lifted = warmup.surface.is_none();
+        if software && lifted {
             let (shared, _) = include_str!("glass.wgsl")
                 .split_once("@fragment fn fragment(")
                 .expect("glass fragment entry point");
@@ -385,7 +416,7 @@ impl GlassTarget {
                 viewport: bounds,
                 radius: 8.,
                 scale: 1.,
-                bend: -3.,
+                bend: if lifted { -3. } else { 3. },
                 frost: 0.45,
                 strength: 0.,
                 brightness: 0.,

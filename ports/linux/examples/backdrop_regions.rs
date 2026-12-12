@@ -226,10 +226,25 @@ impl Probe {
         let (w, h) = dims;
         let format = gpu::TextureFormat::Rgba8Unorm;
         let reference = GlassTarget::new(&self.device, dims, format, false, false, None);
-        let warm = GlassTarget::prepare(&self.device, &self.queue, format, true);
-        assert!(warm.lifted.is_some() && warm.lens.get().is_none());
-        let previous = (!ordinary).then_some(&warm);
-        let bounded = GlassTarget::new(&self.device, dims, format, false, true, previous);
+        let kind = if ordinary {
+            gpui::GlassPreparation::Surface
+        } else {
+            gpui::GlassPreparation::Lifted
+        };
+        let warmup = Warmup::new(format, kind);
+        // Simulate the first ordinary frame arriving before the worker hands
+        // off its target. Its slot must see the same compiled pipeline.
+        let mut early = GlassTarget::new(&self.device, dims, format, false, true, None);
+        warmup.share_surface(&mut early);
+        let warm = GlassTarget::prepare(&self.device, &self.queue, true, &warmup);
+        assert_eq!(warm.lifted.is_some(), !ordinary);
+        assert!(warm.lens.get().is_none());
+        assert_eq!(early.ordinary.as_ref().unwrap().get().is_some(), ordinary);
+        let bounded = if ordinary {
+            early
+        } else {
+            GlassTarget::new(&self.device, dims, format, false, true, Some(&warm))
+        };
         let direct = GlassTarget::new(&self.device, dims, format, true, true, Some(&bounded));
         assert_eq!(bounded.lifted.is_some(), !ordinary);
         assert_eq!(direct.lifted.is_some(), !ordinary);
