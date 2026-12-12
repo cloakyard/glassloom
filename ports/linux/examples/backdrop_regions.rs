@@ -11,6 +11,38 @@ include!("../../../.deps/zed-linux/crates/gpui_wgpu/src/liquid_glass.rs");
 
 type Extent = (u32, u32);
 
+#[test]
+fn concurrent_reveals_and_lift_completion_claim_one_surface_draw() {
+    use std::sync::Barrier;
+    use std::thread;
+
+    let warmup = Warmup::new(
+        gpu::TextureFormat::Rgba8Unorm,
+        true,
+        gpui::GlassPreparation::LIFTED,
+    );
+    let slot = warmup.surface.as_ref().unwrap();
+    let start = &Barrier::new(4);
+    let claimed = thread::scope(|scope| {
+        let handles = [true, false, false, false].map(|finish| {
+            scope.spawn(move || {
+                start.wait();
+                if finish {
+                    slot.finish_lift()
+                } else {
+                    slot.request()
+                }
+            })
+        });
+        handles
+            .into_iter()
+            .map(|handle| usize::from(handle.join().unwrap()))
+            .sum::<usize>()
+    });
+    assert_eq!(claimed, 1);
+    assert!(!slot.request());
+}
+
 fn rect(x: f32, y: f32, w: f32, h: f32) -> Bounds<Px> {
     Bounds::new(point(Px(x), Px(y)), size(Px(w), Px(h)))
 }
@@ -241,19 +273,68 @@ impl Probe {
             warmup.prepare(&self.device, &self.queue);
             let ready = warmup.ready().unwrap();
             assert!(lifted.get().is_some());
-            assert_eq!(surface.get().is_some(), input == 0);
+            assert_eq!(surface.pipeline.get().is_some(), input == 0);
             let next = GlassTarget::new(&self.device, (48, 32), format, true, true, Some(ready));
             assert!(Arc::ptr_eq(lifted, next.lifted.as_ref().unwrap()));
             assert!(Arc::ptr_eq(surface, next.ordinary.as_ref().unwrap()));
             if input == 1 {
                 live.submit_probe(&self.device, &self.queue, false);
             }
-            assert!(warmup.prepare_remaining(&self.device, &self.queue));
+            assert_eq!(
+                warmup.prepare_remaining(&self.device, &self.queue),
+                input == 2
+            );
             if input == 2 {
                 live.submit_probe(&self.device, &self.queue, false);
             }
-            assert!(surface.get().is_some());
+            assert!(surface.pipeline.get().is_some());
             assert!(live.lens.get().is_none() && ready.lens.get().is_none());
+        }
+    }
+
+    fn check_late_requests(&self) {
+        use gpui::GlassPreparation as Request;
+        use std::sync::Arc;
+        let format = gpu::TextureFormat::Rgba8Unorm;
+        // A newly visible menu can join the worker even after a live frame
+        // has taken its slots. Later requests must reuse those same slots.
+        for before_handoff in [true, false] {
+            let warm = Warmup::new(format, true, Request::LIFTED);
+            let mut live = GlassTarget::new(&self.device, (16, 16), format, false, true, None);
+            warm.share_pipelines(&mut live);
+            if before_handoff {
+                assert!(Warmup::additional_surface(format, Some(&warm), None).is_none());
+            }
+            warm.prepare(&self.device, &self.queue);
+            assert!(Warmup::additional_surface(format, None, Some(&live)).is_none());
+            assert!(warm.prepare_remaining(&self.device, &self.queue));
+            assert!(!warm.prepare_remaining(&self.device, &self.queue));
+            assert!(live.ordinary.as_ref().unwrap().pipeline.get().is_some());
+            assert!(Warmup::additional_surface(format, None, Some(&live)).is_none());
+        }
+        for pending in [true, false] {
+            let warm = Warmup::new(format, true, Request::LIFTED);
+            let first = warm.prepare(&self.device, &self.queue);
+            assert!(!warm.prepare_remaining(&self.device, &self.queue));
+            let live = GlassTarget::new(&self.device, (64, 48), format, true, true, Some(first));
+            let request = |format| {
+                Warmup::additional_surface(
+                    format,
+                    pending.then_some(&warm),
+                    (!pending).then_some(&live),
+                )
+            };
+            assert!(request(gpu::TextureFormat::Bgra8Unorm).is_none());
+            let followup = request(format).unwrap();
+            assert!(request(format).is_none());
+            let resized =
+                GlassTarget::new(&self.device, (32, 64), format, false, true, Some(&live));
+            let target = followup.prepare(&self.device, &self.queue);
+            assert!(target.lifted.is_none() && target.lens.get().is_none());
+            let surface = resized.ordinary.as_ref().unwrap();
+            assert!(Arc::ptr_eq(surface, target.ordinary.as_ref().unwrap()));
+            assert!(surface.pipeline.get().is_some());
+            assert!(Warmup::additional_surface(format, None, Some(&resized)).is_none());
         }
     }
 
@@ -275,7 +356,10 @@ impl Probe {
         assert!(!warmup.prepare_remaining(&self.device, &self.queue));
         assert_eq!(warm.lifted.is_some(), !ordinary);
         assert!(warm.lens.get().is_none());
-        assert_eq!(early.ordinary.as_ref().unwrap().get().is_some(), ordinary);
+        assert_eq!(
+            early.ordinary.as_ref().unwrap().pipeline.get().is_some(),
+            ordinary
+        );
         let bounded = if ordinary {
             early
         } else {
@@ -428,8 +512,8 @@ impl Probe {
             assert!(bounded.lens.get().is_some() && direct.lens.get().is_some());
         }
         if ordinary {
-            assert!(bounded.ordinary.as_ref().unwrap().get().is_some());
-            assert!(direct.ordinary.as_ref().unwrap().get().is_some());
+            assert!(bounded.ordinary.as_ref().unwrap().pipeline.get().is_some());
+            assert!(direct.ordinary.as_ref().unwrap().pipeline.get().is_some());
         }
         assert!(changed > 0);
         json!({"size":dims,"comparisons":comparisons,"direct_comparisons":comparisons,"different_channels":0,"changed_images":changed})
@@ -448,6 +532,7 @@ fn main() {
     let (device, queue) = pollster::block_on(adapter.request_device(&Default::default())).unwrap();
     let probe = Probe { device, queue };
     probe.check_preparation();
+    probe.check_late_requests();
     let views = [
         (1, 67),
         (73, 1),

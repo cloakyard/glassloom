@@ -80,13 +80,65 @@ fn backdrop_regions(
 
 type PipelineSlot = std::sync::Arc<std::sync::OnceLock<gpu::RenderPipeline>>;
 
-/// One worker per window. A live target can take the pipeline slots before
-/// either private draw finishes, without waiting for the worker to return.
+// A late request and completion of the switch draw can arrive in either order.
+// Decide who submits the surface draw under a short lock, never hold it over GPU work.
+#[derive(Default)]
+enum SurfaceWork {
+    #[default]
+    Idle,
+    WaitingForLift,
+    Queued,
+    Claimed,
+}
+
+#[derive(Default)]
+struct SurfaceSlot {
+    pipeline: std::sync::OnceLock<gpu::RenderPipeline>,
+    work: std::sync::Mutex<SurfaceWork>,
+}
+
+impl SurfaceSlot {
+    fn request(&self) -> bool {
+        if self.pipeline.get().is_some() {
+            return false;
+        }
+        let mut work = self.work.lock().unwrap();
+        match *work {
+            SurfaceWork::Idle => {
+                *work = SurfaceWork::Claimed;
+                true
+            }
+            SurfaceWork::WaitingForLift => {
+                *work = SurfaceWork::Queued;
+                false
+            }
+            SurfaceWork::Queued | SurfaceWork::Claimed => false,
+        }
+    }
+
+    fn finish_lift(&self) -> bool {
+        let mut work = self.work.lock().unwrap();
+        match *work {
+            SurfaceWork::WaitingForLift => {
+                *work = SurfaceWork::Idle;
+                false
+            }
+            SurfaceWork::Queued => {
+                *work = SurfaceWork::Claimed;
+                self.pipeline.get().is_none()
+            }
+            SurfaceWork::Idle | SurfaceWork::Claimed => false,
+        }
+    }
+}
+
+/// A live target can take the pipeline slots before either private draw
+/// finishes. Workers never hold a window or its live textures.
 pub(crate) struct Warmup {
     format: gpu::TextureFormat,
     software: bool,
     lifted: Option<PipelineSlot>,
-    surface: Option<PipelineSlot>,
+    surface: Option<std::sync::Arc<SurfaceSlot>>,
     prepared: std::sync::OnceLock<GlassTarget>,
 }
 
@@ -96,14 +148,51 @@ impl Warmup {
         software: bool,
         kinds: gpui::GlassPreparation,
     ) -> Self {
-        let slot = |kind| (software && kinds.contains(kind)).then(PipelineSlot::default);
+        let lift = kinds.contains(gpui::GlassPreparation::LIFTED);
+        let surface = software.then(|| {
+            let work = if !lift {
+                SurfaceWork::Claimed
+            } else if kinds.contains(gpui::GlassPreparation::SURFACE) {
+                SurfaceWork::Queued
+            } else {
+                SurfaceWork::WaitingForLift
+            };
+            std::sync::Arc::new(SurfaceSlot {
+                work: std::sync::Mutex::new(work),
+                ..Default::default()
+            })
+        });
         Self {
             format,
             software,
-            lifted: slot(gpui::GlassPreparation::LIFTED),
-            surface: slot(gpui::GlassPreparation::SURFACE),
+            lifted: (software && lift).then(PipelineSlot::default),
+            surface,
             prepared: Default::default(),
         }
+    }
+
+    /// Ordinary and general shaders already support a switch. Only a window
+    /// that prepared just the lifted variant can need another pipeline.
+    pub(crate) fn additional_surface(
+        format: gpu::TextureFormat,
+        pending: Option<&Self>,
+        live: Option<&GlassTarget>,
+    ) -> Option<Self> {
+        let slot = if let Some(target) = live {
+            if target.snapshot.format() != format || target.lens.get().is_some() {
+                return None;
+            }
+            target.ordinary.as_ref()?
+        } else {
+            pending.filter(|p| p.format == format)?.surface.as_ref()?
+        };
+        slot.request().then(|| Self {
+            format,
+            software: true,
+            lifted: None,
+            surface: Some(slot.clone()),
+            prepared: Default::default(),
+        })
     }
 
     pub(crate) fn share_pipelines(&self, target: &mut GlassTarget) {
@@ -144,8 +233,9 @@ impl Warmup {
 
     pub(crate) fn prepare_remaining(&self, device: &gpu::Device, queue: &gpu::Queue) -> bool {
         if self.lifted.is_some()
-            && self.surface.is_some()
             && let Some(target) = self.ready()
+            && let Some(slot) = &self.surface
+            && slot.finish_lift()
         {
             target.submit_probe(device, queue, false);
             return true;
@@ -166,7 +256,7 @@ pub(crate) struct GlassTarget {
     // the general pipeline lazy and share compiled pipelines across resizes.
     lens: PipelineSlot,
     lifted: Option<PipelineSlot>,
-    ordinary: Option<PipelineSlot>,
+    ordinary: Option<std::sync::Arc<SurfaceSlot>>,
 }
 
 fn pipeline(
@@ -368,7 +458,7 @@ impl GlassTarget {
                     old.lifted.clone(),
                     old.ordinary
                         .as_ref()
-                        .filter(|cell| allow_ordinary || cell.get().is_some())
+                        .filter(|cell| allow_ordinary || cell.pipeline.get().is_some())
                         .cloned(),
                 )
             } else {
@@ -617,6 +707,7 @@ impl GlassTarget {
             let ordinary = self
                 .ordinary
                 .as_ref()
+                .map(|slot| &slot.pipeline)
                 .filter(|cell| standalone && (cell.get().is_some() || self.lens.get().is_none()));
             ordinary.unwrap_or(&self.lens).get_or_init(|| {
                 lens_pipeline(

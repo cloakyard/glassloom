@@ -1,0 +1,49 @@
+--- a/crates/gpui_wgpu/src/wgpu_renderer.rs
++++ b/crates/gpui_wgpu/src/wgpu_renderer.rs
+@@ -1273,19 +1273,34 @@
+         // The first glass may appear only after a press. Never compile on the
+         // event thread here or hold a surface view while preparing the shader.
+-        let prepare = core.glass.is_none() && core.glass_preparation.is_none();
++        let software = core.adapter_info.device_type == wgpu::DeviceType::Cpu;
+         #[cfg(feature = "glass-recovery-probe")]
+-        let prepare = prepare && std::env::var_os("GLASS_PROBE_COLD").is_none();
+-        let software = core.adapter_info.device_type == wgpu::DeviceType::Cpu;
+-        if prepare
+-            && let Some((kind, worker)) = &scene.prepare_glass
+-            && (software || kind.contains(gpui::GlassPreparation::LIFTED))
+-            && let Some(worker) = worker.upgrade()
+-        {
+-            let warmup = Arc::new(crate::liquid_glass::Warmup::new(
+-                self.surface_config.format, software, *kind,
+-            ));
++        let allow_preparation = std::env::var_os("GLASS_PROBE_COLD").is_none();
++        #[cfg(not(feature = "glass-recovery-probe"))]
++        let allow_preparation = true;
++        let request = scene.prepare_glass.as_ref().filter(|_| allow_preparation);
++        let task = request.and_then(|(kind, worker)| {
++            use crate::liquid_glass::Warmup;
++            let format = self.surface_config.format;
++            if core.glass.is_none() && core.glass_preparation.is_none() {
++                if !software && !kind.contains(gpui::GlassPreparation::LIFTED) {
++                    return None;
++                }
++                let worker = worker.upgrade()?;
++                let warmup = Arc::new(Warmup::new(format, software, *kind));
++                core.glass_preparation = Some(warmup.clone());
++                Some((warmup, Some(worker)))
++            } else if software && kind.contains(gpui::GlassPreparation::SURFACE) {
++                // Do not put a ready switch back on its temporary tinted face.
++                let warmup = Warmup::additional_surface(
++                    format, core.glass_preparation.as_deref(), core.glass.as_ref(),
++                )?;
++                Some((Arc::new(warmup), None))
++            } else {
++                None
++            }
++        });
++        if let Some((warmup, worker)) = task {
+             let device = core.resources.device.clone();
+             let queue = core.resources.queue.clone();
+-            core.glass_preparation = Some(warmup.clone());
+             #[cfg(feature = "glass-recovery-probe")]
+             let start = std::time::Instant::now();

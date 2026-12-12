@@ -21,7 +21,8 @@ apply_patches() {
         "$PWD/patches/zed-linux-presentation-probe.patch" \
         "$PWD/patches/zed-linux-accesskit-cache.patch" \
         "$PWD/patches/zed-linux-glass-preparation.patch" \
-        "$PWD/patches/zed-linux-glass-mixed.patch"
+        "$PWD/patches/zed-linux-glass-mixed.patch" \
+        "$PWD/patches/zed-linux-glass-late.patch"
     cmp -s patches/glass.rs "$1/crates/gpui/src/glass.rs" || cp patches/glass.rs "$1/crates/gpui/src/glass.rs"
 }
 install_file() {
