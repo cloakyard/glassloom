@@ -24,6 +24,17 @@ Each strip below shows rest, first visible root, settled root, Escape, first vis
 | Light 1 | [Strip](light/1-1-runtime.png) | [Strip](light/1-2-embedded.png) |
 | Dark 2 | [Strip](dark/2-2-runtime.png) | [Strip](dark/2-1-embedded.png) |
 
+## First image after UI Automation Invoke
+
+In a separate replay, the [earlier Windows build](../tree/README.md#windows-ui-automation) initially showed only the closed trigger. With embedded bytecode the first image matched the settled root in both appearances. The driver, capture delays, command sequence and screen coordinates stayed the same. This replay used the default binary without the timing override.
+
+| Appearance | Earlier first image | New first image | New settled image |
+| --- | --- | --- | --- |
+| Light | [Closed](../tree/windows/light/layers-first.png) | [Open](ui-automation/light/layers-first.png) | [Open](ui-automation/light/layers.png) |
+| Dark | [Closed](../tree/windows/dark/layers-first.png) | [Open](ui-automation/dark/layers-first.png) | [Open](ui-automation/dark/layers.png) |
+
+The [grader](../../../../scripts/verify-menu-tree.py) checks all seven UI Automation steps per appearance in both builds. At the early checkpoint, 45,896 light pixels and 45,833 dark pixels changed. At every other checkpoint the full windows matched exactly, including the disabled row, the two selected ancestors and the cleared backdrop after Return.
+
 ## What the clock measures
 
 The [report](results.json) keeps the renderer trace, window identity, input duration, and each readback's start time, end time and changed pixel count. Times are in microseconds from the start of pointer injection. A null count marks missing scanlines. The first visible sample is the end of the first valid PrintWindow call with over 250 pixels changed by at least 12 grayscale levels inside the panel. The [grader](../../../../scripts/verify-windows-menu-startup.py) checks that the visible crop matches the settled image and that the closed crop is identical to rest.
@@ -36,6 +47,10 @@ Regrade the archive from the repository root with Python, Pillow and NumPy.
 
 ```sh
 python3 scripts/verify-windows-menu-startup.py evidence/interaction/menu/windows-startup --check-recorded
+for theme in light dark; do
+    python3 scripts/verify-menu-tree.py "evidence/interaction/menu/windows-startup/ui-automation/$theme" "$theme" \
+        --windows --before-windows "evidence/interaction/menu/tree/windows/$theme" --check-recorded
+done
 ```
 
 For new recordings, download the `windows-menu-startup` artifact from the [Windows workflow](../../../../.github/workflows/windows-glass.yml). Extract it under `target/windows-startup-run` and run the following command. It reads the environment record and the sixteen folders under `startup/`.

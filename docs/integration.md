@@ -130,7 +130,9 @@ cargo test --locked -p glassloom --features windows-glass --test d3d11
 cargo run --locked -p glassloom --features windows-glass --example surface
 ```
 
-The test calls the Windows shader compiler and reads back a striped image from Direct3D WARP at feature level 10.1. Check that both tests ran. The tonal test uses the six original references in the repository checkout. A non-Windows host skips it. It checks clipping, half opacity, overlapping lenses and three target allocations. It fails on shader errors even if an app could fall back to solid paint.
+In the development checkout, native Windows builds with `windows-glass` compile the shared glass HLSL during the build. Cargo picks up changes to both the generated shader and the compiler helper. Cross-compiling for Windows from another OS keeps a runtime compiler and reuses the first shader pair across windows and resizes. The published 0.1.0 archive predates this change. [First menu measurements](research.md#first-menu-opening-on-windows)
+
+Check that all three D3D11 tests ran. The bytecode test checks the two shader stages and repeated lookups. The readback tests exercise Direct3D WARP at feature level 10.1. One checks clipping, half opacity, overlapping lenses and three target allocations. The other uses the six original tonal references in the repository checkout. Both fail on shader errors even if an app could fall back to solid paint. A non-Windows host skips the suite.
 
 In the example, look for the orange stripe bending through the capsule behind “Soundings”. Resize the window and move it between displays. Run again without `--features windows-glass` for the opaque control. Record the adapter, display scale and any shader errors with the captures. The hosted Windows workflow also compares the two live builds across resize and replays 13 Settings states against SwiftUI. It uses the Microsoft Basic Render Driver at 100% display scaling. [Windows workflow](https://github.com/cloakyard/glassloom/blob/dev/.github/workflows/windows-glass.yml)
 
@@ -1357,6 +1359,8 @@ cargo run --locked --manifest-path ports/linux/Cargo.toml --example menu
 ```
 
 For a [native comparison](research.md#desktop-glass-menu), use a 2× Mac with Keyboard Navigation on, blue accent and standard contrast, motion and transparency. Run `./scripts/compare-menu` with the button replay’s recording permissions. Keep the test windows in front. The optional `--keyboard-navigation` flag uses Accessibility permission to enable the desktop preference temporarily and restore it after the SwiftUI captures. The default leaves system settings alone.
+
+For the three-level variant, run `./scripts/compare-menu --tree` under the same conditions. The replay opens Style and Weight, returns to the parent, reopens Weight, skips Medium and chooses Heavy. It reopens Layers, types “so” and presses Escape. The [grader](../scripts/verify-menu-native-tree.py) saves each application's action counts, visible focus ring, highlight bounds and image differences in `results.json` before reporting any mismatches. This comparison is ready for a native recording.
 
 Windows UI Automation clients can invoke the menu button, focus an enabled command to highlight it, then press Return or invoke it directly. Escape closes the menu and returns focus to the trigger. [Windows comparison](research.md#windows-menu-activation)
 

@@ -2407,9 +2407,19 @@ In the Linux accessibility tree, each deferred panel is separate. Attaching the 
 
 On Windows, the [first nested replay](https://github.com/cloakyard/glassloom/actions/runs/48996667783) stopped before capturing Style. The pinned AccessKit consumer 0.31.0 excludes nodes with an expanded flag from Invoke. The Windows adapter 0.29.2 lacks an ExpandCollapse provider. The menu now exposes branch state through FullDescription and retains Invoke. A local probe against the locked consumer reproduced the lost action in both states and confirmed that the description preserves it. The [Windows replay](../ports/windows/overlays.py) checks all commands and their Invoke availability before opening Style and at each subsequent level.
 
-The [Windows comparison](../evidence/interaction/menu/tree/README.md#windows-ui-automation) passed seven checkpoints per appearance. In the first sample the image showed the closed trigger and the subsequent UI Automation query found the root menu. A second capture without input showed the panel. The saved frames distinguish a late first image from a menu that never opens. The three panel origins in the Weight state were (91, 105), (213, 153) and (303, 212) at 96 DPI. Return invoked Heavy once and restored focus to the Layers button.
+The [original Windows comparison](../evidence/interaction/menu/tree/README.md#windows-ui-automation) passed seven checkpoints per appearance. In the first sample the image showed the closed trigger and the subsequent UI Automation query found the root menu. A second capture without input showed the panel. The saved frames distinguish a late first image from a menu that never opens. The three panel origins in the Weight state were (91, 105), (213, 153) and (303, 212) at 96 DPI. Return invoked Heavy once and restored focus to the Layers button.
 
-These are Glassloom interaction checks. A native SwiftUI comparison of nested panels, physical pointer movement across diagonal paths, screen reader speech and opening motion remain open.
+The [macOS replay](../scripts/compare-menu) now accepts `--tree`. SwiftUI and GPUI use the same [event driver](../reference/interaction/MenuReplay.swift) with a 640 × 340 pt host, blue accent and 14 keyboard and pointer checkpoints per appearance. The [comparison](../scripts/verify-menu-native-tree.py) checks the focused trigger and its ring independently, records the highlighted rectangles at every level and measures RGB error over the union of changed pixels. The native run, physical pointer movement across diagonal paths, screen reader speech and opening motion remain open.
+
+#### First menu opening on Windows
+
+The [Windows build patch](../patches/gpui-0.2.2-windows-glass-bytecode.patch) compiles the vertex and pixel shader with the [same D3DCompile helper](../ports/windows/renderer/glass_shader.rs) used by the WARP tests. The opt-in renderer embeds the resulting DXBC in the application. Changing a window’s size still creates a new backdrop texture and device resources. The shader bytes survive resize. Builds targeting Windows from a different host cache the runtime compiler’s output in the process. The choice of compilation path leaves the shared glass calibration and 112-byte parameter buffer unchanged.
+
+In [eight paired trials](../evidence/interaction/menu/windows-startup/README.md) at 96 DPI, median input to first visible root fell from 619.4 to 95.1 ms. The 509.2 ms median spent preparing bytecode on the first draw fell to 3 µs. The median cost of creating device resources was 2.6 and 2.5 ms respectively. All paired panel crops matched, including the first visible readback and the resized view. Reopening improved in four of eight pairs.
+
+In the [UI Automation repeat](../evidence/interaction/menu/windows-startup/README.md#first-image-after-ui-automation-invoke), the first screenshot now matched the visible root in both appearances. All later screenshots were identical to their earlier counterparts.
+
+The first complete readback includes input delivery and time in PrintWindow. This measures the Windows Server software runner. Display presentation, physical GPUs and other DPI settings remain open.
 
 #### First menu opening on Linux
 
