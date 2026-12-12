@@ -164,6 +164,7 @@ jobs:
             /reference/interaction/forms.points
             /reference/interaction/sidebar*.steps
             /reference/groups/field-*-srgb.webp
+            /reference/groups/layer-sweep.csv
             /reference/groups/coffee.png
             /reference/groups/chelsea.png
             /reference/groups/rocket.png
