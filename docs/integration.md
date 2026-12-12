@@ -1323,6 +1323,28 @@ GlassMenu::new("layers", "Layers")
 
 Click or press Space to open. Up and Down skip disabled rows and stop at the ends. Press Return to run the highlighted command. Drag between rows in an open menu to choose on release. Moving off the panel clears the highlight. Escape and an outside click dismiss the menu. The trigger keeps keyboard focus unless your action moves it.
 
+Use `.submenu` to group commands. The closure builds a `GlassMenuItems` list, so it can contain more submenus, disabled commands and dividers. An empty list becomes a disabled row. The same builder works with `.open_at` on a row context menu.
+
+```rust
+use glassloom::GlassMenu;
+
+GlassMenu::new("layers", "Layers")
+    .submenu("Style", |style| {
+        style.item("Ink", |_, _| println!("Ink"))
+            .separator()
+            .submenu("Weight", |weight| {
+                weight.item("Fine", |_, _| println!("Fine"))
+                    .disabled_item("Medium")
+                    .item("Heavy", |_, _| println!("Heavy"))
+            })
+    })
+    .strength(0.35)
+```
+
+Each panel inherits the same glass strength, window calibration, accent and opaque fallback. Hover over a parent row or press Right or Return to open it. Left and Escape return one level. Selecting a command closes every panel before the action runs. You can hold the trigger, move through the open panels and release over a command.
+
+Type a prefix in the active panel to highlight a command. Repeating the initial cycles through matches. A pause longer than 750 ms starts a new prefix. Home and End select the first and last available commands. Try the [three-level example](research.md#nested-menu-commands) by appending `-- --submenus` to a command below.
+
 Pass a stable `.track_focus(&handle)` to focus the trigger from your view. The popup stays inside the GPUI window and can scroll when space is limited. Use `.strength(fraction)` on the panel for Clear (0), Regular (0.5, the default) or Frosted (1), including intermediate values. Set `.opaque(true)` for a solid fallback, `.accent(color)` for the highlight or `.disabled(true)` to disable the trigger.
 
 ```sh
