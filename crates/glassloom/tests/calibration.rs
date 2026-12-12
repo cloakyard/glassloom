@@ -159,3 +159,80 @@ fn switch_motion_preserves_turns_and_distinguishes_reduced_from_instant() {
     let _: fn(GlassSwitchFrame, Point<Pixels>, &mut Window, &GlassCalibration) =
         GlassSwitchFrame::paint;
 }
+
+#[test]
+fn appearance_profiles_share_edits_without_discarding_local_changes() {
+    use GlassParameter::*;
+    use glassloom::{GlassProfiles, gpui::WindowAppearance::*};
+    let v1 = "glassloom-calibration-v1\ngroup.edge.filter=0.5\n";
+    let mut pair: GlassProfiles = v1.parse().unwrap();
+    assert_eq!(pair, GlassProfiles::uniform(v1.parse().unwrap()));
+    assert_eq!(pair.to_string(), pair.light.to_string());
+    pair.for_appearance_mut(VibrantDark)
+        .set(GroupEdgeFilter, 1.)
+        .unwrap();
+    pair.for_appearance_mut(Light)
+        .set(GroupEdgeFilter, 0.25)
+        .unwrap();
+    pair.set(GroupEdgeFalloff, 1.).unwrap();
+    for appearance in [Light, VibrantLight, Dark, VibrantDark] {
+        let profile = pair.for_appearance(appearance);
+        assert_eq!(profile.value(GroupEdgeFalloff), 1.);
+        assert_eq!(
+            profile.value(GroupEdgeFilter),
+            if matches!(appearance, Dark | VibrantDark) {
+                1.
+            } else {
+                0.25
+            }
+        );
+    }
+    let before = pair;
+    assert!(pair.set(GroupEdgeFilter, f32::NAN).is_err());
+    assert_eq!(pair, before);
+    let text = pair.to_string();
+    assert!(text.starts_with("glassloom-calibration-v2\n"));
+    assert_eq!(text.parse::<GlassProfiles>().unwrap(), pair);
+    assert!(text.parse::<GlassCalibration>().is_err());
+    pair.set(GroupEdgeFilter, 0.).unwrap();
+    assert_eq!(pair.to_string(), pair.light.to_string());
+    let _: fn(&App) -> &GlassProfiles = GlassProfiles::current;
+    let _: fn(GlassProfiles, &mut App) = GlassProfiles::apply;
+    let _: for<'a> fn(&Window, &'a App) -> &'a GlassCalibration = GlassCalibration::for_window;
+}
+
+#[test]
+fn scoped_settings_validate_each_destination_and_reject_ambiguous_files() {
+    use glassloom::GlassProfiles;
+    let header = "glassloom-calibration-v2\n";
+    let profiles: GlassProfiles = format!("{header}dark.group.edge.filter=1\nfrost.scale=0.9\n")
+        .parse()
+        .unwrap();
+    assert_eq!(profiles.light.value(GlassParameter::GroupEdgeFilter), 0.);
+    assert_eq!(profiles.dark.value(GlassParameter::GroupEdgeFilter), 1.);
+    assert_eq!(profiles.dark.value(GlassParameter::FrostScale), 0.9);
+    for invalid in [
+        "light.frost.scale=1\nfrost.scale=0.8",
+        "brightness=0\ndark.brightness=1",
+        "light.brightness=1\nlight.brightness=1",
+        "dark.group.edge.filter=1.1",
+        "dark.brightness=inf",
+        "light.dark.brightness=0",
+        "normal.frost.scale=1",
+        "dark.unknown=1",
+        "light.frost.scale",
+    ] {
+        assert!(
+            format!("{header}{invalid}")
+                .parse::<GlassProfiles>()
+                .is_err(),
+            "{invalid}"
+        );
+    }
+    assert!(
+        "glassloom-calibration-v1\nlight.frost.scale=1"
+            .parse::<GlassProfiles>()
+            .is_err()
+    );
+    assert!("glassloom-calibration-v3".parse::<GlassProfiles>().is_err());
+}

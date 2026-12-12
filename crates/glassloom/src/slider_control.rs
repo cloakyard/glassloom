@@ -459,7 +459,7 @@ impl RenderOnce for GlassSlider {
                     GlassSurface::at_strength(self.strength, px(16.)).opaque(self.opaque),
                     reduced,
                     w,
-                    crate::GlassCalibration::current(_cx),
+                    crate::GlassCalibration::for_window(w, _cx),
                 );
                 tracking.update(_cx, |s, _| s.bounds = bounds);
                 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]

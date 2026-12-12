@@ -5,7 +5,7 @@ pub(crate) fn install(cx: &mut gpui::App) {
         let profile = text
             .to_str()
             .expect("profile must be UTF-8")
-            .parse::<glassloom::GlassCalibration>()
+            .parse::<glassloom::GlassProfiles>()
             .expect("invalid calibration profile");
         profile.apply(cx);
         eprintln!("Applied Glassloom calibration\n{profile}");

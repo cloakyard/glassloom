@@ -202,7 +202,11 @@ impl RenderOnce for GlassStepper {
             move |bounds, _, w, cx| {
                 paint_state.update(cx, |s, _| s.bounds = bounds);
                 let ink = if let Some((surface, ink)) = material {
-                    surface.paint_with_calibration(bounds, w, crate::GlassCalibration::current(cx));
+                    surface.paint_with_calibration(
+                        bounds,
+                        w,
+                        crate::GlassCalibration::for_window(w, cx),
+                    );
                     Hsla::from(ink)
                 } else {
                     Hsla::from(rgb(if dark { 0xffffff } else { 0 }))

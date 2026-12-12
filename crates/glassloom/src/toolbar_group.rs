@@ -155,7 +155,7 @@ impl RenderOnce for GlassToolbarGroup {
                 surface.paint_with_calibration(
                     bounds,
                     window,
-                    crate::GlassCalibration::current(cx),
+                    crate::GlassCalibration::for_window(window, cx),
                 );
             },
         )

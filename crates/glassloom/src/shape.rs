@@ -157,7 +157,7 @@ impl GlassShape {
                                 .paint_with_calibration(
                                     outline.bounds,
                                     w,
-                                    crate::GlassCalibration::current(cx),
+                                    crate::GlassCalibration::for_window(w, cx),
                                 );
                         }
                     },

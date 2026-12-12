@@ -13,7 +13,7 @@ mod adaptive;
 pub use adaptive::{GlassGeometry, GlassGeometryReader, GlassViewThatFits};
 mod calibration;
 use calibration::{Environment, Lens};
-pub use calibration::{GlassCalibration, GlassParameter};
+pub use calibration::{GlassCalibration, GlassParameter, GlassProfiles};
 mod button;
 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
 mod button_access;
@@ -390,7 +390,7 @@ impl GlassSurface {
     }
 
     /// Draw at the current paint position using an explicit profile, e.g.
-    /// `GlassCalibration::current(cx)` in a canvas paint callback.
+    /// `GlassCalibration::for_window(window, cx)` in a canvas paint callback.
     pub fn paint_with_calibration(
         self,
         bounds: Bounds<Pixels>,
@@ -531,7 +531,11 @@ impl IntoElement for GlassSurface {
         canvas(
             |_, _, _| (),
             move |bounds, _, window, cx| {
-                self.paint_with_calibration(bounds, window, GlassCalibration::current(cx))
+                self.paint_with_calibration(
+                    bounds,
+                    window,
+                    GlassCalibration::for_window(window, cx),
+                )
             },
         )
         .absolute()

@@ -166,7 +166,7 @@ impl GlassSliderThumb {
         );
     }
 
-    /// Paint a custom thumb with the app profile from `GlassCalibration::current(cx)`
+    /// Paint a custom thumb with the app profile from `GlassCalibration::for_window(window, cx)`
     /// or with a local profile. The simpler `paint` uses the built-in profile.
     pub fn paint_with_calibration(
         &self,

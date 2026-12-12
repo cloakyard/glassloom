@@ -671,7 +671,13 @@ impl RenderOnce for GlassSwitch {
                             .border_widths(px(3.)),
                     );
                 }
-                frame.paint_face(bounds, style, preparing, w, GlassCalibration::current(_cx));
+                frame.paint_face(
+                    bounds,
+                    style,
+                    preparing,
+                    w,
+                    GlassCalibration::for_window(w, _cx),
+                );
                 if preparing && frame.lift > 0. && !animating {
                     w.request_animation_frame();
                 }

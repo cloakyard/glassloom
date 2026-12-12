@@ -785,7 +785,7 @@ impl RenderOnce for GlassButton {
                 } else if self.opaque {
                     GlassCalibration::default().button_strength(dark)
                 } else {
-                    GlassCalibration::current(cx).button_strength(dark)
+                    GlassCalibration::for_window(window, cx).button_strength(dark)
                 }
             }),
             px(metrics.radius),
@@ -893,7 +893,7 @@ impl RenderOnce for GlassButton {
                                     adjust_inactive,
                                 },
                                 window,
-                                GlassCalibration::current(cx),
+                                GlassCalibration::for_window(window, cx),
                             );
                         }
                         if selected || prominent {

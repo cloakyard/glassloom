@@ -236,7 +236,11 @@ impl RenderOnce for GlassSegmentedPicker {
                 if let Some(value) = strength {
                     GlassSurface::at_strength(value, px(6.))
                         .opaque(opaque)
-                        .paint_with_calibration(bounds, w, crate::GlassCalibration::current(cx));
+                        .paint_with_calibration(
+                            bounds,
+                            w,
+                            crate::GlassCalibration::for_window(w, cx),
+                        );
                 }
                 w.paint_quad(gpui::fill(bounds, track).corner_radii(px(6.)));
                 if interaction.tracking {

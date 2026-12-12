@@ -1,6 +1,6 @@
 //! Shared, backend-independent inputs to the glass renderer.
 //! Keep state, hit testing and animation clocks in their owning controls.
-use gpui::App;
+use gpui::{App, Window, WindowAppearance};
 use std::{fmt, str::FromStr};
 
 // Define each stable file key, tuning range and measured default together.
@@ -83,23 +83,90 @@ impl Default for GlassCalibration {
     }
 }
 
+/// The light and dark glass settings installed in one app. Each window uses its
+/// own effective appearance. Vibrant windows share the corresponding profile.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct GlassProfiles {
+    pub light: GlassCalibration,
+    pub dark: GlassCalibration,
+}
+
 // Keep the GPUI global private so updates always go through apply.
-struct Installed(GlassCalibration);
+struct Installed(GlassProfiles);
 impl gpui::Global for Installed {}
 
-impl GlassCalibration {
-    /// Read the profile installed in this app, or the built-in profile.
+impl GlassProfiles {
+    const BASELINE: Self = Self::uniform(GlassCalibration::BASELINE);
+
+    /// Start both appearances at the same validated values.
+    pub const fn uniform(profile: GlassCalibration) -> Self {
+        Self {
+            light: profile,
+            dark: profile,
+        }
+    }
+
+    fn dark(appearance: WindowAppearance) -> bool {
+        matches!(
+            appearance,
+            WindowAppearance::Dark | WindowAppearance::VibrantDark
+        )
+    }
+
+    /// Select a profile without changing the appearance of any window.
+    pub fn for_appearance(&self, appearance: WindowAppearance) -> &GlassCalibration {
+        if Self::dark(appearance) {
+            &self.dark
+        } else {
+            &self.light
+        }
+    }
+
+    /// Edit only the matching profile. Apply the pair after editing.
+    pub fn for_appearance_mut(&mut self, appearance: WindowAppearance) -> &mut GlassCalibration {
+        if Self::dark(appearance) {
+            &mut self.dark
+        } else {
+            &mut self.light
+        }
+    }
+
+    /// Read both installed profiles, or the built-in pair.
     pub fn current(cx: &App) -> &Self {
         cx.try_global::<Installed>()
             .map_or(&Self::BASELINE, |p| &p.0)
     }
 
-    /// Update every window, including cached views and controls already on screen.
+    /// Install both profiles in one update. Refresh cached content only on changes.
     pub fn apply(self, cx: &mut App) {
         if Self::current(cx) != &self {
             cx.set_global(Installed(self));
             cx.refresh_windows();
         }
+    }
+
+    /// Change just this parameter in both profiles, preserving other differences.
+    pub fn set(&mut self, parameter: GlassParameter, value: f32) -> Result<(), String> {
+        self.light.set(parameter, value)?;
+        self.dark.set(parameter, value)
+    }
+}
+
+impl GlassCalibration {
+    /// Read the profile for GPUI's application appearance. Use [Self::for_window]
+    /// when painting a window whose appearance may differ.
+    pub fn current(cx: &App) -> &Self {
+        GlassProfiles::current(cx).for_appearance(cx.window_appearance())
+    }
+
+    /// Resolve the installed profile at paint time, even after an appearance change.
+    pub fn for_window<'a>(window: &Window, cx: &'a App) -> &'a Self {
+        GlassProfiles::current(cx).for_appearance(window.appearance())
+    }
+
+    /// Install this profile for both appearances in every window.
+    pub fn apply(self, cx: &mut App) {
+        GlassProfiles::uniform(self).apply(cx);
     }
 
     /// Read one parameter in the units of its editing range.
@@ -133,35 +200,81 @@ impl fmt::Display for GlassCalibration {
     }
 }
 
-impl FromStr for GlassCalibration {
+const PAIRED_HEADER: &str = "glassloom-calibration-v2";
+
+impl fmt::Display for GlassProfiles {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        if self.light == self.dark {
+            return self.light.fmt(f);
+        }
+        writeln!(f, "{PAIRED_HEADER}")?;
+        for &key in GlassParameter::ALL {
+            let (light, dark) = (self.light.value(key), self.dark.value(key));
+            if light == dark {
+                writeln!(f, "{}={light}", key.key())?;
+            } else {
+                writeln!(f, "light.{}={light}", key.key())?;
+                writeln!(f, "dark.{}={dark}", key.key())?;
+            }
+        }
+        Ok(())
+    }
+}
+
+impl FromStr for GlassProfiles {
     type Err = String;
 
     fn from_str(text: &str) -> Result<Self, Self::Err> {
         let mut lines = text.lines();
-        if lines.next() != Some(HEADER) {
-            return Err(format!("expected {HEADER}"));
-        }
-        // New parameters keep their built-in defaults when loading older files.
-        let mut profile = Self::default();
-        let mut seen = [false; GlassParameter::ALL.len()];
+        let paired = match lines.next() {
+            Some(HEADER) => false,
+            Some(PAIRED_HEADER) => true,
+            _ => return Err(format!("expected {HEADER} or {PAIRED_HEADER}")),
+        };
+        let mut profiles = Self::default();
+        // Track each destination independently. A shared key and a scoped
+        // assignment to it conflict in either order.
+        let mut seen = [[false; GlassParameter::ALL.len()]; 2];
         for line in lines {
-            let (key, raw) = line
+            let (name, raw) = line
                 .split_once('=')
                 .ok_or_else(|| format!("invalid setting {line}"))?;
+            let (key, scope) = match name.split_once('.') {
+                Some(("light", key)) if paired => (key, 0..1),
+                Some(("dark", key)) if paired => (key, 1..2),
+                _ => (name, 0..2),
+            };
             let &parameter = GlassParameter::ALL
                 .iter()
                 .find(|p| p.key() == key)
-                .ok_or_else(|| format!("unknown parameter {key}"))?;
-            if std::mem::replace(&mut seen[parameter as usize], true) {
-                return Err(format!("duplicate parameter {key}"));
+                .ok_or_else(|| format!("unknown parameter {name}"))?;
+            let value = raw
+                .parse()
+                .map_err(|_| format!("invalid number for {name}"))?;
+            for index in scope {
+                if std::mem::replace(&mut seen[index][parameter as usize], true) {
+                    return Err(format!("duplicate parameter {name}"));
+                }
+                let profile = if index == 0 {
+                    &mut profiles.light
+                } else {
+                    &mut profiles.dark
+                };
+                profile.set(parameter, value)?;
             }
-            profile.set(
-                parameter,
-                raw.parse()
-                    .map_err(|_| format!("invalid number for {key}"))?,
-            )?;
         }
-        Ok(profile)
+        Ok(profiles)
+    }
+}
+
+impl FromStr for GlassCalibration {
+    type Err = String;
+
+    fn from_str(text: &str) -> Result<Self, Self::Err> {
+        if text.lines().next() != Some(HEADER) {
+            return Err(format!("expected {HEADER}"));
+        }
+        Ok(text.parse::<GlassProfiles>()?.light)
     }
 }
 

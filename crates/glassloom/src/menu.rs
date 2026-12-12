@@ -495,7 +495,7 @@ impl RenderOnce for GlassMenu {
                                     bounds,
                                     crate::Lens::Menu,
                                     w,
-                                    crate::GlassCalibration::current(cx),
+                                    crate::GlassCalibration::for_window(w, cx),
                                 );
                         },
                     )

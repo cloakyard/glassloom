@@ -46,7 +46,7 @@ impl Render for Lab {
         let material = canvas(
             |_, _, _| (),
             move |b, _, w, cx| {
-                let profile = glassloom::GlassCalibration::current(cx);
+                let profile = glassloom::GlassCalibration::for_window(w, cx);
                 let center = b.center();
                 let lens = Bounds::new(center - point(px(124.), px(38.)), size(px(248.), px(76.)));
                 if !state.bare {
