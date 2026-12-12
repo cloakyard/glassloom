@@ -2941,7 +2941,23 @@ The separate light-mode Orca 48.1 replay records the focused role and name, the 
 | Native Wayland with Orca on Xwayland | The filter key lacked echo. At Settings, Orca exited with SIGSEGV during modifier registration while the app stayed open. The audio captured the Place Library frame. [1×](../evidence/interaction/library-speech/named/wayland-1/results.json) · [2×](../evidence/interaction/library-speech/named/wayland-2/results.json) | [Places](../evidence/interaction/library-speech/named/wayland-1/list.flac) · [Interrupted Settings](../evidence/interaction/library-speech/named/wayland-1/settings.flac) |
 | Native Wayland with Orca on a separate Xvfb display | Orca stayed alive, announced Settings and the selected Home value, and AT-SPI reported focus on Profile. The filter key still lacked echo. [1×](../evidence/interaction/library-speech/named/isolated-wayland-1/results.json) · [2×](../evidence/interaction/library-speech/named/isolated-wayland-2/results.json) | [Places](../evidence/interaction/library-speech/named/isolated-wayland-1/list.flac) · [Settings](../evidence/interaction/library-speech/named/isolated-wayland-1/settings.flac) |
 
-Run `scripts/compare-linux --library --orca x11` and repeat with `wayland` on a disposable desktop. For the control, run `scripts/compare-linux --library --orca wayland --isolated-keymap`. Only Orca gets a separate X display for keyboard mapping. The app and wtype stay on Sway and share the accessibility bus with the reader. The control isolates a difference in the test environment. The [original Wayland interruption](../evidence/interaction/library-speech/linux/wayland-1/results.json) remains reproducible with shared Xwayland. Regrade the saved reports with `python3 -m unittest discover -s scripts -p test_library_speech.py`.
+To reproduce the original input method, run `scripts/compare-linux --library --orca wayland --wtype` on a disposable desktop. For the separate display control, run `scripts/compare-linux --library --orca wayland --isolated-keymap`. Only Orca gets a separate X display for keyboard mapping. The app and wtype stay on Sway and share the accessibility bus with the reader. The control isolates a difference in the test environment. The [original Wayland interruption](../evidence/interaction/library-speech/linux/wayland-1/results.json) remains reproducible with shared Xwayland. Regrade the saved reports with `python3 -m unittest discover -s scripts -p test_library_speech.py`.
+
+#### Wayland keyboard mapping and echo
+
+We repeated the speech test on Debian 13 with Orca 48.1, Sway 1.10.1 and software Vulkan. Glassloom and a small GTK 3 control each opened a second window titled Library Settings. Both used native Wayland while Orca read the shared Xwayland keyboard map. We checked which modifier symbols the reader could see after each action. Each row combines 1× and 2×. [Recordings and reproduction steps](../evidence/interaction/library-speech/keymap/README.md) · [Results](../evidence/interaction/library-speech/keymap/summary.json)
+
+| Application and Settings action | Keyboard | Filter key echoed | Settings announced with Profile and Home |
+| --- | --- | ---: | ---: |
+| Glassloom, shortcut and accessible button | One temporary wtype device per gesture | 0 / 4 | 0 / 4 |
+| Glassloom, shortcut and accessible button | One persistent US keyboard | 0 / 4 | 4 / 4 |
+| GTK, shortcut | Temporary devices | 2 / 2 | 0 / 2 |
+| GTK, shortcut | Persistent keyboard | 2 / 2 | 2 / 2 |
+| Glassloom on X11, shortcut | Xvfb with xdotool | 2 / 2 | 2 / 2 |
+
+At startup the reader’s display exposed Insert, keypad Insert, Caps Lock and left Control. All four disappeared from its keymap after the first wtype gesture. At Settings, Orca exited with SIGSEGV in all six temporary-device runs. Both applications stayed open with Profile focused. The button reproduced the interruption without a Ctrl-comma event. With a [persistent keyboard](../ports/linux/examples/fixture_keyboard.rs), all four symbols remained available and the reader announced Settings in all six runs. This isolates the failure to the tested input setup. It does not establish which change to the map or device lifetime caused it.
+
+Key echo varied by toolkit. For GTK on Wayland and Glassloom on X11, Orca processed a key press, spoke “p” and classified the insertion as typing. In all eight Glassloom runs on Wayland, Orca saw the text insertion, classified its cause as unknown and made no speech request during that step. Find later announced the selected query. The fixture keeps the missing echo open. Compare AT-SPI key delivery in ordinary fields on a physical desktop and check that secure and composed input stay protected before changing the input path.
 
 ### Assistive editing in Settings
 

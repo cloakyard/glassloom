@@ -1,0 +1,75 @@
+---
+import study from "../../../evidence/interaction/library-speech/keymap/summary.json";
+
+const clips = import.meta.glob<string>([
+  "../../../evidence/interaction/library-speech/keymap/{wtype,fixed}-{shortcut,button}/wayland-1/settings.flac",
+  "../../../evidence/interaction/library-speech/keymap/fixed-{shortcut,gtk}/wayland-1/filter.flac",
+], {eager: true, query: "?url", import: "default"});
+
+function clip(label: string, run: keyof typeof study.runs, step: "settings" | "filter") {
+  const src = clips[`../../../evidence/interaction/library-speech/keymap/${run}/${step}.flac`];
+  if (!src) throw new Error("Missing Orca recording " + run + "/" + step);
+  return {label, src, ...study.runs[run][step]};
+}
+
+const settings = (action: "button" | "shortcut") => [
+  clip("Temporary keymap", `wtype-${action}/wayland-1`, "settings"),
+  clip("Persistent keymap", `fixed-${action}/wayland-1`, "settings"),
+];
+const comparisons = [
+  {id: "shortcut", title: "Ctrl-comma", clips: settings("shortcut"),
+    note: "Both runs focused Profile. With a temporary keymap, Orca exited before it could announce Settings. With one keyboard for the whole session, it announced the window, field and selected value."},
+  {id: "button", title: "Open Settings", clips: settings("button"),
+    note: "An accessibility client activated the Open Settings button. Orca still exited with the temporary keymap, even without the shortcut."},
+  {id: "filter", title: "Type p", clips: [
+    clip("Glassloom", "fixed-shortcut/wayland-1", "filter"),
+    clip("GTK", "fixed-gtk/wayland-1", "filter"),
+  ], note: "With the same persistent keyboard, Orca echoed the letter in GTK. In Glassloom it received the text change but could not identify its cause. The recording can include the end of the previous announcement."},
+];
+---
+<section id="library-speech" tabindex="-1" class="measurement-study">
+  <h2>What Orca announced</h2>
+  <p>Listen to the Place Library on a virtual Wayland desktop at 1×. Each recording shows what Orca asked the speech service to say and where keyboard focus landed.</p>
+  <fieldset class="picker"><legend>Library action</legend>
+    <div class="air-segments">{comparisons.map(({id, title}) => <label class="air-segment">
+      <input type="radio" name="library-speech" value={id} checked={id === "shortcut"} /><span>{title}</span>
+    </label>)}</div>
+  </fieldset>
+  {comparisons.map(({id, title, clips, note}) => <figure data-speech={id}>
+    {clips.map(({label, src, phrases, focus}) => <div class="recording">
+      <div>
+        <strong>{label}</strong>
+        <span>Focus on {focus.name}</span>
+      </div>
+      <audio controls preload="none" aria-label={title + ", " + label} src={src}></audio>
+      <p>{phrases.length ? "“" + phrases.join(" ") + "”" : "No speech requested."}</p>
+    </div>)}
+    <figcaption>{note}</figcaption>
+  </figure>)}
+  <div class="study-links"><a href="/source/library-keymap.txt">Speech and focus at both scales</a></div>
+</section>
+<style>
+  #library-speech:not(:has([value="shortcut"]:checked)) [data-speech="shortcut"],
+  #library-speech:not(:has([value="button"]:checked)) [data-speech="button"],
+  #library-speech:not(:has([value="filter"]:checked)) [data-speech="filter"] { display: none; }
+  .recording {
+    border-block-start: 1px solid var(--air-line);
+    padding-block: var(--air-space-16);
+    display: grid;
+    gap: var(--air-space-8);
+    font-size: var(--air-text-body);
+  }
+  .recording div { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: var(--air-space-8); }
+  .recording span { color: var(--air-ink-secondary); }
+  .recording audio { display: block; inline-size: 100%; min-inline-size: 0; }
+  .recording p { margin: 0; }
+</style>
+<script>
+  const study = document.getElementById("library-speech")!;
+  const recordings = study.querySelectorAll("audio");
+  function pauseOthers(event: Event) {
+    for (const player of recordings) if (player !== event.target) player.pause();
+  }
+  study.addEventListener("change", pauseOthers);
+  study.addEventListener("play", pauseOthers, true);
+</script>

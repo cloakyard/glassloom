@@ -68,6 +68,8 @@ async function checkShell(page, route, width, textSize) {
     assert.equal(await page.locator('a[href="/source/api-0.1.rs.txt"]').count(), 1);
     assert.equal(await page.locator('section[aria-labelledby="platform-support"] tbody tr').count(), 3);
     assert.equal(await page.locator("#measure-frame-times").count(), 1);
+    assert.equal(await page.getByRole("link", { name: "Listen to the comparisons" }).getAttribute("href"),
+      "/showcase/studies/#library-speech");
   }
   if (route === "/roadmap/") {
     assert.equal(await page.locator("#cratesio-release").count(), 1);
@@ -137,6 +139,40 @@ async function checkShell(page, route, width, textSize) {
       document.getElementById(a.hash.slice(1))?.getAttribute("tabindex")));
     assert(targets.length && targets.every(value => value === "-1"), route);
   }
+}
+
+async function checkLibrarySpeech(page) {
+  await page.goto(new URL("/showcase/studies/#library-speech", origin).href);
+  const study = page.locator("#library-speech");
+  const url = await study.locator(".study-links a").evaluate(a => a.href);
+  const { runs } = await (await page.request.get(url)).json();
+  for (const [step, left, right] of [
+    ["shortcut", "wtype-shortcut", "fixed-shortcut"],
+    ["button", "wtype-button", "fixed-button"],
+    ["filter", "fixed-shortcut", "fixed-gtk"],
+  ]) {
+    await study.locator('input[value="' + step + '"]').check();
+    assert(await study.locator("audio").evaluateAll(items => items.every(a => a.paused)));
+    const figure = study.locator("figure:visible");
+    assert.equal(await figure.getAttribute("data-speech"), step);
+    const clips = await figure.locator(".recording").all();
+    assert.equal(clips.length, 2);
+    for (const [i, clip] of clips.entries()) {
+      const report = runs[[left, right][i] + "/wayland-1"][step === "filter" ? "filter" : "settings"];
+      assert.equal(await clip.locator("span").innerText(), "Focus on " + report.focus.name);
+      assert.equal(await clip.locator("p").innerText(), report.phrases.length
+        ? "“" + report.phrases.join(" ") + "”" : "No speech requested.");
+      const audio = clip.locator("audio");
+      const src = await audio.evaluate(a => a.src);
+      assert((await page.request.head(src)).ok(), src);
+      assert(await audio.evaluate(a => a.paused && a.controls && !a.autoplay && a.preload === "none"));
+      await audio.evaluate(a => { a.muted = true; return a.play(); });
+      assert.equal(await study.locator("audio").evaluateAll(items => items.filter(a => !a.paused).length), 1);
+    }
+    assert(await study.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+  }
+  await study.locator('input[value="shortcut"]').check();
+  assert(await study.locator("audio").evaluateAll(items => items.every(a => a.paused)));
 }
 
 async function checkComponents(page) {
@@ -2436,6 +2472,7 @@ for (const engine of [chromium, webkit, firefox]) {
     assert.equal(await page.locator("main h1").innerText(), "Page not found");
     assert.equal(await page.locator("main .air-button--primary").getAttribute("href"), "/");
     await checkComponents(page);
+    await checkLibrarySpeech(page);
     await checkDisplayStep(page);
     await checkAdaptiveRedraws(page);
     await checkInputPairs(page);
@@ -2461,6 +2498,8 @@ for (const engine of [chromium, webkit, firefox]) {
     await fallback.locator('main a[href="/showcase/studies/"]').click();
     await fallback.waitForURL("**/showcase/studies/");
     await fallback.locator('input[name=appearance][value="dark"]').check();
+    await fallback.locator('input[name=library-speech][value=button]').check();
+    assert.equal(await fallback.locator('#library-speech [data-speech=button] audio[controls]:visible').count(), 2);
     const bitmap = fallback.locator("#bitmap-images");
     await bitmap.locator('input[value="overflow"]').check();
     assert.equal(await bitmap.locator('figure.capture-dark .bitmap-crop[data-bitmap="overflow"]:visible').count(), 3);

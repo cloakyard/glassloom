@@ -249,6 +249,8 @@ Run `cargo run --locked -p glassloom --example library` in the macOS development
 
 On the development branch, a Linux `GlassList` with one section uses its nonblank title as the accessible name. Choose a title that describes the whole list. After filtering, Tab announces “Places tree” and Down announces “Pine” in the [Orca replay](research.md#orca-speech-in-the-place-library). Lists with multiple sections keep their individual headings.
 
+For a Linux speech replay, run `./scripts/compare-linux --library --orca x11` and repeat with `wayland`. Both record the reader’s speech requests, audio and focused controls at 1× and 2×. The Wayland fixture keeps one US keyboard attached to headless Sway while Orca uses the shared Xwayland display. Add `--settings-button` to activate the accessible Open Settings button instead of pressing Ctrl-comma. A missing key echo still fails the test, even when Settings passes. [Listen to the comparisons](../evidence/interaction/library-speech/keymap/README.md) or [review the controls](research.md#wayland-keyboard-mapping-and-echo).
+
 Use `GlassWindowGroup::new(options, view)` to define a scene. Each call to `group.open(cx)` returns a task with the new window handle or an opening error. The example calls `.detach_and_log_err(cx)` as it opens the window. Create the search field and list selection inside the view factory so each window owns its state.
 
 ```rust
