@@ -114,7 +114,9 @@ fn lifted_edge(lit: vec3f, facing: f32, rim: GlassRim) -> vec3f {
     return color * (1.0 - edge * mix(0.65, select(0.38, 0.04, material.dark > 0.5), facing));
 }
 
-// The Linux CPU renderer can compile away control and group shading for an active standalone surface.
+// Linux CPU adapters use the ordinary path only for active standalone lenses.
+// scripts/ordinary_shader.py strips marked blocks before module creation.
+// Keep shared calibration outside those blocks (including lifted lenses).
 override ordinary_surface: bool = false;
 
 @fragment fn fragment(@builtin(position) position: vec4f) -> @location(0) vec4f {
@@ -130,12 +132,15 @@ override ordinary_surface: bool = false;
     var member_half = half_size - offset;
     // Evaluate the adjacent pair, independent of the total number of tools.
     var relative = local + offset;
+    // @general-only
     var pitch = 2.0 * offset.x / max(material.members - 1.0, 1.0);
     if material.members > 2.0 && pitch > 0.0 {
         let index = clamp(floor(relative.x / pitch), 0.0, material.members - 2.0);
         relative.x -= index * pitch;
     }
+    // @end-general
     var radius = material.radius;
+    // @general-only
     var other_radius = radius;
     var other_half = member_half;
     if trio {
@@ -151,6 +156,7 @@ override ordinary_surface: bool = false;
         relative.x = local.x - start;
         pitch = select(half_size.x - r.z, center, left) - start;
     }
+    // @end-general
     var member = glass_member(relative, member_half, radius);
     // A single lens has no join. Negative spacing requests continuous corners.
     let continuous = material.members == 1.0 && material.spacing < 0.0 && radius > 0.0;
@@ -159,6 +165,7 @@ override ordinary_surface: bool = false;
     }
     var distance = member.z;
     var normal = select(member.xy, member.yx, vertical);
+    // @general-only
     if !ordinary_surface && (material.center_offset > 0.0 || trio) {
         let other = glass_member(relative - vec2f(pitch, 0), other_half, other_radius);
         // Keep lens depth continuous across the join, with lighting in screen coordinates.
@@ -174,6 +181,7 @@ override ordinary_surface: bool = false;
         // Restore a pixel-wide antialiased contour near the saddle between members.
         distance /= clamp(length(gradient), 0.15, 1.0);
     }
+    // @end-general
     let group = !ordinary_surface && material.members > 1.0 && material.inactive < 0.5 && material.increased_contrast < 0.5;
     let group_weight = select(0.0, saturate(1.0 - abs(2.0 * material.strength - 1.0)), group);
     let button = !ordinary_surface && material.button > 0.5 && material.inactive < 0.5 && material.increased_contrast < 0.5;
@@ -205,6 +213,7 @@ override ordinary_surface: bool = false;
     if distance > 0.5 { return under; }
     let depth = saturate(-distance / max(0.55 * radius, material.scale));
     var reach = 1 - sqrt(depth * (2 - depth));
+    // @general-only
     if group_weight > 0.0 {
         // A shared Regular toolbar bends near the edge on the scale of its smallest circle.
         let sizes = material.diameters;
@@ -227,6 +236,7 @@ override ordinary_surface: bool = false;
         let t = saturate(-distance / max(0.49 * r, material.scale));
         reach = min(1.0, r / (45.0 * material.scale)) * (1.0 - sqrt(t * (2.0 - t)));
     }
+    // @end-general
     let capsule = material.members == 1.0 && !button && material.bend > 0.0
         && radius == min(member_half.x, member_half.y) && material.inactive < 0.5 && material.increased_contrast < 0.5;
     let capsule_weight = select(0.0, saturate(1.0 - abs(2.0 * material.strength - 1.0)), capsule);
@@ -246,11 +256,13 @@ override ordinary_surface: bool = false;
     let sample_at = position.xy - ray * material.bend;
     // Keep the sharper response of small controls at the default glass strength.
     var frost = material.frost;
+    // @general-only
     if button {
         let amount = 1.0 - 0.91 * (1.0 - saturate(2.0 * material.strength - 1.0));
         frost = max(0.45 * material.scale, frost * amount);
         if material.dark < 0.5 { frost = max(frost, 0.75 * material.scale * saturate(material.strength / 0.35)); }
     }
+    // @end-general
     let lod = log2(max(frost, 1));
     let spread = frost * (1.0 + 0.5 * group_weight);
     var color = vec3f(0);
@@ -261,12 +273,15 @@ override ordinary_surface: bool = false;
             let uv = (sample_at + vec2f(f32(x), f32(y)) * spread) / uv_scale;
             let tap = textureSampleLevel(backdrop, filtering, uv, lod).rgb;
             color += weight * tap;
+            // @general-only
             if group {
                 let chroma = tap - dot(tap, vec3f(1.0 / 3.0));
                 energy += weight * dot(chroma, chroma);
             }
+            // @end-general
         }
     }
+    // @general-only
     if !ordinary_surface && material.inactive > 0.5 {
         let luma = vec3f(0.2126, 0.7152, 0.0722);
         let detail = textureSampleLevel(backdrop, filtering, sample_at / uv_scale, log2(max(4.0 * material.scale, 1.0))).rgb;
@@ -295,6 +310,7 @@ override ordinary_surface: bool = false;
         }
         return mix(original, vec4f(saturate(glass_saturation(color) + material.brightness), 1), saturate(0.5 - distance));
     }
+    // @end-general
     let rim = glass_rim(distance);
     let facing = pow(abs(normal.y), 2.4);
     let regular_mix = saturate(2.0 * material.strength);
@@ -318,6 +334,7 @@ override ordinary_surface: bool = false;
         let tone = dot(color, luma);
         let neutral = (1.0 - smoothstep(0.04, 0.16, range)) * smoothstep(0.10, 0.22, abs(tone - 0.5));
         var detail_lod = 0.5 + group_weight * neutral * (log2(max(material.scale, 1.0)) - 0.25);
+        // @general-only
         if group_weight > 0.0 && material.group_filter > 0.0 && material.bend > 0.0 {
             // Broaden the existing detail sample only where the edge ray varies rapidly.
             let edge = 1.0 - smoothstep(0.3, 2.0, -distance / material.scale);
@@ -325,6 +342,7 @@ override ordinary_surface: bool = false;
             detail_lod = mix(detail_lod, 1.25 + log2(max(material.scale, 1.0)), amount);
         }
         if button && material.dark < 0.5 { detail_lod = log2(max(material.scale, 1.0)); }
+        // @end-general
         let detail = textureSampleLevel(backdrop, filtering, sample_at / uv_scale, detail_lod).rgb;
         var regular: vec3f;
         var frosted: vec3f;
@@ -342,6 +360,7 @@ override ordinary_surface: bool = false;
             frosted = saturate(0.177 * detail + 0.514 * color
                                   - 0.089 * dot(detail, luma) - 0.353 * dot(color, luma) + 0.704);
         }
+        // @general-only
         if button {
             // Small glass faces compress the tonal extremes of quiet backdrops.
             let quiet = 1.0 - smoothstep(0.09, 0.22, range);
@@ -474,6 +493,7 @@ override ordinary_surface: bool = false;
             let polarity = 0.54 * smoothstep(0.08, 0.32, d - w) - 0.27 * smoothstep(0.08, 0.32, w - d);
             regular = saturate(regular + select(1.0, -1.0, material.dark > 0.5) * isolated * polarity * (contrast - 0.68 * (d - w)));
         }
+        // @end-general
         color = mix(mix(clear, regular, regular_mix), frosted, frosted_mix);
     } else {
         color = clear;

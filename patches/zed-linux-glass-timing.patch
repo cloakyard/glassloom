@@ -1,0 +1,28 @@
+--- a/crates/gpui_wgpu/src/wgpu_renderer.rs
++++ b/crates/gpui_wgpu/src/wgpu_renderer.rs
+@@ -1571,4 +1571,7 @@
+         self.prepare_texture_bind_groups(scene);
+         self.ensure_depth_texture(size);
++        #[cfg(debug_assertions)]
++        let timed_surface = crate::liquid_glass::preparation_timing::start()
++            .filter(|_| scene.backdrops.iter().any(|lens| lens.bend >= 0.));
+         let glass = if scene.backdrops.is_empty() {
+             None
+@@ -1803,8 +1806,13 @@
+         }
+
+-        let submission = self
+-            .resources()
+-            .queue
+-            .submit(std::iter::once(encoder.finish()));
++        let commands = encoder.finish();
++        #[cfg(debug_assertions)]
++        let submit = timed_surface.and_then(|_| crate::liquid_glass::preparation_timing::start());
++        let submission = self.resources().queue.submit(std::iter::once(commands));
++        #[cfg(debug_assertions)]
++        {
++            crate::liquid_glass::preparation_timing::end("submit", submit);
++            crate::liquid_glass::preparation_timing::end("frame", timed_surface);
++        }
+         Ok(submission)
+     }

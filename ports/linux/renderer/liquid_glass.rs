@@ -351,6 +351,49 @@ fn pass<'a>(
     })
 }
 
+// The replay process brackets input with the same system clock. Keep
+// wall-clock correlation separate from the existing monotonic durations.
+#[cfg(debug_assertions)]
+pub(crate) mod preparation_timing {
+    use std::sync::OnceLock;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    pub(crate) fn enabled() -> bool {
+        static ENABLED: OnceLock<bool> = OnceLock::new();
+        *ENABLED.get_or_init(|| std::env::var_os("GLASS_PREPARATION_TIMING").is_some())
+    }
+
+    pub(crate) fn start() -> Option<SystemTime> {
+        enabled().then(SystemTime::now)
+    }
+
+    pub(crate) fn end(label: &str, start: Option<SystemTime>) {
+        if let Some(start) = start {
+            let end = SystemTime::now();
+            let micros = |t: SystemTime| t.duration_since(UNIX_EPOCH).unwrap().as_micros();
+            eprintln!("preparation {label}_us={}..{}", micros(start), micros(end));
+        }
+    }
+}
+
+fn surface_shader(ordinary: bool) -> &'static str {
+    const FULL: &str = include_str!("glass.wgsl");
+    if !ordinary {
+        return FULL;
+    }
+    // Compare both sources in the same debug executable, with the same
+    // ordinary_surface override, worker and live draw.
+    #[cfg(debug_assertions)]
+    if preparation_timing::enabled() {
+        if std::env::var_os("GLASS_PREPARATION_FULL_SOURCE").is_some() {
+            eprintln!("preparation source=full");
+            return FULL;
+        }
+        eprintln!("preparation source=ordinary");
+    }
+    include_str!("ordinary.wgsl")
+}
+
 fn lens_pipeline(
     device: &gpu::Device,
     format: gpu::TextureFormat,
@@ -364,6 +407,8 @@ fn lens_pipeline(
     };
     #[cfg(debug_assertions)]
     let trace = std::env::var_os("GLASS_CLEAR_TIMING").map(|_| std::time::Instant::now());
+    #[cfg(debug_assertions)]
+    let build = ordinary.then(preparation_timing::start).flatten();
     let pipeline = pipeline(
         device,
         "liquid glass",
@@ -379,6 +424,8 @@ fn lens_pipeline(
             &[]
         },
     );
+    #[cfg(debug_assertions)]
+    preparation_timing::end("build", build);
     #[cfg(debug_assertions)]
     if let Some(start) = trace {
         eprintln!(
@@ -559,7 +606,11 @@ impl GlassTarget {
         // system clock to bracket dispatch, and monotonic time for motion.
         #[cfg(debug_assertions)]
         let start = std::env::var_os("GLASS_SWITCH_SUBMIT").map(|_| std::time::SystemTime::now());
+        #[cfg(debug_assertions)]
+        let submit = (!lifted).then(preparation_timing::start).flatten();
         let _ = queue.submit([commands]);
+        #[cfg(debug_assertions)]
+        preparation_timing::end("probe", submit);
         #[cfg(debug_assertions)]
         if let Some(start) = start {
             let micros = |t: std::time::SystemTime| {
@@ -709,14 +760,23 @@ impl GlassTarget {
                 .as_ref()
                 .map(|slot| &slot.pipeline)
                 .filter(|cell| standalone && (cell.get().is_some() || self.lens.get().is_none()));
-            ordinary.unwrap_or(&self.lens).get_or_init(|| {
+            // Worker probes always use an intermediate scene. Only time
+            // pipeline access on the direct, visible presentation path.
+            #[cfg(debug_assertions)]
+            let access = (self.intermediate.is_none() && ordinary.is_some() && lens.bend >= 0.)
+                .then(preparation_timing::start)
+                .flatten();
+            let selected = ordinary.unwrap_or(&self.lens).get_or_init(|| {
                 lens_pipeline(
                     device,
                     self.snapshot.format(),
-                    include_str!("glass.wgsl"),
+                    surface_shader(ordinary.is_some()),
                     ordinary.is_some(),
                 )
-            })
+            });
+            #[cfg(debug_assertions)]
+            preparation_timing::end("access", access);
+            selected
         };
         let group = group(
             device,

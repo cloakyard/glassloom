@@ -22,7 +22,8 @@ apply_patches() {
         "$PWD/patches/zed-linux-accesskit-cache.patch" \
         "$PWD/patches/zed-linux-glass-preparation.patch" \
         "$PWD/patches/zed-linux-glass-mixed.patch" \
-        "$PWD/patches/zed-linux-glass-late.patch"
+        "$PWD/patches/zed-linux-glass-late.patch" \
+        "$PWD/patches/zed-linux-glass-timing.patch"
     cmp -s patches/glass.rs "$1/crates/gpui/src/glass.rs" || cp patches/glass.rs "$1/crates/gpui/src/glass.rs"
 }
 install_file() {
@@ -32,6 +33,8 @@ install_file() {
     fi
 }
 install_payload() {
+    python3 scripts/ordinary_shader.py shaders/glass.wgsl "$stage/ordinary.wgsl"
+    install_file "$stage/ordinary.wgsl" "$1/crates/gpui_wgpu/src/ordinary.wgsl"
     install_file ports/linux/renderer/glass_presentation.rs "$1/crates/gpui_linux/src/glass_presentation.rs"
     for src in ports/linux/renderer/copy.wgsl ports/linux/renderer/lifted.wgsl ports/linux/renderer/liquid_glass.rs shaders/glass.wgsl; do
         install_file "$src" "$1/crates/gpui_wgpu/src/$(basename "$src")"
