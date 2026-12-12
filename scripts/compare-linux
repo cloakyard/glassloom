@@ -205,6 +205,9 @@ elif [ "${1:-}" = --button-interrupts ] || [ "${1:-}" = --button-sizes ] || [ "$
     example=button_sizes
     button_sizes=1
     shift
+elif [ "${1:-}" = --glass-preparation ]; then
+    example=glass_preparation
+    shift
 elif [ "${1:-}" = --menu ]; then
     example=menu
     menu=1
@@ -273,7 +276,7 @@ if [ "$installed" != 0 ]; then
     if [ "$installed" = 2 ]; then binary=/build/debug/glassloom-registry-app; fi
     set --
 fi
-if [ "$example" = library ] || [ "$example" = scroll_glass ] || [ "$example" = shapes ] || [ "$example" = sidebar ] || [ "$example" = collections ] || [ "$example" = fields ] || [ "$example" = search ] || [ "$example" = navigation ] || [ "$example" = forms ] || [ "$example" = paths ] || [ "$example" = adaptive ] || [ "$example" = stacks ] || [ "$example" = splits ] || [ "$example" = checkbox ] || [ "$example" = stepper ] || [ "$example" = opaque_button ] || [ "$button_edges" = 1 ] || [ "$button_focus" = 1 ] || [ "$slider" = 1 ] || [ "$switch_drag" = 1 ] || [ "$switch_lift" = 1 ]; then set -- "$@" --example fixture_pointer; fi
+if [ "$example" = glass_preparation ] || [ "$example" = library ] || [ "$example" = scroll_glass ] || [ "$example" = shapes ] || [ "$example" = sidebar ] || [ "$example" = collections ] || [ "$example" = fields ] || [ "$example" = search ] || [ "$example" = navigation ] || [ "$example" = forms ] || [ "$example" = paths ] || [ "$example" = adaptive ] || [ "$example" = stacks ] || [ "$example" = splits ] || [ "$example" = checkbox ] || [ "$example" = stepper ] || [ "$example" = opaque_button ] || [ "$button_edges" = 1 ] || [ "$button_focus" = 1 ] || [ "$slider" = 1 ] || [ "$switch_drag" = 1 ] || [ "$switch_lift" = 1 ]; then set -- "$@" --example fixture_pointer; fi
 docker run --rm -v "$PWD:/study:ro" \
     -v "$cache-cargo":/usr/local/cargo/registry -v "$cache-git":/usr/local/cargo/git \
     -v "$cache-target":/build -w /study/ports/linux \
@@ -327,6 +330,18 @@ if [ "$library_settings" = orca ]; then
     done
     echo "Orca speech reports and monitor recordings in $out"
     exit "$status"
+fi
+if [ "$example" = glass_preparation ]; then
+    for backend in x11 wayland; do
+        for scale in 1 2; do
+            for scenario in both reverse menu switch excluded; do
+                dir="$out/$backend-$scale/$scenario"
+                run_window -e GLASS_PREPARATION="$scenario" -e GLASS_CLEAR_TIMING=1
+            done
+        done
+    done
+    "${PYTHON:-python3}" scripts/verify-glass-preparation.py "$out" "$appearance"
+    exit 0
 fi
 if [ "$menu_timing" = 1 ]; then
     # A fresh desktop for each observation, alternating which mode runs first.
