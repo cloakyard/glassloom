@@ -38,7 +38,7 @@ export function readingLinks(html) {
     .replaceAll('href="../evidence/installation/0.1/registry-shared/build.txt"', 'href="/source/registry-shared.txt"')
     .replaceAll('href="../evidence/installation/0.1/registry-linux/build.txt"', 'href="/source/registry-linux.txt"')
     .replaceAll('href="../evidence/installation/0.1/registry-macos.txt"', 'href="/source/registry-macos.txt"')
-    .replace(/href="integration\.md#(calibrate-a-shared-glass-profile|replay-slider-motion|replay-switch-motion|measure-group-refraction)"/g,
+    .replace(/href="integration\.md#(calibrate-a-shared-glass-profile|replay-slider-motion|replay-switch-motion|measure-group-refraction|compare-overlapping-toolbars)"/g,
       'href="/docs/give-users-an-appearance-setting/#$1"')
     .replaceAll('href="integration.md#install-from-cratesio"', 'href="/guide/#install-from-cratesio"')
     .replaceAll('href="roadmap.md#cratesio-release"', 'href="/roadmap/#cratesio-release"')

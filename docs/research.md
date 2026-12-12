@@ -2776,6 +2776,8 @@ The [interior scores](../evidence/interaction/content/layers/results.json) tell 
 
 The [offscreen checks](../evidence/interaction/content/offscreen.txt) compare five positions per scene in sRGB on M2 Max Metal and Mesa llvmpipe Vulkan. Text face error stayed below 4.3 and photo face error below 9.2. These samples cover the portable shader. Continuous Linux scrolling and hardware Vulkan still need testing.
 
+The [Layers workbench](integration.md#compare-overlapping-toolbars) uses the [field photographs](../reference/groups/field.csv) for the same two paint orders. The [Linux comparison](../evidence/linux/calibration/README.md#overlapping-toolbars) tests the edge controls separately. In light mode the filter alone increased the mean error in the difference between paint orders from 10.130 to 10.434 channel levels. In dark mode it reduced that error from 7.547 to 7.309. The moving gap checks use paused positions and do not establish the native animation curve.
+
 ### Live type and layered glass
 
 The original dark overlap lost color where a second surface sampled the first. The [Metal](../patches/gpui-0.2.2-glass-shadows.patch) and [WGSL](../shaders/glass.wgsl) change uses the existing nine samples to restore some surrounding color in dark, moderately saturated regions. The adjustment fades out on flat fills, very saturated areas, neutral pages and boundaries between strongly different hues. It applies to active Regular groups at standard contrast, including single pairs. It adds no new texture reads. It does not detect another toolbar or inspect the content type.

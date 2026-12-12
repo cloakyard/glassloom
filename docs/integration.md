@@ -2121,6 +2121,23 @@ For detailed edge measurements, advance **one** step per capture and keep every 
 python3 scripts/verify-calibration-stripes.py --playback target/positions --every-point --appearance light
 ```
 
+#### Compare overlapping toolbars
+
+Choose **Layers** in the [workbench](#try-the-calibration-workbench) or press **A**. The first row shows two independent `GlassToolbarGroup` controls. The second row draws both groups in each order. Watch the inner rim and the plus and minus signs beneath it. The small green square is painted last and should stay sharp. Use **B** to compare the original glass with your profile while paused.
+
+- **D** cycles through Coffee, Cat, Rocket and Text. **P** plays or pauses the 64 pt scroll and return. **[** and **]** move one step. **N** advances to the next 16-step stop and wraps from 128 to 0. The slider seeks in either direction.
+- **T** switches between a fixed 8 pt gap and a sweep. At steps 0, 16, 32, 48 and 64 the gap is 8, −8, 8, 32 and 8 pt. The return retraces the same geometry. A negative gap overlaps buttons within a pair. The two independent groups keep their own centers and paint order.
+- Click **−** or **+** on any toolbar to adjust the gap for all four views in 1 pt steps, from −12 through 32 pt. This holds the selected gap while the background scrolls. **T** resumes the sweep.
+
+The SwiftUI row appears only for matching photographs at an 8 pt gap and a shift of 0, 32 or 64 pt. The [workbench capture](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/layers/workbench.png) shows both orders. The source Mac captures are converted to sRGB for display and measurement. The raster text and other gaps are live comparisons. The [layer measurements](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/README.md#overlapping-toolbars) separate single groups, intersections and the effect of swapping the order.
+
+For a 2× desktop, keep the window active with standard contrast and transparency. Move the pointer away from the controls. Capture unscaled client PNGs as described in the measurements. Use a separate output folder for each new run.
+
+```sh
+python3 scripts/verify-calibration-layers.py --capture target/layer-frames --output target/layer-results
+python3 scripts/verify-calibration-layers.py --check-recorded
+```
+
 ### Replay the preference comparison
 
 Run `./scripts/compare-preferences --paired` on a 2× Mac with the same OS build as the recorded reference, standard contrast, Reduce Transparency off and Reduce Motion off. It captures the app’s opaque setting across 21 strengths on two backgrounds in each appearance. The desktop settings stay unchanged. Keep the window in front. Regrade the saved comparison with `python3 scripts/verify-paired-opaque.py evidence/macos/preferences/paired --check-recorded`.
