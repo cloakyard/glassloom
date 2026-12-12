@@ -590,6 +590,13 @@ async function checkMaterials(page) {
   assert(await split.isVisible());
 }
 
+async function decodeCapture(image) {
+  // Firefox can scroll to a lazy image before it has an active image request.
+  await image.scrollIntoViewIfNeeded();
+  await image.page().waitForFunction(el => el.complete && el.naturalWidth > 0, await image.elementHandle());
+  await image.evaluate(el => el.decode());
+}
+
 async function checkCaptures(page) {
   await page.goto(new URL("/showcase/studies/", origin).href);
   const queued = page.locator("#button-input [data-queued]");
@@ -631,9 +638,7 @@ async function checkCaptures(page) {
   const switchStudy = page.locator("#glass-switch");
   const turns = page.locator("#switch-motion");
   const phone = turns.locator("figure").last();
-  await phone.locator("img").scrollIntoViewIfNeeded();
-  await page.waitForFunction(img => img.complete && img.naturalWidth > 0, await phone.locator("img").elementHandle());
-  await phone.locator("img").evaluate(img => img.decode());
+  await decodeCapture(phone.locator("img"));
   const [normalURL, reducedURL, touchURL] = await phone.locator("figcaption a").evaluateAll(links => links.map(a => a.href));
   assert.notEqual(normalURL, reducedURL);
   for (const url of [normalURL, reducedURL]) assert((await page.request.head(url)).ok());
@@ -737,9 +742,7 @@ async function checkCaptures(page) {
   const sliderImages = slider.locator("img");
   assert.equal(await sliderImages.count(), 3);
   for (const [index, img] of (await sliderImages.all()).entries()) {
-    await img.scrollIntoViewIfNeeded();
-    await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await img.elementHandle());
-    await img.evaluate(el => el.decode());
+    await decodeCapture(img);
     assert.equal(await img.evaluate(el => el.naturalWidth), index === 0 ? 808 : 720);
   }
   const sliderLinks = await slider.locator("a[href^='/source/']").evaluateAll(links => links.map(a => a.href));
@@ -810,8 +813,7 @@ async function checkCaptures(page) {
       const panels = nestedFigure.locator(".windows:visible > div");
       for (const [i, data] of [win.swiftui_positions_pt, win.positions_pt].entries()) {
         const img = panels.nth(i).locator("img");
-        await img.scrollIntoViewIfNeeded();
-        await img.evaluate(el => el.decode());
+        await decodeCapture(img);
         const [outer, column, row] = data["inner-edge"];
         assert.equal(await panels.nth(i).locator("small").innerText(), `Page ${outer} pt · Column ${column} pt · Row ${row} pt`);
       }
@@ -871,8 +873,7 @@ async function checkCaptures(page) {
           assert.equal(await shots.count(), 4);
           for (const img of await shots.all()) {
             assert.equal(await img.getAttribute("data-frame"), "shift-" + i);
-            await img.scrollIntoViewIfNeeded();
-            await img.evaluate(el => el.decode());
+            await decodeCapture(img);
           }
         }
         for (const mode of ["continuous", "circular"]) {
@@ -928,8 +929,7 @@ async function checkCaptures(page) {
     const lastRow = scrollCase.locator("img:visible");
     assert.equal(await lastRow.count(), 3);
     for (const img of await lastRow.all()) {
-      await img.scrollIntoViewIfNeeded();
-      await img.evaluate(el => el.decode());
+      await decodeCapture(img);
     }
     for (const link of await scrollCase.locator("a").all()) {
       const url = new URL(await link.getAttribute("href"), origin);
@@ -965,8 +965,7 @@ async function checkCaptures(page) {
       const images = fieldsFigure.locator("img:visible");
       assert.equal(await images.count(), 4);
       for (const img of await images.all()) {
-        await img.scrollIntoViewIfNeeded();
-        await img.evaluate(el => el.decode());
+        await decodeCapture(img);
         assert.equal(await img.getAttribute("data-step"), state);
         assert(await img.evaluate(el => el.naturalWidth === Number(el.getAttribute("width"))
           && el.naturalHeight === Number(el.getAttribute("height"))));
@@ -1008,8 +1007,7 @@ async function checkCaptures(page) {
       const images = historyFigure.locator("img:visible");
       assert.equal(await images.count(), 4);
       for (const img of await images.all()) {
-        await img.scrollIntoViewIfNeeded();
-        await img.evaluate(node => node.decode());
+        await decodeCapture(img);
         assert.equal(await img.getAttribute("data-step"), step);
       }
       const caption = await historyFigure.locator("figcaption").innerText();
@@ -1035,9 +1033,7 @@ async function checkCaptures(page) {
         for (const row of await rows.all()) {
           assert.equal(await row.getAttribute("data-sample"), key);
           const img = row.locator("img");
-          await img.scrollIntoViewIfNeeded();
-          await page.waitForFunction(node => node.complete && node.naturalWidth > 0, await img.elementHandle());
-          await img.evaluate(node => node.decode());
+          await decodeCapture(img);
         }
         for (const [index, score] of [[2, original], [3, current]]) {
           const delta = score.right_edge_delta_pt[key];
@@ -1057,8 +1053,7 @@ async function checkCaptures(page) {
       const pictures = searchFigure.locator("img:visible");
       assert.equal(await pictures.count(), 5);
       for (const img of await pictures.all()) {
-        await img.scrollIntoViewIfNeeded();
-        await img.evaluate(el => el.decode());
+        await decodeCapture(img);
         assert.equal(await img.getAttribute("class"), state);
       }
       const caption = await searchFigure.locator("figcaption").innerText();
@@ -1081,9 +1076,7 @@ async function checkCaptures(page) {
       const pictures = navFigure.locator("img:visible");
       assert.equal(await pictures.count(), state === "keyboard" ? 3 : 5);
       for (const img of await pictures.all()) {
-        await img.scrollIntoViewIfNeeded();
-        await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await img.elementHandle());
-        await img.evaluate(el => el.decode());
+        await decodeCapture(img);
         assert.equal(await img.getAttribute("class"), state);
       }
       const caption = await navFigure.locator("figcaption").innerText();
@@ -1111,8 +1104,7 @@ async function checkCaptures(page) {
     const dragShots = dragStudy.locator("img:visible");
     assert.equal(await dragShots.count(), 3);
     for (const shot of await dragShots.all()) {
-      await shot.scrollIntoViewIfNeeded();
-      await shot.evaluate(el => el.decode());
+      await decodeCapture(shot);
     }
     const dragWidths = await (await page.request.get(new URL(await dragStudy.locator("a").getAttribute("href"), origin).href)).json();
     assert(dragWidths.left.windows.held_rim_pt > dragWidths.left.windows.released_face_pt);
@@ -1133,8 +1125,7 @@ async function checkCaptures(page) {
       const pictures = form.locator("img:visible");
       assert.equal(await pictures.count(), appearance === "light" ? 5 : 4);
       for (const img of await pictures.all()) {
-        await img.scrollIntoViewIfNeeded();
-        await img.evaluate(el => el.decode());
+        await decodeCapture(img);
         assert.equal(await img.getAttribute("class"), state);
       }
       const text = await form.locator("figcaption").innerText();
@@ -1152,8 +1143,7 @@ async function checkCaptures(page) {
         await paths.locator('input[value="' + shape + '"]').check();
         const example = paths.locator(".backdrop img:visible");
         assert.equal(await example.getAttribute("data-path"), shape);
-        await example.scrollIntoViewIfNeeded();
-        await example.evaluate(el => el.decode());
+        await decodeCapture(example);
       }
       const links = await frame.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));
       const scores = (await (await page.request.get(links[0])).json())[appearance];
@@ -1165,8 +1155,7 @@ async function checkCaptures(page) {
         assert.equal(await images.count(), 4);
         for (const img of await images.all()) {
           assert.equal(await img.getAttribute("data-path"), step);
-          await img.scrollIntoViewIfNeeded();
-          await img.evaluate(el => el.decode());
+          await decodeCapture(img);
         }
         const text = await frame.locator("figcaption").innerText();
         assert(text.includes(scores.score.probes + " pointer checks"));
@@ -1193,8 +1182,7 @@ async function checkCaptures(page) {
         assert.equal(await images.count(), appearance === "light" ? 5 : 4);
         for (const img of await images.all()) {
           assert.equal(await img.getAttribute("data-settings"), step);
-          await img.scrollIntoViewIfNeeded();
-          await img.evaluate(el => el.decode());
+          await decodeCapture(img);
         }
         assert.equal(await figure.locator("figcaption [data-settings]:visible").getAttribute("data-settings"), step);
       }
@@ -1210,8 +1198,7 @@ async function checkCaptures(page) {
         assert.equal(await images.count(), 2);
         for (const img of await images.all()) {
           assert.equal(await img.getAttribute("data-settings-access"), state);
-          await img.scrollIntoViewIfNeeded();
-          await img.evaluate(el => el.decode());
+          await decodeCapture(img);
         }
         assert.equal(await study.locator("figcaption p:visible").getAttribute("data-settings-access"), state);
       }
@@ -1225,8 +1212,7 @@ async function checkCaptures(page) {
       const captures = study.locator("img");
       assert.equal(await captures.count(), 2);
       for (const frame of await captures.all()) {
-        await frame.scrollIntoViewIfNeeded();
-        await frame.evaluate(img => img.decode());
+        await decodeCapture(frame);
       }
     }
     {
@@ -1238,8 +1224,7 @@ async function checkCaptures(page) {
         assert.equal(await images.count(), 2);
         for (const img of await images.all()) {
           assert.equal(await img.getAttribute("data-access"), state);
-          await img.scrollIntoViewIfNeeded();
-          await img.evaluate(el => el.decode());
+          await decodeCapture(img);
         }
         assert((await study.locator("figcaption").innerText()).includes(report.assistive_actions[state].focus[1]));
       }
@@ -1260,8 +1245,7 @@ async function checkCaptures(page) {
         assert.equal(await images.count(), appearance === "light" ? 5 : 4);
         for (const img of await images.all()) {
           assert.equal(await img.locator("..").getAttribute("data-action"), state);
-          await img.scrollIntoViewIfNeeded();
-          await img.evaluate(el => el.decode());
+          await decodeCapture(img);
         }
         assert.equal(await figure.locator("figcaption [data-action]:visible").getAttribute("data-action"), state);
       }
@@ -1273,8 +1257,7 @@ async function checkCaptures(page) {
         const panel = study.locator("figure:visible [data-contour]:visible");
         assert.equal(await panel.getAttribute("data-contour"), state);
         const image = panel.locator("img");
-        await image.scrollIntoViewIfNeeded();
-        await image.evaluate(el => el.decode());
+        await decodeCapture(image);
       }
     }
     {
@@ -1290,8 +1273,7 @@ async function checkCaptures(page) {
         assert.equal(await figure.locator('[data-phase="' + phase + '"]:visible').count(), 4);
       }
       for (const image of await figure.locator("img").all()) {
-        await image.scrollIntoViewIfNeeded();
-        await image.evaluate(el => el.decode());
+        await decodeCapture(image);
       }
     }
     {
@@ -1302,8 +1284,7 @@ async function checkCaptures(page) {
         const images = figure.locator("img:visible");
         assert.equal(await images.count(), appearance === "light" ? 3 : 2);
         for (const img of await images.all()) {
-          await img.scrollIntoViewIfNeeded();
-          await img.evaluate(el => el.decode());
+          await decodeCapture(img);
         }
         const expected = state === "committed" ? "Lagoon" : "Lake";
         assert((await figure.locator("small:visible").allTextContents()).every(line => line.includes(expected + " selected")));
@@ -1322,8 +1303,7 @@ async function checkCaptures(page) {
         assert.equal(await images.count(), appearance === "light" ? 5 : 4);
         for (const img of await images.all()) {
           assert.equal(await img.locator("..").getAttribute("data-step"), state);
-          await img.scrollIntoViewIfNeeded();
-          await img.evaluate(el => el.decode());
+          await decodeCapture(img);
         }
         assert.equal(await figure.locator("figcaption [data-step]:visible").getAttribute("data-step"), state);
         const caption = await figure.locator("figcaption").innerText();
@@ -1399,9 +1379,7 @@ async function checkCaptures(page) {
         await fills.locator('input[value="' + shape + '"]').check();
         const example = fills.locator(".backdrop img:visible");
         assert.equal(await example.getAttribute("data-fill"), shape);
-        await example.scrollIntoViewIfNeeded();
-        await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await example.elementHandle());
-        await example.evaluate(el => el.decode());
+        await decodeCapture(example);
       }
       const links = await frame.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));
       const scores = (await (await page.request.get(links[0])).json())[appearance];
@@ -1413,9 +1391,7 @@ async function checkCaptures(page) {
         assert.equal(await images.count(), 4);
         for (const img of await images.all()) {
           assert.equal(await img.getAttribute("data-fill"), step);
-          await img.scrollIntoViewIfNeeded();
-          await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await img.elementHandle());
-          await img.evaluate(el => el.decode());
+          await decodeCapture(img);
         }
         const text = await frame.locator("figcaption").innerText();
         const key = step === "translucent" ? "translucent" : "opaque";
@@ -1440,8 +1416,7 @@ async function checkCaptures(page) {
         const pair = figure.locator("img:visible");
         assert.equal(await pair.count(), stage === "edge" ? 3 : 2);
         for (const [index, img] of (await pair.all()).entries()) {
-          await img.scrollIntoViewIfNeeded();
-          await img.evaluate(el => el.decode());
+          await decodeCapture(img);
           assert.equal(await img.evaluate(el => el.naturalWidth), width * (index ? 1 : 2));
           assert.equal(await img.evaluate(el => el.closest("a").href), await img.evaluate(el => el.currentSrc));
         }
@@ -1467,8 +1442,7 @@ async function checkCaptures(page) {
         assert.equal(await images.count(), 4);
         for (const img of await images.all()) {
           assert.equal(await img.getAttribute("data-adaptive"), step);
-          await img.scrollIntoViewIfNeeded();
-          await img.evaluate(el => el.decode());
+          await decodeCapture(img);
         }
         const caption = await frame.locator("figcaption").innerText();
         const { ancestor, window } = scores.swiftui.states[step].bars;
@@ -1490,8 +1464,7 @@ async function checkCaptures(page) {
         assert.equal(await images.count(), 4);
         for (const img of await images.all()) {
           assert.equal(await img.getAttribute("data-split"), step);
-          await img.scrollIntoViewIfNeeded();
-          await img.evaluate(el => el.decode());
+          await decodeCapture(img);
         }
         const caption = await frame.locator("figcaption").innerText();
         const [width, height] = scores.swiftui.leading_sizes_pt[step];
@@ -1511,9 +1484,7 @@ async function checkCaptures(page) {
       assert.equal(await figure.locator("img:visible").count(), 5);
       assert.equal(await figure.locator("img." + size + ":visible").count(), 5);
       for (const image of await figure.locator("img:visible").all()) {
-        await image.scrollIntoViewIfNeeded();
-        await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await image.elementHandle());
-        await image.evaluate(el => el.decode());
+        await decodeCapture(image);
       }
       const text = await figure.innerText();
       assert(text.includes(native.swiftui.states[size].spacers_pt[0].toString()));
@@ -1534,9 +1505,7 @@ async function checkCaptures(page) {
     assert(await stepped.evaluate((el, theme) => el.classList.contains("capture-" + theme), appearance));
     assert.equal(await stepped.locator("img").count(), 3);
     for (const img of await stepped.locator("img").all()) {
-      await img.scrollIntoViewIfNeeded();
-      await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await img.elementHandle());
-      await img.evaluate(el => el.decode());
+      await decodeCapture(img);
       assert.equal(await img.evaluate(el => el.naturalWidth), 280);
     }
     const steppedURL = await stepped.locator("a").first().evaluate(link => link.href);
@@ -1548,9 +1517,7 @@ async function checkCaptures(page) {
     const stills = tracking.locator("img");
     assert.equal(await stills.count(), 3);
     for (const img of await stills.all()) {
-      await img.scrollIntoViewIfNeeded();
-      await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await img.elementHandle());
-      await img.evaluate(el => el.decode());
+      await decodeCapture(img);
       assert.equal(await img.evaluate(el => el.naturalWidth), 720);
     }
     assert((await tracking.innerText()).includes("20 pt"));
@@ -1635,8 +1602,7 @@ async function checkCaptures(page) {
     await timerStudy.locator('input[value="windows"]').check();
     const wakeDetails = timerStudy.locator("figure:visible");
     for (const img of await wakeDetails.locator("img").all()) {
-      await img.scrollIntoViewIfNeeded();
-      await img.evaluate(el => el.decode());
+      await decodeCapture(img);
       assert.equal(await img.evaluate(el => el.naturalWidth), 360);
     }
     assert.equal(await wakeDetails.locator("img").count(), 2);
@@ -1690,8 +1656,7 @@ async function checkCaptures(page) {
       assert.equal(await figures.count(), 1);
       assert.equal(await figures.locator("img").count(), 2);
       for (const img of await figures.locator("img").all()) {
-        await img.scrollIntoViewIfNeeded();
-        await img.evaluate(el => el.decode());
+        await decodeCapture(img);
       }
       assert((await figures.innerText()).includes("Windows measured"));
     }
@@ -1721,9 +1686,7 @@ async function checkCaptures(page) {
         }
         for (const img of await figure.locator("img").all()) {
           // A checked radio can be in view while its lazy capture is still offscreen.
-          await img.scrollIntoViewIfNeeded();
-          await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await img.elementHandle());
-          await img.evaluate(el => el.decode());
+          await decodeCapture(img);
           const windowsLink = links && (await img.getAttribute("alt")).startsWith("Glassloom on Windows,");
           assert.equal(await img.evaluate(el => el.naturalWidth), windowsLink ? 360 : 720);
         }
@@ -1786,8 +1749,7 @@ async function checkCaptures(page) {
           });
         }));
         for (const img of await shown.locator("img").all()) {
-          await img.scrollIntoViewIfNeeded();
-          await img.evaluate(el => el.decode());
+          await decodeCapture(img);
           assert.equal(await img.evaluate(el => el.naturalWidth), 720);
         }
       }
@@ -1799,8 +1761,7 @@ async function checkCaptures(page) {
       assert.equal(await still.count(), 1);
       assert.equal(await still.getAttribute("class"), "capture-" + appearance);
       assert.equal(await surfaceRecovery.locator("figure:visible").getAttribute("data-capture"), key);
-      await still.scrollIntoViewIfNeeded();
-      await still.evaluate(img => img.decode());
+      await decodeCapture(still);
       assert.equal(await still.evaluate(img => img.naturalWidth), 1400);
     }
     const sheet = page.locator(`#glass-sheet .mac-panel .capture-${appearance}`);
@@ -2160,8 +2121,7 @@ async function checkCaptures(page) {
         const frames = figure.locator("img:visible");
         assert.equal(await frames.count(), 2);
         for (const [index, img] of (await frames.all()).entries()) {
-          await img.scrollIntoViewIfNeeded();
-          await img.evaluate(el => el.decode());
+          await decodeCapture(img);
           assert.equal(await img.evaluate(el => el.naturalWidth), index ? 360 : 720);
         }
         assert.equal(await figure.locator("figcaption > ." + stage + ":visible").count(), 1);
@@ -2280,9 +2240,7 @@ async function checkCaptures(page) {
     assert((await contour.innerText()).includes(after.profile_mae_pt.toFixed(2)));
     const rim = page.locator(`#toolbar-rim .capture-${appearance}`);
     const detail = rim.locator("picture img");
-    await detail.scrollIntoViewIfNeeded();
-    await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await detail.elementHandle());
-    await detail.evaluate(img => img.decode());
+    await decodeCapture(detail);
     assert.equal(await detail.evaluate(img => img.naturalWidth), 336);
     assert.notEqual(await detail.evaluate(img => img.currentSrc), await rim.locator("a").first().evaluate(a => a.href));
     const measurements = await (await page.request.get(await rim.locator("figcaption a").evaluate(el => el.href))).json();
@@ -2323,9 +2281,7 @@ async function checkCaptures(page) {
     for (const study of studies) {
       const image = study.locator(`.capture-${appearance} img:visible`);
       assert(await image.isVisible());
-      await image.scrollIntoViewIfNeeded();
-      await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await image.elementHandle());
-      await image.evaluate(img => img.decode());
+      await decodeCapture(image);
       assert.equal(await study.locator("figure:visible").count(), 1);
     }
     const lines = page.locator("#toolbar-lines");
