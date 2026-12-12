@@ -85,10 +85,15 @@ elif [ "${1:-}" = --library ]; then
     elif [ "${1:-}" = --settings ]; then library_settings=1; shift
     elif [ "${1:-}" = --orca ]; then
         library_settings=orca; shift
+        isolated_keymap=0
         case "${1:-}" in
             x11|wayland) orca_backend=$1; shift ;;
             *) echo 'Expected --library --orca x11 or --library --orca wayland' >&2; exit 2 ;;
         esac
+        if [ "${1:-}" = --isolated-keymap ]; then
+            [ "$orca_backend" = wayland ] || { echo '--isolated-keymap requires Wayland' >&2; exit 2; }
+            isolated_keymap=1; shift
+        fi
     elif [ "${1:-}" = --settings-return ]; then library_settings=return; shift; fi
 elif [ "${1:-}" = --search ]; then
     example=search
@@ -266,7 +271,7 @@ if [ "$library_settings" = orca ]; then
     status=0
     for scale in 1 2; do
         dir="$out/$backend-$scale"
-        run_window -e GLASS_LIBRARY=1 -e GLASS_LIBRARY_SETTINGS=orca || status=$?
+        run_window -e GLASS_LIBRARY=1 -e GLASS_LIBRARY_SETTINGS=orca -e GLASS_ORCA_ISOLATED_KEYMAP="$isolated_keymap" || status=$?
     done
     echo "Orca speech reports and monitor recordings in $out"
     exit "$status"

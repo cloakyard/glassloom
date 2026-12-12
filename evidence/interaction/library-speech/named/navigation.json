@@ -1,0 +1,146 @@
+{
+  "dark/wayland-1": {
+    "filtered": [
+      "entry",
+      "Find places"
+    ],
+    "tab": [
+      "tree",
+      "Places"
+    ],
+    "pine": [
+      "tree item",
+      "Pine"
+    ],
+    "restored": [
+      "tree item",
+      "Pine"
+    ]
+  },
+  "dark/wayland-2": {
+    "filtered": [
+      "entry",
+      "Find places"
+    ],
+    "tab": [
+      "tree",
+      "Places"
+    ],
+    "pine": [
+      "tree item",
+      "Pine"
+    ],
+    "restored": [
+      "tree item",
+      "Pine"
+    ]
+  },
+  "dark/x11-1": {
+    "filtered": [
+      "entry",
+      "Find places"
+    ],
+    "tab": [
+      "tree",
+      "Places"
+    ],
+    "pine": [
+      "tree item",
+      "Pine"
+    ],
+    "restored": [
+      "tree item",
+      "Pine"
+    ]
+  },
+  "dark/x11-2": {
+    "filtered": [
+      "entry",
+      "Find places"
+    ],
+    "tab": [
+      "tree",
+      "Places"
+    ],
+    "pine": [
+      "tree item",
+      "Pine"
+    ],
+    "restored": [
+      "tree item",
+      "Pine"
+    ]
+  },
+  "light/wayland-1": {
+    "filtered": [
+      "entry",
+      "Find places"
+    ],
+    "tab": [
+      "tree",
+      "Places"
+    ],
+    "pine": [
+      "tree item",
+      "Pine"
+    ],
+    "restored": [
+      "tree item",
+      "Pine"
+    ]
+  },
+  "light/wayland-2": {
+    "filtered": [
+      "entry",
+      "Find places"
+    ],
+    "tab": [
+      "tree",
+      "Places"
+    ],
+    "pine": [
+      "tree item",
+      "Pine"
+    ],
+    "restored": [
+      "tree item",
+      "Pine"
+    ]
+  },
+  "light/x11-1": {
+    "filtered": [
+      "entry",
+      "Find places"
+    ],
+    "tab": [
+      "tree",
+      "Places"
+    ],
+    "pine": [
+      "tree item",
+      "Pine"
+    ],
+    "restored": [
+      "tree item",
+      "Pine"
+    ]
+  },
+  "light/x11-2": {
+    "filtered": [
+      "entry",
+      "Find places"
+    ],
+    "tab": [
+      "tree",
+      "Places"
+    ],
+    "pine": [
+      "tree item",
+      "Pine"
+    ],
+    "restored": [
+      "tree item",
+      "Pine"
+    ]
+  }
+}
