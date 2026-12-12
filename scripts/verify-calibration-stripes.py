@@ -41,12 +41,12 @@ def read_grid(path, theme):
     return np.stack([window[y:y+128, x:x+320] for y in rows for x in (48, 388, 728)][:17])
 
 
-def playback_tiles(directory, theme, offsets=OFFSETS):
+def playback_tiles(directory, theme, offsets=OFFSETS, *, prefix=""):
     """Preserve all three rows without scaling or resampling."""
     sequence = []
     first = None
     for offset in offsets:
-        window, rows = bands(directory / f"{offset:02}.png", theme)
+        window, rows = bands(directory / f"{prefix}{offset:02}.png", theme)
         if len(rows) != 3 or (first is not None and not np.array_equal(first, rows)):
             raise ValueError("Keep all three playback lanes at the same position")
         first = rows

@@ -285,7 +285,7 @@ Each row averages nine positions, three per photograph. Errors are mean absolute
 | Dark | Filter | 5.884 | 7.416 | 7.799 | 7.309 | 0.876 |
 | Dark | Both | 5.864 | 7.406 | 7.789 | 7.291 | 0.877 |
 
-The filter has the larger effect on paint order. On the light coffee photo at a 64 pt shift, order error rose from 9.293 to 10.068 with filtering alone. With both controls enabled, light order correlation fell at all nine positions. In dark mode the combined edit lowered mean crossing error from 7.952 to 7.789, with a regression on the same coffee position. Keep the settings opt-in. Test intermediate amounts on the light crossing alongside the [stripe measurements](#group-edge-control) before changing either default.
+The filter has the larger effect on paint order. On the light coffee photo at a 64 pt shift, order error rose from 9.293 to 10.068 with filtering alone. With both controls enabled, light order correlation fell at all nine positions. In dark mode the combined edit lowered mean crossing error from 7.952 to 7.789, with a regression on the same coffee position. Keep the settings opt-in. The [filter sweep](#filter-by-appearance) tests intermediate amounts on the same crossings and stripes.
 
 ### Gap sweep and return
 
@@ -305,3 +305,46 @@ python3 scripts/verify-calibration-layers.py --check-recorded
 ```
 
 To rebuild the small workbench atlases from the original [light](../../interaction/field/light/swiftui/frames.webp) and [dark](../../interaction/field/dark/swiftui/frames.webp) recordings, run `python3 scripts/verify-calibration-layers.py --prepare-references`. The layout comes from [field.csv](../../../reference/groups/field.csv).
+
+## Filter by appearance
+
+The [paired profile](filter/paired.calibration) sets group edge falloff to 1 in both appearances. The filter is 32/255 in light and 255/255 in dark. We chose the strongest tested filter in each appearance that kept mean paint order error at or below the original mean and reduced both mean and peak displacement error in the outer 2 pt. This is an experimental choice for these fixtures. Both parameters still default to 0.
+
+We used the [overlapping toolbars](#overlapping-toolbars) and [group edge](#group-edge-control) measurements on 2× X11 with software Vulkan. All runs kept group refraction scale at 1 and the gap at 8 pt. The 162 Layers windows cover three photographs at three shifts in both appearances and nine filter settings. The 594 Stripes windows cover the same settings and appearances at 33 successive 1 pt positions, including the return. The SwiftUI photo references use the sRGB conversion described above.
+
+**Order** is the mean absolute error in the change when the groups swap paint order, averaged across nine photo positions. **Mean** and **Peak** describe the absolute error of the stripe displacement in the outer 2 pt, in points. **Rim** measures stripe color error. Order and rim are channel levels out of 255. Lower is better in every column. The original row has both controls at zero. Every numbered row has full falloff and the indicated filter byte.
+
+| Filter | Light order | Mean | Peak | Rim | Dark order | Mean | Peak | Rim |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original | 10.130 | 0.228 | 0.426 | 8.209 | 7.547 | 0.335 | 0.483 | 7.835 |
+| 0 | 10.090 | 0.111 | 0.260 | 8.004 | 7.527 | 0.188 | 0.325 | 7.609 |
+| 32 | 10.105 | 0.114 | 0.247 | 7.991 | 7.499 | 0.171 | 0.311 | 7.586 |
+| 64 | 10.138 | 0.120 | 0.234 | 7.978 | 7.474 | 0.156 | 0.299 | 7.566 |
+| 96 | 10.151 | 0.116 | 0.221 | 7.948 | 7.435 | 0.149 | 0.285 | 7.507 |
+| 128 | 10.164 | 0.116 | 0.222 | 7.907 | 7.390 | 0.141 | 0.283 | 7.417 |
+| 160 | 10.196 | 0.118 | 0.230 | 7.878 | 7.355 | 0.145 | 0.287 | 7.340 |
+| 192 | 10.246 | 0.117 | 0.231 | 7.860 | 7.332 | 0.148 | 0.287 | 7.286 |
+| 224 | 10.307 | 0.114 | 0.229 | 7.849 | 7.313 | 0.148 | 0.297 | 7.251 |
+| 255 | 10.387 | 0.120 | 0.239 | 7.824 | 7.291 | 0.154 | 0.344 | 7.176 |
+
+In light mode, reducing filtering from 255 to 32 brought order error down from 10.387 to 10.105. Peak displacement error rose from 0.239 to 0.247 pt and rim error rose from 7.824 to 7.991. Four of the nine light positions still have higher order error than the original. In dark mode the full filter gave the lowest mean order and rim errors. The 128 setting gave lower displacement errors. At a 64 pt shift on Coffee, dark order error rose from the original 9.320 to 9.439 with full filtering. See the [per-position scores and stripe phases](filter/results.json).
+
+### Check the profile in a running app
+
+The [workbench](../../../docs/integration.md#tune-glass-by-appearance) at `7af8048b` loaded the paired file in [light mode](filter/light-load.png). Pressing **B** restored the original specimen. **S** still [saved both edits](filter/saved.calibration). After a second **B**, changing the desktop appearance selected the [dark profile](filter/dark-auto.png) without a reload. **R** followed by **S** [reset dark alone](filter/reset.calibration). Switching back to light retained the 32/255 edit.
+
+We reloaded the saved pair and then tried a v1 file with both values set to 1. In ten Layers captures, all four live crops at Coffee step 0 matched the corresponding independent captures or original defaults exactly. The SwiftUI reference tiles also matched. In two Stripes captures, both recorded lanes and the live lane at step 0 matched the single-profile runs. The [Windows build](https://github.com/cloakyard/glassloom/actions/runs/48955261987) passed the profile and recording tests and D3D11 WARP readback. The sweep measures paused Linux rendering. Native moving text, changing gaps, timing and physical GPUs remain open.
+
+### Reproduce the filter sweep
+
+Use the focused 2× Linux workbench with the pointer outside the controls, standard contrast and transparency, and the default window size. For each appearance and each numbered row above, set `group.edge.falloff=1` and `group.edge.filter` to the filter byte divided by 255. Load the profile with **L**. Let the window repaint before saving each unscaled client PNG.
+
+- In **Layers**, capture Coffee, Cat and Rocket at steps 000, 032 and 064. Use filenames like `light-coffee-32-000.png`, `dark-chelsea-128-032.png` and `dark-rocket-255-064.png`.
+- In **Stripes** playback, start at step 00 and press **]** once between captures through step 32. Use names like `light-32-00.png` and `dark-255-32.png`.
+
+The first run repeated an adjacent filter setting at light steps 23, 27 and 30. We repeated all nine settings at those steps with a longer wait. Only the three duplicates changed. The verifier rejects duplicate levels at each position, checks the fixed reference tiles and compares endpoints with the previous Linux runs. Each lossless WebP stores the bytewise XOR of the live crops against the falloff-only Layers crops or the fully filtered Stripes crops. The commands below rebuild the scores from new captures and regrade the committed crops respectively.
+
+```sh
+python3 scripts/verify-calibration-filter.py --capture target/filter-photos target/filter-stripes --output target/filter-results
+python3 scripts/verify-calibration-filter.py --check-recorded
+```
