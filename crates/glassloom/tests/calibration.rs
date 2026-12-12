@@ -1,8 +1,37 @@
 //! Exercise the development API independently of the published 0.1.0 consumer.
 use glassloom::{
-    GlassCalibration, GlassParameter, GlassSliderThumb, GlassSurface,
+    GlassCalibration, GlassParameter, GlassSliderThumb, GlassSliderThumbFrame, GlassSurface,
     gpui::{App, Bounds, Hsla, Pixels, Point, Window},
 };
+use std::time::{Duration, Instant};
+
+#[test]
+fn a_saved_drag_can_be_repainted_after_release() {
+    use glassloom::gpui::px;
+
+    let start = Instant::now();
+    let mut thumb = GlassSliderThumb::default();
+    thumb.press_at(px(20.), start);
+    thumb.move_at(px(65.), start + Duration::from_millis(200));
+    let turn = start + Duration::from_millis(225);
+    let frame: GlassSliderThumbFrame = thumb.sample_at(turn, false);
+    thumb.release_at(turn);
+    let settled = thumb.sample_at(turn + Duration::from_secs(1), false);
+
+    let defaults = GlassCalibration::default();
+    let mut flat = defaults;
+    flat.set(GlassParameter::ThumbStretch, 0.).unwrap();
+    assert!(frame.size(&defaults).width > frame.size(&flat).width);
+    assert_eq!(settled.size(&defaults), settled.size(&flat));
+    let _: fn(
+        GlassSliderThumbFrame,
+        Point<Pixels>,
+        Hsla,
+        GlassSurface,
+        &mut Window,
+        &GlassCalibration,
+    ) = GlassSliderThumbFrame::paint;
+}
 
 #[test]
 fn calibration_profiles_are_validated_and_portable() {
