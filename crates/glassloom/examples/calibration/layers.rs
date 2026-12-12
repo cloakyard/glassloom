@@ -13,7 +13,6 @@ const TEXT: usize = PHOTOS.len();
 const STEPS: usize = 128;
 const STEP_MS: f64 = 10.; // Clock defaults to quarter speed, i.e. 40 ms per point.
 const END: f64 = STEPS as f64 * STEP_MS;
-const ORDERS: [&str; 2] = ["left-right", "right-left"];
 
 #[derive(Clone, Copy)]
 pub(super) enum Command {
@@ -58,8 +57,7 @@ fn reference(scene: usize, offset: usize, gap: f32) -> Option<usize> {
     (scene < TEXT && gap == 8. && matches!(offset, 0 | 32 | 64)).then_some(scene * 3 + offset / 32)
 }
 
-// Decode off the UI thread. The CSV is authoritative for tile positions in
-// the Mac atlas. Use the raster text as a live stress test only. The Mac
+// Decode off the UI thread. Use raster text as a live stress test only. The Mac
 // "live" frames contain typeset text with different rasterization.
 struct Assets<T> {
     paper: Vec<T>,
@@ -78,33 +76,16 @@ fn load(dark: bool) -> Result<Assets<RgbaImage>, String> {
         let path = root.join(format!("reference/groups/{name}.png"));
         paper.push(read(&path)?.into_rgba8());
     }
-    let atlas = read(&root.join(format!(
-        "evidence/interaction/field/{theme}/swiftui/frames.webp"
-    )))?;
-    let manifest = std::fs::read_to_string(root.join("reference/groups/field.csv"))
-        .map_err(|e| format!("Layer positions · {e}"))?;
-    let names: Vec<_> = manifest
-        .lines()
-        .skip(1)
-        .filter_map(|s| s.split_once(','))
-        .collect();
-    if (atlas.width(), atlas.height()) != (400, 168 * names.len() as u32) {
+    // GlassImage expects sRGB. The verifier uses field.csv and the embedded
+    // display profile to prepare only the native positions shown here.
+    let atlas = read(&root.join(format!("reference/groups/field-{theme}-srgb.webp")))?;
+    let rows = PHOTOS.len() as u32 * 3;
+    if (atlas.width(), atlas.height()) != (800, 168 * rows) {
         return Err("Unexpected SwiftUI layer atlas size".into());
     }
-    let mut pairs = Vec::new();
-    for photo in PHOTOS {
-        for offset in [0, 32, 64] {
-            let crop = |order: &str| {
-                let key = format!("{photo}-{offset:02}-{order}");
-                let index = names
-                    .iter()
-                    .position(|&(s, pt)| s == key && pt.parse() == Ok(offset))
-                    .ok_or_else(|| format!("Missing SwiftUI sample {key}"))?;
-                Ok::<_, String>(atlas.crop_imm(0, index as u32 * 168, 400, 168).into_rgba8())
-            };
-            pairs.push([crop(ORDERS[0])?, crop(ORDERS[1])?]);
-        }
-    }
+    let pairs = (0..rows)
+        .map(|row| [0, 400].map(|x| atlas.crop_imm(x, row * 168, 400, 168).into_rgba8()))
+        .collect();
     Ok(Assets { paper, pairs })
 }
 

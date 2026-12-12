@@ -12,13 +12,12 @@ on:
       - 'crates/glassloom/tests/d3d11.rs'
       - 'crates/glassloom/examples/calibration.rs'
       - 'crates/glassloom/examples/calibration/**'
-      - 'reference/groups/field.csv'
+      - 'reference/groups/field-*-srgb.webp'
       - 'reference/groups/coffee.png'
       - 'reference/groups/chelsea.png'
       - 'reference/groups/rocket.png'
       - 'reference/groups/page-light.png'
       - 'reference/groups/page-dark.png'
-      - 'evidence/interaction/field/*/swiftui/frames.webp'
       - 'evidence/interaction/refraction/scroll-repeat/**'
       - 'evidence/interaction/slider/motion/light/**'
       - 'evidence/interaction/slider/motion/dark/**'
@@ -162,13 +161,12 @@ jobs:
             /reference/interaction/shapes.points
             /reference/interaction/forms.points
             /reference/interaction/sidebar*.steps
-            /reference/groups/field.csv
+            /reference/groups/field-*-srgb.webp
             /reference/groups/coffee.png
             /reference/groups/chelsea.png
             /reference/groups/rocket.png
             /reference/groups/page-light.png
             /reference/groups/page-dark.png
-            /evidence/interaction/field/*/swiftui/frames.webp
             /evidence/interaction/refraction/scroll-repeat/
             /evidence/interaction/slider/motion/light/
             /evidence/interaction/slider/motion/dark/
