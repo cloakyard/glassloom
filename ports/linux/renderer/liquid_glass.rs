@@ -80,29 +80,77 @@ fn backdrop_regions(
 
 type PipelineSlot = std::sync::Arc<std::sync::OnceLock<gpu::RenderPipeline>>;
 
-/// Only the pipeline can be shared before the worker submits its private draw.
-/// If input arrives early, either thread can initialize this slot. The first
-/// real frame never waits on the worker's queue submission or target handoff.
-#[derive(Clone)]
+/// One worker per window. A live target can take the pipeline slots before
+/// either private draw finishes, without waiting for the worker to return.
 pub(crate) struct Warmup {
     format: gpu::TextureFormat,
+    software: bool,
+    lifted: Option<PipelineSlot>,
     surface: Option<PipelineSlot>,
+    prepared: std::sync::OnceLock<GlassTarget>,
 }
 
 impl Warmup {
-    pub(crate) fn new(format: gpu::TextureFormat, kind: gpui::GlassPreparation) -> Self {
+    pub(crate) fn new(
+        format: gpu::TextureFormat,
+        software: bool,
+        kinds: gpui::GlassPreparation,
+    ) -> Self {
+        let slot = |kind| (software && kinds.contains(kind)).then(PipelineSlot::default);
         Self {
             format,
-            surface: (kind == gpui::GlassPreparation::Surface).then(PipelineSlot::default),
+            software,
+            lifted: slot(gpui::GlassPreparation::LIFTED),
+            surface: slot(gpui::GlassPreparation::SURFACE),
+            prepared: Default::default(),
         }
     }
 
-    pub(crate) fn share_surface(&self, target: &mut GlassTarget) {
-        if self.format == target.snapshot.format()
-            && let (Some(slot), Some(ordinary)) = (&self.surface, &mut target.ordinary)
-        {
+    pub(crate) fn share_pipelines(&self, target: &mut GlassTarget) {
+        if self.format != target.snapshot.format() {
+            return;
+        }
+        if let Some(slot) = &self.lifted {
+            target.lifted = Some(slot.clone());
+        }
+        if let (Some(slot), Some(ordinary)) = (&self.surface, &mut target.ordinary) {
             *ordinary = slot.clone();
         }
+    }
+
+    pub(crate) fn ready(&self) -> Option<&GlassTarget> {
+        self.prepared.get()
+    }
+
+    pub(crate) fn prepare(&self, device: &gpu::Device, queue: &gpu::Queue) -> &GlassTarget {
+        self.prepared.get_or_init(|| {
+            let mut target =
+                GlassTarget::new(device, (16, 16), self.format, false, self.software, None);
+            self.share_pipelines(&mut target);
+            if let Some(slot) = &self.lifted {
+                slot.get_or_init(|| {
+                    let (shared, _) = include_str!("glass.wgsl")
+                        .split_once("@fragment fn fragment(")
+                        .expect("glass fragment entry point");
+                    let source = [shared, include_str!("lifted.wgsl")].concat();
+                    lens_pipeline(device, self.format, &source, false)
+                });
+            }
+            // Hardware uses the general shader. Only software has two variants.
+            target.submit_probe(device, queue, self.lifted.is_some() || !self.software);
+            target
+        })
+    }
+
+    pub(crate) fn prepare_remaining(&self, device: &gpu::Device, queue: &gpu::Queue) -> bool {
+        if self.lifted.is_some()
+            && self.surface.is_some()
+            && let Some(target) = self.ready()
+        {
+            target.submit_probe(device, queue, false);
+            return true;
+        }
+        false
     }
 }
 
@@ -117,7 +165,7 @@ pub(crate) struct GlassTarget {
     // Software renderers prepare the requested single-lens variant. Keep
     // the general pipeline lazy and share compiled pipelines across resizes.
     lens: PipelineSlot,
-    lifted: Option<gpu::RenderPipeline>,
+    lifted: Option<PipelineSlot>,
     ordinary: Option<PipelineSlot>,
 }
 
@@ -374,27 +422,10 @@ impl GlassTarget {
         }
     }
 
-    // Some Vulkan drivers compile at the first actual draw. Submit both
-    // passes on a private 16 px scene (all five mip levels), never a surface
-    // view. No readback, poll, extra presentation or animation frame.
-    pub(crate) fn prepare(
-        device: &gpu::Device,
-        queue: &gpu::Queue,
-        software: bool,
-        warmup: &Warmup,
-    ) -> Self {
-        let format = warmup.format;
-        let mut target = Self::new(device, (16, 16), format, false, software, None);
-        warmup.share_surface(&mut target);
-        let lifted = warmup.surface.is_none();
-        if software && lifted {
-            let (shared, _) = include_str!("glass.wgsl")
-                .split_once("@fragment fn fragment(")
-                .expect("glass fragment entry point");
-            let source = [shared, include_str!("lifted.wgsl")].concat();
-            target.lifted = Some(lens_pipeline(device, format, &source, false));
-        }
-        let scene = &target.intermediate.as_ref().unwrap().0;
+    // Some Vulkan drivers defer compilation to the first actual draw. Use
+    // the worker's private 16 px scene (all five mip levels), never a surface.
+    fn submit_probe(&self, device: &gpu::Device, queue: &gpu::Queue, lifted: bool) {
+        let scene = &self.intermediate.as_ref().unwrap().0;
         let mut encoder = device.create_command_encoder(&Default::default());
         drop(pass(
             &mut encoder,
@@ -405,7 +436,7 @@ impl GlassTarget {
             Default::default(),
             gpui::size(gpui::ScaledPixels(16.), gpui::ScaledPixels(16.)),
         );
-        target.draw(
+        self.draw(
             device,
             &mut encoder,
             scene,
@@ -447,7 +478,6 @@ impl GlassTarget {
             let end = std::time::SystemTime::now();
             eprintln!("switch submit_us={}..{}", micros(start), micros(end));
         }
-        target
     }
 
     pub(crate) fn target<'a>(&'a self, frame: &'a gpu::TextureView) -> &'a gpu::TextureView {
@@ -576,7 +606,7 @@ impl GlassTarget {
             usage: gpu::BufferUsages::UNIFORM,
         });
         let standalone = standalone(lens);
-        let selected = if let Some(lifted) = &self.lifted
+        let selected = if let Some(lifted) = self.lifted.as_ref().and_then(|slot| slot.get())
             && standalone
             && !lens.vertical
             && lens.bend < 0.

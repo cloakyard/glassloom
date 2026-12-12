@@ -222,28 +222,64 @@ impl Probe {
                "full_downsampled":2*pixels(&entire[1..]),"trials":trials})
     }
 
+    fn check_preparation(&self) {
+        use gpui::GlassPreparation as Request;
+        use std::sync::Arc;
+        let format = gpu::TextureFormat::Rgba8Unorm;
+        // The menu can open before the worker publishes the lens, between
+        // its two submissions, or after both. Keep each ordering deterministic.
+        for input in 0..=2 {
+            let warmup = Warmup::new(format, true, Request::LIFTED | Request::SURFACE);
+            let mut live = GlassTarget::new(&self.device, (16, 16), format, false, true, None);
+            warmup.share_pipelines(&mut live);
+            let surface = live.ordinary.as_ref().unwrap();
+            let lifted = live.lifted.as_ref().unwrap();
+            assert!(warmup.ready().is_none() && lifted.get().is_none());
+            if input == 0 {
+                live.submit_probe(&self.device, &self.queue, false);
+            }
+            warmup.prepare(&self.device, &self.queue);
+            let ready = warmup.ready().unwrap();
+            assert!(lifted.get().is_some());
+            assert_eq!(surface.get().is_some(), input == 0);
+            let next = GlassTarget::new(&self.device, (48, 32), format, true, true, Some(ready));
+            assert!(Arc::ptr_eq(lifted, next.lifted.as_ref().unwrap()));
+            assert!(Arc::ptr_eq(surface, next.ordinary.as_ref().unwrap()));
+            if input == 1 {
+                live.submit_probe(&self.device, &self.queue, false);
+            }
+            assert!(warmup.prepare_remaining(&self.device, &self.queue));
+            if input == 2 {
+                live.submit_probe(&self.device, &self.queue, false);
+            }
+            assert!(surface.get().is_some());
+            assert!(live.lens.get().is_none() && ready.lens.get().is_none());
+        }
+    }
+
     fn check(&self, dims: Extent, ordinary: bool) -> serde_json::Value {
         let (w, h) = dims;
         let format = gpu::TextureFormat::Rgba8Unorm;
         let reference = GlassTarget::new(&self.device, dims, format, false, false, None);
         let kind = if ordinary {
-            gpui::GlassPreparation::Surface
+            gpui::GlassPreparation::SURFACE
         } else {
-            gpui::GlassPreparation::Lifted
+            gpui::GlassPreparation::LIFTED
         };
-        let warmup = Warmup::new(format, kind);
+        let warmup = Warmup::new(format, true, kind);
         // Simulate the first ordinary frame arriving before the worker hands
         // off its target. Its slot must see the same compiled pipeline.
         let mut early = GlassTarget::new(&self.device, dims, format, false, true, None);
-        warmup.share_surface(&mut early);
-        let warm = GlassTarget::prepare(&self.device, &self.queue, true, &warmup);
+        warmup.share_pipelines(&mut early);
+        let warm = warmup.prepare(&self.device, &self.queue);
+        assert!(!warmup.prepare_remaining(&self.device, &self.queue));
         assert_eq!(warm.lifted.is_some(), !ordinary);
         assert!(warm.lens.get().is_none());
         assert_eq!(early.ordinary.as_ref().unwrap().get().is_some(), ordinary);
         let bounded = if ordinary {
             early
         } else {
-            GlassTarget::new(&self.device, dims, format, false, true, Some(&warm))
+            GlassTarget::new(&self.device, dims, format, false, true, Some(warm))
         };
         let direct = GlassTarget::new(&self.device, dims, format, true, true, Some(&bounded));
         assert_eq!(bounded.lifted.is_some(), !ordinary);
@@ -411,6 +447,7 @@ fn main() {
     let adapter = pollster::block_on(instance.request_adapter(&Default::default())).unwrap();
     let (device, queue) = pollster::block_on(adapter.request_device(&Default::default())).unwrap();
     let probe = Probe { device, queue };
+    probe.check_preparation();
     let views = [
         (1, 67),
         (73, 1),
