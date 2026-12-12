@@ -43,7 +43,7 @@ for (const engine of [chromium, webkit, firefox]) {
     assert.equal(await staticPage.locator("h1").innerText(), "Use the Linux wgpu port");
     await staticPage.goto("/roadmap/#after-01");
     assert.equal(await staticPage.locator("#after-01").innerText(), "After 0.1");
-    for (const anchor of ["replay-slider-motion", "replay-switch-motion"]) {
+    for (const anchor of ["replay-slider-motion", "replay-switch-motion", "measure-group-refraction"]) {
       const link = staticPage.locator(`a[href="/docs/give-users-an-appearance-setting/#${anchor}"]`);
       assert.equal(await link.count(), 1, anchor);
       await link.click();

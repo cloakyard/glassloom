@@ -1992,7 +1992,7 @@ Call `apply` at startup or in an event handler. A changed profile refreshes all 
 
 A custom canvas can pass `GlassCalibration::current(cx)` as the last argument to `surface.paint_with_calibration(bounds, window, profile)` or `thumb.paint_with_calibration(center, color, surface, reduced_motion, window, profile)`. Pass a local profile for an independent comparison. The original manual `paint` calls use the built-in defaults because they receive only a window.
 
-- Frost interpolates between Clear, Regular and Frosted, with separate stops for inactive windows. The frost and refraction scales affect all lenses. Refraction stays off in inactive windows and on surfaces with `.refraction(false)`.
+- Frost interpolates between Clear, Regular and Frosted, with separate stops for inactive windows. The global frost and refraction scales affect all lenses. The [group refraction scale](#measure-group-refraction) applies only to multi-member surfaces. Refraction stays off in inactive windows and on surfaces with `.refraction(false)`.
 - Surface refraction displaces the backdrop inward. Slider and switch refraction use positive magnitudes for the opposite direction on lift. Zero displacement also leaves the shader’s minifying path. Lengths are in logical points. Brightness is an additive channel offset divided by 255.
 - Growth and stretch change the drawn thumbs. Each control still owns its hit area, input, timing and motion preferences. Solid fills and paired label contrast retain their existing color rules.
 
@@ -2084,6 +2084,27 @@ python3 scripts/verify-calibration-motion.py --capture target/turn.png --study r
 ```
 
 For custom timelines, start with `GlassSwitchThumb::new(checked, time)`. Pass the committed value to `press_at`, the preview side to `drag_at` and the resulting value to `release_at`. Each takes a Boolean, an `Instant` and a `GlassSwitchMotion`. Use `Glass` for the lifted lens, `Slide` for macOS reduced travel with a white thumb and `Instant` for an immediate jump. Save a copy after each input. Calling `sample_at(time)` on a saved state returns a `GlassSwitchFrame` with `size(&profile)`, `offset()` and `paint(center, window, &profile)`. The center argument is the track center. Use `GlassSwitch` for interactive input, focus and accessibility.
+
+#### Measure group refraction
+
+Press **G** or choose **Stripes** in the [workbench](#try-the-calibration-workbench). The live specimen uses a `GlassToolbarGroup` with two 44 pt circular buttons, an 8 pt gap and 32 pt joining spacing. The [Mac recordings](https://github.com/cloakyard/glassloom/tree/dev/evidence/interaction/refraction/scroll-repeat) move the stripes 64 pt forward and back. Playback matches the stripe position visible above the glass in each window. **P** pauses or resumes, **[** and **]** step by SwiftUI frame, and the phase menu jumps to each 32 pt period. Use this view to compare the bend as a stripe crosses an edge. Each run has its own presentation clock.
+
+Adjust **Group refraction scale** or set `GlassParameter::GroupRefractionScale` in your profile. A surface with two or more members multiplies `surface.refraction` by `refraction.scale` and `group.refraction.scale`. The group multiplier accepts 0 to 2 and defaults to 1, including in older profiles. Set it to zero to check the group without refraction. Single surfaces, standalone buttons, menus and lifted thumbs keep their previous values.
+
+Press **T** for **Sweep**. Read left to right across the rows. Each sample moves the background by 2 pt. The last sample returns to the starting stripe pattern. Use **B** to compare defaults and **S** to save your edits. For measurement, keep the window active at 2× with standard contrast and transparency. Move the pointer off the glass and save the full client area as a PNG at its original resolution, without color conversion.
+
+```sh
+python3 scripts/verify-calibration-stripes.py --capture target/sweep.png --appearance light
+python3 scripts/verify-calibration-stripes.py --check-recorded
+```
+
+Use `--appearance dark` for the dark reference. The [measurements](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/README.md#group-refraction) report the left and right edges separately, starting 0.25 pt inside each edge and moving inward in 0.5 pt steps. A positive value means an inward shift. Check the mean and maximum displacement errors alongside the face and rim color errors. The change scores compare neighboring positions. They do not measure frame timing.
+
+To check a result at a fixed screen position, start **Playback** at step 0 and save `00.png`. Press **]** twice between captures through step 32, saving `02.png`, `04.png` and so on in the same directory. Keep the window size and profile unchanged. The verifier checks both recorded lanes pixel for pixel and scores the live one.
+
+```sh
+python3 scripts/verify-calibration-stripes.py --playback target/positions --appearance light
+```
 
 ### Replay the preference comparison
 
