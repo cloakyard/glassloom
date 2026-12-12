@@ -205,7 +205,8 @@ impl Workbench {
             label[..1].make_ascii_uppercase();
             use GlassParameter::*;
             let display = match key {
-                FrostScale | RefractionScale | SliderGrowth | SwitchGrowth | ThumbStretch => {
+                FrostScale | RefractionScale | RimWidthScale | HighlightScale | HaloScale
+                | Saturation | SliderGrowth | SwitchGrowth | ThumbStretch => {
                     format!("{value:.3}×")
                 }
                 ButtonLightStrength | ButtonDarkStrength => format!("{value:.3}"),

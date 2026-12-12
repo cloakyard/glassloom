@@ -31,12 +31,21 @@ fn calibration_profiles_are_validated_and_portable() {
     let partial = "glassloom-calibration-v1\nfrost.scale=0.75\n";
     let loaded: GlassCalibration = partial.parse().unwrap();
     assert_eq!(loaded.value(GlassParameter::FrostScale), 0.75);
-    assert_eq!(loaded.value(GlassParameter::RefractionScale), 1.);
+    for parameter in [
+        GlassParameter::RefractionScale,
+        GlassParameter::RimWidthScale,
+        GlassParameter::HighlightScale,
+        GlassParameter::HaloScale,
+        GlassParameter::Saturation,
+    ] {
+        assert_eq!(loaded.value(parameter), 1.);
+    }
     for extra in [
         "frost.scale=1",
         "unknown=1",
         "brightness=NaN",
         "brightness=65",
+        "rim.width.scale=0",
         "brightness",
     ] {
         assert!(

@@ -424,19 +424,22 @@ impl GlassSurface {
         let optics = calibration.resolve(self.strength, lens, env);
         if self.opaque
             || reduced
-            || !window.try_paint_glass_layout_with_rim(
+            || !window.try_paint_glass_surface(
                 bounds,
-                geometry.radius,
-                px(optics.frost),
-                px(optics.bend),
-                self.strength,
-                optics.brightness,
-                geometry.offset,
-                self.join_spacing(),
-                self.members,
-                self.axis == Axis::Vertical,
-                self.diameters.map(f32::from),
-                optics.button_rim,
+                gpui::GlassLens {
+                    radius: geometry.radius,
+                    frost: px(optics.frost),
+                    bend: px(optics.bend),
+                    strength: self.strength,
+                    brightness: optics.brightness,
+                    center_offset: geometry.offset,
+                    spacing: self.join_spacing(),
+                    members: self.members,
+                    vertical: self.axis == Axis::Vertical,
+                    diameters: self.diameters.map(f32::from),
+                    button: optics.button_rim,
+                    finish: optics.finish,
+                },
             )
         {
             // Optical tuning must never override the solid contrast pairs.

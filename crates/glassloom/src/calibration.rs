@@ -38,6 +38,10 @@ parameters! {
     FrostScale: "frost.scale", 1., 0., 2.;
     RefractionScale: "refraction.scale", 1., 0., 2.;
     Brightness: "brightness", 0., -64., 64.;
+    RimWidthScale: "rim.width.scale", 1., 0.25, 2.;
+    HighlightScale: "highlight.scale", 1., 0., 2.;
+    HaloScale: "halo.scale", 1., 0., 2.;
+    Saturation: "saturation", 1., 0., 2.;
     ClearFrost: "frost.active.clear", 0.45, 0., 48.;
     RegularFrost: "frost.active.regular", 8., 0., 48.;
     FrostedFrost: "frost.active.frosted", 30., 0., 48.;
@@ -186,6 +190,7 @@ pub(crate) struct Optics {
     pub bend: f32,
     pub brightness: f32,
     pub button_rim: bool,
+    pub finish: gpui::GlassFinish,
 }
 
 impl GlassCalibration {
@@ -244,6 +249,12 @@ impl GlassCalibration {
             frost: frost * self.value(FrostScale),
             bend: bend * self.value(RefractionScale),
             brightness: self.brightness(strength, lens, env),
+            finish: gpui::GlassFinish {
+                rim_width: self.value(RimWidthScale),
+                highlight: self.value(HighlightScale),
+                halo: self.value(HaloScale),
+                saturation: self.value(Saturation),
+            },
             button_rim: matches!(lens, Lens::Button { .. }),
         }
     }
@@ -327,6 +338,7 @@ mod tests {
                 ] {
                     let out = profile.resolve(x, lens, env);
                     assert_eq!(out.frost, expected);
+                    assert_eq!(out.finish, gpui::GlassFinish::default());
                     assert_eq!(out.button_rim, matches!(lens, Lens::Button { .. }));
                     if !env.active {
                         assert_eq!(out.bend, 0.);
@@ -344,6 +356,10 @@ mod tests {
         profile.set(FrostScale, 0.75).unwrap();
         profile.set(RefractionScale, 0.5).unwrap();
         profile.set(Brightness, 3.).unwrap();
+        profile.set(RimWidthScale, 0.75).unwrap();
+        profile.set(HighlightScale, 1.25).unwrap();
+        profile.set(HaloScale, 0.5).unwrap();
+        profile.set(Saturation, 0.).unwrap();
         for (lens, bend) in [
             (Lens::Surface, 22.5),
             (BUTTON, 22.5),
@@ -352,6 +368,15 @@ mod tests {
             (switch, -1.3125),
         ] {
             let out = profile.resolve(0.5, lens, ACTIVE);
+            assert_eq!(
+                out.finish,
+                gpui::GlassFinish {
+                    rim_width: 0.75,
+                    highlight: 1.25,
+                    halo: 0.5,
+                    saturation: 0.,
+                }
+            );
             assert_eq!(out.frost, 6.);
             assert_eq!(out.bend, bend);
             assert_eq!(
