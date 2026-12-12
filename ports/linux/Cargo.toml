@@ -19,6 +19,7 @@ unicode-segmentation = "1.12"
 gpui = { path = "../../.deps/zed-linux/crates/gpui" }
 
 [dev-dependencies]
+image = { version = "0.25", default-features = false, features = ["png"] }
 rustix = { version = "1", features = ["time"] }
 bytemuck = "1"
 pollster = "0.4"
@@ -147,3 +148,7 @@ path = "../../crates/glassloom/examples/images.rs"
 [[example]]
 name = "library"
 path = "../../crates/glassloom/examples/library.rs"
+
+[[example]]
+name = "calibration"
+path = "../../crates/glassloom/examples/calibration.rs"

@@ -25,9 +25,11 @@ raw-window-handle = "0.6"
 [build-dependencies]
 cc = "1"
 
+[dev-dependencies]
+image = { version = "0.25", default-features = false, features = ["png"] }
+
 [target.'cfg(target_os = "windows")'.dev-dependencies]
 anyhow = "1"
-image = { version = "0.25", default-features = false, features = ["png"] }
 windows = { version = "0.61", features = [
     "Win32_Graphics_Direct3D_Fxc",
     "Win32_Graphics_Direct3D11",

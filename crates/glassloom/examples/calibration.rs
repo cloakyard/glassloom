@@ -1,0 +1,479 @@
+//! Compare the app profile with recorded 2× SwiftUI samples. An optional
+//! first argument selects the text profile used for Save and Reload.
+use glassloom::{
+    GlassButton, GlassButtonSize, GlassCalibration, GlassImage, GlassMaterial, GlassMenu,
+    GlassParameter, GlassSegmentedPicker, GlassSlider, GlassSurface, GlassSwitch,
+    gpui::{
+        App, Application, Bounds, Context, Div, FocusHandle, FontWeight, KeyDownEvent, Render,
+        Window, WindowAppearance, WindowBounds, WindowOptions, div, prelude::*, px, rgb, size,
+    },
+};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+};
+
+const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
+const MATERIALS: [GlassMaterial; 3] = [
+    GlassMaterial::Clear,
+    GlassMaterial::Regular,
+    GlassMaterial::Frosted,
+];
+
+#[derive(Clone)]
+struct Samples {
+    backdrop: GlassImage,
+    native: [GlassImage; 3],
+}
+
+impl Samples {
+    fn load(dark: bool, steps: bool, cx: &mut App) -> Self {
+        let mut root = Path::new(ROOT).join("evidence/macos");
+        if dark {
+            root.push("dark");
+        }
+        let prefix = if steps { "steps-" } else { "" };
+        let mut crop = |base: &str, name: &str| {
+            let path = root.join(base).join(format!("{prefix}{name}.png"));
+            let image = image::open(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+            // The checked-in 1400 × 794 probes center the 248 × 76 pt
+            // capsule at (700, 365) device pixels in both appearances.
+            assert_eq!((image.width(), image.height()), (1400, 794));
+            let rgba = image.crop_imm(200, 215, 1000, 300).into_rgba8();
+            GlassImage::from_rgba8(1000, 300, 2., rgba.into_raw(), cx).unwrap()
+        };
+        Self {
+            backdrop: crop("", "backdrop"),
+            native: [
+                crop("", "swiftui-clear"),
+                crop("", "swiftui-regular"),
+                crop("strength", "swiftui-frosted"),
+            ],
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+enum Action {
+    Compare,
+    Save,
+    Reload,
+    Reset,
+    Backdrop,
+}
+
+struct Workbench {
+    focus: FocusHandle,
+    path: PathBuf,
+    profile: GlassCalibration,
+    baseline: bool,
+    status: String,
+    material: usize,
+    steps: bool,
+    samples: [[Option<Samples>; 2]; 2],
+    enabled: bool,
+    amount: f64,
+}
+
+impl Workbench {
+    fn update_profile(&mut self, cx: &mut Context<Self>) {
+        let applied = if self.baseline {
+            GlassCalibration::default()
+        } else {
+            self.profile
+        };
+        applied.apply(cx);
+        cx.notify();
+    }
+
+    fn perform(&mut self, action: Action, cx: &mut Context<Self>) {
+        self.status = match action {
+            Action::Compare => {
+                self.baseline = !self.baseline;
+                String::new()
+            }
+            Action::Save => match fs::write(&self.path, self.profile.to_string()) {
+                Ok(()) => "Saved profile".into(),
+                Err(e) => format!("Save failed · {e}"),
+            },
+            Action::Reload => {
+                let result = fs::read_to_string(&self.path)
+                    .map_err(|e| e.to_string())
+                    .and_then(|s| s.parse());
+                match result {
+                    Ok(profile) => {
+                        self.profile = profile;
+                        self.baseline = false;
+                        "Loaded profile".into()
+                    }
+                    Err(e) => format!("Reload failed · {e}"),
+                }
+            }
+            Action::Reset => {
+                self.profile = GlassCalibration::default();
+                self.baseline = false;
+                "Restored defaults".into()
+            }
+            Action::Backdrop => {
+                self.steps = !self.steps;
+                String::new()
+            }
+        };
+        self.update_profile(cx);
+    }
+
+    fn controls(&self, sample: &Samples, cx: &Context<Self>) -> Div {
+        let switch = cx.weak_entity();
+        let slider = cx.weak_entity();
+        let button = cx.weak_entity();
+        let chart = cx.weak_entity();
+        let steps = cx.weak_entity();
+        div()
+            .relative()
+            .w(px(500.))
+            .h(px(84.))
+            .flex_none()
+            .overflow_hidden()
+            .flex()
+            .items_center()
+            .justify_center()
+            .gap(px(20.))
+            .child(
+                div()
+                    .absolute()
+                    .top(px(-66.))
+                    .child(sample.backdrop.clone()),
+            )
+            .child(GlassButton::new("cycle", "Next material", move |_, cx| {
+                let _ = button.update(cx, |this, cx| {
+                    this.material = (this.material + 1) % 3;
+                    cx.notify();
+                });
+            }))
+            .child(
+                GlassMenu::new("backdrop", "Backdrop")
+                    .item("Contours", move |_, cx| {
+                        let _ = chart.update(cx, |this, cx| {
+                            this.steps = false;
+                            cx.notify();
+                        });
+                    })
+                    .item("Tonal steps", move |_, cx| {
+                        let _ = steps.update(cx, |this, cx| {
+                            this.steps = true;
+                            cx.notify();
+                        });
+                    }),
+            )
+            .child(div().w(px(125.)).child(GlassSlider::new(
+                "sample",
+                "Sample value",
+                0.0..=1.,
+                self.amount,
+                move |value, _, cx| {
+                    let _ = slider.update(cx, |this, cx| {
+                        this.amount = value;
+                        cx.notify();
+                    });
+                },
+            )))
+            .child(GlassSwitch::new(
+                "switch",
+                "Sample switch",
+                self.enabled,
+                move |value, _, cx| {
+                    let _ = switch.update(cx, |this, cx| {
+                        this.enabled = value;
+                        cx.notify();
+                    });
+                },
+            ))
+    }
+
+    fn inspector(&self, dark: bool, cx: &Context<Self>) -> impl IntoElement {
+        let mut list = div()
+            .id("parameters")
+            .flex_1()
+            .min_h_0()
+            .overflow_y_scroll();
+        for &key in GlassParameter::ALL {
+            let (min, max) = key.range().into_inner();
+            let value = self.profile.value(key);
+            let edited = value != GlassCalibration::default().value(key);
+            let view = cx.weak_entity();
+            let mut label = key.key().replace('.', " ");
+            label[..1].make_ascii_uppercase();
+            use GlassParameter::*;
+            let display = match key {
+                FrostScale | RefractionScale | SliderGrowth | SwitchGrowth | ThumbStretch => {
+                    format!("{value:.3}×")
+                }
+                ButtonLightStrength | ButtonDarkStrength => format!("{value:.3}"),
+                Brightness
+                | ButtonLightPress
+                | ButtonDarkPress
+                | ButtonInactive
+                | MenuLightBrightness
+                | MenuDarkBrightness
+                | SliderClearBrightness => format!("{value:+.2} / 255"),
+                _ => format!("{value:.2} pt"),
+            };
+            let slider = GlassSlider::new(
+                key.key(),
+                label.clone(),
+                f64::from(min)..=f64::from(max),
+                f64::from(value),
+                move |value, _, cx| {
+                    let _ = view.update(cx, |this, cx| {
+                        if this.profile.set(key, value as f32).is_ok() {
+                            this.baseline = false;
+                            this.status.clear();
+                            this.update_profile(cx);
+                        }
+                    });
+                },
+            )
+            .step(if max <= 2. { 0.001 } else { 0.01 });
+            list = list.child(
+                div()
+                    .pb(px(10.))
+                    .child(
+                        div().flex().justify_between().child(label).child(
+                            div()
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .when(edited, |d| {
+                                    d.text_color(rgb(if dark { 0x76e1ce } else { 0x006859 }))
+                                })
+                                .child(display),
+                        ),
+                    )
+                    .child(slider),
+            );
+        }
+        list
+    }
+}
+
+impl Render for Workbench {
+    fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let dark = matches!(
+            w.appearance(),
+            WindowAppearance::Dark | WindowAppearance::VibrantDark
+        );
+        // Decode each set only when first selected. The clones share GPU images.
+        let samples = self.samples[dark as usize][self.steps as usize]
+            .get_or_insert_with(|| Samples::load(dark, self.steps, cx))
+            .clone();
+        let view = cx.weak_entity();
+        let presets = GlassSegmentedPicker::new(
+            "material",
+            "Material",
+            ["Clear", "Regular", "Frosted"],
+            self.material,
+            move |index, _, cx| {
+                let _ = view.update(cx, |this, cx| {
+                    this.material = index;
+                    cx.notify();
+                });
+            },
+        )
+        .strength(0.5);
+        let command = |id: &'static str, title: &'static str, action| {
+            let view = cx.weak_entity();
+            GlassButton::new(id, title, move |_, cx| {
+                let _ = view.update(cx, |this, cx| this.perform(action, cx));
+            })
+            .control_size(GlassButtonSize::Regular)
+        };
+        let heading = |title: &'static str| {
+            div()
+                .text_size(px(19.))
+                .font_weight(FontWeight::SEMIBOLD)
+                .child(title)
+        };
+        let label = |title: &'static str| {
+            div()
+                .text_size(px(13.))
+                .font_weight(FontWeight::SEMIBOLD)
+                .child(title)
+        };
+        let (glass, ink) =
+            GlassSurface::new(MATERIALS[self.material], px(38.)).with_adaptive_foreground(w);
+        let live = div()
+            .relative()
+            .flex_none()
+            .w(px(500.))
+            .h(px(150.))
+            .flex()
+            .items_center()
+            .justify_center()
+            .child(div().absolute().inset_0().child(samples.backdrop.clone()))
+            .child(
+                div()
+                    .relative()
+                    .w(px(248.))
+                    .h(px(76.))
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .child(glass)
+                    .child(
+                        div()
+                            .text_size(px(20.))
+                            .text_color(ink)
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .child("Soundings"),
+                    ),
+            );
+        let study = div()
+            .w(px(548.))
+            .flex_none()
+            .h_full()
+            .p(px(24.))
+            .flex()
+            .flex_col()
+            .justify_between()
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .justify_between()
+                    .child(heading("Glass calibration"))
+                    .child(div().w(px(248.)).child(presets)),
+            )
+            .child(label(if self.material == 2 {
+                "SwiftUI  /  Thick material over Regular  ·  2×"
+            } else {
+                "SwiftUI  /  Recorded on macOS  ·  2×"
+            }))
+            .child(samples.native[self.material].clone())
+            .child(label(if self.baseline {
+                "Glassloom  /  Built-in defaults"
+            } else {
+                "Glassloom  /  Live profile"
+            }))
+            .child(live)
+            .child(label("Controls  /  Press, hold or drag"))
+            .child(self.controls(&samples, cx))
+            .child(format!(
+                "{}   ·   {}×   ·   T  Backdrop     B  Compare defaults",
+                if dark { "Dark" } else { "Light" },
+                w.scale_factor()
+            ));
+        let editor = div()
+            .flex_1()
+            .h_full()
+            .p(px(24.))
+            .flex()
+            .flex_col()
+            .gap(px(14.))
+            .bg(rgb(if dark { 0x25282e } else { 0xe4eaf0 }))
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .justify_between()
+                    .child(heading("Parameters"))
+                    .child(command(
+                        "compare",
+                        if self.baseline {
+                            "Show edits"
+                        } else {
+                            "Compare"
+                        },
+                        Action::Compare,
+                    )),
+            )
+            .child(self.inspector(dark, cx))
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap(px(10.))
+                    .child(command("save", "Save", Action::Save))
+                    .child(command("reload", "Reload", Action::Reload))
+                    .child(command("reset", "Reset", Action::Reset)),
+            )
+            .child(div().text_size(px(12.)).child(if self.status.is_empty() {
+                "Scroll for more  ·  Arrow keys for fine steps".to_string()
+            } else {
+                self.status.clone()
+            }));
+        div()
+            .size_full()
+            .flex()
+            .text_size(px(14.))
+            .bg(rgb(if dark { 0x15191d } else { 0xf6f8f9 }))
+            .text_color(rgb(if dark { 0xf3f7fa } else { 0x1f323a }))
+            .track_focus(&self.focus)
+            .on_key_down(GlassButton::handle_tab)
+            .on_key_down(cx.listener(|this, event: &KeyDownEvent, _, cx| {
+                if event.is_held || event.keystroke.modifiers != Default::default() {
+                    return;
+                }
+                let action = match event.keystroke.key.as_str() {
+                    "b" => Action::Compare,
+                    "t" => Action::Backdrop,
+                    "s" => Action::Save,
+                    "l" => Action::Reload,
+                    "r" => Action::Reset,
+                    _ => return,
+                };
+                this.perform(action, cx);
+            }))
+            .child(study)
+            .child(editor)
+    }
+}
+
+fn main() {
+    let path = std::env::args_os()
+        .nth(1)
+        .map(PathBuf::from)
+        .unwrap_or_else(|| {
+            let output = Path::new(ROOT).join("target");
+            fs::create_dir_all(&output).expect("create calibration output folder");
+            output.join("glassloom.calibration")
+        });
+    eprintln!("Calibration file {}", path.display());
+    #[cfg(gpui_accesskit)]
+    let app = Application::with_platform(gpui_linux::current_platform(false));
+    #[cfg(not(gpui_accesskit))]
+    let app = Application::new();
+    app.run(move |cx: &mut App| {
+        let size = size(px(930.), px(658.));
+        let bounds = Bounds::centered(None, size, cx);
+        let opened = cx.open_window(
+            WindowOptions {
+                window_bounds: Some(WindowBounds::Windowed(bounds)),
+                window_min_size: Some(size),
+                ..Default::default()
+            },
+            move |window, cx| {
+                window.set_window_title("Glassloom Calibration");
+                let focus = cx.focus_handle().tab_stop(false);
+                #[cfg(gpui_accesskit)]
+                window.focus(&focus, cx);
+                #[cfg(not(gpui_accesskit))]
+                window.focus(&focus);
+                cx.new(|_| Workbench {
+                    focus,
+                    path,
+                    samples: Default::default(),
+                    profile: GlassCalibration::default(),
+                    baseline: false,
+                    status: String::new(),
+                    material: 1,
+                    steps: false,
+                    enabled: true,
+                    amount: 0.55,
+                })
+            },
+        );
+        #[cfg(gpui_accesskit)]
+        opened.detach_and_log_err(cx);
+        #[cfg(not(gpui_accesskit))]
+        opened.unwrap();
+        cx.activate(true);
+    });
+}

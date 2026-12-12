@@ -139,20 +139,20 @@ impl GlassSliderThumb {
             center - point(dimensions.width, dimensions.height) * 0.5,
             dimensions,
         );
-        if shape.lift > 0. {
-            if !glass.paint_lens(
+        if shape.lift > 0.
+            && !glass.paint_lens(
                 bounds,
                 Lens::Slider { lift: shape.lift },
                 window,
                 calibration,
-            ) {
-                window.paint_quad(
-                    fill(bounds, gpui::transparent_black())
-                        .corner_radii(px(height * 0.5))
-                        .border_widths(px(0.75))
-                        .border_color(gpui::rgba(0x14283860)),
-                );
-            }
+            )
+        {
+            window.paint_quad(
+                fill(bounds, gpui::transparent_black())
+                    .corner_radii(px(height * 0.5))
+                    .border_widths(px(0.75))
+                    .border_color(gpui::rgba(0x14283860)),
+            );
         }
         if shape.lift < 1. {
             let mut color = resting_color;
