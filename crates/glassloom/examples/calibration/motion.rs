@@ -182,7 +182,7 @@ impl Motion {
         let sample = replay.sample(ms);
         let native = Picture::get(&mut self.pictures[0], &study.native, sample.native, cx);
         let recorded = Picture::get(&mut self.pictures[1], &study.recorded, sample.recorded, cx);
-        let profile = *GlassCalibration::current(cx);
+        let profile = *GlassCalibration::for_window(window, cx);
         let (live, width, center, detail) = match sample.frame {
             Frame::Slider(frame, offset) => (
                 live_thumb(frame, offset, dark, profile),

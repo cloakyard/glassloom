@@ -16,7 +16,7 @@ mod timeline;
 mod tracks;
 use glassloom::{
     GlassButton, GlassButtonSize, GlassCalibration, GlassImage, GlassMaterial, GlassMenu,
-    GlassParameter, GlassSegmentedPicker, GlassSlider, GlassSurface, GlassSwitch,
+    GlassParameter, GlassProfiles, GlassSegmentedPicker, GlassSlider, GlassSurface, GlassSwitch,
     gpui::{
         App, Application, Bounds, Context, Div, FocusHandle, FontWeight, KeyDownEvent, Render,
         Window, WindowAppearance, WindowBounds, WindowOptions, div, prelude::*, px, rgb, size,
@@ -74,7 +74,7 @@ enum Action {
     Compare,
     Save,
     Reload,
-    Reset,
+    Reset(WindowAppearance),
     Backdrop,
     Playback(Transport),
     Layers(layers::Command),
@@ -104,7 +104,8 @@ impl Study {
 struct Workbench {
     focus: FocusHandle,
     path: PathBuf,
-    profile: GlassCalibration,
+    profiles: GlassProfiles,
+    edit_current: bool,
     baseline: bool,
     status: String,
     material: usize,
@@ -137,9 +138,9 @@ impl Workbench {
 
     fn update_profile(&mut self, cx: &mut Context<Self>) {
         let applied = if self.baseline {
-            GlassCalibration::default()
+            GlassProfiles::default()
         } else {
-            self.profile
+            self.profiles
         };
         applied.apply(cx);
         cx.notify();
@@ -151,27 +152,33 @@ impl Workbench {
                 self.baseline = !self.baseline;
                 String::new()
             }
-            Action::Save => match fs::write(&self.path, self.profile.to_string()) {
+            Action::Save => match fs::write(&self.path, self.profiles.to_string()) {
                 Ok(()) => "Saved profile".into(),
                 Err(e) => format!("Save failed · {e}"),
             },
             Action::Reload => {
                 let result = fs::read_to_string(&self.path)
                     .map_err(|e| e.to_string())
-                    .and_then(|s| s.parse());
+                    .and_then(|s| s.parse::<GlassProfiles>());
                 match result {
-                    Ok(profile) => {
-                        self.profile = profile;
+                    Ok(profiles) => {
+                        self.edit_current = profiles.light != profiles.dark;
+                        self.profiles = profiles;
                         self.baseline = false;
                         "Loaded profile".into()
                     }
                     Err(e) => format!("Reload failed · {e}"),
                 }
             }
-            Action::Reset => {
-                self.profile = GlassCalibration::default();
+            Action::Reset(appearance) => {
                 self.baseline = false;
-                "Restored defaults".into()
+                if self.edit_current {
+                    *self.profiles.for_appearance_mut(appearance) = GlassCalibration::default();
+                    "Reset this appearance".into()
+                } else {
+                    self.profiles = GlassProfiles::default();
+                    "Reset both appearances".into()
+                }
             }
             Action::Layers(command) => {
                 self.layers.control(command);
@@ -347,7 +354,9 @@ impl Workbench {
             .overflow_y_scroll();
         for &key in GlassParameter::ALL {
             let (min, max) = key.range().into_inner();
-            let value = self.profile.value(key);
+            let light = self.profiles.light.value(key);
+            let night = self.profiles.dark.value(key);
+            let value = if dark { night } else { light };
             let packed = matches!(
                 key,
                 GlassParameter::GroupEdgeFalloff | GlassParameter::GroupEdgeFilter
@@ -356,6 +365,9 @@ impl Workbench {
             let view = cx.weak_entity();
             let mut label = key.key().replace('.', " ");
             label[..1].make_ascii_uppercase();
+            if light != night {
+                label.push_str(if dark { "  ·  Dark" } else { "  ·  Light" });
+            }
             use GlassParameter::*;
             let display = match key {
                 FrostScale | RefractionScale | GroupRefractionScale | RimWidthScale
@@ -379,9 +391,17 @@ impl Workbench {
                 label.clone(),
                 f64::from(min)..=f64::from(max),
                 f64::from(value),
-                move |value, _, cx| {
+                move |value, window, cx| {
                     let _ = view.update(cx, |this, cx| {
-                        if this.profile.set(key, value as f32).is_ok() {
+                        let value = value as f32;
+                        let result = if this.edit_current {
+                            this.profiles
+                                .for_appearance_mut(window.appearance())
+                                .set(key, value)
+                        } else {
+                            this.profiles.set(key, value)
+                        };
+                        if result.is_ok() {
                             this.baseline = false;
                             this.status.clear();
                             this.update_profile(cx);
@@ -495,6 +515,23 @@ impl Render for Workbench {
                 .font_weight(FontWeight::SEMIBOLD)
                 .child(title)
         };
+        let scope = GlassSegmentedPicker::new(
+            "scope",
+            "Apply parameter edits to",
+            ["Both", if dark { "Dark" } else { "Light" }],
+            usize::from(self.edit_current),
+            {
+                let view = cx.weak_entity();
+                move |i, _, cx| {
+                    let _ = view.update(cx, |this, cx| {
+                        this.edit_current = i == 1;
+                        this.status.clear();
+                        cx.notify();
+                    });
+                }
+            },
+        )
+        .strength(0.5);
         let editor = div()
             .flex_1()
             .h_full()
@@ -519,6 +556,14 @@ impl Render for Workbench {
                         Action::Compare,
                     )),
             )
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .justify_between()
+                    .child("Apply edits to")
+                    .child(scope),
+            )
             .child(self.inspector(dark, cx))
             .child(
                 div()
@@ -527,7 +572,7 @@ impl Render for Workbench {
                     .gap(px(10.))
                     .child(command("save", "Save", Action::Save))
                     .child(command("reload", "Reload", Action::Reload))
-                    .child(command("reset", "Reset", Action::Reset)),
+                    .child(command("reset", "Reset", Action::Reset(w.appearance()))),
             )
             .child(div().text_size(px(12.)).child(if self.status.is_empty() {
                 "Scroll for more  ·  Arrow keys for fine steps".to_string()
@@ -587,7 +632,7 @@ impl Render for Workbench {
                     "d" if this.study == Layers => Action::Layers(layers::Command::NextScene),
                     "s" => Action::Save,
                     "l" => Action::Reload,
-                    "r" => Action::Reset,
+                    "r" => Action::Reset(window.appearance()),
                     _ => return,
                 };
                 this.perform(action, cx);
@@ -631,7 +676,8 @@ fn main() {
                     focus,
                     path,
                     samples: Default::default(),
-                    profile: GlassCalibration::default(),
+                    profiles: GlassProfiles::default(),
+                    edit_current: false,
                     baseline: false,
                     status: String::new(),
                     material: 1,
