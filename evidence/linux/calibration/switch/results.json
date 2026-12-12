@@ -1,0 +1,520 @@
+{
+  "light": {
+    "swiftui": {
+      "feature": "rim",
+      "width_pt": 52.0,
+      "center_pt": 4.25,
+      "matching_frames": [
+        135
+      ]
+    },
+    "gpui": {
+      "feature": "rim",
+      "width_pt": 51.0,
+      "center_pt": 5.25,
+      "matching_frames": [
+        198
+      ],
+      "width_delta_pt": -1.0,
+      "center_delta_pt": 1.0
+    },
+    "live": {
+      "feature": "rim",
+      "width_pt": 52.5,
+      "center_pt": 3.0,
+      "width_delta_pt": 0.5,
+      "center_delta_pt": -1.25
+    }
+  },
+  "edited": {
+    "swiftui": {
+      "feature": "rim",
+      "width_pt": 52.0,
+      "center_pt": 4.25,
+      "matching_frames": [
+        135
+      ]
+    },
+    "gpui": {
+      "feature": "rim",
+      "width_pt": 51.0,
+      "center_pt": 5.25,
+      "matching_frames": [
+        198
+      ],
+      "width_delta_pt": -1.0,
+      "center_delta_pt": 1.0
+    },
+    "live": {
+      "feature": "rim",
+      "width_pt": 56.0,
+      "center_pt": 2.75,
+      "width_delta_pt": 4.0,
+      "center_delta_pt": -1.5
+    },
+    "changed_live_pixels": 5642
+  },
+  "reduced": {
+    "swiftui": {
+      "feature": "white",
+      "width_pt": 31.5,
+      "center_pt": 4.25,
+      "matching_frames": [
+        110
+      ]
+    },
+    "gpui": {
+      "feature": "white",
+      "width_pt": 31.5,
+      "center_pt": 4.25,
+      "matching_frames": [
+        193
+      ],
+      "width_delta_pt": 0.0,
+      "center_delta_pt": 0.0
+    },
+    "live": {
+      "feature": "white",
+      "width_pt": 32.0,
+      "center_pt": 2.5,
+      "width_delta_pt": 0.5,
+      "center_delta_pt": -1.75
+    }
+  },
+  "dark": {
+    "swiftui": {
+      "feature": "rim",
+      "width_pt": 52.0,
+      "center_pt": 4.25,
+      "matching_frames": [
+        136
+      ]
+    },
+    "gpui": {
+      "feature": "rim",
+      "width_pt": 51.0,
+      "center_pt": 5.25,
+      "matching_frames": [
+        190
+      ],
+      "width_delta_pt": -1.0,
+      "center_delta_pt": 1.0
+    },
+    "live": {
+      "feature": "rim",
+      "width_pt": 52.0,
+      "center_pt": 2.75,
+      "width_delta_pt": 0.0,
+      "center_delta_pt": -1.5
+    }
+  },
+  "dark-reduced": {
+    "swiftui": {
+      "feature": "white",
+      "width_pt": 31.5,
+      "center_pt": 3.75,
+      "matching_frames": [
+        109
+      ]
+    },
+    "gpui": {
+      "feature": "white",
+      "width_pt": 31.5,
+      "center_pt": 4.75,
+      "matching_frames": [
+        195
+      ],
+      "width_delta_pt": 0.0,
+      "center_delta_pt": 1.0
+    },
+    "live": {
+      "feature": "white",
+      "width_pt": 32.0,
+      "center_pt": 2.5,
+      "width_delta_pt": 0.5,
+      "center_delta_pt": -1.25
+    }
+  },
+  "light-held": {
+    "swiftui": {
+      "feature": "rim",
+      "width_pt": 50.5,
+      "center_pt": -9.0,
+      "matching_frames": [
+        24
+      ]
+    },
+    "gpui": {
+      "feature": "rim",
+      "width_pt": 51.5,
+      "center_pt": -9.0,
+      "matching_frames": [
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        174,
+        175,
+        176,
+        177,
+        275,
+        276,
+        277,
+        278,
+        454,
+        455,
+        456,
+        457,
+        458,
+        459,
+        460,
+        461,
+        462,
+        463,
+        464,
+        465,
+        466,
+        467,
+        468
+      ],
+      "width_delta_pt": 1.0,
+      "center_delta_pt": 0.0,
+      "color_mae_255": {
+        "reflection": 12.252,
+        "flanks": 10.584,
+        "interior": 6.251,
+        "crop": 6.343
+      }
+    },
+    "live": {
+      "feature": "rim",
+      "width_pt": 51.0,
+      "center_pt": -8.75,
+      "width_delta_pt": 0.5,
+      "center_delta_pt": 0.25,
+      "color_mae_255": {
+        "reflection": 12.527,
+        "flanks": 10.622,
+        "interior": 6.338,
+        "crop": 6.4
+      }
+    }
+  },
+  "light-finish": {
+    "swiftui": {
+      "feature": "rim",
+      "width_pt": 50.5,
+      "center_pt": -9.0,
+      "matching_frames": [
+        24
+      ]
+    },
+    "gpui": {
+      "feature": "rim",
+      "width_pt": 51.5,
+      "center_pt": -9.0,
+      "matching_frames": [
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        174,
+        175,
+        176,
+        177,
+        275,
+        276,
+        277,
+        278,
+        454,
+        455,
+        456,
+        457,
+        458,
+        459,
+        460,
+        461,
+        462,
+        463,
+        464,
+        465,
+        466,
+        467,
+        468
+      ],
+      "width_delta_pt": 1.0,
+      "center_delta_pt": 0.0,
+      "color_mae_255": {
+        "reflection": 12.252,
+        "flanks": 10.584,
+        "interior": 6.251,
+        "crop": 6.343
+      }
+    },
+    "live": {
+      "feature": "rim",
+      "width_pt": 50.5,
+      "center_pt": -9.0,
+      "width_delta_pt": 0.0,
+      "center_delta_pt": 0.0,
+      "color_mae_255": {
+        "reflection": 18.614,
+        "flanks": 15.478,
+        "interior": 6.484,
+        "crop": 7.696
+      }
+    },
+    "changed_live_pixels": 4992
+  },
+  "dark-held": {
+    "swiftui": {
+      "feature": "rim",
+      "width_pt": 50.5,
+      "center_pt": -9.0,
+      "matching_frames": [
+        22,
+        23,
+        24,
+        25,
+        390,
+        391,
+        392,
+        393
+      ]
+    },
+    "gpui": {
+      "feature": "rim",
+      "width_pt": 51.5,
+      "center_pt": -9.0,
+      "matching_frames": [
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        166,
+        167,
+        168,
+        169,
+        266,
+        267,
+        268,
+        368,
+        369,
+        370,
+        371,
+        443,
+        444,
+        445,
+        446,
+        447,
+        448,
+        449,
+        450,
+        451,
+        452,
+        453,
+        454,
+        455,
+        456,
+        457,
+        458,
+        459,
+        460,
+        461
+      ],
+      "width_delta_pt": 1.0,
+      "center_delta_pt": 0.0,
+      "color_mae_255": {
+        "reflection": 13.326,
+        "flanks": 12.344,
+        "interior": 6.529,
+        "crop": 6.853
+      }
+    },
+    "live": {
+      "feature": "rim",
+      "width_pt": 51.5,
+      "center_pt": -9.0,
+      "width_delta_pt": 1.0,
+      "center_delta_pt": 0.0,
+      "color_mae_255": {
+        "reflection": 12.658,
+        "flanks": 12.571,
+        "interior": 6.647,
+        "crop": 6.846
+      }
+    }
+  },
+  "dark-finish": {
+    "swiftui": {
+      "feature": "rim",
+      "width_pt": 50.5,
+      "center_pt": -9.0,
+      "matching_frames": [
+        22,
+        23,
+        24,
+        25,
+        390,
+        391,
+        392,
+        393
+      ]
+    },
+    "gpui": {
+      "feature": "rim",
+      "width_pt": 51.5,
+      "center_pt": -9.0,
+      "matching_frames": [
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        166,
+        167,
+        168,
+        169,
+        266,
+        267,
+        268,
+        368,
+        369,
+        370,
+        371,
+        443,
+        444,
+        445,
+        446,
+        447,
+        448,
+        449,
+        450,
+        451,
+        452,
+        453,
+        454,
+        455,
+        456,
+        457,
+        458,
+        459,
+        460,
+        461
+      ],
+      "width_delta_pt": 1.0,
+      "center_delta_pt": 0.0,
+      "color_mae_255": {
+        "reflection": 13.326,
+        "flanks": 12.344,
+        "interior": 6.529,
+        "crop": 6.853
+      }
+    },
+    "live": {
+      "feature": "rim",
+      "width_pt": 51.0,
+      "center_pt": -9.25,
+      "width_delta_pt": 0.5,
+      "center_delta_pt": -0.25,
+      "color_mae_255": {
+        "reflection": 20.107,
+        "flanks": 16.092,
+        "interior": 8.828,
+        "crop": 9.136
+      }
+    },
+    "changed_live_pixels": 4260
+  }
+}

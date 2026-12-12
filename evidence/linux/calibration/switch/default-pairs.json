@@ -1,0 +1,86 @@
+{
+  "dark-switch-cancel": {
+    "size_px": [
+      720,
+      400
+    ],
+    "rgb_sha256": "b6bd76e8185b00c32c4990931f5ce329183f7a109973361863518898bef81350"
+  },
+  "dark-switch-commit": {
+    "size_px": [
+      720,
+      400
+    ],
+    "rgb_sha256": "06c032127d9966e0e78dd63a3c045a711270b34d9a201b71406edc883cf2f741"
+  },
+  "dark-switch-down": {
+    "size_px": [
+      720,
+      400
+    ],
+    "rgb_sha256": "170a152bdaff9eed2fdf1f136f150fd4e1c06a00f1fc6d0feae6dda3a1ac2308"
+  },
+  "dark-switch-on": {
+    "size_px": [
+      720,
+      400
+    ],
+    "rgb_sha256": "a0f140411017c2f267667bceb070ba82a5712315be96201afbd3db2df1610db5"
+  },
+  "dark-switch-reverse": {
+    "size_px": [
+      720,
+      400
+    ],
+    "rgb_sha256": "170a152bdaff9eed2fdf1f136f150fd4e1c06a00f1fc6d0feae6dda3a1ac2308"
+  },
+  "dark-switch": {
+    "size_px": [
+      720,
+      400
+    ],
+    "rgb_sha256": "b6bd76e8185b00c32c4990931f5ce329183f7a109973361863518898bef81350"
+  },
+  "light-switch-cancel": {
+    "size_px": [
+      720,
+      400
+    ],
+    "rgb_sha256": "2938718dfd08dda4978673458774fb8321fd0b72bbbb8efa067c8c1a811e971e"
+  },
+  "light-switch-commit": {
+    "size_px": [
+      720,
+      400
+    ],
+    "rgb_sha256": "10357f58ff21f202c518c178b0c43e007f7717286921c9260ca35d7a3942bd4e"
+  },
+  "light-switch-down": {
+    "size_px": [
+      720,
+      400
+    ],
+    "rgb_sha256": "a3091a33ceeab197de33c92e811972c5c3360e7794195213d3ad0b35264ff0c9"
+  },
+  "light-switch-on": {
+    "size_px": [
+      720,
+      400
+    ],
+    "rgb_sha256": "2f396c0c192a56d7e4a137f95a94d9efd793eed5de091afd0d881571a047e27e"
+  },
+  "light-switch-reverse": {
+    "size_px": [
+      720,
+      400
+    ],
+    "rgb_sha256": "a3091a33ceeab197de33c92e811972c5c3360e7794195213d3ad0b35264ff0c9"
+  },
+  "light-switch": {
+    "size_px": [
+      720,
+      400
+    ],
+    "rgb_sha256": "2938718dfd08dda4978673458774fb8321fd0b72bbbb8efa067c8c1a811e971e"
+  }
+}
