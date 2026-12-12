@@ -263,3 +263,45 @@ The [Windows job](https://github.com/cloakyard/glassloom/actions/runs/4895021417
 The standalone 2× [two-CPU test](../../../scripts/verify-slider-load.py) missed its timing limits on three runs of 64 drags across X11 and Wayland. Each run had three first samples more than 1 pt from the requested center. The first two matched all 36 held and released image pairs across the direct and intermediate paths. The third matched 35. The last two runs used two llvmpipe threads and one ImageMagick thread. The third ran after the other local tests finished.
 
 The mismatch was on the first Wayland drag. The [direct recording](group-edge/slider-wayland/direct/motion.json) took 1136 ms to capture its first frame. Its [last held sample](group-edge/slider-wayland/direct/0-4.png) started at 1314 ms. The [intermediate recording](group-edge/slider-wayland/intermediate/motion.json) took its [corresponding sample](group-edge/slider-wayland/intermediate/0-4.png) at 440 ms. Both centers were 105 pt. Widths were 23 and 25 pt respectively. The two directories preserve all five images for that drag. The unequal sampling times prevent a rendering comparison. Trace the input and paint times on the next run before attributing the difference to the renderer.
+
+## Overlapping toolbars
+
+Open [Layers](../../../docs/integration.md#compare-overlapping-toolbars) with **A**. The [2× workbench](layers/workbench.png) shows four live views of the same artwork. The top row isolates each pair. The middle row places the right pair in front, then the left. The bottom row shows the matching 2× SwiftUI photographs from the [Mac field study](../../../docs/research.md#two-photographs-held-out-of-the-fit) when available. Its color values come from the display profile embedded in the Mac recording, converted to sRGB before loading into GlassImage. The [verifier](../../../scripts/verify-calibration-layers.py) checks both reference atlases against the originals and checks the visible reference tiles in fresh captures.
+
+### Results on three photographs
+
+The two 44 pt buttons in each pair have a joining distance of 32 pt. The pair centers are 72 pt apart horizontally and 16 pt apart vertically. Only the 8 pt gap at shifts 0, 32 and 64 pt has a matching native photograph. The text in the workbench is rasterized. The Mac field study used live type, so the verifier excludes text from these scores.
+
+Each row averages nine positions, three per photograph. Errors are mean absolute channel differences out of 255. **Single** measures the faces of the isolated controls, excluding glyphs and edges. **Overlap** measures the intersection of the inner circles, excluding the green mark. **Crossing** measures the rim of each inner circle inside its neighbor. **Order error** compares the difference between the two orders with the same subtraction in SwiftUI, on the crossing mask. The last column gives the mean correlation of those two differences. See the [per-position results](layers/results.json) for both orders separately.
+
+| Appearance | Blend | Single | Overlap | Crossing | Order error | Correlation |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Light | Original | 4.620 | 8.278 | 8.245 | 10.130 | 0.894 |
+| Light | Falloff | 4.594 | 8.211 | 8.233 | 10.090 | 0.895 |
+| Light | Filter | 4.620 | 8.291 | 8.263 | 10.434 | 0.881 |
+| Light | Both | 4.594 | 8.221 | 8.247 | 10.387 | 0.882 |
+| Dark | Original | 5.884 | 7.439 | 7.952 | 7.547 | 0.865 |
+| Dark | Falloff | 5.864 | 7.427 | 7.937 | 7.527 | 0.865 |
+| Dark | Filter | 5.884 | 7.416 | 7.799 | 7.309 | 0.876 |
+| Dark | Both | 5.864 | 7.406 | 7.789 | 7.291 | 0.877 |
+
+The filter has the larger effect on paint order. On the light coffee photo at a 64 pt shift, order error rose from 9.293 to 10.068 with filtering alone. With both controls enabled, light order correlation fell at all nine positions. In dark mode the combined edit lowered mean crossing error from 7.952 to 7.789, with a regression on the same coffee position. Keep the settings opt-in. Test intermediate amounts on the light crossing alongside the [stripe measurements](#group-edge-control) before changing either default.
+
+### Gap sweep and return
+
+The Linux window used software Vulkan with Mesa llvmpipe on Debian 13. We captured 144 paused X11 windows across both appearances, four backdrops, two profiles and nine stops. Another 36 photo captures isolate each channel. The buttons and material share one gap. Stepping from 0 to 128 by 16 moves the artwork through 0, 16, 32, 48, 64, 48, 32, 16 and 0 pt. The gaps are 8, −8, 8, 32, 8, 32, 8, −8 and 8 pt respectively. All 256 returning live crops matched the corresponding forward crops byte for byte. A separate Wayland run matched the 144 X11 live crops for coffee across both appearances and profiles. These are paused comparisons. Continuous presentation, physical GPUs and native motion at changing gaps remain open.
+
+We repeated all 180 X11 windows after switching the workbench reference images to sRGB. All 720 live crops matched the first pass. All 192 visible reference crops matched the converted SwiftUI images. The [Windows build](https://github.com/cloakyard/glassloom/actions/runs/48953350741) passed the calibration example tests and WARP readback. Those checks do not measure the Layers window on Windows.
+
+The verifier checks the exposed artwork, button centers, isolated controls, sharp green marker and order of the crossing before scoring. Each lossless strip starts with five rows of the original four views. Subsequent rows store bytewise XOR differences for the combined edit, the four return positions against their forward counterparts, then the individual edits against the original positions on photos. The verifier reconstructs every recorded crop before checking the return.
+
+### Repeat the comparison
+
+Use 2×, standard contrast and transparency, a focused window and the pointer outside the specimen. Choose **Layers** and press **T** to sweep. Start at step 0 and use **N** for the eight subsequent stops. Keep the original window size and save the full client as PNG. Use names like `light-coffee-default-000.png` and `dark-text-tuned-128.png`. Use `coffee`, `chelsea` (Cat), `rocket` and `text`. Load the [two-control edit](group-edge/tuned.calibration) and use **B** at each stop for the default. For the optional channel comparison save `falloff` and `filter` in place of `tuned` for the three photo positions 000, 032 and 064. Set the named control to 1 and the other to 0. Leave group refraction scale at 1.
+
+```sh
+python3 scripts/verify-calibration-layers.py --capture target/frames --channels target/frames --output target/layer-results
+python3 scripts/verify-calibration-layers.py --check-recorded
+```
+
+To rebuild the small workbench atlases from the original [light](../../interaction/field/light/swiftui/frames.webp) and [dark](../../interaction/field/dark/swiftui/frames.webp) recordings, run `python3 scripts/verify-calibration-layers.py --prepare-references`. The layout comes from [field.csv](../../../reference/groups/field.csv).
