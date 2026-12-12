@@ -144,21 +144,27 @@ async function checkShell(page, route, width, textSize) {
 async function checkLibrarySpeech(page) {
   await page.goto(new URL("/showcase/studies/#library-speech", origin).href);
   const study = page.locator("#library-speech");
-  const url = await study.locator(".study-links a").evaluate(a => a.href);
-  const { runs } = await (await page.request.get(url)).json();
-  for (const [step, left, right] of [
-    ["shortcut", "wtype-shortcut", "fixed-shortcut"],
-    ["button", "wtype-button", "fixed-button"],
-    ["filter", "fixed-shortcut", "fixed-gtk"],
+  const reports = async file => {
+    const link = study.locator(`a[href="/source/library-${file}.txt"]`);
+    return (await (await page.request.get(await link.evaluate(a => a.href))).json()).runs;
+  };
+  const keymap = await reports("keymap");
+  const delivery = await reports("delivery");
+  const native = delivery["native/wayland-1"];
+  for (const [step, expected] of [
+    ["shortcut", [keymap["wtype-shortcut/wayland-1"].settings, keymap["fixed-shortcut/wayland-1"].settings]],
+    ["button", [keymap["wtype-button/wayland-1"].settings, keymap["fixed-button/wayland-1"].settings]],
+    ["filter", [native.filter, delivery["gtk/wayland-1"].filter, delivery["both-x11/wayland-1"].filter]],
+    ["return", [native.closed, native.refind]],
   ]) {
     await study.locator('input[value="' + step + '"]').check();
     assert(await study.locator("audio").evaluateAll(items => items.every(a => a.paused)));
     const figure = study.locator("figure:visible");
     assert.equal(await figure.getAttribute("data-speech"), step);
     const clips = await figure.locator(".recording").all();
-    assert.equal(clips.length, 2);
+    assert.equal(clips.length, expected.length);
     for (const [i, clip] of clips.entries()) {
-      const report = runs[[left, right][i] + "/wayland-1"][step === "filter" ? "filter" : "settings"];
+      const report = expected[i];
       assert.equal(await clip.locator("span").innerText(), "Focus on " + report.focus.name);
       assert.equal(await clip.locator("p").innerText(), report.phrases.length
         ? "“" + report.phrases.join(" ") + "”" : "No speech requested.");

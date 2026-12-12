@@ -1,30 +1,40 @@
 ---
 import study from "../../../evidence/interaction/library-speech/keymap/summary.json";
+import delivery from "../../../evidence/interaction/library-speech/delivery/summary.json";
 
 const clips = import.meta.glob<string>([
   "../../../evidence/interaction/library-speech/keymap/{wtype,fixed}-{shortcut,button}/wayland-1/settings.flac",
-  "../../../evidence/interaction/library-speech/keymap/fixed-{shortcut,gtk}/wayland-1/filter.flac",
+  "../../../evidence/interaction/library-speech/delivery/{native,gtk,both-x11}/wayland-1/filter.flac",
+  "../../../evidence/interaction/library-speech/delivery/native/wayland-1/{closed,refind}.flac",
 ], {eager: true, query: "?url", import: "default"});
 
-function clip(label: string, run: keyof typeof study.runs, step: "settings" | "filter") {
-  const src = clips[`../../../evidence/interaction/library-speech/keymap/${run}/${step}.flac`];
-  if (!src) throw new Error("Missing Orca recording " + run + "/" + step);
-  return {label, src, ...study.runs[run][step]};
+function clip(label: string, path: string, state: {phrases: string[], focus: {name: string}}) {
+  const src = clips[`../../../evidence/interaction/library-speech/${path}.flac`];
+  if (!src) throw new Error("Missing Orca recording " + path);
+  return {label, src, ...state};
 }
 
 const settings = (action: "button" | "shortcut") => [
-  clip("Temporary keymap", `wtype-${action}/wayland-1`, "settings"),
-  clip("Persistent keymap", `fixed-${action}/wayland-1`, "settings"),
+  clip("Temporary keymap", `keymap/wtype-${action}/wayland-1/settings`, study.runs[`wtype-${action}/wayland-1`].settings),
+  clip("Persistent keymap", `keymap/fixed-${action}/wayland-1/settings`, study.runs[`fixed-${action}/wayland-1`].settings),
 ];
+const echo = (label: string, route: "native" | "gtk" | "both-x11") =>
+  clip(label, `delivery/${route}/wayland-1/filter`, delivery.runs[`${route}/wayland-1`].filter);
+const native = delivery.runs["native/wayland-1"];
 const comparisons = [
   {id: "shortcut", title: "Ctrl-comma", clips: settings("shortcut"),
     note: "Both runs focused Profile. With a temporary keymap, Orca exited before it could announce Settings. With one keyboard for the whole session, it announced the window, field and selected value."},
   {id: "button", title: "Open Settings", clips: settings("button"),
     note: "An accessibility client activated the Open Settings button. Orca still exited with the temporary keymap, even without the shortcut."},
   {id: "filter", title: "Type p", clips: [
-    clip("Glassloom", "fixed-shortcut/wayland-1", "filter"),
-    clip("GTK", "fixed-gtk/wayland-1", "filter"),
-  ], note: "With the same persistent keyboard, Orca echoed the letter in GTK. In Glassloom it received the text change but could not identify its cause. The recording can include the end of the previous announcement."},
+    echo("Glassloom on Wayland", "native"),
+    echo("GTK on Wayland", "gtk"),
+    echo("Glassloom and Orca on XWayland", "both-x11"),
+  ], note: "Orca received the text change in all three runs. It recognized typing in GTK and when both Glassloom and the reader used XWayland. A clip can include the end of an earlier announcement."},
+  {id: "return", title: "Close and find", clips: [
+    clip("Close Settings with Ctrl-W", "delivery/native/wayland-1/closed", native.closed),
+    clip("Find with Ctrl-F", "delivery/native/wayland-1/refind", native.refind),
+  ], note: "On native Wayland, closing Settings returned focus to the library window. Find restored the field and selected the original query. Orca read the selection even though it had missed the letter during typing."},
 ];
 ---
 <section id="library-speech" tabindex="-1" class="measurement-study">
@@ -46,11 +56,15 @@ const comparisons = [
     </div>)}
     <figcaption>{note}</figcaption>
   </figure>)}
-  <div class="study-links"><a href="/source/library-keymap.txt">Speech and focus at both scales</a></div>
+  <div class="study-links">
+    <a href="/source/library-keymap.txt">Keyboard comparisons</a>
+    <a href="/source/library-delivery.txt">Key echo and focus at both scales</a>
+  </div>
 </section>
 <style>
   #library-speech:not(:has([value="shortcut"]:checked)) [data-speech="shortcut"],
   #library-speech:not(:has([value="button"]:checked)) [data-speech="button"],
+  #library-speech:not(:has([value="return"]:checked)) [data-speech="return"],
   #library-speech:not(:has([value="filter"]:checked)) [data-speech="filter"] { display: none; }
   .recording {
     border-block-start: 1px solid var(--air-line);

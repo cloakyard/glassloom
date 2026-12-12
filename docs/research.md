@@ -2959,6 +2959,26 @@ At startup the reader’s display exposed Insert, keypad Insert, Caps Lock and l
 
 Key echo varied by toolkit. For GTK on Wayland and Glassloom on X11, Orca processed a key press, spoke “p” and classified the insertion as typing. In all eight Glassloom runs on Wayland, Orca saw the text insertion, classified its cause as unknown and made no speech request during that step. Find later announced the selected query. The fixture keeps the missing echo open. Compare AT-SPI key delivery in ordinary fields on a physical desktop and check that secure and composed input stay protected before changing the input path.
 
+#### Orca key delivery and focus after Settings
+
+What lets Orca distinguish a typed letter from a text change? We compared the same Glassloom binary with a persistent keyboard on Sway. We varied the app’s connection and whether the reader process could see `WAYLAND_DISPLAY`. In every Sway run Orca still used XWayland for its modifier map. The [probe](../ports/linux/orca_delivery.py) checked the focused surface with Sway and the window owner on X11. During the synthetic “p” step it recorded AT-SPI message names and their order without message bodies.
+
+| App | Reader setup | Orca recognized typing and spoke “p” |
+| --- | --- | ---: |
+| Glassloom on native Wayland | Wayland visible | 0 / 2 |
+| Glassloom on XWayland | Wayland visible | 0 / 2 |
+| Glassloom on native Wayland | X11 only | 0 / 2 |
+| Glassloom on XWayland | X11 only | 2 / 2 |
+| GTK on native Wayland | Wayland visible | 2 / 2 |
+| Glassloom on X11 | Default device | 2 / 2 |
+| Glassloom on X11 | Legacy device | 0 / 2 |
+
+All fourteen runs reported `TextChanged`. In GTK, `NotifyListenersSync` and the registry’s `NotifyEvent` came before the text change. Glassloom reported only the text change on all tested backends. In the separate Xvfb comparison, changing only Orca’s `ATSPI_USE_LEGACY_DEVICE` setting to `1` removed the echo. The default X11 reader recognized a printable key without any notification from the app. The tested reader needs that key context to classify the edit as typing. Switching just the application to XWayland did not restore it.
+
+All twelve Glassloom runs announced the Profile field with Home selected. Ctrl-W returned focus to the Place Library frame and Ctrl-F announced the selected query in Find places. The GTK control ends at Settings. We graded the original key echo, selection and return separately. [Recordings and offline player](../evidence/interaction/library-speech/delivery/README.md) · [Results at both scales](../evidence/interaction/library-speech/delivery/summary.json)
+
+These observations cover headless Sway and Xvfb with Orca 48.1 and AT-SPI 2.56.2. The [library example](../crates/glassloom/examples/library.rs) can opt into X11 through GPUI’s windowing modes. The default app and reader settings are unchanged. Check a physical Wayland session with compositor support for assistive keyboard access next. Include secure input, composition, paste and disabled key echo before considering any change to the toolkit input path.
+
 ### Assistive editing in Settings
 
 With two Place Library windows already open, an external client changed Profile to Atlas, turned off Show previews, selected Large and set Glass strength. SwiftUI accepted these changes through macOS Accessibility. Glassloom accepted them through Windows UI Automation. The captured summaries agreed at 50%, 75%, 80% and 100%. Closing and reopening Settings preserved all four edits. The second library still showed four places, and the original search for “p” still showed only Pine. [SwiftUI frames and accessibility values](../evidence/interaction/library-settings-access/light/swiftui) · [Windows frames and automation values](../evidence/interaction/library-settings-access/windows/light)

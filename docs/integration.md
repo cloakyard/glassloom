@@ -251,6 +251,10 @@ On the development branch, a Linux `GlassList` with one section uses its nonblan
 
 For a Linux speech replay, run `./scripts/compare-linux --library --orca x11` and repeat with `wayland`. Both record the reader’s speech requests, audio and focused controls at 1× and 2×. The Wayland fixture keeps one US keyboard attached to headless Sway while Orca uses the shared Xwayland display. Add `--settings-button` to activate the accessible Open Settings button instead of pressing Ctrl-comma. A missing key echo still fails the test, even when Settings passes. [Listen to the comparisons](../evidence/interaction/library-speech/keymap/README.md) or [review the controls](research.md#wayland-keyboard-mapping-and-echo).
 
+To compare Linux display backends from a development checkout, run `cargo run --locked --manifest-path ports/linux/Cargo.toml --example library` and repeat with `-- --x11` when an X display is available. The flag selects GPUI’s X11 backend for the example only. Without the flag GPUI keeps its normal display selection.
+
+Add `--delivery` to either Orca replay to compare the app and reader connections, then test Ctrl-W and Ctrl-F. Closing Settings should announce the Place Library window. Find should select and read the original query. [Compare key echo and restored focus](../evidence/interaction/library-speech/delivery/README.md). On the tested Sway desktop, switching only the app to XWayland left the missing echo unchanged.
+
 Use `GlassWindowGroup::new(options, view)` to define a scene. Each call to `group.open(cx)` returns a task with the new window handle or an opening error. The example calls `.detach_and_log_err(cx)` as it opens the window. Create the search field and list selection inside the view factory so each window owns its state.
 
 ```rust

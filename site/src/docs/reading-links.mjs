@@ -22,6 +22,8 @@ export function readingLinks(html) {
     .replaceAll('href="research.md#shared-toolbar-capsule"', 'href="/showcase/studies/#toolbar-capsule"')
     .replaceAll('href="research.md#toolbar-press-and-recoil"', 'href="/showcase/studies/#toolbar-press-motion"')
     .replaceAll('href="research.md#dragging-a-toolbar-button"', 'href="/showcase/studies/#toolbar-drag"')
+    .replaceAll('href="../evidence/interaction/library-speech/delivery/README.md"', 'href="/showcase/studies/#library-speech"')
+    .replaceAll('href="research.md#orca-key-delivery-and-focus-after-settings"', 'href="/showcase/studies/#library-speech"')
     .replaceAll('href="../evidence/interaction/library-speech/keymap/README.md"', 'href="/showcase/studies/#library-speech"')
     .replaceAll('href="research.md#searchable-library-windows"', 'href="/showcase/studies/#library-windows"')
     .replaceAll('href="../crates/glassloom/examples/library/scene.rs"', 'href="/source/library-scene.rs.txt"')
