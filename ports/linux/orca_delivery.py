@@ -64,15 +64,52 @@ def focused_surface(backend, pid):
     return window["shell"]
 
 
-@contextmanager
-def filter_headers(running):
-    """Read method and signal headers only during the test's synthetic filter step."""
+def accessibility_bus_address():
     from gi.repository import Gio
 
     bus = Gio.bus_get_sync(Gio.BusType.SESSION)
     address, = bus.call_sync("org.a11y.Bus", "/org/a11y/bus", "org.a11y.Bus", "GetAddress",
                              None, None, Gio.DBusCallFlags.NONE, 5000).unpack()
-    command = ["dbus-monitor", "--address", address, "--profile",
+    return address
+
+
+@contextmanager
+def cache_signatures(sender):
+    """Count the library's cache signal types during navigation, without reading node contents."""
+    from gi.repository import Gio, GLib
+
+    flags = Gio.DBusConnectionFlags.AUTHENTICATION_CLIENT | Gio.DBusConnectionFlags.MESSAGE_BUS_CONNECTION
+    bus = Gio.DBusConnection.new_for_address_sync(accessibility_bus_address(), flags, None)
+    counts = {"AddAccessible": {}, "RemoveAccessible": {}}
+
+    def record(connection, source, path, interface, member, parameters):
+        if member in counts:
+            # Gio wraps the argument list in one extra tuple.
+            signature = parameters.get_type_string()[1:-1]
+            types = counts[member]
+            types[signature] = types.get(signature, 0) + 1
+
+    # Keep this observer separate from libatspi's own event processing.
+    context = GLib.MainContext.new()
+    context.push_thread_default()
+    try:
+        subscription = bus.signal_subscribe(sender, "org.a11y.atspi.Cache", None, "/org/a11y/atspi/cache",
+                                            None, Gio.DBusSignalFlags.NONE, record)
+    finally:
+        context.pop_thread_default()
+    try:
+        yield counts
+        while context.pending():
+            context.iteration(False)
+    finally:
+        bus.signal_unsubscribe(subscription)
+        bus.close_sync()
+
+
+@contextmanager
+def filter_headers(running):
+    """Read method and signal headers only during the test's synthetic filter step."""
+    command = ["dbus-monitor", "--address", accessibility_bus_address(), "--profile",
                "interface='org.a11y.atspi.DeviceEventController',member='NotifyListenersSync'",
                "interface='org.a11y.atspi.DeviceEventListener',member='NotifyEvent'",
                "interface='org.a11y.atspi.Event.Object',member='TextChanged'"]

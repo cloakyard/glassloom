@@ -167,6 +167,14 @@ def failures(report):
             problems.append("interrupted")
         if problems:
             issues[name] = problems
+    # Older recordings predate the cache probe. A live probe must observe both
+    # operations, each carrying exactly one structured D-Bus argument.
+    delivery = report.get("delivery", {})
+    if "cache" in delivery:
+        for member, signature in (("AddAccessible", "((so)(so)(so)iiassusau)"), ("RemoveAccessible", "(so)")):
+            counts = delivery["cache"].get(member, {})
+            if set(counts) != {signature} or counts[signature] <= 0:
+                issues.setdefault("cache", []).append(f"expected {member} with signature {signature}")
     return issues
 
 
@@ -267,6 +275,8 @@ def replay(backend, out, binary):
                     application = example_application(app.pid)
                     if client != "gtk":
                         application.set_cache_mask(Atspi.Cache.NONE)
+                        if route:
+                            delivery["cache"] = stack.enter_context(orca_delivery.cache_signatures(application.app.bus_name))
                 time.sleep(4)
                 windows[name] = (start, datetime.now())
             if route and name == "opened":

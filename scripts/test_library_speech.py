@@ -127,6 +127,38 @@ class LibrarySpeechTests(unittest.TestCase):
 class DeliveryTests(unittest.TestCase):
     probe = runpy.run_path(str(ROOT / "ports/linux/orca_delivery.py"))
 
+    def test_recorded_cache_upgrade_preserves_the_wayland_echo_failure(self):
+        runs = json.loads((ROOT / "evidence/interaction/atspi/speech.json").read_text())["runs"]
+        before = runs.pop("before-both-x11-2")
+        self.assertEqual(before["listener_warnings"], 72)
+        self.assertEqual(failures(before), before["failures"])
+        self.assertEqual(set(before["failures"]), {"cache"})
+        self.assertEqual(len(runs), 6)
+        for route in ("both-x11", "native", "x11"):
+            for scale in (1, 2):
+                report = runs[f"after-{route}-{scale}"]
+                self.assertEqual(report["listener_warnings"], 0)
+                self.assertIn("cache", report["delivery"])
+                self.assertEqual(failures(report), report["failures"])
+                self.assertEqual(report["failures"], {"filter": ["missing p"]} if route == "native" else {})
+
+    def test_cache_signals_are_independent_of_echo_and_focus(self):
+        report = json.loads((study["DELIVERY"] / "native/wayland-1/results.json").read_text())
+        cache = report["delivery"]["cache"] = {
+            "AddAccessible": {"((so)(so)(so)iiassusau)": 13},
+            "RemoveAccessible": {"(so)": 5},
+        }
+        self.assertEqual(failures(report), {"filter": ["missing p"]})
+        cache["AddAccessible"]["(so)(so)(so)iiassusau"] = 1
+        cache["RemoveAccessible"] = {"so": 5}
+        self.assertEqual(set(failures(report)), {"filter", "cache"})
+        self.assertEqual(len(failures(report)["cache"]), 2)
+
+    def test_silent_cache_probe_cannot_pass(self):
+        report = json.loads((study["DELIVERY"] / "x11/x11-1/results.json").read_text())
+        report["delivery"]["cache"] = {"RemoveAccessible": {"(so)": 0}}
+        self.assertEqual(len(failures(report)["cache"]), 2)
+
     def test_only_filter_event_names_survive(self):
         start, end = datetime.fromtimestamp(2), datetime.fromtimestamp(3)
 
