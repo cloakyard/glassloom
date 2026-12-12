@@ -1990,11 +1990,32 @@ fn tune_glass(cx: &mut App) -> Result<(), String> {
 
 Call `apply` at startup or in an event handler. A changed profile refreshes all windows in that app. `GlassCalibration::default().apply(cx)` restores the built-in values. A `GlassSurface` added as a child, glass shapes, search fields, grouped toolbars and the glass treatments of sheets, pickers and steppers inherit the profile. Buttons and menus also adjust their brightness. A button’s explicit `.strength(...)` takes precedence over the profile’s button strength.
 
-A custom canvas can pass `GlassCalibration::current(cx)` as the last argument to `surface.paint_with_calibration(bounds, window, profile)` or `thumb.paint_with_calibration(center, color, surface, reduced_motion, window, profile)`. Pass a local profile for an independent comparison. The original manual `paint` calls use the built-in defaults because they receive only a window.
+A custom canvas can pass `GlassCalibration::for_window(window, cx)` as the last argument to `surface.paint_with_calibration(bounds, window, profile)` or `thumb.paint_with_calibration(center, color, surface, reduced_motion, window, profile)`. Pass a local profile for an independent comparison. The original manual `paint` calls use the built-in defaults because they receive only a window.
 
 - Frost interpolates between Clear, Regular and Frosted, with separate stops for inactive windows. The global frost and refraction scales affect all lenses. The [group refraction scale](#measure-group-refraction) applies only to multi-member surfaces. Refraction stays off in inactive windows and on surfaces with `.refraction(false)`.
 - Surface refraction displaces the backdrop inward. Slider and switch refraction use positive magnitudes for the opposite direction on lift. Zero displacement also leaves the shader’s minifying path. Lengths are in logical points. Brightness is an additive channel offset divided by 255.
 - Growth and stretch change the drawn thumbs. Each control still owns its hit area, input, timing and motion preferences. Solid fills and paired label contrast retain their existing color rules.
+
+#### Tune glass by appearance
+
+Use `GlassProfiles` to share most settings and vary selected ones by window appearance. Each control reads the active profile when it paints. Vibrant windows use the matching light or dark settings. The example keeps the same group edge falloff and applies less filtering in light windows.
+
+```rust
+use glassloom::{GlassParameter, GlassProfiles, gpui::App};
+
+fn tune_edges(cx: &mut App) -> Result<(), String> {
+    let mut profiles = *GlassProfiles::current(cx);
+    profiles.set(GlassParameter::GroupEdgeFalloff, 1.)?;
+    profiles.light.set(GlassParameter::GroupEdgeFilter, 32. / 255.)?;
+    profiles.dark.set(GlassParameter::GroupEdgeFilter, 1.)?;
+    profiles.apply(cx);
+    Ok(())
+}
+```
+
+Use `profiles.set(...)` for a shared edit. All other light and dark differences survive. Applying a single `GlassCalibration` replaces both profiles. `GlassCalibration::current(cx)` reads the application appearance. Use `GlassCalibration::for_window(window, cx)` when painting a particular window.
+
+To try this [paired profile](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/filter/paired.calibration), load a copy in the [workbench](#try-the-calibration-workbench). Choose **Layers** and switch the system appearance. The inspector shows **32 / 255** in [light](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/filter/light-load.png) and **255 / 255** in [dark](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/filter/dark-auto.png). The [nine filter settings](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/README.md#filter-by-appearance) show how a softer edge affects overlapping toolbars. These are experimental values. Both controls still default to zero.
 
 #### Tune the reflection and color
 
@@ -2028,11 +2049,22 @@ cargo run --locked -p glassloom --features windows-glass --example calibration
 
 Compare the recorded SwiftUI capsule above the live Glassloom surface. Select a material, then press **T** to switch between contours and tonal steps. Drag a parameter or use its arrow keys for finer adjustments. Hold the sample button, open the menu and drag the slider and switch to check the control responses. Move focus to another window to see inactive frost. The recorded reference is an active 2× window. For visual checks use the same appearance at 2× with standard contrast and transparency.
 
-**B** toggles the defaults without losing edits. **S** saves the edited profile to `target/glassloom.calibration`, **L** reloads it and **R** resets the in-memory values. Append `-- path/to/file` to select a different save and reload path. The app starts with defaults. A failed reload leaves the previous profile intact.
+Under **Apply edits to**, select **Both** to change a parameter in both appearances, or **Light** or **Dark** to edit just the current appearance. The latter follows the window. A suffix on a parameter marks a value that differs across appearances. **R** resets all parameters in the selected scope.
+
+**B** toggles the defaults without losing edits. **S** saves both edited profiles to `target/glassloom.calibration` even while comparing defaults. **L** reloads the file and selects the current appearance for editing if the profiles differ, or **Both** if they match. Append `-- path/to/file` to select a different save and reload path. The app starts with defaults. A failed reload leaves the previous profile intact.
 
 To try an exaggerated reflection, copy the [sample profile](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/finish.calibration) to the workbench’s save path and press **L**. Compare with the [2× dark appearance capture](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/finish.png). Keep a separate copy of any edits you want to retain.
 
-Use `profile.to_string()` and `text.parse::<GlassCalibration>()` for the versioned text format. `GlassParameter::ALL` provides stable file keys and editing ranges. Missing keys inherit defaults. Unknown or repeated keys, non-finite values and out-of-range numbers fail validation.
+Use `text.parse::<GlassProfiles>()` for either file version. `profiles.to_string()` writes v1 when both profiles match and v2 when they differ. A single `GlassCalibration` reads and writes v1 only. In v2 a plain key sets both appearances. Prefix it with `light.` or `dark.` to set just one. Assigning the same parameter to the same appearance twice fails, even if one assignment uses a plain key.
+
+```text
+glassloom-calibration-v2
+group.edge.falloff=1
+light.group.edge.filter=0.1254902
+dark.group.edge.filter=1
+```
+
+`GlassParameter::ALL` provides stable file keys and editing ranges. Missing keys inherit defaults. Unknown or repeated keys, non-finite values and out-of-range numbers fail validation.
 
 For quantitative comparisons, save the profile and run the matching material probe. The scripts retain the input profile beside the captures and use the existing verification thresholds. These runs grade the material. Check control motion and input separately.
 
