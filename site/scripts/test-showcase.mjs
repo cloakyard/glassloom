@@ -150,6 +150,15 @@ async function checkLibrarySpeech(page) {
   };
   const keymap = await reports("keymap");
   const delivery = await reports("delivery");
+  const cache = await reports("cache");
+  assert.equal(cache["before-both-x11-2"].listener_warnings, 72);
+  for (const route of ["native", "x11", "both-x11"]) {
+    for (const scale of [1, 2]) {
+      const run = cache[`after-${route}-${scale}`];
+      assert.equal(run.listener_warnings, 0);
+      assert.deepEqual(Object.keys(run.failures), route === "native" ? ["filter"] : []);
+    }
+  }
   const native = delivery["native/wayland-1"];
   for (const [step, expected] of [
     ["shortcut", [keymap["wtype-shortcut/wayland-1"].settings, keymap["fixed-shortcut/wayland-1"].settings]],

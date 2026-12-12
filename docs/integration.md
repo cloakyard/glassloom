@@ -255,6 +255,8 @@ To compare Linux display backends from a development checkout, run `cargo run --
 
 Add `--delivery` to either Orca replay to compare the app and reader connections, then test Ctrl-W and Ctrl-F. Closing Settings should announce the Place Library window. Find should select and read the original query. [Compare key echo and restored focus](../evidence/interaction/library-speech/delivery/README.md). On the tested Sway desktop, switching only the app to XWayland left the missing echo unchanged.
 
+The Linux development build uses AccessKit 0.25.2 and its Unix adapter 0.24.2. The published 0.1.0 package still uses the earlier adapter. The [AT-SPI replay](../evidence/interaction/atspi/README.md) checks the enabled and sensitive flags separately from the click action for toolbar buttons, Route and the Layers menu. The `--delivery` replay also checks the structure of cache messages sent by the library. Applications keep their existing keyboard handling.
+
 Use `GlassWindowGroup::new(options, view)` to define a scene. Each call to `group.open(cx)` returns a task with the new window handle or an opening error. The example calls `.detach_and_log_err(cx)` as it opens the window. Create the search field and list selection inside the view factory so each window owns its state.
 
 ```rust

@@ -1,4 +1,6 @@
 export const sources = [
+  { path: "evidence/interaction/atspi/controls.json", file: "linux-control-states", label: "Linux toolbar, button and menu accessibility states" },
+  { path: "evidence/interaction/atspi/speech.json", file: "library-cache", label: "AT-SPI cache signals and Orca speech before and after updating AccessKit" },
   { path: "evidence/installation/upstream-0.3.0/results.json", file: "gpui-03-compatibility", label: "Glassloom renderer compatibility with standalone GPUI 0.3" },
   { path: "evidence/interaction/library-speech/delivery/summary.json", file: "library-delivery", label: "Orca key delivery and focus on closing Settings in the Place Library" },
   { path: "evidence/interaction/library-speech/keymap/summary.json", file: "library-keymap", label: "Orca key echo, Settings announcements and AT-SPI focus on Wayland and X11" },
