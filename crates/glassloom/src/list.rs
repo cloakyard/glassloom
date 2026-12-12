@@ -128,6 +128,15 @@ impl GlassListSection {
     }
 }
 
+// Only a single section's heading describes the whole tree, even when filtered to no rows.
+#[cfg(any(gpui_accesskit, target_os = "windows", test))]
+fn tree_label(sections: &[GlassListSection]) -> Option<SharedString> {
+    match sections {
+        [section] if !section.title.trim().is_empty() => Some(section.title.clone()),
+        _ => None,
+    }
+}
+
 enum Line {
     Header(SharedString),
     Row {
@@ -283,13 +292,9 @@ impl RenderOnce for GlassList {
             if system == 0x007aff { accent } else { system }
         };
         #[cfg(target_os = "windows")]
-        let (tree_id, tree_label) = (
-            crate::windows_access::node_id(self.id.clone(), w, cx),
-            self.sections
-                .first()
-                .filter(|_| self.sections.len() == 1)
-                .map(|s| s.title.clone()),
-        );
+        let tree_id = crate::windows_access::node_id(self.id.clone(), w, cx);
+        #[cfg(any(gpui_accesskit, target_os = "windows"))]
+        let label = tree_label(&self.sections);
         let lines = Rc::new(outline(self.sections, &self.state));
         let navigation = lines.clone();
         let state = Rc::new(self.state);
@@ -516,7 +521,7 @@ impl RenderOnce for GlassList {
         let list = {
             use crate::windows_access::*;
             let mut node = Node::new(Role::Tree);
-            if let Some(label) = tree_label {
+            if let Some(label) = &label {
                 node.set_label(label.to_string());
             }
             node.add_action(Action::Focus);
@@ -530,7 +535,9 @@ impl RenderOnce for GlassList {
             ))
         };
         #[cfg(gpui_accesskit)]
-        let list = list.role(gpui::Role::Tree);
+        let list = list
+            .role(gpui::Role::Tree)
+            .when_some(label, |list, title| list.aria_label(title));
         list.on_key_down(move |event: &KeyDownEvent, w, cx| {
             if event.keystroke.key == "f10"
                 && event.keystroke.modifiers == gpui::Modifiers::shift()
@@ -583,6 +590,26 @@ mod tests {
             ],
             state,
         )
+    }
+
+    #[test]
+    fn only_a_single_named_section_labels_the_tree() {
+        let places = GlassListSection::new("Places");
+        assert_eq!(tree_label(&[]), None);
+        assert_eq!(tree_label(&[GlassListSection::new("  ")]), None);
+        assert_eq!(
+            tree_label(std::slice::from_ref(&places)).as_deref(),
+            Some("Places")
+        );
+        let places = places.rows([GlassListRow::new(1, "Pine")]);
+        assert_eq!(
+            tree_label(std::slice::from_ref(&places)).as_deref(),
+            Some("Places")
+        );
+        assert_eq!(
+            tree_label(&[places, GlassListSection::new("Folders")]),
+            None
+        );
     }
 
     #[test]

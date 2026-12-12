@@ -9,6 +9,26 @@ study = runpy.run_path(str(Path(__file__).with_name("verify-library.py")))
 source = study["ARCHIVE"]/"light/gpui"
 
 
+class LinuxLibraryFocusTests(unittest.TestCase):
+    def setUp(self):
+        path = study["ARCHIVE"]/"linux/light/x11-1/observations.json"
+        self.states = json.loads(path.read_text())["states"]
+        self.by_name = {s["state"]: s for s in self.states}
+
+    def test_new_runs_require_a_named_tree_after_filtering(self):
+        study["check_linux_focus"](self.states, before_label=True)
+        with self.assertRaisesRegex(AssertionError, "Places"):
+            study["check_linux_focus"](self.states)
+        self.by_name["tab"]["focusedName"] = ["Places"]
+        study["check_linux_focus"](self.states)
+
+    def test_tree_name_does_not_replace_selected_row_after_close(self):
+        self.by_name["tab"]["focusedName"] = ["Places"]
+        self.by_name["restored"]["focusedName"] = ["Places"]
+        with self.assertRaisesRegex(AssertionError, "restored"):
+            study["check_linux_focus"](self.states)
+
+
 class LibraryWindowTests(unittest.TestCase):
     def setUp(self):
         temporary = TemporaryDirectory()

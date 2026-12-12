@@ -16,6 +16,18 @@ STATES = dict(wide="Lake", next="Lagoon", row="Larch", down="Pine", previous="La
               second="Lake", **{"second-changed": "Larch", "restored": "Pine", "wide-again": "Pine"})
 
 
+def check_linux_focus(states, *, before_label=False):
+    expected = {
+        "filtered": ("entry", "Find places"),
+        "tab": ("tree", "" if before_label else "Places"),
+        "pine": ("tree item", "Pine"),
+        "restored": ("tree item", "Pine"),
+    }
+    observed = {s["state"]: (s["focusedRole"], s["focusedName"]) for s in states}
+    for step, (role, name) in expected.items():
+        assert observed[step] == (role, [name]), (step, observed[step], role, name)
+
+
 def grade(path, theme, engine, *, require_readback=False):
     info = json.loads((path/"observations.json").read_text())
     states = info["states"]
@@ -104,7 +116,9 @@ def grade(path, theme, engine, *, require_readback=False):
     if engine == "swiftui":
         assert focus["filtered"] == "AXTextField" and focus["tab"] == "AXOutline"
     if linux:
-        assert focus["filtered"] == "entry" and focus["tab"] == "tree"
+        # Preserve the original unnamed comparison only when regrading its archive.
+        original_run = require_readback and path.resolve() == ARCHIVE/"linux"/theme/engine
+        check_linux_focus(states, before_label=original_run)
     return dict(states=len(states), readback_lines=2*len(states) if ocr is not None else 0,
                 toolbar_centers_from_right_top_pt=toolbar["wide"], resize_drift_pt=float(delta),
                 focus_after_find_and_tab=[focus["filtered"], focus["tab"]], detail_ink_pt=ink,
