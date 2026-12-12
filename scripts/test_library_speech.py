@@ -122,3 +122,82 @@ class LibrarySpeechTests(unittest.TestCase):
         self.assertEqual(page.count('<section data-scale='), 12)
         self.assertIn("No speech requested.", page)
         self.assertNotIn("{{", page)
+
+
+class DeliveryTests(unittest.TestCase):
+    probe = runpy.run_path(str(ROOT / "ports/linux/orca_delivery.py"))
+
+    def test_only_filter_event_names_survive(self):
+        start, end = datetime.fromtimestamp(2), datetime.fromtimestamp(3)
+
+        def header(timestamp, source, name):
+            kind = "sig" if name == "TextChanged" else "mc"
+            return f"{kind}\t{timestamp}\tserial\t{source}\tdestination\tpath\tinterface\t{name}\n"
+
+        lines = [
+            header(1.9, "app", "NotifyListenersSync"),
+            header(2.0, "app", "NotifyListenersSync"),
+            header(2.1, "registry", "NotifyEvent"),
+            header(2.2, "other", "NotifyListenersSync"),
+            header(2.3, "app", "TextChanged"),
+            header(2.4, "app", "unrelated"),
+            header(3.0, "registry", "NotifyEvent"),
+        ]
+        parse = self.probe["delivery_events"]
+        self.assertEqual(parse(lines, start, end), ["NotifyListenersSync", "NotifyEvent", "TextChanged"])
+        for invalid in ([], lines + [header(2.2, "other", "TextChanged")]):
+            with self.assertRaisesRegex(ValueError, "text source"):
+                parse(invalid, start, end)
+
+    def test_app_and_reader_can_change_independently(self):
+        for route in ("native", "app-x11", "reader-x11", "both-x11"):
+            with self.subTest(route=route):
+                command = ["library"]
+                reader = dict(DISPLAY=":8", WAYLAND_DISPLAY="wayland-1", ATSPI_USE_LEGACY_DEVICE="1")
+                env = self.probe["configure"](route, "wayland", "glassloom", command, reader, "2")
+                self.assertEqual("WAYLAND_DISPLAY" in reader, route in ("native", "app-x11"))
+                self.assertNotIn("ATSPI_USE_LEGACY_DEVICE", reader)
+                self.assertEqual("--x11" in command, route in ("app-x11", "both-x11"))
+                if "--x11" in command:
+                    self.assertEqual((env["DISPLAY"], env["GPUI_X11_SCALE_FACTOR"]), (":8", "2"))
+
+    def test_return_and_refocus_are_required_only_in_extended_replay(self):
+        report = recorded("x11-1")
+        self.assertEqual(failures(report), {})
+        report["delivery"] = {}
+        self.assertEqual(set(failures(report)), {"closed", "refind"})
+        report["states"]["closed"] = dict(phrases=["Place Library frame"], active_audio_ms=90,
+                                          focus=dict(role="frame", name="Place Library"))
+        report["states"]["refind"] = report["states"]["find"]
+        self.assertEqual(failures(report), {})
+        report["states"]["closed"]["focus"] = report["states"]["settings"]["focus"]
+        self.assertEqual(failures(report), {"closed": ["wrong focus"]})
+
+    def test_delivery_archive(self):
+        archive = study["DELIVERY"]
+        summary = study["verify"](archive, delivery=True)
+        self.assertEqual(summary, json.loads((archive / "summary.json").read_text()))
+        self.assertEqual(len(summary["runs"]), 14)
+        for name, row in summary["runs"].items():
+            with self.subTest(name=name):
+                route = name.split("/")[0]
+                echo = route in ("both-x11", "gtk", "x11")
+                self.assertEqual(row["delivery"]["printable_key"], echo)
+                self.assertEqual(row["insertion"]["reasons"], ["TYPING" if echo else "UNKNOWN"])
+                self.assertEqual(set(row["failures"]), set() if echo else {"filter"})
+                self.assertIsNone(row["interrupted"])
+                events = row["delivery"]["events"]
+                if route == "gtk":
+                    self.assertEqual(events[:3], ["NotifyListenersSync", "NotifyEvent", "TextChanged"])
+                else:
+                    self.assertEqual(events, ["TextChanged"])
+                    self.assertEqual(row["closed"]["focus"]["role"], "frame")
+                    self.assertEqual(row["refind"]["focus"]["name"], "Find places")
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "speech.html"
+            study["write_report"](archive, path, delivery=True)
+            page = path.read_text()
+        self.assertEqual(page.count('src="data:audio/flac;base64,'), 104)
+        self.assertEqual(page.count('<strong class="Missed">'), 8)
+        self.assertEqual(page.count('<section data-scale='), 16)
+        self.assertNotIn("{{", page)

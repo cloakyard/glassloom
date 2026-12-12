@@ -1,0 +1,983 @@
+{
+  "packages": {
+    "libatspi2.0-0t64:amd64": "2.56.2-1+deb13u2",
+    "libgtk-3-0t64:amd64": "3.24.49-3",
+    "orca": "48.1-1+deb13u2",
+    "pulseaudio": "17.0+dfsg1-2+b1",
+    "speech-dispatcher": "0.12.0-5",
+    "speech-dispatcher-espeak-ng": "0.12.0-5",
+    "sway": "1.10.1-2",
+    "wtype": "0.4-3",
+    "xwayland": "2:24.1.6-1"
+  },
+  "runs": {
+    "native/wayland-1": {
+      "reader_keys_after_filter": [
+        "Insert",
+        "KP_Insert",
+        "Caps_Lock",
+        "Control_L"
+      ],
+      "insertion": {
+        "reasons": [
+          "UNKNOWN"
+        ],
+        "skipped": true
+      },
+      "filter": {
+        "phrases": [],
+        "active_audio_ms": 183,
+        "focus": {
+          "role": "entry",
+          "name": "Find places"
+        }
+      },
+      "settings": {
+        "phrases": [
+          "Place Library frame",
+          "Library Settings frame",
+          "Profile entry Home selected."
+        ],
+        "active_audio_ms": 2806,
+        "focus": {
+          "role": "entry",
+          "name": "Profile"
+        }
+      },
+      "interrupted": null,
+      "failures": {
+        "filter": [
+          "missing p"
+        ]
+      },
+      "delivery": {
+        "route": "native",
+        "reader_wayland": true,
+        "legacy": false,
+        "surface": "xdg_shell",
+        "events": [
+          "TextChanged"
+        ],
+        "printable_key": false
+      },
+      "closed": {
+        "phrases": [
+          "Place Library frame"
+        ],
+        "active_audio_ms": 1716,
+        "focus": {
+          "role": "frame",
+          "name": "Place Library"
+        }
+      },
+      "refind": {
+        "phrases": [
+          "Find places entry p selected."
+        ],
+        "active_audio_ms": 1560,
+        "focus": {
+          "role": "entry",
+          "name": "Find places"
+        }
+      }
+    },
+    "both-x11/wayland-1": {
+      "reader_keys_after_filter": [
+        "Insert",
+        "KP_Insert",
+        "Caps_Lock",
+        "Control_L"
+      ],
+      "insertion": {
+        "reasons": [
+          "TYPING"
+        ],
+        "skipped": true
+      },
+      "filter": {
+        "phrases": [
+          "p"
+        ],
+        "active_audio_ms": 417,
+        "focus": {
+          "role": "entry",
+          "name": "Find places"
+        }
+      },
+      "settings": {
+        "phrases": [
+          "left control",
+          ",",
+          "Place Library frame",
+          "Library Settings frame",
+          "Profile entry Home selected."
+        ],
+        "active_audio_ms": 2786,
+        "focus": {
+          "role": "entry",
+          "name": "Profile"
+        }
+      },
+      "interrupted": null,
+      "failures": {},
+      "delivery": {
+        "route": "both-x11",
+        "reader_wayland": false,
+        "legacy": false,
+        "surface": "xwayland",
+        "events": [
+          "TextChanged"
+        ],
+        "printable_key": true
+      },
+      "closed": {
+        "phrases": [
+          "left control",
+          "w",
+          "Place Library frame"
+        ],
+        "active_audio_ms": 1701,
+        "focus": {
+          "role": "frame",
+          "name": "Place Library"
+        }
+      },
+      "refind": {
+        "phrases": [
+          "left control",
+          "f",
+          "Find places entry p selected."
+        ],
+        "active_audio_ms": 1774,
+        "focus": {
+          "role": "entry",
+          "name": "Find places"
+        }
+      }
+    },
+    "app-x11/wayland-1": {
+      "reader_keys_after_filter": [
+        "Insert",
+        "KP_Insert",
+        "Caps_Lock",
+        "Control_L"
+      ],
+      "insertion": {
+        "reasons": [
+          "UNKNOWN"
+        ],
+        "skipped": true
+      },
+      "filter": {
+        "phrases": [],
+        "active_audio_ms": 232,
+        "focus": {
+          "role": "entry",
+          "name": "Find places"
+        }
+      },
+      "settings": {
+        "phrases": [
+          "Place Library frame",
+          "Library Settings frame",
+          "Profile entry Home selected."
+        ],
+        "active_audio_ms": 2830,
+        "focus": {
+          "role": "entry",
+          "name": "Profile"
+        }
+      },
+      "interrupted": null,
+      "failures": {
+        "filter": [
+          "missing p"
+        ]
+      },
+      "delivery": {
+        "route": "app-x11",
+        "reader_wayland": true,
+        "legacy": false,
+        "surface": "xwayland",
+        "events": [
+          "TextChanged"
+        ],
+        "printable_key": false
+      },
+      "closed": {
+        "phrases": [
+          "Place Library frame"
+        ],
+        "active_audio_ms": 1713,
+        "focus": {
+          "role": "frame",
+          "name": "Place Library"
+        }
+      },
+      "refind": {
+        "phrases": [
+          "Find places entry p selected."
+        ],
+        "active_audio_ms": 1572,
+        "focus": {
+          "role": "entry",
+          "name": "Find places"
+        }
+      }
+    },
+    "reader-x11/wayland-1": {
+      "reader_keys_after_filter": [
+        "Insert",
+        "KP_Insert",
+        "Caps_Lock",
+        "Control_L"
+      ],
+      "insertion": {
+        "reasons": [
+          "UNKNOWN"
+        ],
+        "skipped": true
+      },
+      "filter": {
+        "phrases": [],
+        "active_audio_ms": 377,
+        "focus": {
+          "role": "entry",
+          "name": "Find places"
+        }
+      },
+      "settings": {
+        "phrases": [
+          "Place Library frame",
+          "Library Settings frame",
+          "Profile entry Home selected."
+        ],
+        "active_audio_ms": 2842,
+        "focus": {
+          "role": "entry",
+          "name": "Profile"
+        }
+      },
+      "interrupted": null,
+      "failures": {
+        "filter": [
+          "missing p"
+        ]
+      },
+      "delivery": {
+        "route": "reader-x11",
+        "reader_wayland": false,
+        "legacy": false,
+        "surface": "xdg_shell",
+        "events": [
+          "TextChanged"
+        ],
+        "printable_key": false
+      },
+      "closed": {
+        "phrases": [
+          "Place Library frame"
+        ],
+        "active_audio_ms": 1689,
+        "focus": {
+          "role": "frame",
+          "name": "Place Library"
+        }
+      },
+      "refind": {
+        "phrases": [
+          "Find places entry p selected."
+        ],
+        "active_audio_ms": 1573,
+        "focus": {
+          "role": "entry",
+          "name": "Find places"
+        }
+      }
+    },
+    "gtk/wayland-1": {
+      "reader_keys_after_filter": [
+        "Insert",
+        "KP_Insert",
+        "Caps_Lock",
+        "Control_L"
+      ],
+      "insertion": {
+        "reasons": [
+          "TYPING"
+        ],
+        "skipped": true
+      },
+      "filter": {
+        "phrases": [
+          "p"
+        ],
+        "active_audio_ms": 224,
+        "focus": {
+          "role": "text",
+          "name": "Find places"
+        }
+      },
+      "settings": {
+        "phrases": [
+          "Control_L",
+          ",",
+          "Home",
+          "selected",
+          "Text unselected.",
+          "Library Settings frame",
+          "Profile text.",
+          "Home selected."
+        ],
+        "active_audio_ms": 2355,
+        "focus": {
+          "role": "text",
+          "name": "Profile"
+        }
+      },
+      "interrupted": null,
+      "failures": {},
+      "delivery": {
+        "route": "gtk",
+        "reader_wayland": true,
+        "legacy": false,
+        "surface": "xdg_shell",
+        "events": [
+          "NotifyListenersSync",
+          "NotifyEvent",
+          "TextChanged",
+          "NotifyListenersSync",
+          "NotifyEvent"
+        ],
+        "printable_key": true
+      }
+    },
+    "x11/x11-1": {
+      "reader_keys_after_filter": [
+        "Insert",
+        "KP_Insert",
+        "Caps_Lock",
+        "Control_L"
+      ],
+      "insertion": {
+        "reasons": [
+          "TYPING"
+        ],
+        "skipped": true
+      },
+      "filter": {
+        "phrases": [
+          "p"
+        ],
+        "active_audio_ms": 224,
+        "focus": {
+          "role": "entry",
+          "name": "Find places"
+        }
+      },
+      "settings": {
+        "phrases": [
+          "left control",
+          ",",
+          "Library Settings frame",
+          "Profile entry Home selected."
+        ],
+        "active_audio_ms": 2857,
+        "focus": {
+          "role": "entry",
+          "name": "Profile"
+        }
+      },
+      "interrupted": null,
+      "failures": {},
+      "delivery": {
+        "route": "x11",
+        "reader_wayland": false,
+        "legacy": false,
+        "surface": "x11",
+        "events": [
+          "TextChanged"
+        ],
+        "printable_key": true
+      },
+      "closed": {
+        "phrases": [
+          "left control",
+          "w",
+          "Place Library frame"
+        ],
+        "active_audio_ms": 1452,
+        "focus": {
+          "role": "frame",
+          "name": "Place Library"
+        }
+      },
+      "refind": {
+        "phrases": [
+          "left control",
+          "f",
+          "Find places entry p selected."
+        ],
+        "active_audio_ms": 1779,
+        "focus": {
+          "role": "entry",
+          "name": "Find places"
+        }
+      }
+    },
+    "legacy/x11-1": {
+      "reader_keys_after_filter": [
+        "Insert",
+        "KP_Insert",
+        "Caps_Lock",
+        "Control_L"
+      ],
+      "insertion": {
+        "reasons": [
+          "UNKNOWN"
+        ],
+        "skipped": true
+      },
+      "filter": {
+        "phrases": [],
+        "active_audio_ms": 0,
+        "focus": {
+          "role": "entry",
+          "name": "Find places"
+        }
+      },
+      "settings": {
+        "phrases": [
+          "Library Settings frame",
+          "Profile entry Home selected."
+        ],
+        "active_audio_ms": 2574,
+        "focus": {
+          "role": "entry",
+          "name": "Profile"
+        }
+      },
+      "interrupted": null,
+      "failures": {
+        "filter": [
+          "missing p",
+          "insufficient audio"
+        ]
+      },
+      "delivery": {
+        "route": "legacy",
+        "reader_wayland": false,
+        "legacy": true,
+        "surface": "x11",
+        "events": [
+          "TextChanged"
+        ],
+        "printable_key": false
+      },
+      "closed": {
+        "phrases": [
+          "Place Library frame"
+        ],
+        "active_audio_ms": 1003,
+        "focus": {
+          "role": "frame",
+          "name": "Place Library"
+        }
+      },
+      "refind": {
+        "phrases": [
+          "Find places entry p selected."
+        ],
+        "active_audio_ms": 1566,
+        "focus": {
+          "role": "entry",
+          "name": "Find places"
+        }
+      }
+    },
+    "native/wayland-2": {
+      "reader_keys_after_filter": [
+        "Insert",
+        "KP_Insert",
+        "Caps_Lock",
+        "Control_L"
+      ],
+      "insertion": {
+        "reasons": [
+          "UNKNOWN"
+        ],
+        "skipped": true
+      },
+      "filter": {
+        "phrases": [],
+        "active_audio_ms": 568,
+        "focus": {
+          "role": "entry",
+          "name": "Find places"
+        }
+      },
+      "settings": {
+        "phrases": [
+          "Place Library frame",
+          "Library Settings frame",
+          "Profile entry Home selected."
+        ],
+        "active_audio_ms": 2852,
+        "focus": {
+          "role": "entry",
+          "name": "Profile"
+        }
+      },
+      "interrupted": null,
+      "failures": {
+        "filter": [
+          "missing p"
+        ]
+      },
+      "delivery": {
+        "route": "native",
+        "reader_wayland": true,
+        "legacy": false,
+        "surface": "xdg_shell",
+        "events": [
+          "TextChanged"
+        ],
+        "printable_key": false
+      },
+      "closed": {
+        "phrases": [
+          "Place Library frame"
+        ],
+        "active_audio_ms": 1677,
+        "focus": {
+          "role": "frame",
+          "name": "Place Library"
+        }
+      },
+      "refind": {
+        "phrases": [
+          "Find places entry p selected."
+        ],
+        "active_audio_ms": 1568,
+        "focus": {
+          "role": "entry",
+          "name": "Find places"
+        }
+      }
+    },
+    "both-x11/wayland-2": {
+      "reader_keys_after_filter": [
+        "Insert",
+        "KP_Insert",
+        "Caps_Lock",
+        "Control_L"
+      ],
+      "insertion": {
+        "reasons": [
+          "TYPING"
+        ],
+        "skipped": true
+      },
+      "filter": {
+        "phrases": [
+          "p"
+        ],
+        "active_audio_ms": 417,
+        "focus": {
+          "role": "entry",
+          "name": "Find places"
+        }
+      },
+      "settings": {
+        "phrases": [
+          "left control",
+          ",",
+          "Place Library frame",
+          "Library Settings frame",
+          "Profile entry Home selected."
+        ],
+        "active_audio_ms": 2843,
+        "focus": {
+          "role": "entry",
+          "name": "Profile"
+        }
+      },
+      "interrupted": null,
+      "failures": {},
+      "delivery": {
+        "route": "both-x11",
+        "reader_wayland": false,
+        "legacy": false,
+        "surface": "xwayland",
+        "events": [
+          "TextChanged"
+        ],
+        "printable_key": true
+      },
+      "closed": {
+        "phrases": [
+          "left control",
+          "w",
+          "Place Library frame"
+        ],
+        "active_audio_ms": 1698,
+        "focus": {
+          "role": "frame",
+          "name": "Place Library"
+        }
+      },
+      "refind": {
+        "phrases": [
+          "left control",
+          "f",
+          "Find places entry p selected."
+        ],
+        "active_audio_ms": 1783,
+        "focus": {
+          "role": "entry",
+          "name": "Find places"
+        }
+      }
+    },
+    "app-x11/wayland-2": {
+      "reader_keys_after_filter": [
+        "Insert",
+        "KP_Insert",
+        "Caps_Lock",
+        "Control_L"
+      ],
+      "insertion": {
+        "reasons": [
+          "UNKNOWN"
+        ],
+        "skipped": true
+      },
+      "filter": {
+        "phrases": [],
+        "active_audio_ms": 255,
+        "focus": {
+          "role": "entry",
+          "name": "Find places"
+        }
+      },
+      "settings": {
+        "phrases": [
+          "Place Library frame",
+          "Library Settings frame",
+          "Profile entry Home selected."
+        ],
+        "active_audio_ms": 2794,
+        "focus": {
+          "role": "entry",
+          "name": "Profile"
+        }
+      },
+      "interrupted": null,
+      "failures": {
+        "filter": [
+          "missing p"
+        ]
+      },
+      "delivery": {
+        "route": "app-x11",
+        "reader_wayland": true,
+        "legacy": false,
+        "surface": "xwayland",
+        "events": [
+          "TextChanged"
+        ],
+        "printable_key": false
+      },
+      "closed": {
+        "phrases": [
+          "Place Library frame"
+        ],
+        "active_audio_ms": 1726,
+        "focus": {
+          "role": "frame",
+          "name": "Place Library"
+        }
+      },
+      "refind": {
+        "phrases": [
+          "Find places entry p selected."
+        ],
+        "active_audio_ms": 1575,
+        "focus": {
+          "role": "entry",
+          "name": "Find places"
+        }
+      }
+    },
+    "reader-x11/wayland-2": {
+      "reader_keys_after_filter": [
+        "Insert",
+        "KP_Insert",
+        "Caps_Lock",
+        "Control_L"
+      ],
+      "insertion": {
+        "reasons": [
+          "UNKNOWN"
+        ],
+        "skipped": true
+      },
+      "filter": {
+        "phrases": [],
+        "active_audio_ms": 431,
+        "focus": {
+          "role": "entry",
+          "name": "Find places"
+        }
+      },
+      "settings": {
+        "phrases": [
+          "Place Library frame",
+          "Library Settings frame",
+          "Profile entry Home selected."
+        ],
+        "active_audio_ms": 2811,
+        "focus": {
+          "role": "entry",
+          "name": "Profile"
+        }
+      },
+      "interrupted": null,
+      "failures": {
+        "filter": [
+          "missing p"
+        ]
+      },
+      "delivery": {
+        "route": "reader-x11",
+        "reader_wayland": false,
+        "legacy": false,
+        "surface": "xdg_shell",
+        "events": [
+          "TextChanged"
+        ],
+        "printable_key": false
+      },
+      "closed": {
+        "phrases": [
+          "Place Library frame"
+        ],
+        "active_audio_ms": 1733,
+        "focus": {
+          "role": "frame",
+          "name": "Place Library"
+        }
+      },
+      "refind": {
+        "phrases": [
+          "Find places entry p selected."
+        ],
+        "active_audio_ms": 1569,
+        "focus": {
+          "role": "entry",
+          "name": "Find places"
+        }
+      }
+    },
+    "gtk/wayland-2": {
+      "reader_keys_after_filter": [
+        "Insert",
+        "KP_Insert",
+        "Caps_Lock",
+        "Control_L"
+      ],
+      "insertion": {
+        "reasons": [
+          "TYPING"
+        ],
+        "skipped": true
+      },
+      "filter": {
+        "phrases": [
+          "p"
+        ],
+        "active_audio_ms": 223,
+        "focus": {
+          "role": "text",
+          "name": "Find places"
+        }
+      },
+      "settings": {
+        "phrases": [
+          "Control_L",
+          ",",
+          "Home",
+          "selected",
+          "Text unselected.",
+          "Library Settings frame",
+          "Profile text.",
+          "Home selected."
+        ],
+        "active_audio_ms": 2372,
+        "focus": {
+          "role": "text",
+          "name": "Profile"
+        }
+      },
+      "interrupted": null,
+      "failures": {},
+      "delivery": {
+        "route": "gtk",
+        "reader_wayland": true,
+        "legacy": false,
+        "surface": "xdg_shell",
+        "events": [
+          "NotifyListenersSync",
+          "NotifyEvent",
+          "TextChanged",
+          "NotifyListenersSync",
+          "NotifyEvent"
+        ],
+        "printable_key": true
+      }
+    },
+    "x11/x11-2": {
+      "reader_keys_after_filter": [
+        "Insert",
+        "KP_Insert",
+        "Caps_Lock",
+        "Control_L"
+      ],
+      "insertion": {
+        "reasons": [
+          "TYPING"
+        ],
+        "skipped": true
+      },
+      "filter": {
+        "phrases": [
+          "p"
+        ],
+        "active_audio_ms": 224,
+        "focus": {
+          "role": "entry",
+          "name": "Find places"
+        }
+      },
+      "settings": {
+        "phrases": [
+          "left control",
+          ",",
+          "Library Settings frame",
+          "Profile entry Home selected."
+        ],
+        "active_audio_ms": 2859,
+        "focus": {
+          "role": "entry",
+          "name": "Profile"
+        }
+      },
+      "interrupted": null,
+      "failures": {},
+      "delivery": {
+        "route": "x11",
+        "reader_wayland": false,
+        "legacy": false,
+        "surface": "x11",
+        "events": [
+          "TextChanged"
+        ],
+        "printable_key": true
+      },
+      "closed": {
+        "phrases": [
+          "left control",
+          "w",
+          "Place Library frame"
+        ],
+        "active_audio_ms": 1454,
+        "focus": {
+          "role": "frame",
+          "name": "Place Library"
+        }
+      },
+      "refind": {
+        "phrases": [
+          "left control",
+          "f",
+          "Find places entry p selected."
+        ],
+        "active_audio_ms": 1781,
+        "focus": {
+          "role": "entry",
+          "name": "Find places"
+        }
+      }
+    },
+    "legacy/x11-2": {
+      "reader_keys_after_filter": [
+        "Insert",
+        "KP_Insert",
+        "Caps_Lock",
+        "Control_L"
+      ],
+      "insertion": {
+        "reasons": [
+          "UNKNOWN"
+        ],
+        "skipped": true
+      },
+      "filter": {
+        "phrases": [],
+        "active_audio_ms": 0,
+        "focus": {
+          "role": "entry",
+          "name": "Find places"
+        }
+      },
+      "settings": {
+        "phrases": [
+          "Library Settings frame",
+          "Profile entry Home selected."
+        ],
+        "active_audio_ms": 2568,
+        "focus": {
+          "role": "entry",
+          "name": "Profile"
+        }
+      },
+      "interrupted": null,
+      "failures": {
+        "filter": [
+          "missing p",
+          "insufficient audio"
+        ]
+      },
+      "delivery": {
+        "route": "legacy",
+        "reader_wayland": false,
+        "legacy": true,
+        "surface": "x11",
+        "events": [
+          "TextChanged"
+        ],
+        "printable_key": false
+      },
+      "closed": {
+        "phrases": [
+          "Place Library frame"
+        ],
+        "active_audio_ms": 1003,
+        "focus": {
+          "role": "frame",
+          "name": "Place Library"
+        }
+      },
+      "refind": {
+        "phrases": [
+          "Find places entry p selected."
+        ],
+        "active_audio_ms": 1566,
+        "focus": {
+          "role": "entry",
+          "name": "Find places"
+        }
+      }
+    }
+  }
+}

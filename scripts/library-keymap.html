@@ -19,17 +19,16 @@
   form { margin-block: 1.25rem; }
   header { justify-content: space-between; }
   strong { font-size: .9rem; }
-  label { display: grid; gap: .2rem; font-weight: 600; }
-  select { max-width: 100%; font: inherit; font-weight: 400; padding: .4rem; min-height: 2.75rem; }
+  label { display: grid; min-width: 0; max-width: 100%; grid-template-columns: minmax(0, 1fr); gap: .2rem; font-weight: 600; }
+  select { min-width: 0; max-width: 100%; font: inherit; font-weight: 400; padding: .4rem; min-height: 2.75rem; }
   section:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); column-gap: 2rem; }
-  article { border-top: 1px solid var(--line); padding-block: 1rem; min-width: 0; }
+  article { border-top: 1px solid var(--line); padding-block: 1rem; min-width: 0; overflow-wrap: anywhere; }
   audio { display: block; width: 100%; margin: .75rem auto; }
 </style>
 <main>
   <p>Glassloom · Linux accessibility</p>
   <h1>Orca in the Place Library</h1>
-  <p>Listen to the same action with a persistent keyboard and with a temporary device for each gesture.
-    Each run is labeled by how it opens Settings. The last run at each scale uses X11. The others use Wayland.</p>
+  <p>{{INTRODUCTION}}</p>
   <form hidden>
     <label>Action<select name="actionStep">{{OPTIONS}}</select></label>
     <label>Scale<select name="scale"><option value="1">1×</option><option value="2">2×</option></select></label>
