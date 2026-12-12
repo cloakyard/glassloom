@@ -81,6 +81,38 @@ def menu(executable, folder):
         snap("client-choose")
 
 
+def nested_menu(executable, folder):
+    """Exercise the actual UIA menu tree, including all open ancestors."""
+    states = {}
+    with desktop(executable, folder, inspect_controls=True, arguments=("--submenus",)) as (capture, key, _, _, _):
+        hwnd = capture("initial", "Glass menu", 1)
+
+        def check(step, focus, menus, result="None / 0"):
+            assert capture(step, "Glass menu", 1) == hwnd
+            record_state(folder, states, step, "menu")
+            assert states[step] == result, (step, states)
+            snapshot = json.loads((folder / "observations.json").read_text())["states"][-1]["automation"]
+            assert snapshot["focused"]["name"] == focus, (step, snapshot)
+            nodes = snapshot["controls"]
+            assert {n["name"] for n in nodes if n["role"] == "Menu"} == set(menus), step
+            for item in (n for n in nodes if n["role"] == "MenuItem"):
+                enabled = item["name"] not in ("Currents", "No fill", "Unavailable", "Medium")
+                assert item["enabled"] == item["invoke"] == enabled, (step, item)
+
+        operate(hwnd, "invoke", "Button", "Layers")
+        operate(hwnd, "invoke", "MenuItem", "Style")
+        check("style", "Ink", ["Layers", "Style"])
+        operate(hwnd, "invoke", "MenuItem", "Weight")
+        check("weight", "Fine", ["Layers", "Style", "Weight"])
+        key(hwnd, 0x25)  # Left returns to the command which opened this panel.
+        check("back", "Weight", ["Layers", "Style"])
+        key(hwnd, 0x27)
+        key(hwnd, 0x28)
+        check("skip", "Heavy", ["Layers", "Style", "Weight"])
+        key(hwnd, 0x0D)
+        check("return", "Layers", [], "Heavy / 1")
+
+
 def sheet(executable, folder):
     states = {}
     with desktop(executable, folder, inspect_controls=True, arguments=["--study"]) as (capture, key, click, _, _):
@@ -119,3 +151,4 @@ if __name__ == "__main__":
         with dark_apps() if theme == "dark" else nullcontext():
             for name, replay in (("menu", menu), ("sheet", sheet)):
                 replay(args.bin / (name + ".exe"), args.output / f"{name}-{theme}")
+            nested_menu(args.bin / "menu.exe", args.output / f"menu-tree-{theme}")

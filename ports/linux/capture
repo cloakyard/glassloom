@@ -194,6 +194,12 @@ for _ in {1..200}; do
     sleep .1
 done
 focus_fixture
+if [[ -n ${GLASS_MENU_TREE:-} ]]; then
+    if [[ $backend == x11 ]]; then geometry="$wid"; else geometry=$(rect); fi
+    python3 /study/ports/linux/menu_tree.py "$app_pid" "$backend" "$geometry" "$out" >"$out/tree.json"
+    vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
+    exit 0
+fi
 if [[ -n ${GLASS_PREPARATION:-} ]]; then
     if [[ $backend == x11 ]]; then geometry="$wid"; else geometry=$(rect); fi
     python3 /study/ports/linux/glass_preparation.py "$backend" "$geometry" "$out" >"$out/events.json"

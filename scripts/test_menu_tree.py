@@ -1,0 +1,74 @@
+"""Reject menu regressions even if activation ultimately calls the right function."""
+import copy
+import json
+from pathlib import Path
+import runpy
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+MENU = ROOT/"evidence/interaction/menu"
+TREE = runpy.run_path(str(ROOT/"scripts/verify-menu-tree.py"))
+HANDOFF = runpy.run_path(str(ROOT/"scripts/verify-menu-handoff.py"))
+
+
+class TreeTests(unittest.TestCase):
+    def setUp(self):
+        self.rows = json.loads((MENU/"tree/light/x11-1.json").read_text())["steps"]
+        self.leaf = self.rows["grandchild"]
+
+    def check_leaf(self):
+        TREE["check_step"](self.leaf, "grandchild", False, "None / 0")
+
+    def test_nested_focus_is_unique(self):
+        self.leaf["items"]["Style"]["focused"] = True
+        with self.assertRaisesRegex(AssertionError, "command focus"):
+            self.check_leaf()
+
+    def test_ancestors_stay_expanded(self):
+        self.leaf["items"]["Weight"]["description"] = "Submenu, collapsed"
+        with self.assertRaises(AssertionError):
+            self.check_leaf()
+
+    def test_disabled_leaf_exposes_no_click(self):
+        self.leaf["items"]["Medium"]["actions"] = ["click"]
+        with self.assertRaisesRegex(AssertionError, "action"):
+            self.check_leaf()
+
+    def test_separator_offset_matters(self):
+        self.leaf["items"]["Fine"]["rect"][1] -= 11
+        with self.assertRaisesRegex(AssertionError, "branch placement"):
+            self.check_leaf()
+
+    def test_retained_child_after_left(self):
+        self.rows["root"]["menus"].append("Style")
+        with self.assertRaisesRegex(AssertionError, "panels"):
+            TREE["check_step"](self.rows["root"], "root", False, "None / 0")
+
+    def test_press_through_activates_once(self):
+        self.rows["drag"]["status"] = "Fine / 3"
+        with self.assertRaisesRegex(AssertionError, "command count"):
+            TREE["check_step"](self.rows["drag"], "drag", False, "Fine / 2")
+
+    def test_focus_returns_after_activation(self):
+        self.rows["keyboard"]["trigger_focused"] = False
+        with self.assertRaisesRegex(AssertionError, "trigger focus"):
+            TREE["check_step"](self.rows["keyboard"], "keyboard", False, "Heavy / 1")
+
+
+class HandoffTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.saved = json.loads((MENU/"handoff/results.json").read_text())
+
+    def test_observed_handoffs_are_separate_from_unchanged_schedules(self):
+        self.assertEqual(HANDOFF["grade"](self.saved["windows"]), self.saved["summary"])
+        self.assertLess(self.saved["summary"]["handoffs"]["pairs"], self.saved["summary"]["all_pairs"]["pairs"])
+
+    def test_double_submission_cannot_be_a_handoff(self):
+        data = copy.deepcopy(self.saved["windows"])
+        row = next(p["adaptive"] for p in data["light"].values()
+                   if any(s.startswith("handoff_us=") for s in p["adaptive"]["timing"]))
+        row["timing"].append("probe_us=100..120")
+        with self.assertRaisesRegex(AssertionError, "worker event"):
+            HANDOFF["grade"](data)

@@ -34,6 +34,7 @@ load=0
 installed=0
 menu=0
 menu_timing=0
+menu_tree=0
 sheet=0
 nested=0
 button_sizes=0
@@ -223,6 +224,7 @@ elif [ "${1:-}" = --menu ]; then
     menu=1
     shift
     if [ "${1:-}" = --first-open ]; then menu_timing=1; shift; fi
+    if [ "${1:-}" = --tree ]; then menu_tree=1; shift; fi
 elif [ "${1:-}" = --slider ]; then
     example=slider
     slider=1
@@ -286,7 +288,7 @@ if [ "$installed" != 0 ]; then
     if [ "$installed" = 2 ]; then binary=/build/debug/glassloom-registry-app; fi
     set --
 fi
-if [ "$example" = glass_preparation ] || [ "$example" = library ] || [ "$example" = scroll_glass ] || [ "$example" = shapes ] || [ "$example" = sidebar ] || [ "$example" = collections ] || [ "$example" = fields ] || [ "$example" = search ] || [ "$example" = navigation ] || [ "$example" = forms ] || [ "$example" = paths ] || [ "$example" = adaptive ] || [ "$example" = stacks ] || [ "$example" = splits ] || [ "$example" = checkbox ] || [ "$example" = stepper ] || [ "$example" = opaque_button ] || [ "$button_edges" = 1 ] || [ "$button_focus" = 1 ] || [ "$slider" = 1 ] || [ "$switch_drag" = 1 ] || [ "$switch_lift" = 1 ]; then set -- "$@" --example fixture_pointer; fi
+if [ "$menu_tree" = 1 ] || [ "$example" = glass_preparation ] || [ "$example" = library ] || [ "$example" = scroll_glass ] || [ "$example" = shapes ] || [ "$example" = sidebar ] || [ "$example" = collections ] || [ "$example" = fields ] || [ "$example" = search ] || [ "$example" = navigation ] || [ "$example" = forms ] || [ "$example" = paths ] || [ "$example" = adaptive ] || [ "$example" = stacks ] || [ "$example" = splits ] || [ "$example" = checkbox ] || [ "$example" = stepper ] || [ "$example" = opaque_button ] || [ "$button_edges" = 1 ] || [ "$button_focus" = 1 ] || [ "$slider" = 1 ] || [ "$switch_drag" = 1 ] || [ "$switch_lift" = 1 ]; then set -- "$@" --example fixture_pointer; fi
 docker run --rm -v "$PWD:/study:ro" \
     -v "$cache-cargo":/usr/local/cargo/registry -v "$cache-git":/usr/local/cargo/git \
     -v "$cache-target":/build -w /study/ports/linux \
@@ -375,6 +377,18 @@ if [ "$example" = glass_preparation ]; then
         done
     done
     "${PYTHON:-python3}" scripts/verify-glass-preparation.py "$out" "$appearance" $preparation_flag
+    exit 0
+fi
+if [ "$menu_tree" = 1 ]; then
+    for backend in x11 wayland; do
+        for scale in 1 2; do
+            dir="$out/$backend-$scale"
+            side=right
+            if [ "$scale" = 2 ]; then side=left; fi
+            run_window -e GLASS_MENU_TREE="$side" -e GLASS_CLEAR_TIMING=1
+        done
+    done
+    "${PYTHON:-python3}" scripts/verify-menu-tree.py "$out" "$appearance"
     exit 0
 fi
 if [ "$menu_timing" = 1 ]; then

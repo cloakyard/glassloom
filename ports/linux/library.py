@@ -270,6 +270,10 @@ if os.environ.get("GLASS_LIBRARY_ACTIONS") == "1":
         (out/"observations.json").write_text(json.dumps(dict(backend=backend,
             appearance=os.environ["GLASS_APPEARANCE"], states=states), indent=2)+"\n")
 
+    # X11 can expose the tree and accept the resize before the first
+    # presentation. Preserve a black initial frame and start the row replay
+    # on a visible window. Keep every post-input checkpoint at its usual time.
+    capture_window("initial", windows()[original])
     with fixture_pointer(backend, scale, windows()[original]) as pointer:
         def click_row(right=False, y=202):
             pointer("move", 60, y)
