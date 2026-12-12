@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import runpy
 import tempfile
+import tomllib
 import unittest
 from unittest.mock import patch
 
@@ -24,6 +25,13 @@ class RegistryTests(unittest.TestCase):
         app = dict(name="consumer", source=None, dependencies=[dict(name="glassloom")])
         packages = [app, package("glassloom"), *deps]
         return check["validate_graph"](packages, "consumer", "test-host", index, "0.1.0", names, on_linux)
+
+    def test_packaging_excludes_checkout_examples_but_preserves_platform_tables(self):
+        source = (check["LIB"] / "Cargo.toml").read_text()
+        expected = tomllib.loads(source)
+        self.assertIn("serde_json", expected.pop("dev-dependencies"))
+        self.assertEqual(tomllib.loads(check["package_manifest"](source)), expected)
+        self.assertEqual(check["package_manifest"]("[package]\n[dev-dependencies]\n"), "[package]\n")
 
     def test_each_target_gets_one_gpui_revision(self):
         self.assertEqual(self.graph(package(desktop)), 2)
