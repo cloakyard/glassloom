@@ -38,6 +38,7 @@ struct Specimen {
     switch_renders: i32,
     sheet: Option<GlassSheet>,
     sheet_interrupts: bool,
+    menu_tree: bool,
     nested: Option<gpui::Entity<nested::NestedSheet>>,
     grid: Option<gpui::Entity<grid::ButtonGrid>>,
     opaque_percent: Option<u8>,
@@ -212,22 +213,40 @@ impl Render for Specimen {
                     });
                 }
             };
+            let menu = GlassMenu::new("layers", "Layers")
+                .track_focus(&self.focus)
+                .item("Depth contours", select(1))
+                .disabled_item("Currents");
+            let menu = if self.menu_tree {
+                menu.submenu("Style", |style| {
+                    style
+                        .disabled_item("No fill")
+                        .item("Ink", select(5))
+                        .separator()
+                        .submenu("Weight", |weight| {
+                            weight
+                                .item("Fine", select(6))
+                                .disabled_item("Medium")
+                                .item("Heavy", select(7))
+                        })
+                })
+                .disabled_item("Unavailable")
+            } else {
+                menu
+            };
+            let menu = menu
+                .item("Soundings", select(3))
+                .separator()
+                .item("Reset view", select(4));
             return div().size_full().relative().bg(rgb(0x388fa3)).child(
                 div()
                     .absolute()
                     .top(px(78.))
                     .w_full()
+                    .when(self.menu_tree, |el| el.w(px(284.)))
                     .flex()
                     .justify_center()
-                    .child(
-                        GlassMenu::new("layers", "Layers")
-                            .track_focus(&self.focus)
-                            .item("Depth contours", select(1))
-                            .disabled_item("Currents")
-                            .item("Soundings", select(3))
-                            .separator()
-                            .item("Reset view", select(4)),
-                    ),
+                    .child(menu),
             );
         }
         if self.control == Control::Indicators {
@@ -735,9 +754,12 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
         "--capture-picker" => Control::Picker,
         _ => Control::Button,
     };
+    let menu_tree =
+        control == Control::Menu && std::env::var("GLASS_MENU_SUBMENUS").as_deref() == Ok("1");
     std::fs::create_dir_all(&directory).unwrap();
     Application::new().run(move |cx: &mut App| {
-        let bounds = Bounds::centered(None, size(px(360.), px(340.)), cx);
+        let width = if menu_tree { 640. } else { 360. };
+        let bounds = Bounds::centered(None, size(px(width), px(340.)), cx);
         let handle = cx
             .open_window(
                 WindowOptions {
@@ -747,6 +769,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                 },
                 |_, cx| {
                     cx.new(|cx| Specimen {
+                        menu_tree,
                         focus: cx.focus_handle(),
                         actions: 0,
                         switch_renders: 0,

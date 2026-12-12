@@ -15,6 +15,7 @@ private final class Model: ObservableObject {
 
 private struct MenuSpecimen: View {
     @ObservedObject var model: Model
+    let tree: Bool
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -23,6 +24,19 @@ private struct MenuSpecimen: View {
             Menu("Layers") {
                 Button("Depth contours") { model.select(1) }
                 Button("Currents") { model.select(2) }.disabled(true)
+                if tree {
+                    Menu("Style") {
+                        Button("No fill") { model.select(8) }.disabled(true)
+                        Button("Ink") { model.select(5) }
+                        Divider()
+                        Menu("Weight") {
+                            Button("Fine") { model.select(6) }
+                            Button("Medium") { model.select(9) }.disabled(true)
+                            Button("Heavy") { model.select(7) }
+                        }
+                    }
+                    Button("Unavailable") { model.select(10) }.disabled(true)
+                }
                 Button("Soundings") { model.select(3) }
                 Divider()
                 Button("Reset view") { model.select(4) }
@@ -33,7 +47,7 @@ private struct MenuSpecimen: View {
             .focused($focused)
             .onChange(of: model.requestFocus) { focused = model.requestFocus }
             .onChange(of: focused) { model.focused = focused }
-            .offset(y: -80)
+            .offset(x: tree ? -178 : 0, y: -80)
         }
     }
 }
@@ -48,10 +62,11 @@ private final class FixtureWindow: NSWindow {
         let app = NSApplication.shared
         app.setActivationPolicy(.regular)
         let model = Model()
-        let window = FixtureWindow(contentRect: NSRect(x: 0, y: 0, width: 360, height: 340),
+        let tree = ProcessInfo.processInfo.environment["GLASS_MENU_SUBMENUS"] == "1"
+        let window = FixtureWindow(contentRect: NSRect(x: 0, y: 0, width: tree ? 640 : 360, height: 340),
                                    styleMask: [.borderless], backing: .buffered, defer: false)
         window.appearance = NSAppearance(named: CommandLine.arguments[2] == "dark" ? .darkAqua : .aqua)
-        window.contentView = NSHostingView(rootView: MenuSpecimen(model: model))
+        window.contentView = NSHostingView(rootView: MenuSpecimen(model: model, tree: tree))
         window.center()
         window.makeKeyAndOrderFront(nil)
         app.activate(ignoringOtherApps: true)
