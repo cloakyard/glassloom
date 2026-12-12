@@ -560,7 +560,7 @@ To give people control over the glass, pass a value from your appearance setting
 
 To compare sizes on the same backdrop, run `cargo run --locked -p glassloom --example images -- --clear-chart` on Mac. On Linux use `cargo run --locked --manifest-path ports/linux/Cargo.toml --example images -- --clear-chart`. Press C to cycle through the bare chart, Clear, quarter strength, Regular, Frosted and back to Clear. [Clear capsule size study](research.md#clear-refraction-across-capsule-sizes)
 
-On Linux CPU adapters, a window whose first glass frame contains only ordinary active surfaces automatically uses a smaller pipeline. Subsequent changes of strength reuse it. A later button or group can require the general shader on first use. To measure the first draw on your Linux setup, run `./scripts/compare-linux --images --clear-chart --first-draw` with the repository’s software Vulkan fixture. [Native and Linux timings](research.md#first-clear-draw-on-software-vulkan)
+On Linux CPU adapters, a window whose first glass frame contains only ordinary active surfaces automatically uses a smaller pipeline. The [standalone shader](research.md#immediate-menu-opening-during-shader-preparation) comes from the shared WGSL. Changes to strength, highlight, halo, rim width and saturation reuse the same pipeline. A later button, group or inactive surface can require the general shader on first use. To measure the first draw on your Linux setup, run `./scripts/compare-linux --images --clear-chart --first-draw` with the repository’s software Vulkan fixture. [Native and Linux timings](research.md#first-clear-draw-on-software-vulkan)
 
 ## Draw a path in a canvas
 

@@ -2423,6 +2423,16 @@ The [late control replay](../evidence/interaction/menu/late/README.md) covers wi
 
 On llvmpipe, a menu that had been hidden and restored opened sooner in all 16 pairs. Median time from pointer press to the first visible panel sample fell from 561 to 259 ms. Clicking as soon as the trigger appeared shortened six of eight openings, with the median falling from 547 to 513 ms. Two openings took 24 and 3 ms longer. These measurements include capture overhead. All 152 paired states matched the previous build pixel for pixel.
 
+#### Immediate menu opening during shader preparation
+
+When the first click arrives during preparation, the live draw can wait for the worker’s pipeline and then spend more time submitting its own commands. The [timing replay](../evidence/interaction/menu/timing/README.md) follows both threads and the pointer from dispatch to the first changed sample inside the panel. All 16 full-source presses arrived while wgpu was creating the pipeline. None overlapped the worker’s private queue submission.
+
+On CPU adapters the renderer now gives wgpu a smaller source for an active standalone surface. The [generator](../scripts/ordinary_shader.py) removes marked blocks from the shared WGSL before parsing. The original specialization constant still applies. Continuous corners, the lifted switch lens and the finish controls use the same formulas. The general shader remains available for buttons, groups and inactive glass.
+
+In 16 llvmpipe pairs the median pipeline build fell from 213 to 82 ms. Median time inside the first live pipeline lookup fell from 168 to 36 ms. The menu appeared sooner in 15 pairs, with median time from press to first observed change falling from 540 to 407 ms. One light X11 2× opening rose from 521 to 886 ms. The smaller source still spent a median 310 ms inside the live queue submission. The private and live submissions overlapped in 12 of 16 windows, so their durations cannot be added.
+
+All 32 first visible panel crops matched the settled panel. The [offscreen sweep](../evidence/interaction/menu/timing/regions/summary.json) matched all 372 full-snapshot comparisons, including 36 with custom finish settings. Physical input, hardware Vulkan and SwiftUI opening motion need separate measurements.
+
 #### Windows bitmap, color and shape comparisons
 
 The Windows Server 2022 client ran the same bitmap, gradient and shape examples as the Mac and Linux studies in light and dark at 96 DPI. The native reference is a key SwiftUI window on macOS 27.2.1 at 2× with standard accessibility settings. The grader converts embedded profiles to sRGB and compares the 1× pixels on the 2× reference grid. Pixel differences use a 0–255 scale. [Windows environment](../evidence/interaction/images/windows/environment.json) · [Windows inputs](../ports/windows/drawing.py) · [Drawing grader](../scripts/verify-windows-drawing.py)
