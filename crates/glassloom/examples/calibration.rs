@@ -2,6 +2,8 @@
 //! first argument selects the text profile used for Save and Reload.
 #[path = "calibration/atlas.rs"]
 mod atlas;
+#[path = "calibration/layers.rs"]
+mod layers;
 #[path = "calibration/motion.rs"]
 mod motion;
 #[path = "toolbar/pair.rs"]
@@ -75,6 +77,28 @@ enum Action {
     Reset,
     Backdrop,
     Playback(Transport),
+    Layers(layers::Command),
+}
+
+// A sweep, a recorded track and the live layer study are mutually exclusive.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Study {
+    Surface,
+    Playback(Track),
+    Sweep,
+    Layers,
+}
+
+impl Study {
+    fn segment(self) -> usize {
+        match self {
+            Self::Surface => 0,
+            Self::Playback(Track::Slider) => 1,
+            Self::Playback(Track::Switch | Track::ReducedSwitch) => 2,
+            Self::Playback(Track::Stripes) | Self::Sweep => 3,
+            Self::Layers => 4,
+        }
+    }
 }
 
 struct Workbench {
@@ -88,24 +112,14 @@ struct Workbench {
     samples: [[Option<Samples>; 2]; 2],
     enabled: bool,
     amount: f64,
-    track: Option<Track>,
-    sweep: bool,
+    study: Study,
+    layers: layers::Layers,
     motion: Motion,
 }
 
 impl Workbench {
-    fn switch_study(&mut self, track: Option<Track>, window: &mut Window, cx: &mut Context<Self>) {
-        self.select_study(track, false, window, cx);
-    }
-
-    fn select_study(
-        &mut self,
-        track: Option<Track>,
-        sweep: bool,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        if self.track == track && self.sweep == sweep {
+    fn select_study(&mut self, study: Study, window: &mut Window, cx: &mut Context<Self>) {
+        if self.study == study {
             return;
         }
         // The focused control may be part of the outgoing study. Keep shortcuts
@@ -115,8 +129,8 @@ impl Workbench {
         #[cfg(not(gpui_accesskit))]
         window.focus(&self.focus);
         self.motion.pause();
-        self.track = track;
-        self.sweep = sweep;
+        self.layers.pause();
+        self.study = study;
         self.status.clear();
         cx.notify();
     }
@@ -158,6 +172,11 @@ impl Workbench {
                 self.profile = GlassCalibration::default();
                 self.baseline = false;
                 "Restored defaults".into()
+            }
+            Action::Layers(command) => {
+                self.layers.control(command);
+                cx.notify();
+                return;
             }
             Action::Playback(action) => {
                 self.motion.control(action);
@@ -243,7 +262,7 @@ impl Workbench {
     fn surface(
         &mut self,
         column: Div,
-        mode: GlassSegmentedPicker,
+        header: Div,
         dark: bool,
         w: &Window,
         cx: &mut Context<Self>,
@@ -253,8 +272,7 @@ impl Workbench {
             .get_or_insert_with(|| Samples::load(dark, self.steps, cx))
             .clone();
         let labels = ["Clear", "Regular", "Frosted"];
-        let mut presets =
-            GlassMenu::new("material", format!("Material · {}", labels[self.material]));
+        let mut presets = GlassMenu::new("material", labels[self.material]);
         for (index, name) in labels.into_iter().enumerate() {
             let view = cx.weak_entity();
             presets = presets.item(name, move |_, cx| {
@@ -299,14 +317,7 @@ impl Workbench {
                     ),
             );
         column
-            .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .justify_between()
-                    .child(mode)
-                    .child(presets),
-            )
+            .child(header.child(presets))
             .child(label(if self.material == 2 {
                 "SwiftUI  /  Thick material over Regular  ·  2×"
             } else {
@@ -415,21 +426,17 @@ impl Render for Workbench {
         let mode = GlassSegmentedPicker::new(
             "mode",
             "Calibration study",
-            ["Surface", "Slider", "Switch", "Stripes"],
-            match self.track {
-                None => 0,
-                Some(Track::Slider) => 1,
-                Some(Track::Stripes) => 3,
-                _ => 2,
-            },
+            ["Surface", "Slider", "Switch", "Stripes", "Layers"],
+            self.study.segment(),
             move |index, window, cx| {
-                let track = match index {
-                    1 => Some(Track::Slider),
-                    2 => Some(Track::Switch),
-                    3 => Some(Track::Stripes),
-                    _ => None,
+                let study = match index {
+                    1 => Study::Playback(Track::Slider),
+                    2 => Study::Playback(Track::Switch),
+                    3 => Study::Playback(Track::Stripes),
+                    4 => Study::Layers,
+                    _ => Study::Surface,
                 };
-                let _ = view.update(cx, |this, cx| this.switch_study(track, window, cx));
+                let _ = view.update(cx, |this, cx| this.select_study(study, window, cx));
             },
         )
         .strength(0.5);
@@ -441,53 +448,39 @@ impl Render for Workbench {
             .flex()
             .flex_col()
             .justify_between();
-        let study = if let Some(track) = self.track {
-            let mut header = div().flex().items_center().justify_between().child(mode);
-            if track.is_switch() {
+        let mut header = div().flex().items_center().justify_between().child(mode);
+        let variants = match self.study {
+            Study::Playback(Track::Switch | Track::ReducedSwitch) => Some([
+                ("Standard", Study::Playback(Track::Switch)),
+                ("Reduced", Study::Playback(Track::ReducedSwitch)),
+            ]),
+            Study::Playback(Track::Stripes) | Study::Sweep => Some([
+                ("Playback", Study::Playback(Track::Stripes)),
+                ("Sweep", Study::Sweep),
+            ]),
+            _ => None,
+        };
+        if let Some(options) = variants {
+            let selected = usize::from(options[1].1 == self.study);
+            let mut menu = GlassMenu::new("variation", options[selected].0).opaque(true);
+            for (name, study) in options {
                 let view = cx.weak_entity();
-                header = header.child(
-                    GlassSegmentedPicker::new(
-                        "switch-motion",
-                        "Switch motion recording",
-                        ["Standard", "Reduced"],
-                        usize::from(track == Track::ReducedSwitch),
-                        move |index, window, cx| {
-                            let track = if index == 0 {
-                                Track::Switch
-                            } else {
-                                Track::ReducedSwitch
-                            };
-                            let _ = view
-                                .update(cx, |this, cx| this.switch_study(Some(track), window, cx));
-                        },
-                    )
-                    .strength(0.5),
-                );
-            } else if track == Track::Stripes {
-                let view = cx.weak_entity();
-                header = header.child(
-                    GlassSegmentedPicker::new(
-                        "stripe-view",
-                        "Stripe comparison",
-                        ["Playback", "Sweep"],
-                        usize::from(self.sweep),
-                        move |index, window, cx| {
-                            let _ = view.update(cx, |this, cx| {
-                                this.select_study(Some(Track::Stripes), index == 1, window, cx)
-                            });
-                        },
-                    )
-                    .strength(0.5),
-                );
+                menu = menu.item(name, move |window, cx| {
+                    let _ = view.update(cx, |this, cx| this.select_study(study, window, cx));
+                });
             }
-            if self.sweep {
-                stripes::sweep(column.child(header), self.baseline, w.scale_factor())
-            } else {
+            header = header.child(menu);
+        }
+        let study = match self.study {
+            Study::Layers => self
+                .layers
+                .render(column.child(header), dark, self.baseline, w, cx),
+            Study::Surface => self.surface(column, header, dark, w, cx),
+            Study::Sweep => stripes::sweep(column.child(header), self.baseline, w.scale_factor()),
+            Study::Playback(track) => {
                 self.motion
                     .render(column.child(header), dark, track, self.baseline, w, cx)
             }
-        } else {
-            self.surface(column, mode, dark, w, cx)
         };
         let command = |id: &'static str, title: &'static str, action| {
             let view = cx.weak_entity();
@@ -553,47 +546,45 @@ impl Render for Workbench {
                 if event.is_held || event.keystroke.modifiers != Default::default() {
                     return;
                 }
-                let playback = this.track.is_some() && !this.sweep;
-                let action = match event.keystroke.key.as_str() {
-                    "g" => {
-                        return this.switch_study(
-                            (this.track != Some(Track::Stripes)).then_some(Track::Stripes),
-                            window,
-                            cx,
-                        );
-                    }
-                    "t" if this.track == Some(Track::Stripes) => {
-                        return this.select_study(this.track, !this.sweep, window, cx);
+                use Study::{Layers, Playback, Surface, Sweep};
+                let key = event.keystroke.key.as_str();
+                let next = match key {
+                    "g" => Some(Playback(Track::Stripes)),
+                    "m" => Some(Playback(Track::Slider)),
+                    "w" => Some(Playback(Track::Switch)),
+                    "a" => Some(Layers),
+                    _ => None,
+                };
+                if let Some(next) = next {
+                    let toggle = next.segment() == this.study.segment();
+                    return this.select_study(if toggle { Surface } else { next }, window, cx);
+                }
+                let playback = matches!(this.study, Playback(_));
+                let action = match key {
+                    "t" => {
+                        let next = match this.study {
+                            Playback(Track::Stripes) => Sweep,
+                            Sweep => Playback(Track::Stripes),
+                            Playback(Track::Switch) => Playback(Track::ReducedSwitch),
+                            Playback(Track::ReducedSwitch) => Playback(Track::Switch),
+                            Layers => {
+                                return this
+                                    .perform(Action::Layers(layers::Command::ToggleGap), cx);
+                            }
+                            Surface => return this.perform(Action::Backdrop, cx),
+                            Playback(Track::Slider) => return,
+                        };
+                        return this.select_study(next, window, cx);
                     }
                     "b" => Action::Compare,
-                    "m" => {
-                        return this.switch_study(
-                            (this.track != Some(Track::Slider)).then_some(Track::Slider),
-                            window,
-                            cx,
-                        );
-                    }
-                    "w" => {
-                        return this.switch_study(
-                            if matches!(this.track, Some(Track::Switch | Track::ReducedSwitch)) {
-                                None
-                            } else {
-                                Some(Track::Switch)
-                            },
-                            window,
-                            cx,
-                        );
-                    }
-                    "t" if this.track == Some(Track::Switch) => {
-                        return this.switch_study(Some(Track::ReducedSwitch), window, cx);
-                    }
-                    "t" if this.track == Some(Track::ReducedSwitch) => {
-                        return this.switch_study(Some(Track::Switch), window, cx);
-                    }
                     "p" if playback => Action::Playback(Transport::Toggle),
                     "[" if playback => Action::Playback(Transport::Step(false)),
                     "]" if playback => Action::Playback(Transport::Step(true)),
-                    "t" if this.track.is_none() => Action::Backdrop,
+                    "p" if this.study == Layers => Action::Layers(layers::Command::Play),
+                    "[" if this.study == Layers => Action::Layers(layers::Command::Step(-1)),
+                    "]" if this.study == Layers => Action::Layers(layers::Command::Step(1)),
+                    "n" if this.study == Layers => Action::Layers(layers::Command::Next),
+                    "d" if this.study == Layers => Action::Layers(layers::Command::NextScene),
                     "s" => Action::Save,
                     "l" => Action::Reload,
                     "r" => Action::Reset,
@@ -647,8 +638,8 @@ fn main() {
                     steps: false,
                     enabled: true,
                     amount: 0.55,
-                    track: None,
-                    sweep: false,
+                    study: Study::Surface,
+                    layers: Default::default(),
                     motion: Motion::default(),
                 })
             },
