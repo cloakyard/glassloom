@@ -204,19 +204,36 @@ def grade_windows(folder, theme):
     return first_visible
 
 
+def check_first_frame(before, after):
+    # An early frame may lag the accessible tree. In this paired regression
+    # the only visible change must be the first sample after invoking Layers.
+    assert np.array_equal(read(before/"layers-first.png"), read(before/"initial.png")), "baseline changed"
+    assert np.array_equal(read(after/"layers-first.png"), read(after/"layers.png")), "late first panel"
+    for name in ("initial", *WINDOWS):
+        if name != "layers-first":
+            assert np.array_equal(read(before/f"{name}.png"), read(after/f"{name}.png")), ("changed frame", name)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("theme", choices=("light", "dark"))
     parser.add_argument("--windows", action="store_true", help="read a menu-tree-THEME UI Automation capture")
+    parser.add_argument("--before-windows", type=Path, help="check against the closed first-frame regression")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--check-recorded", action="store_true")
     group.add_argument("--output", type=Path)
     args = parser.parse_args()
+    if args.before_windows and not args.windows:
+        parser.error("--before-windows needs --windows")
     if args.windows:
         if args.output:
             parser.error("Windows captures are checked in place")
         first_visible = grade_windows(args.folder, args.theme)
+        if args.before_windows:
+            assert not grade_windows(args.before_windows, args.theme), "expected the original closed first frame"
+            assert first_visible, "first root still closed"
+            check_first_frame(args.before_windows, args.folder)
         print(args.theme, "Windows", len(WINDOWS), "menu states passed, first root image visible", first_visible)
         raise SystemExit
     root = args.output or args.folder

@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MENU = ROOT/"evidence/interaction/menu"
 STUDY = MENU/"windows-startup"
 STARTUP = runpy.run_path(str(ROOT/"scripts/verify-windows-menu-startup.py"))
+TREE = runpy.run_path(str(ROOT/"scripts/verify-menu-tree.py"))
 NATIVE = runpy.run_path(str(ROOT/"scripts/verify-menu-native-tree.py"))
 
 
@@ -28,6 +29,13 @@ class StartupTests(unittest.TestCase):
             names = [name for t, _, mode, name in STARTUP["schedule"]() if theme == t and mode == "embedded"]
             self.assertEqual(sum("-1-embedded" in n for n in names), 2)
             self.assertEqual(sum("-2-embedded" in n for n in names), 2)
+
+    def test_early_image_must_show_the_settled_root(self):
+        before = MENU/"tree/windows/light"
+        after = STUDY/"ui-automation/light"
+        TREE["check_first_frame"](before, after)
+        with self.assertRaisesRegex(AssertionError, "late first panel"):
+            TREE["check_first_frame"](before, before)
 
     def test_mode_cannot_be_swapped(self):
         with self.assertRaisesRegex(AssertionError, "wrong bytecode path"):
