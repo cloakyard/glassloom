@@ -38,6 +38,8 @@ parameters! {
     FrostScale: "frost.scale", 1., 0., 2.;
     RefractionScale: "refraction.scale", 1., 0., 2.;
     GroupRefractionScale: "group.refraction.scale", 1., 0., 2.;
+    GroupEdgeFalloff: "group.edge.falloff", 0., 0., 1.;
+    GroupEdgeFilter: "group.edge.filter", 0., 0., 1.;
     Brightness: "brightness", 0., -64., 64.;
     RimWidthScale: "rim.width.scale", 1., 0.25, 2.;
     HighlightScale: "highlight.scale", 1., 0., 2.;
@@ -193,6 +195,7 @@ pub(crate) struct Optics {
     pub brightness: f32,
     pub button_rim: bool,
     pub finish: gpui::GlassFinish,
+    pub group_edge: gpui::GlassGroupEdge,
 }
 
 impl GlassCalibration {
@@ -248,9 +251,15 @@ impl GlassCalibration {
             Lens::Group => self.value(SurfaceRefraction) * self.value(GroupRefractionScale),
             _ => self.value(SurfaceRefraction),
         };
+        let bend = bend * self.value(RefractionScale);
         Optics {
             frost: frost * self.value(FrostScale),
-            bend: bend * self.value(RefractionScale),
+            bend,
+            group_edge: if matches!(lens, Lens::Group) && bend > 0. {
+                gpui::GlassGroupEdge::new(self.value(GroupEdgeFalloff), self.value(GroupEdgeFilter))
+            } else {
+                gpui::GlassGroupEdge::default()
+            },
             brightness: self.brightness(strength, lens, env),
             finish: gpui::GlassFinish {
                 rim_width: self.value(RimWidthScale),
@@ -320,6 +329,55 @@ mod tests {
         pressed: true,
         adjust_inactive: true,
     };
+
+    #[test]
+    fn group_edge_is_packed_only_for_active_refracting_groups() {
+        let original = GlassCalibration::default();
+        let mut profile = original;
+        profile.set(GroupEdgeFalloff, 0.5).unwrap();
+        profile.set(GroupEdgeFilter, 1.).unwrap();
+        for env in [
+            ACTIVE,
+            DARK,
+            INACTIVE,
+            Environment {
+                refracts: false,
+                ..ACTIVE
+            },
+        ] {
+            for lens in [
+                Lens::Group,
+                Lens::Surface,
+                Lens::Menu,
+                BUTTON,
+                Lens::Slider { lift: 1. },
+                Lens::Switch { lift: 1. },
+            ] {
+                let base = original.resolve(0.5, lens, env);
+                let edited = profile.resolve(0.5, lens, env);
+                assert_eq!(base.group_edge.normalized(), [0.; 2]);
+                assert_eq!(base.finish, edited.finish);
+                assert_eq!(base.frost, edited.frost);
+                assert_eq!(base.bend, edited.bend);
+                let expected = if matches!(lens, Lens::Group) && env.active && env.refracts {
+                    [128. / 255., 1.]
+                } else {
+                    [0.; 2]
+                };
+                assert_eq!(edited.group_edge.normalized(), expected);
+            }
+        }
+        for key in [GroupRefractionScale, RefractionScale, SurfaceRefraction] {
+            let mut flat = profile;
+            flat.set(key, 0.).unwrap();
+            assert_eq!(
+                flat.resolve(0.5, Lens::Group, ACTIVE)
+                    .group_edge
+                    .normalized(),
+                [0.; 2]
+            );
+        }
+    }
 
     #[test]
     fn group_scale_only_changes_refracting_groups() {

@@ -34,6 +34,7 @@ fn lens((w, h): Extent, x: f32, y: f32, scale: f32, strength: f32) -> GlassBackd
         strength,
         brightness: 0.,
         finish: Default::default(),
+        group_edge: Default::default(),
         center_offset: 0.,
         spacing: 0.,
         members: 1,
@@ -281,6 +282,7 @@ impl Probe {
             }
             if fallback && i % 3 == 0 {
                 panel.members = 3;
+                panel.group_edge = gpui::GlassGroupEdge::new(1., 1.);
                 panel.center_offset = 40. * scale;
                 panel.spacing = 12. * scale;
             }

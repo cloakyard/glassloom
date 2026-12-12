@@ -24,6 +24,8 @@ fn backdrop_regions(
 ) -> [Region; MAX_LEVELS] {
     // A normalized edge ray moves by at most |bend|. The minifying ray
     // extends up to half a pixel beyond a half-size clamped to at least 1.
+    // Group edge falloff stays capped at unit reach. The detail filter
+    // changes only the mip level at that same coordinate.
     // Group taps reach 1.5 * frost. Button contrast reaches 4 * scale.
     let bend = if lens.bend < 0. {
         -1.5 * lens.bend
@@ -385,6 +387,7 @@ impl GlassTarget {
                 strength: 0.,
                 brightness: 0.,
                 finish: Default::default(),
+                group_edge: Default::default(),
                 center_offset: 0.,
                 spacing: 0.,
                 members: 1,
@@ -498,6 +501,7 @@ impl GlassTarget {
         }
         let bounds = lens.bounds;
         let half = [bounds.size.width.0 * 0.5, bounds.size.height.0 * 0.5];
+        let [falloff, filtering] = lens.group_edge.normalized();
         let params = [
             bounds.origin.x.0 + half[0],
             bounds.origin.y.0 + half[1],
@@ -524,8 +528,8 @@ impl GlassTarget {
             lens.finish.highlight,
             lens.finish.halo,
             lens.finish.saturation,
-            0.,
-            0.,
+            falloff,
+            filtering,
             0., // Pad the uniform to its 16-byte alignment.
         ];
         let buffer = device.create_buffer_init(&gpu::util::BufferInitDescriptor {

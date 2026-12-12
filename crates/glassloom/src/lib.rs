@@ -444,6 +444,7 @@ impl GlassSurface {
                     diameters: self.diameters.map(f32::from),
                     button: optics.button_rim,
                     finish: optics.finish,
+                    group_edge: optics.group_edge,
                 },
             )
         {

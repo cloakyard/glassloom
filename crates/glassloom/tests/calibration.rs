@@ -71,6 +71,12 @@ fn calibration_profiles_are_validated_and_portable() {
     ] {
         assert_eq!(loaded.value(parameter), 1.);
     }
+    for parameter in [
+        GlassParameter::GroupEdgeFalloff,
+        GlassParameter::GroupEdgeFilter,
+    ] {
+        assert_eq!(loaded.value(parameter), 0.);
+    }
     for extra in [
         "frost.scale=1",
         "unknown=1",

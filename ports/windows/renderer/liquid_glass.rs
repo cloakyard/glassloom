@@ -70,6 +70,7 @@ impl GlassPass {
         let hw = q.bounds.size.width.0 * 0.5;
         let hh = q.bounds.size.height.0 * 0.5;
         let [a, b, c] = q.glass_diameters;
+        let [falloff, filtering] = q.glass_group_edge.normalized();
         let params: [f32; 28] = [
             q.bounds.left().0 + hw,
             q.bounds.top().0 + hh,
@@ -96,8 +97,8 @@ impl GlassPass {
             q.glass_finish.highlight,
             q.glass_finish.halo,
             q.glass_finish.saturation,
-            0.,
-            0.,
+            falloff,
+            filtering,
             0.,
         ];
         self.draw(

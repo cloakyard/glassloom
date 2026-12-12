@@ -337,6 +337,10 @@ impl Workbench {
         for &key in GlassParameter::ALL {
             let (min, max) = key.range().into_inner();
             let value = self.profile.value(key);
+            let packed = matches!(
+                key,
+                GlassParameter::GroupEdgeFalloff | GlassParameter::GroupEdgeFilter
+            );
             let edited = value != GlassCalibration::default().value(key);
             let view = cx.weak_entity();
             let mut label = key.key().replace('.', " ");
@@ -348,6 +352,7 @@ impl Workbench {
                 | ThumbStretch => {
                     format!("{value:.3}×")
                 }
+                GroupEdgeFalloff | GroupEdgeFilter => format!("{:.0} / 255", value * 255.),
                 ButtonLightStrength | ButtonDarkStrength => format!("{value:.3}"),
                 Brightness
                 | ButtonLightPress
@@ -373,7 +378,13 @@ impl Workbench {
                     });
                 },
             )
-            .step(if max <= 2. { 0.001 } else { 0.01 });
+            .step(if packed {
+                1. / 255.
+            } else if max <= 2. {
+                0.001
+            } else {
+                0.01
+            });
             list = list.child(
                 div()
                     .pb(px(10.))

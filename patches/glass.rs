@@ -18,6 +18,7 @@ pub struct GlassLens {
     pub diameters: [f32; 3],
     pub button: bool,
     pub finish: GlassFinish,
+    pub group_edge: GlassGroupEdge,
 }
 
 /// Dimensionless multipliers for the calibrated material. Metal reads this
@@ -43,5 +44,33 @@ impl Default for GlassFinish {
             halo: 1.,
             saturation: 1.,
         }
+    }
+}
+
+/// Independent blend amounts for a group's edge curvature and detail filter.
+/// Two normalized bytes keep the Metal quad's 64-byte glass prefix intact.
+/// Zero preserves the original sample. One selects the calibrated treatment.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[repr(C)]
+pub struct GlassGroupEdge {
+    /// Normalized change to the ray's falloff.
+    pub falloff: u8,
+    /// Normalized contribution of the broader detail sample.
+    pub filtering: u8,
+}
+
+impl GlassGroupEdge {
+    /// Quantize profile values once, before recording on any backend.
+    pub fn new(falloff: f32, filtering: f32) -> Self {
+        let pack = |v: f32| (v.clamp(0., 1.) * 255.).round() as u8;
+        Self {
+            falloff: pack(falloff),
+            filtering: pack(filtering),
+        }
+    }
+
+    /// The portable shader consumes two floats in the range 0 through 1.
+    pub fn normalized(self) -> [f32; 2] {
+        [self.falloff, self.filtering].map(|v| f32::from(v) / 255.)
     }
 }

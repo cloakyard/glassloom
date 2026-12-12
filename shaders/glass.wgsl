@@ -21,6 +21,8 @@ struct Material {
     highlight: f32,
     halo: f32,
     saturation: f32,
+    group_falloff: f32,
+    group_filter: f32,
 }
 @group(0) @binding(0) var backdrop: texture_2d<f32>;
 @group(0) @binding(1) var filtering: sampler;
@@ -198,7 +200,15 @@ override ordinary_surface: bool = false;
         let sizes = material.diameters;
         let r = select(radius, 0.5 * min(sizes.x, min(sizes.y, sizes.z)), trio);
         let t = saturate(-distance / max(0.48 * r, material.scale));
-        let bend = min(1.0, 1.07 * r / (45.0 * material.scale));
+        var bend = min(1.0, 1.07 * r / (45.0 * material.scale));
+        if material.group_falloff > 0.0 && material.bend > 0.0 {
+            // Mixed circles share a little of the largest radius at the very edge.
+            let largest = 0.5 * max(sizes.x, max(sizes.y, sizes.z));
+            let spread = clamp(largest / max(r, material.scale) - 1.0, 0.0, 0.8);
+            let tip = spread * (1.0 - smoothstep(0.0, 0.08, t));
+            let shoulder = smoothstep(0.07, 0.16, t) * (1.0 - smoothstep(0.18, 0.48, t));
+            bend = min(1.0, bend * (1.0 + material.group_falloff * (0.20 * tip - 0.04 * shoulder)));
+        }
         reach = mix(reach, bend * (1.0 - sqrt(t * (2.0 - t))), group_weight);
     }
     // The bend of a standalone button tracks its height, including the square-ended sizes.
@@ -298,6 +308,12 @@ override ordinary_surface: bool = false;
         let tone = dot(color, luma);
         let neutral = (1.0 - smoothstep(0.04, 0.16, range)) * smoothstep(0.10, 0.22, abs(tone - 0.5));
         var detail_lod = 0.5 + group_weight * neutral * (log2(max(material.scale, 1.0)) - 0.25);
+        if group_weight > 0.0 && material.group_filter > 0.0 && material.bend > 0.0 {
+            // Broaden the existing detail sample only where the edge ray varies rapidly.
+            let edge = 1.0 - smoothstep(0.3, 2.0, -distance / material.scale);
+            let amount = group_weight * edge * material.group_filter;
+            detail_lod = mix(detail_lod, 1.25 + log2(max(material.scale, 1.0)), amount);
+        }
         if button && material.dark < 0.5 { detail_lod = log2(max(material.scale, 1.0)); }
         let detail = textureSampleLevel(backdrop, filtering, sample_at / uv_scale, detail_lod).rgb;
         var regular: vec3f;

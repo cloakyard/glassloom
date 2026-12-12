@@ -234,7 +234,7 @@ fn check_target(
         }
     }
     assert!(changed > 1000, "the lens must alter the stripe pattern");
-    // Confirm that WARP reads the last float in the material buffer and
+    // Confirm that WARP reads the saturation channel and
     // applies it to the face without desaturating the clipped half.
     canvas.reset(&input);
     draw(left, 0.5, 1., [1., 1., 1., 0.]);
@@ -263,6 +263,34 @@ fn check_target(
         layered.iter().zip(&alone).filter(|(a, b)| a != b).count() > 100,
         "second lens failed to sample the previous one"
     );
+    // Sample the two independent group edge channels in the production
+    // uniform. The center of the left circle must remain unchanged.
+    let pair = |falloff, filtering| -> Result<Vec<u8>> {
+        let mut params = [0.; 28];
+        params[..9].copy_from_slice(&[
+            w as f32 / 2.,
+            h as f32 / 2.,
+            48.,
+            22.,
+            22.,
+            1.,
+            45.,
+            8.,
+            0.5,
+        ]);
+        params[13..16].copy_from_slice(&[26., 32., 2.]);
+        params[21..25].copy_from_slice(&neutral);
+        params[25..27].copy_from_slice(&[falloff, filtering]);
+        canvas.reset(&input);
+        canvas.draw(canvas.viewport[0], &params, 1.);
+        canvas.read()
+    };
+    let base = pair(0., 0.)?;
+    let center = (h / 2 * w + w / 2 - 26) as usize * 4;
+    for edited in [pair(1., 0.)?, pair(0., 1.)?] {
+        assert_ne!(base, edited, "group edge uniform had no effect");
+        assert_eq!(base[center..center + 4], edited[center..center + 4]);
+    }
     Ok(())
 }
 
