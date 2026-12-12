@@ -1,4 +1,5 @@
 //! Cascading command menus with one focus owner and window-bounded glass panels.
+mod aim;
 mod model;
 mod panel;
 use crate::{GlassSurface, button::PressAction};
@@ -35,6 +36,7 @@ struct State {
     focus: FocusHandle,
     tracking: Tracking,
     typeahead: model::Typeahead,
+    aim: Option<aim::Aim>,
     scrolls: Vec<ScrollHandle>,
     #[cfg(target_os = "windows")]
     menu_ids: Vec<MenuIds>,
@@ -64,6 +66,7 @@ impl State {
             return_focus,
             tracking: Tracking::default(),
             typeahead: Default::default(),
+            aim: None,
             scrolls: vec![ScrollHandle::new()],
             #[cfg(target_os = "windows")]
             menu_ids: vec![MenuIds::new()],
@@ -85,6 +88,7 @@ impl State {
     }
 
     fn set(&mut self, tracking: Tracking, cx: &mut Context<Self>) {
+        self.aim = None;
         self.typeahead = Default::default();
         if tracking != self.tracking {
             // Preserve the scroll offsets of common ancestors. Siblings at
@@ -517,6 +521,7 @@ impl RenderOnce for GlassMenu {
                     && typed.chars().all(|c| !c.is_control() && !c.is_whitespace())
                 {
                     state.update(cx, |s, cx| {
+                        s.aim = None;
                         if let Some(i) =
                             s.typeahead
                                 .find(current, next.active, typed, std::time::Instant::now())

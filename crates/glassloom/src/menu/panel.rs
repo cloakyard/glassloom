@@ -347,21 +347,24 @@ impl Panels {
                         )
                     })
                     .child(div().truncate().child(item.label.clone()))
-                    .on_mouse_move(move |_, _, cx| {
+                    .on_mouse_move(move |event, w, cx| {
                         on_move.update(cx, |s, cx| {
                             let mut next = s.tracking.clone();
                             next.point(depth, enabled.then_some(i), branch);
-                            s.set(next, cx)
+                            s.hover(depth, next, event.position, w, cx)
                         })
                     })
-                    .on_mouse_down(MouseButton::Left, move |_, w, cx| {
+                    .on_mouse_down(MouseButton::Left, move |event, w, cx| {
                         w.prevent_default();
                         cx.stop_propagation();
                         on_down.update(cx, |s, cx| {
                             let mut next = s.tracking.clone();
                             next.point(depth, enabled.then_some(i), branch);
                             next.pressed = true;
-                            s.set(next, cx)
+                            s.set(next, cx);
+                            if branch {
+                                s.aim = Some(aim::Aim::new(depth, event.position));
+                            }
                         });
                     })
                     .on_mouse_up(MouseButton::Left, move |_, w, cx| {
