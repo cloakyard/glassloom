@@ -158,6 +158,7 @@ export const sources = [
   { path: "evidence/web/splits-access.json", file: "web-splits-access", label: "Orca divider announcements and WebKitGTK numeric ranges" },
   { path: "evidence/web/splits.json", file: "web-splits", label: "Web split pane positions, divider grips and keyboard focus" },
   { path: "evidence/web/atlas.json", file: "web-atlas", label: "Atlas tab centers, chart bounds and glass changes on the Web" },
+  { path: "evidence/web/table-access.json", file: "web-table-access", label: "Orca table announcements and AT-SPI selection and disclosure" },
   { path: "evidence/web/table.json", file: "web-table", label: "Music library sorting, resizing, scrolling and row moves" },
   { path: "ports/web/table.mjs", file: "web-table.mjs", label: "Virtual tree grid, keyboard selection and column headers" },
   { path: "ports/web/table-model.mjs", file: "web-table-model.mjs", label: "Table projection, column widths and sibling moves" },

@@ -1,0 +1,311 @@
+{
+  "reader": "Orca version 48.1, AT-SPI2 version: 2.56.2",
+  "environment": "Isolated Xvfb and AT-SPI per browser, opaque surfaces, generated speech text",
+  "browsers": {
+    "chromium": {
+      "version": "159.0.8154.6",
+      "steps": {
+        "sticky": {
+          "target": "Focus mode is sticky",
+          "utterances": [
+            "Focus mode is sticky."
+          ]
+        },
+        "first": {
+          "target": "Albums",
+          "utterances": [
+            "Albums, collapsed."
+          ]
+        },
+        "open": {
+          "target": "expanded",
+          "utterances": [
+            "Albums, expanded."
+          ]
+        },
+        "child": {
+          "target": "Blue Hour",
+          "utterances": [
+            "Blue Hour."
+          ]
+        },
+        "parent": {
+          "target": "Albums, expanded",
+          "utterances": [
+            "Albums, expanded."
+          ]
+        },
+        "close": {
+          "target": "collapsed",
+          "utterances": [
+            "Albums, collapsed."
+          ]
+        },
+        "next": {
+          "target": "Cascade",
+          "utterances": [
+            "Cascade."
+          ]
+        },
+        "last": {
+          "target": "Wind",
+          "utterances": [
+            "Wind."
+          ]
+        },
+        "previous": {
+          "target": "Surf",
+          "utterances": [
+            "Surf."
+          ]
+        },
+        "return": {
+          "target": "Albums, collapsed",
+          "utterances": [
+            "Albums, collapsed."
+          ]
+        },
+        "header": {
+          "target": "Title",
+          "utterances": [
+            "Title column header sorted ascending.",
+            "Title ⌃ button."
+          ]
+        },
+        "divider": {
+          "target": "Resize Title",
+          "utterances": [
+            "vertical splitter Resize Title."
+          ]
+        }
+      },
+      "selectedRowNames": 9,
+      "viewportCrossings": 2,
+      "nativeRows": {
+        "last": [
+          {
+            "name": "Wind",
+            "role": "table row",
+            "selected": true,
+            "expanded": false
+          }
+        ],
+        "return": [
+          {
+            "name": "Albums, collapsed",
+            "role": "table row",
+            "selected": true,
+            "expanded": false
+          }
+        ]
+      },
+      "limitation": "Orca can omit a row name after a jump. AT-SPI must expose the new selection."
+    },
+    "firefox": {
+      "version": "162.0",
+      "steps": {
+        "sticky": {
+          "target": "Focus mode is sticky",
+          "utterances": [
+            "Focus mode is sticky."
+          ]
+        },
+        "first": {
+          "target": "Albums",
+          "utterances": [
+            "Albums, collapsed."
+          ]
+        },
+        "open": {
+          "target": "expanded",
+          "utterances": [
+            "Albums, expanded."
+          ]
+        },
+        "child": {
+          "target": "Blue Hour",
+          "utterances": [
+            "Blue Hour."
+          ]
+        },
+        "parent": {
+          "target": "Albums, expanded",
+          "utterances": [
+            "Albums, expanded."
+          ]
+        },
+        "close": {
+          "target": "collapsed",
+          "utterances": [
+            "Albums, collapsed."
+          ]
+        },
+        "next": {
+          "target": "Cascade",
+          "utterances": [
+            "Cascade."
+          ]
+        },
+        "last": {
+          "target": "Wind",
+          "utterances": [
+            "Wind."
+          ]
+        },
+        "previous": {
+          "target": "Surf",
+          "utterances": [
+            "Surf."
+          ]
+        },
+        "return": {
+          "target": "Albums, collapsed",
+          "utterances": [
+            "Albums, collapsed."
+          ]
+        },
+        "header": {
+          "target": "Title",
+          "utterances": [
+            "Title column header sorted ascending.",
+            "Title⌃ button."
+          ]
+        },
+        "divider": {
+          "target": "Resize Title",
+          "utterances": [
+            "vertical splitter Resize Title."
+          ]
+        }
+      },
+      "selectedRowNames": 9,
+      "viewportCrossings": 2,
+      "nativeRows": {
+        "last": [
+          {
+            "name": "Wind",
+            "role": "table row",
+            "selected": true,
+            "expanded": false
+          }
+        ],
+        "return": [
+          {
+            "name": "Albums, collapsed",
+            "role": "table row",
+            "selected": true,
+            "expanded": false
+          }
+        ]
+      },
+      "limitation": "Orca can omit a row name after a jump. AT-SPI must expose the new selection."
+    },
+    "webkit": {
+      "version": "27.2",
+      "steps": {
+        "sticky": {
+          "target": "Focus mode is sticky",
+          "utterances": [
+            "Focus mode is sticky."
+          ]
+        },
+        "first": {
+          "target": "Albums",
+          "utterances": [
+            "Albums, collapsed."
+          ]
+        },
+        "open": {
+          "target": "expanded",
+          "utterances": []
+        },
+        "child": {
+          "target": "Blue Hour",
+          "utterances": [
+            "Blue Hour."
+          ]
+        },
+        "parent": {
+          "target": "Albums, expanded",
+          "utterances": [
+            "Albums, expanded."
+          ]
+        },
+        "close": {
+          "target": "collapsed",
+          "utterances": []
+        },
+        "next": {
+          "target": "Cascade",
+          "utterances": [
+            "Cascade."
+          ]
+        },
+        "last": {
+          "target": "Wind",
+          "utterances": [
+            "Wind."
+          ]
+        },
+        "previous": {
+          "target": "Surf",
+          "utterances": [
+            "Surf."
+          ]
+        },
+        "return": {
+          "target": "Albums, collapsed",
+          "utterances": [
+            "Albums, collapsed."
+          ]
+        },
+        "header": {
+          "target": "Title",
+          "utterances": [
+            "Title column header sorted ascending.",
+            "Title ⌃ button."
+          ]
+        },
+        "divider": {
+          "target": "Resize Title",
+          "utterances": [
+            "vertical splitter Resize Title."
+          ]
+        }
+      },
+      "selectedRowNames": 9,
+      "viewportCrossings": 2,
+      "nativeRows": {
+        "open": [
+          {
+            "name": "Albums, expanded",
+            "role": "table row",
+            "selected": true,
+            "expanded": false
+          },
+          {
+            "name": "Collapse Albums",
+            "role": "button",
+            "selected": false,
+            "expanded": true
+          }
+        ],
+        "close": [
+          {
+            "name": "Albums, collapsed",
+            "role": "table row",
+            "selected": true,
+            "expanded": false
+          },
+          {
+            "name": "Expand Albums",
+            "role": "button",
+            "selected": false,
+            "expanded": false
+          }
+        ]
+      },
+      "limitation": "Orca can defer the disclosure state until returning to the row."
+    }
+  }
+}

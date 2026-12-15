@@ -85,3 +85,58 @@ export async function checkAtlasAccess(context) {
   assert.equal(await page.locator("#route-page .coast strong").textContent(), "Blue cove");
   return {accessoryFocusRetained: true, stop: "Blue cove"};
 }
+
+export async function checkTableAccess(context) {
+  const {page, step, engine} = context;
+  const grid = '#releases [role="treegrid"]';
+  await start(context, "table", "Music library", grid);
+  const nativeRows = {};
+  const selected = async (name, chord, label, speech = label) => {
+    await step(name, chord, grid, speech);
+    const current = await page.locator(grid).evaluate(el => {
+      const row = document.getElementById(el.getAttribute("aria-activedescendant"));
+      return [row?.getAttribute("aria-label"), row?.getAttribute("aria-selected")];
+    });
+    const suffix = ["open", "parent"].includes(name) ? ", expanded" : ", collapsed";
+    assert.deepEqual(current, [label === "Albums" ? label + suffix : label, "true"]);
+    const disclosure = engine === "webkit" && ["open", "close"].includes(name);
+    const jump = engine !== "webkit" && ["last", "return"].includes(name);
+    if (!disclosure && !jump) return;
+    // A virtualized jump can expose the new selection without an Orca
+    // utterance. WebKitGTK can defer a disclosure until focus returns.
+    const native = JSON.parse(execFileSync(process.env.ATSPI_PYTHON || "python3", ["-c", `
+import json
+from atspi_fixture import Atspi, descendants
+print(json.dumps([dict(name=node.get_name(), role=node.get_role_name(),
+                       selected=node.get_state_set().contains(Atspi.StateType.SELECTED),
+                       expanded=node.get_state_set().contains(Atspi.StateType.EXPANDED))
+    for node in descendants(Atspi.get_desktop(0))
+    if node.get_role() in (Atspi.Role.TABLE_ROW, Atspi.Role.PUSH_BUTTON)
+    and ("Albums" in (node.get_name() or "") or node.get_name() == "Wind")]))
+`], {cwd: new URL("../../ports/linux/", import.meta.url), encoding: "utf8", timeout: 10000}));
+    if (jump) {
+      const selected = native.filter(node => node.selected);
+      assert.deepEqual(selected.map(node => node.name), [current[0]], JSON.stringify(native));
+      nativeRows[name] = selected;
+    } else {
+      const expanded = name === "open";
+      assert.deepEqual(native.map(node => node.name), [current[0], (expanded ? "Collapse" : "Expand") + " Albums"]);
+      assert.equal(native[1].expanded, expanded);
+      nativeRows[name] = native;
+    }
+  };
+  await selected("first", "Home", "Albums");
+  await selected("open", "Right", "Albums", "expanded");
+  await selected("child", "Down", "Blue Hour");
+  await selected("parent", "Left", "Albums", "Albums, expanded");
+  await selected("close", "Left", "Albums", "collapsed");
+  await selected("next", "Down", "Cascade");
+  await selected("last", "End", "Wind");
+  await selected("previous", "Up", "Surf");
+  await selected("return", "Home", "Albums", "Albums, collapsed");
+  await step("header", "Tab", grid + " [role=columnheader] button", "Title");
+  await step("divider", "Tab", grid + " [role=separator]", "Resize Title");
+  return {selectedRowNames: 9, viewportCrossings: 2, nativeRows,
+    limitation: engine === "webkit" ? "Orca can defer the disclosure state until returning to the row."
+      : "Orca can omit a row name after a jump. AT-SPI must expose the new selection."};
+}

@@ -18,8 +18,9 @@ const search = process.argv.includes("--search");
 const toolbar = process.argv.includes("--toolbar");
 const atlas = process.argv.includes("--atlas");
 const splits = process.argv.includes("--splits");
-const separate = search || toolbar || atlas || splits;
-const fixture = splits ? "splits-access" : atlas ? "atlas-access" : folders ? "folder-access" : search ? "search-access" : toolbar ? "toolbar-access" : "access";
+const table = process.argv.includes("--table");
+const separate = table || search || toolbar || atlas || splits;
+const fixture = table ? "table-access" : splits ? "splits-access" : atlas ? "atlas-access" : folders ? "folder-access" : search ? "search-access" : toolbar ? "toolbar-access" : "access";
 const output = new URL("../../evidence/web/" + fixture + ".json", import.meta.url);
 
 async function isolated(engine) {
@@ -164,7 +165,7 @@ async function replay(engine, dir) {
         .catch(async () => assert.fail(name + " focused " + await page.evaluate(() => document.activeElement.outerHTML.slice(0, 94))));
       // GTK and rebuilt menus can emit the new name after focus. Keep
       // the next key and its speech outside this interval.
-      await wait(atlas || splits || toolbar || ((folders || search) && engine === webkit) ? 1600 : 740);
+      await wait(table || atlas || splits || toolbar || ((folders || search) && engine === webkit) ? 1600 : 740);
       intervals.push({name, start, duration: Date.now() - start, label});
     }
     if (folders) {
@@ -173,9 +174,9 @@ async function replay(engine, dir) {
     } else if (search) {
       const {checkSearchAccess} = await import("./web-search-access.mjs");
       details = await checkSearchAccess({page, origin, x, key, step, webkit: engine === webkit});
-    } else if (atlas || splits) {
-      const {checkAtlasAccess, checkSplitAccess} = await import("./web-pane-access.mjs");
-      const check = atlas ? checkAtlasAccess : checkSplitAccess;
+    } else if (table || atlas || splits) {
+      const {checkAtlasAccess, checkSplitAccess, checkTableAccess} = await import("./web-pane-access.mjs");
+      const check = table ? checkTableAccess : atlas ? checkAtlasAccess : checkSplitAccess;
       details = await check({page, origin, x, key, step, engine: engine.name()});
     } else if (toolbar) {
       const {checkToolbarAccess} = await import("./web-toolbar-access.mjs");
@@ -215,6 +216,7 @@ async function replay(engine, dir) {
   }
   for (const [name, result] of Object.entries(steps)) {
     if (toolbar && details?.menuFocus?.[name]) assert.equal(details.menuFocus[name].name, result.target);
+    else if (table && details.nativeRows[name]) assert(details.nativeRows[name][0].name.includes(result.target));
     else assert(result.utterances.length, engine.name() + " missed " + name);
   }
   if (separate) return {version: browser.version(), steps, ...details};
