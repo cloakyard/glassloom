@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { chromium, firefox, webkit } from "playwright";
 
 const origin = process.env.SITE_URL || "http://127.0.0.1:4321";
-const pages = ["/", "/showcase/", "/showcase/preview/", "/showcase/web/", "/showcase/library/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
+const pages = ["/", "/showcase/", "/showcase/preview/", "/showcase/web/", "/showcase/library/", "/showcase/layers/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
 
 async function checkPreviewFilm(page) {
   await page.goto(new URL("/showcase/preview/", origin).href);
@@ -81,6 +81,7 @@ async function checkShell(page, route, width, textSize) {
     const web = page.locator('section[aria-labelledby="web"]');
     assert.equal(await web.locator('a[href="/showcase/web/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/library/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/layers/"]').count(), 1);
     assert.equal(await web.locator('a[href="/source/web-guide.txt"]').count(), 1);
     const milestones = page.locator('section[aria-labelledby="release-milestones"] li strong');
     const labels = await milestones.allTextContents();
@@ -123,6 +124,15 @@ async function checkShell(page, route, width, textSize) {
     assert.equal(await page.locator('main a[href="/showcase/"]').count(), 1);
   } else if (route.startsWith("/showcase/")) {
     assert.equal(await page.locator('.desktop-nav a[href="/showcase/"][aria-current]').count(), 1);
+    if (route === "/showcase/layers/") {
+      const scene = page.getByRole("region", {name: "Glass layers"});
+      await scene.waitFor();
+      assert(await scene.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      assert(await scene.locator(".lens-pair").evaluateAll(pairs =>
+        pairs.length === 2 && pairs.every(p => p.clientWidth >= 2 * p.clientHeight && p.clientHeight > 0)));
+      assert.equal(await page.getByRole("img", {name: /toolbar over a page of text/}).count(), 2);
+      return;
+    }
     if (route === "/showcase/library/") {
       const library = page.getByRole("region", {name: "Place Library"});
       await library.waitFor();

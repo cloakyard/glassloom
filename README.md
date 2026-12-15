@@ -19,9 +19,9 @@
 <!-- progress:start -->
 **[SwiftUI component parity](docs/components.md)** · 0 of 134 verified on all 4 platforms. 134 partial and 0 planned.
 
-536 of 536 component–platform pairs still need verification (100.0% pending). 420 have evidence (78.4%), including 420 partial and 0 verified comparisons. 116 have no recorded comparison.
+536 of 536 component–platform pairs still need verification (100.0% pending). 423 have evidence (78.9%), including 423 partial and 0 verified comparisons. 113 have no recorded comparison.
 
-**1.0 must-haves** · 0 of 45 components verified on all 4 platforms. 152/180 pairs have evidence (84.4%). 180 pairs still need verification.
+**1.0 must-haves** · 0 of 45 components verified on all 4 platforms. 155/180 pairs have evidence (86.1%). 180 pairs still need verification.
 
 [8 of 33 release checks remain open](docs/roadmap.md#release-milestones). These checks cover different amounts of work and overlap with component testing.
 <!-- progress:end -->
@@ -30,7 +30,7 @@ Glassloom is an open-source UI library by Cloakyard. Its controls refract the co
 
 The macOS preview uses Metal. An experimental Linux port runs the same surface API in Wayland and X11 windows using wgpu. Windows defaults to an opaque fill. The [experimental D3D11 pass](docs/integration.md#try-windows-d3d11) has passed native Windows software-rendered comparisons against SwiftUI. [Research and measurements](docs/research.md) · [Phased roadmap](docs/roadmap.md)
 
-The [Web prototype](ports/web/README.md) uses the portable WGSL shader with an app-supplied backdrop and native HTML controls. Try [Place Library](site/src/pages/showcase/library.astro) and [Settings](site/src/pages/showcase/web.astro) or [build the standalone volume slider](ports/web/README.md#build-a-standalone-app). The controls stay usable on an opaque surface without WebGPU. Web is an experimental [roadmap target](docs/roadmap.md#web) outside the published desktop crate.
+The [Web prototype](ports/web/README.md) uses the portable WGSL shader with an app-supplied backdrop and native HTML controls. Try [Glass in motion](site/src/pages/showcase/layers.astro), [Place Library](site/src/pages/showcase/library.astro) and [Settings](site/src/pages/showcase/web.astro) or [build the standalone volume slider](ports/web/README.md#build-a-standalone-app). The controls stay usable on an opaque surface without WebGPU. Web is an experimental [roadmap target](docs/roadmap.md#web) outside the published desktop crate.
 
 ## Features
 

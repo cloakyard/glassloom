@@ -50,11 +50,33 @@ try {
 // On unmount, call renderer?.destroy().
 ```
 
-Use the same CSS dimensions for both canvases. Positions and lengths are in CSS pixels relative to the source. Strength runs from Clear at 0 through Regular at 0.5 to Frosted at 1. The single active lens supports circular or continuous corners, bend, brightness, rim, highlight, halo and saturation. The renderer builds up to four smaller texture levels on the GPU and reuses them until the backdrop dimensions change. Draw again after changing the source, size or material.
+Use the same CSS dimensions for both canvases. Positions and lengths are in CSS pixels relative to the source. Strength runs from Clear at 0 through Regular at 0.5 to Frosted at 1. Each lens supports circular or continuous corners, bend, brightness, rim, highlight, halo and saturation. The renderer builds up to four smaller texture levels on the GPU and reuses them until the backdrop dimensions change. Draw again after changing the source, size or material.
 
 The [example host](../../site/src/web-scene.ts) coalesces changes into animation frames. It preserves native controls and switches to an opaque panel on device loss, forced colors or reduced transparency. When an active device fails, the renderer releases its resources and calls the error handler with `"device-lost"` as the second argument. The host attempts one replacement per page. A second loss or failed setup leaves the form opaque.
 
 The [Chromium recovery check](../../site/scripts/test-web.mjs) destroys the first SwiftShader device and holds the replacement while a keyboard edit changes the volume. The edit and focus survive the next draw. The next six idle animation frames submit no GPU work. After the second loss, the same slider accepts another edit on the opaque panel. This exercises explicit device destruction. Physical adapter resets and driver failures remain open.
+
+## Layer glass over scrolling content
+
+Try [Glass in motion](../../site/src/pages/showcase/layers.astro) at `/showcase/layers/`. Scroll inside the mountain scene, select Stripes and swap the order. Only the front group should bend the symbols below it. Change the gap to separate the circular members. The [demo host](../../site/src/layers.ts) redraws the backdrop at the visible scroll position.
+
+Pass an array to `draw` in back-to-front order. An empty array copies the backdrop. For example, to draw a pair behind a continuous panel, use two entries in the same call.
+
+```js
+const scale = backdrop.width / backdrop.clientWidth;
+renderer.draw(backdrop, [
+  {x: 32, y: 32, width: 96, height: 44, scale,
+   group: {members: 2, spacing: 32, shadow: 1}, foreground: symbols},
+  {x: 104, y: 48, width: 160, height: 72, scale,
+   radius: 22, continuous: true, clip: {x: 0, y: 0, width: 240, height: 144}}
+]);
+```
+
+Supply `symbols` as a transparent, origin-clean canvas or ImageBitmap. It fills the first layer's bounds. Paint only the artwork that later layers should refract. Use HTML for accessible actions and an opaque fallback. A clip limits writes to the given rectangle in canvas-relative CSS pixels. The lens can still sample outside that rectangle.
+
+A group uses the short side as its circle diameter and distributes the centers evenly along the long side. Set `vertical: true` for a column. Geometry determines the gap. The `spacing` value controls how far the join extends. Optional `shadow`, `filter`, `falloff` and `diffusion` use the desktop range of 0 to 1 and default to 0. A continuous rectangle and a circular group are separate shapes.
+
+For DOM layout pass `layers: [{target, material}, …]` to `mountSurface` in place of the single target and material. Each material function receives the target's bounding rectangle and device scale. Supply `scrollSource` to invalidate on native scrolling. The host batches updates and observes the original targets for size changes. Reverse the array and call `invalidate()` to swap the paint order. Keep the fallback's CSS stacking order in sync.
 
 ## Navigate Settings
 
@@ -77,6 +99,8 @@ Use the site's pinned Node tools and Playwright browsers. Run these commands fro
 ```sh
 python3 scripts/verify-web-glass.py
 python3 scripts/verify-web-glass.py --capture
+python3 scripts/verify-web-motion.py
+python3 scripts/verify-web-motion.py --capture
 cd site
 npm run test:web-consumer
 npm run verify
@@ -89,4 +113,8 @@ In a second terminal inside `site`, run `SITE_URL=http://127.0.0.1:4321 npm run 
 
 The [24 browser crops](../../evidence/web/glass/results.json) cover two appearances, standard and increased contrast, three backdrops, and Clear and Regular at 2×. The grader locates the native capsule independently and excludes the foreground label from the interior mask. It measures the outer two points separately. The largest mean absolute RGB difference from SwiftUI was 5.402/255 inside the lens and 16.202/255 at the rim.
 
-The 12 standard frames stayed below the 4/255 Metal interior limit. For increased contrast, only the corrected Metal tonal steps are archived. Dark Regular differed from those older Metal steps by 7.600/255 and from SwiftUI by 0.985/255. The [later WGSL contrast fit](../../docs/research.md#linux-desktop-contrast) targets SwiftUI. The report keeps the Metal mismatch visible. SwiftShader is a software adapter. Hardware performance and recovery, moving content, additional shapes, screen readers and Rust/Wasm integration remain open.
+The 12 standard frames stayed below the 4/255 Metal interior limit. For increased contrast, only the corrected Metal tonal steps are archived. Dark Regular differed from those older Metal steps by 7.600/255 and from SwiftUI by 0.985/255. The [later WGSL contrast fit](../../docs/research.md#linux-desktop-contrast) targets SwiftUI. The report keeps the Metal mismatch visible. The [motion archive](../../evidence/web/motion/results.json) compares every visible SwiftUI step at 2×. Of 512 requested steps over text and photography in light and dark, the native recording presented 506. The browser rendered all 65 positions in both directions and returned to identical pixels. The largest mean absolute RGB differences were 7.543/255 on the face and 9.365/255 at the rim. The current face was closer to SwiftUI than a one-step delay in all four runs. The comparison measures pixels at registered positions. It cannot measure presentation latency.
+
+For overlap the replay checks three photos, three offsets, both appearances and both shadow settings. It renders each toolbar alone and in both orders. The lowest correlation with the SwiftUI change in paint order was 0.835. Separately, twelve four-layer draws at four device scales matched full redraws byte for byte. The [browser test](../../site/scripts/test-layers.mjs) checks scrolling, swapping twice, resize, fallback and the recorded comparison.
+
+SwiftShader is a software adapter. Physical GPU performance and recovery, arbitrary group shapes, screen readers and Rust/Wasm integration remain open.
