@@ -2,6 +2,7 @@
 // input method. A non-interactive mirror paints formatted runs in the same grid.
 export function mountTextEditor(field, model, {onChange = () => {}} = {}) {
   const host = field.parentElement;
+  const document = field.ownerDocument;
   const singleLine = field.tagName === "INPUT";
   const mirror = document.createElement("div");
   mirror.className = "gl-text-runs";
@@ -134,7 +135,7 @@ export function mountTextEditor(field, model, {onChange = () => {}} = {}) {
   for (const type of ["select","keyup","pointerup","focus","blur"]) listen(field, type, read);
   listen(document, "selectionchange", () => { if (document.activeElement === field) read(); });
   listen(field, "scroll", scroll);
-  const observer = new ResizeObserver(layout);
+  const observer = new document.defaultView.ResizeObserver(layout);
   observer.observe(field);
   render(false);
   return {

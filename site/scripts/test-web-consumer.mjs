@@ -15,6 +15,7 @@ import {checkCalendarConsumer} from "./test-calendar-consumer.mjs";
 import {checkAnimationConsumer} from "./test-animation-consumer.mjs";
 import {checkDocumentConsumer} from "./test-document-consumer.mjs";
 import {checkActionConsumer} from "./test-action-consumer.mjs";
+import {checkWindowConsumer} from "./test-window-consumer.mjs";
 import {checkGPUFallbacks} from "./test-gpu-fallbacks.mjs";
 import {checkDockConsumer, checkPaneConsumer} from "./test-pane-consumer.mjs";
 
@@ -104,6 +105,7 @@ try {
           results.animation = await checkAnimationConsumer(page, "/demo/" + version + "/index.mjs");
           results.document = await checkDocumentConsumer(page, "/demo/" + version + "/index.mjs");
           results.actions = await checkActionConsumer(page, "/demo/" + version + "/index.mjs");
+          results.windows = await checkWindowConsumer(page, "/demo/" + version + "/index.mjs");
           const result = await page.evaluate(async src => {
             const {mountForEach, mountTree} = await import(src);
             const root = document.body.appendChild(document.createElement("div"));

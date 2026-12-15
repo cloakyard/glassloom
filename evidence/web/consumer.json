@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-d55a68847e36b474",
+  "version": "glassloom-8cd4db2bcb52838d",
   "sha256": "1fe0b87783e752aafb95424567e44716637570735e3f4b80f24b6f9bdfb4225c",
   "reproducible": true,
   "browsers": {
@@ -89,6 +89,41 @@
         ],
         "locked": true,
         "returned": true
+      },
+      "windows": {
+        "events": [
+          "mount",
+          "abort",
+          "destroy",
+          "mount",
+          "abort",
+          "destroy"
+        ],
+        "reused": true,
+        "restored": true,
+        "fresh": true,
+        "blocked": true,
+        "values": [
+          true
+        ],
+        "geometry": [
+          [
+            32,
+            16,
+            -1
+          ],
+          [
+            64,
+            32,
+            -2
+          ],
+          [
+            72,
+            32,
+            -2
+          ]
+        ],
+        "radius": "7px"
       },
       "opaque": {
         "status": "Opaque · WebGPU unavailable",
@@ -254,6 +289,41 @@
         "locked": true,
         "returned": true
       },
+      "windows": {
+        "events": [
+          "mount",
+          "abort",
+          "destroy",
+          "mount",
+          "abort",
+          "destroy"
+        ],
+        "reused": true,
+        "restored": true,
+        "fresh": true,
+        "blocked": true,
+        "values": [
+          true
+        ],
+        "geometry": [
+          [
+            32,
+            16,
+            -1
+          ],
+          [
+            64,
+            32,
+            -2
+          ],
+          [
+            72,
+            32,
+            -2
+          ]
+        ],
+        "radius": "7px"
+      },
       "opaque": {
         "status": "Opaque · WebGPU unavailable",
         "detail": "This page is secure, but the browser did not expose WebGPU. WebGL 2 is also unavailable.",
@@ -335,6 +405,41 @@
         ],
         "locked": true,
         "returned": true
+      },
+      "windows": {
+        "events": [
+          "mount",
+          "abort",
+          "destroy",
+          "mount",
+          "abort",
+          "destroy"
+        ],
+        "reused": true,
+        "restored": true,
+        "fresh": true,
+        "blocked": true,
+        "values": [
+          true
+        ],
+        "geometry": [
+          [
+            32,
+            16,
+            -1
+          ],
+          [
+            64,
+            32,
+            -2
+          ],
+          [
+            72,
+            32,
+            -2
+          ]
+        ],
+        "radius": "7px"
       },
       "opaque": {
         "status": "Opaque · WebGPU unavailable",

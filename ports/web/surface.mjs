@@ -17,6 +17,19 @@ export function shapeLayer(target, finish = () => ({})) {
   }};
 }
 
+// GlassSurface.default_shape resolves from the *current* short axis. A large
+// CSS length (unlike 50%) clamps to the same capsule for solid controls.
+export function defaultGlassLayer(target, finish = () => ({})) {
+  const original = target.style.borderRadius;
+  return {target,
+    present() { target.style.borderRadius = "99999px"; },
+    destroy() { target.style.borderRadius = original; },
+    material(box, scale) {
+      return {...finish(box, scale), radius: Math.min(box.width, box.height) / 2, continuous: true};
+    },
+  };
+}
+
 // Mix standard materials and refracting lenses in the same ordered stack.
 // Read the active profile on every draw so theme edits stay independent.
 export function materialLayer(target, thickness, profile = () => ({})) {
@@ -235,6 +248,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, materi
       suspend();
       observer.disconnect();
       events.abort();
+      for (const layer of layers) layer.destroy?.();
     },
   };
 }
