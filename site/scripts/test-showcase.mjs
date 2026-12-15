@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { chromium, firefox, webkit } from "playwright";
 
 const origin = process.env.SITE_URL || "http://127.0.0.1:4321";
-const pages = ["/", "/showcase/", "/showcase/preview/", "/showcase/web/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
+const pages = ["/", "/showcase/", "/showcase/preview/", "/showcase/web/", "/showcase/library/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
 
 async function checkPreviewFilm(page) {
   await page.goto(new URL("/showcase/preview/", origin).href);
@@ -80,6 +80,7 @@ async function checkShell(page, route, width, textSize) {
     assert(await page.locator('a[href="/showcase/studies/#frame-times"]').count() > 0);
     const web = page.locator('section[aria-labelledby="web"]');
     assert.equal(await web.locator('a[href="/showcase/web/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/library/"]').count(), 1);
     assert.equal(await web.locator('a[href="/source/web-guide.txt"]').count(), 1);
     const milestones = page.locator('section[aria-labelledby="release-milestones"] li strong');
     const labels = await milestones.allTextContents();
@@ -122,6 +123,14 @@ async function checkShell(page, route, width, textSize) {
     assert.equal(await page.locator('main a[href="/showcase/"]').count(), 1);
   } else if (route.startsWith("/showcase/")) {
     assert.equal(await page.locator('.desktop-nav a[href="/showcase/"][aria-current]').count(), 1);
+    if (route === "/showcase/library/") {
+      const library = page.getByRole("region", {name: "Place Library"});
+      await library.waitFor();
+      assert(await library.locator(".split").evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      assert.equal(await library.getByRole("option").count(), 4);
+      assert.equal(await library.getByRole("option", {selected: true, name: "Lake"}).count(), 1);
+      return;
+    }
     if (route === "/showcase/web/") {
       const form = page.getByRole("form", {name: "Preferences"});
       await form.waitFor();
