@@ -1,5 +1,6 @@
 import { checkLibrary } from "./test-library.mjs";
 import { checkLayers } from "./test-layers.mjs";
+import { checkNavigation } from "./test-navigation.mjs";
 import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "playwright";
 import { readFile, writeFile } from "node:fs/promises";
@@ -13,6 +14,7 @@ const keys = {tab: "Tab", "shift-tab": "Shift+Tab", escape: "Escape", left: "Arr
   right: "ArrowRight", space: "Space"};
 const results = {};
 const library = {};
+const navigation = {};
 const gpu = process.argv.includes("--webgpu");
 const flags = ["--enable-unsafe-webgpu", "--use-angle=swiftshader", "--enable-features=Vulkan", "--use-vulkan=swiftshader"];
 
@@ -195,6 +197,7 @@ for (const engine of [chromium, firefox, webkit]) {
     results[engine.name()] = {version: browser.version(), surface: accelerated ? "WebGPU" : "opaque", ...recording};
     console.log(engine.name(), steps.length, "Settings states, edits, narrow reflow passed");
     library[engine.name()] = await checkLibrary(browser, accelerated);
+    navigation[engine.name()] = await checkNavigation(browser, accelerated);
     await checkLayers(browser, accelerated);
   } finally {
     await browser.close();
@@ -204,4 +207,5 @@ if (process.argv.includes("--write")) {
   assert(gpu, "Record with --webgpu to include both render paths");
   await writeFile(path("evidence/web/preferences.json"), JSON.stringify(results, null, 2) + "\n");
   await writeFile(path("evidence/web/library.json"), JSON.stringify(library, null, 2) + "\n");
+  await writeFile(path("evidence/web/navigation.json"), JSON.stringify(navigation, null, 2) + "\n");
 }

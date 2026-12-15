@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { chromium, firefox, webkit } from "playwright";
 
 const origin = process.env.SITE_URL || "http://127.0.0.1:4321";
-const pages = ["/", "/showcase/", "/showcase/preview/", "/showcase/web/", "/showcase/library/", "/showcase/layers/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
+const pages = ["/", "/showcase/", "/showcase/preview/", "/showcase/web/", "/showcase/library/", "/showcase/navigation/", "/showcase/layers/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
 
 async function checkPreviewFilm(page) {
   await page.goto(new URL("/showcase/preview/", origin).href);
@@ -81,6 +81,7 @@ async function checkShell(page, route, width, textSize) {
     const web = page.locator('section[aria-labelledby="web"]');
     assert.equal(await web.locator('a[href="/showcase/web/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/library/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/navigation/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/layers/"]').count(), 1);
     assert.equal(await web.locator('a[href="/source/web-guide.txt"]').count(), 1);
     const milestones = page.locator('section[aria-labelledby="release-milestones"] li strong');
@@ -131,6 +132,15 @@ async function checkShell(page, route, width, textSize) {
       assert(await scene.locator(".lens-pair").evaluateAll(pairs =>
         pairs.length === 2 && pairs.every(p => p.clientWidth >= 2 * p.clientHeight && p.clientHeight > 0)));
       assert.equal(await page.getByRole("img", {name: /toolbar over a page of text/}).count(), 2);
+      return;
+    }
+    if (route === "/showcase/navigation/") {
+      const browser = page.getByRole("region", {name: "Photo browser"});
+      await browser.waitFor();
+      assert(await browser.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      assert.equal(await browser.getByRole("tab", {selected: true}).count(), 1);
+      const tabs = await browser.getByRole("tab").evaluateAll(nodes => nodes.map(el => el.offsetTop));
+      if (textSize === 16) assert.equal(tabs[0], tabs[1], "Default tabs must share a row");
       return;
     }
     if (route === "/showcase/library/") {

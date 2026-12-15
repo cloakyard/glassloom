@@ -153,6 +153,8 @@ export const sources = [
   { path: "scripts/fit-inactive.py", file: "fit-inactive.py", label: "Inactive-window material fit" },
   { path: "patches/gpui-0.2.2-glass-strength.patch", file: "strength.patch", label: "Continuous-strength renderer extension" },
   { path: "evidence/web/library.json", file: "web-library", label: "Browser navigation, row commands and shared Library Settings" },
+  { path: "evidence/web/navigation.json", file: "web-navigation", label: "Photo navigation, sidebar, keyboard and history comparisons" },
+  { path: "ports/web/navigation.mjs", file: "web-navigation.mjs", label: "Browser tabs, navigation stack and split view" },
   { path: "evidence/web/access.json", file: "web-access", label: "Orca utterances and browser zoom on the Library" },
   { path: "evidence/web/ime.json", file: "web-ime", label: "Fcitx Pinyin composition and undo in two browsers" },
   { path: "ports/web/library-settings.mjs", file: "web-library-settings.mjs", label: "Library Settings dialog and cross-tab updates" },
