@@ -619,3 +619,89 @@
 .gl-table-menu button { padding-inline: 10px; width: 100%; border-radius: 5px; }
 .gl-table-menu button:disabled { opacity: .45; }
 .gl-table-menu button:enabled:is(:focus, :hover) { background: #007aff; color: white; outline: none; }
+
+/* Each calendar is one lens. All 42 positions share its backing surface. */
+.gl-calendar-picker {
+  --gl-day-size: 30px;
+  --gl-nav-size: 32px;
+  --gl-day-pitch: 38px;
+  --gl-day-radius: 50%;
+  --gl-calendar-accent: #007aff;
+  box-sizing: border-box;
+  width: 308px;
+  height: 328px;
+  padding: 14px;
+  border-radius: 22px;
+  font: 14px/1 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: light-dark(#121820, #f7f8fb);
+  user-select: none;
+}
+.gl-calendar-picker:not([data-live]) {
+  background: var(--gl-calendar-face, light-dark(#fafafa, #282828));
+  box-shadow: inset 0 0 0 1px light-dark(#0001, #fff2);
+}
+.gl-calendar-picker[data-size="desktop"] {
+  --gl-day-size: 16px;
+  --gl-nav-size: 17px;
+  --gl-day-pitch: 18px;
+  --gl-day-radius: 5px;
+  width: 138px;
+  height: 148px;
+  padding: 2px 4.25px;
+  border-radius: 6px;
+  font-size: 10px;
+}
+.gl-calendar-header { display: flex; align-items: center; height: 42px; }
+.gl-calendar-heading { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-inline: 6px; font: 600 17px/1.2 system-ui, sans-serif; }
+.gl-calendar-weekdays, .gl-calendar-days { display: grid; align-items: center; justify-items: center; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.gl-calendar-weekdays { height: 30px; font-size: 12px; opacity: .77; }
+.gl-calendar-weekday { max-width: 100%; white-space: nowrap; overflow: hidden; }
+.gl-calendar-days { grid-auto-rows: var(--gl-day-pitch); }
+.gl-calendar-context { opacity: .32; }
+.gl-calendar-picker button {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+  background: transparent;
+  text-align: center;
+  border-radius: var(--gl-day-radius);
+  width: var(--gl-day-size);
+  height: var(--gl-day-size);
+  cursor: pointer;
+}
+.gl-calendar-header button { width: var(--gl-nav-size); height: var(--gl-nav-size); font-size: 23px; }
+.gl-calendar-picker[data-size="desktop"] .gl-calendar-heading { padding: 0; font-size: 13px; }
+.gl-calendar-picker[data-size="desktop"] :is(.gl-calendar-header, .gl-calendar-weekdays) { height: 18px; }
+.gl-calendar-picker[data-size="desktop"] .gl-calendar-weekdays { font-size: 10px; }
+.gl-calendar-picker[data-size="desktop"] .gl-calendar-header button { font-size: 12px; }
+.gl-calendar-picker button:disabled { opacity: .4; cursor: default; }
+.gl-calendar-picker button:enabled:hover:not([aria-pressed="true"]) { background: light-dark(#0001, #fff2); }
+.gl-calendar-picker button[aria-current="date"] { box-shadow: inset 0 0 0 1px currentColor; }
+.gl-calendar-picker button[aria-pressed="true"] { color: white; background: var(--gl-calendar-accent); font-weight: 600; }
+.gl-calendar-picker button:focus-visible { outline: 2px solid light-dark(#314459, #eee); outline-offset: 1px; }
+.gl-calendar-picker[data-size="desktop"] button:focus-visible { outline-width: 1px; outline-offset: 0; }
+@media (forced-colors: active) {
+  .gl-calendar-picker button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .gl-calendar-picker button[aria-current="date"] { text-decoration: underline; }
+}
+.gl-help-link, .gl-title-button {
+  appearance: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  background: var(--gl-panel, Canvas);
+  cursor: pointer;
+  border-radius: 16px;
+  min-height: 28px;
+}
+.gl-help-link { width: 28px; padding: 0; font-size: 16px; }
+.gl-title-button { display: inline-flex; align-items: center; gap: 14px; padding-inline: 12px; }
+.gl-title-button::after { content: ""; width: 5px; height: 5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-1px) rotate(45deg); }
+.gl-title-menu.gl-popover { width: max-content; min-width: 138px; border-radius: 11px; padding: 4px; font: 13px/1.2 system-ui, sans-serif; }
+.gl-title-menu button[role="menuitemradio"] { padding: 4px 8px; min-height: 24px; border-radius: 6px; }
+.gl-title-menu button[role="menuitemradio"]:focus { background: #007aff; color: white; outline: none; }

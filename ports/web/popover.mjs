@@ -216,3 +216,29 @@ export function mountColorPicker({opener, label, value, supportsOpacity = true, 
     },
     destroy() { panel.destroy(); dialog.remove(); }};
 }
+
+// A named help button opens the caller's content. Share placement, focus
+// trapping and outside dismissal with every other anchored panel.
+export function mountHelpLink({opener, dialog, label, done, ...placement}) {
+  if (!label?.trim() || !dialog.contains(done)) throw new TypeError("Expected a help label and a dismissal button inside the dialog");
+  const before = [opener, dialog].map(el => el.getAttribute("aria-label"));
+  const original = [...opener.childNodes];
+  const styled = opener.classList.contains("gl-help-link");
+  opener.classList.add("gl-help-link");
+  opener.setAttribute("aria-label", label);
+  dialog.setAttribute("aria-label", label);
+  opener.textContent = "?";
+  const popup = mountPopover({opener, dialog, initial: done, ...placement});
+  const finish = () => popup.dismiss("done");
+  done.addEventListener("click", finish);
+  return {...popup, destroy() {
+    done.removeEventListener("click", finish);
+    popup.destroy();
+    opener.replaceChildren(...original);
+    if (!styled) opener.classList.remove("gl-help-link");
+    for (const [i, el] of [opener, dialog].entries()) {
+      if (before[i] === null) el.removeAttribute("aria-label");
+      else el.setAttribute("aria-label", before[i]);
+    }
+  }};
+}

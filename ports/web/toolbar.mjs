@@ -229,3 +229,93 @@ export function mountToolbar(root, {
     }
   }};
 }
+
+// A title menu browses independently of the committed title. Escape and
+// clicks outside the dialog return to the opener without calling onChange.
+export function mountToolbarTitleMenu(opener, {items, value, label, boundary, onChange}) {
+  const doc = opener.ownerDocument;
+  const dialog = doc.createElement("dialog"), menu = doc.createElement("div");
+  const buttons = new Map();
+  if (!label?.trim()) throw new TypeError("Expected a title menu label");
+  dialog.className = "gl-overflow gl-title-menu";
+  dialog.setAttribute("aria-label", label);
+  menu.setAttribute("role", "menu");
+  menu.setAttribute("aria-label", label);
+  dialog.append(menu);
+  for (const item of items) {
+    if (typeof item.id !== "string" || !item.id || buttons.has(item.id) || !item.label?.trim()) {
+      throw new TypeError("Expected unique menu ids and nonempty labels");
+    }
+    const button = doc.createElement("button");
+    button.type = "button";
+    button.setAttribute("role", "menuitemradio");
+    button.disabled = !!item.disabled;
+    button.textContent = item.label;
+    button.addEventListener("click", () => {
+      const changed = value !== item.id;
+      popup.dismiss();
+      select(item.id);
+      if (changed) onChange?.(value);
+    });
+    buttons.set(item.id, button);
+    menu.append(button);
+  }
+  function select(id) {
+    if (!buttons.has(id) || buttons.get(id).disabled) throw new RangeError("Expected an enabled menu item");
+    value = id;
+    opener.textContent = buttons.get(id).textContent;
+    for (const [key, button] of buttons) button.setAttribute("aria-checked", String(key === id));
+  }
+  const original = [...opener.childNodes];
+  const styled = opener.classList.contains("gl-title-button");
+  select(value);
+  opener.classList.add("gl-title-button");
+  opener.after(dialog);
+  let prefix = "", lastKey = 0;
+  const popup = mountPopover({opener, dialog, boundary, onOpen() {
+    prefix = "";
+    for (const [key, button] of buttons) button.autofocus = key === value;
+  }});
+  const enabled = [...buttons.values()].filter(button => !button.disabled);
+  function move(button) {
+    button?.focus();
+    button?.scrollIntoView({block: "nearest"});
+  }
+  function open() {
+    popup.open();
+    if (dialog.open) move(buttons.get(value));
+  }
+  const expand = event => {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      open();
+    }
+  };
+  opener.addEventListener("keydown", expand);
+  dialog.addEventListener("keydown", event => {
+    const {key} = event;
+    if (event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
+    const index = enabled.indexOf(dialog.getRootNode().activeElement);
+    if (key === "Home") move(enabled[0]);
+    else if (key === "End") move(enabled.at(-1));
+    else if (key === "ArrowDown" || key === "ArrowUp") {
+      move(enabled[(index + (key === "ArrowDown" ? 1 : -1) + enabled.length) % enabled.length]);
+    } else if (key.length === 1 && key !== " ") {
+      const char = key.toLocaleLowerCase();
+      prefix = event.timeStamp - lastKey < 750 && prefix !== char ? prefix + char : char;
+      lastKey = event.timeStamp;
+      const candidates = [...enabled.slice(index + 1), ...enabled.slice(0, index + 1)];
+      move(candidates.find(button => button.textContent.toLocaleLowerCase().startsWith(prefix)));
+    } else return;
+    event.preventDefault();
+  });
+  return {open, dismiss: popup.dismiss, get value() { return value; },
+    update(id) { popup.dismiss(); select(id); },
+    destroy() {
+      opener.removeEventListener("keydown", expand);
+      popup.destroy();
+      dialog.remove();
+      opener.replaceChildren(...original);
+      if (!styled) opener.classList.remove("gl-title-button");
+    }};
+}

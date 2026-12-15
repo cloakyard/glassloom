@@ -14,6 +14,7 @@ export {mountSurface, shapeLayer, materialLayer, scrollEdgeLayer} from "./surfac
 export {thicknesses} from "./material.mjs";
 export {setLinkDestination} from "./link.mjs";
 export {mountPicker} from "./picker.mjs";
+export {mountDatePicker, mountMultiDatePicker} from "./calendar.mjs";
 export {mountPreferences} from "./preferences.mjs";
 export {mountLibrary} from "./library.mjs";
 export {mountSearch} from "./search.mjs";
@@ -23,10 +24,10 @@ export {mountSplitPanes, mountArrangement, arrangementFrames} from "./panes.mjs"
 export {mountForEach, mountTree, mountLazyCollection, mountLazyPicker} from "./collections.mjs";
 export {mountTable, moveTableRow} from "./table.mjs";
 export {mountViewThatFits, mountGeometryReader, readGeometry} from "./adaptive.mjs";
-export {mountToolbar} from "./toolbar.mjs";
+export {mountToolbar, mountToolbarTitleMenu} from "./toolbar.mjs";
 export {mountConfirmation, mountSecureField, setIndicator} from "./controls.mjs";
 export {drawBitmap, tintBitmap, createGradient} from "./drawing.mjs";
-export {mountPopover, mountColorPicker} from "./popover.mjs";
+export {mountPopover, mountColorPicker, mountHelpLink} from "./popover.mjs";
 
 export async function loadShader() {
   const url = new URL("./${filename}", import.meta.url);
@@ -38,7 +39,7 @@ export async function loadShader() {
 
 const files = new Map([["index.mjs", entry], [filename, shader], ["LICENSE", await read("../../LICENSE")]]);
 files.set("layout.css", await read("layout.css"));
-for (const name of ["glass", "surface", "material", "link", "picker", "preferences", "library", "search", "library-settings", "navigation", "panes", "collections", "table", "table-input", "table-model", "adaptive", "toolbar", "controls", "drawing", "popover"]) {
+for (const name of ["glass", "surface", "material", "link", "picker", "calendar", "preferences", "library", "search", "library-settings", "navigation", "panes", "collections", "table", "table-input", "table-model", "adaptive", "toolbar", "controls", "drawing", "popover"]) {
   files.set(name + ".mjs", await read(name + ".mjs"));
 }
 const hash = createHash("sha256");

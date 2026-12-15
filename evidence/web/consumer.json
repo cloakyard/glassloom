@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-b42c004761a560f7",
+  "version": "glassloom-0a44b4ba7b7c4fac",
   "sha256": "1fe0b87783e752aafb95424567e44716637570735e3f4b80f24b6f9bdfb4225c",
   "reproducible": true,
   "browsers": {
@@ -23,6 +23,16 @@
           6
         ]
       },
+      "calendar": {
+        "minYear": 1,
+        "maxYear": 9999,
+        "retainedAcrossPages": [
+          "2024-01-01",
+          "2024-02-29",
+          "2024-05-29"
+        ],
+        "skippedMonth": "2024-04"
+      },
       "opaque": {
         "status": "Opaque · WebGPU unavailable",
         "volume": "51%",
@@ -39,6 +49,16 @@
           6
         ]
       },
+      "calendar": {
+        "minYear": 1,
+        "maxYear": 9999,
+        "retainedAcrossPages": [
+          "2024-01-01",
+          "2024-02-29",
+          "2024-05-29"
+        ],
+        "skippedMonth": "2024-04"
+      },
       "opaque": {
         "status": "Opaque · WebGPU unavailable",
         "volume": "51%",
@@ -54,6 +74,16 @@
           3,
           6
         ]
+      },
+      "calendar": {
+        "minYear": 1,
+        "maxYear": 9999,
+        "retainedAcrossPages": [
+          "2024-01-01",
+          "2024-02-29",
+          "2024-05-29"
+        ],
+        "skippedMonth": "2024-04"
       },
       "opaque": {
         "status": "Opaque · WebGPU unavailable",
