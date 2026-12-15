@@ -7,7 +7,7 @@
 
 **1.0 must-haves** · 0 of 45 components verified on all 4 platforms. 180/180 pairs have evidence (100.0%). 180 pairs still need verification.
 
-[8 of 33 release checks remain open](#release-milestones). These checks cover different amounts of work and overlap with component testing.
+[9 of 34 release checks remain open](#release-milestones). These checks cover different amounts of work and overlap with component testing.
 <!-- progress:end -->
 
 Applications can use the experimental surface on macOS Metal and on the separately pinned Linux wgpu port. The opt-in Windows D3D11 pass has run on Windows Server 2022 and passed 18 software-rendered comparisons with SwiftUI. It supports an adjustable Clear–Regular–Frosted scale and an explicit opaque treatment. The target is consistent optics, interaction and accessibility on macOS, Linux, Windows and [Web](#web). Native SwiftUI on a recorded macOS build is the comparison for each milestone.
@@ -89,6 +89,21 @@ The prototype shares the portable WGSL shader with Linux. The application suppli
 
 Each Web must-have has a first comparison. Run `python3 scripts/progress.py --remaining Web --tier must` to review what still needs verification. Use `--tier good` to see the next group.
 
+## Touch support across platforms
+
+**Planned for all interactive components.** Start with buttons, sliders, menus, calendars and the Music library. Route each contact through the shared input layer with a stable identity, position, phase and cancellation path. Keep the visual shape and the touch target independently adjustable. A touch followed by a synthesized mouse event must trigger only one action.
+
+| Platform | Input and device coverage |
+| --- | --- |
+| macOS | Exercise trackpad taps, gestures and momentum through AppKit. Record direct touch separately where hardware exposes it. |
+| Windows | Exercise touchscreen input on a tablet and a convertible, including switching between touch, pen and mouse. |
+| Linux | Replay direct touch on Wayland and X11. Check contact coordinates and cancellation across displays and scale changes. |
+| Web | Exercise Pointer Events in iOS and iPadOS Safari, Android Chrome and desktop browsers with touchscreens. Preserve native page scrolling, pinch zoom and text selection. |
+
+1. **Tap and hold.** Verify hit targets at the edges of adjoining controls, press feedback, release outside, long-press actions and dismissal. Provide a touch path for actions that currently require hover, a secondary click or a modifier key.
+2. **Drag and scroll.** Distinguish a slider drag, column resize or row move from a swipe through a nested list. Exercise direction changes, handoff at scroll limits, momentum and a second contact during a drag.
+3. **Recover and verify.** Cancel on capture loss, interruption or removal. Check the final value, focus, accessibility action and painted state with glass and opaque surfaces. Record physical device results separately from simulated input and repeat the mouse and keyboard paths.
+
 ## The parity test
 
 For every optical or control change, pair the GPUI sample with a native SwiftUI implementation at matching size, shape, foreground and backdrop. Record the OS build, scale, key-window state, appearance, contrast and transparency settings. Keep an independent scene out of the material fit. Compare both renderers before updating a baseline, and retain the previous evidence in Git.
@@ -148,6 +163,7 @@ Each item counts once. Partial work stays pending until the stated check passes.
 - **Done** Verify Linux accessibility actions and keyboard traversal in X11 and Wayland fixtures.
 - **Pending** Meet optical limits on held-out moving content, including text, highlights, shadows and [stripe motion](research.md#moving-grayscale-stripes-and-display-cadence).
 - **Pending** Verify drag elasticity, interruption and reliable final redraws across supported input paths.
+- **Pending** Deliver [touch support across platforms](#touch-support-across-platforms) for interactive controls on macOS, Windows, Linux and Web. Verify activation, gesture handoff, cancellation and accessible alternatives on supported hardware.
 - **Done** Calibrate the [system glass strength settings and verify Reduce Transparency behavior](research.md#system-tint-and-reduce-transparency).
 - **Pending** Verify platform focus recovery, screen reader navigation and announcements across all supported controls.
 
