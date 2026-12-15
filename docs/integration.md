@@ -515,6 +515,8 @@ Start one task from its corresponding action. Await it and distinguish `Ok(Some(
 
 ## Search a collection
 
+Try [Place search](../site/src/pages/showcase/search.astro) on the Web. The [browser controller](../ports/web/search.mjs) takes a native text input, an empty listbox with a unique ID and a synchronous matching function. Use the optional radio group to narrow results. Each selection calls the host once. The same editor stays mounted while the page resizes. Tab to the scope and use Left or Right if the browser reserves Control + Page Up and Page Down for switching tabs.
+
 Run the [search example](../crates/glassloom/examples/search.rs) with `cargo run --locked -p glassloom --example search` on Mac, `cargo run --locked -p glassloom --features windows-glass --example search` on Windows, or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example search` on Linux. Focus Find places, type `la`, press Down twice and press Return. Escape clears the completed query. Choose Water and type `laz` to see the empty state. Backspace restores the filtered results.
 
 Create a `GlassSearch` entity once in your view constructor. Keep it in the host so focus, selection and the composing range survive a render.

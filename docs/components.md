@@ -4,14 +4,14 @@
 
 **0 of 134 verified on all 4 platforms. 134 partial and 0 planned.**
 
-536 of 536 component–platform pairs still need verification (100.0% pending). 463 have evidence (86.4%), including 463 partial and 0 verified comparisons. 73 have no recorded comparison.
+536 of 536 component–platform pairs still need verification (100.0% pending). 466 have evidence (86.9%), including 466 partial and 0 verified comparisons. 70 have no recorded comparison.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
 | macOS | 0 | 134 | 0 | 134 |
 | Linux | 0 | 134 | 0 | 134 |
 | Windows | 0 | 134 | 0 | 134 |
-| Web | 0 | 61 | 73 | 134 |
+| Web | 0 | 64 | 70 | 134 |
 
 Each target needs a separate check on each platform. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
 
@@ -30,7 +30,7 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 | Priority | Components | Verified on all platforms | Pairs with evidence | Pairs still open |
 | --- | ---: | ---: | ---: | ---: |
 | Must have | 45 | 0 | 180/180 | 180 |
-| Good to have | 53 | 0 | 171/212 | 212 |
+| Good to have | 53 | 0 | 174/212 | 212 |
 | Post-1.0 | 36 | 0 | 112/144 | 144 |
 
 ## Glass and grouping
@@ -83,7 +83,7 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 | [`TextEditor`](https://developer.apple.com/documentation/swiftui/text-input-and-output) | Good to have | `GlassTextEditor` | [Partial](../evidence/interaction/quill/mac/results.json) | [Partial](../evidence/interaction/quill/linux/results.json) | [Partial](../evidence/interaction/quill/windows/results.json) | Planned | Compare wrapped movement, selection, replacement and grouped undo with live composition, mixed-direction text and assistive range geometry. |
 | [`ProgressView`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Must have | `GlassProgressView` | [Partial](../evidence/interaction/indicators/results.json) | [Partial](../evidence/interaction/indicators/linux/light/results.json) | [Partial](../evidence/interaction/indicators/windows/light/results.json) | [Partial](../evidence/web/folders.json) | Check system Reduce Motion, time labels, spoken announcements, circular tint and hardware scaling. |
 | [`Gauge`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Post-1.0 | `GlassGauge` | [Partial](../evidence/interaction/indicators/results.json) | [Partial](../evidence/interaction/indicators/linux/light/results.json) | [Partial](../evidence/interaction/indicators/windows/light/results.json) | [Partial](../evidence/web/folders.json) | Compare labeled and accessory styles, spoken range changes and hardware scaling. |
-| [`ContentUnavailableView`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Good to have | `GlassContentUnavailableView` | [Partial](../evidence/interaction/search/results.json) | [Partial](../evidence/interaction/search/linux/light/results.json) | [Partial](../evidence/interaction/search/windows/light/results.json) | Planned | Check custom labels, actions, wrapping, localization and accessibility. |
+| [`ContentUnavailableView`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Good to have | `GlassContentUnavailableView` | [Partial](../evidence/interaction/search/results.json) | [Partial](../evidence/interaction/search/linux/light/results.json) | [Partial](../evidence/interaction/search/windows/light/results.json) | [Partial](../evidence/web/search.json) | Check custom labels, actions, wrapping, localization and accessibility. |
 
 ## Menus and commands
 
@@ -113,8 +113,8 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 | [`TabSection`](https://developer.apple.com/documentation/swiftui/navigation) | Post-1.0 | `GlassTabSection` | [Partial](../evidence/interaction/atlas/mac/results.json) | [Partial](../evidence/interaction/atlas/linux/results.json) | [Partial](../evidence/interaction/atlas/windows/results.json) | Planned | Compare grouped selection, visibility, saved order and focus with native tab customization and sidebar adaptation. |
 | [`inspector`](https://developer.apple.com/documentation/swiftui/navigation) | Good to have | `GlassInspector` | [Partial](../evidence/interaction/scroll-bars/mac/results.json) | [Partial](../evidence/interaction/scroll-bars/linux/results.json) | [Partial](../evidence/interaction/scroll-bars/windows/results.json) | Planned | Compared the trailing width, mirrored drags and keyboard focus return on Linux. Compare native resize, focus and compact presentation. |
 | [`searchable`](https://developer.apple.com/documentation/swiftui/search) | Must have | `GlassSearch` | [Partial](../evidence/interaction/adaptive-toolbar/search/composition/mac/light/composition/tree.json) | [Partial](../evidence/interaction/adaptive-toolbar/search/composition/wayland/light/1/tree.json) | [Partial](../evidence/interaction/adaptive-toolbar/search/windows/light/search/tree.json) | [Partial](../evidence/web/library.json) | Measured focus through overflow, composition on Mac and Wayland and X11 Pinyin candidate placement during resizing. Compare Windows composition, continuous resizing, native placement, tokens and submit counts. |
-| [`searchSuggestions`](https://developer.apple.com/documentation/swiftui/search) | Good to have | `GlassSearch::suggestions` | [Partial](../evidence/interaction/adaptive-toolbar/search/mac/light/search/tree.json) | [Partial](../evidence/interaction/adaptive-toolbar/search/speech/wayland-2/results.json) | [Partial](../evidence/interaction/adaptive-toolbar/search/windows/light/search/tree.json) | Planned | Tested scrolling, keyboard, pointer and accessibility activation, plus Orca speech. Compare custom rows, VoiceOver and Narrator. |
-| [`searchScopes`](https://developer.apple.com/documentation/swiftui/search) | Good to have | `GlassSearch::scopes` | [Partial](../evidence/interaction/adaptive-toolbar/search/mac/light/search/tree.json) | [Partial](../evidence/interaction/adaptive-toolbar/search/speech/x11-2/results.json) | [Partial](../evidence/interaction/adaptive-toolbar/search/windows/light/search/tree.json) | Planned | Tested keyboard cycling, radio actions and Orca speech. Resolve native highlight differences and compare VoiceOver and Narrator. |
+| [`searchSuggestions`](https://developer.apple.com/documentation/swiftui/search) | Good to have | `GlassSearch::suggestions` | [Partial](../evidence/interaction/adaptive-toolbar/search/mac/light/search/tree.json) | [Partial](../evidence/interaction/adaptive-toolbar/search/speech/wayland-2/results.json) | [Partial](../evidence/interaction/adaptive-toolbar/search/windows/light/search/tree.json) | [Partial](../evidence/web/search.json) | Tested scrolling, keyboard, pointer and accessibility activation, plus Orca speech. Compare custom rows, VoiceOver and Narrator. |
+| [`searchScopes`](https://developer.apple.com/documentation/swiftui/search) | Good to have | `GlassSearch::scopes` | [Partial](../evidence/interaction/adaptive-toolbar/search/mac/light/search/tree.json) | [Partial](../evidence/interaction/adaptive-toolbar/search/speech/x11-2/results.json) | [Partial](../evidence/interaction/adaptive-toolbar/search/windows/light/search/tree.json) | [Partial](../evidence/web/search.json) | Tested keyboard cycling, radio actions and Orca speech. Resolve native highlight differences and compare VoiceOver and Narrator. |
 
 ## Toolbars and chrome
 

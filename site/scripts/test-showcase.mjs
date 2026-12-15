@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { chromium, firefox, webkit } from "playwright";
 
 const origin = process.env.SITE_URL || "http://127.0.0.1:4321";
-const pages = ["/", "/showcase/", "/showcase/preview/", "/showcase/web/", "/showcase/library/", "/showcase/navigation/", "/showcase/layout/", "/showcase/folders/", "/showcase/drawing/", "/showcase/materials/", "/showcase/palette/", "/showcase/layers/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
+const pages = ["/", "/showcase/", "/showcase/preview/", "/showcase/web/", "/showcase/library/", "/showcase/navigation/", "/showcase/layout/", "/showcase/folders/", "/showcase/drawing/", "/showcase/materials/", "/showcase/palette/", "/showcase/search/", "/showcase/layers/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
 
 async function checkPreviewFilm(page) {
   await page.goto(new URL("/showcase/preview/", origin).href);
@@ -87,6 +87,7 @@ async function checkShell(page, route, width, textSize) {
     assert.equal(await web.locator('a[href="/showcase/drawing/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/materials/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/palette/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/search/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/layers/"]').count(), 1);
     assert.equal(await web.locator('a[href="/source/web-guide.txt"]').count(), 1);
     const milestones = page.locator('section[aria-labelledby="release-milestones"] li strong');
@@ -153,6 +154,18 @@ async function checkShell(page, route, width, textSize) {
       await page.getByRole("img", {name: /swapped color bands/}).waitFor();
       assert.equal(await page.locator(".gl-material:visible").count(), 5);
       assert(await page.locator(".studio").evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      return;
+    }
+    if (route === "/showcase/search/") {
+      const query = page.getByRole("combobox", {name: "Find places"});
+      await query.fill("la");
+      await query.press("ArrowUp");
+      const list = page.getByRole("listbox");
+      assert(await list.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      assert.equal(await list.getByRole("option", {selected: true}).textContent(), "Larch");
+      await query.fill("laz");
+      await page.getByRole("button", {name: "Show places"}).click();
+      assert.equal(await query.inputValue(), "");
       return;
     }
     if (route === "/showcase/palette/") {

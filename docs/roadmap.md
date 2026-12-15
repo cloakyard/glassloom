@@ -3,7 +3,7 @@
 <!-- progress:start -->
 **[SwiftUI component parity](components.md)** · 0 of 134 verified on all 4 platforms. 134 partial and 0 planned.
 
-536 of 536 component–platform pairs still need verification (100.0% pending). 463 have evidence (86.4%), including 463 partial and 0 verified comparisons. 73 have no recorded comparison.
+536 of 536 component–platform pairs still need verification (100.0% pending). 466 have evidence (86.9%), including 466 partial and 0 verified comparisons. 70 have no recorded comparison.
 
 **1.0 must-haves** · 0 of 45 components verified on all 4 platforms. 180/180 pairs have evidence (100.0%). 180 pairs still need verification.
 
@@ -63,7 +63,7 @@ Next, check field, list and Settings announcements with Narrator. The [toolbar p
 
 ## Web
 
-[Background materials](../site/src/pages/showcase/materials.astro) · [Tint studio](../site/src/pages/showcase/palette.astro) · [Folder browser](../site/src/pages/showcase/folders.astro) · [Images and gradients](../site/src/pages/showcase/drawing.astro) · [Glass layout](../site/src/pages/showcase/layout.astro) · [Glass in motion](../site/src/pages/showcase/layers.astro) · [Photo navigation](../site/src/pages/showcase/navigation.astro) · [Place Library](../site/src/pages/showcase/library.astro) · [Settings](../site/src/pages/showcase/web.astro) · [Browser measurements and reproduction](../ports/web/README.md)
+[Place search](../site/src/pages/showcase/search.astro) · [Background materials](../site/src/pages/showcase/materials.astro) · [Tint studio](../site/src/pages/showcase/palette.astro) · [Folder browser](../site/src/pages/showcase/folders.astro) · [Images and gradients](../site/src/pages/showcase/drawing.astro) · [Glass layout](../site/src/pages/showcase/layout.astro) · [Glass in motion](../site/src/pages/showcase/layers.astro) · [Photo navigation](../site/src/pages/showcase/navigation.astro) · [Place Library](../site/src/pages/showcase/library.astro) · [Settings](../site/src/pages/showcase/web.astro) · [Browser measurements and reproduction](../ports/web/README.md)
 
 Web adds one comparison for each of the 134 targets. The inventory grows from 402 to 536 pairs. Chromium, Firefox and WebKit supply evidence for the same Web column. The existing desktop release and its install checks keep their original scope.
 
@@ -76,7 +76,8 @@ The prototype shares the portable WGSL shader with Linux. The application suppli
 5. **Draw images and colors.** The [drawing replay](../evidence/web/drawing.json) measures crop edges, alpha tints, glass over images, adaptive swatches and three gradient geometries. Check wide gamut, fractional scale and animated stops on hardware next.
 6. **Tune background materials.** The [material replay](../evidence/web/material.json) matches the five sets of SwiftUI solid colors. It compares translucent patches with the Linux renderer at 1× and 2×. Live SwiftUI vibrancy and hardware contrast changes remain open.
 7. **Anchor a panel and preview a tint.** The [40-state replay](../evidence/web/palette.json) checks movement, mirrored placement, keyboard focus, cancellation and the opacity of a color over black and white. Check arrow rendering, native color panels and wide-gamut output next.
-8. **Ship a browser integration.** The [standalone build](../evidence/web/consumer.json) supplies versioned CSS, ES modules and a shader checked by SHA-256. Two clean builds matched byte for byte. The volume control worked with software WebGPU, a mismatched shader and no WebGPU. Evaluate a Rust/Wasm binding against the same controls and shader.
+8. **Search and recover from empty results.** The [browser replay](../evidence/web/search.json) checks 19 library states against SwiftUI and Linux, plus 43 search states from the Linux adaptive toolbar. The [Orca recording](../evidence/web/search-access.json) separates spoken results from radio focus and checked state on WebKitGTK. The [Pinyin replay](../evidence/web/search-ime.json) checks candidate visibility, undo and cancellation in Chromium and Firefox. Compare toolbar overflow, custom suggestion rows and input methods on other systems next.
+9. **Ship a browser integration.** The [standalone build](../evidence/web/consumer.json) supplies versioned CSS, ES modules and a shader checked by SHA-256. Two clean builds matched byte for byte. The volume control worked with software WebGPU, a mismatched shader and no WebGPU. Evaluate a Rust/Wasm binding against the same controls and shader.
 
 Each Web must-have has a first comparison. Run `python3 scripts/progress.py --remaining Web --tier must` to review what still needs verification. Use `--tier good` to see the next group.
 

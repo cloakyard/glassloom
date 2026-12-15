@@ -213,6 +213,49 @@ For DOM layout pass `layers: [{target, material}, …]` to `mountSurface` in pla
 
 The [42-step recording](../../evidence/web/preferences.json) compares values and availability with [macOS AX](../../evidence/interaction/preferences-availability/mac/observations.json). Three desktop shortcuts focus the corresponding browser controls directly. Four window-wrap steps first check that Tab exits the form, then the test focuses the opposite endpoint. Browser focus at page load is outside the form. The test also changes the switch, repeat count and volume. Chromium used WebGPU. Firefox and WebKit exercised the forced opaque fallback. The replay checks DOM state and role queries. It does not measure speech or physical input.
 
+## Search a collection
+
+Try [Place search](../../site/src/pages/showcase/search.astro) at `/showcase/search/`. The field and the suggestion list share one surface with a standard material and a refracting lens. Supply the markup so prompts, scope names, empty messages and recovery actions can use your app’s language.
+
+```html
+<section id="places">
+  <input type="text" role="combobox" inputmode="search" autocomplete="off" aria-label="Find places">
+  <div data-scopes role="radiogroup" aria-label="Scope" hidden>
+    <label><input type="radio" name="places-scope" checked>All</label>
+    <label><input type="radio" name="places-scope">Water</label>
+  </div>
+  <div id="places-list" role="listbox" aria-label="Suggestions" class="gl-suggestions" hidden></div>
+  <p role="status"></p>
+  <div data-unavailable class="gl-unavailable" hidden>
+    <h3>No results for “<bdi data-query></bdi>”</h3>
+    <button type="button" data-clear>Clear search</button>
+  </div>
+</section>
+```
+
+```js
+import {mountSearch} from "./glassloom/index.mjs";
+
+const root = document.querySelector("#places");
+const places = [{id: "1", name: "Lake", water: true}, {id: "2", name: "Larch", water: false}];
+const search = mountSearch(root, {
+  matches(query, scope) {
+    const term = query.toLowerCase();
+    return places.filter(place => (!scope || place.water) && place.name.toLowerCase().includes(term));
+  },
+  onChange({results}) {
+    root.querySelector("[role=status]").textContent = results.length + " matches";
+  },
+  onSubmit({item, query}) { console.log(item?.id, query); },
+});
+```
+
+Give each instance its own list ID and radio group name. Only the text input and listbox are required. The synchronous provider returns all matching records in order. A nonempty query offers at most eight completions. `onHighlight(item)` provides a preview and receives `null` when selection clears. Enter sends the typed query or the highlighted record to `onSubmit` once. Tab to the radio group and use the arrow keys to change scope. Browsers can reserve Control + Page Up and Page Down for changing tabs.
+
+Call `search.refresh()` when records change. This invalidates the old options, including activations queued before a replacement. `search.clear()` and any `data-clear` button keep the current scope and return focus to the editor. Use `search.destroy()` before removing the view. Marked text stays in the browser editor while the result view retains the last committed query.
+
+The [browser replay](../../evidence/web/search.json) compares query, scope, result count and presentation across 19 states with SwiftUI and Linux. SwiftUI recorded two submit notifications on completion. Glassloom sends one. The 43 toolbar states check editing, selection through resize, scrolling and activation against Linux X11. Six toolbar menu and traversal steps are outside this standalone control. DOM clicks test handler behavior. The [Pinyin replay](../../evidence/web/search-ime.json) uses real candidate windows in Firefox and Chromium.
+
 ## Navigate the library
 
 [Place Library](library.mjs) keeps the selected option separate from the target of an open row menu. Try selecting Larch and right-clicking Lagoon. The review alert names Lagoon. Cancelling restores list focus with Larch selected. The removal dialog opens with its title focused. Return leaves it open until the user focuses or clicks a button. Removing the selected place clears the detail. Down then selects the first remaining result.
@@ -268,6 +311,8 @@ The [replay](../../evidence/web/navigation.json) checks the [17 desktop states a
 
 ## Check Linux input and announcements
 
+The [search replay](../../evidence/web/search-access.json) uses a private display and reader for each browser. Chromium and Firefox produced the expected speech in 19 checked intervals each. WebKitGTK produced 15, including the empty result, the restored count and the scope on return to the field. Four radio focus and selection checks use AT-SPI directly. Orca did not consistently speak the WebKitGTK radios themselves or the accepted name. The generated speech can repeat a count when the editor regains focus.
+
 The [folder replay](../../evidence/web/folder-access.json) runs 19 actions per browser in Orca sticky focus mode. Chromium and Firefox announce the expanded or collapsed state. WebKitGTK speaks the updated count of visible or hidden subfolders. It can call Reset view a combo box. In all three browsers, focus returned to the opener on cancellation and confirmation. AT-SPI returned eight mask characters for eight sample letters. The sample did not appear in generated speech. This check covers one synthetic input on a private bus.
 
 The [Orca replay](../../evidence/web/access.json) checks 15 shared actions per browser, from finding Pine to removing the last matching place. Chromium 159 and Firefox 162 use a field fill to avoid single-letter browse commands, then Down and Shift+F10. WebKitGTK 27.2 uses only the keyboard. Tab reaches search, Insert+A twice enables sticky focus mode, P filters the list and Down selects Pine. Tab passes New library tab and reaches Place actions. Space opens the menu for review and Return reopens it for removal. MiniBrowser can intercept Shift+F10.
@@ -297,12 +342,14 @@ npm run preview -- --host 127.0.0.1 --port 4321
 
 In a second terminal inside `site`, run `SITE_URL=http://127.0.0.1:4321 npm run test:web -- --webgpu`. Omit `--webgpu` to force the opaque fallback on all three engines. Only the isolated Chromium comparison uses test flags to request software WebGPU. The published page uses normal feature detection. To refresh evidence after a deliberate review, add `--write` to the capture, consumer and WebGPU test commands.
 
-To repeat the Linux input runs from `site`, serve the built page on loopback and install headed Playwright browsers, Xvfb, xdotool, xprop and dbus-run-session. The first two commands need Orca and AT-SPI in English. The folder check also needs Python with PyGObject and AT-SPI. The last command needs `fcitx5-remote`, Fcitx 5 with XIM, Classic UI and Pinyin, the GTK XIM module and Python with PyGObject and AT-SPI. Set `ATSPI_PYTHON` if needed. Each run creates a private display, session bus and home directory. Override the headed executables with `GLASS_CHROMIUM` or `GLASS_WEBKIT` if needed. Add `--write` to refresh the corresponding record.
+To repeat the Linux input runs from `site`, serve the built page on loopback and install headed Playwright browsers, Xvfb, xdotool, xprop and dbus-run-session. The first three commands need Orca and AT-SPI in English. The folder and search checks also need Python with PyGObject and AT-SPI. The last two commands need `fcitx5-remote`, Fcitx 5 with XIM, Classic UI and Pinyin, the GTK XIM module and Python with PyGObject and AT-SPI. Set `ATSPI_PYTHON` if needed. Each run creates a private display, session bus and home directory. Override the headed executables with `GLASS_CHROMIUM` or `GLASS_WEBKIT` if needed. Add `--write` to refresh the corresponding record.
 
 ```sh
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --folders
+SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --search
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --ime
+SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --ime --search
 ```
 
 ## What the measurements show

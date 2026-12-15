@@ -19,7 +19,7 @@
 <!-- progress:start -->
 **[SwiftUI component parity](docs/components.md)** · 0 of 134 verified on all 4 platforms. 134 partial and 0 planned.
 
-536 of 536 component–platform pairs still need verification (100.0% pending). 463 have evidence (86.4%), including 463 partial and 0 verified comparisons. 73 have no recorded comparison.
+536 of 536 component–platform pairs still need verification (100.0% pending). 466 have evidence (86.9%), including 466 partial and 0 verified comparisons. 70 have no recorded comparison.
 
 **1.0 must-haves** · 0 of 45 components verified on all 4 platforms. 180/180 pairs have evidence (100.0%). 180 pairs still need verification.
 
