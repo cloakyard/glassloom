@@ -108,6 +108,13 @@ def replay(folder, platform, scale):
             assert abs(width-expected) <= 1, (step, width)
             bars[step] = width
 
+    changes = check_frames(frames, sun, scale, True)
+    return dict(frames=len(frames), scale=scale, sunCentersPt=sun, pullWidthsPt=bars,
+                changedAreaPt2=changes, glassResponse=glass_response(frames["clear"], frames["frost"], scale),
+                accessibilityTrees=len(rows) if "controls" in rows[0] else 0)
+
+
+def check_frames(frames, sun, scale, glass):
     # Exclude the badge and title bar when measuring the geometric track.
     stops = {**{s: s for s in SUN}, "center": "noon", "reverse": "noon", "midway": "rising",
              "returned": "dawn", "settled": "dusk", "reset": "dawn", "reduce": "dawn",
@@ -142,10 +149,34 @@ def replay(folder, platform, scale):
                    label=delta("dawn", "noon", (38, 27, 144, 55)),
                    strength=delta("clear", "frost", (24, 22, 158, 58)))
     assert min(changes["landscape"], changes["firstLoad"]) > 20000, changes
-    assert changes["mesh"] > 500 and changes["label"] > 50 and changes["strength"] > 100, changes
-    return dict(frames=len(frames), scale=scale, sunCentersPt=sun, pullWidthsPt=bars,
-                changedAreaPt2=changes, glassResponse=glass_response(frames["clear"], frames["frost"], scale),
-                accessibilityTrees=len(rows) if "controls" in rows[0] else 0)
+    assert changes["mesh"] > 500 and changes["label"] > 50, changes
+    assert changes["strength"] > 100 if glass else changes["strength"] == 0, changes
+    return changes
+
+
+def web(folder, scale, live):
+    frames, sun, native = {}, {}, {}
+    for step in STEPS:
+        with Image.open(folder / (step+".png")) as image:
+            assert image.size == (704*scale, 304*scale), image.size
+            frame = frames[step] = np.asarray(image.convert("RGB"))
+        sun[step] = center(frame, scale, step)
+        if step not in SUN:
+            continue
+        reference = pixels(ARCHIVE/"mac/swiftui"/(step+".png"), 1, swift=True)
+        expected = center(reference, 1, step)
+        assert np.max(np.abs(np.subtract(expected, sun[step]))) < 1
+        x, y = SUN[step]
+        yy, xx = np.ogrid[:304, :704]
+        sky = ((xx-x)**2 + (yy-y)**2 > 32**2) & ((xx > 182) | (yy > 80))
+        trial = frame.reshape(304, scale, 704, scale, 3).mean(axis=(1, 3))
+        difference = abs(trial - reference).max(2)[sky]
+        native[step] = dict(center=expected, mean=round(float(difference.mean()), 2),
+                            p95=round(float(np.percentile(difference, 95)), 2))
+        assert native[step]["mean"] < 10, (step, native[step])
+    changes = check_frames(frames, sun, scale, live)
+    return dict(frames=len(frames), scale=scale, sunCentersPt=sun, swiftui=native, changedAreaPt2=changes)
+
 
 
 def compare_native(folder):
@@ -192,10 +223,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--desktop", type=Path)
+    mode.add_argument("--web", nargs=3, metavar=("FOLDER", "SCALE", "BACKEND"))
     mode.add_argument("--linux", type=Path)
     mode.add_argument("--write", action="store_true")
     args = parser.parse_args()
-    if args.desktop:
+    if args.web:
+        path, factor, backend = args.web
+        print(json.dumps(web(Path(path), int(factor), backend != "opaque")))
+    elif args.desktop:
         verify(args.desktop, "mac" if (args.desktop / "conditions.json").exists() else "windows")
     elif args.linux:
         verify(args.linux, "linux")
