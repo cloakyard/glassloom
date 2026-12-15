@@ -22,7 +22,7 @@ const indicators = [
       <div class="scene">
         <canvas aria-hidden="true"></canvas>
         <canvas aria-hidden="true" hidden></canvas>
-        <div class="inspector gl-column">
+        <div class="inspector gl-column gl-material">
           <div class="heading gl-row">
             <svg viewBox="0 0 32 26" width="32" height="26" aria-hidden="true">
               <path d="M1 5Q1 2 4 2H12L16 6H28Q31 6 31 9V21Q31 24 28 24H4Q1 24 1 21Z" fill="currentColor"/>
@@ -101,7 +101,7 @@ const indicators = [
 <script>
   import {mountTree, mountForEach} from "../../../../ports/web/collections.mjs";
   import {mountConfirmation, mountSecureField, setIndicator} from "../../../../ports/web/controls.mjs";
-  import {mountSurface, shapeLayer} from "../../../../ports/web/surface.mjs";
+  import {materialLayer, mountSurface, shapeLayer} from "../../../../ports/web/surface.mjs";
   import shader from "../../../../shaders/glass.wgsl?raw";
   import {landscape} from "../../places";
 
@@ -134,7 +134,8 @@ const indicators = [
   let place = 0;
   const [art, canvas] = root.querySelectorAll("canvas");
   const surface = mountSurface({art, canvas, shader,
-    layers: [shapeLayer(get(".inspector"), () => ({strength: .55, continuous: true}))],
+    layers: [materialLayer(get(".inspector"), "regular"),
+      ...["#insert", "#reset"].map(id => shapeLayer(get(id), () => ({strength: .55, continuous: true})))],
     paintBackdrop(el: HTMLCanvasElement, dark: boolean) { landscape(el, place, dark); },
     onState({mode}: {mode: string}) { get("#renderer").textContent = mode; },
   });
@@ -220,10 +221,10 @@ const indicators = [
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
   .gl-column.inspector {
     width: min(100%, 502px); gap: 14px; align-items: stretch;
-    border-radius: 26px; padding: clamp(14px, 2vw, 22px); background: var(--air-surface);
+    border-radius: 26px; padding: clamp(14px, 2vw, 22px);
     box-shadow: 0 8px 30px #02172c35, inset 0 0 0 1px #ffffff48;
   }
-  canvas:not([hidden]) + .inspector { background: light-dark(#ffffffa8, #071024bd); }
+  canvas:not([hidden]) + .inspector .actions button:where(:not(#move)):not(:hover) { background: light-dark(#ffffff50, #07102444); }
   .gl-row { flex-wrap: wrap; }
   .gl-row.heading { gap: 12px; }
   svg { color: var(--air-accent); }
