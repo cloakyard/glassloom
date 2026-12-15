@@ -1,0 +1,231 @@
+import {mountGeometryReader} from "./adaptive.mjs";
+import {mountPopover} from "./popover.mjs";
+
+// Match GlassToolbarMetrics in logical pixels. The title budget is separate
+// from the edge insets. A flexible spacer can absorb slack before More.
+const defaults = {
+  diameter: 36, actionGap: 9, groupGap: 16, flexibleGap: 14,
+  overflowGap: 8, flexibleOverflowGap: 7, restoreMargin: 12, liveRestoreMargin: 0,
+};
+
+function arrange(width, slots, titleWidth, trailing, previous, metrics, live) {
+  const {diameter, overflowGap, flexibleOverflowGap} = metrics;
+  const inset = Math.min(32, Math.max(0, width - diameter));
+  const available = width - inset;
+  const visible = new Set(slots);
+  function measure() {
+    let size = 0;
+    for (const slot of visible) size += slot.width + (size ? slot.gap : 0);
+    return size;
+  }
+  const full = titleWidth + measure();
+  const restoreMargin = live ? metrics.liveRestoreMargin : metrics.restoreMargin;
+  let moreGap = 0, stretch = false;
+  if (full + (previous === full ? restoreMargin : 0) > available) {
+    // Priorities keep whole groups inline. Remove later groups first on a tie.
+    const removal = [...slots].reverse().sort((a, b) => a.priority - b.priority);
+    for (const slot of removal) {
+      visible.delete(slot);
+      const last = slots.findLastIndex(item => visible.has(item));
+      if (last < 0) { moreGap = 0; break; }
+      stretch = slots[last + 1]?.flexible;
+      moreGap = stretch ? flexibleOverflowGap : overflowGap;
+      if (titleWidth + measure() + moreGap + diameter <= available) break;
+    }
+  }
+  const overflow = visible.size < slots.length;
+  const rest = Math.max(0, available - measure() - (overflow ? diameter + moreGap : 0));
+  const flex = trailing ? 0 : [...visible].slice(1).filter(slot => slot.flexible).length;
+  const expandMore = overflow && (trailing || stretch);
+  const leading = flex || expandMore ? Math.min(rest, titleWidth) : rest;
+  const share = (rest - leading) / Math.max(1, flex + Number(expandMore));
+  return {visible, inset, leading, extra: trailing ? 0 : share,
+    moreGap: moreGap + (expandMore ? share : 0), collapsedAt: overflow ? full : null};
+}
+
+function label(node) {
+  return node.getAttribute("aria-label") || node.textContent.trim();
+}
+
+// Rows reference the actual buttons. A menu activation uses the same disabled
+// state and action as the inline command, even if its label is localized.
+function overflowMenu(more, backLabel, signal) {
+  const doc = more.ownerDocument;
+  const dialog = doc.createElement("dialog");
+  const menu = doc.createElement("div");
+  dialog.className = "gl-overflow";
+  dialog.setAttribute("aria-label", label(more));
+  menu.setAttribute("role", "menu");
+  dialog.append(menu);
+  more.after(dialog);
+  let groups = [], branch;
+  const entries = new Map();
+  function rows(group) {
+    branch = group;
+    entries.clear();
+    menu.replaceChildren();
+    menu.setAttribute("aria-label", label(group?.node ?? more));
+    function add(text, item) {
+      const button = doc.createElement("button");
+      button.type = "button";
+      const toggle = item?.getAttribute?.("aria-pressed");
+      button.setAttribute("role", toggle ? "menuitemcheckbox" : "menuitem");
+      if (toggle) button.setAttribute("aria-checked", toggle);
+      button.textContent = text;
+      if (item?.commands) button.setAttribute("aria-haspopup", "menu");
+      if (item?.disabled) button.disabled = true;
+      if (!item) button.dataset.back = "";
+      entries.set(button, item);
+      menu.append(button);
+    }
+    if (group) {
+      add(backLabel, null);
+      for (const command of group.commands) add(label(command), command);
+    } else {
+      for (const slot of groups) {
+        if (slot.commands.length === 1) add(label(slot.commands[0]), slot.commands[0]);
+        else add(label(slot.node), slot);
+      }
+    }
+  }
+  const popup = mountPopover({opener: more, dialog, onOpen: () => rows(null)});
+  const options = {signal};
+  function enter(group) {
+    rows(group);
+    (menu.querySelector("button:enabled:not([data-back])") ?? menu.firstChild).focus();
+  }
+  function back() {
+    const parent = branch;
+    rows(null);
+    for (const [button, item] of entries) if (item.node === parent.node) button.focus();
+  }
+  menu.addEventListener("click", event => {
+    const item = entries.get(event.target);
+    if (item === undefined) return;
+    if (item === null) back();
+    else if (item.commands) enter(item);
+    else if (!item.disabled && item.isConnected) {
+      popup.dismiss();
+      item.click();
+    }
+  }, options);
+  dialog.addEventListener("keydown", event => {
+    const {key} = event;
+    const rtl = getComputedStyle(more).direction === "rtl";
+    const active = doc.activeElement;
+    const item = entries.get(active);
+    if (branch && (key === "Escape" || key === (rtl ? "ArrowRight" : "ArrowLeft"))) back();
+    else if (item?.commands && key === (rtl ? "ArrowLeft" : "ArrowRight")) enter(item);
+    else if (["ArrowDown", "ArrowUp", "Home", "End"].includes(key)) {
+      const enabled = [...menu.querySelectorAll("button:enabled:not([data-back])")];
+      const i = enabled.indexOf(active), count = enabled.length;
+      const next = key === "Home" ? 0 : key === "End" ? count - 1
+        : (i + (key === "ArrowDown" ? 1 : -1) + count) % count;
+      enabled[next]?.focus();
+    } else return;
+    event.preventDefault();
+  }, options);
+  return {
+    get open() { return dialog.open; },
+    update(displaced) {
+      // Resolve the old highlighted command before changing row membership.
+      const current = entries.get(doc.activeElement);
+      const changed = displaced.length !== groups.length || displaced.some((slot, i) => {
+        const old = groups[i];
+        return slot.node !== old.node || slot.commands.length !== old.commands.length ||
+          slot.commands.some((button, j) => button !== old.commands[j]);
+      });
+      if (changed) popup.dismiss("reflow");
+      groups = displaced;
+      return changed && current?.tagName === "BUTTON" ? current : null;
+    },
+    destroy() { popup.destroy(); dialog.remove(); },
+  };
+}
+
+export function mountToolbar(root, {
+  titleWidth = 232, trailing = true, metrics = {}, backLabel = "Back", onChange = () => {},
+} = {}) {
+  const title = root.querySelector(":scope > [data-toolbar-title]");
+  const more = root.querySelector(":scope > [data-more]");
+  const m = {...defaults, ...metrics};
+  if (!title || !more || ![titleWidth, ...Object.values(m)].every(n => Number.isFinite(n) && n >= 0) || !m.diameter) {
+    throw new TypeError("Expected a title, a More button and finite toolbar dimensions");
+  }
+  const events = new AbortController();
+  const popup = overflowMenu(more, backLabel, events.signal);
+  const px = n => n + "px";
+  root.style.setProperty("--gl-action-size", px(m.diameter));
+  root.style.setProperty("--gl-action-gap", px(m.actionGap));
+  let collapsedAt = null, origin = null, lastWidth, liveResize = false;
+  function refresh({live} = {}) {
+    if (events.signal.aborted || !root.getClientRects().length) return;
+    const slots = [...root.querySelectorAll(":scope > .gl-control-group")].map(node => {
+      const commands = [...node.querySelectorAll(":scope > button")];
+      const {spacer, priority = 0} = node.dataset;
+      const flexible = spacer === "flexible";
+      const gap = flexible ? m.flexibleGap : Number(spacer ?? m.groupGap);
+      if (!commands.length || !Number.isFinite(gap) || gap < 0 || !Number.isFinite(Number(priority))) {
+        throw new TypeError("Expected a nonempty group, finite priority and nonnegative spacing");
+      }
+      const width = commands.length * m.diameter + (commands.length - 1) * m.actionGap;
+      return {node, commands, width, flexible, gap, priority: Number(priority)};
+    });
+    const width = root.getBoundingClientRect().width;
+    // A scroll or repaint at the same width must not change the threshold.
+    if (width !== lastWidth) liveResize = !!live;
+    lastWidth = width;
+    const plan = arrange(width, slots, titleWidth, trailing, collapsedAt, m, liveResize);
+    collapsedAt = plan.collapsedAt;
+    const hidden = slots.filter(slot => !plan.visible.has(slot));
+    const highlighted = popup.update(hidden);
+    const active = root.getRootNode().activeElement;
+    if (active !== more && !popup.open) origin = null;
+    if (highlighted) origin = highlighted;
+    const moved = hidden.some(slot => slot.commands.includes(active));
+    if (moved) origin = active;
+    root.style.paddingInline = px(plan.inset * .375) + " " + px(plan.inset * .25);
+    title.style.width = px(plan.leading);
+    title.style.marginInlineEnd = px(plan.inset * .375);
+    more.style.marginInlineStart = px(plan.moreGap);
+    if (hidden.length) more.hidden = false;
+    if (moved) more.focus({preventScroll: true});
+    let first = true;
+    let promoted;
+    for (const slot of slots) {
+      if (slot.node.hidden && plan.visible.has(slot)) promoted ??= slot.commands.find(node => !node.disabled);
+      slot.node.hidden = !plan.visible.has(slot);
+      if (slot.node.hidden) continue;
+      const gap = first ? 0 : slot.gap + (slot.flexible ? plan.extra : 0);
+      slot.node.style.marginInlineStart = px(gap);
+      first = false;
+    }
+    const inline = [...plan.visible].flatMap(slot => slot.commands);
+    if (active === more && (inline.includes(origin) || !hidden.length)) {
+      const target = inline.includes(origin) && !origin.disabled ? origin : promoted ?? inline.find(node => !node.disabled);
+      target?.focus({preventScroll: true});
+      origin = null;
+    }
+    more.hidden = !hidden.length;
+    onChange({inline, overflow: hidden.map(slot => slot.node)});
+  }
+  const reader = mountGeometryReader(root, ({frame}) => {
+    if (frame.width !== lastWidth) refresh();
+  });
+  return {refresh, destroy() {
+    events.abort();
+    reader.destroy();
+    popup.destroy();
+    root.style.removeProperty("--gl-action-size");
+    root.style.removeProperty("--gl-action-gap");
+    root.style.paddingInline = "";
+    title.style.width = "";
+    title.style.marginInlineEnd = "";
+    more.style.marginInlineStart = "";
+    more.hidden = true;
+    for (const group of root.querySelectorAll(":scope > .gl-control-group")) {
+      group.hidden = false;
+      group.style.marginInlineStart = "";
+    }
+  }};
+}

@@ -194,6 +194,33 @@ try {
           }, "/demo/" + version + "/index.mjs");
           assert.deepEqual(adaptive, {scrolled: [26, 43, 6, 3, 0, 0, 160], moved: [29, 51, 9, 11, 0, 0, 160],
             compact: true, restored: [true, "unsaved", 1, 4], released: true});
+          const toolbar = await page.evaluate(async src => {
+            const {mountToolbar} = await import(src);
+            const root = document.body.appendChild(document.createElement("div"));
+            root.className = "gl-toolbar";
+            root.style.cssText = "position:fixed;left:0;top:0;width:340px";
+            root.innerHTML = '<span data-toolbar-title>File</span>' +
+              '<div class="gl-control-group"><button>A</button></div>' +
+              '<div class="gl-control-group" data-priority="-1" data-spacer="flexible" aria-label="Edit"><button>B</button><button>C</button></div>' +
+              '<div class="gl-control-group" data-spacer="flexible"><button>D</button></div>' +
+              '<button data-more hidden>More</button>';
+            const [a, b, c, d, more] = root.querySelectorAll("button");
+            const bar = mountToolbar(root, {trailing: false, titleWidth: 60});
+            const gap = (first, second) => second.getBoundingClientRect().left - first.getBoundingClientRect().right;
+            const gaps = [gap(a, b), gap(c, d)];
+            root.style.width = "227px";
+            bar.refresh();
+            const visible = [a, b, c, d, more].filter(el => el.getClientRects().length).map(el => el.textContent);
+            more.focus();
+            root.style.width = "340px";
+            bar.refresh();
+            const promoted = document.activeElement === b;
+            bar.destroy();
+            const cleaned = !root.querySelector("dialog") && more.hidden && !more.hasAttribute("aria-haspopup");
+            root.remove();
+            return {gaps, visible, promoted, cleaned};
+          }, "/demo/" + version + "/index.mjs");
+          assert.deepEqual(toolbar, {gaps: [47.5, 47.5], visible: ["A", "D", "More"], promoted: true, cleaned: true});
           const paints = await page.evaluate(async src => {
             const {mountSurface, materialLayer, shapeLayer} = await import(src);
             const append = tag => document.body.appendChild(document.createElement(tag));

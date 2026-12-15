@@ -264,3 +264,55 @@
   pointer-events: none;
   overflow: clip;
 }
+
+.gl-toolbar:not([hidden]), .gl-control-group:not([hidden]) {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+}
+.gl-toolbar { min-block-size: calc(var(--gl-action-size, 36px) + 16px); }
+.gl-toolbar > * { flex: none; }
+.gl-toolbar [data-toolbar-title] {
+  min-width: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.gl-control-group {
+  gap: var(--gl-action-gap, 9px);
+  border-radius: 999px;
+}
+.gl-control-group > button, .gl-toolbar > [data-more] {
+  box-sizing: border-box;
+  width: var(--gl-action-size, 36px);
+  height: var(--gl-action-size, 36px);
+  border-radius: 999px;
+  flex: none;
+  color: inherit;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  border: 0;
+}
+.gl-toolbar > [data-more][hidden] { display: none; }
+.gl-control-group > button { background: transparent; }
+.gl-control-group > button:enabled:hover { background: light-dark(#0001, #fff2); }
+.gl-control-group > button:disabled { cursor: default; opacity: .45; }
+.gl-overflow.gl-popover { width: 15rem; padding: 6px; border-radius: 14px; }
+.gl-overflow [role^=menuitem] {
+  display: flex; gap: .5em; align-items: center; text-align: start; width: 100%;
+  padding: .5em .75em; border: none; border-radius: 9px; background: transparent;
+  color: inherit; font: inherit; cursor: pointer;
+}
+.gl-overflow [role^=menuitem]:disabled { color: GrayText; cursor: default; }
+.gl-overflow [role^=menuitem]:enabled:is(:hover, :focus) { background: Highlight; color: HighlightText; }
+.gl-overflow [aria-checked=true]::after { content: "✓"; margin-inline-start: auto; }
+.gl-overflow [aria-haspopup]::after, .gl-overflow [data-back]::before {
+  content: ""; width: .4em; height: .4em; flex: none;
+  border-block-start: 2px solid; border-inline-end: 2px solid; transform: rotate(45deg);
+}
+.gl-overflow [aria-haspopup]::after { margin-inline-start: auto; }
+.gl-overflow [data-back]::before { transform: rotate(-135deg); }
+.gl-overflow:dir(rtl) [aria-haspopup]::after { transform: rotate(-45deg); }
+.gl-overflow:dir(rtl) [data-back]::before { transform: rotate(135deg); }
