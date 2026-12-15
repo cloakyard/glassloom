@@ -131,3 +131,68 @@ export function createGradient(stops) {
     return image;
   };
 }
+
+// Row-major unit-square grid. The palette is stable while vertices move.
+// Solve the inverse bilinear map per convex cell as in gradient/mesh.rs.
+export function createMeshGradient(columns, rows, colors) {
+  if (![columns, rows].every(n => Number.isInteger(n) && n >= 2) || colors.length !== columns * rows) {
+    throw new RangeError("Invalid mesh dimensions");
+  }
+  const palette = colors.map(c => sample(Array.isArray(c) ? [0, ...c] : [0, c]));
+  const cross = (ax, ay, bx, by) => ax*by - ay*bx;
+  function between(result, a, b, t) {
+    result.l = a.l + t*(b.l - a.l);
+    result.m = a.m + t*(b.m - a.m);
+    result.s = a.s + t*(b.s - a.s);
+    result.a = a.a + t*(b.a - a.a);
+  }
+  return function rasterize(width, height, points) {
+    if (![width, height].every(n => Number.isInteger(n) && n > 0) || points.length !== palette.length) {
+      throw new RangeError("Invalid mesh size");
+    }
+    points.forEach(([x,y], i) => {
+      const col = i % columns, row = Math.floor(i / columns);
+      if (![x,y].every(t => Number.isFinite(t) && t >= 0 && t <= 1) ||
+          (col === 0 && x !== 0) || (col === columns-1 && x !== 1) ||
+          (row === 0 && y !== 0) || (row === rows-1 && y !== 1)) {
+        throw new RangeError("Mesh boundary must follow the unit square");
+      }
+    });
+    const image = new ImageData(width, height);
+    const top = {}, bottom = {};
+    for (let i = 0; i < points.length - columns; i++) {
+      if (i % columns === columns-1) continue;
+      const indices = [i, i+1, i+columns+1, i+columns];
+      const corners = indices.map(index => points[index]);
+      for (let j = 0; j < 4; j++) {
+        const [x,y] = corners[j], [r,s] = corners[(j+1)%4], [t,u] = corners[(j+3)%4];
+        if (cross(r-x, s-y, t-x, u-y) <= 1e-10) throw new RangeError("Folded mesh cell");
+      }
+      const [[x0,y0],[x1,y1],[x2,y2],[x3,y3]] = corners;
+      const [tl,tr,br,bl] = indices.map(index => palette[index]);
+      const bx = x1-x0, by = y1-y0, cx = x3-x0, cy = y3-y0;
+      const dx = x2-x3-bx, dy = y2-y3-by;
+      const a = cross(dx,dy,cx,cy), determinant = cross(bx,by,cx,cy);
+      const left = Math.floor(Math.min(x0,x1,x2,x3)*width), right = Math.ceil(Math.max(x0,x1,x2,x3)*width);
+      const first = Math.floor(Math.min(y0,y1,y2,y3)*height), last = Math.ceil(Math.max(y0,y1,y2,y3)*height);
+      for (let y = first; y < last; y++) {
+        const py = (y+.5)/height - y0;
+        for (let x = left; x < right; x++) {
+          const px = (x+.5)/width - x0;
+          const k = determinant + cross(px,py,dx,dy), t = cross(px,py,bx,by);
+          const disc = k*k - 4*a*t;
+          if (disc <= 0) continue;
+          const v = k >= 0 ? -2*t/(k + Math.sqrt(disc)) : (Math.sqrt(disc) - k)/(2*a);
+          if (v < -1e-8 || v > 1+1e-8) continue;
+          const ex = bx+dx*v, ey = by+dy*v;
+          const u = Math.abs(ex) > Math.abs(ey) ? (px-cx*v)/ex : (py-cy*v)/ey;
+          if (u < -1e-8 || u > 1+1e-8) continue;
+          between(top, tl, tr, clamp(u));
+          between(bottom, bl, br, clamp(u));
+          mix(image.data, 4*(y*width+x), top, bottom, clamp(v));
+        }
+      }
+    }
+    return image;
+  };
+}
