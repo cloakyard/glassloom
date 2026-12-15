@@ -1,0 +1,167 @@
+{
+  "chromium": {
+    "version": "160.0.8195.19",
+    "light": {
+      "states": 29,
+      "live": true,
+      "focus": {
+        "start": "Share",
+        "panel-reverse": "Choose…",
+        "outside": "Share"
+      },
+      "measurements": {
+        "image": 68,
+        "declined": "Cancelled",
+        "escaped": "Cancelled",
+        "icon": 40,
+        "failed": "Failed",
+        "outside": "Cancelled",
+        "copied": "Copied",
+        "cancelled": "Cancelled",
+        "urlcopy": "Copied",
+        "accepted": "HandedOff"
+      },
+      "copies": [
+        "Meet at the jetty at 7 • bring tea & a map.",
+        "https://example.org/trails?bay=west&stop=jetty#sunset"
+      ],
+      "touchReturn": true
+    },
+    "dark": {
+      "states": 29,
+      "live": false,
+      "focus": {
+        "start": "Share",
+        "panel-reverse": "Choose…",
+        "outside": "Share"
+      },
+      "measurements": {
+        "image": 68,
+        "declined": "Cancelled",
+        "escaped": "Cancelled",
+        "icon": 40,
+        "failed": "Failed",
+        "outside": "Cancelled",
+        "copied": "Copied",
+        "cancelled": "Cancelled",
+        "urlcopy": "Copied",
+        "accepted": "HandedOff"
+      },
+      "copies": [
+        "Meet at the jetty at 7 • bring tea & a map.",
+        "https://example.org/trails?bay=west&stop=jetty#sunset"
+      ],
+      "touchReturn": true
+    }
+  },
+  "firefox": {
+    "version": "162.0",
+    "light": {
+      "states": 29,
+      "live": false,
+      "focus": {
+        "start": "Share",
+        "panel-reverse": "Choose…",
+        "outside": "Share"
+      },
+      "measurements": {
+        "image": 68,
+        "declined": "Cancelled",
+        "escaped": "Cancelled",
+        "icon": 40,
+        "failed": "Failed",
+        "outside": "Cancelled",
+        "copied": "Copied",
+        "cancelled": "Cancelled",
+        "urlcopy": "Copied",
+        "accepted": "HandedOff"
+      },
+      "copies": [
+        "Meet at the jetty at 7 • bring tea & a map.",
+        "https://example.org/trails?bay=west&stop=jetty#sunset"
+      ],
+      "touchReturn": true
+    },
+    "dark": {
+      "states": 29,
+      "live": false,
+      "focus": {
+        "start": "Share",
+        "panel-reverse": "Choose…",
+        "outside": "Share"
+      },
+      "measurements": {
+        "image": 68,
+        "declined": "Cancelled",
+        "escaped": "Cancelled",
+        "icon": 40,
+        "failed": "Failed",
+        "outside": "Cancelled",
+        "copied": "Copied",
+        "cancelled": "Cancelled",
+        "urlcopy": "Copied",
+        "accepted": "HandedOff"
+      },
+      "copies": [
+        "Meet at the jetty at 7 • bring tea & a map.",
+        "https://example.org/trails?bay=west&stop=jetty#sunset"
+      ],
+      "touchReturn": true
+    }
+  },
+  "webkit": {
+    "version": "27.2",
+    "light": {
+      "states": 29,
+      "live": false,
+      "focus": {
+        "start": "Share",
+        "panel-reverse": "Choose…",
+        "outside": "Share"
+      },
+      "measurements": {
+        "image": 68,
+        "declined": "Cancelled",
+        "escaped": "Cancelled",
+        "icon": 40,
+        "failed": "Failed",
+        "outside": "Cancelled",
+        "copied": "Copied",
+        "cancelled": "Cancelled",
+        "urlcopy": "Copied",
+        "accepted": "HandedOff"
+      },
+      "copies": [
+        "Meet at the jetty at 7 • bring tea & a map.",
+        "https://example.org/trails?bay=west&stop=jetty#sunset"
+      ],
+      "touchReturn": true
+    },
+    "dark": {
+      "states": 29,
+      "live": false,
+      "focus": {
+        "start": "Share",
+        "panel-reverse": "Choose…",
+        "outside": "Share"
+      },
+      "measurements": {
+        "image": 68,
+        "declined": "Cancelled",
+        "escaped": "Cancelled",
+        "icon": 40,
+        "failed": "Failed",
+        "outside": "Cancelled",
+        "copied": "Copied",
+        "cancelled": "Cancelled",
+        "urlcopy": "Copied",
+        "accepted": "HandedOff"
+      },
+      "copies": [
+        "Meet at the jetty at 7 • bring tea & a map.",
+        "https://example.org/trails?bay=west&stop=jetty#sunset"
+      ],
+      "touchReturn": true
+    }
+  }
+}

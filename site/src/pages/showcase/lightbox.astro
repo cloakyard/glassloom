@@ -1,0 +1,80 @@
+---
+import {readFile} from "node:fs/promises";
+import Frame from "../../layouts/Frame.astro";
+import DocumentGlass from "../../components/DocumentGlass.astro";
+import "../../../../ports/web/documents.css";
+import "../../../../ports/web/commands.css";
+const river = await readFile("../crates/glassloom/examples/fieldwork/river.jpg");
+---
+<Frame title="Lightbox" description="Try capture commands for different sample devices and reorganize a glass toolbar.">
+  <header class="air-page-intro">
+    <h1>Lightbox</h1>
+    <p class="air-page-lede">Select a sample device and open Capture. The menu shows which actions the device supports. Switch to a panel to cycle through the sources.</p>
+  </header>
+  <noscript>Enable JavaScript to use the capture controls.</noscript>
+  <section id="lightbox" class="gl-documents" aria-label="Lightbox" hidden>
+    <div class="gl-doc-board">
+      <canvas aria-hidden="true"></canvas><canvas aria-hidden="true" hidden></canvas>
+      <div id="actions" role="group" aria-label="Image tools">
+        <div id="leading"><button id="sidebar" data-gl-lens aria-pressed="false">Sidebar</button></div>
+        <div id="extra"></div><div id="trailing"></div>
+        <button id="inspector" aria-pressed="false" data-gl-lens>Inspector</button>
+      </div>
+      <div id="board">
+        <div id="sources" hidden><strong>Sources</strong><span id="device"></span></div>
+        <div class="stage">
+          <div id="blank"><strong>Ready to import</strong><span>Open Capture to start</span></div>
+          <img hidden id="photo" src={"data:image/jpeg;base64,"+river.toString("base64")} alt="River delta seen from above" />
+          <canvas hidden id="page" width="640" height="384" role="img" aria-label="Sample page"></canvas>
+        </div>
+        <div id="details" hidden><strong>Imports</strong><span id="total">0</span></div>
+      </div>
+      <div id="summary" role="status"><strong id="caption"></strong><span id="placement"></span></div>
+      <div class="choices" id="devices" role="group" aria-label="Sample device">
+        {["Scanner","Tablet","Offline","Camera"].map(name => <button>{name}</button>)}
+      </div>
+      <div class="choices"><button id="style">Use panel</button><button id="layout">Layout</button></div>
+    </div>
+    <dialog id="panel" class="gl-file-dialog" aria-label="Capture">
+      <strong id="active"></strong>
+      <p id="available"></p>
+      <div class="choices"><button id="next">Next device</button><button id="done">Done</button></div>
+    </dialog>
+    <DocumentGlass />
+    <p>Layout moves Sidebar to the right, hides it, replaces it with Clear and restores it. Press L for layout, D for device, V for menu or panel and A for Capture.</p>
+    <p>This demo uses local sample images. It never requests camera, scanner or tablet access.</p>
+    <div class="air-page-actions">
+      <a href="/showcase/studies/#lightbox">Desktop recordings</a>
+      <a href="/source/web-lightbox.txt">Browser measurements</a>
+    </div>
+  </section>
+</Frame>
+<script>
+  import {mountLightbox} from "../../lightbox";
+  mountLightbox(document.querySelector<HTMLElement>("#lightbox")!);
+</script>
+<style>
+  .air-page-intro { padding-bottom: 0; }
+  #lightbox { max-width: 680px; }
+  #actions, .choices, #summary { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; padding: 6px 14px; }
+  #actions { justify-content: space-between; padding-block: 14px; }
+  #leading:empty, #trailing:empty, #leading:has(> [hidden]:only-child) { display: none; }
+  #board { display: flex; margin: 0 14px; border-radius: 14px; overflow: hidden; background: light-dark(#143a4a,#112233); color: white; }
+  #sources, #details, #blank { display: grid; align-content: center; text-align: center; gap: 8px; }
+  #sources, #details { padding: 12px; background: #224c56; }
+  .stage { display: grid; place-items: center; min-height: 242px; min-width: 0; padding: 16px; flex: 1; }
+  #blank strong { font-size: 22px; }
+  #photo, #page { width: min(100%,360px); height: auto; max-height: 224px; object-fit: contain; border-radius: 6px; }
+  #summary { justify-content: space-between; font-size: 13px; padding-block: 12px; }
+  #panel { position: fixed; inset: auto; margin: 0; width: 285px; }
+  #panel button { font: inherit; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: 24px; min-height: 40px; padding: 8px 12px; cursor: pointer; }
+  #panel .choices { padding: 0; }
+  .gl-doc-board { padding-bottom: 14px; }
+  @container (max-width: 490px) {
+    #actions, .choices { gap: 5px; padding-inline: 8px; }
+    #actions :global(button), .choices button { font-size: 13px; padding-inline: 8px; }
+    #board { flex-direction: column; }
+    #sources, #details { display: flex; justify-content: center; }
+    .stage { min-height: 192px; }
+  }
+</style>

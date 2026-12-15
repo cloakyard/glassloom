@@ -1,0 +1,116 @@
+---
+import Frame from "../../layouts/Frame.astro";
+import DocumentGlass from "../../components/DocumentGlass.astro";
+import "../../../../ports/web/documents.css";
+import "../../../../ports/web/share.css";
+---
+<Frame title="Postcard" description="Preview a message or URL, copy the value or choose a destination through the browser share sheet.">
+  <header class="air-page-intro">
+    <h1>Postcard</h1>
+    <p class="air-page-lede">Choose how a message or link appears in the preview. Share opens a review step where you can copy the value or choose a destination.</p>
+  </header>
+  <noscript>Enable JavaScript to preview a postcard.</noscript>
+  <section class="gl-documents" id="postcard" aria-label="Postcard" hidden>
+    <div class="gl-doc-board">
+      <canvas aria-hidden="true"></canvas><canvas aria-hidden="true" hidden></canvas>
+      <div class="mast"><strong>Evening on the bay</strong><button id="share" data-gl-lens>Share</button></div>
+      <div class="picture"><canvas id="coast" role="img" aria-label="Sunset over hills and a turquoise bay" width="1168" height="524"></canvas></div>
+      <div id="options" role="group" aria-label="Preview">
+        {["Photo","Icon","Text","Link"].map(name => <button data-gl-lens>{name}</button>)}
+      </div>
+      <div id="payload"></div>
+      <div role="status" id="outcome"></div>
+    </div>
+    <dialog class="gl-file-dialog" aria-label="Review postcard"></dialog>
+    <DocumentGlass />
+    <p>The picture and icon stay in the preview. Choose sends the displayed text or link to your browser’s share picker. If the picker is unavailable, use Copy or select the value on the card.</p>
+    <div class="air-page-actions">
+      <a href="/showcase/studies/#postcard">Desktop recordings</a>
+      <a href="/source/web-postcard.txt">Browser measurements</a>
+    </div>
+  </section>
+</Frame>
+<script>
+  import {mountShareLink} from "../../../../ports/web/share.mjs";
+  import {documentScene} from "../../document-scene";
+  // Sample the same landscape as the desktop Postcard, at both aspect ratios.
+  function coast(canvas:HTMLCanvasElement) {
+    const {width,height} = canvas;
+    const ctx = canvas.getContext("2d")!;
+    const image = ctx.createImageData(width,height);
+    for (let y=0; y<height; y++) for (let x=0; x<width; x++) {
+      const u=x/width, v=y/height, dx=(u-.53)*width/height, wave=Math.sin(u*47+v*12)*.012;
+      let color;
+      if (v>.87-(u-.42)*.48+wave) color = 0x123851;
+      else if (v>.78+(u-.1)*.54+wave) color = 0x125463;
+      else if (v>.60) color = Math.floor(y/4)%5 === 0 && Math.abs(dx)<.15+Math.sin(y*6.1)*.085 ?
+        0xffcf88 : v>.76+wave ? 0x179398 : 0x39b5b3;
+      else if (v>.51-Math.abs(u-.52)*.62+Math.sin(u*17)*.07+wave) color = 0x396985;
+      else if (dx*dx+(v-.385)**2 < .023) color = 0xfff3c0;
+      else if (v>.33+Math.sin(u*13)*.12+wave) color = 0xc47b70;
+      else color = v>.18+u*.1 ? 0xffb27d : 0xfa906c;
+      const i = (y*width+x)*4;
+      image.data[i] = color>>16;
+      image.data[i+1] = color>>8 & 255;
+      image.data[i+2] = color & 255;
+      image.data[i+3] = 255;
+    }
+    ctx.putImageData(image,0,0);
+    return canvas.toDataURL();
+  }
+  const root = document.querySelector<HTMLElement>("#postcard")!;
+  const opener = root.querySelector<HTMLButtonElement>("#share")!;
+  const dialog = root.querySelector("dialog")!;
+  const badge = document.createElement("canvas");
+  badge.width = badge.height = 96;
+  const image = coast(root.querySelector<HTMLCanvasElement>("#coast")!), icon = coast(badge);
+  const url = "https://example.org/trails?bay=west&stop=jetty#sunset";
+  const text = "Meet at the jetty at 7 • bring tea & a map.";
+  const items = [{url,title:"Evening on the bay",image,icon},{text,title:"West jetty",icon},{text},{url}];
+  const options = [...root.querySelectorAll<HTMLButtonElement>("#options button")];
+  const status = root.querySelector<HTMLElement>("#outcome")!;
+  let mode = 0;
+  const share = mountShareLink(opener,{dialog,item:() => items[mode],onResult(result:string) {
+    status.dataset.result = result;
+    status.textContent = ({Cancelled:"Cancelled",Copied:"Copied to clipboard",HandedOff:"Handed to the browser",
+      Failed:"Couldn’t complete that action. Try again or select the value above."})[result];
+  }});
+  function select(i:number) {
+    if (share.busy || dialog.open) return;
+    mode = i;
+    options.forEach((button,index) => button.setAttribute("aria-pressed",String(index === mode)));
+    status.textContent = "";
+    delete status.dataset.result;
+    root.querySelector("#payload")!.textContent = items[i].text ?? items[i].url;
+    opener.focus({preventScroll:true});
+  }
+  root.addEventListener("keydown", e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing || e.repeat) return;
+    const i = ["p","i","t","l"].indexOf(e.key);
+    if (i >= 0) select(i);
+  });
+  options.forEach((button,index) => button.onclick = () => select(index));
+  root.hidden = false;
+  select(0);
+  documentScene(root);
+  window.addEventListener("pagehide",e => { if (!e.persisted) share.destroy(); });
+</script>
+<style>
+  .air-page-intro { padding-bottom: 0; }
+  #postcard { max-width: 640px; }
+  .mast, #options { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 6px; padding: 16px 22px; }
+  .mast strong { font-size: 18px; }
+  .picture { padding-inline: 22px; }
+  #coast { display: block; width: 100%; height: auto; border-radius: 14px; }
+  #options { justify-content: center; }
+  #options button { min-width: 76px; }
+  #payload, #outcome { text-align: center; padding-inline: 20px; overflow-wrap: anywhere; }
+  #payload { user-select: all; }
+  #outcome { min-height: 42px; padding-block: 10px; font-weight: 600; }
+  @container (max-width: 440px) {
+    .mast, #options { padding: 12px; }
+    .mast strong { font-size: 16px; }
+    .picture { padding-inline: 12px; }
+    #options button { min-width: 0; padding-inline: 10px; flex: 1; }
+  }
+</style>
