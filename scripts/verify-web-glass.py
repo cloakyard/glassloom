@@ -1,4 +1,4 @@
-"""Compare WebGPU capsule pixels against GPUI Metal and SwiftUI at recorded scale."""
+"""Compare WebGPU and WebGL capsule pixels against GPUI Metal and SwiftUI at recorded scale."""
 import argparse
 import json
 from pathlib import Path
@@ -42,17 +42,18 @@ def cases():
                     yield dict(id=name, lens=lens, crop=crop), source, cy, folder, metal, native
 
 
-def capture(out):
+def capture(out, webgl):
     inputs = []
     for spec, pixels, *_ in cases():
         inputs.append(spec)
         # Match the other GPU replays by feeding the original RGB bytes without an ICC transform.
         Image.fromarray(pixels.astype("uint8")).save(out/(spec["id"] + "-source.png"))
     (out/"inputs.json").write_text(json.dumps(inputs))
-    subprocess.run(["node", "site/scripts/capture-web-glass.mjs", out], cwd=ROOT, check=True)
+    flags = ["--webgl"] if webgl else []
+    subprocess.run(["node", "site/scripts/capture-web-glass.mjs", out, *flags], cwd=ROOT, check=True)
 
 
-def grade(folder):
+def grade(folder, webgl=False):
     results = {}
     for spec, pixels, cy, refs, metal, native in cases():
         x, y, w, h = spec["crop"]
@@ -62,6 +63,14 @@ def grade(folder):
         _, masks = capsule_masks(pixels, cy)
         assert np.array_equal(actual[:2], pixels[area][:2]), spec["id"]
         scores = results[spec["id"]] = {}
+        if webgl:
+            # Compare both the fill and the thin rim with the existing
+            # browser capture, independently of the native fit.
+            delta = abs(actual - read_rgb(ARCHIVE, spec["id"]))
+            for region, mask in masks.items():
+                error = float(delta[mask[area]].mean())
+                assert error < 1, (spec["id"], region, "WebGL 2 vs WebGPU", error)
+                scores["webgpu_" + region] = round(error, 3)
         for target, label in [(metal, "metal"), (native, "swiftui")]:
             directory = refs
             if label == "metal" and spec["lens"]["contrast"]:
@@ -79,7 +88,7 @@ def grade(folder):
             assert scores["metal_interior"] < 4, (spec["id"], scores)
         assert scores["swiftui_interior"] < (9 if spec["lens"]["strength"] == 0 else 12), (spec["id"], scores)
     maxima = {k: max(row[k] for row in results.values() if k in row) for k in next(iter(results.values()))}
-    print(len(results), "WebGPU frames · worst mean absolute RGB differences / 255", maxima)
+    print(len(results), "WebGL 2" if webgl else "WebGPU", "frames · worst mean absolute RGB differences / 255", maxima)
     differences = [name for name, row in results.items() if row.get("metal_interior", 0) >= 4]
     print("Above the 4/255 Metal interior limit", differences)
     return dict(browser=json.loads((folder/"browser.json").read_text()), maxima=maxima,
@@ -90,18 +99,20 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--capture", action="store_true", help="exercise Chromium with a software adapter")
     parser.add_argument("--write", action="store_true", help="save fresh graded browser crops")
+    parser.add_argument("--webgl", action="store_true", help="use the WebGL 2 translation and the same optical limits")
     options = parser.parse_args()
+    archive = ARCHIVE.with_name("webgl") if options.webgl else ARCHIVE
     if options.capture:
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)
-            capture(work)
-            report = grade(work)
+            capture(work, options.webgl)
+            report = grade(work, options.webgl)
             if options.write:
-                ARCHIVE.mkdir(parents=True, exist_ok=True)
+                archive.mkdir(parents=True, exist_ok=True)
                 for filename in ["browser.json", *(k + ".png" for k in report["frames"])]:
-                    (ARCHIVE/filename).write_bytes((work/filename).read_bytes())
-                (ARCHIVE/"results.json").write_text(json.dumps(report, indent=2) + "\n")
+                    (archive/filename).write_bytes((work/filename).read_bytes())
+                (archive/"results.json").write_text(json.dumps(report, indent=2) + "\n")
     elif options.write:
         parser.error("Use --capture with --write")
     else:
-        assert grade(ARCHIVE) == json.loads((ARCHIVE/"results.json").read_text())
+        assert grade(archive, options.webgl) == json.loads((archive/"results.json").read_text())
