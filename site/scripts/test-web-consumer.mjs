@@ -23,7 +23,8 @@ const server = createServer((req, res) => {
   if (!data) return res.writeHead(404).end();
   reads.push(req.url);
   const wgsl = req.url.endsWith(".wgsl");
-  res.setHeader("Content-Type", wgsl ? "text/plain" : req.url.endsWith(".mjs") ? "text/javascript" : "text/html");
+  const types = {wgsl: "text/plain", mjs: "text/javascript", css: "text/css"};
+  res.setHeader("Content-Type", types[req.url.split(".").pop()] ?? "text/html");
   res.setHeader("Cache-Control", "no-store");
   // Valid WGSL with different bytes must fail integrity before compilation.
   res.end(stale && wgsl ? Buffer.concat([data, Buffer.from("\n")]) : data);
@@ -75,6 +76,13 @@ try {
         assert.equal(reads.filter(name => name === shaderPath).length, mode === "opaque" ? 0 : 1);
         await page.getByRole("slider", {name: "Volume"}).press("ArrowRight");
         assert.equal(await page.locator("output").innerText(), "51%");
+        assert(reads.includes("/demo/" + version + "/layout.css"));
+        const row = await page.locator(".gl-text, output, #volume").evaluateAll(nodes => {
+          const [title, output, slider] = nodes.map(node => node.getBoundingClientRect());
+          return Math.abs(title.top - output.top) < .5 && title.right < output.left && output.bottom < slider.top
+            && Math.abs(title.left - slider.left) < .5 && Math.abs(output.right - slider.right) < .5;
+        });
+        assert(row, "Volume and its value should align with opposite ends of the slider");
         assert.deepEqual(errors, []);
         results[mode] = {status: expected, volume: "51%", shaderRequests: reads.filter(name => name === shaderPath).length};
         await page.close();

@@ -1,0 +1,54 @@
+/* Logical axes follow the host's writing mode and text direction. */
+.gl-row:where(:not([hidden])), .gl-column:where(:not([hidden])) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.gl-column { flex-direction: column; }
+.gl-spacer {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+.gl-divider {
+  align-self: stretch;
+  flex: 0 0 1px;
+  background: light-dark(rgb(0 0 0 / 9.6%), rgb(255 255 255 / 10%));
+}
+.gl-layers:where(:not([hidden])) {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  isolation: isolate;
+}
+.gl-layers > * { grid-area: 1 / 1; }
+
+.gl-text {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.gl-text[data-truncate] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gl-label:where(:not([hidden])) {
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: 0;
+  gap: 8px;
+}
+.gl-label > [aria-hidden="true"] { flex: none; }
+.gl-label[data-style="title"] > [aria-hidden="true"] { display: none; }
+/* Keep the text in the accessible name when only the icon is visible. */
+.gl-label[data-style="icon"] > .gl-text {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (forced-colors: active) {
+  .gl-divider { background: CanvasText; forced-color-adjust: none; }
+}
