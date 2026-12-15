@@ -21,6 +21,7 @@ export {mountLibrarySettings} from "./library-settings.mjs";
 export {mountTabs, mountTabDock, mountNavigationStack, mountSplitView, mountInspector} from "./navigation.mjs";
 export {mountSplitPanes, mountArrangement, arrangementFrames} from "./panes.mjs";
 export {mountForEach, mountTree, mountLazyCollection, mountLazyPicker} from "./collections.mjs";
+export {mountTable, moveTableRow} from "./table.mjs";
 export {mountViewThatFits, mountGeometryReader, readGeometry} from "./adaptive.mjs";
 export {mountToolbar} from "./toolbar.mjs";
 export {mountConfirmation, mountSecureField, setIndicator} from "./controls.mjs";
@@ -37,7 +38,7 @@ export async function loadShader() {
 
 const files = new Map([["index.mjs", entry], [filename, shader], ["LICENSE", await read("../../LICENSE")]]);
 files.set("layout.css", await read("layout.css"));
-for (const name of ["glass", "surface", "material", "link", "picker", "preferences", "library", "search", "library-settings", "navigation", "panes", "collections", "adaptive", "toolbar", "controls", "drawing", "popover"]) {
+for (const name of ["glass", "surface", "material", "link", "picker", "preferences", "library", "search", "library-settings", "navigation", "panes", "collections", "table", "table-input", "table-model", "adaptive", "toolbar", "controls", "drawing", "popover"]) {
   files.set(name + ".mjs", await read(name + ".mjs"));
 }
 const hash = createHash("sha256");

@@ -1,0 +1,98 @@
+import assert from "node:assert/strict";
+
+// Exercise the installed ESM directory without importing any showcase code.
+export async function checkTableConsumer(page, src) {
+  const result = await page.evaluate(async src => {
+    const {mountTable, moveTableRow} = await import(src);
+    const host = document.body.appendChild(document.createElement("div"));
+    host.style.cssText = "position:fixed;inset:0 auto auto 0;width:337px;height:153px;background:white;z-index:10";
+    const rows = Array.from({length: 10000}, (_, i) => ({id: "row/" + i, label: "Row " + i, n: i}));
+    let built = 0;
+    const changes = [], moves = [];
+    const table = mountTable(host, {label: "Inventory", multiple: true, items: rows,
+      columns: [{id: "label", label: "Item", width: 160, min: 80, max: 225},
+        {id: "n", label: "Count", width: 140, min: 100, max: 220, create() {
+          built++;
+          return document.createElement("input");
+        }, patch(el, item) { el.setAttribute("aria-label", item.label); }}],
+      onChange: state => changes.push(state.columns.map(c => c.width)),
+      onMove: request => moves.push(request)});
+    const grid = host.querySelector('[role="treegrid"]');
+    const key = key => grid.dispatchEvent(new KeyboardEvent("keydown", {key, bubbles: true, cancelable: true}));
+    const mounted = () => [...host.querySelectorAll('[role="rowgroup"] [role="row"]')];
+    const start = built;
+    grid.focus();
+    key("End");
+    const jump = [table.value.cursor, built, mounted().length, mounted().at(-1).id === grid.getAttribute("aria-activedescendant")];
+    key("Home");
+    const editor = host.querySelector("input");
+    editor.value = "unfinished";
+    editor.focus();
+    editor.setSelectionRange(3, 6);
+    editor.dispatchEvent(new KeyboardEvent("keydown", {key: "End", bubbles: true}));
+    const inserted = [{id: "new", label: "New"}, ...rows];
+    table.update(inserted);
+    const retained = [document.activeElement === editor, editor.value, editor.selectionStart, editor.selectionEnd, table.value.cursor];
+    let rejected = false;
+    try { table.update([{id: "invalid", children: [rows[0]]}, ...rows]); }
+    catch (error) { rejected = error instanceof TypeError; }
+    const unchanged = [rejected, table.ids.length, editor.isConnected, document.activeElement === editor];
+    table.update(rows.slice(1));
+    const removed = [table.value.selection, document.activeElement === grid, grid.hasAttribute("aria-activedescendant")];
+    const group = [{id: "g", label: "Group", children: [{id: "c", n: 3}, {id: "d", n: 2}]},
+      {id: "z", n: 12}, {id: "a", n: 2}, {id: "b", n: 2}];
+    table.update(group, {sort: {id: "n"}});
+    const asc = table.ids;
+    table.update(group, {sort: {id: "n", descending: true}});
+    const desc = table.ids;
+    const moved = moveTableRow(group, {row: "c", parent: "g", before: null});
+    const immutable = [group[0].children[0].id, moved[0].children[0].id, group[1] === moved[1],
+      moveTableRow(group, {row: "c", parent: "g", before: "a"}) === group];
+    table.update(group, {sort: null});
+    changes.length = 0;
+    window.inventory = {table, changes, host, moves};
+    return {start, jump, retained, unchanged, removed, asc, desc, immutable};
+  }, src);
+  assert.deepEqual(result, {start: 5, jump: ["row/9999", 10, 5, true],
+    retained: [true, "unfinished", 3, 6, "row/0"], unchanged: [true, 10001, true, true],
+    removed: [[], true, false], asc: ["a", "b", "z", "g"], desc: ["z", "a", "b", "g"],
+    immutable: ["c", "d", true, true]});
+  const grid = page.getByRole("treegrid", {name: "Inventory"});
+  const divider = grid.getByRole("separator", {name: "Resize Item"});
+  const box = await divider.boundingBox();
+  await page.mouse.move(box.x + 4, box.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 110, box.y + 10);
+  assert.equal(await divider.getAttribute("aria-valuenow"), "200");
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  assert.equal(await divider.getAttribute("aria-valuenow"), "160");
+  await divider.press("End");
+  await divider.press("Home");
+  assert.deepEqual(await page.evaluate(() => window.inventory.changes), [[200, 100], [80, 220]]);
+  await grid.getByRole("row", {name: "Group"}).getByRole("gridcell").first().click();
+  await grid.getByRole("row", {name: "z"}).getByRole("gridcell").first().click({modifiers: ["Control"]});
+  assert.deepEqual(await page.evaluate(() => window.inventory.table.value.selection), ["g", "z"]);
+  await page.keyboard.press("Alt+ArrowDown");
+  // The scrollbar gutter is outside the drop area. Even a valid request
+  // leaves the order intact when the host declines to publish a snapshot.
+  const source = await grid.getByRole("row", {name: "z"}).boundingBox();
+  await page.mouse.move(source.x + 50, source.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(source.x + source.width - 5, source.y + 42);
+  await page.mouse.up();
+  assert.deepEqual(await page.evaluate(() => window.inventory.moves), []);
+  await page.keyboard.press("Alt+ArrowDown");
+  assert.deepEqual(await page.evaluate(() => [window.inventory.moves, window.inventory.table.ids]),
+    [[{row: "z", parent: null, before: "b"}], ["g", "z", "a", "b"]]);
+  assert.deepEqual(await page.evaluate(() => {
+    const {table, host} = window.inventory;
+    const hidden = table.toggleColumn("label"), last = table.toggleColumn("n");
+    table.destroy();
+    const clean = host.childElementCount === 0;
+    host.remove();
+    delete window.inventory;
+    return [hidden, last, clean];
+  }), [true, false, true]);
+  return {rows: 10000, builtThroughJump: result.jump[1], editorSelection: result.retained.slice(2, 4)};
+}

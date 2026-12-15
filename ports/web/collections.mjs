@@ -43,13 +43,13 @@ export function mountForEach(root, create, patch = () => {}) {
 // A single native scroll axis and fixed cell dimensions keep jumps independent
 // of the number of offscreen rows. Map keys only when the source changes.
 export function mountLazyCollection(root, {items, create, patch = () => {}, axis = "vertical",
-  cellWidth, cellHeight, gap = 8, lanes = 1, startBar, endBar, onRangeChange = () => {}}) {
+  cellWidth, cellHeight, gap = 8, lanes = 1, startBar, endBar, paddingStart = 0, paddingEnd = 0, onRangeChange = () => {}}) {
   const horizontal = axis === "horizontal";
   const size = horizontal ? cellWidth : cellHeight;
   const cross = horizontal ? cellHeight : cellWidth;
   const valid = n => Number.isFinite(n) && n > 0;
   if ((!horizontal && axis !== "vertical") || !valid(size) || !(valid(cross) || (cross === "fill" && lanes === 1))
-      || !Number.isFinite(gap) || gap < 0 || (lanes !== "auto" && !(Number.isSafeInteger(lanes) && lanes > 0))) {
+      || ![gap, paddingStart, paddingEnd].every(n => Number.isFinite(n) && n >= 0) || (lanes !== "auto" && !(Number.isSafeInteger(lanes) && lanes > 0))) {
     throw new RangeError("Invalid collection axis, cell dimensions, spacing or lane count");
   }
   if (root.childElementCount || typeof create !== "function") throw new TypeError("Expected an empty viewport and a cell factory");
@@ -70,7 +70,7 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
   const length = () => horizontal ? root.clientWidth : root.clientHeight;
   const offset = () => horizontal ? Math.abs(root.scrollLeft) : Math.max(0, root.scrollTop);
   function leading() {
-    const pos = offset(), track = Math.floor(pos / stride);
+    const pos = offset() - paddingStart, track = Math.max(0, Math.floor(pos / stride));
     return {id: data[track * range.lanes]?.id, inset: pos - track * stride};
   }
 
@@ -86,9 +86,9 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
     const startInset = Math.min(lengthPx, startBar?.[dimension] ?? 0);
     const endInset = Math.min(lengthPx - startInset, endBar?.[dimension] ?? 0);
     const available = lengthPx - startInset - endInset;
-    changed ||= inset !== startInset;
-    inset = startInset;
-    const total = inset + Math.max(0, Math.ceil(data.length / tracks) * stride - gap) + endInset;
+    changed ||= inset !== startInset + paddingStart;
+    inset = startInset + paddingStart;
+    const total = inset + paddingEnd + Math.max(0, Math.ceil(data.length / tracks) * stride - gap) + endInset;
     if (extent !== total) {
       extent = total;
       content.style[horizontal ? "width" : "height"] = total + "px";
@@ -100,7 +100,7 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
       pending = undefined;
       const index = byId.get(request.id);
       if (index !== undefined) {
-        const start = Math.floor(index / tracks) * stride;
+        const start = paddingStart + Math.floor(index / tracks) * stride;
         const end = start + size - available;
         // Nearest leaves a fully visible item (or an oversized item covering
         // the entire viewport) where it is.
@@ -128,10 +128,10 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
     if (restore && !content.contains(active)) root.focus({preventScroll: true});
     onRangeChange({...range});
   }
-  function update(next) {
+  function update(next, {preserveOffset = false} = {}) {
     if (events.signal.aborted) return;
     validate(next);
-    const origin = leading();
+    const origin = preserveOffset ? undefined : leading();
     data = next.slice();
     byId = new Map(data.map((item, i) => [item.id, i]));
     if (!content.parentNode) {

@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-af6d6ebbde3fa248",
+  "version": "glassloom-b42c004761a560f7",
   "sha256": "1fe0b87783e752aafb95424567e44716637570735e3f4b80f24b6f9bdfb4225c",
   "reproducible": true,
   "browsers": {
@@ -15,6 +15,14 @@
         "volume": "51%",
         "shaderRequests": 1
       },
+      "table": {
+        "rows": 10000,
+        "builtThroughJump": 10,
+        "editorSelection": [
+          3,
+          6
+        ]
+      },
       "opaque": {
         "status": "Opaque · WebGPU unavailable",
         "volume": "51%",
@@ -23,6 +31,14 @@
     },
     "firefox": {
       "version": "162.0",
+      "table": {
+        "rows": 10000,
+        "builtThroughJump": 10,
+        "editorSelection": [
+          3,
+          6
+        ]
+      },
       "opaque": {
         "status": "Opaque · WebGPU unavailable",
         "volume": "51%",
@@ -31,6 +47,14 @@
     },
     "webkit": {
       "version": "27.2",
+      "table": {
+        "rows": 10000,
+        "builtThroughJump": 10,
+        "editorSelection": [
+          3,
+          6
+        ]
+      },
       "opaque": {
         "status": "Opaque · WebGPU unavailable",
         "volume": "51%",

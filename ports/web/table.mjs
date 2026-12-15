@@ -1,0 +1,354 @@
+import {mountLazyCollection, mountForEach} from "./collections.mjs";
+import {bindDivider} from "./panes.mjs";
+import {bindTableBody, rowMenu, rowHeight, topInset, bottomInset} from "./table-input.mjs";
+import {columnsFor, fit, limits, project, remember, resize, toggle} from "./table-model.mjs";
+export {moveTableRow} from "./table-model.mjs";
+
+let serial = 0;
+
+export function mountTable(root, {label, columns: specs, items, selection = [], multiple = false,
+  expanded = [], sort = null, branchLabel, actions, onMove, onChange = () => {}}) {
+  if (root.childElementCount || !label) throw new TypeError("Expected an empty table host and a label");
+  const columns = columnsFor(specs);
+  if (!columns.some(c => !c.hidden)) throw new RangeError("Expected a visible column");
+  const events = new AbortController();
+  const {signal} = events;
+  const doc = root.ownerDocument;
+  const element = (name, role, tag = "div") => {
+    const node = doc.createElement(tag);
+    node.className = "gl-table-" + name;
+    if (role) node.setAttribute("role", role);
+    if (tag === "button") node.type = "button";
+    return node;
+  };
+  const grid = element("grid", "treegrid"), header = element("header", "row"), body = element("body", "rowgroup");
+  const line = element("line"), thumb = element("thumb");
+  grid.setAttribute("aria-label", label);
+  grid.setAttribute("aria-multiselectable", String(multiple));
+  grid.tabIndex = 0;
+  header.setAttribute("aria-rowindex", "1");
+  thumb.hidden = line.hidden = true;
+  grid.append(header, body, line, thumb);
+
+  let open = new Set(expanded), selected = new Set(selection);
+  let cursor = [...selected].at(-1), anchor = cursor;
+  let model, slots, reader, input, menu, grips;
+  const labelFor = item => String(item.label ?? columns[0].value(item) ?? item.id);
+  function snapshot(next, order) {
+    const column = order && columns.find(c => c.id === order.id && c.sortable !== false);
+    if (order && !column) throw new RangeError("Invalid sort column");
+    return project(next, open, column, order?.descending);
+  }
+  function prune() {
+    for (const id of open) if (!model.byId.get(id)?.branch) open.delete(id);
+    for (const id of selected) if (!model.byId.has(id)) selected.delete(id);
+    if (!model.byId.has(cursor)) cursor = [...selected].at(-1);
+    if (!multiple) selected = new Set(cursor ? [cursor] : []);
+    if (!model.byId.has(anchor)) anchor = cursor;
+  }
+  function value() {
+    return {selection: [...selected], cursor, expanded: [...open], sort: sort && {...sort},
+      columns: slots.map(({id, width}) => ({id, width}))};
+  }
+  const changed = () => onChange(value());
+  function syncSelection() {
+    if (!reader) return;
+    for (const row of body.firstElementChild.children) {
+      const value = String(selected.has(row.dataset.key));
+      if (row.getAttribute("aria-selected") !== value) row.setAttribute("aria-selected", value);
+    }
+    const active = reader.get(cursor);
+    if (!active) grid.removeAttribute("aria-activedescendant");
+    else if (grid.getAttribute("aria-activedescendant") !== active.id) grid.setAttribute("aria-activedescendant", active.id);
+    input?.sync();
+  }
+  function pick(id, event) {
+    const index = reader.indexOf(id), from = reader.indexOf(anchor);
+    if (index < 0) return;
+    const additive = multiple && (event.ctrlKey || event.metaKey);
+    if (!additive) selected.clear();
+    if (multiple && event.shiftKey && from >= 0) {
+      for (let i = Math.min(from, index); i <= Math.max(from, index); i++) selected.add(reader.itemAt(i).id);
+    } else {
+      if (!selected.delete(id)) selected.add(id);
+      anchor = id;
+    }
+    cursor = id;
+    syncSelection();
+    changed();
+  }
+  function reveal(id) {
+    const i = reader.indexOf(id);
+    if (i < 0) return;
+    const top = topInset + i * rowHeight;
+    if (!i || top < body.scrollTop) input.scroll(i ? top : 0);
+    else if (i === reader.count - 1) input.scroll(body.scrollHeight);
+    else if (top + rowHeight > body.scrollTop + body.clientHeight) input.scroll(top + rowHeight - body.clientHeight);
+  }
+  function display() {
+    input.cancel();
+    menu?.close();
+    prune();
+    for (const cell of header.children) {
+      const sorted = cell.dataset.key === sort?.id;
+      if (sorted) cell.setAttribute("aria-sort", sort.descending ? "descending" : "ascending");
+      else cell.removeAttribute("aria-sort");
+    }
+    grid.setAttribute("aria-rowcount", model.rows.length + 1);
+    reader.update(model.rows, {preserveOffset: true});
+    syncSelection();
+  }
+  function update(next, {sort: order = sort} = {}) {
+    if (signal.aborted) return;
+    model = snapshot(next, order);
+    items = next;
+    sort = order && {...order};
+    display();
+  }
+  function disclose(id) {
+    if (!model.byId.get(id)?.branch) return;
+    if (!open.delete(id)) open.add(id);
+    update(items);
+    changed();
+  }
+  function adjacentMove(id, direction) {
+    const row = model.byId.get(id);
+    if (!row || row.start < 0 || sort || !onMove || ![-1, 1].includes(direction)) return;
+    const {index, group, parent} = row;
+    if (!group[index + direction]) return;
+    return {row: id, parent, before: group[index + (direction < 0 ? -1 : 2)]?.id ?? null};
+  }
+  function move(request) {
+    if (signal.aborted) return;
+    onMove(request);
+    reveal(request.row);
+  }
+  function moveBy(id, direction) {
+    if (signal.aborted) return false;
+    const request = adjacentMove(id, direction);
+    if (!request) return false;
+    move(request);
+    return true;
+  }
+
+  // A row renderer lives only while its key intersects the viewport. Keep
+  // arbitrary controls in retained cells across updates and column changes.
+  const renderers = new WeakMap();
+  function createRow(entry) {
+    const row = element("row", "row");
+    row.id = "gl-table-row-" + ++serial;
+    row.dataset.key = entry.id;
+    const cells = mountForEach(row, ({column, item}) => {
+      const cell = element("cell", "gridcell");
+      const content = column.create?.(item) ?? element("text");
+      cell.append(content);
+      return cell;
+    }, (cell, {column, item, first, depth, branch}) => {
+      cell.toggleAttribute("data-trailing", !!column.trailing);
+      const content = cell.lastElementChild;
+      if (!column.create) {
+        const text = String(column.value(item) ?? "");
+        if (content.textContent !== text) content.textContent = text;
+      }
+      column.patch?.(content, item);
+      let button = cell.querySelector(":scope > .gl-table-disclosure");
+      if (first && branch) {
+        if (!button) {
+          button = element("disclosure", null, "button");
+          button.tabIndex = -1;
+          cell.prepend(button);
+        }
+        const expanded = open.has(item.id);
+        // Keep expansion on the disclosure control. An expanded-state event
+        // on the row or cell makes Orca recenter it in Firefox, which can
+        // scroll a virtual row out of the viewport and remove it from AT-SPI.
+        button.setAttribute("aria-expanded", String(expanded));
+        button.setAttribute("aria-label", (expanded ? "Collapse " : "Expand ") + labelFor(item));
+      } else button?.remove();
+      cell.style.paddingInlineStart = first ? (depth * 13 + (branch ? 0 : 15)) + "px" : "";
+    });
+    renderers.set(row, cells);
+    return row;
+  }
+  function patchRow(row, entry, index) {
+    const {item, depth, branch, group} = entry;
+    row.toggleAttribute("data-stripe", index % 2 === 1);
+    row.setAttribute("aria-rowindex", index + 2);
+    row.setAttribute("aria-level", depth + 1);
+    row.setAttribute("aria-posinset", entry.index + 1);
+    row.setAttribute("aria-setsize", group.length);
+    const name = labelFor(item);
+    const accessible = branch && branchLabel
+      ? branchLabel({id: item.id, name, expanded: open.has(item.id), count: item.children.length})
+      : name;
+    if (row.getAttribute("aria-label") !== accessible) row.setAttribute("aria-label", accessible);
+    renderers.get(row).update(slots.map((column, i) => ({id: column.id, column, first: !i, item, depth, branch})));
+  }
+  const available = () => grid.clientWidth - 37;
+  function layout() {
+    grid.style.setProperty("--gl-table-columns", slots.map(c => c.width + "px").join(" "));
+    for (const [i, cell] of [...header.children].entries()) {
+      const grip = cell.querySelector(".gl-table-grip");
+      if (!grip) continue;
+      const {min, limit} = limits(slots, i);
+      grip.setAttribute("aria-valuemin", min);
+      grip.setAttribute("aria-valuemax", limit);
+      grip.setAttribute("aria-valuenow", slots[i].width);
+      grip.setAttribute("aria-valuetext", slots[i].width + " pixels");
+    }
+    input?.sync();
+  }
+  function buildHeader() {
+    grips?.abort();
+    grips = new AbortController();
+    const {signal} = grips;
+    header.replaceChildren();
+    const visible = columns.filter(c => !c.hidden);
+    grid.setAttribute("aria-colcount", visible.length);
+    grid.style.minWidth = visible.reduce((total, c) => total + c.min, 37) + "px";
+    slots = fit(columns, available());
+    for (const [i, column] of slots.entries()) {
+      const cell = element("heading", "columnheader");
+      cell.dataset.key = column.id;
+      cell.id = "gl-table-column-" + ++serial;
+      cell.setAttribute("aria-label", column.label);
+      const button = element("title", null, column.sortable === false ? "span" : "button");
+      button.textContent = column.label;
+      button.toggleAttribute("data-trailing", !!column.trailing);
+      if (column.sortable !== false) button.onclick = () => {
+        const descending = sort?.id === column.id && !sort.descending;
+        update(items, {sort: {id: column.id, descending}});
+        grid.focus({preventScroll: true});
+        changed();
+      };
+      cell.append(button);
+      if (i < slots.length - 1) {
+        const grip = element("grip");
+        grip.setAttribute("aria-label", "Resize " + column.label);
+        cell.append(grip);
+        let start;
+        const begin = () => { start = slots; };
+        grip.addEventListener("pointerdown", begin, {signal});
+        grip.addEventListener("keydown", event => { if (event.key !== "Escape") begin(); }, {signal});
+        bindDivider(grip, {pane: cell, min: column.min, step: 8, signal,
+          range: () => ({...limits(slots, i), current: slots[i].width, preferred: slots[i].width}),
+          resize(width) {
+            const {min, limit} = limits(start, i);
+            slots = resize(start, i, Math.max(min, Math.min(limit, width)));
+            layout();
+          },
+          commit() { remember(columns, slots); changed(); }});
+      }
+      header.append(cell);
+    }
+    layout();
+  }
+  function toggleColumn(id) {
+    if (signal.aborted || !toggle(columns, slots, id)) return false;
+    const focused = header.contains(grid.getRootNode().activeElement);
+    buildHeader();
+    display();
+    if (focused) grid.focus({preventScroll: true});
+    changed();
+    return true;
+  }
+
+  function keydown(event) {
+    if (event.target !== grid || event.defaultPrevented || event.isComposing || !reader.count) return;
+    const {key} = event;
+    let current = model.byId.get(cursor);
+    while (current?.start < 0) current = model.byId.get(current.parent);
+    if (event.altKey) {
+      if (selected.size !== 1 || !selected.has(cursor)) return;
+      if (key === "ArrowUp" || key === "ArrowDown") {
+        if (moveBy(cursor, key === "ArrowUp" ? -1 : 1)) event.preventDefault();
+      }
+      return;
+    }
+    if (event.metaKey || event.ctrlKey) return;
+    const page = Math.max(1, Math.floor(body.clientHeight / rowHeight));
+    const rtl = grid.matches(":dir(rtl)");
+    const last = reader.count - 1;
+    let index;
+    switch (key) {
+      case "ContextMenu": case "F10": {
+        if (!menu || !current || (key === "F10" && !event.shiftKey)) return;
+        reveal(current.id);
+        const box = reader.get(current.id).getBoundingClientRect();
+        if (menu.open(current, box.left + box.width / 2, box.top + box.height / 2)) event.preventDefault();
+        return;
+      }
+      case "Home": index = 0; break;
+      case "End": index = last; break;
+      case "ArrowDown": case "PageDown":
+        index = current ? Math.min(last, current.start + (key === "PageDown" ? page : 1)) : 0;
+        break;
+      case "ArrowUp": case "PageUp":
+        index = current ? Math.max(0, current.start - (key === "PageUp" ? page : 1)) : last;
+        break;
+      case "ArrowLeft": case "ArrowRight": {
+        if (!current) return;
+        const forward = (key === "ArrowRight") !== rtl;
+        if (current.id !== cursor) index = current.start;
+        else if (current.branch && open.has(cursor) !== forward) {
+          disclose(cursor);
+          reveal(cursor);
+          event.preventDefault();
+          return;
+        } else if (!forward && current.parent) index = reader.indexOf(current.parent);
+        else return;
+        break;
+      }
+      default: return;
+    }
+    event.preventDefault();
+    const id = reader.itemAt(index).id;
+    reveal(id);
+    pick(id, event);
+  }
+
+  sort = sort && {...sort};
+  model = snapshot(items, sort);
+  root.append(grid);
+  buildHeader();
+  reader = mountLazyCollection(body, {items: [], cellHeight: rowHeight, cellWidth: "fill", gap: 0,
+    paddingStart: topInset, paddingEnd: bottomInset, create: createRow, patch: patchRow, onRangeChange: syncSelection});
+  input = bindTableBody(grid, body, thumb, line, {signal, reader, pick, move,
+    movable: () => onMove && !sort && model.rows});
+  if (actions) {
+    menu = rowMenu(grid, actions, signal);
+    body.addEventListener("contextmenu", event => {
+      const row = event.target.closest(".gl-table-row");
+      if (row && menu.open(model.byId.get(row.dataset.key), event.clientX, event.clientY)) event.preventDefault();
+    }, {signal});
+  }
+  body.tabIndex = -1;
+  body.addEventListener("focus", () => grid.focus({preventScroll: true}), {signal});
+  body.addEventListener("click", event => {
+    if (event.target.closest(".gl-table-disclosure")) {
+      grid.focus({preventScroll: true});
+      disclose(event.target.closest(".gl-table-row").dataset.key);
+    }
+  }, {signal});
+  grid.addEventListener("keydown", keydown, {signal});
+  const observer = new ResizeObserver(() => {
+    slots = fit(columns, available());
+    layout();
+  });
+  observer.observe(grid);
+  display();
+  return {
+    update, toggleColumn, adjacentMove, moveBy,
+    get value() { return value(); },
+    get ids() { return model.rows.map(row => row.id); },
+    destroy() {
+      input.cancel();
+      events.abort();
+      grips.abort();
+      observer.disconnect();
+      menu?.destroy();
+      reader.destroy();
+      grid.remove();
+    }
+  };
+}

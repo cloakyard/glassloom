@@ -9,6 +9,7 @@ import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 import {chromium, firefox, webkit} from "playwright";
 import {checkCollectionConsumer} from "./test-collection-consumer.mjs";
+import {checkTableConsumer} from "./test-table-consumer.mjs";
 import {checkDockConsumer, checkPaneConsumer} from "./test-pane-consumer.mjs";
 
 const path = file => new URL("../../" + file, import.meta.url);
@@ -89,6 +90,7 @@ try {
           await checkCollectionConsumer(page, "/demo/" + version + "/index.mjs");
           await checkPaneConsumer(page, "/demo/" + version + "/index.mjs");
           await checkDockConsumer(page, "/demo/" + version + "/index.mjs");
+          results.table = await checkTableConsumer(page, "/demo/" + version + "/index.mjs");
           const result = await page.evaluate(async src => {
             const {mountForEach, mountTree} = await import(src);
             const root = document.body.appendChild(document.createElement("div"));
