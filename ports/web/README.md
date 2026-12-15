@@ -134,6 +134,12 @@ Groups with a higher `data-priority` stay inline longer. At equal priority, the 
 
 Call `toolbar.refresh()` after changing direction, order or group membership. During a pointer drag call `toolbar.refresh({live: true})` immediately after each change of width. The default `liveRestoreMargin` is zero. Programmed resizes use a `restoreMargin` of 12 to avoid repeatedly collapsing and restoring near the threshold. Use `toolbar.destroy()` on removal. The [replay](../../evidence/web/toolbar.json) checks SwiftUI command visibility, Mac focus routes and mirrored clicks. It applies recorded widths to the DOM and does not time native window resizing.
 
+## Fit the default glass shape
+
+Use `defaultGlassLayer(button, () => ({strength: .5}))` in the surface’s `layers` array. It reads half the shorter side on every draw, requests continuous corners from the same shader as desktop and gives the solid control a CSS capsule. Destroying the surface restores the original inline radius. The callback can change bend, strength, saturation and lighting independently. Use `shapeLayer` for explicit radii.
+
+[Glass shapes](../../site/src/pages/showcase/shapes.astro) switches one lens between 128 × 64, 64 × 88 and 76 × 72 CSS pixels. In the [measurements](../../evidence/web/shapes.json), `iou` is silhouette intersection divided by union against the SwiftUI tile. For live glass, `interior` and `rim` are mean absolute RGB differences on a 0–255 scale. The `shift` and circular `control` runs move a blue and cream boundary through six positions. The `change` score measures error in the frame-to-frame response inside the lens. Both runs must return to the original pixels. Opaque mode measures the outline only.
+
 ## Match CSS and glass corners
 
 Give a `.gl-shape-frame` a width and height. Inside it, use `.gl-shape` and set `data-shape` to `rectangle`, `rounded`, `uneven`, `circle`, `ellipse` or `capsule`. A circle fits the shorter dimension. For an inside stroke, set a CSS border and a transparent background. Set `--gl-radius` for rounded corners. Uneven corners use `--gl-top-leading`, `--gl-top-trailing`, `--gl-bottom-leading` and `--gl-bottom-trailing` and follow text direction.
@@ -463,6 +469,38 @@ Leading and trailing follow the row's direction. The first action on an edge can
 [Postcard](../../site/src/pages/showcase/postcard.astro) uses `share.css` and an empty native dialog. Pass `mountShareLink(button, {dialog, item, onResult})` a function that returns either `{text}` or `{url}` with optional title, image and icon. The image takes precedence over the icon. Neither is sent. The browser receives the displayed text or HTTP(S) URL and optional title only when the user chooses a destination. Copy writes the exact value.
 
 `onResult` receives Cancelled, Copied, Failed or HandedOff. A handoff means the browser accepted the request. It cannot confirm delivery to a recipient. Clipboard and Web Share support depend on the browser, permissions, secure context and user activation. The [browser replay](../../evidence/web/postcard.json) exercises these branches through local adapters without publishing anything.
+
+## Open a window or keep its controls in the page
+
+[Writing Desk](../../site/src/studio.ts) shares saved titles and glass strength across documents. Each open editor owns its selection and undo history. Supply a host for inline scenes, a focus target for dismissal and optional trusted CSS for the blank popup document.
+
+```js
+import {createWindowGroup, showAlert} from "./glassloom/index.mjs";
+
+const scenes = createWindowGroup(host, {
+  returnFocus: openTools, detached: () => useWindows.checked,
+});
+const tools = {
+  title: "Tools",
+  mount({element, close, signal}) {
+    const done = element.ownerDocument.createElement("button");
+    done.textContent = "Done";
+    done.addEventListener("click", close, {signal});
+    element.append(done);
+    return {focus: () => done.focus()};
+  },
+};
+scenes.bindVisibility(openTools, "tools", tools);
+reset.onclick = () => showAlert(scenes, "reset", {
+  title: "Reset settings", message: "Remove saved settings?",
+  accept: "Reset", destructive: true,
+  onResult(accepted) { if (accepted) clearSettings(); },
+});
+```
+
+Call `scenes.show(key, spec)` from a user action. Reusing the key raises the existing scene. The browser decides whether to grant focus, create a tab or open a separate window. When blocked or when `detached` returns false, the same controls mount in the host. Keep button equivalents for browser-reserved shortcuts. A destructive prompt ignores Enter until the user focuses an action.
+
+Use `hide(key)`, `toggle(key, spec)` and `isOpen(key)` to control visibility. The binding follows title-bar close as well. Each mount can return a `destroy` callback. Closing aborts its signal before disposal. Call `scenes.destroy()` when removing the host. Disposal never accepts an alert.
 
 ## Launch a document library
 

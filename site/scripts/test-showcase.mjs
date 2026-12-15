@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { chromium, firefox, webkit } from "playwright";
 
 const origin = process.env.SITE_URL || "http://127.0.0.1:4321";
-const pages = ["/", "/showcase/", "/showcase/preview/", "/showcase/web/", "/showcase/library/", "/showcase/navigation/", "/showcase/layout/", "/showcase/folders/", "/showcase/drawing/", "/showcase/materials/", "/showcase/palette/", "/showcase/search/", "/showcase/splits/", "/showcase/atlas/", "/showcase/table/", "/showcase/almanac/", "/showcase/notebook/", "/showcase/dispatch/", "/showcase/lightbox/", "/showcase/postcard/", "/showcase/folio/", "/showcase/quill/", "/showcase/daybreak/", "/showcase/paths/", "/showcase/collections/", "/showcase/scroll-bars/", "/showcase/adaptive/", "/showcase/toolbar/", "/showcase/layers/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
+const pages = ["/", "/showcase/", "/showcase/preview/", "/showcase/web/", "/showcase/library/", "/showcase/navigation/", "/showcase/layout/", "/showcase/folders/", "/showcase/drawing/", "/showcase/materials/", "/showcase/palette/", "/showcase/search/", "/showcase/splits/", "/showcase/atlas/", "/showcase/table/", "/showcase/almanac/", "/showcase/studio/", "/showcase/shapes/", "/showcase/notebook/", "/showcase/dispatch/", "/showcase/lightbox/", "/showcase/postcard/", "/showcase/folio/", "/showcase/quill/", "/showcase/daybreak/", "/showcase/paths/", "/showcase/collections/", "/showcase/scroll-bars/", "/showcase/adaptive/", "/showcase/toolbar/", "/showcase/layers/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
 
 async function checkPreviewFilm(page) {
   await page.goto(new URL("/showcase/preview/", origin).href);
@@ -95,6 +95,8 @@ async function checkShell(page, route, width, textSize) {
     assert.equal(await web.locator('a[href="/showcase/daybreak/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/folio/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/quill/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/studio/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/shapes/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/notebook/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/dispatch/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/lightbox/"]').count(), 1);
@@ -187,11 +189,20 @@ async function checkShell(page, route, width, textSize) {
       }
       return;
     }
-    if (["/showcase/notebook/","/showcase/lightbox/","/showcase/postcard/","/showcase/dispatch/"].includes(route)) {
+    if (["/showcase/studio/","/showcase/shapes/","/showcase/notebook/","/showcase/lightbox/","/showcase/postcard/","/showcase/dispatch/"].includes(route)) {
       const first = page.locator(".gl-doc-board").first();
       await first.waitFor();
       assert(await first.evaluate(el => el.scrollWidth <= el.clientWidth + 1), route);
-      if (route === "/showcase/dispatch/") {
+      if (route === "/showcase/studio/") {
+        await page.locator("#detached").uncheck();
+        await page.locator("#new").press("Enter");
+        assert.equal(await page.getByRole("textbox",{name:"Title"}).inputValue(),"North");
+        assert(await page.locator(".gl-window").evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+        await page.getByRole("button",{name:"Close",exact:true}).press("Enter");
+      } else if (route === "/showcase/shapes/") {
+        await page.getByRole("button",{name:"Tall"}).press("Enter");
+        await page.waitForFunction(() => document.querySelector("#size").innerText.includes("64 × 88"));
+      } else if (route === "/showcase/dispatch/") {
         await page.locator(".message").first().press("Enter");
         await page.locator("#grip").press("ArrowUp");
         assert.equal(await page.locator("#grip").getAttribute("aria-valuenow"), "350");

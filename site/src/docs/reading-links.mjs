@@ -1,6 +1,10 @@
 // Public routes for the evidence and examples linked from repository Markdown.
 export function readingLinks(html) {
   return html
+    .replaceAll('href="../site/src/pages/showcase/studio.astro"', 'href="/showcase/studio/"')
+    .replaceAll('href="../evidence/web/studio.json"', 'href="/source/web-studio.txt"')
+    .replaceAll('href="../site/src/pages/showcase/shapes.astro"', 'href="/showcase/shapes/"')
+    .replaceAll('href="../evidence/web/shapes.json"', 'href="/source/web-shapes.txt"')
     .replaceAll('href="../site/src/pages/showcase/notebook.astro"', 'href="/showcase/notebook/"')
     .replaceAll('href="../evidence/web/notebook.json"', 'href="/source/web-notebook.txt"')
     .replaceAll('href="../site/src/pages/showcase/dispatch.astro"', 'href="/showcase/dispatch/"')
