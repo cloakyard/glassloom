@@ -2,6 +2,10 @@
 export function readingLinks(html) {
   return html
     .replaceAll('href="../site/src/pages/showcase/daybreak.astro"', 'href="/showcase/daybreak/"')
+    .replaceAll('href="../site/src/pages/showcase/folio.astro"', 'href="/showcase/folio/"')
+    .replaceAll('href="../site/src/pages/showcase/quill.astro"', 'href="/showcase/quill/"')
+    .replaceAll('href="../evidence/web/folio.json"', 'href="/source/web-folio.txt"')
+    .replaceAll('href="../evidence/web/quill.json"', 'href="/source/web-quill.txt"')
     .replaceAll('href="../site/src/pages/showcase/paths.astro"', 'href="/showcase/paths/"')
     .replaceAll('href="../evidence/web/daybreak.json"', 'href="/source/web-daybreak.txt"')
     .replaceAll('href="../evidence/web/paths.json"', 'href="/source/web-paths.txt"')
