@@ -850,6 +850,8 @@ Run the [Preferences example](../crates/glassloom/examples/preferences/scene.rs)
 
 ## Lay out a glass panel
 
+For the Web port, try [Glass layout](../site/src/pages/showcase/layout.astro). Load [layout.css](../ports/web/layout.css) from the same versioned folder as the browser modules. Use `.gl-row` and `.gl-column` for stacks, `.gl-spacer` for flexible space, `.gl-divider` for a separator and `.gl-layers` for overlapping controls. The [surface host](../ports/web/surface.mjs) exports `shapeLayer` to read a control’s CSS radius and apply it to the shared shader. [Browser measurements](../evidence/web/layout.json) cover the wide and narrow layouts, clipped hits and shape boundaries.
+
 Use `GlassStack::horizontal()` for a row and `GlassStack::vertical()` for a column. Both center their children and use an 8 pt gap by default. Set a width on the row so flexible space can push values to the far edge. Each `.spacer(minimum)` shares the remaining space along the stack’s axis. A `.divider()` draws a one-point rule across the stack and follows the window appearance.
 
 ```rust

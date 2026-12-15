@@ -4,14 +4,14 @@ This experimental JavaScript port shares [glass.wgsl](../../shaders/glass.wgsl) 
 
 ## Build a standalone app
 
-From the repository root, choose a new output directory. The [builder](build.mjs) uses Node built-ins. The recorded build used Node 24. The output contains plain HTML, ES modules, the untouched WGSL file and the MIT license. No npm install is needed for this build.
+From the repository root, choose a new output directory. The [builder](build.mjs) uses Node built-ins. The recorded build used Node 24. The output contains plain HTML, CSS, ES modules, the untouched WGSL file and the MIT license. No npm install is needed for this build.
 
 ```sh
 node ports/web/build.mjs ./volume-demo
 python3 -m http.server 4321 --bind 127.0.0.1 --directory ./volume-demo
 ```
 
-Open [the volume slider](http://127.0.0.1:4321/). To integrate it, copy the generated `glassloom-<hash>` folder beside your application. Follow the import in the generated `app.mjs`. The [example](example/app.mjs) imports `mountSurface` and `loadShader`. The builder fills in the versioned path. Serve the directory over HTTPS or localhost with a JavaScript MIME type for `.mjs`. Keep all files together. The folder name changes when a module or shader changes. The loader resolves the shader relative to the module and checks its full SHA-256 digest using Fetch integrity.
+Open [the volume slider](http://127.0.0.1:4321/). To integrate it, copy the generated `glassloom-<hash>` folder beside your application. Follow the import in the generated `app.mjs`. The [example](example/app.mjs) imports `mountSurface` and `loadShader`. The builder fills in the versioned path. Serve the directory over HTTPS or localhost with `text/css` for `.css` and a JavaScript MIME type for `.mjs`. Keep all files together. The folder name changes when a module, stylesheet or shader changes. The loader resolves the shader relative to the module and checks its full SHA-256 digest using Fetch integrity.
 
 [The host](surface.mjs) accepts separate background and output canvases, a DOM target, a drawing function and a material function. Pass `shader: loadShader` to load the file only when a GPU adapter and canvas context are available. A material supplies at least a radius in CSS pixels. Call `invalidate()` after a backdrop, position or finish change and `destroy()` when removing the view. Size and appearance changes update automatically. The host keeps the output hidden on failure. Give the foreground an opaque default fill.
 
@@ -23,6 +23,47 @@ Open [the volume slider](http://127.0.0.1:4321/). To integrate it, copy the gene
 | Firefox 162 and WebKit 27.2 | Opaque controls with WebGPU disabled. Hardware acceleration on these engines remains unverified. |
 
 The [consumer test](../../site/scripts/test-web-consumer.mjs) builds twice in a fresh temporary directory and compares every output byte. It serves only the generated files under a nested path. On Chromium the test adds a newline to otherwise valid WGSL. Integrity checking rejects the response, the panel stays opaque and ArrowRight still changes 50% to 51%. The three forced opaque runs issue zero shader requests. [Recorded versions and results](../../evidence/web/consumer.json)
+
+## Lay out a glass control
+
+Try [Glass layout](../../site/src/pages/showcase/layout.astro) at `/showcase/layout/`. Load [layout.css](layout.css) from the versioned directory in the generated HTML. The [standalone example](example/index.html) uses the same styles as the field guide.
+
+```html
+<div class="gl-column">
+  <div class="gl-row" style="width:100%">
+    <span class="gl-text" data-truncate>Selected: Lake</span>
+    <span class="gl-spacer" style="min-inline-size:12px"></span>
+    <span>4 places</span>
+  </div>
+  <span class="gl-divider"></span>
+  <a href="#notes" id="field">Field notes</a>
+</div>
+```
+
+Rows and columns center their children across the short axis. Set `gap` to override the 8 CSS pixel spacing and `align-items: baseline` to align mixed text sizes in a row. Each spacer shares the remaining space. Give it a minimum inline size in a row or block size in a column. Set `dir="rtl"` to reverse inline flow. A divider stretches across the stack. Use `.gl-layers` to center children in one grid cell, with later children in front. Set `overflow: hidden` on a sized group when clipping should also limit pointer hits.
+
+`.gl-text` wraps by default. Add `data-truncate` to show an ellipsis on one line. Inside a `.gl-label`, give the decorative icon `aria-hidden="true"` and the title `class="gl-text"`. Set `data-style="title"` or `data-style="icon"` on the label to show one part. The icon-only style keeps the title available to assistive technology.
+
+Import [setLinkDestination](link.mjs) from the generated entry module. Call `setLinkDestination(anchor, null)` to remove the URL and expose a disabled link. Pass a trusted destination to restore native navigation. Web links open with Enter. In the SwiftUI recording with Keyboard Navigation enabled, Space activates the link. The example uses local fragments so navigation and Back work offline.
+
+## Match CSS and glass corners
+
+Give a `.gl-shape-frame` a width and height. Inside it, use `.gl-shape` and set `data-shape` to `rectangle`, `rounded`, `uneven`, `circle`, `ellipse` or `capsule`. A circle fits the shorter dimension. For an inside stroke, set a CSS border and a transparent background. Set `--gl-radius` for rounded corners. Uneven corners use `--gl-top-leading`, `--gl-top-trailing`, `--gl-bottom-leading` and `--gl-bottom-trailing` and follow text direction.
+
+```js
+// Import shapeLayer and mountSurface from the versioned index.mjs.
+const panel = document.querySelector(".panel");
+const surface = mountSurface({
+  art, canvas, shader, paintBackdrop,
+  layers: [shapeLayer(panel, () => ({strength: 0.6, continuous: true}))],
+});
+panel.style.borderRadius = "1.5rem";
+surface.invalidate();
+```
+
+[shapeLayer](surface.mjs) reads the computed CSS radius on each draw, clamps it to half the shorter side and passes the finish to the shared renderer. It works with any element with a uniform circular radius specified as a length. The shader supports one radius per lens. Keep ellipses and uneven corners in CSS. An unsupported radius triggers the surface’s opaque fallback. Changes to the radius alone need `invalidate()`. The library and photo browser use this helper for their controls.
+
+The [2× replay](../../evidence/web/layout.json) checks stack masks, divider contrast, clipped hits, 21 shape clicks, text baselines, link routing and the accessible text of all three labels. Across both appearances and three engines, the lowest SwiftUI silhouette overlap was 99.7% for fills and 95.5% for inside borders. Chromium rounded some painted edges by half a CSS pixel. The two measured lines matched SwiftUI heights, with width differences up to 5.5 CSS pixels. These comparisons use system fonts and browser accessibility snapshots. Spoken labels and hardware WebGPU remain open.
 
 ## Draw a surface
 

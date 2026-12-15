@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { chromium, firefox, webkit } from "playwright";
 
 const origin = process.env.SITE_URL || "http://127.0.0.1:4321";
-const pages = ["/", "/showcase/", "/showcase/preview/", "/showcase/web/", "/showcase/library/", "/showcase/navigation/", "/showcase/layers/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
+const pages = ["/", "/showcase/", "/showcase/preview/", "/showcase/web/", "/showcase/library/", "/showcase/navigation/", "/showcase/layout/", "/showcase/layers/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
 
 async function checkPreviewFilm(page) {
   await page.goto(new URL("/showcase/preview/", origin).href);
@@ -82,6 +82,7 @@ async function checkShell(page, route, width, textSize) {
     assert.equal(await web.locator('a[href="/showcase/web/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/library/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/navigation/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/layout/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/layers/"]').count(), 1);
     assert.equal(await web.locator('a[href="/source/web-guide.txt"]').count(), 1);
     const milestones = page.locator('section[aria-labelledby="release-milestones"] li strong');
@@ -132,6 +133,16 @@ async function checkShell(page, route, width, textSize) {
       assert(await scene.locator(".lens-pair").evaluateAll(pairs =>
         pairs.length === 2 && pairs.every(p => p.clientWidth >= 2 * p.clientHeight && p.clientHeight > 0)));
       assert.equal(await page.getByRole("img", {name: /toolbar over a page of text/}).count(), 2);
+      return;
+    }
+    if (route === "/showcase/layout/") {
+      const guide = page.getByRole("region", {name: "Field guide"});
+      await guide.waitFor();
+      assert(await guide.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      const circle = page.getByRole("button", {name: "Circle"});
+      await circle.press("Enter");
+      assert.equal(await page.locator("#shape-hit").innerText(), "Circle pressed");
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       return;
     }
     if (route === "/showcase/navigation/") {
