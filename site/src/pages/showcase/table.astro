@@ -1,0 +1,167 @@
+---
+import Frame from "../../layouts/Frame.astro";
+import "../../../../ports/web/layout.css";
+---
+<Frame title="Music library" description="Explore a glass toolbar and an editable tree of albums. Sort, resize and reorder rows in a virtual table.">
+  <header class="air-page-intro">
+    <h1>Music library</h1>
+    <p class="air-page-lede">Open Albums to see what’s inside. Sort by track count or switch to manual order and drag a release to a new spot.</p>
+  </header>
+  <noscript>Enable JavaScript to browse the library.</noscript>
+  <div id="study" hidden>
+    <div class="bench">
+      <div class="viewport">
+        <div id="specimen">
+          <div class="backdrop">
+            <canvas aria-hidden="true"></canvas>
+            <canvas aria-hidden="true" hidden></canvas>
+            <div id="lens"><strong>Library</strong><span>13 releases</span></div>
+          </div>
+          <div id="releases"></div>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="tools">
+          <button id="manual">Manual order</button>
+          <button id="genre">Hide Genre</button>
+          <button id="reset">Reset</button>
+        </div>
+        <span id="summary"></span>
+        <label for="strength">Glass strength <output id="percent" for="strength">50%</output></label>
+        <input id="strength" type="range" min="0" max="100" step="5" value="50" />
+        <label><input id="opaque" type="checkbox" /> Opaque toolbar</label>
+        <span id="renderer"></span>
+      </div>
+    </div>
+    <p>Drag a header divider to resize a column. Use Shift to select a range. Right-click a row or press Shift + F10 for actions.</p>
+    <p>In manual order, use Alt + ↑ or ↓ to move a release. Drag near an edge to scroll. Escape cancels the move.</p>
+    <div class="air-page-actions">
+      <a href="/showcase/studies/#table-rows">Desktop recordings</a>
+      <a href="/docs/build-a-table/">Build a table</a>
+      <a href="/source/web-table.txt">Browser measurements</a>
+    </div>
+  </div>
+</Frame>
+<script>
+  import {mountTable, moveTableRow} from "../../../../ports/web/table.mjs";
+  import {mountSurface, shapeLayer} from "../../../../ports/web/surface.mjs";
+  import shader from "../../../../shaders/glass.wgsl?raw";
+
+  const get = (id: string) => document.getElementById(id)!;
+  const strength = get("strength") as HTMLInputElement, opaque = get("opaque") as HTMLInputElement;
+  const [art, canvas] = get("specimen").querySelectorAll("canvas");
+  get("study").hidden = false;
+  const surface = mountSurface({art, canvas, shader, opaque: () => opaque.checked,
+    layers: [shapeLayer(get("lens"), () => ({strength: strength.valueAsNumber / 100}))],
+    paintBackdrop(el: HTMLCanvasElement) {
+      const ctx = el.getContext("2d")!;
+      ctx.fillStyle = "#388fa3";
+      ctx.fillRect(0, 0, el.width, el.height);
+      ctx.fillStyle = "#ff9500";
+      ctx.fillRect(396 * el.width / 560, 0, 18 * el.width / 560, el.height);
+    },
+    onState({mode, available}: {mode: string, available: boolean}) {
+      get("renderer").textContent = mode;
+      strength.disabled = !available || opaque.checked;
+    }});
+  strength.oninput = () => {
+    get("percent").textContent = strength.value + "%";
+    surface.invalidate();
+  };
+  opaque.onchange = surface.invalidate;
+
+  function entry(id: number, label: string, genre: string, tracks: number) {
+    return {id: String(id), label, genre, tracks};
+  }
+  type Release = ReturnType<typeof entry> & {children?: Release[]};
+  const catalog: Release[] = [
+    {...entry(1, "Albums", "Folder", 18), children: [entry(14, "Blue Hour", "Jazz", 11), entry(15, "Echo", "Ambient", 7)]},
+    entry(2, "Cascade", "Ambient", 12), entry(3, "Dawn", "Jazz", 8), entry(4, "Fields", "Acoustic", 15),
+    entry(5, "Glass", "Ambient", 4), entry(6, "Harbor", "Folk", 11), entry(7, "Moss", "Acoustic", 7),
+    entry(8, "North", "Jazz", 10), entry(9, "Orbit", "Electronic", 14), entry(10, "Pine", "Folk", 3),
+    entry(11, "Rain", "Ambient", 9), entry(12, "Surf", "Electronic", 6), entry(13, "Wind", "Jazz", 5),
+  ];
+  const columns = [
+    {id: "title", label: "Title", width: 242, min: 154, max: 334,
+      value: (item: Release) => item.label,
+      create(item: Release) {
+        const label = document.createElement("span");
+        label.className = "release";
+        label.style.setProperty("--ink", "rgb(242 46 " + Number(item.id) * 16 + ")");
+        label.textContent = item.label;
+        return label;
+      }},
+    {id: "genre", label: "Genre", width: 172, min: 114, max: 244},
+    {id: "tracks", label: "Tracks", width: 109, min: 84, max: 194},
+  ];
+  const host = get("releases");
+  let items = catalog, table: ReturnType<typeof mountTable>;
+  function report() {
+    const {selection, cursor, columns, sort} = table.value;
+    const genre = columns.some((c: {id: string}) => c.id === "genre");
+    get("genre").textContent = genre ? "Hide Genre" : "Show Genre";
+    get("manual").toggleAttribute("disabled", !sort);
+    get("summary").textContent = selection.length + " selected · " +
+      (sort ? "By " + sort.id + (sort.descending ? " ↓" : " ↑") : "Manual order");
+    host.dataset.selection = cursor ?? "";
+    host.dataset.order = table.ids.join(",");
+  }
+  function manual(next: Release[]) {
+    items = next;
+    table.update(items, {sort: null});
+    report();
+  }
+  function actions({id}: Release) {
+    const parent = items.find(row => row.children?.some(child => child.id === id));
+    const before = (parent?.children ?? items)[0].id;
+    const commands = [
+      {label: get("genre").textContent, run: () => table.toggleColumn("genre")},
+      {label: "Move to top", disabled: id === before,
+        run: () => manual(moveTableRow(items, {row: id, parent: parent?.id, before}))},
+    ];
+    if (!table.value.sort) {
+      for (const direction of [-1, 1]) commands.push({
+        label: direction < 0 ? "Move up" : "Move down",
+        disabled: !table.adjacentMove(id, direction), run: () => table.moveBy(id, direction)});
+    }
+    return commands;
+  }
+  function reset() {
+    table?.destroy();
+    items = catalog;
+    table = mountTable(host, {label: "Releases", columns, items, sort: {id: "title"}, multiple: true,
+      branchLabel: ({name, expanded}: {name: string, expanded: boolean}) => name + (expanded ? ", expanded" : ", collapsed"),
+      actions, onChange: report, onMove(request: {row: string, parent: string | null, before: string | null}) {
+        manual(moveTableRow(items, request));
+        host.dispatchEvent(new CustomEvent("tablemove", {detail: request}));
+      }});
+    report();
+  }
+  get("reset").onclick = reset;
+  get("manual").onclick = () => manual(items);
+  get("genre").onclick = () => table.toggleColumn("genre");
+  reset();
+</script>
+<style>
+  .bench { display: flex; flex-wrap: wrap; align-items: center; gap: 1.6rem; margin-block: 2rem; }
+  .viewport { max-width: 100%; overflow: auto; border-radius: 14px 14px 7px 7px; box-shadow: 0 0 0 1px #8885, 0 10px 28px #0001; }
+  #specimen { width: 560px; color-scheme: light dark; }
+  #releases { height: 264px; }
+  .backdrop { position: relative; height: 64px; }
+  canvas { position: absolute; width: 100%; height: 100%; inset: 0; }
+  #lens { position: absolute; inset: 12px 20px; display: flex; align-items: center; justify-content: space-between;
+    border-radius: 20px; padding-inline: 18px; font: 13px system-ui; color: light-dark(#111, white); }
+  canvas[hidden] + #lens { background: light-dark(#fcfcfc, #282828); }
+  #releases :global(.release) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #releases :global(.release::before) { content: ""; display: inline-block; background: var(--ink); width: 12px; height: 12px;
+    border-radius: 3px; margin-inline-end: 8px; vertical-align: -2px; }
+  .controls { display: grid; gap: .65rem; flex: 1 1 16rem; min-width: 0; max-width: 21rem; font-size: .92rem; }
+  .tools { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .tools button { font: inherit; padding: .45em .65em; border-radius: .55em; border: 1px solid #8885;
+    color: inherit; background: #8881; cursor: pointer; }
+  .tools button:disabled { opacity: .55; cursor: default; }
+  #strength { width: 100%; margin: 0; }
+  #percent { float: right; }
+  #summary { margin-bottom: 1rem; }
+  #summary, #renderer { font-size: .88rem; }
+</style>

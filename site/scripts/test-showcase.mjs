@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { chromium, firefox, webkit } from "playwright";
 
 const origin = process.env.SITE_URL || "http://127.0.0.1:4321";
-const pages = ["/", "/showcase/", "/showcase/preview/", "/showcase/web/", "/showcase/library/", "/showcase/navigation/", "/showcase/layout/", "/showcase/folders/", "/showcase/drawing/", "/showcase/materials/", "/showcase/palette/", "/showcase/search/", "/showcase/splits/", "/showcase/atlas/", "/showcase/collections/", "/showcase/scroll-bars/", "/showcase/adaptive/", "/showcase/toolbar/", "/showcase/layers/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
+const pages = ["/", "/showcase/", "/showcase/preview/", "/showcase/web/", "/showcase/library/", "/showcase/navigation/", "/showcase/layout/", "/showcase/folders/", "/showcase/drawing/", "/showcase/materials/", "/showcase/palette/", "/showcase/search/", "/showcase/splits/", "/showcase/atlas/", "/showcase/table/", "/showcase/collections/", "/showcase/scroll-bars/", "/showcase/adaptive/", "/showcase/toolbar/", "/showcase/layers/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
 
 async function checkPreviewFilm(page) {
   await page.goto(new URL("/showcase/preview/", origin).href);
@@ -90,6 +90,7 @@ async function checkShell(page, route, width, textSize) {
     assert.equal(await web.locator('a[href="/showcase/search/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/splits/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/atlas/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/table/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/collections/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/scroll-bars/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/adaptive/"]').count(), 1);
@@ -175,6 +176,23 @@ async function checkShell(page, route, width, textSize) {
       for (const selector of ["#workspace", "#library", "#editor"]) {
         assert(await page.locator(selector).evaluate(el => el.scrollWidth <= el.clientWidth + 1), selector);
       }
+      return;
+    }
+    if (route === "/showcase/table/") {
+      const grid = page.getByRole("treegrid", {name: "Releases"});
+      await grid.press("Home");
+      await grid.press("ArrowRight");
+      await grid.press("ArrowDown");
+      assert.equal(await grid.locator('[aria-selected="true"]').getAttribute("aria-label"), "Blue Hour");
+      await page.locator("#genre").click();
+      assert.equal(await grid.getByRole("columnheader").count(), 2);
+      await page.locator("#manual").click();
+      await grid.press("Alt+ArrowDown");
+      assert.equal(await grid.locator('[aria-selected="true"]').getAttribute("aria-rowindex"), "4");
+      await page.locator("#reset").click();
+      assert.equal(await grid.getByRole("columnheader").count(), 3);
+      assert.equal(await grid.getAttribute("aria-rowcount"), "14");
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       return;
     }
     if (route === "/showcase/atlas/") {

@@ -127,7 +127,7 @@ def pixels(folder, name, ref, scale, dark, selected, *, wayland=False):
     return shown, [round(int(thumb[0])/scale, 2), round((int(thumb[-1])+1)/scale, 2)]
 
 
-def accessibility(row, shown, selected, widths, scale, windows):
+def accessibility(row, shown, selected, widths, scale, windows, web=False):
     name = row["state"]
     labels = [NAMES[i] for i in shown]
     headers = ["Title", "Genre", "Tracks"]
@@ -142,7 +142,27 @@ def accessibility(row, shown, selected, widths, scale, windows):
             assert row["enabled"] == [True, name != "command-top", name != "command-top", name != "command-bottom"], (
                 name, "available commands", row["enabled"])
         assert row["menu"] == (expected if name in POPUP else []), (name, row["menu"])
-    nodes = row["nodes"]
+    if web:
+        # DOM semantics and actual mounted controls. OS accessibility APIs
+        # are exercised separately by the native replays.
+        assert row["grid"] == ["Releases", len(row["ids"]) + 1, len(headers)], name
+        assert row["headers"] == headers, (name, row["headers"])
+        def row_name(i):
+            suffix = ", expanded" if name in OPEN | REVEALED else ", collapsed"
+            return NAMES[i] + suffix if i == 1 else NAMES[i]
+
+        assert row["cells"] == [[row_name(i), NAMES[i], len(headers), row["ids"].index(i) + 2,
+                                 2 if i in (14, 15) else 1, i in selected,
+                                 str(name in OPEN | REVEALED).lower() if i == 1 else None]
+                                for i in shown], (name, row["cells"])
+        button = "Collapse Albums" if name in OPEN | REVEALED else "Expand Albums"
+        assert row["buttons"] == ([button] if 1 in shown else []), name
+        target = row_name(row["selection"]) if row["selection"] in shown else None
+        assert row["active"] == target, (name, row["active"], target)
+        focus = "menu" if name in POPUP else "treegrid" if name != "initial" else None
+        assert row["focus"] == focus, (name, row["focus"])
+    else:
+        nodes = row["nodes"]
     if windows and name in POPUP and "role" not in row:
         assert not nodes, name
         return
@@ -150,7 +170,7 @@ def accessibility(row, shown, selected, widths, scale, windows):
         assert row["role"] == 50028 and row["focused"] == (name != "initial" and name not in POPUP), name
         assert [n["label"] for n in nodes] == headers + labels, (name, nodes)
         assert [n["width"] for n in nodes[:len(widths)]] == widths, name
-    else:
+    elif not web:
         def names(role):
             return [n["label"] for n in nodes if n["role"] == role]
 
@@ -206,10 +226,17 @@ def verify_edits(folder, reference, backend, scale, dark):
             reference_rows, reference_thumb = pixels(reference, name, layout, 1, dark, [selection])
             assert reference_rows == shown and np.max(np.abs(np.subtract(thumb, reference_thumb))) <= 2, name
         if backend != "mac":
-            accessibility(row, shown, [selection], widths, scale, backend == "windows")
+            accessibility(row, shown, [selection], widths, scale, backend == "windows", backend == "web")
         frames[name] = dict(selection=selection, visible=shown, widths=widths, sort=sort,
                             moves=moves, insertion=HOLD.get(name), thumb=thumb)
-    commands = [line for line in (folder / "app.log").read_text().splitlines() if line.startswith("move ")]
+    if backend == "web":
+        def option(value):
+            return "None" if value is None else f"Some({value})"
+
+        commands = [f"move {m['row']} {option(m['parent'])} {option(m['before'])}"
+                    for m in json.loads((folder / "moves.json").read_text())]
+    else:
+        commands = [line for line in (folder / "app.log").read_text().splitlines() if line.startswith("move ")]
     assert commands == [
         "move 2 None Some(3)",  # menu down
         "move 2 None Some(1)",  # menu up
@@ -224,7 +251,7 @@ def verify_edits(folder, reference, backend, scale, dark):
     return frames
 
 
-def check_drop_frames(folder, conditions):
+def check_drop_frames(folder, conditions, scale=1):
     # Older Mac archives predate the second sample. A partial new set
     # must never be accepted as a complete comparison.
     if not any(name.endswith("-idle.png") for name in conditions):
@@ -234,15 +261,15 @@ def check_drop_frames(folder, conditions):
         assert conditions[idle + ".png"] == conditions[name + ".png"], (folder, name, "window changed")
         # Ignore the title bar and toolbar. Compare all rows, including
         # clipping, the drop indicator and the scroll thumb.
-        early = read_rgb(folder, name)[-236:]
-        late = read_rgb(folder, idle)[-236:]
+        early = read_rgb(folder, name)[-round(236 * scale):]
+        late = read_rgb(folder, idle)[-round(236 * scale):]
         assert np.array_equal(early, late), (folder, name, "row pixels changed after drop")
 
 
 def verify(folder, reference, backend, dark=False, scale=1):
     native = read(reference, STEPS)
     assert [s["selection"] for s in native] == SELECTIONS, reference
-    steps = STEPS + EXTRA if backend in ("x11", "wayland") else STEPS
+    steps = STEPS + EXTRA if backend in ("x11", "wayland", "web") else STEPS
     actual = read(folder, steps)
     if backend == "mac":
         conditions = json.loads((folder / "conditions.json").read_text())
@@ -276,7 +303,7 @@ def verify(folder, reference, backend, dark=False, scale=1):
         else:
             assert thumb == frames["reset" if name == "thumb-top" else "back"]["thumb"], name
         if backend != "mac":
-            accessibility(row, shown, selected, widths, scale, backend == "windows")
+            accessibility(row, shown, selected, widths, scale, backend == "windows", backend == "web")
         frames[name] = dict(selection=expected, visible=shown, highlighted=[i for i in shown if i in selected],
                             widths=widths, thumb=thumb)
     edits = verify_edits(folder, reference, backend, scale, dark)
@@ -288,11 +315,27 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--check-recorded", action="store_true")
+    source.add_argument("--web", nargs=3, metavar=("FOLDER", "THEME", "SCALE"))
     for platform in ("mac", "windows", "x11", "wayland"):
         source.add_argument("--" + platform, type=Path)
     parser.add_argument("--reference", type=Path, help="Override the SwiftUI capture root")
     args = parser.parse_args()
     reference = args.reference or args.mac or ROOT / "mac"
+    if args.web:
+        path, theme, factor = args.web
+        folder, scale = Path(path), int(factor)
+        assert theme in ("light", "dark") and scale in (1, 2)
+        result = verify(folder, reference / theme / "swiftui", "web", theme == "dark", scale)
+        conditions = json.loads((folder / "conditions.json").read_text())
+        assert any(name.endswith("-idle.png") for name in conditions)
+        check_drop_frames(folder, conditions, scale)
+        frames, edits = result["frames"], result["edits"]
+        print(json.dumps(dict(steps=len(frames), edits=len(edits), callbacks=edits["blocked"]["moves"],
+                              thumb=[frames[name]["thumb"] for name in ("initial", "child", "last")],
+                              columns=[x["widths"] for x in (frames["wider"], edits["hidden"], edits["shown"])],
+                              range=frames["range"]["highlighted"], branch=edits["branch"]["visible"],
+                              insertions=[edits[name]["insertion"] for name in HOLD])))
+        raise SystemExit
     for platform in ("mac", "windows", "x11", "wayland"):
         path = getattr(args, platform)
         if not path and not args.check_recorded:
