@@ -325,7 +325,7 @@
     },
     "webkit": {
       "version": "27.2",
-      "route": "click search, Down, click Place actions",
+      "route": "Tab to search, type p, Down, Tab to Place actions, Space and Return",
       "steps": {
         "find": {
           "target": "Find places",
@@ -349,6 +349,18 @@
           "target": "Pine",
           "utterances": [
             "Pine."
+          ]
+        },
+        "menu-link": {
+          "target": "New library tab",
+          "utterances": [
+            "New library tab link."
+          ]
+        },
+        "menu-trigger": {
+          "target": "Place actions",
+          "utterances": [
+            "Place actions combo box Place actions."
           ]
         },
         "menu": {
@@ -385,6 +397,18 @@
           "target": "Pine",
           "utterances": [
             "Pine."
+          ]
+        },
+        "reopen-link": {
+          "target": "New library tab",
+          "utterances": [
+            "New library tab link."
+          ]
+        },
+        "reopen-trigger": {
+          "target": "Place actions",
+          "utterances": [
+            "Place actions combo box Place actions."
           ]
         },
         "reopen": {

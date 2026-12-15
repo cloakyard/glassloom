@@ -59,15 +59,6 @@ async function replay(engine, dir) {
     await find.waitFor();
     const id = x("search", "--onlyvisible", "--name", "Place Library").split("\n").at(-1);
 
-    // A synthetic DOM click doesn't transfer GTK focus from MiniBrowser's address bar.
-    async function point(control) {
-      x("windowfocus", "--sync", id);
-      await control.scrollIntoViewIfNeeded();
-      const box = await control.boundingBox();
-      const bar = +x("getwindowgeometry", "--shell", id).match(/HEIGHT=(\d+)/)[1] - await page.evaluate(() => innerHeight);
-      x("mousemove", "--window", id, String(Math.floor(box.x + box.width / 2)),
-        String(Math.floor(bar + box.y + box.height / 2)), "click", "1");
-    }
     async function step(name, action, expected, label) {
       const start = Date.now();
       if (typeof action === "string") key(action);
@@ -81,20 +72,26 @@ async function replay(engine, dir) {
     await wait(3600);
     const list = "[role=listbox]";
     x("windowfocus", "--sync", id);
-    if (engine !== webkit) {
-      await page.locator("[data-open-settings]").focus();
-      await wait(500);
-    }
-    await step("find", engine === webkit ? () => point(find) : "Tab", "input[type=search]", "Find places");
+    const startButton = page.locator("[data-open-settings]");
+    if (engine === webkit) {
+      // A DOM focus call alone doesn't transfer focus from MiniBrowser's address bar.
+      for (let i = 0; i < 20; i++) {
+        key("Tab");
+        await wait(320);
+        if (await startButton.evaluate(el => document.hasFocus() && document.activeElement === el)) break;
+      }
+      assert(await startButton.evaluate(el => document.hasFocus() && document.activeElement === el));
+    } else await startButton.focus();
+    await wait(650);
+    await step("find", "Tab", "input[type=search]", "Find places");
     assert(await page.evaluate(() => document.hasFocus()));
     // MiniBrowser can otherwise leave Orca in browse mode and consume Down.
     if (engine === webkit) {
       await step("sticky", () => x("keydown", "Insert", "key", "--delay", "140", "a", "a", "keyup", "Insert"),
         "input[type=search]", "Focus mode is sticky");
     }
-    // Avoid the reader's single-letter navigation. The separate XIM
-    // replay exercises keyboard editing with the input method active.
-    await find.fill("p");
+    if (engine === webkit) key("p");
+    else await find.fill("p"); // Avoid single-letter commands outside sticky focus mode.
     await page.waitForFunction(() => document.querySelector("[data-count]").textContent === "1 place");
     assert.equal(await find.inputValue(), "p");
     await wait(500);
@@ -102,8 +99,14 @@ async function replay(engine, dir) {
     await step("select", "Down", list, "Pine");
     assert.equal(await page.locator("[data-title]").textContent(), "Pine");
     // The GTK MiniBrowser can take Shift+F10 for its own location entry.
-    const menu = engine === webkit ? () => point(page.locator("[data-actions]")) : "shift+F10";
-    await step("menu", menu, "[data-review]", "Mark for review");
+    async function menu(name, activate) {
+      if (engine === webkit) {
+        await step(name + "-link", "Tab", '[aria-label="New library tab"]', "New library tab");
+        await step(name + "-trigger", "Tab", "[data-actions]", "Place actions");
+      }
+      await step(name, engine === webkit ? activate : "shift+F10", "[data-review]", "Mark for review");
+    }
+    await menu("menu", "space");
     await step("review", "Return", "[data-accept]", "Review Pine");
     await step("return", "Escape", list, "Pine");
     await step("settings", "ctrl+comma", "[name=profile]", "Profile");
@@ -135,7 +138,7 @@ async function replay(engine, dir) {
 
     // Reuse the same target as the review alert. A cached accessible
     // prompt must never suggest this destructive action is another review.
-    await step("reopen", menu, "[data-review]", "Mark for review");
+    await menu("reopen", "Return");
     await step("remove", "Down", "[data-remove]", "Remove place");
     await step("question", "Return", "#question", "Remove Pine");
     await step("cancel", "Tab", "[data-cancel]", "Cancel");
@@ -177,7 +180,7 @@ async function replay(engine, dir) {
     console.log(engine.name(), name, matches[0]?.slice(0, 75) || "(no matching utterance)");
   }
   for (const [name, result] of Object.entries(steps)) assert(result.utterances.length, engine.name() + " missed " + name);
-  return {version: browser.version(), route: engine === webkit ? "click search, Down, click Place actions" : "Down and Shift+F10",
+  return {version: browser.version(), route: engine === webkit ? "Tab to search, type p, Down, Tab to Place actions, Space and Return" : "Down and Shift+F10",
     steps, zoom, reset: true};
 }
 
