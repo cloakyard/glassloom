@@ -4,6 +4,48 @@
 }
 .gl-material-secondary { color: var(--gl-material-secondary, CanvasText); }
 
+.gl-popover {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  box-sizing: border-box;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  padding: 14px;
+  background: var(--gl-panel, Canvas);
+  color: var(--gl-ink, CanvasText);
+  border-radius: 18px;
+  border: 1px solid light-dark(#0002, #fff3);
+  box-shadow: 0 6px 16px #0002;
+}
+.gl-popover::backdrop { background: transparent; }
+.gl-color-picker { width: max(264px, 16rem); font-size: .875rem; }
+.gl-color-picker label:not([hidden]) {
+  margin-block: 8px;
+  display: grid;
+  grid-template-columns: 4em 1fr 2em;
+  align-items: center;
+  gap: .4em;
+}
+.gl-color-picker span { text-align: end; font-variant-numeric: tabular-nums; }
+.gl-color-picker input { width: 100%; min-width: 0; height: 24px; margin: 0; }
+.gl-color-picker > div { display: flex; justify-content: end; flex-wrap: wrap; gap: .5em; }
+.gl-color-picker button {
+  padding: 6px 14px;
+  font: inherit;
+  color: inherit;
+  background: light-dark(#0001, #fff2);
+  border-radius: 15px;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.gl-color-picker button:last-child { color: white; background: #185aca; }
+@media (max-width: 32rem) {
+  .gl-color-picker label:not([hidden]) { grid-template-columns: 1fr auto; }
+  .gl-color-picker input { grid-column: 1 / -1; grid-row: 2; }
+}
+
 /* Logical axes follow the host's writing mode and text direction. */
 .gl-row:where(:not([hidden])), .gl-column:where(:not([hidden])) {
   display: flex;
