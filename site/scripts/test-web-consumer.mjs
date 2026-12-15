@@ -151,6 +151,49 @@ try {
           }, "/demo/" + version + "/index.mjs");
           assert.deepEqual(search, {cap: 8, reset: true, marked: true, submissions: [["new", "Lake 7"]],
             edits: ["L", "L", "Lake 7", "湖"]});
+          const adaptive = await page.evaluate(async src => {
+            const {mountGeometryReader, mountViewThatFits} = await import(src);
+            const region = document.body.appendChild(document.createElement("div"));
+            region.style.cssText = "position:fixed;inset:40px auto auto 20px;width:200px;height:80px;overflow:auto";
+            region.innerHTML = '<div style="width:380px;height:270px;padding:12px"><div style="width:160px;height:44px">' +
+              '<div><input style="width:140px;box-sizing:border-box" data-fit-focus="note"></div>' +
+              '<div><button data-fit-focus="note">Edit</button></div></div></div>';
+            const slot = region.firstChild.firstChild;
+            const field = slot.querySelector("input");
+            const fit = mountViewThatFits(slot, {axis: "horizontal"});
+            const frames = [];
+            const reader = mountGeometryReader(slot, (g, parent) => {
+              const {x, y} = g.relativeTo(parent);
+              frames.push([g.frame.x, g.frame.y, x, y, g.local.x, g.local.y, g.local.width]);
+            }, {relativeTo: region});
+            const settle = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            field.value = "unsaved";
+            field.focus();
+            field.setSelectionRange(1, 4);
+            region.scrollTo(6, 9);
+            await settle();
+            const scrolled = frames.at(-1);
+            slot.style.transform = "translate(3px, 8px)";
+            reader.refresh();
+            const moved = frames.at(-1);
+            slot.style.width = "139px";
+            await settle();
+            const compact = fit.selected === document.activeElement && fit.selected.tagName === "BUTTON";
+            slot.style.width = "140px";
+            await settle();
+            const restored = [field === document.activeElement, field.value, field.selectionStart, field.selectionEnd];
+            const count = frames.length;
+            reader.destroy();
+            fit.destroy();
+            region.scrollTo(0, 0);
+            slot.style.width = "80px";
+            await settle();
+            const released = count === frames.length && !slot.querySelector("[inert]");
+            region.remove();
+            return {scrolled, moved, compact, restored, released};
+          }, "/demo/" + version + "/index.mjs");
+          assert.deepEqual(adaptive, {scrolled: [26, 43, 6, 3, 0, 0, 160], moved: [29, 51, 9, 11, 0, 0, 160],
+            compact: true, restored: [true, "unsaved", 1, 4], released: true});
           const paints = await page.evaluate(async src => {
             const {mountSurface, materialLayer, shapeLayer} = await import(src);
             const append = tag => document.body.appendChild(document.createElement(tag));

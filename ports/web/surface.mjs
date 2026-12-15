@@ -1,3 +1,4 @@
+import {readGeometry} from "./adaptive.mjs";
 import {createGlassRenderer} from "./glass.mjs";
 import {materialPaint} from "./material.mjs";
 
@@ -71,9 +72,10 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, materi
   }
   function paint() {
     frame = 0;
-    const area = art.getBoundingClientRect();
+    const backdrop = readGeometry(art);
+    const area = backdrop.frame;
     if (!area.width || !area.height) return;
-    const scale = Math.min(devicePixelRatio, 3);
+    const scale = Math.min(backdrop.scaleFactor, 3);
     const w = Math.round(area.width * scale), h = Math.round(area.height * scale);
     if (art.width !== w || art.height !== h) { art.width = w; art.height = h; }
     paintBackdrop(art, dark.matches);
@@ -83,9 +85,13 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, materi
       try {
         const stack = [];
         for (const anchor of layers) {
-          const box = anchor.target.getBoundingClientRect();
+          // Inactive fit choices stay measurable but must leave no glass behind.
+          if (anchor.target.closest("[data-gl-fit] > [inert]")) continue;
+          const anchorGeometry = readGeometry(anchor.target);
+          const box = anchorGeometry.frame;
           if (!box.width || !box.height) continue;
-          stack.push({...anchor.material(box, scale, dark.matches), x: box.left - area.left, y: box.top - area.top,
+          const {x, y} = anchorGeometry.relativeTo(backdrop);
+          stack.push({...anchor.material(box, scale, dark.matches), x, y,
             width: box.width, height: box.height, scale, dark: dark.matches, contrast: contrast.matches});
         }
         renderer.draw(art, stack);

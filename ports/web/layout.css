@@ -241,3 +241,26 @@
 }
 .gl-unavailable > * { min-inline-size: 0; max-inline-size: 100%; margin: 0; }
 .gl-unavailable [data-query] { unicode-bidi: isolate; }
+
+/* Each alternative measures at its intrinsic size on the requested axes.
+   The chosen fallback can paint and receive input outside a small slot. */
+[data-gl-fit]:not([hidden]) {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+[data-gl-fit] > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template: max-content / max-content;
+  place-content: unsafe center;
+  place-items: unsafe center;
+}
+[data-gl-fit="horizontal"] > * { grid-template-rows: 100%; }
+[data-gl-fit="vertical"] > * { grid-template-columns: 100%; }
+[data-gl-fit] > [inert] {
+  visibility: hidden;
+  pointer-events: none;
+  overflow: clip;
+}
