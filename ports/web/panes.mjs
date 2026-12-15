@@ -98,7 +98,7 @@ export function mountSplitPanes(root, {axis = "horizontal", min = 0, secondMin =
     first.id = id;
   }
   const divider = root.ownerDocument.createElement("div");
-  divider.className = "gl-divider";
+  divider.className = "gl-splitter";
   divider.setAttribute("aria-label", label);
   root.dataset.glSplit = axis;
   first.after(divider);

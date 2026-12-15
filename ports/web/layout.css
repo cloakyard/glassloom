@@ -393,8 +393,8 @@
 [data-gl-split="vertical"]:not([hidden]) {
   grid-template-rows: var(--gl-leading) 1px minmax(var(--gl-trailing-min), 1fr);
 }
-[data-gl-split] > :not(.gl-divider) { min-width: 0; min-height: 0; overflow: clip; }
-.gl-divider {
+[data-gl-split] > :not(.gl-splitter) { min-width: 0; min-height: 0; overflow: clip; }
+.gl-splitter {
   position: relative;
   background: var(--gl-rule, light-dark(#e5e5e5, #393939));
   touch-action: none;
@@ -402,14 +402,14 @@
   outline: none;
   z-index: 1;
 }
-.gl-divider::before { content: ""; position: absolute; }
-.gl-divider[aria-orientation=vertical]::before { inset: 0 -3px; cursor: col-resize; }
-.gl-divider[aria-orientation=horizontal]::before { inset: -3px 0; cursor: row-resize; }
-.gl-divider:is(:focus-visible, [data-keyboard])::before { background: var(--gl-focus, #007aff66); }
+.gl-splitter::before { content: ""; position: absolute; }
+.gl-splitter[aria-orientation=vertical]::before { inset: 0 -3px; cursor: col-resize; }
+.gl-splitter[aria-orientation=horizontal]::before { inset: -3px 0; cursor: row-resize; }
+.gl-splitter:is(:focus-visible, [data-keyboard])::before { background: var(--gl-focus, #007aff66); }
 /* Chromium snaps grid edges to whole CSS pixels even at 2×. Start the
    rule and the adjacent pane on an integer, then paint the half pixel. */
 @media (min-resolution: 2dppx) {
-  [data-gl-split="horizontal"][data-gl-half] > .gl-divider,
+  [data-gl-split="horizontal"][data-gl-half] > .gl-splitter,
   [data-gl-split="horizontal"][data-gl-half]:dir(ltr) > :last-child,
   [data-gl-split="horizontal"][data-gl-half]:dir(rtl) > :first-child {
     position: relative;
@@ -423,8 +423,8 @@
   }
 }
 @media (forced-colors: active) {
-  .gl-divider { background: CanvasText; forced-color-adjust: none; }
-  .gl-divider:is(:focus-visible, [data-keyboard])::before { background: Highlight; }
+  .gl-splitter { background: CanvasText; forced-color-adjust: none; }
+  .gl-splitter:is(:focus-visible, [data-keyboard])::before { background: Highlight; }
 }
 
 [data-gl-arrangement] { position: relative; overflow: clip; }
