@@ -1,0 +1,491 @@
+{
+  "chromium": {
+    "version": "160.0.8195.19",
+    "light1x": {
+      "renderer": "WebGPU · Shared glass shader",
+      "frames": 60,
+      "focusChecks": 60,
+      "changedAreaPt2": {
+        "firstCalendar": 11112,
+        "secondCalendar": 25069,
+        "titleMenu": 4339,
+        "typeahead": 3876,
+        "pointerHelp": 42972,
+        "keyboardHelp": 42972,
+        "newTerm": 480
+      },
+      "desktopOffsetPt": {
+        "2024-01-31": [
+          0.36,
+          0.08
+        ],
+        "2024-02-01": [
+          0.8,
+          0
+        ],
+        "2024-02-27": [
+          0.84,
+          -0.04
+        ],
+        "2024-02-29": [
+          0.9,
+          0.05
+        ],
+        "2024-03-01": [
+          -0.19,
+          0.02
+        ],
+        "2024-03-15": [
+          -0.29,
+          0.06
+        ]
+      }
+    },
+    "light2x": {
+      "renderer": "Opaque · WebGPU unavailable",
+      "frames": 60,
+      "focusChecks": 60,
+      "changedAreaPt2": {
+        "firstCalendar": 0,
+        "secondCalendar": 0,
+        "titleMenu": 3930,
+        "typeahead": 3876,
+        "pointerHelp": 10763.5,
+        "keyboardHelp": 10763.5,
+        "newTerm": 392
+      },
+      "desktopOffsetPt": {
+        "2024-01-31": [
+          0.33,
+          -0.04
+        ],
+        "2024-02-01": [
+          0.81,
+          -0.04
+        ],
+        "2024-02-27": [
+          0.77,
+          -0.14
+        ],
+        "2024-02-29": [
+          0.87,
+          -0.03
+        ],
+        "2024-03-01": [
+          -0.21,
+          -0.05
+        ],
+        "2024-03-15": [
+          -0.3,
+          -0.07
+        ]
+      }
+    },
+    "dark1x": {
+      "renderer": "Opaque · WebGPU unavailable",
+      "frames": 60,
+      "focusChecks": 60,
+      "changedAreaPt2": {
+        "firstCalendar": 0,
+        "secondCalendar": 0,
+        "titleMenu": 4358,
+        "typeahead": 3713,
+        "pointerHelp": 42928,
+        "keyboardHelp": 42928,
+        "newTerm": 489
+      },
+      "desktopOffsetPt": {
+        "2024-01-31": [
+          0.36,
+          0.08
+        ],
+        "2024-02-01": [
+          0.8,
+          0
+        ],
+        "2024-02-27": [
+          0.84,
+          -0.04
+        ],
+        "2024-02-29": [
+          0.9,
+          0.05
+        ],
+        "2024-03-01": [
+          -0.19,
+          0.02
+        ],
+        "2024-03-15": [
+          -0.29,
+          0.06
+        ]
+      }
+    },
+    "dark2x": {
+      "renderer": "Opaque · WebGPU unavailable",
+      "frames": 60,
+      "focusChecks": 60,
+      "changedAreaPt2": {
+        "firstCalendar": 0,
+        "secondCalendar": 0,
+        "titleMenu": 4348,
+        "typeahead": 3635.5,
+        "pointerHelp": 43147,
+        "keyboardHelp": 43145.25,
+        "newTerm": 396.75
+      },
+      "desktopOffsetPt": {
+        "2024-01-31": [
+          0.33,
+          -0.04
+        ],
+        "2024-02-01": [
+          0.81,
+          -0.04
+        ],
+        "2024-02-27": [
+          0.77,
+          -0.14
+        ],
+        "2024-02-29": [
+          0.87,
+          -0.03
+        ],
+        "2024-03-01": [
+          -0.21,
+          -0.05
+        ],
+        "2024-03-15": [
+          -0.3,
+          -0.07
+        ]
+      }
+    }
+  },
+  "firefox": {
+    "version": "162.0",
+    "light1x": {
+      "renderer": "Opaque · WebGPU unavailable",
+      "frames": 60,
+      "focusChecks": 60,
+      "changedAreaPt2": {
+        "firstCalendar": 0,
+        "secondCalendar": 0,
+        "titleMenu": 3948,
+        "typeahead": 3876,
+        "pointerHelp": 12619,
+        "keyboardHelp": 12768,
+        "newTerm": 268
+      },
+      "desktopOffsetPt": {
+        "2024-01-31": [
+          0.28,
+          -0.09
+        ],
+        "2024-02-01": [
+          0.82,
+          -0.09
+        ],
+        "2024-02-27": [
+          0.82,
+          -0.14
+        ],
+        "2024-02-29": [
+          0.89,
+          -0.03
+        ],
+        "2024-03-01": [
+          -0.21,
+          -0.1
+        ],
+        "2024-03-15": [
+          -0.23,
+          -0.12
+        ]
+      }
+    },
+    "light2x": {
+      "renderer": "Opaque · WebGPU unavailable",
+      "frames": 60,
+      "focusChecks": 60,
+      "changedAreaPt2": {
+        "firstCalendar": 0,
+        "secondCalendar": 0,
+        "titleMenu": 3911.5,
+        "typeahead": 3876,
+        "pointerHelp": 11554,
+        "keyboardHelp": 11705.25,
+        "newTerm": 289.25
+      },
+      "desktopOffsetPt": {
+        "2024-01-31": [
+          0.31,
+          -0.1
+        ],
+        "2024-02-01": [
+          0.29,
+          -0.1
+        ],
+        "2024-02-27": [
+          0.22,
+          -0.14
+        ],
+        "2024-02-29": [
+          0.28,
+          -0.05
+        ],
+        "2024-03-01": [
+          -0.19,
+          -0.11
+        ],
+        "2024-03-15": [
+          -0.24,
+          -0.14
+        ]
+      }
+    },
+    "dark1x": {
+      "renderer": "Opaque · WebGPU unavailable",
+      "frames": 60,
+      "focusChecks": 60,
+      "changedAreaPt2": {
+        "firstCalendar": 0,
+        "secondCalendar": 0,
+        "titleMenu": 4357,
+        "typeahead": 3699,
+        "pointerHelp": 42770,
+        "keyboardHelp": 42763,
+        "newTerm": 267
+      },
+      "desktopOffsetPt": {
+        "2024-01-31": [
+          0.28,
+          -0.09
+        ],
+        "2024-02-01": [
+          0.8,
+          -0.13
+        ],
+        "2024-02-27": [
+          0.8,
+          -0.18
+        ],
+        "2024-02-29": [
+          0.89,
+          -0.04
+        ],
+        "2024-03-01": [
+          -0.23,
+          -0.13
+        ],
+        "2024-03-15": [
+          -0.25,
+          -0.16
+        ]
+      }
+    },
+    "dark2x": {
+      "renderer": "Opaque · WebGPU unavailable",
+      "frames": 60,
+      "focusChecks": 60,
+      "changedAreaPt2": {
+        "firstCalendar": 0,
+        "secondCalendar": 0,
+        "titleMenu": 4351,
+        "typeahead": 3634,
+        "pointerHelp": 43073.5,
+        "keyboardHelp": 43082.5,
+        "newTerm": 289.5
+      },
+      "desktopOffsetPt": {
+        "2024-01-31": [
+          0.31,
+          -0.1
+        ],
+        "2024-02-01": [
+          0.3,
+          -0.09
+        ],
+        "2024-02-27": [
+          0.23,
+          -0.14
+        ],
+        "2024-02-29": [
+          0.28,
+          -0.05
+        ],
+        "2024-03-01": [
+          -0.18,
+          -0.1
+        ],
+        "2024-03-15": [
+          -0.23,
+          -0.14
+        ]
+      }
+    }
+  },
+  "webkit": {
+    "version": "27.2",
+    "light1x": {
+      "renderer": "Opaque · WebGPU unavailable",
+      "frames": 60,
+      "focusChecks": 60,
+      "changedAreaPt2": {
+        "firstCalendar": 0,
+        "secondCalendar": 0,
+        "titleMenu": 3932,
+        "typeahead": 3876,
+        "pointerHelp": 12757,
+        "keyboardHelp": 12757,
+        "newTerm": 299
+      },
+      "desktopOffsetPt": {
+        "2024-01-31": [
+          0.25,
+          -0.12
+        ],
+        "2024-02-01": [
+          0.82,
+          -0.16
+        ],
+        "2024-02-27": [
+          0.82,
+          -0.22
+        ],
+        "2024-02-29": [
+          0.9,
+          -0.11
+        ],
+        "2024-03-01": [
+          -0.21,
+          -0.17
+        ],
+        "2024-03-15": [
+          -0.23,
+          -0.2
+        ]
+      }
+    },
+    "light2x": {
+      "renderer": "Opaque · WebGPU unavailable",
+      "frames": 60,
+      "focusChecks": 60,
+      "changedAreaPt2": {
+        "firstCalendar": 0,
+        "secondCalendar": 0,
+        "titleMenu": 3903.5,
+        "typeahead": 3876,
+        "pointerHelp": 11712.75,
+        "keyboardHelp": 11712.75,
+        "newTerm": 289.25
+      },
+      "desktopOffsetPt": {
+        "2024-01-31": [
+          0.31,
+          -0.1
+        ],
+        "2024-02-01": [
+          0.29,
+          -0.11
+        ],
+        "2024-02-27": [
+          0.22,
+          -0.15
+        ],
+        "2024-02-29": [
+          0.27,
+          -0.07
+        ],
+        "2024-03-01": [
+          -0.18,
+          -0.11
+        ],
+        "2024-03-15": [
+          -0.23,
+          -0.15
+        ]
+      }
+    },
+    "dark1x": {
+      "renderer": "Opaque · WebGPU unavailable",
+      "frames": 60,
+      "focusChecks": 60,
+      "changedAreaPt2": {
+        "firstCalendar": 0,
+        "secondCalendar": 0,
+        "titleMenu": 3949,
+        "typeahead": 3795,
+        "pointerHelp": 12689,
+        "keyboardHelp": 12689,
+        "newTerm": 298
+      },
+      "desktopOffsetPt": {
+        "2024-01-31": [
+          0.28,
+          -0.17
+        ],
+        "2024-02-01": [
+          0.82,
+          -0.16
+        ],
+        "2024-02-27": [
+          0.82,
+          -0.22
+        ],
+        "2024-02-29": [
+          0.9,
+          -0.11
+        ],
+        "2024-03-01": [
+          -0.21,
+          -0.17
+        ],
+        "2024-03-15": [
+          -0.23,
+          -0.2
+        ]
+      }
+    },
+    "dark2x": {
+      "renderer": "Opaque · WebGPU unavailable",
+      "frames": 60,
+      "focusChecks": 60,
+      "changedAreaPt2": {
+        "firstCalendar": 0,
+        "secondCalendar": 0,
+        "titleMenu": 3891.5,
+        "typeahead": 3682.5,
+        "pointerHelp": 11694,
+        "keyboardHelp": 11694,
+        "newTerm": 288.75
+      },
+      "desktopOffsetPt": {
+        "2024-01-31": [
+          0.31,
+          -0.12
+        ],
+        "2024-02-01": [
+          0.3,
+          -0.08
+        ],
+        "2024-02-27": [
+          0.23,
+          -0.13
+        ],
+        "2024-02-29": [
+          0.28,
+          -0.04
+        ],
+        "2024-03-01": [
+          -0.18,
+          -0.09
+        ],
+        "2024-03-15": [
+          -0.23,
+          -0.13
+        ]
+      }
+    }
+  }
+}

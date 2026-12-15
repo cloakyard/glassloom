@@ -8,7 +8,8 @@ async function start({page, origin, x, key, step, engine}, route, title, selecto
   await page.goto(new URL("/showcase/" + route + "/", origin).href);
   const first = page.locator(selector);
   await first.waitFor();
-  await wait(5300);
+  // Let Orca finish its page-load summary of both months before switching modes.
+  await wait(route === "almanac" ? 12000 : 5300);
   const id = x("search", "--onlyvisible", "--name", title).split("\n").at(-1);
   x("windowfocus", "--sync", id);
   if (engine === "webkit") {
@@ -22,6 +23,49 @@ async function start({page, origin, x, key, step, engine}, route, title, selecto
   await wait(1200);
   await step("sticky", () => x("keydown", "Insert", "key", "--delay", "140", "a", "a", "keyup", "Insert"),
     selector, "Focus mode is sticky");
+}
+
+export async function checkAlmanacAccess(context) {
+  const {page, step} = context;
+  await start(context, "almanac", "Almanac", "#term");
+  const nativeFocus = {};
+  async function control(name, chord, selector, label, pressed) {
+    await step(name, chord, pressed == null ? selector : selector + "[aria-pressed=" + pressed + "]", label);
+    // Page changes replace the day buttons. Inspect the newly focused
+    // native object as well as Orca's speech, including on a repeated date.
+    const nodes = JSON.parse(execFileSync(process.env.ATSPI_PYTHON || "python3", ["-c", `
+import json
+from atspi_fixture import Atspi, descendants
+print(json.dumps([dict(name=n.get_name(), role=n.get_role_name(),
+                       pressed=n.get_state_set().contains(Atspi.StateType.PRESSED))
+    for n in descendants(Atspi.get_desktop(0))
+    if n.get_state_set().contains(Atspi.StateType.FOCUSED)
+    and n.get_role() in (Atspi.Role.PUSH_BUTTON, Atspi.Role.TOGGLE_BUTTON)]))
+`], {cwd: new URL("../../ports/linux/", import.meta.url), encoding: "utf8", timeout: 10000}));
+    const target = await page.locator(selector).getAttribute("aria-label");
+    assert.deepEqual(nodes.map(n => [n.name, n.pressed]), [[target, pressed ?? false]], JSON.stringify(nodes));
+    nativeFocus[name] = nodes[0];
+  }
+  await step("menu", "space", '[role=menuitemradio][aria-checked=true]', "Winter studio");
+  await step("find", "s", '[role=menuitemradio][aria-checked=false]', "Spring studio");
+  await step("title", "Escape", "#term", "Winter studio");
+  await step("density", "Tab", "#density", "Desktop");
+  await step("help", "Tab", "#help", "Calendar help");
+  await step("done", "Return", "#done", "Done");
+  await step("dismiss", "Escape", "#help", "Calendar help");
+  await step("next", "Tab", "#arrival .gl-calendar-forward", "Next month");
+  await control("leap", "Return", '#arrival [data-date="2024-02-29"]', "February 29, 2024", false);
+  const date = '#arrival [data-date="2024-02-27"]';
+  await step("skip", "Left", date, "February 27, 2024");
+  await control("choose", "Return", date, "pressed", true);
+  assert.equal(await page.locator("#arrival-date").innerText(), "2024-02-27");
+  await step("previous", "Tab", "#sessions .gl-calendar-back", "Previous month");
+  await control("forward", "Tab", "#sessions .gl-calendar-forward", "Next month");
+  const session = '#sessions [data-date="2024-02-06"]';
+  await control("session", "Tab", session, "February 6, 2024", true);
+  await control("remove", "space", session, "not pressed", false);
+  assert.equal(await page.locator("#sessions").getAttribute("data-selection"), "2024-02-21");
+  return {arrival: "2024-02-27", remainingSessions: ["2024-02-21"], nativeFocus};
 }
 
 export async function checkSplitAccess(context) {
