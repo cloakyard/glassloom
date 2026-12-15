@@ -1,0 +1,689 @@
+{
+  "chromium": {
+    "version": "160.0.8195.19",
+    "surface": "WebGPU",
+    "scale": 2,
+    "light": {
+      "geometry": {
+        "score": {
+          "max_edge_error_pt": 0.5,
+          "max_divider_error_pt": 0.5,
+          "max_contrast_error": 0,
+          "restored": true
+        },
+        "hits": [
+          "mint",
+          "blue",
+          "coral",
+          "mint"
+        ],
+        "dividers": {
+          "row": {
+            "center_pt": 184.5,
+            "thickness_pt": 1,
+            "contrast": 23
+          },
+          "column": {
+            "center_pt": 153.5,
+            "thickness_pt": 1,
+            "contrast": 23
+          },
+          "glass": {
+            "center_pt": 270.5,
+            "thickness_pt": 1,
+            "contrast": 15.33
+          }
+        },
+        "spacers_pt": {
+          "wide": [
+            92,
+            92
+          ],
+          "compact": [
+            24,
+            12
+          ],
+          "restored": [
+            92,
+            92
+          ]
+        }
+      },
+      "styles": [
+        {
+          "name": "Bookmarks",
+          "icon": [
+            14,
+            14
+          ],
+          "title": true,
+          "gap": 8
+        },
+        {
+          "name": "Downloads",
+          "icon": [
+            0,
+            0
+          ],
+          "title": true,
+          "gap": null
+        },
+        {
+          "name": "Favorites",
+          "icon": [
+            14,
+            14
+          ],
+          "title": false,
+          "gap": null
+        }
+      ],
+      "link": {
+        "name": "Field notes",
+        "swiftui": {
+          "space": true,
+          "enter": false
+        },
+        "web": {
+          "space": false,
+          "enter": true,
+          "disabledHref": null,
+          "destinations": [
+            "#lakeside",
+            "#ridge"
+          ]
+        }
+      },
+      "metrics": [
+        {
+          "text": "Selected: Lake",
+          "height": 24,
+          "swiftuiWidth": 128.5,
+          "webWidth": 133.33
+        },
+        {
+          "text": "4 places",
+          "height": 16,
+          "swiftuiWidth": 51.5,
+          "webWidth": 49.27
+        }
+      ],
+      "lines": {
+        "wide": 2,
+        "narrow": 4,
+        "truncated": 1,
+        "doubledAt320": 7
+      }
+    },
+    "dark": {
+      "geometry": {
+        "score": {
+          "max_edge_error_pt": 0.5,
+          "max_divider_error_pt": 0.5,
+          "max_contrast_error": 1.34,
+          "restored": true
+        },
+        "hits": [
+          "mint",
+          "blue",
+          "coral",
+          "mint"
+        ],
+        "dividers": {
+          "row": {
+            "center_pt": 184.5,
+            "thickness_pt": 1,
+            "contrast": 22
+          },
+          "column": {
+            "center_pt": 153.5,
+            "thickness_pt": 1,
+            "contrast": 22
+          },
+          "glass": {
+            "center_pt": 270.5,
+            "thickness_pt": 1,
+            "contrast": 16.67
+          }
+        },
+        "spacers_pt": {
+          "wide": [
+            92,
+            92
+          ],
+          "compact": [
+            24,
+            12
+          ],
+          "restored": [
+            92,
+            92
+          ]
+        }
+      },
+      "styles": [
+        {
+          "name": "Bookmarks",
+          "icon": [
+            14,
+            14
+          ],
+          "title": true,
+          "gap": 8
+        },
+        {
+          "name": "Downloads",
+          "icon": [
+            0,
+            0
+          ],
+          "title": true,
+          "gap": null
+        },
+        {
+          "name": "Favorites",
+          "icon": [
+            14,
+            14
+          ],
+          "title": false,
+          "gap": null
+        }
+      ],
+      "link": {
+        "name": "Field notes",
+        "swiftui": {
+          "space": true,
+          "enter": false
+        },
+        "web": {
+          "space": false,
+          "enter": true,
+          "disabledHref": null,
+          "destinations": [
+            "#lakeside",
+            "#ridge"
+          ]
+        }
+      },
+      "metrics": [
+        {
+          "text": "Selected: Lake",
+          "height": 24,
+          "swiftuiWidth": 128.5,
+          "webWidth": 133.33
+        },
+        {
+          "text": "4 places",
+          "height": 16,
+          "swiftuiWidth": 51.5,
+          "webWidth": 49.27
+        }
+      ],
+      "lines": {
+        "wide": 2,
+        "narrow": 4,
+        "truncated": 1,
+        "doubledAt320": 7
+      }
+    }
+  },
+  "firefox": {
+    "version": "162.0",
+    "surface": "opaque",
+    "scale": 2,
+    "light": {
+      "geometry": {
+        "score": {
+          "max_edge_error_pt": 0.5,
+          "max_divider_error_pt": 0.5,
+          "max_contrast_error": 0,
+          "restored": true
+        },
+        "hits": [
+          "mint",
+          "blue",
+          "coral",
+          "mint"
+        ],
+        "dividers": {
+          "row": {
+            "center_pt": 184,
+            "thickness_pt": 1,
+            "contrast": 23
+          },
+          "column": {
+            "center_pt": 154,
+            "thickness_pt": 1,
+            "contrast": 23
+          },
+          "glass": {
+            "center_pt": 270.5,
+            "thickness_pt": 1,
+            "contrast": 15.33
+          }
+        },
+        "spacers_pt": {
+          "wide": [
+            92,
+            92
+          ],
+          "compact": [
+            24,
+            12
+          ],
+          "restored": [
+            92,
+            92
+          ]
+        }
+      },
+      "styles": [
+        {
+          "name": "Bookmarks",
+          "icon": [
+            14,
+            14
+          ],
+          "title": true,
+          "gap": 8
+        },
+        {
+          "name": "Downloads",
+          "icon": [
+            0,
+            0
+          ],
+          "title": true,
+          "gap": null
+        },
+        {
+          "name": "Favorites",
+          "icon": [
+            14,
+            14
+          ],
+          "title": false,
+          "gap": null
+        }
+      ],
+      "link": {
+        "name": "Field notes",
+        "swiftui": {
+          "space": true,
+          "enter": false
+        },
+        "web": {
+          "space": false,
+          "enter": true,
+          "disabledHref": null,
+          "destinations": [
+            "#lakeside",
+            "#ridge"
+          ]
+        }
+      },
+      "metrics": [
+        {
+          "text": "Selected: Lake",
+          "height": 24,
+          "swiftuiWidth": 128.5,
+          "webWidth": 133.98
+        },
+        {
+          "text": "4 places",
+          "height": 16,
+          "swiftuiWidth": 51.5,
+          "webWidth": 49.52
+        }
+      ],
+      "lines": {
+        "wide": 2,
+        "narrow": 4,
+        "truncated": 1,
+        "doubledAt320": 7
+      }
+    },
+    "dark": {
+      "geometry": {
+        "score": {
+          "max_edge_error_pt": 0.5,
+          "max_divider_error_pt": 0.5,
+          "max_contrast_error": 0.34,
+          "restored": true
+        },
+        "hits": [
+          "mint",
+          "blue",
+          "coral",
+          "mint"
+        ],
+        "dividers": {
+          "row": {
+            "center_pt": 184,
+            "thickness_pt": 1,
+            "contrast": 21
+          },
+          "column": {
+            "center_pt": 154,
+            "thickness_pt": 1,
+            "contrast": 21
+          },
+          "glass": {
+            "center_pt": 270.5,
+            "thickness_pt": 1,
+            "contrast": 15.67
+          }
+        },
+        "spacers_pt": {
+          "wide": [
+            92,
+            92
+          ],
+          "compact": [
+            24,
+            12
+          ],
+          "restored": [
+            92,
+            92
+          ]
+        }
+      },
+      "styles": [
+        {
+          "name": "Bookmarks",
+          "icon": [
+            14,
+            14
+          ],
+          "title": true,
+          "gap": 8
+        },
+        {
+          "name": "Downloads",
+          "icon": [
+            0,
+            0
+          ],
+          "title": true,
+          "gap": null
+        },
+        {
+          "name": "Favorites",
+          "icon": [
+            14,
+            14
+          ],
+          "title": false,
+          "gap": null
+        }
+      ],
+      "link": {
+        "name": "Field notes",
+        "swiftui": {
+          "space": true,
+          "enter": false
+        },
+        "web": {
+          "space": false,
+          "enter": true,
+          "disabledHref": null,
+          "destinations": [
+            "#lakeside",
+            "#ridge"
+          ]
+        }
+      },
+      "metrics": [
+        {
+          "text": "Selected: Lake",
+          "height": 24,
+          "swiftuiWidth": 128.5,
+          "webWidth": 133.98
+        },
+        {
+          "text": "4 places",
+          "height": 16,
+          "swiftuiWidth": 51.5,
+          "webWidth": 49.52
+        }
+      ],
+      "lines": {
+        "wide": 2,
+        "narrow": 4,
+        "truncated": 1,
+        "doubledAt320": 7
+      }
+    }
+  },
+  "webkit": {
+    "version": "27.2",
+    "surface": "opaque",
+    "scale": 2,
+    "light": {
+      "geometry": {
+        "score": {
+          "max_edge_error_pt": 0,
+          "max_divider_error_pt": 0,
+          "max_contrast_error": 0,
+          "restored": true
+        },
+        "hits": [
+          "mint",
+          "blue",
+          "coral",
+          "mint"
+        ],
+        "dividers": {
+          "row": {
+            "center_pt": 184,
+            "thickness_pt": 1,
+            "contrast": 23
+          },
+          "column": {
+            "center_pt": 153.5,
+            "thickness_pt": 1,
+            "contrast": 23
+          },
+          "glass": {
+            "center_pt": 270,
+            "thickness_pt": 1,
+            "contrast": 15.33
+          }
+        },
+        "spacers_pt": {
+          "wide": [
+            92,
+            92
+          ],
+          "compact": [
+            24,
+            12
+          ],
+          "restored": [
+            92,
+            92
+          ]
+        }
+      },
+      "styles": [
+        {
+          "name": "Bookmarks",
+          "icon": [
+            14,
+            14
+          ],
+          "title": true,
+          "gap": 8
+        },
+        {
+          "name": "Downloads",
+          "icon": [
+            0,
+            0
+          ],
+          "title": true,
+          "gap": null
+        },
+        {
+          "name": "Favorites",
+          "icon": [
+            14,
+            14
+          ],
+          "title": false,
+          "gap": null
+        }
+      ],
+      "link": {
+        "name": "Field notes",
+        "swiftui": {
+          "space": true,
+          "enter": false
+        },
+        "web": {
+          "space": false,
+          "enter": true,
+          "disabledHref": null,
+          "destinations": [
+            "#lakeside",
+            "#ridge"
+          ]
+        }
+      },
+      "metrics": [
+        {
+          "text": "Selected: Lake",
+          "height": 24,
+          "swiftuiWidth": 128.5,
+          "webWidth": 134
+        },
+        {
+          "text": "4 places",
+          "height": 16,
+          "swiftuiWidth": 51.5,
+          "webWidth": 49.52
+        }
+      ],
+      "lines": {
+        "wide": 2,
+        "narrow": 4,
+        "truncated": 1,
+        "doubledAt320": 7
+      }
+    },
+    "dark": {
+      "geometry": {
+        "score": {
+          "max_edge_error_pt": 0,
+          "max_divider_error_pt": 0,
+          "max_contrast_error": 0.34,
+          "restored": true
+        },
+        "hits": [
+          "mint",
+          "blue",
+          "coral",
+          "mint"
+        ],
+        "dividers": {
+          "row": {
+            "center_pt": 184,
+            "thickness_pt": 1,
+            "contrast": 21
+          },
+          "column": {
+            "center_pt": 153.5,
+            "thickness_pt": 1,
+            "contrast": 21
+          },
+          "glass": {
+            "center_pt": 270,
+            "thickness_pt": 1,
+            "contrast": 15.67
+          }
+        },
+        "spacers_pt": {
+          "wide": [
+            92,
+            92
+          ],
+          "compact": [
+            24,
+            12
+          ],
+          "restored": [
+            92,
+            92
+          ]
+        }
+      },
+      "styles": [
+        {
+          "name": "Bookmarks",
+          "icon": [
+            14,
+            14
+          ],
+          "title": true,
+          "gap": 8
+        },
+        {
+          "name": "Downloads",
+          "icon": [
+            0,
+            0
+          ],
+          "title": true,
+          "gap": null
+        },
+        {
+          "name": "Favorites",
+          "icon": [
+            14,
+            14
+          ],
+          "title": false,
+          "gap": null
+        }
+      ],
+      "link": {
+        "name": "Field notes",
+        "swiftui": {
+          "space": true,
+          "enter": false
+        },
+        "web": {
+          "space": false,
+          "enter": true,
+          "disabledHref": null,
+          "destinations": [
+            "#lakeside",
+            "#ridge"
+          ]
+        }
+      },
+      "metrics": [
+        {
+          "text": "Selected: Lake",
+          "height": 24,
+          "swiftuiWidth": 128.5,
+          "webWidth": 134
+        },
+        {
+          "text": "4 places",
+          "height": 16,
+          "swiftuiWidth": 51.5,
+          "webWidth": 49.52
+        }
+      ],
+      "lines": {
+        "wide": 2,
+        "narrow": 4,
+        "truncated": 1,
+        "doubledAt320": 7
+      }
+    }
+  }
+}

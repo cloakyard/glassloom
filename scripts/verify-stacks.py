@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure independent SwiftUI and GPUI layout masks in logical points."""
+"""Measure SwiftUI, GPUI and browser layout masks in logical points."""
 import argparse
 import hashlib
 import json
@@ -83,7 +83,7 @@ def inspect(folder, scale, theme, metal=False, hits=None):
     return dict(states=states, hits=hits, restoration_max_rgb=maximum)
 
 
-def compare(native, trial, scale):
+def compare(native, trial, scale, *, css_snap=False):
     edge = rule = contrast = 0
     for state in STATES:
         ref, got = [record["states"][state] for record in (native, trial)]
@@ -95,7 +95,9 @@ def compare(native, trial, scale):
             other = got["dividers"][name]
             rule = max(rule, abs(line["center_pt"]-other["center_pt"]))
             contrast = max(contrast, abs(line["contrast"]-other["contrast"]))
-    assert max(edge, rule) <= (0.5 if scale == 1 else 0), (edge, rule)
+    # Chromium can snap painted edges to CSS pixels even at 2×. The Web
+    # replay checks the fractional DOM coordinates separately before capture.
+    assert max(edge, rule) <= (0.5 if scale == 1 or css_snap else 0), (edge, rule)
     assert contrast <= 4, contrast
     return dict(max_edge_error_pt=edge, max_divider_error_pt=rule,
                 max_contrast_error=round(contrast, 2), restored=trial["restoration_max_rgb"] == 0)
@@ -154,8 +156,16 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--linux", choices=("light", "dark"))
     mode.add_argument("--windows", choices=("light", "dark"))
+    mode.add_argument("--web", choices=("light", "dark"))
     parser.add_argument("--check-recorded", action="store_true")
     args = parser.parse_args()
+    if args.web:
+        native = inspect(REFERENCE/args.web/"swiftui", 2, args.web)
+        trial = inspect(args.root, 2, args.web)
+        score = compare(native, trial, 2, css_snap=True)
+        print(json.dumps(dict(score=score, hits=trial["hits"], dividers=trial["states"]["wide"]["dividers"],
+                              spacers_pt={s: row["spacers_pt"] for s, row in trial["states"].items()})))
+        raise SystemExit
     if args.windows:
         report = windows(args.root, args.windows)
     elif args.linux:
