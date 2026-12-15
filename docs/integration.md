@@ -713,6 +713,8 @@ See the [Dispatch example](../crates/glassloom/examples/dispatch/scene.rs) for a
 
 ## Group tabs and arrange panes
 
+Try [Atlas in a browser](../site/src/pages/showcase/atlas.astro). The [Web dock](../ports/web/navigation.mjs) keeps the selected key while a section is hidden. Switching the accessory between expanded and inline preserves its button and focus. The [pane controller](../ports/web/panes.mjs) uses both minimum sizes, the gap and the available aspect ratio to choose columns, rows or an overlay. Resize or mirror the chart without rebuilding the journal.
+
 On `dev`, use a section or bottom accessory to give a tab view a shared glass bar. Keep the selected key and any long-lived entities in the host. In the [Atlas example](../crates/glassloom/examples/atlas/scene.rs), Notes keeps its selection and undo history even while Route fills the content area.
 
 ```rust
@@ -887,6 +889,8 @@ On Windows run `cargo run --locked -p glassloom --features windows-glass --examp
 Reproduce the [stack comparison](research.md#stack-spacing-and-layer-order) with `./scripts/compare-stacks` on a 2× Mac using standard contrast and transparency. Run `./scripts/compare-linux --stacks` on Linux or in Docker and repeat with `GLASS_APPEARANCE=dark`. The Linux grader reads the archived SwiftUI reference. Check the saved Mac and Linux results together with `./scripts/check-preview`.
 
 ## Resize two panes
+
+In the [Web workspace](../site/src/pages/showcase/splits.astro), an outer split sets the width of the view list. An inner split controls the preview height. Use [mountSplitPanes](../ports/web/panes.mjs) on a bounded box with two children. Save the preferred size after a user change so a temporary clamp in a narrow parent cannot replace it. The inspector uses the same pointer capture and keyboard behavior.
 
 Use `GlassSplitView::horizontal` for a sidebar and detail view. Use `GlassSplitView::vertical` to put a preview above notes. Each pane accepts any GPUI element. The split fills its parent, so give the parent a definite size.
 

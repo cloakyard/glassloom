@@ -192,6 +192,53 @@ Use `.gl-inspector-layout` around the main content and a trailing `.gl-inspector
 
 The [collection comparison](../../evidence/web/collections.json) checks clipped tiles, grid spans, clicks and wheel reversal in light and dark appearances at 1× and 2×. The [edge comparison](../../evidence/web/scroll-bars.json) checks 31 states at 1× in each appearance, including right-to-left resizing. SwiftUI had Reduce Transparency enabled, so the native comparison covers row boundaries. The normal fades use the desktop checks. Run the Web suite to repeat both comparisons.
 
+## Resize two panes
+
+Try [Split workspace](../../site/src/pages/showcase/splits.astro) at `/showcase/splits/`. Import `mountSplitPanes` from the versioned module and load its stylesheet. Give a bounded container two children. The controller inserts a named, focusable separator between them. Nest another split in either child to build a workspace with more than two panes.
+
+```html
+<div id="workspace" style="height: 420px">
+  <nav>Library</nav>
+  <div id="detail"><div>Preview</div><div>Notes</div></div>
+</div>
+```
+
+```js
+const list = mountSplitPanes(document.querySelector("#workspace"), {
+  label: "Library width", min: 100, secondMin: 180, initial: 170,
+});
+const preview = mountSplitPanes(document.querySelector("#detail"), {
+  axis: "vertical", label: "Preview height", min: 100, secondMin: 60,
+});
+```
+
+Sizes are in CSS pixels and exclude the one-pixel rule. Arrow keys move it by `step` (8 by default). Left and Right follow the physical direction in a mirrored layout. Home and End select the limits. Escape cancels a drag. A parent smaller than both minima plus the divider clips the trailing pane.
+
+`list.value` is the displayed width. `list.preferred` survives temporary constraints. Pass `onResize(size)` to save committed edits in the host. Restore with `list.update(size)` or return to equal shares with `list.update(null)`. Both are silent. Call `destroy()` on each split at teardown. Use `mountSplitView` for navigation with a collapsible sidebar.
+
+The [replay](../../evidence/web/splits.json) uses the same pointer steps and pixel grader as SwiftUI. It checks two scales in both appearances. The last two absolute changes use browser form fields. They do not measure an assistive API setting a value.
+
+Give each separator a descriptive label. The notebook writes the committed size to a polite status region in `onResize`, so a drag produces one update on release. In the [Orca replay](../../evidence/web/splits-access.json), Chromium and Firefox announced all four size changes. WebKitGTK exposed the updated value and both limits over AT-SPI. Orca repeated the orientation without the size.
+
+## Group tabs and arrange panes
+
+Try [Atlas](../../site/src/pages/showcase/atlas.astro) at `/showcase/atlas/`. Give each direct section a unique `data-gl-section` key, `role="tablist"` and an accessible name. Its direct buttons use `role="tab"`, unique IDs and `aria-controls` pointing to distinct tab panels. The optional direct child with `data-gl-accessory` stays mounted when the layout changes.
+
+```js
+const tabs = mountTabDock(dock, {selection: "route", onChange: saveTab});
+tabs.update({order: ["route", "notes"], hiddenSections: ["Forecast"], minimized: true});
+const layout = mountArrangement(chart, {
+  primary: {width: 300, height: 158}, secondary: {width: 160, height: 92},
+  gap: 12, fraction: .32, onChange: surface.invalidate,
+});
+```
+
+The dock keeps `tabs.selection` when a section is hidden. `tabs.value` gives the visible tab. An explicit choice replaces the remembered key. Ordering applies within each section. Unknown IDs are ignored and unlisted tabs keep their relative order. Use `order: []` to restore the original order. Arrow keys wrap across sections. The host controls minimization. Set `--gl-tab-height`, `--gl-tab-gap`, `--gl-header-height` and `--gl-accessory-height` on the dock to adjust spacing.
+
+For a bounded pair of children, `layout.frames` reports the two local rectangles and placement. When both splits fit, the longer axis wins. If neither fits, the secondary pane overlays the trailing or bottom edge. Set `dir="rtl"` to mirror the horizontal placement. Use `layout.update({overlay: true})` to force an overlay. Call `arrangementFrames({width, height}, options)` to query the layout before mounting. Destroy the dock and each arrangement when removing the view.
+
+The [Atlas comparison](../../evidence/web/atlas.json) uses desktop Glassloom recordings for tab positions, chart boundaries and the four placements. The [Orca run](../../evidence/web/atlas-access.json) checks generated speech for grouped navigation and the accessory in a separate session per browser.
+
 ## Confirm changes and show progress
 
 The [controls module](controls.mjs) exports three helpers.
@@ -457,6 +504,8 @@ To repeat the Linux input runs from `site`, serve the built page on loopback and
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --folders
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --toolbar
+SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --atlas
+SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --splits
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --search
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --ime
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --ime --search

@@ -26,7 +26,7 @@ const options = ["Mini", "Swap", "Hide", "Slim", "Overlay", "Flip", "Frost"];
         {["route", "weather", "tides"].map((key, i) =>
           <div id={key+"-page"} class="chart" role="tabpanel" aria-labelledby={key} hidden={i !== 0}>
             <div class="coast"><span></span><strong></strong></div>
-            <div class="info"><span></span><strong></strong></div>
+            <div class="info"><span dir="auto"></span><strong dir="auto"></strong></div>
           </div>)}
       </div>
       <div id="dock">
@@ -206,7 +206,7 @@ const options = ["Mini", "Swap", "Hide", "Slim", "Overlay", "Flip", "Frost"];
   [data-gl-dock=inline] [data-gl-accessory] span:last-child { display: none; }
   @media(max-width: 752px) {
     #atlas { grid-template-rows: auto auto minmax(0, 1fr) auto; height: 590px; padding: 0 10px 10px; }
-    #atlas header { padding-block: 10px; }
+    #atlas header { margin-inline: -10px; padding: 10px; }
     .options { padding-block: 10px; }
     #log:not([hidden]) { padding: 8px; }
     #dock [data-gl-accessory] { overflow-wrap: anywhere; }
@@ -214,5 +214,13 @@ const options = ["Mini", "Swap", "Hide", "Slim", "Overlay", "Flip", "Frost"];
     #next { max-width: 100%; width: auto; padding-inline: 4px; }
     .coast { padding: 12px; }
     .coast strong { font-size: 20px; }
+  }
+  @media(max-width: 490px) {
+    #dock[data-gl-dock=inline] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 76px;
+      gap: 4px;
+    }
+    #dock[data-gl-dock=inline] [data-gl-accessory] { grid-column: 2; grid-row: 1 / 3; }
   }
 </style>

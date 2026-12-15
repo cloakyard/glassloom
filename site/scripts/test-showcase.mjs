@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { chromium, firefox, webkit } from "playwright";
 
 const origin = process.env.SITE_URL || "http://127.0.0.1:4321";
-const pages = ["/", "/showcase/", "/showcase/preview/", "/showcase/web/", "/showcase/library/", "/showcase/navigation/", "/showcase/layout/", "/showcase/folders/", "/showcase/drawing/", "/showcase/materials/", "/showcase/palette/", "/showcase/search/", "/showcase/collections/", "/showcase/scroll-bars/", "/showcase/adaptive/", "/showcase/toolbar/", "/showcase/layers/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
+const pages = ["/", "/showcase/", "/showcase/preview/", "/showcase/web/", "/showcase/library/", "/showcase/navigation/", "/showcase/layout/", "/showcase/folders/", "/showcase/drawing/", "/showcase/materials/", "/showcase/palette/", "/showcase/search/", "/showcase/splits/", "/showcase/atlas/", "/showcase/collections/", "/showcase/scroll-bars/", "/showcase/adaptive/", "/showcase/toolbar/", "/showcase/layers/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
 
 async function checkPreviewFilm(page) {
   await page.goto(new URL("/showcase/preview/", origin).href);
@@ -88,6 +88,8 @@ async function checkShell(page, route, width, textSize) {
     assert.equal(await web.locator('a[href="/showcase/materials/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/palette/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/search/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/splits/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/atlas/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/collections/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/scroll-bars/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/adaptive/"]').count(), 1);
@@ -158,6 +160,39 @@ async function checkShell(page, route, width, textSize) {
       await page.getByRole("img", {name: /swapped color bands/}).waitFor();
       assert.equal(await page.locator(".gl-material:visible").count(), 5);
       assert(await page.locator(".studio").evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      return;
+    }
+    if (route === "/showcase/splits/") {
+      const note = page.locator("#note");
+      await note.fill("Sunrise at the lake");
+      await page.getByRole("separator", {name: "Preview height"}).press("Home");
+      assert.equal(await page.locator("#status").textContent(), "Preview height 142 pixels.");
+      await page.locator("#save").click();
+      await page.locator("#reset").click();
+      await page.locator("#restore").click();
+      assert.equal(await page.locator("#preview").evaluate(el => el.offsetHeight), 142);
+      assert.equal(await note.inputValue(), "Sunrise at the lake");
+      for (const selector of ["#workspace", "#library", "#editor"]) {
+        assert(await page.locator(selector).evaluate(el => el.scrollWidth <= el.clientWidth + 1), selector);
+      }
+      return;
+    }
+    if (route === "/showcase/atlas/") {
+      await page.locator("#route").press("ArrowRight");
+      await page.locator("#hide").click();
+      assert(await page.locator("#journal").isVisible());
+      await page.locator("#hide").click();
+      assert(await page.locator("#weather-page").isVisible());
+      await page.locator("#mini").click();
+      await page.locator("#flip").click();
+      await page.locator("#next").click();
+      assert.equal(await page.locator("#weather-page .coast strong").textContent(), "Blue cove");
+      const temperature = page.locator("#weather-page .info strong");
+      assert.equal(await temperature.textContent(), "21 °C");
+      assert.equal(await temperature.evaluate(el => getComputedStyle(el).direction), "ltr");
+      for (const selector of ["#atlas", "#dock", "#next"]) {
+        assert(await page.locator(selector).evaluate(el => el.scrollWidth <= el.clientWidth + 1), selector);
+      }
       return;
     }
     if (route === "/showcase/collections/") {

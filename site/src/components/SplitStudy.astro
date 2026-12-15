@@ -42,7 +42,7 @@ const steps = [
           return <span data-frame={key}>{description} In SwiftUI the blue pane is {width} pt wide and the green pane is {height} pt tall.</span>;
         })}
         <p>Both divider positions matched SwiftUI at 2× across {report.score.pointer_states} pointer states. At 1× on Linux and Windows, rounding moved an edge by up to {delta} pt. Windows and Linux each accepted {windows.accessibility.external_changes} external changes to the divider positions.</p>
-        <span class="study-links"><a href="/source/splits-mac.txt">Mac measurements</a><a href={"/source/splits-linux-" + theme + ".txt"}>Linux measurements</a><a href="/guide/#resize-two-panes">Build a split view</a><a href={"/source/splits-windows-" + theme + ".txt"}>Windows measurements</a></span>
+        <span class="study-links"><a href="/showcase/splits/">Try Web dividers</a><a href="/source/splits-mac.txt">Mac measurements</a><a href={"/source/splits-linux-" + theme + ".txt"}>Linux measurements</a><a href="/guide/#resize-two-panes">Build a split view</a><a href={"/source/splits-windows-" + theme + ".txt"}>Windows measurements</a></span>
       </figcaption>
     </figure>;
   })}
