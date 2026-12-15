@@ -1,0 +1,194 @@
+// Run only on a disposable X display and accessibility bus. Inspect Orca's own
+// generated words, excluding the reader's raw event and keystroke diagnostics.
+import assert from "node:assert/strict";
+import {execFileSync, spawn} from "node:child_process";
+import {once} from "node:events";
+import {mkdtemp, readFile, rm, writeFile} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {setTimeout as wait} from "node:timers/promises";
+import {chromium, firefox, webkit} from "playwright";
+
+const origin = new URL(process.env.SITE_URL || "http://127.0.0.1:4321");
+assert(["localhost", "127.0.0.1"].includes(origin.hostname), "Serve the local showcase on loopback");
+const x = (...args) => execFileSync("xdotool", args, {encoding: "utf8"}).trim();
+const key = chord => x("key", "--clearmodifiers", chord);
+const output = new URL("../../evidence/web/access.json", import.meta.url);
+
+async function isolated() {
+  const dir = await mkdtemp(join(tmpdir(), "glassloom-reader-"));
+  const display = spawn("Xvfb", ["-displayfd", "1", "-screen", "0", "1440x1000x24", "-nolisten", "tcp"]);
+  try {
+    const [bytes] = await Promise.race([once(display.stdout, "data"), once(display, "exit")]);
+    const number = String(bytes).trim();
+    assert(Buffer.isBuffer(bytes) && /^\d+$/.test(number), "Xvfb did not allocate a display");
+    const env = {...process.env, DISPLAY: ":" + number, GDK_BACKEND: "x11", HOME: dir,
+      XDG_RUNTIME_DIR: dir, XDG_CONFIG_HOME: join(dir, ".config"), XDG_CACHE_HOME: join(dir, ".cache"),
+      XDG_DATA_HOME: join(dir, ".local/share"), GSETTINGS_BACKEND: "memory", ACCESSIBILITY_ENABLED: "1",
+      GTK_A11Y: "atspi", MOZ_ACCESSIBILITY_ATK: "1"};
+    for (const name of ["AT_SPI_BUS_ADDRESS", "DBUS_SESSION_BUS_ADDRESS", "WAYLAND_DISPLAY", "NO_AT_BRIDGE"]) delete env[name];
+    execFileSync("dbus-run-session", ["--", process.execPath, process.argv[1], "--session", dir, ...process.argv.slice(2)],
+      {env, stdio: "inherit", timeout: 180000});
+  } finally {
+    display.kill();
+    await rm(dir, {recursive: true, force: true, maxRetries: 3});
+  }
+}
+
+async function replay(engine, dir) {
+  const executablePath = engine === chromium ? process.env.GLASS_CHROMIUM :
+    engine === webkit ? process.env.GLASS_WEBKIT : undefined;
+  const debug = join(dir, engine.name() + ".debug");
+  const reader = spawn("orca", ["--debug-file=" + debug], {stdio: "ignore"});
+  const done = once(reader, "exit");
+  const intervals = [];
+  let zoom;
+  let browser;
+  try {
+    for (let i = 0; i < 80; i++) {
+      if ((await readFile(debug, "utf8").catch(() => "")).includes("SPEECH OUTPUT:")) break;
+      await wait(100);
+    }
+    browser = await engine.launch({executablePath, headless: false, args: engine === chromium ?
+      ["--force-renderer-accessibility=complete", "--window-size=1220,960"] : []});
+    const page = await browser.newPage({viewport: null});
+    page.setDefaultTimeout(5500);
+    await page.addInitScript(() => Object.defineProperty(navigator, "gpu", {value: undefined}));
+    await page.goto(new URL("/showcase/library/", origin).href);
+    const find = page.getByRole("searchbox", {name: "Find places"});
+    await find.waitFor();
+    const id = x("search", "--onlyvisible", "--name", "Place Library").split("\n").at(-1);
+
+    // A synthetic DOM click doesn't transfer GTK focus from MiniBrowser's address bar.
+    async function point(control) {
+      x("windowfocus", "--sync", id);
+      await control.scrollIntoViewIfNeeded();
+      const box = await control.boundingBox();
+      const bar = +x("getwindowgeometry", "--shell", id).match(/HEIGHT=(\d+)/)[1] - await page.evaluate(() => innerHeight);
+      x("mousemove", "--window", id, String(Math.floor(box.x + box.width / 2)),
+        String(Math.floor(bar + box.y + box.height / 2)), "click", "1");
+    }
+    async function step(name, action, expected, label) {
+      const start = Date.now();
+      if (typeof action === "string") key(action);
+      else await action();
+      await page.waitForFunction(selector => document.activeElement.matches(selector), expected)
+        .catch(async () => assert.fail(name + " focused " + await page.evaluate(() => document.activeElement.outerHTML.slice(0, 94))));
+      await wait(740);
+      intervals.push({name, start, duration: Date.now() - start, label});
+    }
+    // Let the page-load summary finish before entering the form.
+    await wait(3600);
+    const list = "[role=listbox]";
+    x("windowfocus", "--sync", id);
+    if (engine !== webkit) {
+      await page.locator("[data-open-settings]").focus();
+      await wait(500);
+    }
+    await step("find", engine === webkit ? () => point(find) : "Tab", "input[type=search]", "Find places");
+    assert(await page.evaluate(() => document.hasFocus()));
+    // MiniBrowser can otherwise leave Orca in browse mode and consume Down.
+    if (engine === webkit) {
+      await step("sticky", () => x("keydown", "Insert", "key", "--delay", "140", "a", "a", "keyup", "Insert"),
+        "input[type=search]", "Focus mode is sticky");
+    }
+    // Avoid the reader's single-letter navigation. The separate XIM
+    // replay exercises keyboard editing with the input method active.
+    await find.fill("p");
+    await page.waitForFunction(() => document.querySelector("[data-count]").textContent === "1 place");
+    assert.equal(await find.inputValue(), "p");
+    await wait(500);
+    await step("list", "Tab", list, "Places");
+    await step("select", "Down", list, "Pine");
+    assert.equal(await page.locator("[data-title]").textContent(), "Pine");
+    // The GTK MiniBrowser can take Shift+F10 for its own location entry.
+    const menu = engine === webkit ? () => point(page.locator("[data-actions]")) : "shift+F10";
+    await step("menu", menu, "[data-review]", "Mark for review");
+    await step("review", "Return", "[data-accept]", "Review Pine");
+    await step("return", "Escape", list, "Pine");
+    await step("settings", "ctrl+comma", "[name=profile]", "Profile");
+    await step("previews", "Tab", "[name=previews]", "Show previews");
+    await step("close", "Escape", list, "Pine");
+
+    // Exercise browser zoom accelerators rather than emulating a device scale.
+    const frame = () => page.evaluate(() => ({
+      width: innerWidth, scale: +devicePixelRatio.toFixed(3),
+      fits: document.documentElement.scrollWidth <= innerWidth + 1,
+      focus: document.activeElement.getAttribute("role"),
+      selection: document.querySelector("[aria-selected=true]")?.getAttribute("aria-label"),
+    }));
+    const start = await frame();
+    zoom = [start];
+    for (let i = 0; i < 10 && zoom.at(-1).scale < start.scale * 1.95; i++) {
+      key("ctrl+equal");
+      await wait(350);
+      const next = await frame();
+      assert(next.fits && next.width < zoom.at(-1).width && next.focus === "listbox" && next.selection === "Pine",
+        JSON.stringify(next));
+      zoom.push(next);
+    }
+    assert(zoom.at(-1).scale >= start.scale * 1.95);
+    key("ctrl+0");
+    await wait(500);
+    assert.deepEqual(await frame(), start);
+    console.log(engine.name(), "zoom and reset passed at", zoom.at(-1).scale);
+
+    // Reuse the same target as the review alert. A cached accessible
+    // prompt must never suggest this destructive action is another review.
+    await step("reopen", menu, "[data-review]", "Mark for review");
+    await step("remove", "Down", "[data-remove]", "Remove place");
+    await step("question", "Return", "#question", "Remove Pine");
+    await step("cancel", "Tab", "[data-cancel]", "Cancel");
+    await step("confirm", "Tab", "[data-accept]", "Remove button");
+    await step("empty", "Return", list, "No matches");
+    assert.equal(await page.locator("[data-count]").textContent(), "0 places");
+    assert.equal(await page.locator("[data-title]").textContent(), "No selection");
+    assert.equal(await page.locator("[data-totals]").textContent(), "Reviews: 0 · Removed: 1");
+    assert.equal(await page.locator(list).getAttribute("aria-activedescendant"), null);
+    await find.fill("");
+    assert.equal(await page.locator("[data-count]").textContent(), "3 places");
+    assert.equal(await page.locator(list).getAttribute("aria-describedby"), "commands");
+    assert.equal(reader.exitCode, null);
+  } finally {
+    reader.kill();
+    key("Tab");
+    await Promise.race([done, wait(5000, undefined, {ref: false})]);
+    if (reader.exitCode === null) reader.kill("SIGKILL");
+    await browser?.close();
+  }
+  // Orca can buffer debug records until shutdown. Only compare words
+  // produced during each action, never the next action or the closing Tab.
+  const log = await readFile(debug, "utf8");
+  assert(log.includes("ORCA: Shutdown complete"), "Incomplete reader log");
+  const speech = [...log.matchAll(/^(\d\d):(\d\d):(\d\d)\.(\d{3})\d* - SPEECH OUTPUT: '(.*?)'(?: |$)/gm)];
+  const steps = {};
+  for (const {name, start, duration, label} of intervals) {
+    const matches = speech.flatMap(([, h, m, s, ms, text]) => {
+      const when = new Date(start).setHours(+h, +m, +s, +ms);
+      const age = (when - start + 86400000) % 86400000;
+      if (age > duration) return [];
+      if (["question", "cancel", "confirm"].includes(name)) {
+        assert.doesNotMatch(text, /Review Pine|Mark this place for review/i, engine.name() + " stale prompt");
+      }
+      if (name === "empty") assert.doesNotMatch(text, /Shift\+F10/, "Empty list offered row commands");
+      return text.includes(label) ? [text] : [];
+    });
+    steps[name] = {target: label, utterances: [...new Set(matches)]};
+    console.log(engine.name(), name, matches[0]?.slice(0, 75) || "(no matching utterance)");
+  }
+  for (const [name, result] of Object.entries(steps)) assert(result.utterances.length, engine.name() + " missed " + name);
+  return {version: browser.version(), route: engine === webkit ? "click search, Down, click Place actions" : "Down and Shift+F10",
+    steps, zoom, reset: true};
+}
+
+if (process.argv[2] !== "--session") await isolated();
+else if (process.argv.includes("--ime")) {
+  const {checkIME} = await import("./web-ime.mjs");
+  const report = await checkIME(origin, x);
+  if (process.argv.includes("--write")) await writeFile(new URL("ime.json", output), JSON.stringify(report, null, 2) + "\n");
+} else {
+  const report = {reader: execFileSync("orca", ["--version"], {encoding: "utf8"}).trim(),
+    environment: "Xvfb, AT-SPI, opaque surfaces, generated speech text", browsers: {}};
+  for (const engine of [chromium, firefox, webkit]) report.browsers[engine.name()] = await replay(engine, process.argv[3]);
+  if (process.argv.includes("--write")) await writeFile(output, JSON.stringify(report, null, 2) + "\n");
+}
