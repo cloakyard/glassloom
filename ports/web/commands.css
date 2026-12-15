@@ -1,0 +1,17 @@
+.gl-command-popup {
+  position: fixed; inset: auto; margin: 0; padding: 6px; width: min(302px, 100vw - 12px);
+  max-height: calc(100dvh - 12px); overflow: auto; overscroll-behavior: contain; box-sizing: border-box;
+  background: var(--paper, Canvas); color: var(--ink, CanvasText); border-radius: 16px;
+  border: 1px solid var(--line, GrayText); box-shadow: 0 10px 50px #0a1f3440;
+  font: 14px/1.4 system-ui, sans-serif;
+}
+.gl-command-popup hr { border: 0; border-top: 1px solid var(--line, GrayText); margin: 5px; }
+.gl-command-popup button {
+  width: 100%; min-height: 40px; display: flex; align-items: center; justify-content: space-between;
+  font: inherit; color: inherit; text-align: start; padding: 8px 12px; gap: 6px; flex-wrap: wrap;
+  background: transparent; border: none; border-radius: 10px; cursor: pointer;
+}
+.gl-command-popup kbd { font: 12px system-ui, sans-serif; margin-inline-start: auto; opacity: .8; }
+.gl-command-popup button:enabled:is(:hover, :focus) { color: white; background: var(--selected, Highlight); outline-offset: -3px; }
+.gl-command-popup button:disabled { opacity: .52; cursor: default; }
+@media (pointer:coarse) { .gl-command-popup button { min-height: 44px; } }

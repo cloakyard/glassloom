@@ -2,10 +2,11 @@
 // input method. A non-interactive mirror paints formatted runs in the same grid.
 export function mountTextEditor(field, model, {onChange = () => {}} = {}) {
   const host = field.parentElement;
+  const singleLine = field.tagName === "INPUT";
   const mirror = document.createElement("div");
   mirror.className = "gl-text-runs";
   mirror.setAttribute("aria-hidden", "true");
-  host.insertBefore(mirror, field);
+  if (!singleLine) host.insertBefore(mirror, field);
   const events = new AbortController();
   const listen = (node, name, fn) => node.addEventListener(name, fn, {signal: events.signal});
   let composing = false, restoring = false, before = null;
@@ -28,6 +29,7 @@ export function mountTextEditor(field, model, {onChange = () => {}} = {}) {
     scroll();
   }
   function paint() {
+    if (singleLine) return onChange(model);
     const runs = model.runs(), text = model.text;
     const nodes = [];
     let at = 0;
@@ -74,7 +76,7 @@ export function mountTextEditor(field, model, {onChange = () => {}} = {}) {
       field.setSelectionRange(start,end,direction);
     } finally { restoring = false; }
     paint();
-    if (focus) reveal(direction === "backward" ? start : end);
+    if (focus && !singleLine) reveal(direction === "backward" ? start : end);
   }
 
   // Find the changed range within the previous selection boundaries. This
@@ -124,7 +126,7 @@ export function mountTextEditor(field, model, {onChange = () => {}} = {}) {
     if (key === "z" || key === "y") {
       event.preventDefault();
       run(doc => key === "y" || event.shiftKey ? doc.redo() : doc.undo());
-    } else if (style) {
+    } else if (style && !singleLine) {
       event.preventDefault();
       run(doc => doc.format(style));
     }

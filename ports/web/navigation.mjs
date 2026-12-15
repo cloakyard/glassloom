@@ -254,7 +254,7 @@ export function mountSplitView(root, {compactBelow = 520, onChange = () => {}} =
 // A trailing inspector remembers its preferred width across dismissal and
 // temporary limits. Below the two minima, move it below the content.
 export function mountInspector(root, {opener, panel, divider, done, min = 164, width = 200, max = 280,
-  contentMin = 160, step = 8, onChange = () => {}}) {
+  contentMin = 160, step = 8, initialFocus = done, restoreFocus = () => opener, onChange = () => {}}) {
   if (!panel.id || ![min, width, max, contentMin, step].every(n => Number.isFinite(n) && n > 0)
       || min > width || width > max) throw new RangeError("Expected a panel id and valid inspector dimensions");
   const events = new AbortController();
@@ -280,7 +280,7 @@ export function mountInspector(root, {opener, panel, divider, done, min = 164, w
     panel.hidden = !open;
     opener.setAttribute("aria-expanded", String(open));
     layout();
-    (open ? done : opener).focus();
+    (open ? initialFocus : restoreFocus()).focus();
   }
   const cancel = bindDivider(divider, {pane: panel, trailing: true, min, step, signal: events.signal,
     range: () => ({current, preferred, limit}),
