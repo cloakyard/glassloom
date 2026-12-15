@@ -83,6 +83,21 @@ try {
             && Math.abs(title.left - slider.left) < .5 && Math.abs(output.right - slider.right) < .5;
         });
         assert(row, "Volume and its value should align with opposite ends of the slider");
+        if (mode === "webgpu") {
+          const radii = await page.locator("label").evaluate(async (panel, src) => {
+            const {shapeLayer} = await import(src);
+            const layer = shapeLayer(panel);
+            const resolve = () => layer.material(panel.getBoundingClientRect(), devicePixelRatio).radius;
+            panel.style.borderRadius = "1rem";
+            const first = resolve();
+            panel.style.borderRadius = "9999px";
+            const capsule = resolve();
+            panel.style.removeProperty("border-radius");
+            return [first, capsule, Math.min(panel.offsetWidth, panel.offsetHeight) / 2];
+          }, "/demo/" + version + "/index.mjs");
+          assert.equal(radii[0], 16);
+          assert(Math.abs(radii[1] - radii[2]) <= .25);
+        }
         assert.deepEqual(errors, []);
         results[mode] = {status: expected, volume: "51%", shaderRequests: reads.filter(name => name === shaderPath).length};
         await page.close();

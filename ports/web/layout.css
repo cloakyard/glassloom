@@ -26,6 +26,34 @@
 }
 .gl-layers > * { grid-area: 1 / 1; }
 
+/* Give the frame both dimensions. A circle fits the shorter axis. */
+.gl-shape-frame:where(:not([hidden])) {
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+.gl-shape-frame > .gl-shape {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+.gl-shape[data-shape="rectangle"] { border-radius: 0; }
+.gl-shape[data-shape="rounded"] { border-radius: var(--gl-radius, 12px); }
+.gl-shape[data-shape="uneven"] {
+  border-start-start-radius: var(--gl-top-leading, 0px);
+  border-start-end-radius: var(--gl-top-trailing, 0px);
+  border-end-start-radius: var(--gl-bottom-leading, 0px);
+  border-end-end-radius: var(--gl-bottom-trailing, 0px);
+}
+.gl-shape[data-shape="ellipse"] { border-radius: 50%; }
+.gl-shape[data-shape="capsule"], .gl-shape[data-shape="circle"] { border-radius: 9999px; }
+.gl-shape-frame > .gl-shape[data-shape="circle"] {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
 .gl-text {
   min-inline-size: 0;
   overflow-wrap: anywhere;

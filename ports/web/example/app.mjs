@@ -1,4 +1,4 @@
-import {mountSurface, loadShader} from "./glassloom/index.mjs";
+import {mountSurface, shapeLayer, loadShader} from "./glassloom/index.mjs";
 
 const volume = document.querySelector("#volume");
 const readout = document.querySelector("output");
@@ -7,9 +7,8 @@ volume.addEventListener("input", () => { readout.value = volume.value + "%"; });
 mountSurface({
   art: document.querySelector("#art"),
   canvas: document.querySelector("#lens"),
-  target: document.querySelector("label"),
+  layers: [shapeLayer(document.querySelector("label"), () => ({continuous: true, strength: 0.5}))],
   shader: loadShader,
-  material: () => ({radius: 24, continuous: true, strength: 0.5}),
   paintBackdrop(canvas, dark) {
     const ctx = canvas.getContext("2d");
     const {width, height} = canvas;

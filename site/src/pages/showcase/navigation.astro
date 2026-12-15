@@ -64,7 +64,7 @@ const folders = [
 </Frame>
 <script>
   import {mountNavigationStack, mountSplitView, mountTabs} from "../../../../ports/web/navigation.mjs";
-  import {mountSurface} from "../../../../ports/web/surface.mjs";
+  import {mountSurface, shapeLayer} from "../../../../ports/web/surface.mjs";
   import shader from "../../../../shaders/glass.wgsl?raw";
   import {landscape} from "../../places";
 
@@ -78,9 +78,7 @@ const folders = [
   const thumbnails = root.querySelectorAll<HTMLCanvasElement>("[data-folder] canvas");
   const surface = mountSurface({
     art: root.querySelector("#art"), canvas: root.querySelector("#lens"), shader,
-    layers: [...root.querySelectorAll(".glass")].map(target => ({
-      target, material: () => ({radius: target.id === "sidebar" ? 18 : 26, strength: .7}),
-    })),
+    layers: [...root.querySelectorAll(".glass")].map(target => shapeLayer(target, () => ({strength: .7}))),
     paintBackdrop(canvas: HTMLCanvasElement, dark: boolean) {
       const index = tabs.value === "library" ? [3, 2, 0][stack.value.path.length] ?? 3
         : split.value.folder === "landscapes" ? 2 : 0;

@@ -1,0 +1,50 @@
+---
+const tiles = [
+  ["rectangle", "Rectangle", "coral"], ["rounded", "Rounded rectangle", "mint"],
+  ["uneven", "Uneven corners", "blue"], ["circle", "Circle", "blue"],
+  ["ellipse", "Ellipse", "coral"], ["capsule", "Capsule", "mint"],
+];
+---
+<div class="viewport" role="region" aria-label="Shape comparison" tabindex="0">
+  <div id="shapes" data-state="wide">
+    <div class="fills">
+      {tiles.map(([shape, name, color]) =>
+        <div class="gl-shape-frame">
+          <button class:list={["gl-shape", color]} data-shape={shape} aria-label={name}></button>
+        </div>)}
+    </div>
+    <div class="backdrop" aria-hidden="true">
+      <canvas></canvas>
+      <canvas hidden></canvas>
+      {["capsule", "capsule", "circle"].map((shape, index) =>
+        <div class="gl-shape-frame">
+          <div class="gl-shape surface" data-shape={shape} data-continuous={index === 0 || undefined}></div>
+        </div>)}
+    </div>
+  </div>
+</div>
+<style>
+  .viewport { max-width: 100%; overflow-x: auto; border-radius: 16px; }
+  #shapes { width: 520px; height: 352px; background: light-dark(#f0f0f0, #292929); }
+  .fills, .backdrop { display: grid; grid-template-columns: repeat(3, 160px); justify-content: center; place-items: center; }
+  .fills { height: 224px; padding-top: 14px; grid-template-rows: 100px 100px; }
+  .backdrop { position: relative; height: 128px; isolation: isolate; background: #1f5c75; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }
+  canvas[hidden] ~ .gl-shape-frame .surface { background: light-dark(#73a5c2, #3b6b85); }
+  .gl-shape-frame { width: 128px; height: 64px; }
+  [data-state="tall"] .gl-shape-frame { width: 64px; height: 88px; }
+  [data-state="tall"] .gl-shape { direction: rtl; }
+  button {
+    --gl-radius: 22px;
+    --gl-top-leading: 30px;
+    --gl-top-trailing: 4px;
+    --gl-bottom-trailing: 14px;
+    cursor: pointer; border: none; appearance: none; padding: 0; background: currentColor;
+  }
+  button:focus-visible { outline: 3px solid CanvasText; outline-offset: 2px; }
+  .coral { color: #ff4040; }
+  .mint { color: #1fcc80; }
+  .blue { color: #2673ff; }
+  [data-state="border"] button { border: 4px solid; background: transparent; }
+  @media (forced-colors: active) { button { border: 2px solid ButtonText; } }
+</style>

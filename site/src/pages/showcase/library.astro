@@ -102,7 +102,7 @@ import {places} from "../../places";
   </section>
 </Frame>
 <script>
-  import {mountSurface} from "../../../../ports/web/surface.mjs";
+  import {mountSurface, shapeLayer} from "../../../../ports/web/surface.mjs";
   import {mountLibrary} from "../../../../ports/web/library.mjs";
   import {mountLibrarySettings} from "../../../../ports/web/library-settings.mjs";
   import shader from "../../../../shaders/glass.wgsl?raw";
@@ -116,9 +116,8 @@ import {places} from "../../places";
   root.hidden = false;
   const surface = mountSurface({
     art: root.querySelector("#art"), canvas: root.querySelector("#lens"), shader,
-    target: root.querySelector(".capsule"),
+    layers: [shapeLayer(root.querySelector(".capsule"), () => ({strength}))],
     paintBackdrop: (canvas: HTMLCanvasElement, dark: boolean) => landscape(canvas, place, dark),
-    material: () => ({radius: 26, strength}),
     onState({mode}: {mode: string}) { if (status.textContent !== mode) status.textContent = mode; },
   });
   mountLibrary(root, (selected: HTMLElement) => {

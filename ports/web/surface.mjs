@@ -1,5 +1,20 @@
 import {createGlassRenderer} from "./glass.mjs";
 
+// Resolve the fallback's radius on each draw, after media queries and
+// layout have run. The current shader takes one circular radius per lens.
+export function shapeLayer(target, finish = () => ({})) {
+  return {target, material(box, scale) {
+    const css = getComputedStyle(target);
+    const value = css.borderTopLeftRadius;
+    if (![css.borderTopRightRadius, css.borderBottomLeftRadius, css.borderBottomRightRadius].every(r => r === value)
+        || !/^[\d.]+px$/.test(value)) {
+      throw new RangeError("A glass layer needs one uniform CSS length for all four corners");
+    }
+    const radius = Math.min(parseFloat(value), box.width / 2, box.height / 2);
+    return {...finish(box, scale), radius};
+  }};
+}
+
 // Both canvases share a CSS box. Anchors supply geometry in back-to-front order.
 // The host owns the art and controls. Invalidate on content or position changes.
 export function mountSurface({art, canvas, target, shader, paintBackdrop, material,

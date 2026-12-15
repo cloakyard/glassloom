@@ -10,7 +10,7 @@ const shader = await read("../../shaders/glass.wgsl");
 const digest = createHash("sha256").update(shader).digest();
 const filename = "glass-" + digest.toString("hex").slice(0, 16) + ".wgsl";
 const entry = `export {createGlassRenderer, lensParameters} from "./glass.mjs";
-export {mountSurface} from "./surface.mjs";
+export {mountSurface, shapeLayer} from "./surface.mjs";
 export {setLinkDestination} from "./link.mjs";
 export {mountPicker} from "./picker.mjs";
 export {mountPreferences} from "./preferences.mjs";
