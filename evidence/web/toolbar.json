@@ -1,0 +1,101 @@
+{
+  "chromium": {
+    "version": "160.0.8195.19",
+    "ltr": {
+      "renderer": "WebGPU · Shared glass shader",
+      "focusSamples": 812,
+      "heldWidths": 28,
+      "maxCenterError": 1.5,
+      "focusPositions": 37,
+      "actions": [
+        "Previous",
+        "Next",
+        "Pin",
+        "Share",
+        "Add"
+      ],
+      "dismissed": true
+    },
+    "rtl": {
+      "renderer": "Opaque · WebGPU unavailable",
+      "focusSamples": 812,
+      "heldWidths": 28,
+      "maxCenterError": 1.5,
+      "focusPositions": 37,
+      "actions": [
+        "Previous",
+        "Next",
+        "Pin",
+        "Share",
+        "Add"
+      ],
+      "dismissed": true
+    }
+  },
+  "firefox": {
+    "version": "162.0",
+    "ltr": {
+      "renderer": "Opaque · WebGPU unavailable",
+      "focusSamples": 812,
+      "heldWidths": 28,
+      "maxCenterError": 1.5,
+      "focusPositions": 37,
+      "actions": [
+        "Previous",
+        "Next",
+        "Pin",
+        "Share",
+        "Add"
+      ],
+      "dismissed": true
+    },
+    "rtl": {
+      "renderer": "Opaque · WebGPU unavailable",
+      "focusSamples": 812,
+      "heldWidths": 28,
+      "maxCenterError": 1.5,
+      "focusPositions": 37,
+      "actions": [
+        "Previous",
+        "Next",
+        "Pin",
+        "Share",
+        "Add"
+      ],
+      "dismissed": true
+    }
+  },
+  "webkit": {
+    "version": "27.2",
+    "ltr": {
+      "renderer": "Opaque · WebGPU unavailable",
+      "focusSamples": 812,
+      "heldWidths": 28,
+      "maxCenterError": 1.5,
+      "focusPositions": 37,
+      "actions": [
+        "Previous",
+        "Next",
+        "Pin",
+        "Share",
+        "Add"
+      ],
+      "dismissed": true
+    },
+    "rtl": {
+      "renderer": "Opaque · WebGPU unavailable",
+      "focusSamples": 812,
+      "heldWidths": 28,
+      "maxCenterError": 1.5,
+      "focusPositions": 37,
+      "actions": [
+        "Previous",
+        "Next",
+        "Pin",
+        "Share",
+        "Add"
+      ],
+      "dismissed": true
+    }
+  }
+}

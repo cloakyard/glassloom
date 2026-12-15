@@ -8,6 +8,7 @@ import { checkMaterial } from "./test-material.mjs";
 import { checkPalette } from "./test-palette.mjs";
 import { checkSearch } from "./test-search.mjs";
 import { checkAdaptive } from "./test-adaptive.mjs";
+import { checkToolbar } from "./test-toolbar.mjs";
 import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "playwright";
 import { readFile, writeFile } from "node:fs/promises";
@@ -29,6 +30,7 @@ const materials = {};
 const palette = {};
 const search = {};
 const adaptive = {};
+const toolbar = {};
 const gpu = process.argv.includes("--webgpu");
 const flags = ["--enable-unsafe-webgpu", "--use-angle=swiftshader", "--enable-features=Vulkan", "--use-vulkan=swiftshader"];
 
@@ -219,6 +221,7 @@ for (const engine of [chromium, firefox, webkit]) {
     palette[engine.name()] = await checkPalette(browser, accelerated);
     search[engine.name()] = await checkSearch(browser, accelerated);
     adaptive[engine.name()] = await checkAdaptive(browser, accelerated);
+    toolbar[engine.name()] = await checkToolbar(browser, accelerated);
     await checkLayers(browser, accelerated);
   } finally {
     await browser.close();
@@ -236,4 +239,5 @@ if (process.argv.includes("--write")) {
   await writeFile(path("evidence/web/palette.json"), JSON.stringify(palette, null, 2) + "\n");
   await writeFile(path("evidence/web/search.json"), JSON.stringify(search, null, 2) + "\n");
   await writeFile(path("evidence/web/adaptive.json"), JSON.stringify(adaptive, null, 2) + "\n");
+  await writeFile(path("evidence/web/toolbar.json"), JSON.stringify(toolbar, null, 2) + "\n");
 }
