@@ -74,6 +74,39 @@
 }
 .gl-layers > * { grid-area: 1 / 1; }
 
+/* Every row, including an incomplete one, starts on its own grid line.
+   Subgrid keeps content-sized columns aligned across the rows. */
+.gl-grid:not([hidden]) {
+  display: grid;
+  grid-template-columns: var(--gl-columns, 1fr);
+  gap: var(--gl-row-gap, 8px) var(--gl-column-gap, 8px);
+}
+.gl-grid-row:not([hidden]) {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  column-gap: inherit;
+}
+.gl-grid-row > * { grid-column: span var(--gl-span, 1); min-inline-size: 0; }
+
+[data-gl-scroll] {
+  padding: 0;
+  overflow: hidden;
+  overflow-anchor: none;
+  scroll-behavior: auto;
+}
+[data-gl-scroll="vertical"] { overflow-y: auto; }
+[data-gl-scroll="horizontal"] { overflow-x: auto; }
+.gl-tracks { position: relative; overflow: clip; }
+[data-gl-scroll="horizontal"] > .gl-tracks { height: 100%; }
+.gl-tracks > * {
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+  width: var(--gl-cell-width);
+  height: var(--gl-cell-height);
+}
+
 /* Group modifiers reach each child without adding a row or grid track. */
 .gl-group:where(:not([hidden])), .gl-field:where(:not([hidden])) { display: contents; }
 .gl-group > * { margin-inline: var(--gl-group-inset, 0); }

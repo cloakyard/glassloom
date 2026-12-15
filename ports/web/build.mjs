@@ -19,7 +19,7 @@ export {mountLibrary} from "./library.mjs";
 export {mountSearch} from "./search.mjs";
 export {mountLibrarySettings} from "./library-settings.mjs";
 export {mountTabs, mountNavigationStack, mountSplitView} from "./navigation.mjs";
-export {mountForEach, mountTree} from "./collections.mjs";
+export {mountForEach, mountTree, mountLazyCollection, mountLazyPicker} from "./collections.mjs";
 export {mountViewThatFits, mountGeometryReader, readGeometry} from "./adaptive.mjs";
 export {mountToolbar} from "./toolbar.mjs";
 export {mountConfirmation, mountSecureField, setIndicator} from "./controls.mjs";

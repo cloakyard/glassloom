@@ -40,6 +40,229 @@ export function mountForEach(root, create, patch = () => {}) {
   return {update, get: id => nodes.get(id), destroy: () => update([])};
 }
 
+// A single native scroll axis and fixed cell dimensions keep jumps independent
+// of the number of offscreen rows. Map keys only when the source changes.
+export function mountLazyCollection(root, {items, create, patch = () => {}, axis = "vertical",
+  cellWidth, cellHeight, gap = 8, lanes = 1, onRangeChange = () => {}}) {
+  const horizontal = axis === "horizontal";
+  if ((!horizontal && axis !== "vertical") || ![cellWidth, cellHeight].every(n => Number.isFinite(n) && n > 0)
+      || !Number.isFinite(gap) || gap < 0 || (lanes !== "auto" && !(Number.isSafeInteger(lanes) && lanes > 0))) {
+    throw new RangeError("Invalid collection axis, cell dimensions, spacing or lane count");
+  }
+  if (root.childElementCount || typeof create !== "function") throw new TypeError("Expected an empty viewport and a cell factory");
+  const size = horizontal ? cellWidth : cellHeight;
+  const cross = horizontal ? cellHeight : cellWidth;
+  const stride = size + gap;
+  const content = root.ownerDocument.createElement("div");
+  const events = new AbortController();
+  let data = [], byId = new Map(), range = {start: 0, end: 0, lanes: 1};
+  let pending, extent = 0;
+  const cells = mountForEach(content, row => create(row.item, row.index), (node, row) => {
+    const {item, index} = row;
+    const track = Math.floor(index / range.lanes) * stride;
+    const lane = index % range.lanes * (cross + gap);
+    node.style.insetInlineStart = (horizontal ? track : lane) + "px";
+    node.style.top = (horizontal ? lane : track) + "px";
+    node.dataset.glIndex = index;
+    patch(node, item, index);
+  });
+  const length = () => horizontal ? root.clientWidth : root.clientHeight;
+  const offset = () => horizontal ? Math.abs(root.scrollLeft) : Math.max(0, root.scrollTop);
+  function leading() {
+    const pos = offset(), track = Math.floor(pos / stride);
+    return {id: data[track * range.lanes]?.id, inset: pos - track * stride};
+  }
+
+  function render(changed = false, origin) {
+    if (events.signal.aborted) return;
+    const lengthPx = length();
+    const breadth = horizontal ? root.clientHeight : root.clientWidth;
+    const tracks = lanes === "auto" ? Math.max(1, Math.floor((breadth + gap) / (cross + gap))) : lanes;
+    if (tracks !== range.lanes && !origin) origin = leading();
+    const total = Math.max(0, Math.ceil(data.length / tracks) * stride - gap);
+    if (extent !== total) {
+      extent = total;
+      content.style[horizontal ? "width" : "height"] = total + "px";
+    }
+    const limit = Math.max(0, total - lengthPx);
+    let pos = Math.min(limit, offset());
+    if (lengthPx && breadth && (pending || origin)) {
+      const request = pending || origin;
+      pending = undefined;
+      const index = byId.get(request.id);
+      if (index !== undefined) {
+        const start = Math.floor(index / tracks) * stride;
+        const end = start + size - lengthPx;
+        // Nearest leaves a fully visible item (or an oversized item covering
+        // the entire viewport) where it is.
+        const nearest = Math.max(Math.min(start, end), Math.min(Math.max(start, end), pos));
+        const target = request.anchor === "nearest" ? nearest
+          : request.anchor === "center" ? (start + end) / 2
+          : request.anchor === "end" ? end : start + (request.inset ?? 0);
+        const value = Math.max(0, Math.min(limit, target));
+        if (horizontal) root.scrollLeft = root.matches(":dir(rtl)") ? -value : value;
+        else root.scrollTop = value;
+        pos = offset();
+      }
+    }
+    // Half-open intersections exclude a cell whose trailing edge touches
+    // the viewport and include even a sliver of the last track.
+    const visible = lengthPx > 0 && breadth > 0;
+    const start = visible ? Math.min(data.length, Math.floor((pos + gap) / stride) * tracks) : 0;
+    const end = visible ? Math.min(data.length, Math.ceil((pos + lengthPx) / stride) * tracks) : 0;
+    if (!changed && start === range.start && end === range.end && tracks === range.lanes) return;
+    range = {start, end, lanes: tracks};
+    const rows = data.slice(start, end).map((item, i) => ({id: item.id, item, index: start + i}));
+    const active = root.getRootNode().activeElement;
+    const restore = content.contains(active);
+    cells.update(rows);
+    if (restore && !content.contains(active)) root.focus({preventScroll: true});
+    onRangeChange({...range});
+  }
+  function update(next) {
+    if (events.signal.aborted) return;
+    validate(next);
+    const origin = leading();
+    data = next.slice();
+    byId = new Map(data.map((item, i) => [item.id, i]));
+    if (!content.parentNode) {
+      root.dataset.glScroll = axis;
+      root.append(content);
+    }
+    render(true, origin);
+  }
+  function scrollTo(id, anchor = "nearest") {
+    if (!["start", "center", "end", "nearest"].includes(anchor)) throw new RangeError("Unknown scroll anchor");
+    if (events.signal.aborted || !byId.has(id)) return false;
+    pending = {id, anchor};
+    render();
+    return true;
+  }
+  content.className = "gl-tracks";
+  content.style.setProperty("--gl-cell-width", cellWidth + "px");
+  content.style.setProperty("--gl-cell-height", cellHeight + "px");
+  update(items);
+  const refresh = () => render();
+  const observer = new ResizeObserver(refresh);
+  observer.observe(root);
+  root.addEventListener("scroll", refresh, {signal: events.signal, passive: true});
+  return {update, scrollTo, refresh, get: cells.get, get visibleRange() { return {...range}; },
+    itemAt: index => data[index], indexOf: id => byId.get(id) ?? -1, get count() { return data.length; },
+    destroy() {
+      events.abort();
+      observer.disconnect();
+      cells.destroy();
+      content.remove();
+      delete root.dataset.glScroll;
+    }};
+}
+
+let nextOption = 0;
+
+// A listbox keeps DOM focus while its options enter and leave the viewport.
+// Selection belongs to the key. Only mounted options can be active descendants.
+export function mountLazyPicker(root, {selection, onChange = () => {}, onRangeChange, ...options}) {
+  const events = new AbortController();
+  const horizontal = options.axis === "horizontal";
+  const before = ["role", "tabindex", "aria-orientation", "aria-activedescendant"]
+    .map(name => [name, root.getAttribute(name)]);
+  let selected = selection, reader;
+  function sync() {
+    const active = reader.get(selected);
+    if (active) root.setAttribute("aria-activedescendant", active.id);
+    else root.removeAttribute("aria-activedescendant");
+    for (const node of root.firstElementChild.children) {
+      node.setAttribute("aria-selected", String(node === active));
+      node.setAttribute("aria-posinset", Number(node.dataset.glIndex) + 1);
+      node.setAttribute("aria-setsize", reader.count);
+    }
+  }
+  reader = mountLazyCollection(root, {...options, create(item, index) {
+    const node = options.create(item, index);
+    node.id ||= "gl-option-" + ++nextOption;
+    node.setAttribute("role", "option");
+    return node;
+  }, onRangeChange(range) {
+    if (reader) sync();
+    onRangeChange?.(range);
+  }});
+  root.tabIndex = 0;
+  root.setAttribute("role", "listbox");
+  root.setAttribute("aria-orientation", horizontal ? "horizontal" : "vertical");
+  if (reader.indexOf(selected) < 0) selected = reader.itemAt(0)?.id;
+  if (selected) reader.scrollTo(selected);
+  sync();
+
+  function select(id, anchor = "nearest") {
+    if (!reader.scrollTo(id, anchor)) return false;
+    if (id === selected) return true;
+    selected = id;
+    sync();
+    onChange(selected);
+    return true;
+  }
+  root.addEventListener("click", event => {
+    const node = event.target.closest("[data-gl-index]");
+    if (node?.parentElement !== root.firstElementChild) return;
+    root.focus({preventScroll: true});
+    select(reader.itemAt(Number(node.dataset.glIndex)).id);
+  }, {signal: events.signal});
+  root.addEventListener("keydown", event => {
+    if (event.altKey || event.metaKey || event.ctrlKey || !reader.count) return;
+    const index = reader.indexOf(selected), {lanes} = reader.visibleRange;
+    const rtl = root.matches(":dir(rtl)");
+    const across = rtl ? -1 : 1;
+    const page = horizontal ? root.clientWidth : root.clientHeight;
+    const stride = (horizontal ? options.cellWidth : options.cellHeight) + (options.gap ?? 8);
+    const step = Math.max(1, Math.floor(page / stride)) * lanes;
+    let target;
+    switch (event.key) {
+      case "Home": target = 0; break;
+      case "End": target = reader.count - 1; break;
+      case "PageDown": target = index + step; break;
+      case "PageUp": target = index - step; break;
+      case "ArrowDown": case "ArrowUp": case "ArrowRight": case "ArrowLeft": {
+        const x = event.key === "ArrowRight" || event.key === "ArrowLeft";
+        const delta = x ? (event.key === "ArrowRight" ? across : -across) : (event.key === "ArrowDown" ? 1 : -1);
+        if (horizontal === x) target = index + delta * lanes;
+        else {
+          if (lanes === 1) return;
+          const lane = index % lanes + delta;
+          target = lane >= 0 && lane < lanes ? index + delta : index;
+        }
+        break;
+      }
+      default: return;
+    }
+    event.preventDefault();
+    select(reader.itemAt(Math.min(reader.count - 1, Math.max(0, target))).id);
+  }, {signal: events.signal});
+  return {reader, select, get selection() { return selected; },
+    update(items) {
+      if (events.signal.aborted) return;
+      const index = reader.indexOf(selected);
+      const reveal = !!reader.get(selected);
+      reader.update(items);
+      if (reader.indexOf(selected) < 0) {
+        const next = reader.itemAt(Math.min(Math.max(0, index), reader.count - 1))?.id;
+        if (selected !== next) {
+          selected = next;
+          sync();
+          onChange(selected);
+        }
+      }
+      if (reveal && selected) reader.scrollTo(selected);
+    },
+    destroy() {
+      events.abort();
+      reader.destroy();
+      for (const [name, value] of before) {
+        if (value === null) root.removeAttribute(name);
+        else root.setAttribute(name, value);
+      }
+    }};
+}
+
 // Bind the selection to the item ID. The keyboard cursor may be on a visible
 // ancestor while the selected row is inside a collapsed or filtered branch.
 export function mountTree(root, {sections, selection, expanded = [], branchLabel, onChange = () => {}}) {
