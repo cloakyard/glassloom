@@ -1,0 +1,712 @@
+{
+  "chromium": {
+    "version": "160.0.8195.19",
+    "light": {
+      "live": true,
+      "steps": 63,
+      "actionEdges": {
+        "pinpull": [
+          [
+            28,
+            98
+          ]
+        ],
+        "pinopen": [
+          [
+            28,
+            116
+          ]
+        ],
+        "trailing": [
+          [
+            588,
+            676
+          ],
+          [
+            500,
+            588
+          ]
+        ],
+        "leading": [
+          [
+            28,
+            116
+          ]
+        ],
+        "armed": [
+          [
+            192,
+            676
+          ]
+        ],
+        "reverse": [
+          [
+            660,
+            676
+          ]
+        ],
+        "pullout": [
+          [
+            184,
+            676
+          ]
+        ],
+        "full": [
+          [
+            174,
+            676
+          ]
+        ],
+        "rtlpull": [
+          [
+            28,
+            116
+          ],
+          [
+            116,
+            171
+          ]
+        ],
+        "rtlopen": [
+          [
+            28,
+            116
+          ],
+          [
+            116,
+            204
+          ]
+        ]
+      },
+      "sheetHeights": {
+        "show": 176,
+        "middle": 350,
+        "scroll": 350,
+        "top": 350,
+        "small": 176,
+        "grab": 176,
+        "lift": 376,
+        "snap": 350,
+        "raise": 456,
+        "limit": 456,
+        "grabhigh": 456,
+        "lower": 302,
+        "interrupt": 456,
+        "release": 456,
+        "shrink": 350,
+        "next": 350,
+        "closefocus": 350,
+        "cycle": 350,
+        "previous": 350,
+        "readfocus": 350,
+        "back": 350,
+        "return": 350,
+        "pointer": 176,
+        "frosted": 176
+      },
+      "focus": {
+        "archived": "A field guide to tide pools",
+        "show": "Trip details",
+        "cycle": "Trip details",
+        "previous": "Close",
+        "reader": "Trip reader",
+        "back": "Read full",
+        "dismiss": "A field guide to tide pools",
+        "backdrop": "A field guide to tide pools",
+        "reset": "Ferries to the outer islands"
+      }
+    },
+    "dark": {
+      "live": false,
+      "steps": 63,
+      "actionEdges": {
+        "pinpull": [
+          [
+            28,
+            98
+          ]
+        ],
+        "pinopen": [
+          [
+            28,
+            116
+          ]
+        ],
+        "trailing": [
+          [
+            588,
+            676
+          ],
+          [
+            500,
+            588
+          ]
+        ],
+        "leading": [
+          [
+            28,
+            116
+          ]
+        ],
+        "armed": [
+          [
+            192,
+            676
+          ]
+        ],
+        "reverse": [
+          [
+            660,
+            676
+          ]
+        ],
+        "pullout": [
+          [
+            184,
+            676
+          ]
+        ],
+        "full": [
+          [
+            174,
+            676
+          ]
+        ],
+        "rtlpull": [
+          [
+            28,
+            116
+          ],
+          [
+            116,
+            171
+          ]
+        ],
+        "rtlopen": [
+          [
+            28,
+            116
+          ],
+          [
+            116,
+            204
+          ]
+        ]
+      },
+      "sheetHeights": {
+        "show": 176,
+        "middle": 350,
+        "scroll": 350,
+        "top": 350,
+        "small": 176,
+        "grab": 176,
+        "lift": 376,
+        "snap": 350,
+        "raise": 456,
+        "limit": 456,
+        "grabhigh": 456,
+        "lower": 302,
+        "interrupt": 456,
+        "release": 456,
+        "shrink": 350,
+        "next": 350,
+        "closefocus": 350,
+        "cycle": 350,
+        "previous": 350,
+        "readfocus": 350,
+        "back": 350,
+        "return": 350,
+        "pointer": 176,
+        "frosted": 176
+      },
+      "focus": {
+        "archived": "A field guide to tide pools",
+        "show": "Trip details",
+        "cycle": "Trip details",
+        "previous": "Close",
+        "reader": "Trip reader",
+        "back": "Read full",
+        "dismiss": "A field guide to tide pools",
+        "backdrop": "A field guide to tide pools",
+        "reset": "Ferries to the outer islands"
+      }
+    },
+    "touch": {
+      "cancel": true,
+      "secondContact": true,
+      "reversal": true,
+      "fullSwipe": true,
+      "sheet": [
+        176,
+        350
+      ],
+      "restored": true
+    }
+  },
+  "firefox": {
+    "version": "162.0",
+    "light": {
+      "live": false,
+      "steps": 63,
+      "actionEdges": {
+        "pinpull": [
+          [
+            28,
+            98
+          ]
+        ],
+        "pinopen": [
+          [
+            28,
+            116
+          ]
+        ],
+        "trailing": [
+          [
+            588,
+            676
+          ],
+          [
+            500,
+            588
+          ]
+        ],
+        "leading": [
+          [
+            28,
+            116
+          ]
+        ],
+        "armed": [
+          [
+            192,
+            676
+          ]
+        ],
+        "reverse": [
+          [
+            660,
+            676
+          ]
+        ],
+        "pullout": [
+          [
+            184,
+            676
+          ]
+        ],
+        "full": [
+          [
+            174,
+            676
+          ]
+        ],
+        "rtlpull": [
+          [
+            28,
+            116
+          ],
+          [
+            116,
+            171
+          ]
+        ],
+        "rtlopen": [
+          [
+            28,
+            116
+          ],
+          [
+            116,
+            204
+          ]
+        ]
+      },
+      "sheetHeights": {
+        "show": 176,
+        "middle": 350,
+        "scroll": 350,
+        "top": 350,
+        "small": 176,
+        "grab": 176,
+        "lift": 376,
+        "snap": 350,
+        "raise": 456,
+        "limit": 456,
+        "grabhigh": 456,
+        "lower": 302,
+        "interrupt": 456,
+        "release": 456,
+        "shrink": 350,
+        "next": 350,
+        "closefocus": 350,
+        "cycle": 350,
+        "previous": 350,
+        "readfocus": 350,
+        "back": 350,
+        "return": 350,
+        "pointer": 176,
+        "frosted": 176
+      },
+      "focus": {
+        "archived": "A field guide to tide pools",
+        "show": "Trip details",
+        "cycle": "Trip details",
+        "previous": "Close",
+        "reader": "Trip reader",
+        "back": "Read full",
+        "dismiss": "A field guide to tide pools",
+        "backdrop": "A field guide to tide pools",
+        "reset": "Ferries to the outer islands"
+      }
+    },
+    "dark": {
+      "live": false,
+      "steps": 63,
+      "actionEdges": {
+        "pinpull": [
+          [
+            28,
+            98
+          ]
+        ],
+        "pinopen": [
+          [
+            28,
+            116
+          ]
+        ],
+        "trailing": [
+          [
+            588,
+            676
+          ],
+          [
+            500,
+            588
+          ]
+        ],
+        "leading": [
+          [
+            28,
+            116
+          ]
+        ],
+        "armed": [
+          [
+            192,
+            676
+          ]
+        ],
+        "reverse": [
+          [
+            660,
+            676
+          ]
+        ],
+        "pullout": [
+          [
+            184,
+            676
+          ]
+        ],
+        "full": [
+          [
+            174,
+            676
+          ]
+        ],
+        "rtlpull": [
+          [
+            28,
+            116
+          ],
+          [
+            116,
+            171
+          ]
+        ],
+        "rtlopen": [
+          [
+            28,
+            116
+          ],
+          [
+            116,
+            204
+          ]
+        ]
+      },
+      "sheetHeights": {
+        "show": 176,
+        "middle": 350,
+        "scroll": 350,
+        "top": 350,
+        "small": 176,
+        "grab": 176,
+        "lift": 376,
+        "snap": 350,
+        "raise": 456,
+        "limit": 456,
+        "grabhigh": 456,
+        "lower": 302,
+        "interrupt": 456,
+        "release": 456,
+        "shrink": 350,
+        "next": 350,
+        "closefocus": 350,
+        "cycle": 350,
+        "previous": 350,
+        "readfocus": 350,
+        "back": 350,
+        "return": 350,
+        "pointer": 176,
+        "frosted": 176
+      },
+      "focus": {
+        "archived": "A field guide to tide pools",
+        "show": "Trip details",
+        "cycle": "Trip details",
+        "previous": "Close",
+        "reader": "Trip reader",
+        "back": "Read full",
+        "dismiss": "A field guide to tide pools",
+        "backdrop": "A field guide to tide pools",
+        "reset": "Ferries to the outer islands"
+      }
+    }
+  },
+  "webkit": {
+    "version": "27.2",
+    "light": {
+      "live": false,
+      "steps": 63,
+      "actionEdges": {
+        "pinpull": [
+          [
+            28,
+            98
+          ]
+        ],
+        "pinopen": [
+          [
+            28,
+            116
+          ]
+        ],
+        "trailing": [
+          [
+            588,
+            676
+          ],
+          [
+            500,
+            588
+          ]
+        ],
+        "leading": [
+          [
+            28,
+            116
+          ]
+        ],
+        "armed": [
+          [
+            192,
+            676
+          ]
+        ],
+        "reverse": [
+          [
+            660,
+            676
+          ]
+        ],
+        "pullout": [
+          [
+            184,
+            676
+          ]
+        ],
+        "full": [
+          [
+            174,
+            676
+          ]
+        ],
+        "rtlpull": [
+          [
+            28,
+            116
+          ],
+          [
+            116,
+            171
+          ]
+        ],
+        "rtlopen": [
+          [
+            28,
+            116
+          ],
+          [
+            116,
+            204
+          ]
+        ]
+      },
+      "sheetHeights": {
+        "show": 176,
+        "middle": 350,
+        "scroll": 350,
+        "top": 350,
+        "small": 176,
+        "grab": 176,
+        "lift": 376,
+        "snap": 350,
+        "raise": 456,
+        "limit": 456,
+        "grabhigh": 456,
+        "lower": 302,
+        "interrupt": 456,
+        "release": 456,
+        "shrink": 350,
+        "next": 350,
+        "closefocus": 350,
+        "cycle": 350,
+        "previous": 350,
+        "readfocus": 350,
+        "back": 350,
+        "return": 350,
+        "pointer": 176,
+        "frosted": 176
+      },
+      "focus": {
+        "archived": "A field guide to tide pools",
+        "show": "Trip details",
+        "cycle": "Trip details",
+        "previous": "Close",
+        "reader": "Trip reader",
+        "back": "Read full",
+        "dismiss": "A field guide to tide pools",
+        "backdrop": "A field guide to tide pools",
+        "reset": "Ferries to the outer islands"
+      }
+    },
+    "dark": {
+      "live": false,
+      "steps": 63,
+      "actionEdges": {
+        "pinpull": [
+          [
+            28,
+            98
+          ]
+        ],
+        "pinopen": [
+          [
+            28,
+            116
+          ]
+        ],
+        "trailing": [
+          [
+            588,
+            676
+          ],
+          [
+            500,
+            588
+          ]
+        ],
+        "leading": [
+          [
+            28,
+            116
+          ]
+        ],
+        "armed": [
+          [
+            192,
+            676
+          ]
+        ],
+        "reverse": [
+          [
+            660,
+            676
+          ]
+        ],
+        "pullout": [
+          [
+            184,
+            676
+          ]
+        ],
+        "full": [
+          [
+            174,
+            676
+          ]
+        ],
+        "rtlpull": [
+          [
+            28,
+            116
+          ],
+          [
+            116,
+            171
+          ]
+        ],
+        "rtlopen": [
+          [
+            28,
+            116
+          ],
+          [
+            116,
+            204
+          ]
+        ]
+      },
+      "sheetHeights": {
+        "show": 176,
+        "middle": 350,
+        "scroll": 350,
+        "top": 350,
+        "small": 176,
+        "grab": 176,
+        "lift": 376,
+        "snap": 350,
+        "raise": 456,
+        "limit": 456,
+        "grabhigh": 456,
+        "lower": 302,
+        "interrupt": 456,
+        "release": 456,
+        "shrink": 350,
+        "next": 350,
+        "closefocus": 350,
+        "cycle": 350,
+        "previous": 350,
+        "readfocus": 350,
+        "back": 350,
+        "return": 350,
+        "pointer": 176,
+        "frosted": 176
+      },
+      "focus": {
+        "archived": "A field guide to tide pools",
+        "show": "Trip details",
+        "cycle": "Trip details",
+        "previous": "Close",
+        "reader": "Trip reader",
+        "back": "Read full",
+        "dismiss": "A field guide to tide pools",
+        "backdrop": "A field guide to tide pools",
+        "reset": "Ferries to the outer islands"
+      }
+    }
+  }
+}
