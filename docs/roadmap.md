@@ -91,11 +91,13 @@ Each Web must-have has a first comparison. Run `python3 scripts/progress.py --re
 
 ## Touch support across platforms
 
-**Planned for all interactive components.** Start with buttons, sliders, menus, calendars and the Music library. Route each contact through the shared input layer with a stable identity, position, phase and cancellation path. Keep the visual shape and the touch target independently adjustable. A touch followed by a synthesized mouse event must trigger only one action.
+**Direct touchscreen support is planned for all interactive components on every platform.** Start with buttons, sliders, menus, calendars and the Music library. Use the input source of each event so people can switch between touch, pen, mouse and keyboard without losing focus or selection. Avoid choosing an input mode by device model, screen width or operating system.
+
+Route each contact through the shared input layer with a stable identity, position, phase and cancellation path. Keep the visual shape and the touch target independently adjustable. A touch followed by a synthesized mouse event must trigger only one action.
 
 | Platform | Input and device coverage |
 | --- | --- |
-| macOS | Exercise trackpad taps, gestures and momentum through AppKit. Record direct touch separately where hardware exposes it. |
+| macOS | Verify direct screen taps, drags and multiple contacts where the device and AppKit expose them. Trackpad taps, gestures and momentum require a separate recording. |
 | Windows | Exercise touchscreen input on a tablet and a convertible, including switching between touch, pen and mouse. |
 | Linux | Replay direct touch on Wayland and X11. Check contact coordinates and cancellation across displays and scale changes. |
 | Web | Exercise Pointer Events in iOS and iPadOS Safari, Android Chrome and desktop browsers with touchscreens. Preserve native page scrolling, pinch zoom and text selection. |
