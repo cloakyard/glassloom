@@ -205,22 +205,27 @@ try {
               '<div class="gl-control-group" data-spacer="flexible"><button>D</button></div>' +
               '<button data-more hidden>More</button>';
             const [a, b, c, d, more] = root.querySelectorAll("button");
+            root.id = "file-actions";
+            more.setAttribute("aria-controls", root.id);
             const bar = mountToolbar(root, {trailing: false, titleWidth: 60});
             const gap = (first, second) => second.getBoundingClientRect().left - first.getBoundingClientRect().right;
             const gaps = [gap(a, b), gap(c, d)];
             root.style.width = "227px";
             bar.refresh();
             const visible = [a, b, c, d, more].filter(el => el.getClientRects().length).map(el => el.textContent);
-            more.focus();
+            more.click();
+            const dialog = document.getElementById(more.getAttribute("aria-controls"));
+            const linked = dialog?.open && dialog.contains(document.activeElement);
             root.style.width = "340px";
             bar.refresh();
             const promoted = document.activeElement === b;
             bar.destroy();
-            const cleaned = !root.querySelector("dialog") && more.hidden && !more.hasAttribute("aria-haspopup");
+            const cleaned = !root.querySelector("dialog") && more.hidden && !more.hasAttribute("aria-haspopup") &&
+              !more.hasAttribute("aria-expanded") && more.getAttribute("aria-controls") === root.id;
             root.remove();
-            return {gaps, visible, promoted, cleaned};
+            return {gaps, visible, linked, promoted, cleaned};
           }, "/demo/" + version + "/index.mjs");
-          assert.deepEqual(toolbar, {gaps: [47.5, 47.5], visible: ["A", "D", "More"], promoted: true, cleaned: true});
+          assert.deepEqual(toolbar, {gaps: [47.5, 47.5], visible: ["A", "D", "More"], linked: true, promoted: true, cleaned: true});
           const paints = await page.evaluate(async src => {
             const {mountSurface, materialLayer, shapeLayer} = await import(src);
             const append = tag => document.body.appendChild(document.createElement(tag));

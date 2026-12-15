@@ -1,17 +1,12 @@
 ---
 import Frame from "../../layouts/Frame.astro";
+import Icon from "../../components/Icon.astro";
 import "../../../../ports/web/layout.css";
 const groups = [
-  {label: "Navigation", commands: [
-    ["Previous", "M15 5 8 12l7 7"], ["Next", "M9 5l7 7-7 7"],
-  ]},
-  {label: "Organize", spacer: "flexible", commands: [
-    ["Pin", "M6 3h12l-3 4v4l4 4H5l4-4V7ZM12 15v6"],
-    ["Copy", "M5 7h7l4 4v10H5ZM9 4V2h7l4 4v11h-1M12 7v4h4"],
-    ["Share", "M7 9H5v12h14V9h-2M12 14V2M8 6l4-4 4 4"],
-  ]},
-  {label: "Create", spacer: "16", commands: [["Add", "M4 12h16M12 4v16"]]},
-];
+  {label: "Navigation", spacer: undefined, commands: [["Previous", "previous"], ["Next", "next"]]},
+  {label: "Organize", spacer: "flexible", commands: [["Pin", "pin"], ["Copy", "copy"], ["Share", "share"]]},
+  {label: "Create", spacer: "16", commands: [["Add", "add"]]},
+] as const;
 ---
 <Frame title="Adaptive toolbar" description="Resize a toolbar over glass and follow grouped commands into the More menu.">
   <header class="air-page-intro">
@@ -28,16 +23,12 @@ const groups = [
           <strong data-toolbar-title>Places</strong>
           {groups.map(({label, spacer, commands}) =>
             <div role="group" aria-label={label} data-spacer={spacer} class="gl-control-group">
-              {commands.map(([name, d]) =>
+              {commands.map(([name, icon]) =>
                 <button type="button" aria-label={name} title={name} disabled={name === "Copy"} data-command={name}>
-                  <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d={d}/></svg>
+                  <Icon name={icon} stroke={1.8} mask />
                 </button>)}
             </div>)}
-          <button type="button" data-more hidden aria-label="More" title="More">
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22">
-              {[5, 12, 19].map(x => <circle cx={x} cy="12" r="1.8" fill="currentColor" stroke="none"/>)}
-            </svg>
-          </button>
+          <button type="button" data-more hidden aria-label="More" title="More">⋯</button>
         </div>
         <div class="caption gl-material">
           <span id="position"></span>
@@ -156,7 +147,7 @@ const groups = [
   .gl-control-group, [data-more] { background: var(--air-surface); }
   canvas:not([hidden]) + #commands :is(.gl-control-group, [data-more]) { background: light-dark(#ffffff60, #07102440); }
   button[aria-pressed="true"] { color: var(--air-accent); background: var(--air-accent-soft); }
-  svg { stroke: currentColor; stroke-linejoin: round; stroke-linecap: round; stroke-width: 1.8; fill: none; }
+  [data-more] { font: bold 22px/1 system-ui; }
   .caption { justify-self: start; align-self: end; padding: 16px 24px; min-width: min(12rem, 100%); }
   h2 { font-size: 1.35rem; margin: 0; }
   #place { font-size: 1.8rem; line-height: 1.2; margin-block: 4px; }

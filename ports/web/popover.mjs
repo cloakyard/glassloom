@@ -29,6 +29,8 @@ function intersect(a, b) {
     right: Math.min(a.right, b.right), bottom: Math.min(a.bottom, b.bottom)};
 }
 
+let nextPopover = 0;
+
 export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, edge = "bottom", onOpen, onClose}) {
   const events = new AbortController();
   const options = {signal: events.signal};
@@ -92,7 +94,18 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
     position();
     if (active) initial?.focus({preventScroll: true});
   }
+  // Link the opener before exposing the popup. WebKitGTK with Orca can
+  // lose the accessible target on focus return without this relationship.
+  const attributes = ["aria-haspopup", "aria-expanded", "aria-controls"].map(name => [name, opener.getAttribute(name)]);
+  const originalId = dialog.getAttribute("id");
+  if (!originalId) {
+    let id;
+    do { id = "gl-popover-" + ++nextPopover; }
+    while (dialog.getRootNode().getElementById?.(id) || dialog.ownerDocument.getElementById(id));
+    dialog.id = id;
+  }
   dialog.classList.add("gl-popover");
+  opener.setAttribute("aria-controls", dialog.id);
   opener.setAttribute("aria-haspopup", "dialog");
   opener.setAttribute("aria-expanded", "false");
   opener.addEventListener("click", open, options);
@@ -123,8 +136,12 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
     events.abort();
     dismiss("destroy");
     dialog.classList.remove("gl-popover");
-    opener.removeAttribute("aria-expanded");
-    opener.removeAttribute("aria-haspopup");
+    for (const [name, value] of attributes) {
+      if (value === null) opener.removeAttribute(name);
+      else opener.setAttribute(name, value);
+    }
+    if (originalId === null) dialog.removeAttribute("id");
+    else dialog.id = originalId;
   }};
 }
 
