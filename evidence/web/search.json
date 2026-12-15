@@ -39,6 +39,7 @@
       ],
       "activation": "keyboard, pointer and DOM click"
     },
+    "touch": "Emulated touch at 390px and 2×, opaque. Scope label, Lagoon completion, clear and recovery with Water preserved.",
     "recovery": "320px dark, 200% text, mixed scripts and literal markup, restore focus and all eight results"
   },
   "firefox": {
@@ -81,6 +82,7 @@
       ],
       "activation": "keyboard, pointer and DOM click"
     },
+    "touch": "Emulated touch at 390px and 2×, opaque. Scope label, Lagoon completion, clear and recovery with Water preserved.",
     "recovery": "320px dark, 200% text, mixed scripts and literal markup, restore focus and all eight results"
   },
   "webkit": {
@@ -123,6 +125,7 @@
       ],
       "activation": "keyboard, pointer and DOM click"
     },
+    "touch": "Emulated touch at 390px and 2×, opaque. Scope label, Lagoon completion, clear and recovery with Water preserved.",
     "recovery": "320px dark, 200% text, mixed scripts and literal markup, restore focus and all eight results"
   }
 }

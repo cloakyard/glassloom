@@ -254,7 +254,9 @@ Give each instance its own list ID and radio group name. Only the text input and
 
 Call `search.refresh()` when records change. This invalidates the old options, including activations queued before a replacement. `search.clear()` and any `data-clear` button keep the current scope and return focus to the editor. Use `search.destroy()` before removing the view. Marked text stays in the browser editor while the result view retains the last committed query.
 
-The [browser replay](../../evidence/web/search.json) compares query, scope, result count and presentation across 19 states with SwiftUI and Linux. SwiftUI recorded two submit notifications on completion. Glassloom sends one. The 43 toolbar states check editing, selection through resize, scrolling and activation against Linux X11. Six toolbar menu and traversal steps are outside this standalone control. DOM clicks test handler behavior. The [Pinyin replay](../../evidence/web/search-ime.json) uses real candidate windows in Firefox and Chromium.
+The [browser replay](../../evidence/web/search.json) compares query, scope, result count and presentation across 19 states with SwiftUI and Linux. SwiftUI recorded two submit notifications on completion. Glassloom sends one. The 43 toolbar states check editing, selection through resize, scrolling and activation against Linux X11. Six toolbar menu and traversal steps are outside this standalone control. DOM clicks test handler behavior. A separate touch replay taps the Water label and Lagoon at 390 CSS pixels and 2×. Clearing and restoring from an empty search preserves Water. This uses emulated touch with opaque surfaces. A physical touchscreen and an on-screen keyboard still need testing.
+
+The [Pinyin replay](../../evidence/web/search-ime.json) uses real candidate windows in Firefox and Chromium.
 
 ## Navigate the library
 

@@ -114,6 +114,7 @@ async function adaptive(page) {
 }
 
 export async function checkSearch(browser, accelerated) {
+  const touch = await touchSearch(browser);
   const page = await browser.newPage({viewport: {width: 1060, height: 880}});
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
@@ -150,6 +151,32 @@ export async function checkSearch(browser, accelerated) {
     assert.equal(await page.locator(".scene canvas").last().isVisible(), accelerated);
     assert.deepEqual(errors, []);
     console.log(browser.browserType().name(), "search passed", report.library.states, report.toolbar.compared);
-    return {...report, recovery: "320px dark, 200% text, mixed scripts and literal markup, restore focus and all eight results"};
+    return {...report, touch, recovery: "320px dark, 200% text, mixed scripts and literal markup, restore focus and all eight results"};
+  } finally { await page.close(); }
+}
+
+async function touchSearch(browser) {
+  const page = await browser.newPage({viewport: {width: 390, height: 840}, hasTouch: true, deviceScaleFactor: 2});
+  page.setDefaultTimeout(7000);
+  try {
+    await page.addInitScript(() => Object.defineProperty(navigator, "gpu", {value: undefined}));
+    await page.goto(url.href);
+    const input = page.getByRole("combobox", {name: "Find places"});
+    await input.tap();
+    await page.keyboard.insertText("l");
+    await page.locator("label").getByText("Water", {exact: true}).tap();
+    const filtered = await page.evaluate(snapshot);
+    assert(filtered.active && filtered.scope === 1 && filtered.query === "l");
+    assert.deepEqual(filtered.options, ["Lake", "Lagoon"]);
+    await page.getByRole("option", {name: "Lagoon"}).tap();
+    assert.equal(await input.inputValue(), "Lagoon");
+    assert.equal(await input.getAttribute("aria-expanded"), "false");
+    await page.getByRole("button", {name: "Clear search"}).tap();
+    await page.keyboard.insertText("zz");
+    await page.getByRole("button", {name: "Show places"}).tap();
+    const result = await page.evaluate(snapshot);
+    assert(result.active && result.scope === 1 && result.query === "" && !result.empty);
+    assert.deepEqual(await page.locator("#results strong").allTextContents(), ["Lake", "Lagoon"]);
+    return "Emulated touch at 390px and 2×, opaque. Scope label, Lagoon completion, clear and recovery with Water preserved.";
   } finally { await page.close(); }
 }
