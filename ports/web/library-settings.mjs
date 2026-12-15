@@ -1,0 +1,116 @@
+import {mountPicker} from "./picker.mjs";
+
+const initial = {profile: "Home", previews: true, size: "Medium", strength: 50};
+const sizes = ["Small", "Medium", "Large"];
+const valid = {
+  profile: value => typeof value === "string" && value.length <= 40,
+  previews: value => typeof value === "boolean",
+  size: value => sizes.includes(value),
+  strength: value => Number.isInteger(value) && value >= 0 && value <= 100,
+};
+
+// Only open tabs keep state. A new or restored tab asks its peers for edits.
+// Order each field independently so a delayed reply can't undo a newer edit
+// or replace a simultaneous change to another field.
+function share(channelName, apply, signal) {
+  const edits = new Map();
+  let channel, clock = 0;
+  const id = Array.from(crypto.getRandomValues(new Uint32Array(3))).join("-");
+  function connect() {
+    if (!channelName || channel || !window.BroadcastChannel) return;
+    try { channel = new BroadcastChannel(channelName); }
+    catch { return; } // Some embedded contexts block cross-tab messaging.
+    channel.onmessage = ({data}) => {
+      if (!Array.isArray(data)) return;
+      if (!data.length) {
+        if (edits.size) channel.postMessage([...edits.values()]);
+        return;
+      }
+      for (const entry of data) {
+        if (!entry) continue;
+        const {key, value, version, author} = entry;
+        if (!Object.hasOwn(valid, key) || !valid[key](value) || typeof author !== "string"
+          || !Number.isSafeInteger(version) || version <= 0) continue;
+        const last = edits.get(key);
+        if (last && (version < last.version || (version === last.version && author <= last.author))) continue;
+        clock = Math.max(clock, version);
+        edits.set(key, entry);
+        apply(key, value);
+      }
+    };
+    channel.postMessage([]);
+  }
+  function close() {
+    channel?.close();
+    channel = null;
+  }
+  signal.addEventListener("abort", close, {once: true});
+  window.addEventListener("pagehide", close, {signal});
+  window.addEventListener("pageshow", connect, {signal});
+  connect();
+  return (key, value) => {
+    if (!valid[key](value)) return;
+    const edit = {key, value, version: ++clock, author: id};
+    edits.set(key, edit);
+    channel?.postMessage([edit]);
+    apply(key, value);
+  };
+}
+
+// This controller owns the settings dialog, never the Library's query or selection.
+export function mountLibrarySettings(root, {channelName, onChange} = {}) {
+  const dialog = root.querySelector("[data-settings]");
+  const trigger = root.querySelector("[data-open-settings]");
+  const {profile, previews, strength} = dialog.querySelector("form").elements;
+  const events = new AbortController();
+  const {signal} = events;
+  const state = {...initial};
+  let composing = false;
+  const change = share(channelName, apply, signal);
+  const picker = mountPicker(dialog.querySelector('[role="radiogroup"]'), i => change("size", sizes[i]));
+  function apply(key, value) {
+    state[key] = value;
+    if (!composing && profile.value !== state.profile) profile.value = state.profile;
+    previews.checked = state.previews;
+    if (key === "size") picker.update(sizes.indexOf(state.size));
+    strength.valueAsNumber = state.strength;
+    const percent = state.strength + "%";
+    strength.setAttribute("aria-valuetext", percent);
+    dialog.querySelector("[data-percent]").textContent = percent;
+    const summary = [state.profile.trim() || "Untitled", state.previews ? "Previews on" : "Previews off",
+      state.size, percent].join(" · ");
+    for (const el of root.querySelectorAll("[data-summary]")) el.textContent = summary;
+    root.dataset.size = state.size;
+    root.toggleAttribute("data-hide-previews", !state.previews);
+    onChange?.({...state});
+  }
+  function open() {
+    if (dialog.open || root.querySelector("dialog[open], [role=menu]:not([hidden])")) return;
+    dialog.showModal();
+    profile.focus();
+    profile.select();
+  }
+  trigger.addEventListener("click", open, {signal});
+  root.addEventListener("keydown", event => {
+    if (event.key !== "," || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey ||
+        event.isComposing || event.defaultPrevented) return;
+    event.preventDefault();
+    open();
+  }, {signal});
+  profile.addEventListener("compositionstart", () => { composing = true; }, {signal});
+  profile.addEventListener("compositionend", () => {
+    composing = false;
+    change("profile", profile.value);
+  }, {signal});
+  profile.addEventListener("input", event => {
+    if (!composing && !event.isComposing && state.profile !== profile.value) change("profile", profile.value);
+  }, {signal});
+  previews.addEventListener("change", () => change("previews", previews.checked), {signal});
+  strength.addEventListener("input", () => change("strength", strength.valueAsNumber), {signal});
+  apply("size", state.size);
+  return {open, destroy() {
+    events.abort();
+    if (dialog.open) dialog.close();
+    picker.destroy();
+  }};
+}

@@ -4,15 +4,15 @@ export function mountLibrary(root, onSelection = () => {}) {
   const get = selector => root.querySelector(selector);
   const search = get('[type="search"]');
   const list = get('[role="listbox"]');
+  const instructions = list.getAttribute("aria-describedby");
+  const empty = get("[data-empty]");
   const rows = Array.from(list.querySelectorAll('[role="option"]'));
   const previous = get("[data-previous]");
   const next = get("[data-next]");
   const more = get("[data-actions]");
   const menu = get('[role="menu"]');
   const commands = Array.from(menu.querySelectorAll('[role="menuitem"]'));
-  const dialog = get("dialog");
-  const heading = dialog.querySelector("h2");
-  const accept = get("[data-accept]");
+  const confirmation = get("template[data-confirmation]");
   const events = new AbortController();
   function listen(node, type, callback, capture = false) {
     node.addEventListener(type, callback, {capture, signal: events.signal});
@@ -23,6 +23,10 @@ export function mountLibrary(root, onSelection = () => {}) {
   let matches = [], reviews = 0, anchor = null, pending = null;
   const name = row => row.getAttribute("aria-label");
   const visible = () => matches.includes(selection) ? selection : null;
+  function text(selector, value) {
+    const el = get(selector);
+    if (el.textContent !== value) el.textContent = value;
+  }
 
   function refresh() {
     const query = search.value.toLowerCase();
@@ -38,19 +42,24 @@ export function mountLibrary(root, onSelection = () => {}) {
     previous.disabled = index <= 0;
     next.disabled = index + 1 >= matches.length;
     more.disabled = !selected;
-    get("[data-title]").textContent = selected ? name(selected) : "No selection";
-    get("[data-description]").textContent = selected ? selected.dataset.preview
-      : matches.length ? "Choose a place" : "No places found";
-    get("[data-count]").textContent = matches.length + (matches.length === 1 ? " place" : " places");
-    get("[data-totals]").textContent = "Reviews: " + reviews + " · Removed: " + removed.size;
-    get("[data-empty]").hidden = !!matches.length;
+    text("[data-title]", selected ? name(selected) : "No selection");
+    text("[data-description]", selected ? selected.dataset.preview
+      : matches.length ? "Choose a place" : "No places found");
+    get("[data-description]").classList.toggle("place-preview", !!selected);
+    text("[data-count]", matches.length + (matches.length === 1 ? " place" : " places"));
+    text("[data-totals]", "Reviews: " + reviews + " · Removed: " + removed.size);
+    empty.hidden = !!matches.length;
+    const description = empty.hidden ? instructions : empty.id;
+    if (!description) list.removeAttribute("aria-describedby");
+    else if (list.getAttribute("aria-describedby") !== description) list.setAttribute("aria-describedby", description);
     onSelection(selected);
   }
   function select(row) {
     if (!matches.includes(row)) return;
     selection = row;
     refresh();
-    list.focus();
+    list.focus({preventScroll: true});
+    row.scrollIntoView({block: "nearest", inline: "nearest"});
   }
   const move = step => select(matches[matches.indexOf(visible()) + step]);
   listen(previous, "click", () => move(-1));
@@ -70,25 +79,32 @@ export function mountLibrary(root, onSelection = () => {}) {
   function position() {
     if (!anchor) return;
     const box = anchor.trigger.getBoundingClientRect();
-    if (box.bottom <= 0 || box.top >= innerHeight || !box.width) {
+    const view = window.visualViewport;
+    const left = view?.offsetLeft ?? 0, top = view?.offsetTop ?? 0;
+    const width = view?.width ?? innerWidth, height = view?.height ?? innerHeight;
+    if (box.bottom <= top || box.top >= top + height || box.right <= left ||
+        box.left >= left + width || !box.width) {
       const trigger = anchor.trigger === more ? more : list;
       dismiss(false);
       trigger.focus({preventScroll: true});
       return;
     }
+    menu.style.maxWidth = Math.max(1, width - 16) + "px";
+    menu.style.maxHeight = Math.max(1, height - 16) + "px";
     const x = box.left + anchor.dx;
-    const y = box.top + anchor.dy;
-    menu.style.left = Math.max(8, Math.min(x, innerWidth - menu.offsetWidth - 8)) + "px";
-    menu.style.top = Math.max(8, Math.min(y, innerHeight - menu.offsetHeight - 8)) + "px";
+    const y = box.top + (anchor.dy ?? box.height);
+    menu.style.left = Math.max(left + 8, Math.min(x, left + width - menu.offsetWidth - 8)) + "px";
+    menu.style.top = Math.max(top + 8, Math.min(y, top + height - menu.offsetHeight - 8)) + "px";
   }
   function open(row, trigger, dx, dy) {
-    if (!matches.includes(row) || dialog.open) return;
+    if (!matches.includes(row) || pending) return;
     anchor = {row, trigger, dx, dy};
     menu.setAttribute("aria-label", name(row));
     menu.hidden = false;
     more.setAttribute("aria-expanded", String(trigger === more));
     position();
-    menu.focus({preventScroll: true});
+    menu.scrollTop = 0;
+    commands[0].focus({preventScroll: true});
   }
   listen(list, "contextmenu", event => {
     const row = event.target.closest('[role="option"]');
@@ -101,7 +117,8 @@ export function mountLibrary(root, onSelection = () => {}) {
     if (event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
     const row = visible();
     if (row && (event.key === "ContextMenu" || event.shiftKey && event.key === "F10")) {
-      open(row, row, 24, row.offsetHeight);
+      row.scrollIntoView({block: "nearest", inline: "nearest"});
+      open(row, row, 24);
     } else if (event.shiftKey) return;
     else if (event.key === "ArrowDown") move(1);
     else if (event.key === "ArrowUp") move(-1);
@@ -112,8 +129,11 @@ export function mountLibrary(root, onSelection = () => {}) {
   });
   listen(more, "click", () => {
     if (!menu.hidden) return dismiss();
-    open(visible(), more, 0, more.offsetHeight + 6);
+    open(visible(), more, 0);
   });
+  // Firefox on Linux delivers a second contextmenu to the newly focused
+  // command after Shift+F10. Its native menu would consume the next Enter.
+  listen(menu, "contextmenu", event => event.preventDefault());
   listen(menu, "keydown", event => {
     const i = commands.indexOf(document.activeElement);
     if (event.key === "Escape" || event.key === "Tab") {
@@ -134,14 +154,23 @@ export function mountLibrary(root, onSelection = () => {}) {
   });
   listen(window, "resize", position);
   listen(window, "scroll", position, true);
+  if (window.visualViewport) {
+    listen(window.visualViewport, "resize", position);
+    listen(window.visualViewport, "scroll", position);
+  }
 
   function ask(remove) {
     if (!anchor || pending) return;
     const {row} = anchor;
     dismiss();
-    pending = {row, remove};
+    // WebKitGTK can retain the previous accessible role and prompt if the
+    // same dialog changes from a review alert to a removal confirmation.
+    const dialog = document.importNode(confirmation.content.querySelector("dialog"), true);
+    const heading = dialog.querySelector("h2");
+    const accept = dialog.querySelector("[data-accept]");
+    pending = {row, remove, dialog};
     heading.textContent = (remove ? "Remove " : "Review ") + name(row) + "?";
-    get("[data-prompt]").textContent = remove ? "Remove this place from this tab." : "Mark this place for review.";
+    dialog.querySelector("[data-prompt]").textContent = remove ? "Remove this place from this tab." : "Mark this place for review.";
     accept.textContent = remove ? "Remove" : "Mark reviewed";
     accept.toggleAttribute("data-destructive", remove);
     dialog.setAttribute("role", remove ? "dialog" : "alertdialog");
@@ -149,6 +178,10 @@ export function mountLibrary(root, onSelection = () => {}) {
     const initial = remove ? heading : accept;
     heading.autofocus = remove;
     accept.autofocus = !remove;
+    dialog.addEventListener("cancel", event => { event.preventDefault(); finish(false); });
+    dialog.querySelector("[data-cancel]").addEventListener("click", () => finish(false));
+    accept.addEventListener("click", () => finish(true));
+    root.append(dialog);
     dialog.showModal();
     initial.focus();
   }
@@ -156,7 +189,7 @@ export function mountLibrary(root, onSelection = () => {}) {
   listen(get("[data-remove]"), "click", () => ask(true));
   function finish(commit) {
     if (!pending) return;
-    const {row, remove} = pending;
+    const {row, remove, dialog} = pending;
     pending = null;
     if (commit) {
       if (remove) {
@@ -166,15 +199,13 @@ export function mountLibrary(root, onSelection = () => {}) {
       refresh();
     }
     dialog.close();
+    dialog.remove();
     list.focus();
   }
-  listen(dialog, "cancel", event => { event.preventDefault(); finish(false); });
-  listen(get("[data-cancel]"), "click", () => finish(false));
-  listen(accept, "click", () => finish(true));
   refresh();
   return {destroy() {
     events.abort();
     dismiss(false);
-    if (dialog.open) dialog.close();
+    finish(false);
   }};
 }

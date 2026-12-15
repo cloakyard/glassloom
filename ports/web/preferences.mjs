@@ -45,7 +45,10 @@ export function mountPreferences(form, changed) {
     form.dispatchEvent(new CustomEvent("availability", {detail: {key: flag, locked: locked[flag]}}));
   }, options);
   const percent = form.querySelector("output[name=percent]");
-  const display = () => { percent.value = Math.round(volume.valueAsNumber * 100) + "%"; };
+  const display = () => {
+    percent.value = Math.round(volume.valueAsNumber * 100) + "%";
+    volume.setAttribute("aria-valuetext", percent.value);
+  };
   volume.addEventListener("input", display, options);
   display();
   refresh();
