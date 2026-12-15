@@ -552,6 +552,8 @@ To put search next to commands, pass the same entity to [an adaptive toolbar](#a
 
 Run the [navigation example](../crates/glassloom/examples/navigation.rs) with `cargo run --locked -p glassloom --example navigation` on Mac, `cargo run --locked -p glassloom --features windows-glass --example navigation` on Windows, or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example navigation` on Linux. Open an album and a photo, choose Home, then Restore. Switch to Folders, select Favorites and hide the sidebar. Return to Library to find the same photo.
 
+For the experimental Web port, try [Photo navigation](../site/src/pages/showcase/navigation.astro). The [JavaScript controllers](../ports/web/navigation.mjs) keep tabs, path and folder selection independent. The host can save each snapshot in browser history and restore it silently on Back, Forward or reload. See the [browser guide](../ports/web/README.md) for the markup and the [SwiftUI comparison](../evidence/web/navigation.json) for keyboard and compact behavior.
+
 Store a `GlassNavigationStack<Route>` in your GPUI view. The root has an empty path. Call `.destination(...)` during render to build the current page. For example, this view opens a numbered album from the root.
 
 ```rust

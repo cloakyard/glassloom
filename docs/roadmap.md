@@ -3,9 +3,9 @@
 <!-- progress:start -->
 **[SwiftUI component parity](components.md)** · 0 of 134 verified on all 4 platforms. 134 partial and 0 planned.
 
-536 of 536 component–platform pairs still need verification (100.0% pending). 425 have evidence (79.3%), including 425 partial and 0 verified comparisons. 111 have no recorded comparison.
+536 of 536 component–platform pairs still need verification (100.0% pending). 430 have evidence (80.2%), including 430 partial and 0 verified comparisons. 106 have no recorded comparison.
 
-**1.0 must-haves** · 0 of 45 components verified on all 4 platforms. 156/180 pairs have evidence (86.7%). 180 pairs still need verification.
+**1.0 must-haves** · 0 of 45 components verified on all 4 platforms. 161/180 pairs have evidence (89.4%). 180 pairs still need verification.
 
 [8 of 33 release checks remain open](#release-milestones). These checks cover different amounts of work and overlap with component testing.
 <!-- progress:end -->
@@ -63,14 +63,14 @@ Next, check field, list and Settings announcements with Narrator. The [toolbar p
 
 ## Web
 
-[Glass in motion](../site/src/pages/showcase/layers.astro) · [Place Library](../site/src/pages/showcase/library.astro) · [Settings](../site/src/pages/showcase/web.astro) · [Browser measurements and reproduction](../ports/web/README.md)
+[Glass in motion](../site/src/pages/showcase/layers.astro) · [Photo navigation](../site/src/pages/showcase/navigation.astro) · [Place Library](../site/src/pages/showcase/library.astro) · [Settings](../site/src/pages/showcase/web.astro) · [Browser measurements and reproduction](../ports/web/README.md)
 
 Web adds one comparison for each of the 134 targets. The inventory grows from 402 to 536 pairs. Chromium, Firefox and WebKit supply evidence for the same Web column. The existing desktop release and its install checks keep their original scope.
 
 The prototype shares the portable WGSL shader with Linux. The application supplies a canvas or bitmap behind the lens. HTML controls remain above it and work with an opaque surface when WebGPU is unavailable. The browser code currently lives in JavaScript modules. The published Rust crate supports the three desktop targets.
 
 1. **Render an app-owned surface.** The [SwiftShader replay](../evidence/web/motion/results.json) compares 506 scroll steps and both toolbar orders with SwiftUI at 2×. After resizing, four stacked lenses matched full redraws at 1×, 1.25×, 1.5× and 2×. Next, repeat these checks on hardware and measure device recovery, idle draws and input latency on both glass and opaque surfaces.
-2. **Navigate and edit.** The [Library replay](../evidence/web/library.json) checks 13 navigation states, 16 row actions and 13 Settings states in both appearances on Chromium, Firefox and WebKit. Open tabs share edits while keeping their own filters and selections. On Linux, [Orca and browser zoom](../evidence/web/access.json) cover all three engines, including the removal prompt and the empty list. The [Pinyin replay](../evidence/web/ime.json) checks composition, cancellation and native undo in Chromium and Firefox. Next, investigate keyboard-only activation in WebKitGTK and compare physical touch and input methods on other platforms.
+2. **Navigate and edit.** The [Library replay](../evidence/web/library.json) checks 13 navigation states, 16 row actions and 13 Settings states in both appearances on Chromium, Firefox and WebKit. Open tabs share edits while keeping their own filters and selections. On Linux, [Orca and browser zoom](../evidence/web/access.json) cover all three engines, including the removal prompt and the empty list. The [Pinyin replay](../evidence/web/ime.json) checks composition, cancellation and native undo in Chromium and Firefox. WebKitGTK completed the Library replay by keyboard with Orca. The [photo browser](../evidence/web/navigation.json) adds 17 navigation states and 13 keyboard checkpoints for tabs, a saved path and a collapsible sidebar. Next, compare interactive transitions, three-column layouts, physical touch and input methods on other platforms.
 3. **Ship a browser integration.** The [standalone build](../evidence/web/consumer.json) supplies versioned ES modules and a shader checked by SHA-256. Two clean builds matched byte for byte. The volume control worked with software WebGPU, a mismatched shader and no WebGPU. Evaluate a Rust/Wasm binding against the same controls and shader.
 
 Run `python3 scripts/progress.py --remaining Web --tier must` to list the first Web comparisons still open.

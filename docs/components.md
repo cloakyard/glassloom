@@ -4,14 +4,14 @@
 
 **0 of 134 verified on all 4 platforms. 134 partial and 0 planned.**
 
-536 of 536 component–platform pairs still need verification (100.0% pending). 425 have evidence (79.3%), including 425 partial and 0 verified comparisons. 111 have no recorded comparison.
+536 of 536 component–platform pairs still need verification (100.0% pending). 430 have evidence (80.2%), including 430 partial and 0 verified comparisons. 106 have no recorded comparison.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
 | macOS | 0 | 134 | 0 | 134 |
 | Linux | 0 | 134 | 0 | 134 |
 | Windows | 0 | 134 | 0 | 134 |
-| Web | 0 | 23 | 111 | 134 |
+| Web | 0 | 28 | 106 | 134 |
 
 Each target needs a separate check on each platform. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
 
@@ -29,7 +29,7 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 
 | Priority | Components | Verified on all platforms | Pairs with evidence | Pairs still open |
 | --- | ---: | ---: | ---: | ---: |
-| Must have | 45 | 0 | 156/180 | 180 |
+| Must have | 45 | 0 | 161/180 | 180 |
 | Good to have | 53 | 0 | 161/212 | 212 |
 | Post-1.0 | 36 | 0 | 108/144 | 144 |
 
@@ -104,11 +104,11 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 
 | Apple API | Priority | Rust | macOS | Linux | Windows | Web | Next comparison |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [`NavigationStack`](https://developer.apple.com/documentation/swiftui/navigation) | Must have | `GlassNavigationStack` | [Partial](../evidence/interaction/navigation/results.json) | [Partial](../evidence/interaction/navigation/linux/light/results.json) | [Partial](../evidence/interaction/navigation/windows/light/results.json) | Planned | Check interactive transitions, system back actions and restoration across launches. |
-| [`NavigationLink`](https://developer.apple.com/documentation/swiftui/navigation) | Must have | `GlassNavigationLink` | [Partial](../evidence/interaction/navigation/results.json) | [Partial](../evidence/interaction/navigation/linux/light/results.json) | [Partial](../evidence/interaction/navigation/windows/light/results.json) | Planned | Compare focused activation, accessibility and selection in lists. |
-| [`NavigationSplitView`](https://developer.apple.com/documentation/swiftui/navigation) | Must have | `GlassNavigationSplitView` | [Partial](../evidence/interaction/navigation/results.json) | [Partial](../evidence/interaction/navigation/linux/light/results.json) | [Partial](../evidence/interaction/navigation/windows/light/results.json) | Planned | Match three columns, resizing, automatic collapse and compact selection. |
-| [`TabView`](https://developer.apple.com/documentation/swiftui/navigation) | Must have | `GlassTabView` | [Partial](../evidence/interaction/navigation/results.json) | [Partial](../evidence/interaction/navigation/linux/light/results.json) | [Partial](../evidence/interaction/navigation/windows/light/results.json) | Planned | Compare keyboard navigation, page and sidebar variants, customization and minimization. |
-| [`Tab`](https://developer.apple.com/documentation/swiftui/navigation) | Must have | `GlassTab` | [Partial](../evidence/interaction/navigation/results.json) | [Partial](../evidence/interaction/navigation/linux/light/results.json) | [Partial](../evidence/interaction/navigation/windows/light/results.json) | Planned | Check badges, roles, custom labels, focus and accessible selection. |
+| [`NavigationStack`](https://developer.apple.com/documentation/swiftui/navigation) | Must have | `GlassNavigationStack` | [Partial](../evidence/interaction/navigation/results.json) | [Partial](../evidence/interaction/navigation/linux/light/results.json) | [Partial](../evidence/interaction/navigation/windows/light/results.json) | [Partial](../evidence/web/navigation.json) | Check interactive transitions, system back actions and restoration across launches. |
+| [`NavigationLink`](https://developer.apple.com/documentation/swiftui/navigation) | Must have | `GlassNavigationLink` | [Partial](../evidence/interaction/navigation/results.json) | [Partial](../evidence/interaction/navigation/linux/light/results.json) | [Partial](../evidence/interaction/navigation/windows/light/results.json) | [Partial](../evidence/web/navigation.json) | Compare focused activation, accessibility and selection in lists. |
+| [`NavigationSplitView`](https://developer.apple.com/documentation/swiftui/navigation) | Must have | `GlassNavigationSplitView` | [Partial](../evidence/interaction/navigation/results.json) | [Partial](../evidence/interaction/navigation/linux/light/results.json) | [Partial](../evidence/interaction/navigation/windows/light/results.json) | [Partial](../evidence/web/navigation.json) | Match three columns, resizing, automatic collapse and compact selection. |
+| [`TabView`](https://developer.apple.com/documentation/swiftui/navigation) | Must have | `GlassTabView` | [Partial](../evidence/interaction/navigation/results.json) | [Partial](../evidence/interaction/navigation/linux/light/results.json) | [Partial](../evidence/interaction/navigation/windows/light/results.json) | [Partial](../evidence/web/navigation.json) | Compare keyboard navigation, page and sidebar variants, customization and minimization. |
+| [`Tab`](https://developer.apple.com/documentation/swiftui/navigation) | Must have | `GlassTab` | [Partial](../evidence/interaction/navigation/results.json) | [Partial](../evidence/interaction/navigation/linux/light/results.json) | [Partial](../evidence/interaction/navigation/windows/light/results.json) | [Partial](../evidence/web/navigation.json) | Check badges, roles, custom labels, focus and accessible selection. |
 | [`tabViewBottomAccessory`](https://developer.apple.com/documentation/swiftui/navigation) | Post-1.0 | `GlassTabView::bottom_accessory, GlassTabAccessoryPlacement` | [Partial](../evidence/interaction/atlas/mac/results.json) | [Partial](../evidence/interaction/atlas/linux/results.json) | [Partial](../evidence/interaction/atlas/windows/results.json) | Planned | Compare inline and expanded placement with native minimization, scroll transitions and assistive focus. |
 | [`TabSection`](https://developer.apple.com/documentation/swiftui/navigation) | Post-1.0 | `GlassTabSection` | [Partial](../evidence/interaction/atlas/mac/results.json) | [Partial](../evidence/interaction/atlas/linux/results.json) | [Partial](../evidence/interaction/atlas/windows/results.json) | Planned | Compare grouped selection, visibility, saved order and focus with native tab customization and sidebar adaptation. |
 | [`inspector`](https://developer.apple.com/documentation/swiftui/navigation) | Good to have | `GlassInspector` | [Partial](../evidence/interaction/scroll-bars/mac/results.json) | [Partial](../evidence/interaction/scroll-bars/linux/results.json) | [Partial](../evidence/interaction/scroll-bars/windows/results.json) | Planned | Compared the trailing width, mirrored drags and keyboard focus return on Linux. Compare native resize, focus and compact presentation. |

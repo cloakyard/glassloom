@@ -113,9 +113,35 @@ A named BroadcastChannel exchanges edits with open tabs in the same origin and s
 
 The replay compares the profile and summary at [13 SwiftUI checkpoints](../../evidence/interaction/library-settings/results.json). Each browser tab owns one modal dialog. SwiftUI opens a separate Settings window. The test counts each open dialog alongside its tab and checks focus, keyboard routing, live edits and a second tab receiving updates in both directions. The browser keeps its own Find and zoom shortcuts.
 
+## Keep navigation state across tabs and history
+
+[Photo navigation](../../site/src/pages/showcase/navigation.astro) at `/showcase/navigation/` uses three independent [controllers](navigation.mjs). The tab strip, path buttons, sidebar and disclosure button use the same glass surface and shader. The HTML remains interactive in opaque mode. Mount each controller only once on a stable group of controls.
+
+```js
+const tabs = mountTabs(root.querySelector('[role="tablist"]'), changed);
+const stack = mountNavigationStack(root.querySelector("#stack"), changed);
+const split = mountSplitView(root.querySelector("#split"), {compactBelow: 520, onChange: changed});
+
+function changed() {
+  const photos = {tab: tabs.value, stack: stack.value, split: split.value};
+  history.pushState({...history.state, photos}, "");
+  surface.invalidate();
+}
+```
+
+The application decides whether to use browser history. The example saves the initial entry with `replaceState` and reads the current entry on reload and `popstate`. Call each controller's `update(value)` to restore its own snapshot without firing another change callback. Call `destroy()` before replacing the controls. The example keeps destinations in session history. It does not support sharing a URL to a photo or restoring a path across browser profiles.
+
+- **Tabs** use buttons with stable IDs and `role="tab"`. Each `aria-controls` points to a different labelled tab panel. Arrow keys follow the writing direction and orientation. Home and End select the first or last enabled tab. Selecting the active tab leaves history untouched.
+- **Stack** pages use unique `data-route` values. The first page is the root. Buttons with `data-destination` push a route. Back pops one route, Home saves the path and clears it, and Restore replaces the path. The snapshot contains `path` and `saved` arrays. Add `tabindex="-1"` on pages that can receive focus when there is no enabled destination or Back button.
+- **Split view** buttons in `data-sidebar` pair each `data-folder` with a `data-detail` of the same name. The `data-toggle-sidebar` button reports the current visibility through `aria-expanded`. The snapshot stores `folder` and the wide layout's `collapsed` preference. Below the width threshold in CSS pixels, choosing a folder hides the sidebar. Widening the container restores the previous wide layout.
+
+The [replay](../../evidence/web/navigation.json) checks the [17 desktop states and 12 changes](../../evidence/interaction/navigation/results.json) plus 13 keyboard states in each appearance. The 176-pixel sidebar allocation shifts the centered heading by 88 CSS pixels. SwiftUI keeps focus on Back as it becomes disabled. The Web example moves focus to Open album, then View photo when the album reopens. The replay also checks browser Back and Forward, reload, right-to-left traversal, compact selection and enlarged text. These are behavior and geometry comparisons. Animation and optical parity remain open.
+
 ## Check Linux input and announcements
 
-The [Orca replay](../../evidence/web/access.json) checks 15 actions in each browser, from finding Pine to removing the last matching place. A field fill supplies the filter to avoid Orca's single-letter browse commands. Chromium 159 and Firefox 162 use Down and Shift+F10. In WebKitGTK 27.2 the replay clicks the search field, enables Orca's sticky focus mode with Insert+A twice, selects Pine with Down and clicks Place actions. MiniBrowser could take Shift+F10 for its own menu. A separate keyboard-only attempt crashed the GTK page when activating Place actions. That route still needs investigation.
+The [Orca replay](../../evidence/web/access.json) checks 15 shared actions per browser, from finding Pine to removing the last matching place. Chromium 159 and Firefox 162 use a field fill to avoid single-letter browse commands, then Down and Shift+F10. WebKitGTK 27.2 uses only the keyboard. Tab reaches search, Insert+A twice enables sticky focus mode, P filters the list and Down selects Pine. Tab passes New library tab and reaches Place actions. Space opens the menu for review and Return reopens it for removal. MiniBrowser can intercept Shift+F10.
+
+The GTK page crashed when Orca focused the menu button containing an inline SVG. Using a text ellipsis with the same accessible name and popup semantics allowed both keyboard activations to finish. Orca still calls the GTK button a combo box. The test checks its name and both subsequent menu actions.
 
 Enter opens the review alert, Escape restores list focus and Control+comma opens Settings. Browser zoom reached 200% in Chromium and Firefox and 207% in WebKitGTK. Reset restored the viewport, focus and selection. The replay then opens the removal dialog, tabs through Cancel to Remove and confirms. The test rejects the previous review prompt in the removal dialog and checks that the empty list announces “No matches” without offering row commands. Each dialog uses a fresh copy of the confirmation template so its accessible role and prompt describe the current action.
 
