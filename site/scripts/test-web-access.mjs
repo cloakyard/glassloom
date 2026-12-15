@@ -13,7 +13,8 @@ const origin = new URL(process.env.SITE_URL || "http://127.0.0.1:4321");
 assert(["localhost", "127.0.0.1"].includes(origin.hostname), "Serve the local showcase on loopback");
 const x = (...args) => execFileSync("xdotool", args, {encoding: "utf8"}).trim();
 const key = chord => x("key", "--clearmodifiers", chord);
-const output = new URL("../../evidence/web/access.json", import.meta.url);
+const folders = process.argv.includes("--folders");
+const output = new URL("../../evidence/web/" + (folders ? "folder-access" : "access") + ".json", import.meta.url);
 
 async function isolated() {
   const dir = await mkdtemp(join(tmpdir(), "glassloom-reader-"));
@@ -35,6 +36,98 @@ async function isolated() {
   }
 }
 
+async function libraryActions(page, engine, step) {
+  await page.goto(new URL("/showcase/library/", origin).href);
+  const find = page.getByRole("searchbox", {name: "Find places"});
+  await find.waitFor();
+  const id = x("search", "--onlyvisible", "--name", "Place Library").split("\n").at(-1);
+
+  // Let the page-load summary finish before entering the form.
+  await wait(3600);
+  const list = "[role=listbox]";
+  x("windowfocus", "--sync", id);
+  const startButton = page.locator("[data-open-settings]");
+  if (engine === webkit) {
+    // A DOM focus call alone doesn't transfer focus from MiniBrowser's address bar.
+    for (let i = 0; i < 20; i++) {
+      key("Tab");
+      await wait(320);
+      if (await startButton.evaluate(el => document.hasFocus() && document.activeElement === el)) break;
+    }
+    assert(await startButton.evaluate(el => document.hasFocus() && document.activeElement === el));
+  } else await startButton.focus();
+  await wait(650);
+  await step("find", "Tab", "input[type=search]", "Find places");
+  assert(await page.evaluate(() => document.hasFocus()));
+  // MiniBrowser can otherwise leave Orca in browse mode and consume Down.
+  if (engine === webkit) {
+    await step("sticky", () => x("keydown", "Insert", "key", "--delay", "140", "a", "a", "keyup", "Insert"),
+      "input[type=search]", "Focus mode is sticky");
+  }
+  if (engine === webkit) key("p");
+  else await find.fill("p"); // Avoid single-letter commands outside sticky focus mode.
+  await page.waitForFunction(() => document.querySelector("[data-count]").textContent === "1 place");
+  assert.equal(await find.inputValue(), "p");
+  await wait(500);
+  await step("list", "Tab", list, "Places");
+  await step("select", "Down", list, "Pine");
+  assert.equal(await page.locator("[data-title]").textContent(), "Pine");
+  // The GTK MiniBrowser can take Shift+F10 for its own location entry.
+  async function menu(name, activate) {
+    if (engine === webkit) {
+      await step(name + "-link", "Tab", '[aria-label="New library tab"]', "New library tab");
+      await step(name + "-trigger", "Tab", "[data-actions]", "Place actions");
+    }
+    await step(name, engine === webkit ? activate : "shift+F10", "[data-review]", "Mark for review");
+  }
+  await menu("menu", "space");
+  await step("review", "Return", "[data-accept]", "Review Pine");
+  await step("return", "Escape", list, "Pine");
+  await step("settings", "ctrl+comma", "[name=profile]", "Profile");
+  await step("previews", "Tab", "[name=previews]", "Show previews");
+  await step("close", "Escape", list, "Pine");
+
+  // Exercise browser zoom accelerators rather than emulating a device scale.
+  const frame = () => page.evaluate(() => ({
+    width: innerWidth, scale: +devicePixelRatio.toFixed(3),
+    fits: document.documentElement.scrollWidth <= innerWidth + 1,
+    focus: document.activeElement.getAttribute("role"),
+    selection: document.querySelector("[aria-selected=true]")?.getAttribute("aria-label"),
+  }));
+  const start = await frame();
+  const zoom = [start];
+  for (let i = 0; i < 10 && zoom.at(-1).scale < start.scale * 1.95; i++) {
+    key("ctrl+equal");
+    await wait(350);
+    const next = await frame();
+    assert(next.fits && next.width < zoom.at(-1).width && next.focus === "listbox" && next.selection === "Pine",
+      JSON.stringify(next));
+    zoom.push(next);
+  }
+  assert(zoom.at(-1).scale >= start.scale * 1.95);
+  key("ctrl+0");
+  await wait(500);
+  assert.deepEqual(await frame(), start);
+  console.log(engine.name(), "zoom and reset passed at", zoom.at(-1).scale);
+
+  // Reuse the same target as the review alert. A cached accessible
+  // prompt must never suggest this destructive action is another review.
+  await menu("reopen", "Return");
+  await step("remove", "Down", "[data-remove]", "Remove place");
+  await step("question", "Return", "#question", "Remove Pine");
+  await step("cancel", "Tab", "[data-cancel]", "Cancel");
+  await step("confirm", "Tab", "[data-accept]", "Remove button");
+  await step("empty", "Return", list, "No matches");
+  assert.equal(await page.locator("[data-count]").textContent(), "0 places");
+  assert.equal(await page.locator("[data-title]").textContent(), "No selection");
+  assert.equal(await page.locator("[data-totals]").textContent(), "Reviews: 0 · Removed: 1");
+  assert.equal(await page.locator(list).getAttribute("aria-activedescendant"), null);
+  await find.fill("");
+  assert.equal(await page.locator("[data-count]").textContent(), "3 places");
+  assert.equal(await page.locator(list).getAttribute("aria-describedby"), "commands");
+  return zoom;
+}
+
 async function replay(engine, dir) {
   const executablePath = engine === chromium ? process.env.GLASS_CHROMIUM :
     engine === webkit ? process.env.GLASS_WEBKIT : undefined;
@@ -42,7 +135,7 @@ async function replay(engine, dir) {
   const reader = spawn("orca", ["--debug-file=" + debug], {stdio: "ignore"});
   const done = once(reader, "exit");
   const intervals = [];
-  let zoom;
+  let zoom, mask;
   let browser;
   try {
     for (let i = 0; i < 80; i++) {
@@ -54,103 +147,21 @@ async function replay(engine, dir) {
     const page = await browser.newPage({viewport: null});
     page.setDefaultTimeout(5500);
     await page.addInitScript(() => Object.defineProperty(navigator, "gpu", {value: undefined}));
-    await page.goto(new URL("/showcase/library/", origin).href);
-    const find = page.getByRole("searchbox", {name: "Find places"});
-    await find.waitFor();
-    const id = x("search", "--onlyvisible", "--name", "Place Library").split("\n").at(-1);
-
     async function step(name, action, expected, label) {
       const start = Date.now();
       if (typeof action === "string") key(action);
       else await action();
       await page.waitForFunction(selector => document.activeElement.matches(selector), expected)
         .catch(async () => assert.fail(name + " focused " + await page.evaluate(() => document.activeElement.outerHTML.slice(0, 94))));
-      await wait(740);
+      // GTK can emit the new accessible name after the focus event. Wait
+      // before sending the next key so its speech cannot satisfy this step.
+      await wait(folders && engine === webkit ? 1600 : 740);
       intervals.push({name, start, duration: Date.now() - start, label});
     }
-    // Let the page-load summary finish before entering the form.
-    await wait(3600);
-    const list = "[role=listbox]";
-    x("windowfocus", "--sync", id);
-    const startButton = page.locator("[data-open-settings]");
-    if (engine === webkit) {
-      // A DOM focus call alone doesn't transfer focus from MiniBrowser's address bar.
-      for (let i = 0; i < 20; i++) {
-        key("Tab");
-        await wait(320);
-        if (await startButton.evaluate(el => document.hasFocus() && document.activeElement === el)) break;
-      }
-      assert(await startButton.evaluate(el => document.hasFocus() && document.activeElement === el));
-    } else await startButton.focus();
-    await wait(650);
-    await step("find", "Tab", "input[type=search]", "Find places");
-    assert(await page.evaluate(() => document.hasFocus()));
-    // MiniBrowser can otherwise leave Orca in browse mode and consume Down.
-    if (engine === webkit) {
-      await step("sticky", () => x("keydown", "Insert", "key", "--delay", "140", "a", "a", "keyup", "Insert"),
-        "input[type=search]", "Focus mode is sticky");
-    }
-    if (engine === webkit) key("p");
-    else await find.fill("p"); // Avoid single-letter commands outside sticky focus mode.
-    await page.waitForFunction(() => document.querySelector("[data-count]").textContent === "1 place");
-    assert.equal(await find.inputValue(), "p");
-    await wait(500);
-    await step("list", "Tab", list, "Places");
-    await step("select", "Down", list, "Pine");
-    assert.equal(await page.locator("[data-title]").textContent(), "Pine");
-    // The GTK MiniBrowser can take Shift+F10 for its own location entry.
-    async function menu(name, activate) {
-      if (engine === webkit) {
-        await step(name + "-link", "Tab", '[aria-label="New library tab"]', "New library tab");
-        await step(name + "-trigger", "Tab", "[data-actions]", "Place actions");
-      }
-      await step(name, engine === webkit ? activate : "shift+F10", "[data-review]", "Mark for review");
-    }
-    await menu("menu", "space");
-    await step("review", "Return", "[data-accept]", "Review Pine");
-    await step("return", "Escape", list, "Pine");
-    await step("settings", "ctrl+comma", "[name=profile]", "Profile");
-    await step("previews", "Tab", "[name=previews]", "Show previews");
-    await step("close", "Escape", list, "Pine");
-
-    // Exercise browser zoom accelerators rather than emulating a device scale.
-    const frame = () => page.evaluate(() => ({
-      width: innerWidth, scale: +devicePixelRatio.toFixed(3),
-      fits: document.documentElement.scrollWidth <= innerWidth + 1,
-      focus: document.activeElement.getAttribute("role"),
-      selection: document.querySelector("[aria-selected=true]")?.getAttribute("aria-label"),
-    }));
-    const start = await frame();
-    zoom = [start];
-    for (let i = 0; i < 10 && zoom.at(-1).scale < start.scale * 1.95; i++) {
-      key("ctrl+equal");
-      await wait(350);
-      const next = await frame();
-      assert(next.fits && next.width < zoom.at(-1).width && next.focus === "listbox" && next.selection === "Pine",
-        JSON.stringify(next));
-      zoom.push(next);
-    }
-    assert(zoom.at(-1).scale >= start.scale * 1.95);
-    key("ctrl+0");
-    await wait(500);
-    assert.deepEqual(await frame(), start);
-    console.log(engine.name(), "zoom and reset passed at", zoom.at(-1).scale);
-
-    // Reuse the same target as the review alert. A cached accessible
-    // prompt must never suggest this destructive action is another review.
-    await menu("reopen", "Return");
-    await step("remove", "Down", "[data-remove]", "Remove place");
-    await step("question", "Return", "#question", "Remove Pine");
-    await step("cancel", "Tab", "[data-cancel]", "Cancel");
-    await step("confirm", "Tab", "[data-accept]", "Remove button");
-    await step("empty", "Return", list, "No matches");
-    assert.equal(await page.locator("[data-count]").textContent(), "0 places");
-    assert.equal(await page.locator("[data-title]").textContent(), "No selection");
-    assert.equal(await page.locator("[data-totals]").textContent(), "Reviews: 0 · Removed: 1");
-    assert.equal(await page.locator(list).getAttribute("aria-activedescendant"), null);
-    await find.fill("");
-    assert.equal(await page.locator("[data-count]").textContent(), "3 places");
-    assert.equal(await page.locator(list).getAttribute("aria-describedby"), "commands");
+    if (folders) {
+      const {checkFolderAccess} = await import("./web-folder-access.mjs");
+      mask = await checkFolderAccess({page, origin, x, key, step, webkit: engine === webkit});
+    } else zoom = await libraryActions(page, engine, step);
     assert.equal(reader.exitCode, null);
   } finally {
     reader.kill();
@@ -164,6 +175,10 @@ async function replay(engine, dir) {
   const log = await readFile(debug, "utf8");
   assert(log.includes("ORCA: Shutdown complete"), "Incomplete reader log");
   const speech = [...log.matchAll(/^(\d\d):(\d\d):(\d\d)\.(\d{3})\d* - SPEECH OUTPUT: '(.*?)'(?: |$)/gm)];
+  if (folders) {
+    const {checkMaskedSpeech} = await import("./web-folder-access.mjs");
+    checkMaskedSpeech(speech.map(match => match[5]));
+  }
   const steps = {};
   for (const {name, start, duration, label} of intervals) {
     const matches = speech.flatMap(([, h, m, s, ms, text]) => {
@@ -180,6 +195,7 @@ async function replay(engine, dir) {
     console.log(engine.name(), name, matches[0]?.slice(0, 75) || "(no matching utterance)");
   }
   for (const [name, result] of Object.entries(steps)) assert(result.utterances.length, engine.name() + " missed " + name);
+  if (folders) return {version: browser.version(), steps, mask};
   return {version: browser.version(), route: engine === webkit ? "Tab to search, type p, Down, Tab to Place actions, Space and Return" : "Down and Shift+F10",
     steps, zoom, reset: true};
 }

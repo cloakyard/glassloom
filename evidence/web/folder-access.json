@@ -1,0 +1,390 @@
+{
+  "reader": "Orca version 48.1, AT-SPI2 version: 2.56.2",
+  "environment": "Xvfb, AT-SPI, opaque surfaces, generated speech text",
+  "browsers": {
+    "chromium": {
+      "version": "159.0.8154.6",
+      "steps": {
+        "sticky": {
+          "target": "Focus mode is sticky",
+          "utterances": [
+            "Focus mode is sticky."
+          ]
+        },
+        "tree": {
+          "target": "Inbox",
+          "utterances": [
+            "Inbox 12."
+          ]
+        },
+        "projects": {
+          "target": "Projects",
+          "utterances": [
+            "Projects, 2 subfolders hidden.",
+            "Projects selected"
+          ]
+        },
+        "expand": {
+          "target": "expanded",
+          "utterances": [
+            "expanded",
+            "expanded."
+          ]
+        },
+        "design": {
+          "target": "Design",
+          "utterances": [
+            "Design, 1 subfolder hidden.",
+            "Design selected"
+          ]
+        },
+        "parent": {
+          "target": "Projects",
+          "utterances": [
+            "Projects, 2 subfolders visible.",
+            "Projects selected"
+          ]
+        },
+        "collapse": {
+          "target": "collapsed",
+          "utterances": [
+            "collapsed",
+            "collapsed."
+          ]
+        },
+        "filter": {
+          "target": "Filter folders",
+          "utterances": [
+            "Filter folders entry."
+          ]
+        },
+        "filtered": {
+          "target": "Projects",
+          "utterances": [
+            "Projects, 1 subfolder visible."
+          ]
+        },
+        "child": {
+          "target": "Notes",
+          "utterances": [
+            "Notes.",
+            "Notes selected"
+          ]
+        },
+        "move": {
+          "target": "Reverse favorites",
+          "utterances": [
+            "Reverse favorites button."
+          ]
+        },
+        "add": {
+          "target": "Add Shared",
+          "utterances": [
+            "Add Shared button."
+          ]
+        },
+        "reset": {
+          "target": "Reset view",
+          "utterances": [
+            "Reset view button."
+          ]
+        },
+        "sheet": {
+          "target": "Cancel",
+          "utterances": [
+            "Cancel button."
+          ]
+        },
+        "return": {
+          "target": "Reset view",
+          "utterances": [
+            "Reset view button."
+          ]
+        },
+        "reopen": {
+          "target": "Cancel",
+          "utterances": [
+            "Cancel button."
+          ]
+        },
+        "confirm": {
+          "target": "Reset",
+          "utterances": [
+            "Reset button."
+          ]
+        },
+        "accepted": {
+          "target": "Reset view",
+          "utterances": [
+            "Reset view button."
+          ]
+        },
+        "masked": {
+          "target": "Test code",
+          "utterances": [
+            "Test code password text."
+          ]
+        }
+      },
+      "mask": {
+        "role": "password text",
+        "textInterface": true,
+        "maskLength": 8
+      }
+    },
+    "firefox": {
+      "version": "162.0",
+      "steps": {
+        "sticky": {
+          "target": "Focus mode is sticky",
+          "utterances": [
+            "Focus mode is sticky."
+          ]
+        },
+        "tree": {
+          "target": "Inbox",
+          "utterances": [
+            "Inbox 12."
+          ]
+        },
+        "projects": {
+          "target": "Projects",
+          "utterances": [
+            "Projects, 2 subfolders hidden."
+          ]
+        },
+        "expand": {
+          "target": "expanded",
+          "utterances": [
+            "expanded",
+            "expanded."
+          ]
+        },
+        "design": {
+          "target": "Design",
+          "utterances": [
+            "Design, 1 subfolder hidden."
+          ]
+        },
+        "parent": {
+          "target": "Projects",
+          "utterances": [
+            "Projects, 2 subfolders visible."
+          ]
+        },
+        "collapse": {
+          "target": "collapsed",
+          "utterances": [
+            "collapsed",
+            "collapsed."
+          ]
+        },
+        "filter": {
+          "target": "Filter folders",
+          "utterances": [
+            "Filter folders entry."
+          ]
+        },
+        "filtered": {
+          "target": "Projects",
+          "utterances": [
+            "Projects, 1 subfolder visible."
+          ]
+        },
+        "child": {
+          "target": "Notes",
+          "utterances": [
+            "Notes."
+          ]
+        },
+        "move": {
+          "target": "Reverse favorites",
+          "utterances": [
+            "Reverse favorites button."
+          ]
+        },
+        "add": {
+          "target": "Add Shared",
+          "utterances": [
+            "Add Shared button."
+          ]
+        },
+        "reset": {
+          "target": "Reset view",
+          "utterances": [
+            "Reset view button."
+          ]
+        },
+        "sheet": {
+          "target": "Cancel",
+          "utterances": [
+            "Cancel button."
+          ]
+        },
+        "return": {
+          "target": "Reset view",
+          "utterances": [
+            "Reset view button."
+          ]
+        },
+        "reopen": {
+          "target": "Cancel",
+          "utterances": [
+            "Cancel button."
+          ]
+        },
+        "confirm": {
+          "target": "Reset",
+          "utterances": [
+            "Reset button."
+          ]
+        },
+        "accepted": {
+          "target": "Reset view",
+          "utterances": [
+            "Reset view button."
+          ]
+        },
+        "masked": {
+          "target": "Test code",
+          "utterances": [
+            "Test code password text."
+          ]
+        }
+      },
+      "mask": {
+        "role": "password text",
+        "textInterface": true,
+        "maskLength": 8
+      }
+    },
+    "webkit": {
+      "version": "27.2",
+      "steps": {
+        "sticky": {
+          "target": "Focus mode is sticky",
+          "utterances": [
+            "Focus mode is sticky."
+          ]
+        },
+        "tree": {
+          "target": "Inbox",
+          "utterances": [
+            "Inbox 12."
+          ]
+        },
+        "projects": {
+          "target": "Projects",
+          "utterances": [
+            "Projects, 2 subfolders hidden.",
+            "Projects."
+          ]
+        },
+        "expand": {
+          "target": "2 subfolders visible",
+          "utterances": [
+            "Projects, 2 subfolders visible."
+          ]
+        },
+        "design": {
+          "target": "Design",
+          "utterances": [
+            "Design, 1 subfolder hidden.",
+            "Design."
+          ]
+        },
+        "parent": {
+          "target": "Projects",
+          "utterances": [
+            "Projects, 2 subfolders visible.",
+            "Projects."
+          ]
+        },
+        "collapse": {
+          "target": "2 subfolders hidden",
+          "utterances": [
+            "Projects, 2 subfolders hidden."
+          ]
+        },
+        "filter": {
+          "target": "Filter folders",
+          "utterances": [
+            "Filter folders entry."
+          ]
+        },
+        "filtered": {
+          "target": "Projects",
+          "utterances": [
+            "Projects, 1 subfolder visible.",
+            "Projects."
+          ]
+        },
+        "child": {
+          "target": "Notes",
+          "utterances": [
+            "Notes."
+          ]
+        },
+        "move": {
+          "target": "Reverse favorites",
+          "utterances": [
+            "Reverse favorites button."
+          ]
+        },
+        "add": {
+          "target": "Add Shared",
+          "utterances": [
+            "Add Shared button."
+          ]
+        },
+        "reset": {
+          "target": "Reset view",
+          "utterances": [
+            "Reset view combo box Reset view."
+          ]
+        },
+        "sheet": {
+          "target": "Cancel",
+          "utterances": [
+            "Cancel button."
+          ]
+        },
+        "return": {
+          "target": "Reset view",
+          "utterances": [
+            "Reset view combo box Reset view."
+          ]
+        },
+        "reopen": {
+          "target": "Cancel",
+          "utterances": [
+            "Cancel button."
+          ]
+        },
+        "confirm": {
+          "target": "Reset",
+          "utterances": [
+            "Reset button."
+          ]
+        },
+        "accepted": {
+          "target": "Reset view",
+          "utterances": [
+            "Reset view combo box Reset view."
+          ]
+        },
+        "masked": {
+          "target": "Test code",
+          "utterances": [
+            "Test code password text."
+          ]
+        }
+      },
+      "mask": {
+        "role": "password text",
+        "textInterface": true,
+        "maskLength": 8
+      }
+    }
+  }
+}
