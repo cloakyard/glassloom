@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-136ddce307c1a041",
+  "version": "glassloom-cddf860566fd93ae",
   "sha256": "1fe0b87783e752aafb95424567e44716637570735e3f4b80f24b6f9bdfb4225c",
   "reproducible": true,
   "browsers": {
@@ -34,6 +34,24 @@
           "2024-05-29"
         ],
         "skippedMonth": "2024-04"
+      },
+      "animation": {
+        "phases": [
+          "loading",
+          "loading",
+          "ready",
+          "loading",
+          "failed"
+        ],
+        "reversedFrom": [
+          4.5,
+          5.5
+        ],
+        "automaticEnd": 150,
+        "manual": [
+          10,
+          0
+        ]
       },
       "opaque": {
         "status": "Opaque · WebGPU unavailable",
@@ -144,6 +162,24 @@
         ],
         "skippedMonth": "2024-04"
       },
+      "animation": {
+        "phases": [
+          "loading",
+          "loading",
+          "ready",
+          "loading",
+          "failed"
+        ],
+        "reversedFrom": [
+          4.5,
+          5.5
+        ],
+        "automaticEnd": 150,
+        "manual": [
+          10,
+          0
+        ]
+      },
       "opaque": {
         "status": "Opaque · WebGPU unavailable",
         "detail": "This page is secure, but the browser did not expose WebGPU. WebGL 2 is also unavailable.",
@@ -170,6 +206,24 @@
           "2024-05-29"
         ],
         "skippedMonth": "2024-04"
+      },
+      "animation": {
+        "phases": [
+          "loading",
+          "loading",
+          "ready",
+          "loading",
+          "failed"
+        ],
+        "reversedFrom": [
+          4.5,
+          5.5
+        ],
+        "automaticEnd": 150,
+        "manual": [
+          10,
+          0
+        ]
       },
       "opaque": {
         "status": "Opaque · WebGPU unavailable",
