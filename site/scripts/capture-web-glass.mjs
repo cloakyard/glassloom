@@ -4,7 +4,8 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 const dir = process.argv[2];
-const inputs = JSON.parse(await readFile(join(dir, "inputs.json")));
+const motion = process.argv.includes("--motion");
+const inputs = motion ? [] : JSON.parse(await readFile(join(dir, "inputs.json")));
 const browser = await chromium.launch({args: [
   "--enable-unsafe-webgpu", "--use-angle=swiftshader", "--enable-features=Vulkan", "--use-vulkan=swiftshader",
 ]});
@@ -45,7 +46,15 @@ try {
     }, {image, lens, crop});
     await writeFile(join(dir, id + ".png"), Buffer.from(result, "base64"));
   }
-  await page.evaluate(() => glass.destroy());
+  if (motion) {
+    const {captureMotion} = await import("./web-motion.mjs");
+    await captureMotion(page, dir);
+  }
+  await page.evaluate(async () => {
+    await new Promise(requestAnimationFrame);
+    if (window.failure) throw new Error(window.failure);
+    glass.destroy();
+  });
 } finally {
   await browser.close();
 }
