@@ -9,6 +9,7 @@ import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 import {chromium, firefox, webkit} from "playwright";
 import {checkCollectionConsumer} from "./test-collection-consumer.mjs";
+import {checkPaneConsumer} from "./test-pane-consumer.mjs";
 
 const path = file => new URL("../../" + file, import.meta.url);
 const builder = fileURLToPath(path("ports/web/build.mjs"));
@@ -86,6 +87,7 @@ try {
         assert(row, "Volume and its value should align with opposite ends of the slider");
         if (mode === "opaque") {
           await checkCollectionConsumer(page, "/demo/" + version + "/index.mjs");
+          await checkPaneConsumer(page, "/demo/" + version + "/index.mjs");
           const result = await page.evaluate(async src => {
             const {mountForEach, mountTree} = await import(src);
             const root = document.body.appendChild(document.createElement("div"));

@@ -379,3 +379,60 @@
   background: Highlight;
   forced-color-adjust: none;
 }
+
+[data-gl-split]:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  overflow: clip;
+  gap: 0;
+}
+[data-gl-split="horizontal"]:not([hidden]) {
+  grid-template-columns: var(--gl-leading) 1px minmax(var(--gl-trailing-min), 1fr);
+}
+[data-gl-split="vertical"]:not([hidden]) {
+  grid-template-rows: var(--gl-leading) 1px minmax(var(--gl-trailing-min), 1fr);
+}
+[data-gl-split] > :not(.gl-divider) { min-width: 0; min-height: 0; overflow: clip; }
+.gl-divider {
+  position: relative;
+  background: var(--gl-rule, light-dark(#e5e5e5, #393939));
+  touch-action: none;
+  user-select: none;
+  outline: none;
+  z-index: 1;
+}
+.gl-divider::before { content: ""; position: absolute; }
+.gl-divider[aria-orientation=vertical]::before { inset: 0 -3px; cursor: col-resize; }
+.gl-divider[aria-orientation=horizontal]::before { inset: -3px 0; cursor: row-resize; }
+.gl-divider:is(:focus-visible, [data-keyboard])::before { background: var(--gl-focus, #007aff66); }
+@media (forced-colors: active) {
+  .gl-divider { background: CanvasText; forced-color-adjust: none; }
+  .gl-divider:is(:focus-visible, [data-keyboard])::before { background: Highlight; }
+}
+
+[data-gl-arrangement] { position: relative; overflow: clip; }
+[data-gl-arrangement] > * {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  min-width: 0;
+  min-height: 0;
+}
+:is([data-gl-arrangement="beside"], [data-gl-arrangement="trailing overlay"]) > :first-child {
+  inline-size: var(--gl-primary);
+  inset-inline-end: auto;
+}
+:is([data-gl-arrangement="beside"], [data-gl-arrangement="trailing overlay"]) > :last-child {
+  inline-size: var(--gl-secondary);
+  inset-inline-start: auto;
+}
+:is([data-gl-arrangement="below"], [data-gl-arrangement="bottom overlay"]) > :first-child {
+  block-size: var(--gl-primary);
+  inset-block-end: auto;
+}
+:is([data-gl-arrangement="below"], [data-gl-arrangement="bottom overlay"]) > :last-child {
+  block-size: var(--gl-secondary);
+  inset-block-start: auto;
+}
+[data-gl-arrangement] > :last-child { z-index: 1; }
