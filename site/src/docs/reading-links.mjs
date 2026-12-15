@@ -4,6 +4,8 @@ export function readingLinks(html) {
     .replaceAll('href="../site/src/pages/showcase/layers.astro"', 'href="/showcase/layers/"')
     .replaceAll('href="../evidence/web/motion/results.json"', 'href="/source/web-motion.txt"')
     .replaceAll('href="../site/src/pages/showcase/library.astro"', 'href="/showcase/library/"')
+    .replaceAll('href="../evidence/web/access.json"', 'href="/source/web-access.txt"')
+    .replaceAll('href="../evidence/web/ime.json"', 'href="/source/web-ime.txt"')
     .replaceAll('href="../evidence/web/library.json"', 'href="/source/web-library.txt"')
     .replaceAll('href="../evidence/web/consumer.json"', 'href="/source/web-consumer.txt"')
     .replaceAll('href="../site/src/pages/showcase/web.astro"', 'href="/showcase/web/"')

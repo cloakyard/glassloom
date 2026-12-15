@@ -4,14 +4,14 @@
 
 **0 of 134 verified on all 4 platforms. 134 partial and 0 planned.**
 
-536 of 536 component–platform pairs still need verification (100.0% pending). 423 have evidence (78.9%), including 423 partial and 0 verified comparisons. 113 have no recorded comparison.
+536 of 536 component–platform pairs still need verification (100.0% pending). 425 have evidence (79.3%), including 425 partial and 0 verified comparisons. 111 have no recorded comparison.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
 | macOS | 0 | 134 | 0 | 134 |
 | Linux | 0 | 134 | 0 | 134 |
 | Windows | 0 | 134 | 0 | 134 |
-| Web | 0 | 21 | 113 | 134 |
+| Web | 0 | 23 | 111 | 134 |
 
 Each target needs a separate check on each platform. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
 
@@ -29,8 +29,8 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 
 | Priority | Components | Verified on all platforms | Pairs with evidence | Pairs still open |
 | --- | ---: | ---: | ---: | ---: |
-| Must have | 45 | 0 | 155/180 | 180 |
-| Good to have | 53 | 0 | 160/212 | 212 |
+| Must have | 45 | 0 | 156/180 | 180 |
+| Good to have | 53 | 0 | 161/212 | 212 |
 | Post-1.0 | 36 | 0 | 108/144 | 144 |
 
 ## Glass and grouping
@@ -224,8 +224,8 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 | [`UtilityWindow`](https://developer.apple.com/documentation/swiftui/windows) | Post-1.0 | `GlassWindow::utility` | [Partial](../evidence/interaction/studio/mac/results.json) | [Partial](../evidence/interaction/studio/linux/results.json) | [Partial](../evidence/interaction/studio/windows/results.json) | Planned | The tools window retains its shared value on reopen. Check floating order, deactivation and lifetime across applications. |
 | [`WindowVisibilityToggle`](https://developer.apple.com/documentation/swiftui/windows) | Post-1.0 | `GlassWindow::visibility_toggle` | [Partial](../evidence/interaction/studio/mac/results.json) | [Partial](../evidence/interaction/studio/linux/results.json) | [Partial](../evidence/interaction/studio/windows/results.json) | Planned | Show and Hide follow scene lifetime. Check minimized windows, native close and menu state. |
 | [`MenuBarExtra`](https://developer.apple.com/documentation/swiftui/windows) | Good to have | `GlassMenuBarExtra, GlassMenuBarStyle, GlassStatusItem` | [Partial](../evidence/interaction/lightbox/mac/results.json) | [Partial](../evidence/interaction/lightbox/linux/results.json) | [Partial](../evidence/interaction/lightbox/windows/results.json) | Planned | Compare native status clicks, menu and panel placement, focus and dismissal across applications. |
-| [`Settings`](https://developer.apple.com/documentation/swiftui/windows) | Must have | `GlassSettingsWindow` | [Partial](../evidence/interaction/library-settings/results.json) | [Partial](../evidence/interaction/library-speech/delivery/summary.json) | [Partial](../evidence/interaction/library-settings-access/windows/light/results.json) | Planned | Repeat Profile, close and return announcements with physical input. Compare pane navigation, reverse and conditional focus traversal, spoken updates and relaunch. |
-| [`SettingsLink`](https://developer.apple.com/documentation/swiftui/windows) | Good to have | `GlassSettingsWindow, GlassButton` | [Partial](../evidence/interaction/library-settings/results.json) | [Partial](../evidence/interaction/library-speech/keymap/summary.json) | [Partial](../evidence/interaction/library-settings-access/windows/light/results.json) | Planned | Compare keyboard activation from different requesters and spoken focus after closing Settings. Orca announced Profile through the Linux button. |
+| [`Settings`](https://developer.apple.com/documentation/swiftui/windows) | Must have | `GlassSettingsWindow` | [Partial](../evidence/interaction/library-settings/results.json) | [Partial](../evidence/interaction/library-speech/delivery/summary.json) | [Partial](../evidence/interaction/library-settings-access/windows/light/results.json) | [Partial](../evidence/web/library.json) | Repeat Profile, close and return announcements with physical input. Compare pane navigation, reverse and conditional focus traversal, spoken updates and relaunch. |
+| [`SettingsLink`](https://developer.apple.com/documentation/swiftui/windows) | Good to have | `GlassSettingsWindow, GlassButton` | [Partial](../evidence/interaction/library-settings/results.json) | [Partial](../evidence/interaction/library-speech/keymap/summary.json) | [Partial](../evidence/interaction/library-settings-access/windows/light/results.json) | [Partial](../evidence/web/library.json) | Compare keyboard activation from different requesters and spoken focus after closing Settings. Orca announced Profile through the Linux button. |
 | [`AlertScene`](https://developer.apple.com/documentation/swiftui/modal-presentations) | Post-1.0 | `GlassAlertScene` | [Partial](../evidence/interaction/studio/mac/results.json) | [Partial](../evidence/interaction/studio/linux/results.json) | [Partial](../evidence/interaction/studio/windows/results.json) | Planned | Cancel, confirm and destructive Return are recorded. Compare native alert behavior, explicit destructive activation and announcements. |
 | [`DocumentGroup`](https://developer.apple.com/documentation/swiftui/documents) | Post-1.0 | `GlassDocumentGroup` | [Partial](../evidence/interaction/studio/mac/results.json) | [Partial](../evidence/interaction/studio/linux/results.json) | [Partial](../evidence/interaction/studio/windows/results.json) | Planned | Keyed in-memory documents keep independent undo history. Verify file identity, save conflicts, recovery and restoration. |
 | [`DocumentGroupLaunchScene`](https://developer.apple.com/documentation/swiftui/documents) | Post-1.0 | `GlassDocumentGroup::launch_scene` | [Partial](../evidence/interaction/folio/mac/results.json) | [Partial](../evidence/interaction/folio/linux/results.json) | [Partial](../evidence/interaction/folio/windows/results.json) | Planned | Reuse a launch window and open a keyed reader. Compare native creation, restoration and recent-file identity. |

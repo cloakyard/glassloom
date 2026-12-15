@@ -90,7 +90,38 @@ The [42-step recording](../../evidence/web/preferences.json) compares values and
 
 The [browser replay](../../site/scripts/test-library.mjs) compares 13 navigation states with [SwiftUI](../../evidence/interaction/library/results.json) and 16 action states with [SwiftUI](../../evidence/interaction/library-actions/results.json) and [Windows](../../evidence/interaction/library-actions/windows/light/results.json). It checks selection, visible counts, navigation availability, dialog labels and list focus after dismissal. A second browser tab stands in for a second desktop window. Search uses the browser field directly, leaving Find and zoom shortcuts available. Shift+F10 follows Windows and Linux. The recorded Mac outline kept focus without opening that menu.
 
-The [results](../../evidence/web/library.json) cover light at 1.5× and dark at 2×. Both runs compare logical states. Narrow screens stack the panes. Touch taps are emulated, composition events are synthetic and the 320 px check enlarges text to 32 px. The menu follows its anchor through scrolling, including a delayed scroll event after a tap in Firefox. Screen reader announcements, physical input, actual IMEs and window restoration across restarts remain open.
+The [results](../../evidence/web/library.json) cover light at 1.5× and dark at 2×. The replay checks logical states. Narrow screens stack the panes. Touch taps are emulated and the 320 px check enlarges text to 32 px. The menu follows its anchor through scrolling, including a delayed scroll event after a tap in Firefox. Opening the menu focuses the first command. On Linux Firefox fires a second context menu event on that command. Handling it inside the menu keeps Enter available for the review alert.
+
+## Share Library Settings across tabs
+
+Open **Settings** with the button or use Control+comma or Command+comma with focus in the Library if the browser passes the shortcut through. Edit Profile, hide the previews, change the label size and drag Glass strength. The toolbar uses the same surface host as the other Web examples. Done and Escape close the dialog and restore focus. When a label size is being previewed, the first Escape cancels the preview.
+
+The [controller](library-settings.mjs) takes a Library root and an optional channel name and change listener. Use the [showcase markup](../../site/src/pages/showcase/library.astro) for the labelled dialog and segmented picker. The standalone package exports the controller.
+
+```js
+const settings = mountLibrarySettings(root, {
+  channelName: "places:settings:v1",
+  onChange(value) {
+    strength = value.strength / 100;
+    surface.invalidate();
+  },
+});
+// Call settings.destroy() when removing the Library.
+```
+
+A named BroadcastChannel exchanges edits with open tabs in the same origin and storage partition. Each field tracks its own version. New tabs ask for the latest values. The profile, preview visibility, label size and strength stay in memory. Queries, selection and removals are local to each tab. Omit the channel name for an independent view. When messaging is unavailable the local controls still work. Other scripts on the same origin can join the channel. Keep sensitive data out of it.
+
+The replay compares the profile and summary at [13 SwiftUI checkpoints](../../evidence/interaction/library-settings/results.json). Each browser tab owns one modal dialog. SwiftUI opens a separate Settings window. The test counts each open dialog alongside its tab and checks focus, keyboard routing, live edits and a second tab receiving updates in both directions. The browser keeps its own Find and zoom shortcuts.
+
+## Check Linux input and announcements
+
+The [Orca replay](../../evidence/web/access.json) checks 15 actions in each browser, from finding Pine to removing the last matching place. A field fill supplies the filter to avoid Orca's single-letter browse commands. Chromium 159 and Firefox 162 use Down and Shift+F10. In WebKitGTK 27.2 the replay clicks the search field, enables Orca's sticky focus mode with Insert+A twice, selects Pine with Down and clicks Place actions. MiniBrowser could take Shift+F10 for its own menu. A separate keyboard-only attempt crashed the GTK page when activating Place actions. That route still needs investigation.
+
+Enter opens the review alert, Escape restores list focus and Control+comma opens Settings. Browser zoom reached 200% in Chromium and Firefox and 207% in WebKitGTK. Reset restored the viewport, focus and selection. The replay then opens the removal dialog, tabs through Cancel to Remove and confirms. The test rejects the previous review prompt in the removal dialog and checks that the empty list announces “No matches” without offering row commands. Each dialog uses a fresh copy of the confirmation template so its accessible role and prompt describe the current action.
+
+These runs use opaque controls on Xvfb. They measure generated speech text. Audible playback, latency and pronunciation remain untested.
+
+The [Fcitx 5 replay](../../evidence/web/ime.json) uses the Linux toolbar's Pinyin configuration. Typing `la` finds three places. While composing `zhongguo`, the candidate window appears and the three results stay visible. Committing `中国` clears the list. Escape discards a second composition without removing the committed text. Firefox undid the commit to `la` immediately. Chromium's first undo left the text unchanged and the next returned to `l`. Both queries show three rows. Redo restored `la中国` in both engines. The page leaves undo grouping to the browser.
 
 ## Reproduce
 
@@ -109,6 +140,13 @@ npm run preview -- --host 127.0.0.1 --port 4321
 
 In a second terminal inside `site`, run `SITE_URL=http://127.0.0.1:4321 npm run test:web -- --webgpu`. Omit `--webgpu` to force the opaque fallback on all three engines. Only the isolated Chromium comparison uses test flags to request software WebGPU. The published page uses normal feature detection. To refresh evidence after a deliberate review, add `--write` to the capture, consumer and WebGPU test commands.
 
+To repeat the Linux input runs from `site`, serve the built page on loopback and install headed Playwright browsers, Xvfb, xdotool, xprop and dbus-run-session. The first command needs Orca and AT-SPI in English. The second needs `fcitx5-remote`, Fcitx 5 with XIM, Classic UI and Pinyin, the GTK XIM module and Python with PyGObject and AT-SPI. Set `ATSPI_PYTHON` if needed. Each run creates a private display, session bus and home directory. Override the headed executables with `GLASS_CHROMIUM` or `GLASS_WEBKIT` if needed. Add `--write` to refresh the corresponding record.
+
+```sh
+SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs
+SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --ime
+```
+
 ## What the measurements show
 
 The [24 browser crops](../../evidence/web/glass/results.json) cover two appearances, standard and increased contrast, three backdrops, and Clear and Regular at 2×. The grader locates the native capsule independently and excludes the foreground label from the interior mask. It measures the outer two points separately. The largest mean absolute RGB difference from SwiftUI was 5.402/255 inside the lens and 16.202/255 at the rim.
@@ -117,4 +155,4 @@ The 12 standard frames stayed below the 4/255 Metal interior limit. For increase
 
 For overlap the replay checks three photos, three offsets, both appearances and both shadow settings. It renders each toolbar alone and in both orders. The lowest correlation with the SwiftUI change in paint order was 0.835. Separately, twelve four-layer draws at four device scales matched full redraws byte for byte. The [browser test](../../site/scripts/test-layers.mjs) checks scrolling, swapping twice, resize, fallback and the recorded comparison.
 
-SwiftShader is a software adapter. Physical GPU performance and recovery, arbitrary group shapes, screen readers and Rust/Wasm integration remain open.
+SwiftShader is a software adapter. Physical GPU performance and recovery, arbitrary group shapes, physical touch, VoiceOver, Narrator and Rust/Wasm integration remain open.
