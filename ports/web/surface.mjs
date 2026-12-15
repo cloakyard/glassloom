@@ -1,5 +1,5 @@
 import {readGeometry} from "./adaptive.mjs";
-import {createGlassRenderer} from "./glass.mjs";
+import {openGlassRenderer} from "./glass.mjs";
 import {materialPaint} from "./material.mjs";
 
 // Resolve the fallback's radius on each draw, after media queries and
@@ -71,16 +71,31 @@ export function scrollEdgeLayer(target, viewport, {edge, axis = "vertical", prof
   }};
 }
 
+// Keep device identifiers, paths and raw browser errors out of the UI.
+const explanations = {
+  "insecure-context": "This page is not a secure context. Open it over HTTPS to use WebGPU.",
+  "missing-api": "This page is secure, but the browser did not expose WebGPU.",
+  "adapter-request": "The browser rejected the WebGPU adapter request.",
+  "no-adapter": "WebGPU is present, but the browser offered no compatible graphics adapter.",
+  canvas: "The browser could not create a WebGPU canvas.",
+  "shader-load": "The glass shader could not be loaded or verified.",
+  "device-request": "The graphics adapter could not start a WebGPU device.",
+  pipeline: "WebGPU started, but the glass rendering pipeline could not be created.",
+  "device-lost": "The WebGPU device was lost again after recovery.",
+  "gpu-error": "The graphics device reported a WebGPU error.",
+  draw: "WebGPU started, but drawing the glass surface failed.",
+};
+
 // Both canvases share a CSS box. Anchors supply geometry in back-to-front order.
 // The host owns the art and controls. Invalidate on content or position changes.
 export function mountSurface({art, canvas, target, shader, paintBackdrop, material,
   layers = [{target, material}], scrollSource,
-  opaque = () => false, onState = () => {}}) {
+  opaque = () => false, diagnostic, onState = () => {}}) {
   const reduced = matchMedia("(prefers-reduced-transparency: reduce), (forced-colors: active)");
   const contrast = matchMedia("(prefers-contrast: more)");
   const dark = matchMedia("(prefers-color-scheme: dark)");
   let renderer = null;
-  let pending = false, unavailable = false, frame = 0, paused = false;
+  let pending = false, failure = null, compatibility = false, frame = 0, paused = false;
 
   function present(live) {
     canvas.hidden = !live;
@@ -91,24 +106,27 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, materi
 
   // Allow one replacement per page. A failing adapter must never start a retry loop.
   let attemptedRecovery = false;
-  function fallback(error, reason) {
-    console.warn("Glassloom switched to an opaque surface", error);
+  function fallback(error, reason = "draw") {
+    if (error) console.warn("Glassloom switched to an opaque surface", reason, error);
     const recover = reason === "device-lost" && renderer !== null && !attemptedRecovery;
     if (recover) attemptedRecovery = true;
     renderer?.destroy();
     renderer = null;
     present(false);
-    unavailable = !recover;
+    failure = recover ? null : reason;
     schedule();
   }
   async function prepare() {
     pending = true;
     try {
-      const next = await createGlassRenderer(canvas, shader, fallback);
-      if (paused) next?.destroy();
-      else if (next) renderer = next;
-      else unavailable = true;
-    } catch (error) { fallback(error); }
+      const next = await openGlassRenderer(canvas, shader, fallback);
+      if (paused) next.renderer?.destroy();
+      else if (!next.renderer) fallback(next.error, next.reason);
+      else {
+        renderer = next.renderer;
+        compatibility = next.compatibility;
+      }
+    } catch (error) { fallback(error, "gpu-error"); }
     finally { pending = false; schedule(); }
   }
   function schedule() {
@@ -124,7 +142,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, materi
     if (art.width !== w || art.height !== h) { art.width = w; art.height = h; }
     paintBackdrop(art, dark.matches);
     const solid = opaque() || reduced.matches;
-    if (!solid && !renderer && !unavailable && !pending) void prepare();
+    if (!solid && !renderer && !failure && !pending) void prepare();
     for (const layer of layers) {
       layer.backdrop?.(art, {dark: dark.matches, live: !solid && !!renderer, reduced: reduced.matches});
     }
@@ -146,9 +164,16 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, materi
       } catch (error) { fallback(error); }
     }
     present(!solid && !!renderer);
-    const mode = solid ? "Opaque" : unavailable ? "Opaque · WebGPU unavailable"
+    const mode = solid ? "Opaque" : failure ? "Opaque · WebGPU unavailable"
       : renderer ? "WebGPU · Shared glass shader" : "Checking WebGPU…";
-    onState({mode, available: !reduced.matches && !unavailable});
+    const reason = solid ? null : failure;
+    const detail = reason ? explanations[reason]
+      : !solid && renderer && compatibility ? "Using a WebGPU compatibility adapter." : "";
+    if (diagnostic && diagnostic.textContent !== detail) {
+      diagnostic.textContent = detail;
+      diagnostic.hidden = !detail;
+    }
+    onState({mode, available: !reduced.matches && !failure, reason, detail});
   }
   const observer = new ResizeObserver(schedule);
   observer.observe(art);

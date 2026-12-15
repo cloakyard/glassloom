@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-0a44b4ba7b7c4fac",
+  "version": "glassloom-7aa69afeb0c24dd8",
   "sha256": "1fe0b87783e752aafb95424567e44716637570735e3f4b80f24b6f9bdfb4225c",
   "reproducible": true,
   "browsers": {
@@ -7,11 +7,13 @@
       "version": "160.0.8195.19",
       "webgpu": {
         "status": "WebGPU · Shared glass shader",
+        "detail": "",
         "volume": "51%",
         "shaderRequests": 1
       },
       "stale": {
         "status": "Opaque · WebGPU unavailable",
+        "detail": "The glass shader could not be loaded or verified.",
         "volume": "51%",
         "shaderRequests": 1
       },
@@ -35,8 +37,75 @@
       },
       "opaque": {
         "status": "Opaque · WebGPU unavailable",
+        "detail": "This page is secure, but the browser did not expose WebGPU.",
         "volume": "51%",
         "shaderRequests": 0
+      },
+      "fallbacks": {
+        "insecure": {
+          "adapterRequests": [],
+          "rendered": false,
+          "detail": "This page is not a secure context. Open it over HTTPS to use WebGPU.",
+          "check": "Page needs HTTPS"
+        },
+        "rejected": {
+          "adapterRequests": [
+            "core"
+          ],
+          "rendered": false,
+          "detail": "The browser rejected the WebGPU adapter request.",
+          "check": "Adapter request failed"
+        },
+        "unsupported": {
+          "adapterRequests": [
+            "core",
+            "compatibility"
+          ],
+          "rendered": false,
+          "detail": "WebGPU is present, but the browser offered no compatible graphics adapter.",
+          "check": "No adapter offered"
+        },
+        "compatibility": {
+          "adapterRequests": [
+            "core",
+            "compatibility"
+          ],
+          "rendered": true,
+          "detail": "Using a WebGPU compatibility adapter.",
+          "check": "Graphics ready"
+        },
+        "canvas": {
+          "adapterRequests": [
+            "core"
+          ],
+          "rendered": false,
+          "detail": "The browser could not create a WebGPU canvas.",
+          "check": "Canvas check failed"
+        },
+        "device": {
+          "adapterRequests": [
+            "core"
+          ],
+          "rendered": false,
+          "detail": "The graphics adapter could not start a WebGPU device.",
+          "check": "Device refused"
+        },
+        "pipeline": {
+          "adapterRequests": [
+            "core"
+          ],
+          "rendered": false,
+          "detail": "WebGPU started, but the glass rendering pipeline could not be created.",
+          "check": "Glass shader failed"
+        },
+        "draw": {
+          "adapterRequests": [
+            "core"
+          ],
+          "rendered": false,
+          "detail": "WebGPU started, but drawing the glass surface failed.",
+          "check": "Canvas check failed"
+        }
       }
     },
     "firefox": {
@@ -61,6 +130,7 @@
       },
       "opaque": {
         "status": "Opaque · WebGPU unavailable",
+        "detail": "This page is secure, but the browser did not expose WebGPU.",
         "volume": "51%",
         "shaderRequests": 0
       }
@@ -87,6 +157,7 @@
       },
       "opaque": {
         "status": "Opaque · WebGPU unavailable",
+        "detail": "This page is secure, but the browser did not expose WebGPU.",
         "volume": "51%",
         "shaderRequests": 0
       }

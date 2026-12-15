@@ -7,6 +7,7 @@ volume.addEventListener("input", () => { readout.value = volume.value + "%"; });
 mountSurface({
   art: document.querySelector("#art"),
   canvas: document.querySelector("#lens"),
+  diagnostic: document.querySelector("#diagnostic"),
   layers: [shapeLayer(document.querySelector("label"), () => ({continuous: true, strength: 0.5}))],
   shader: loadShader,
   paintBackdrop(canvas, dark) {

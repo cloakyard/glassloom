@@ -6,11 +6,12 @@ import {mkdtemp, readFile, readdir, rm, writeFile} from "node:fs/promises";
 import {createServer} from "node:http";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
-import {fileURLToPath} from "node:url";
+import {fileURLToPath, pathToFileURL} from "node:url";
 import {chromium, firefox, webkit} from "playwright";
 import {checkCollectionConsumer} from "./test-collection-consumer.mjs";
 import {checkTableConsumer} from "./test-table-consumer.mjs";
 import {checkCalendarConsumer} from "./test-calendar-consumer.mjs";
+import {checkGPUFallbacks} from "./test-gpu-fallbacks.mjs";
 import {checkDockConsumer, checkPaneConsumer} from "./test-pane-consumer.mjs";
 
 const path = file => new URL("../../" + file, import.meta.url);
@@ -76,6 +77,9 @@ try {
         await page.goto(url);
         const expected = mode === "webgpu" ? "WebGPU · Shared glass shader" : "Opaque · WebGPU unavailable";
         await page.getByText(expected, {exact: true}).waitFor();
+        const diagnostic = page.locator("#diagnostic");
+        if (mode === "webgpu") assert(await diagnostic.isHidden());
+        else assert.match(await diagnostic.innerText(), mode === "stale" ? /shader.*verified/ : /did not expose WebGPU/);
         assert.equal(await page.locator("#lens").isVisible(), mode === "webgpu");
         assert.equal(reads.filter(name => name === shaderPath).length, mode === "opaque" ? 0 : 1);
         await page.getByRole("slider", {name: "Volume"}).press("ArrowRight");
@@ -272,9 +276,20 @@ try {
           assert(Math.abs(radii[1] - radii[2]) <= .25);
         }
         assert.deepEqual(errors, []);
-        results[mode] = {status: expected, volume: "51%", shaderRequests: reads.filter(name => name === shaderPath).length};
+        results[mode] = {status: expected, detail: await diagnostic.textContent(),
+          volume: "51%", shaderRequests: reads.filter(name => name === shaderPath).length};
+        if (mode !== "stale") {
+          // Load the check from a file URL. No server, imports or fetches.
+          await page.context().setOffline(true);
+          await page.goto(pathToFileURL(join(scratch, "first", "check-gpu.html")).href);
+          const heading = mode === "webgpu" ? "Graphics ready" : "WebGPU API missing";
+          await page.getByRole("heading", {name: heading, exact: true}).waitFor();
+          assert.equal(await page.locator("#scheme").textContent(), "file:");
+          assert.deepEqual(errors, []);
+        }
         await page.close();
       }
+      if (gpu) results.fallbacks = await checkGPUFallbacks(browser, url, assets);
       console.log(engine.name(), "standalone consumer passed", Object.keys(results).slice(1));
     } finally {
       await browser.close();

@@ -48,10 +48,15 @@ const version = "glassloom-" + hash.digest("hex").slice(0, 16);
 const consumer = async file => (await read("example/" + file)).toString().replaceAll("./glassloom/", "./" + version + "/");
 const app = await consumer("app.mjs");
 const html = await consumer("index.html");
+// A downloaded check must work without module imports, fetch or a server.
+const check = (await consumer("check-gpu.html"))
+  .replace("null /* GLASS_SHADER */", () => JSON.stringify(shader.toString()).replaceAll("<", "\\u003c"))
+  .replace("<!-- LICENSE -->", () => "<!--\n" + files.get("LICENSE") + "\n-->");
 // Never overwrite an existing directory or mix two builds.
 await mkdir(output);
 await mkdir(join(output, version));
 for (const [name, contents] of files) await writeFile(join(output, version, name), contents);
 await writeFile(join(output, "app.mjs"), app);
 await writeFile(join(output, "index.html"), html);
+await writeFile(join(output, "check-gpu.html"), check);
 console.log(version);

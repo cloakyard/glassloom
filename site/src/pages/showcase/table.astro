@@ -31,6 +31,7 @@ import "../../../../ports/web/layout.css";
         <input id="strength" type="range" min="0" max="100" step="5" value="50" />
         <label><input id="opaque" type="checkbox" /> Opaque toolbar</label>
         <span id="renderer"></span>
+        <small id="diagnostic" role="status" hidden></small>
       </div>
     </div>
     <p>Drag a header divider to resize a column. Use Shift to select a range. Right-click a row or press Shift + F10 for actions.</p>
@@ -51,7 +52,7 @@ import "../../../../ports/web/layout.css";
   const strength = get("strength") as HTMLInputElement, opaque = get("opaque") as HTMLInputElement;
   const [art, canvas] = get("specimen").querySelectorAll("canvas");
   get("study").hidden = false;
-  const surface = mountSurface({art, canvas, shader, opaque: () => opaque.checked,
+  const surface = mountSurface({art, canvas, shader, diagnostic: get("diagnostic"), opaque: () => opaque.checked,
     layers: [shapeLayer(get("lens"), () => ({strength: strength.valueAsNumber / 100}))],
     paintBackdrop(el: HTMLCanvasElement) {
       const ctx = el.getContext("2d")!;

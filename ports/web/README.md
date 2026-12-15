@@ -24,6 +24,25 @@ Open [the volume slider](http://127.0.0.1:4321/). To integrate it, copy the gene
 
 The [consumer test](../../site/scripts/test-web-consumer.mjs) builds twice in a fresh temporary directory and compares every output byte. It serves only the generated files under a nested path. On Chromium the test adds a newline to otherwise valid WGSL. Integrity checking rejects the response, the panel stays opaque and ArrowRight still changes 50% to 51%. The three forced opaque runs issue zero shader requests. [Recorded versions and results](../../evidence/web/consumer.json)
 
+### Diagnose an opaque surface
+
+Open the generated `check-gpu.html` on the affected device in the same way as the demo. It works offline. The first rows report the address scheme, secure context and API availability. The check then requests an adapter and device, draws a green pixel into a WebGPU canvas, reads it back and compiles the embedded glass shader. A dash means the step was skipped. A successful check still leaves the app’s texture copies, layer composition and visible output to verify.
+
+Music library, Almanac, Settings and the standalone example display the reason below the renderer status. To show the same message in another app, pass a dedicated, initially hidden element such as `<small id="diagnostic" role="status" hidden></small>` to `mountSurface` as `diagnostic: document.getElementById("diagnostic")`. For a custom or translated message, read `reason` and `detail` in `onState`. A successful draw, a user-selected opaque surface and reduced transparency all have a null failure reason.
+
+| Reason | What to check |
+| --- | --- |
+| `insecure-context` | Use HTTPS or loopback on the device running the browser. A phone viewing a laptop’s plain HTTP LAN address is outside loopback. |
+| `missing-api` | The context is secure but the browser has no `navigator.gpu`. Check browser support and device policies. |
+| `no-adapter`, `adapter-request` | The API exists. Chrome can still decline to expose a compatible graphics adapter. Keep driver safety checks enabled. |
+| `canvas`, `device-request` | Use a separate output canvas and check device availability. |
+| `shader-load`, `pipeline` | Check the versioned shader response and digest, then the browser’s shader compilation messages. |
+| `draw`, `gpu-error`, `device-lost` | Check texture dimensions, the backdrop source and the device error in the console. |
+
+On Android, a downloaded HTML page may open under `content://`. Glassloom checks the browser’s actual secure-context flag. If the default adapter request returns null, it tries the WebGPU compatibility feature level once. A rejected request ends setup immediately. This uses the same shader and leaves the browser’s adapter restrictions in force.
+
+The [standalone checks](../../site/scripts/test-gpu-fallbacks.mjs) exercise an HTTP origin and simulated failures on a phone-sized Chromium viewport. For the [compatibility result](../../evidence/web/consumer.json), the test withholds the first adapter and passes the compatibility request to Chromium on SwiftShader. Hardware and Android Chrome still need a device run.
+
 ## Lay out a glass control
 
 Try [Glass layout](../../site/src/pages/showcase/layout.astro) at `/showcase/layout/`. Load [layout.css](layout.css) from the versioned directory in the generated HTML. The [standalone example](example/index.html) uses the same styles as the field guide.

@@ -104,12 +104,42 @@ function layer(lens, width, height) {
 
 // Accept the unmodified text of shaders/glass.wgsl or a lazy loader.
 export async function createGlassRenderer(canvas, shader, onError = console.error) {
-  const adapter = await navigator.gpu?.requestAdapter();
-  if (!adapter) return null;
-  const context = canvas.getContext("webgpu");
-  if (!context) return null;
-  const code = typeof shader === "function" ? await shader() : shader;
-  const device = await adapter.requestDevice();
+  const result = await openGlassRenderer(canvas, shader, onError);
+  if ("error" in result) throw result.error;
+  return result.renderer ?? null;
+}
+
+// Keep the original null/exception contract for direct callers. The surface
+// also needs the failed stage, without inspecting localized browser errors.
+export async function openGlassRenderer(canvas, shader, onError) {
+  if (!globalThis.isSecureContext) return {reason: "insecure-context"};
+  if (!navigator.gpu) return {reason: "missing-api"};
+  let reason = "adapter-request";
+  try {
+    let adapter = await navigator.gpu.requestAdapter();
+    const compatibility = !adapter;
+    if (compatibility) {
+      // Some Android GPUs only expose the WebGPU compatibility feature level.
+      // Do not retry rejected requests or a failed device/renderer.
+      adapter = await navigator.gpu.requestAdapter({featureLevel: "compatibility"});
+    }
+    if (!adapter) return {reason: "no-adapter"};
+    reason = "canvas";
+    const context = canvas.getContext("webgpu");
+    if (!context) return {reason};
+    reason = "shader-load";
+    const code = typeof shader === "function" ? await shader() : shader;
+    reason = "device-request";
+    const device = await adapter.requestDevice();
+    reason = "pipeline";
+    const renderer = await initialize(canvas, context, code, adapter, device, onError);
+    return {renderer, compatibility};
+  } catch (error) {
+    return {reason, error};
+  }
+}
+
+async function initialize(canvas, context, code, adapter, device, onError) {
   const slots = [];
   let backdrop, levels, disposed = false;
   function trim(count) {

@@ -50,6 +50,7 @@ import "../../../../ports/web/layout.css";
         <input type="range" id="strength" min="0" max="100" step="5" value="50" />
         <label><input type="checkbox" id="opaque" /> Opaque</label>
         <span id="renderer"></span>
+        <small id="diagnostic" role="status" hidden></small>
       </div>
       <p>Desktop makes both calendars smaller. Its centre dot goes to the studio’s reference date, the 12th. Press Return to select it.</p>
       <p>Monday changes the first weekday. Mirror reverses the columns and arrow keys. Limit keeps dates from the 5th through the 24th of the session month and removes choices outside that range.</p>
@@ -100,7 +101,7 @@ import "../../../../ports/web/layout.css";
   const profile = () => ({strength: strength.valueAsNumber / 100});
   get("study").hidden = false;
   const surface = mountSurface({art, canvas, shader, layers: [arrival.layer(profile), sessions.layer(profile)],
-    opaque: () => opaque.checked,
+    diagnostic: get("diagnostic"), opaque: () => opaque.checked,
     paintBackdrop(el: HTMLCanvasElement, dark: boolean) {
       const ctx = el.getContext("2d")!;
       const {width, height} = el;

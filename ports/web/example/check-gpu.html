@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Glassloom · GPU check</title>
+<!-- LICENSE -->
+<style>
+  :root { color-scheme: light dark; font: 1rem/1.45 system-ui, sans-serif; }
+  body { margin: 0; background: light-dark(#f4f6fa, #10141b); color: light-dark(#18253d, #f1f5ff); }
+  main { max-width: 30rem; margin: 0 auto; padding: clamp(1rem, 5vw, 2rem); }
+  header { font-weight: 600; color: light-dark(#354eb3, #acbdff); margin: .4rem 0 1.4rem; }
+  h1 { margin: 0; font-size: 1.75rem; letter-spacing: -.03em; line-height: 1.2; }
+  p { margin: .65rem 0 1.4rem; }
+  dl { padding: .25rem 1rem; border-radius: 1.15rem; background: light-dark(white, #202634); }
+  dl div { display: flex; justify-content: space-between; gap: .6rem; padding: .74rem 0; }
+  dl div + div { border-top: 1px solid light-dark(#e4e7ef, #394150); }
+  dd { margin: 0; font-weight: 600; text-align: right; }
+  [data-ok="true"] { color: light-dark(#057052, #80e5bf); }
+  [data-ok="false"] { color: light-dark(#aa3c10, #ffad8c); }
+  footer { font-size: .875rem; opacity: .78; }
+</style>
+<main>
+  <header>Glassloom &nbsp; / &nbsp; GPU check</header>
+  <section role="status">
+    <h1>Script did not start</h1>
+    <p>Open this file in a browser that runs JavaScript.</p>
+  </section>
+  <dl>
+    <div><dt>Address type</dt><dd id="scheme">—</dd></div>
+    <div><dt>Secure context</dt><dd id="secure">—</dd></div>
+    <div><dt>WebGPU API</dt><dd id="api">—</dd></div>
+    <div><dt>Default adapter</dt><dd id="core">—</dd></div>
+    <div><dt>Compatibility adapter</dt><dd id="compat">—</dd></div>
+    <div><dt>Graphics device</dt><dd id="device">—</dd></div>
+    <div><dt>Canvas pixel check</dt><dd id="pixel">—</dd></div>
+    <div><dt>Glass shader</dt><dd id="shader">—</dd></div>
+  </dl>
+  <footer>Runs entirely on this device. The check sends no data and changes no browser settings.</footer>
+</main>
+<script>
+const shader = null /* GLASS_SHADER */;
+function statusText(title, explanation) {
+  document.querySelector("h1").textContent = title;
+  document.querySelector("p").textContent = explanation;
+}
+function record(id, value, ok) {
+  const el = document.getElementById(id);
+  el.textContent = value;
+  if (ok !== undefined) el.dataset.ok = ok;
+}
+async function check() {
+  statusText("Checking graphics…", "Keep this page open for a few seconds.");
+  record("scheme", location.protocol);
+  record("secure", isSecureContext ? "Yes" : "No", isSecureContext);
+  record("api", navigator.gpu ? "Present" : "Missing", !!navigator.gpu);
+  if (!isSecureContext) return statusText("Page needs HTTPS", "The browser does not trust this page for WebGPU. Try the same check over HTTPS.");
+  if (!navigator.gpu) return statusText("WebGPU API missing", "The page is secure. This browser has not made WebGPU available to it.");
+  let device, stage = "core";
+  try {
+    let adapter = await navigator.gpu.requestAdapter();
+    record(stage, adapter ? "Found" : "None", !!adapter);
+    if (!adapter) {
+      stage = "compat";
+      adapter = await navigator.gpu.requestAdapter({featureLevel: "compatibility"});
+      record(stage, adapter ? "Found" : "None", !!adapter);
+    }
+    if (!adapter) return statusText("No adapter offered", "WebGPU is present. The browser declined both requests before any glass code ran.");
+    stage = "device";
+    device = await adapter.requestDevice();
+    record(stage, "Ready", true);
+
+    // Verify a real canvas submission and readback before compiling Glassloom.
+    stage = "pixel";
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 1;
+    const context = canvas.getContext("webgpu");
+    const format = navigator.gpu.getPreferredCanvasFormat();
+    context.configure({device, format, usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC});
+    const texture = context.getCurrentTexture();
+    const encoder = device.createCommandEncoder();
+    const buffer = device.createBuffer({size: 4, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ});
+    encoder.beginRenderPass({colorAttachments: [{view: texture.createView(), clearValue: [0, 1, 0, 1],
+      loadOp: "clear", storeOp: "store"}]}).end();
+    encoder.copyTextureToBuffer({texture}, {buffer}, [1, 1]);
+    device.queue.submit([encoder.finish()]);
+    await buffer.mapAsync(GPUMapMode.READ);
+    const pixel = new Uint8Array(buffer.getMappedRange()).join(",");
+    buffer.unmap();
+    buffer.destroy();
+    context.unconfigure();
+    if (pixel !== "0,255,0,255") throw new Error("Pixel mismatch");
+    record(stage, "Passed", true);
+
+    stage = "shader";
+    if (!shader) return statusText("Canvas ready", "Open the generated check-gpu.html from the standalone build to test the glass shader too.");
+    const module = device.createShaderModule({code: shader});
+    await device.createRenderPipelineAsync({layout: "auto", vertex: {module, entryPoint: "vertex"},
+      fragment: {module, entryPoint: "fragment", targets: [{format}]}});
+    record(stage, "Compiled", true);
+    statusText("Graphics ready", "The browser drew a pixel and compiled the glass shader. If the demo is still opaque, check its rendering message.");
+  } catch {
+    record(stage, "Failed", false);
+    if (stage === "shader") statusText("Glass shader failed", "The basic WebGPU test passed. The browser could not build the glass pipeline.");
+    else if (stage === "pixel") statusText("Canvas check failed", "A device opened, but the browser could not return the expected pixel.");
+    else if (stage === "device") statusText("Device refused", "The browser found a graphics adapter but could not open a device.");
+    else statusText("Adapter request failed", "The browser rejected the WebGPU request before any shader ran.");
+  } finally {
+    device?.destroy();
+  }
+}
+check();
+</script>
+</html>
