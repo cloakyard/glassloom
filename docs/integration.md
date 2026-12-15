@@ -912,6 +912,8 @@ Drag the divider or use the arrow keys along its axis in 8 pt steps. Home and En
 
 ## Adapt to available space
 
+Try [Adaptive layout](../site/src/pages/showcase/adaptive.astro) in the browser. The [Web layout module](../ports/web/adaptive.mjs) measures each alternative inside a wrapper. It keeps rejected alternatives inert and transfers focus between controls with the same `data-fit-focus` value. Use `readGeometry(element)` for a snapshot or `mountGeometryReader` to follow size and scroll changes. The glass renderer uses the same measurements for its layers.
+
 Give `GlassViewThatFits` a bounded parent and put the most informative alternative first. Use `.horizontal()` to test width, `.vertical()` to test height, or `.both()` to check both. The last child appears even if it overflows. Set `.overflow_hidden()` on the parent if you need clipping.
 
 ```rust
@@ -1564,6 +1566,8 @@ The [SwiftUI comparison](research.md#prominent-glass-button) covers the standard
 On a 2× Mac with Keyboard Navigation off, use `./scripts/compare-button --prominent` for input and `./scripts/compare-button --prominent --tones` for the four backdrops. For focused replays, append `--keyboard-navigation` to the single-button command or run `./scripts/compare-button --prominent --sizes --keyboard-navigation`. This option temporarily changes the desktop setting and restores it on exit. On Linux, run `./scripts/compare-linux --button-prominent` and repeat with `GLASS_APPEARANCE=dark`.
 
 ## Adapt a toolbar to available width
+
+Try the [Web toolbar](../site/src/pages/showcase/toolbar.astro). The [toolbar controller](../ports/web/toolbar.mjs) reads groups in document order. Set `data-spacer="flexible"` or specify a fixed gap in CSS pixels on the following group. Set `data-priority` to keep a group visible for longer. When the browser moves a focused command into More, widening the toolbar returns focus to that command.
 
 Use `GlassToolbar::titled` for a window title, `GlassToolbar::search` for an editable search field or `GlassToolbar::adaptive` for other leading content. All three keep commands reachable as a pane narrows. Define each command once with a stable ID, a label, an icon and an action. The icon appears in the row. The label supplies its accessible name and its text in the More menu.
 

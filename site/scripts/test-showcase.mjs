@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { chromium, firefox, webkit } from "playwright";
 
 const origin = process.env.SITE_URL || "http://127.0.0.1:4321";
-const pages = ["/", "/showcase/", "/showcase/preview/", "/showcase/web/", "/showcase/library/", "/showcase/navigation/", "/showcase/layout/", "/showcase/folders/", "/showcase/drawing/", "/showcase/materials/", "/showcase/palette/", "/showcase/search/", "/showcase/layers/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
+const pages = ["/", "/showcase/", "/showcase/preview/", "/showcase/web/", "/showcase/library/", "/showcase/navigation/", "/showcase/layout/", "/showcase/folders/", "/showcase/drawing/", "/showcase/materials/", "/showcase/palette/", "/showcase/search/", "/showcase/adaptive/", "/showcase/toolbar/", "/showcase/layers/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
 
 async function checkPreviewFilm(page) {
   await page.goto(new URL("/showcase/preview/", origin).href);
@@ -88,6 +88,8 @@ async function checkShell(page, route, width, textSize) {
     assert.equal(await web.locator('a[href="/showcase/materials/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/palette/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/search/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/adaptive/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/toolbar/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/layers/"]').count(), 1);
     assert.equal(await web.locator('a[href="/source/web-guide.txt"]').count(), 1);
     const milestones = page.locator('section[aria-labelledby="release-milestones"] li strong');
@@ -154,6 +156,30 @@ async function checkShell(page, route, width, textSize) {
       await page.getByRole("img", {name: /swapped color bands/}).waitFor();
       assert.equal(await page.locator(".gl-material:visible").count(), 5);
       assert(await page.locator(".studio").evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      return;
+    }
+    if (route === "/showcase/adaptive/") {
+      await page.getByRole("slider", {name: "Available width"}).press("Home");
+      await page.locator('[data-view="Icons"]').waitFor();
+      await page.getByRole("button", {name: "Next photo"}).click();
+      assert.equal(await page.locator("#selected").textContent(), "Lagoon · 2 of 4");
+      await page.locator("#step").selectOption("fallback");
+      assert.equal(await page.locator("#board").getByRole("button", {name: /small/}).count(), 3);
+      assert(await page.locator(".viewer").evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      return;
+    }
+    if (route === "/showcase/toolbar/") {
+      await page.getByRole("slider", {name: "Toolbar width"}).press("Home");
+      await page.getByRole("checkbox", {name: "Right to left"}).check();
+      await page.getByRole("button", {name: "More"}).click();
+      const dialog = page.getByRole("dialog");
+      await dialog.getByRole("menuitem", {name: "Navigation"}).click();
+      assert(await dialog.evaluate(el => {
+        const box = el.getBoundingClientRect();
+        return box.left >= 0 && box.right <= innerWidth + 1 && el.scrollWidth <= el.clientWidth + 1;
+      }), "The submenu must fit at the current font size");
+      await dialog.getByRole("menuitem", {name: "Next"}).click();
+      assert.equal(await page.locator("#last").textContent(), "Next · Lagoon");
       return;
     }
     if (route === "/showcase/search/") {

@@ -46,6 +46,64 @@ Rows and columns center their children across the short axis. Set `gap` to overr
 
 Import [setLinkDestination](link.mjs) from the generated entry module. Call `setLinkDestination(anchor, null)` to remove the URL and expose a disabled link. Pass a trusted destination to restore native navigation. Web links open with Enter. In the SwiftUI recording with Keyboard Navigation enabled, Space activates the link. The example uses local fragments so navigation and Back work offline.
 
+## Fit controls and read geometry
+
+Open [Adaptive layout](../../site/src/pages/showcase/adaptive.astro) at `/showcase/adaptive/`. Give the container a bounded size. Each immediate child wraps one alternative. The first alternative that fits wins. The last can extend beyond the container when none fits.
+
+```html
+<div id="actions" style="width:100%;height:52px">
+  <div><button data-fit-focus="save">Save document</button></div>
+  <div><button data-fit-focus="save">Save</button></div>
+</div>
+```
+
+```js
+import {mountViewThatFits, mountGeometryReader} from "./glassloom/index.mjs";
+
+const slot = document.querySelector("#actions");
+const fit = mountViewThatFits(slot, {axis: "horizontal"});
+const reader = mountGeometryReader(slot, (geometry, parent) => {
+  const offset = geometry.relativeTo(parent);
+  console.log(offset.x, offset.y, geometry.local.width, geometry.scaleFactor);
+}, {relativeTo: slot.parentElement});
+```
+
+Use `horizontal`, `vertical` or the default `both`. Give the candidates intrinsic or fixed sizes on the tested axes. Keep the wrappers free of margins and padding. The wrappers keep the same DOM nodes mounted. Rejected branches are inert, clipped and invisible. An edit stays on its original control. For equivalent actions in other branches, repeat a `data-fit-focus` key to move focus on resize. The first enabled tab stop is the fallback. Bind shared values in the host if both editors must show the same text. Remount if replacing the set of alternatives.
+
+`readGeometry(node)` returns the current border box in viewport CSS pixels. `local` resets the origin to zero and `relativeTo` subtracts another snapshot’s origin. Read both in the same pass. These are axis-aligned visual bounds. The reader observes element sizes and scroll events, including nested scrolling. Call `reader.refresh()` after moving an element without resizing or scrolling, for example after a translation. Use `fit.refresh()` to resolve a change immediately and read `fit.selected`. Call both controllers’ `destroy()` methods on removal.
+
+Register each candidate’s glass layers with the shared surface. Pass `onChange: surface.invalidate` to the fit controller. Only the active alternative contributes to the shader. The [comparison](../../evidence/web/adaptive.json) checks eight sizes, 28 accepted clicks and a single physical pixel for the rule in both appearances at 1× and 2×. To repeat the pixel check, run the Web suite. The [grader](../../scripts/verify-adaptive.py) reads the SwiftUI images and hit log directly.
+
+## Group commands in a toolbar
+
+Try [Adaptive toolbar](../../site/src/pages/showcase/toolbar.astro) at `/showcase/toolbar/`. Use a named group of native buttons for each unit that should move together. The same `.gl-control-group` styles work outside a toolbar.
+
+```html
+<div id="tools" class="gl-toolbar" role="group" aria-label="Photo commands">
+  <strong data-toolbar-title>Places</strong>
+  <div class="gl-control-group" role="group" aria-label="Navigation" data-priority="1">
+    <button type="button" aria-label="Previous">←</button><button type="button" aria-label="Next">→</button>
+  </div>
+  <div class="gl-control-group" role="group" aria-label="Create" data-spacer="flexible">
+    <button type="button" aria-label="Add">+</button>
+  </div>
+  <button type="button" data-more aria-label="More" hidden>…</button>
+</div>
+```
+
+```js
+import {mountToolbar} from "./glassloom/index.mjs";
+
+const tools = document.querySelector("#tools");
+const toolbar = mountToolbar(tools, {titleWidth: 232, trailing: true, backLabel: "Back"});
+```
+
+Set the label of each icon button with `aria-label`. Attach action listeners to the original buttons. More calls those same buttons, skips disabled commands and uses the group’s name for a submenu. The menu uses a native modal dialog with one menu level visible at a time. Left and Right change levels, reversed under `dir="rtl"`. Escape returns to the parent or closes the menu. When a highlighted action returns inline during resize, it regains focus.
+
+Groups with a higher `data-priority` stay inline longer. At equal priority, the last group moves first. Put `data-spacer="16"` on a group for a fixed gap before it. Set `trailing: false` to divide spare space among flexible gaps. The leading and orphaned gaps drop out. The optional `metrics` object overrides sizes in CSS pixels. The defaults match the desktop toolbar with a diameter of 36 and an action gap of 9.
+
+Call `toolbar.refresh()` after changing direction, order or group membership. During a pointer drag call `toolbar.refresh({live: true})` immediately after each change of width. The default `liveRestoreMargin` is zero. Programmed resizes use a `restoreMargin` of 12 to avoid repeatedly collapsing and restoring near the threshold. Use `toolbar.destroy()` on removal. The [replay](../../evidence/web/toolbar.json) checks SwiftUI command visibility, Mac focus routes and mirrored clicks. It applies recorded widths to the DOM and does not time native window resizing.
+
 ## Match CSS and glass corners
 
 Give a `.gl-shape-frame` a width and height. Inside it, use `.gl-shape` and set `data-shape` to `rectangle`, `rounded`, `uneven`, `circle`, `ellipse` or `capsule`. A circle fits the shorter dimension. For an inside stroke, set a CSS border and a transparent background. Set `--gl-radius` for rounded corners. Uneven corners use `--gl-top-leading`, `--gl-top-trailing`, `--gl-bottom-leading` and `--gl-bottom-trailing` and follow text direction.
@@ -313,6 +371,8 @@ The [replay](../../evidence/web/navigation.json) checks the [17 desktop states a
 
 ## Check Linux input and announcements
 
+The [toolbar replay](../../evidence/web/toolbar-access.json) follows Share from its group into More, opens Organize, skips the disabled Copy command and activates Share. Widening the toolbar restores focus to Share. The opener uses `aria-controls` to identify its dialog. Without the link, WebKitGTK crashed after returning to More with Orca active. WebKitGTK can announce More as a combo box. In Chromium, Orca sometimes omits the first name after changing menu levels. The report preserves missing utterances and checks all three transitions directly through AT-SPI.
+
 The [search replay](../../evidence/web/search-access.json) uses a private display and reader for each browser. Chromium and Firefox produced the expected speech in 19 checked intervals each. WebKitGTK produced 15, including the empty result, the restored count and the scope on return to the field. Four radio focus and selection checks use AT-SPI directly. Orca did not consistently speak the WebKitGTK radios themselves or the accepted name. The generated speech can repeat a count when the editor regains focus.
 
 The [folder replay](../../evidence/web/folder-access.json) runs 19 actions per browser in Orca sticky focus mode. Chromium and Firefox announce the expanded or collapsed state. WebKitGTK speaks the updated count of visible or hidden subfolders. It can call Reset view a combo box. In all three browsers, focus returned to the opener on cancellation and confirmation. AT-SPI returned eight mask characters for eight sample letters. The sample did not appear in generated speech. This check covers one synthetic input on a private bus.
@@ -344,11 +404,12 @@ npm run preview -- --host 127.0.0.1 --port 4321
 
 In a second terminal inside `site`, run `SITE_URL=http://127.0.0.1:4321 npm run test:web -- --webgpu`. Omit `--webgpu` to force the opaque fallback on all three engines. Only the isolated Chromium comparison uses test flags to request software WebGPU. The published page uses normal feature detection. To refresh evidence after a deliberate review, add `--write` to the capture, consumer and WebGPU test commands.
 
-To repeat the Linux input runs from `site`, serve the built page on loopback and install headed Playwright browsers, Xvfb, xdotool, xprop and dbus-run-session. The first three commands need Orca and AT-SPI in English. The folder and search checks also need Python with PyGObject and AT-SPI. The last two commands need `fcitx5-remote`, Fcitx 5 with XIM, Classic UI and Pinyin, the GTK XIM module and Python with PyGObject and AT-SPI. Set `ATSPI_PYTHON` if needed. Each run creates a private display, session bus and home directory. Override the headed executables with `GLASS_CHROMIUM` or `GLASS_WEBKIT` if needed. Add `--write` to refresh the corresponding record.
+To repeat the Linux input runs from `site`, serve the built page on loopback and install headed Playwright browsers, Xvfb, xdotool, xprop and dbus-run-session. The first four commands need Orca and AT-SPI in English. The folder, toolbar and search checks also need Python with PyGObject and AT-SPI. The last two commands need `fcitx5-remote`, Fcitx 5 with XIM, Classic UI and Pinyin, the GTK XIM module and Python with PyGObject and AT-SPI. Set `ATSPI_PYTHON` if needed. Each run creates a private display, session bus and home directory. Override the headed executables with `GLASS_CHROMIUM` or `GLASS_WEBKIT` if needed. Add `--write` to refresh the corresponding record.
 
 ```sh
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --folders
+SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --toolbar
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --search
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --ime
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --ime --search
