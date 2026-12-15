@@ -175,3 +175,109 @@ export function mountSplitView(root, {compactBelow = 520, onChange = () => {}} =
     events.abort();
   }};
 }
+
+// A trailing inspector remembers its preferred width across dismissal and
+// temporary limits. Below the two minima, move it below the content.
+export function mountInspector(root, {opener, panel, divider, done, min = 164, width = 200, max = 280,
+  contentMin = 160, step = 8, onChange = () => {}}) {
+  if (!panel.id || ![min, width, max, contentMin, step].every(n => Number.isFinite(n) && n > 0)
+      || min > width || width > max) throw new RangeError("Expected a panel id and valid inspector dimensions");
+  const events = new AbortController();
+  const options = {signal: events.signal};
+  let drag, preferred = width, shown = false, current = width, limit = max;
+  const rtl = () => root.matches(":dir(rtl)");
+  function layout() {
+    const space = root.clientWidth;
+    const compact = space < contentMin + min;
+    limit = Math.max(min, Math.min(max, space - contentMin));
+    current = Math.min(limit, preferred);
+    root.toggleAttribute("data-stacked", compact);
+    panel.style.width = compact ? "100%" : current + "px";
+    if (compact && divider === root.getRootNode().activeElement) done.focus();
+    divider.hidden = compact;
+    divider.setAttribute("aria-valuenow", String(current));
+    divider.setAttribute("aria-valuemax", String(limit));
+    onChange({shown, compact, width: shown ? (compact ? space : current) : 0});
+  }
+  function finish(cancel) {
+    if (!drag) return;
+    const {id, original} = drag;
+    drag = undefined;
+    if (divider.hasPointerCapture(id)) divider.releasePointerCapture(id);
+    if (cancel) { preferred = original; layout(); }
+  }
+  function setShown(open) {
+    if (events.signal.aborted || shown === open) return;
+    if (!open) finish(true);
+    shown = open;
+    panel.hidden = !open;
+    opener.setAttribute("aria-expanded", String(open));
+    layout();
+    (open ? done : opener).focus();
+  }
+  function resize(value) {
+    preferred = Math.max(min, Math.min(limit, value));
+    layout();
+  }
+  opener.setAttribute("aria-controls", panel.id);
+  opener.setAttribute("aria-expanded", "false");
+  panel.hidden = true;
+  divider.tabIndex = 0;
+  divider.setAttribute("role", "separator");
+  divider.setAttribute("aria-orientation", "vertical");
+  divider.setAttribute("aria-controls", panel.id);
+  divider.setAttribute("aria-valuemin", String(min));
+  opener.addEventListener("click", () => setShown(!shown), options);
+  done.addEventListener("click", () => setShown(false), options);
+  root.addEventListener("keydown", event => {
+    if (!shown || event.defaultPrevented) return;
+    if (event.key === "Escape") {
+      if (drag) finish(true);
+      else setShown(false);
+    } else if (event.target === divider && !drag) {
+      if (event.key === "Home") resize(min);
+      else if (event.key === "End") resize(limit);
+      else if (["ArrowLeft", "ArrowRight"].includes(event.key)) {
+        resize(current + ((event.key === "ArrowRight") === rtl() ? step : -step));
+      } else return;
+      // Firefox can keep :focus-visible off after a pointer drag even
+      // when the user switches to keyboard resizing.
+      divider.toggleAttribute("data-keyboard", true);
+    } else return;
+    event.preventDefault();
+  }, options);
+  divider.addEventListener("blur", () => divider.removeAttribute("data-keyboard"), options);
+  divider.addEventListener("pointerdown", event => {
+    if (event.button !== 0 || drag || !event.isPrimary) return;
+    event.preventDefault();
+    divider.removeAttribute("data-keyboard");
+    divider.focus({preventScroll: true});
+    divider.setPointerCapture(event.pointerId);
+    drag = {id: event.pointerId, x: event.clientX, start: current, original: preferred, sign: rtl() ? 1 : -1};
+  }, options);
+  divider.addEventListener("pointermove", event => {
+    if (drag?.id === event.pointerId) resize(drag.start + drag.sign * (event.clientX - drag.x));
+  }, options);
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+    divider.addEventListener(type, event => {
+      if (drag?.id === event.pointerId) finish(type !== "pointerup");
+    }, options);
+  }
+  const observer = new ResizeObserver(layout);
+  observer.observe(root);
+  layout();
+  return {open: () => setShown(true), dismiss: () => setShown(false), get shown() { return shown; },
+    destroy() {
+      setShown(false);
+      events.abort();
+      observer.disconnect();
+      root.removeAttribute("data-stacked");
+      panel.style.width = "";
+      opener.removeAttribute("aria-expanded");
+      opener.removeAttribute("aria-controls");
+      for (const name of ["role", "tabindex", "aria-orientation", "aria-controls", "aria-valuemin", "aria-valuenow", "aria-valuemax", "data-keyboard"]) {
+        divider.removeAttribute(name);
+      }
+      divider.hidden = false;
+    }};
+}

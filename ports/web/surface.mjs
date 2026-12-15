@@ -27,6 +27,50 @@ export function materialLayer(target, thickness, profile = () => ({})) {
   }};
 }
 
+// Draw a fade into the app's 2D backdrop before refraction. Hard edges
+// instead share the ordered shader pass with the controls above them.
+export function scrollEdgeLayer(target, viewport, {edge, axis = "vertical", profile = () => ({})}) {
+  if (!["start", "end"].includes(edge) || !["vertical", "horizontal"].includes(axis)) {
+    throw new RangeError("Invalid scroll edge or axis");
+  }
+  const horizontal = axis === "horizontal";
+  let hard = false, strength;
+  const layer = shapeLayer(target, () => ({strength, bend: 0}));
+  return {...layer, enabled: () => hard, backdrop(art, {dark, live, reduced}) {
+    const settings = profile();
+    const {style = "soft", opaque = false} = settings;
+    strength = Math.max(0, Math.min(1, settings.strength ?? .5));
+    hard = false;
+    if (style === "hidden" || (reduced && !opaque)) return;
+    const limit = horizontal ? viewport.scrollWidth - viewport.clientWidth : viewport.scrollHeight - viewport.clientHeight;
+    const pos = Math.min(limit, horizontal ? Math.abs(viewport.scrollLeft) : Math.max(0, viewport.scrollTop));
+    const depth = edge === "start" ? pos : limit - pos;
+    if (depth <= 0) return;
+    if (live && style === "hard" && !opaque) { hard = true; return; }
+    const source = readGeometry(art);
+    const {x, y, width, height} = readGeometry(target).relativeTo(source);
+    if (!width || !height) return;
+    const ctx = art.getContext("2d");
+    ctx.save();
+    ctx.setTransform(art.width / source.frame.width, 0, 0, art.height / source.frame.height, 0, 0);
+    const base = dark ? "#1e1e1e" : "#ffffff";
+    if (opaque) ctx.fillStyle = base;
+    else if (style === "hard") ctx.fillStyle = dark ? "#2c2c2c" : "#eaeaea";
+    else {
+      const reverse = (edge === "end") !== (horizontal && viewport.matches(":dir(rtl)"));
+      const dx = horizontal ? width : 0, dy = horizontal ? 0 : height;
+      const fade = reverse ? ctx.createLinearGradient(x + dx, y + dy, x, y)
+        : ctx.createLinearGradient(x, y, x + dx, y + dy);
+      fade.addColorStop(0, base);
+      fade.addColorStop(1, base + "00");
+      ctx.globalAlpha = Math.min(1, depth / (horizontal ? width : height)) * (.64 + .36 * strength);
+      ctx.fillStyle = fade;
+    }
+    ctx.fillRect(x, y, width, height);
+    ctx.restore();
+  }};
+}
+
 // Both canvases share a CSS box. Anchors supply geometry in back-to-front order.
 // The host owns the art and controls. Invalidate on content or position changes.
 export function mountSurface({art, canvas, target, shader, paintBackdrop, material,
@@ -81,10 +125,14 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, materi
     paintBackdrop(art, dark.matches);
     const solid = opaque() || reduced.matches;
     if (!solid && !renderer && !unavailable && !pending) void prepare();
+    for (const layer of layers) {
+      layer.backdrop?.(art, {dark: dark.matches, live: !solid && !!renderer, reduced: reduced.matches});
+    }
     if (!solid && renderer) {
       try {
         const stack = [];
         for (const anchor of layers) {
+          if (anchor.enabled && !anchor.enabled()) continue;
           // Inactive fit choices stay measurable but must leave no glass behind.
           if (anchor.target.closest("[data-gl-fit] > [inert]")) continue;
           const anchorGeometry = readGeometry(anchor.target);

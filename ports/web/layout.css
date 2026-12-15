@@ -349,3 +349,33 @@
 .gl-overflow [data-back]::before { transform: rotate(-135deg); }
 .gl-overflow:dir(rtl) [aria-haspopup]::after { transform: rotate(-45deg); }
 .gl-overflow:dir(rtl) [data-back]::before { transform: rotate(135deg); }
+
+.gl-inspector-layout:not([hidden]) { display: flex; }
+.gl-inspector-layout > :first-child { flex: 1; min-width: 0; }
+.gl-inspector-layout[data-stacked] { flex-direction: column; }
+.gl-inspector {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  min-width: 0;
+}
+.gl-inspector > [role=separator] {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -6px;
+  width: 12px;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+  z-index: 1;
+}
+.gl-inspector > [role=separator]:focus-visible { outline: none; }
+.gl-inspector > [role=separator]:is(:focus-visible, [data-keyboard])::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  width: 3px;
+  background: Highlight;
+  forced-color-adjust: none;
+}
