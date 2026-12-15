@@ -1,3 +1,4 @@
+import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {mkdtemp, readFile, rm, writeFile} from "node:fs/promises";
@@ -219,7 +220,7 @@ export async function checkLayout(browser, accelerated) {
     const errors = [];
     page.setDefaultTimeout(12000);
     page.on("pageerror", e => errors.push(e.message));
-    if (!accelerated) await page.addInitScript(() => Object.defineProperty(navigator, "gpu", {value: undefined}));
+    if (!accelerated) await page.addInitScript(disableGlassAPIs);
     try {
       await page.goto(url.href);
       await page.waitForFunction(() => document.querySelectorAll('[data-mode]:not([data-mode^="Checking"])').length === 3);

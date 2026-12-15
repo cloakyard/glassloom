@@ -1,3 +1,4 @@
+import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {mkdtemp, readFile, rm, writeFile} from "node:fs/promises";
@@ -225,7 +226,7 @@ export async function checkFolders(browser, accelerated) {
     const errors = [];
     page.setDefaultTimeout(10000);
     page.on("pageerror", e => errors.push(e.message));
-    if (!accelerated) await page.addInitScript(() => Object.defineProperty(navigator, "gpu", {value: undefined}));
+    if (!accelerated) await page.addInitScript(disableGlassAPIs);
     try {
       await page.goto(url.href);
       await page.waitForFunction(() => /^(WebGPU|Opaque)/.test(document.querySelector("#renderer").textContent));

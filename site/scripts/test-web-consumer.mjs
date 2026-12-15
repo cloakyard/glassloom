@@ -1,3 +1,4 @@
+import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {createHash} from "node:crypto";
@@ -73,7 +74,7 @@ try {
         page.setDefaultTimeout(8000);
         const errors = [];
         page.on("pageerror", e => errors.push(e.message));
-        if (mode === "opaque") await page.addInitScript(() => Object.defineProperty(navigator, "gpu", {value: undefined}));
+        if (mode === "opaque") await page.addInitScript(disableGlassAPIs);
         await page.goto(url);
         const expected = mode === "webgpu" ? "WebGPU · Shared glass shader" : "Opaque · WebGPU unavailable";
         await page.getByText(expected, {exact: true}).waitFor();

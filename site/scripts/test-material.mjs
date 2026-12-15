@@ -1,3 +1,4 @@
+import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {mkdtemp, readFile, rm} from "node:fs/promises";
@@ -16,7 +17,7 @@ async function record(browser, live, scale) {
   page.on("pageerror", e => errors.push(e.message));
   page.setDefaultTimeout(10000);
   try {
-    if (!live) await page.addInitScript(() => Object.defineProperty(navigator, "gpu", {value: undefined}));
+    if (!live) await page.addInitScript(disableGlassAPIs);
     await page.goto(url.href);
     await page.waitForFunction(() => /^(WebGPU|Opaque)/.test(document.querySelector("#mode").textContent));
     const chart = page.locator(".chart");

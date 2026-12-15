@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-7aa69afeb0c24dd8",
+  "version": "glassloom-136ddce307c1a041",
   "sha256": "1fe0b87783e752aafb95424567e44716637570735e3f4b80f24b6f9bdfb4225c",
   "reproducible": true,
   "browsers": {
@@ -37,7 +37,7 @@
       },
       "opaque": {
         "status": "Opaque · WebGPU unavailable",
-        "detail": "This page is secure, but the browser did not expose WebGPU.",
+        "detail": "This page is secure, but the browser did not expose WebGPU. WebGL 2 is also unavailable.",
         "volume": "51%",
         "shaderRequests": 0
       },
@@ -56,13 +56,29 @@
           "detail": "The browser rejected the WebGPU adapter request.",
           "check": "Adapter request failed"
         },
+        "noAdapter": {
+          "adapterRequests": [
+            "core",
+            "compatibility"
+          ],
+          "rendered": true,
+          "detail": "Using WebGL 2 because WebGPU offered no adapter.",
+          "restoredVolume": "52%",
+          "check": "No adapter offered"
+        },
+        "noAPI": {
+          "adapterRequests": [],
+          "rendered": true,
+          "detail": "Using WebGL 2 because WebGPU is unavailable.",
+          "check": "WebGPU API missing"
+        },
         "unsupported": {
           "adapterRequests": [
             "core",
             "compatibility"
           ],
           "rendered": false,
-          "detail": "WebGPU is present, but the browser offered no compatible graphics adapter.",
+          "detail": "WebGPU is present, but the browser offered no compatible graphics adapter. WebGL 2 is also unavailable.",
           "check": "No adapter offered"
         },
         "compatibility": {
@@ -130,7 +146,7 @@
       },
       "opaque": {
         "status": "Opaque · WebGPU unavailable",
-        "detail": "This page is secure, but the browser did not expose WebGPU.",
+        "detail": "This page is secure, but the browser did not expose WebGPU. WebGL 2 is also unavailable.",
         "volume": "51%",
         "shaderRequests": 0
       }
@@ -157,7 +173,7 @@
       },
       "opaque": {
         "status": "Opaque · WebGPU unavailable",
-        "detail": "This page is secure, but the browser did not expose WebGPU.",
+        "detail": "This page is secure, but the browser did not expose WebGPU. WebGL 2 is also unavailable.",
         "volume": "51%",
         "shaderRequests": 0
       }

@@ -1,3 +1,4 @@
+import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 
@@ -176,7 +177,7 @@ export async function checkToolbar(browser, accelerated) {
     page.on("pageerror", e => errors.push(e.message));
     page.setDefaultTimeout(10000);
     const live = accelerated && !rtl;
-    if (!live) await page.addInitScript(() => Object.defineProperty(navigator, "gpu", {value: undefined}));
+    if (!live) await page.addInitScript(disableGlassAPIs);
     try {
       await page.goto(url.href);
       await page.waitForFunction(() => /^(WebGPU|Opaque)/.test(document.querySelector("#renderer").textContent));

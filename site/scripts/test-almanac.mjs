@@ -1,3 +1,4 @@
+import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {mkdtemp, readFile, rm, writeFile} from "node:fs/promises";
@@ -78,7 +79,7 @@ export async function checkAlmanac(browser, accelerated) {
     try {
       page.setDefaultTimeout(16000);
       page.on("pageerror", e => errors.push(e.message));
-      if (!live) await page.addInitScript(() => Object.defineProperty(navigator, "gpu", {value: undefined}));
+      if (!live) await page.addInitScript(disableGlassAPIs);
       result[colorScheme + deviceScaleFactor + "x"] = await replay(page, folder, deviceScaleFactor, live);
     } finally {
       await page.close();

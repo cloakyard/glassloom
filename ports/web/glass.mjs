@@ -102,6 +102,12 @@ function layer(lens, width, height) {
   return {rect, values, image: lens.foreground};
 }
 
+// Both backends use the same material bytes, clipping and layer ordering.
+export function prepareLayers(lenses, width, height) {
+  return (Array.isArray(lenses) ? lenses : [lenses]).map(l => layer(l, width, height))
+    .filter(({rect}) => rect.width > 0 && rect.height > 0);
+}
+
 // Accept the unmodified text of shaders/glass.wgsl or a lazy loader.
 export async function createGlassRenderer(canvas, shader, onError = console.error) {
   const result = await openGlassRenderer(canvas, shader, onError);
@@ -230,8 +236,7 @@ async function initialize(canvas, context, code, adapter, device, onError) {
     function draw(source, lenses) {
       if (disposed) throw new Error("Glass renderer disposed");
       const {width, height} = source;
-      const layers = (Array.isArray(lenses) ? lenses : [lenses]).map(l => layer(l, width, height))
-        .filter(({rect}) => rect.width > 0 && rect.height > 0);
+      const layers = prepareLayers(lenses, width, height);
       resize(width, height);
       trim(layers.length);
       device.queue.copyExternalImageToTexture({source}, {texture: backdrop}, {width, height});

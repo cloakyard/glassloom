@@ -1,5 +1,6 @@
 // Run only on a disposable X display and accessibility bus. Inspect Orca's own
 // generated words, excluding the reader's raw event and keystroke diagnostics.
+import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import assert from "node:assert/strict";
 import {execFileSync, spawn} from "node:child_process";
 import {once} from "node:events";
@@ -157,7 +158,7 @@ async function replay(engine, dir) {
       ["--force-renderer-accessibility=complete", "--window-size=1220,960"] : []});
     const page = await browser.newPage({viewport: null});
     page.setDefaultTimeout(5500);
-    await page.addInitScript(() => Object.defineProperty(navigator, "gpu", {value: undefined}));
+    await page.addInitScript(disableGlassAPIs);
     async function step(name, action, expected, label) {
       const start = Date.now();
       if (typeof action === "string") key(action);

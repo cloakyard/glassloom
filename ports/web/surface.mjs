@@ -77,6 +77,11 @@ const explanations = {
   "missing-api": "This page is secure, but the browser did not expose WebGPU.",
   "adapter-request": "The browser rejected the WebGPU adapter request.",
   "no-adapter": "WebGPU is present, but the browser offered no compatible graphics adapter.",
+  "webgl-context": "WebGL 2 is also unavailable.",
+  "webgl-source": "The WebGL 2 translation does not match the requested glass shader.",
+  "webgl-pipeline": "The browser could not load or compile the WebGL 2 glass shader.",
+  "webgl-draw": "Drawing the WebGL 2 surface failed.",
+  "webgl-lost": "The WebGL 2 context was lost. Waiting for the browser to restore it.",
   canvas: "The browser could not create a WebGPU canvas.",
   "shader-load": "The glass shader could not be loaded or verified.",
   "device-request": "The graphics adapter could not start a WebGPU device.",
@@ -90,11 +95,12 @@ const explanations = {
 // The host owns the art and controls. Invalidate on content or position changes.
 export function mountSurface({art, canvas, target, shader, paintBackdrop, material,
   layers = [{target, material}], scrollSource,
-  opaque = () => false, diagnostic, onState = () => {}}) {
+  opaque = () => false, webgl = true, diagnostic, onState = () => {}}) {
   const reduced = matchMedia("(prefers-reduced-transparency: reduce), (forced-colors: active)");
   const contrast = matchMedia("(prefers-contrast: more)");
   const dark = matchMedia("(prefers-color-scheme: dark)");
   let renderer = null;
+  let webgpuReason = null, webgpuBound = false;
   let pending = false, failure = null, compatibility = false, frame = 0, paused = false;
 
   function present(live) {
@@ -106,7 +112,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, materi
 
   // Allow one replacement per page. A failing adapter must never start a retry loop.
   let attemptedRecovery = false;
-  function fallback(error, reason = "draw") {
+  function fallback(error, reason = webgpuReason ? "webgl-draw" : "draw") {
     if (error) console.warn("Glassloom switched to an opaque surface", reason, error);
     const recover = reason === "device-lost" && renderer !== null && !attemptedRecovery;
     if (recover) attemptedRecovery = true;
@@ -119,14 +125,28 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, materi
   async function prepare() {
     pending = true;
     try {
-      const next = await openGlassRenderer(canvas, shader, fallback);
-      if (paused) next.renderer?.destroy();
+      // A canvas cannot switch context types. Only try WebGL before a
+      // WebGPU context has been acquired, and reuse that choice on resume.
+      let next;
+      if (!webgpuReason) {
+        next = await openGlassRenderer(canvas, shader, fallback);
+        if (next.renderer) webgpuBound = true;
+        if (webgl && !webgpuBound && (next.reason === "missing-api" || next.reason === "no-adapter")) {
+          webgpuReason = next.reason;
+        }
+      }
+      if (webgpuReason) {
+        const {openWebGLRenderer} = await import("./webgl.mjs");
+        if (paused || reduced.matches || opaque()) return;
+        next = await openWebGLRenderer(canvas, shader);
+      }
+      if (paused || failure === "webgl-lost") next.renderer?.destroy();
       else if (!next.renderer) fallback(next.error, next.reason);
       else {
         renderer = next.renderer;
         compatibility = next.compatibility;
       }
-    } catch (error) { fallback(error, "gpu-error"); }
+    } catch (error) { fallback(error, webgpuReason ? "webgl-pipeline" : "gpu-error"); }
     finally { pending = false; schedule(); }
   }
   function schedule() {
@@ -164,22 +184,36 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, materi
       } catch (error) { fallback(error); }
     }
     present(!solid && !!renderer);
+    const backend = webgpuReason ? "WebGL 2" : "WebGPU";
     const mode = solid ? "Opaque" : failure ? "Opaque · WebGPU unavailable"
-      : renderer ? "WebGPU · Shared glass shader" : "Checking WebGPU…";
+      : renderer ? backend + " · Shared glass shader" : "Checking " + backend + "…";
     const reason = solid ? null : failure;
-    const detail = reason ? explanations[reason]
+    const detail = reason ? (webgpuReason ? explanations[webgpuReason] + " " : "") + explanations[reason]
+      : !solid && renderer && webgpuReason ? "Using WebGL 2 because " +
+        (webgpuReason === "no-adapter" ? "WebGPU offered no adapter." : "WebGPU is unavailable.")
       : !solid && renderer && compatibility ? "Using a WebGPU compatibility adapter." : "";
     if (diagnostic && diagnostic.textContent !== detail) {
       diagnostic.textContent = detail;
       diagnostic.hidden = !detail;
     }
-    onState({mode, available: !reduced.matches && !failure, reason, detail});
+    onState({mode, available: !reduced.matches && !failure, reason, detail,
+      backend: !solid && renderer ? backend : null, webgpuReason});
   }
   const observer = new ResizeObserver(schedule);
   observer.observe(art);
   for (const anchor of layers) observer.observe(anchor.target);
   const events = new AbortController();
   const options = {signal: events.signal};
+  canvas.addEventListener("webglcontextlost", event => {
+    if (!webgpuReason) return;
+    event.preventDefault();
+    fallback(null, "webgl-lost");
+  }, options);
+  canvas.addEventListener("webglcontextrestored", () => {
+    if (failure !== "webgl-lost") return;
+    failure = null;
+    schedule();
+  }, options);
   for (const pref of [dark, contrast, reduced]) pref.addEventListener("change", schedule, options);
   window.addEventListener("resize", schedule, options);
   scrollSource?.addEventListener("scroll", schedule, {...options, passive: true});

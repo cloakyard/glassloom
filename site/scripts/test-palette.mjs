@@ -1,3 +1,4 @@
+import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {mkdtemp, readFile, rm} from "node:fs/promises";
@@ -90,7 +91,7 @@ export async function checkPalette(browser, accelerated) {
     const errors = [];
     page.on("pageerror", e => errors.push(e.message));
     page.setDefaultTimeout(7000);
-    if (!accelerated) await page.addInitScript(() => Object.defineProperty(navigator, "gpu", {value: undefined}));
+    if (!accelerated) await page.addInitScript(disableGlassAPIs);
     try {
       report[colorScheme] = await replay(page, colorScheme, dir);
       await page.locator("#glass").check();

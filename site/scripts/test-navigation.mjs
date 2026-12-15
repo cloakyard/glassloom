@@ -1,3 +1,4 @@
+import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 
@@ -208,7 +209,7 @@ export async function checkNavigation(browser, gpu) {
     page.on("pageerror", err => errors.push(err.message));
     page.setDefaultTimeout(8000);
     try {
-      if (!gpu) await page.addInitScript(() => Object.defineProperty(navigator, "gpu", {value: undefined}));
+      if (!gpu) await page.addInitScript(disableGlassAPIs);
       await page.addInitScript(() => {
         window.changes = [];
         const push = history.pushState.bind(history);

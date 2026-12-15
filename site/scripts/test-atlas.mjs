@@ -1,3 +1,4 @@
+import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {mkdtemp, readFile, rm} from "node:fs/promises";
@@ -81,7 +82,7 @@ export async function checkAtlas(browser, accelerated) {
     try {
       page.setDefaultTimeout(12000);
       page.on("pageerror", error => errors.push(error.message));
-      if (!live) await page.addInitScript(() => Object.defineProperty(navigator, "gpu", {value: undefined}));
+      if (!live) await page.addInitScript(disableGlassAPIs);
       result[deviceScaleFactor + "x"] = await replay(page, folder, deviceScaleFactor, live);
     } finally {
       await page.close();

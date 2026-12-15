@@ -1,14 +1,20 @@
+import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import assert from "node:assert/strict";
 
-export async function checkLayers(browser, accelerated) {
+export async function checkLayers(browser, backend) {
+  const accelerated = backend !== "Opaque";
   const page = await browser.newPage({viewport: {width: 1000, height: 840}, deviceScaleFactor: 1.25});
   page.setDefaultTimeout(12000);
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
-  if (!accelerated) await page.addInitScript(() => Object.defineProperty(navigator, "gpu", {value: undefined}));
+  if (!accelerated) await page.addInitScript(disableGlassAPIs);
+  if (backend === "WebGL 2") await page.addInitScript(() => {
+    Object.defineProperty(navigator, "gpu", {value: {requestAdapter: async () => null}});
+  });
   try {
     await page.goto(new URL("/showcase/layers/", process.env.SITE_URL || "http://localhost:4321").href);
     await page.waitForFunction(() => !document.querySelector("[data-mode]").textContent.startsWith("Checking"));
+    assert((await page.locator("[data-mode]").textContent()).startsWith(backend), backend);
     const glass = page.locator("#lens");
     const opaque = page.locator("#opaque");
     const finish = page.locator("#finish");
@@ -69,7 +75,7 @@ export async function checkLayers(browser, accelerated) {
     assert(!last.equals(await frames.screenshot()));
     assert.equal(await glass.isVisible(), accelerated);
     assert.deepEqual(errors, []);
-    console.log(browser.browserType().name(), "scroll, overlap, reflow and recorded comparison passed");
+    console.log(browser.browserType().name(), backend, "scroll, overlap, reflow and recorded comparison passed");
   } finally {
     await page.close();
   }

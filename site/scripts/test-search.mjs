@@ -1,3 +1,4 @@
+import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 
@@ -128,7 +129,7 @@ export async function checkSearch(browser, accelerated) {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   page.setDefaultTimeout(7000);
-  if (!accelerated) await page.addInitScript(() => Object.defineProperty(navigator, "gpu", {value: undefined}));
+  if (!accelerated) await page.addInitScript(disableGlassAPIs);
   try {
     await page.goto(url.href);
     await page.locator("#finder").waitFor();
@@ -168,7 +169,7 @@ async function touchSearch(browser) {
   const page = await browser.newPage({viewport: {width: 390, height: 840}, hasTouch: true, deviceScaleFactor: 2});
   page.setDefaultTimeout(7000);
   try {
-    await page.addInitScript(() => Object.defineProperty(navigator, "gpu", {value: undefined}));
+    await page.addInitScript(disableGlassAPIs);
     await page.goto(url.href);
     const input = page.getByRole("combobox", {name: "Find places"});
     await input.tap();

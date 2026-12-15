@@ -1,3 +1,4 @@
+import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {mkdir, mkdtemp, rm} from "node:fs/promises";
@@ -16,7 +17,7 @@ export async function checkDrawing(browser, accelerated) {
     const errors = [];
     page.on("pageerror", e => errors.push(e.message));
     page.setDefaultTimeout(12000);
-    if (!accelerated) await page.addInitScript(() => Object.defineProperty(navigator, "gpu", {value: undefined}));
+    if (!accelerated) await page.addInitScript(disableGlassAPIs);
     try {
       await page.goto(url.href);
       await page.waitForFunction(() => /^(WebGPU|Opaque)/.test(document.querySelector("#mode").textContent));

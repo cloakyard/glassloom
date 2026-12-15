@@ -1,3 +1,4 @@
+import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import { checkLibrary } from "./test-library.mjs";
 import { checkLayers } from "./test-layers.mjs";
 import { checkNavigation } from "./test-navigation.mjs";
@@ -182,7 +183,7 @@ for (const engine of [chromium, firefox, webkit]) {
     const errors = [];
     page.on("pageerror", e => errors.push(e.message));
     if (accelerated) await page.addInitScript(observeDevices);
-    else await page.addInitScript(() => Object.defineProperty(navigator, "gpu", {value: undefined}));
+    else await page.addInitScript(disableGlassAPIs);
     await page.goto(url.href);
     const lens = page.locator("#lens");
     await page.waitForFunction(() => !document.querySelector("#render-status").textContent.startsWith("Checking"));
@@ -240,7 +241,8 @@ for (const engine of [chromium, firefox, webkit]) {
     atlas[engine.name()] = await checkAtlas(browser, accelerated);
     table[engine.name()] = await checkTable(browser, accelerated);
     almanac[engine.name()] = await checkAlmanac(browser, accelerated);
-    await checkLayers(browser, accelerated);
+    await checkLayers(browser, accelerated ? "WebGPU" : "Opaque");
+    if (accelerated) await checkLayers(browser, "WebGL 2");
   } finally {
     await browser.close();
   }

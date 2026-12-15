@@ -1,3 +1,4 @@
+import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {mkdir, mkdtemp, readFile, rm, writeFile} from "node:fs/promises";
@@ -98,7 +99,7 @@ export async function checkAdaptive(browser, accelerated) {
         page.on("pageerror", e => errors.push(e.message));
         const interact = colorScheme === "light" && deviceScaleFactor === 1;
         const live = accelerated && interact;
-        if (!live) await page.addInitScript(() => Object.defineProperty(navigator, "gpu", {value: undefined}));
+        if (!live) await page.addInitScript(disableGlassAPIs);
         else await page.addInitScript(() => {
           // Shared glass writes one uniform per layer in each submitted frame.
           const queue = GPUQueue.prototype, {writeBuffer, submit} = queue;

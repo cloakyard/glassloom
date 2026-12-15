@@ -1,3 +1,4 @@
+import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
@@ -347,7 +348,7 @@ export async function checkLibrary(browser, gpu) {
       const errors = [];
       context.setDefaultTimeout(8000);
       context.on("weberror", e => errors.push(e.error().message));
-      if (!gpu) await context.addInitScript(() => Object.defineProperty(navigator, "gpu", {value: undefined}));
+      if (!gpu) await context.addInitScript(disableGlassAPIs);
       const page = await context.newPage();
       await page.goto(url.href);
       await page.waitForFunction(() => !document.querySelector("[data-renderer]").textContent.startsWith("Checking"));

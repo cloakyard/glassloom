@@ -1,3 +1,4 @@
+import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {mkdir, mkdtemp, readFile, rm, writeFile} from "node:fs/promises";
@@ -110,7 +111,7 @@ export async function checkSplits(browser, accelerated) {
         const live = accelerated && interact;
         page.on("pageerror", e => errors.push(e.message));
         page.setDefaultTimeout(12000);
-        if (!live) await page.addInitScript(() => Object.defineProperty(navigator, "gpu", {value: undefined}));
+        if (!live) await page.addInitScript(disableGlassAPIs);
         try {
           await page.goto(url.href);
           await page.waitForFunction(() => /^(WebGPU|Opaque)/.test(document.querySelector("#renderer").textContent));
