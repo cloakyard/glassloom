@@ -19,6 +19,7 @@ export {mountLibrarySettings} from "./library-settings.mjs";
 export {mountTabs, mountNavigationStack, mountSplitView} from "./navigation.mjs";
 export {mountForEach, mountTree} from "./collections.mjs";
 export {mountConfirmation, mountSecureField, setIndicator} from "./controls.mjs";
+export {drawBitmap, tintBitmap, createGradient} from "./drawing.mjs";
 
 export async function loadShader() {
   const url = new URL("./${filename}", import.meta.url);
@@ -30,7 +31,7 @@ export async function loadShader() {
 
 const files = new Map([["index.mjs", entry], [filename, shader], ["LICENSE", await read("../../LICENSE")]]);
 files.set("layout.css", await read("layout.css"));
-for (const name of ["glass", "surface", "link", "picker", "preferences", "library", "library-settings", "navigation", "collections", "controls"]) {
+for (const name of ["glass", "surface", "link", "picker", "preferences", "library", "library-settings", "navigation", "collections", "controls", "drawing"]) {
   files.set(name + ".mjs", await read(name + ".mjs"));
 }
 const hash = createHash("sha256");
