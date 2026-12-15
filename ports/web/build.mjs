@@ -31,6 +31,11 @@ export {mountConfirmation, mountSecureField, setIndicator} from "./controls.mjs"
 export {createDocumentLibrary, downloadDocument} from "./documents.mjs";
 export {mountDocumentLaunchView} from "./launch-view.mjs";
 export {createTextDocument, createDocumentGroup} from "./text-document.mjs";
+export {placeCommandGroup, textEditingCommands, mountCommands} from "./commands.mjs";
+export {mountMenuExtra, importFromDevices, toolbarDefault} from "./extra.mjs";
+export {mountSwipeActions} from "./swipe.mjs";
+export {mountPresentation} from "./presentation.mjs";
+export {mountShareLink} from "./share.mjs";
 export {mountTextEditor} from "./text-editor.mjs";
 export {createTimeline, createPhases, createKeyframes} from "./animation.mjs";
 export {createAsyncImage} from "./async-image.mjs";
@@ -49,8 +54,8 @@ export async function loadShader() {
 
 const files = new Map([["index.mjs", entry], [filename, shader], ["LICENSE", await read("../../LICENSE")]]);
 files.set("layout.css", await read("layout.css"));
-files.set("documents.css", await read("documents.css"));
-for (const name of ["glass", "webgl", "glass-glsl", "surface", "material", "link", "picker", "calendar", "preferences", "library", "search", "library-settings", "navigation", "panes", "collections", "table", "table-input", "table-model", "adaptive", "toolbar", "controls", "documents", "launch-view", "text-document", "text-editor", "drawing", "animation", "async-image", "refresh", "canvas", "popover"]) {
+for (const css of ["documents.css","commands.css","presentation.css","share.css"]) files.set(css, await read(css));
+for (const name of ["glass", "webgl", "glass-glsl", "surface", "material", "link", "picker", "calendar", "preferences", "library", "search", "library-settings", "navigation", "panes", "collections", "table", "table-input", "table-model", "adaptive", "toolbar", "controls", "documents", "launch-view", "text-document", "text-editor", "commands", "extra", "contact", "swipe", "presentation", "share", "drawing", "animation", "async-image", "refresh", "canvas", "popover"]) {
   files.set(name + ".mjs", await read(name + ".mjs"));
 }
 const hash = createHash("sha256");

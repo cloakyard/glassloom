@@ -400,6 +400,70 @@ Each array holds red, green, blue and opacity as integer bytes. `picker.value` r
 
 The [40-state replay](../../evidence/web/palette.json) measures content rectangles, focus, sliders, commit counts and pixels over black and white. The browser uses an in-page dialog. Native color panels, arrow rendering, animation and wide-gamut color still need comparison.
 
+## Route commands and customize tools
+
+[Field Notes](../../site/src/pages/showcase/notebook.astro) uses one action for the menu, button and shortcut. Include `commands.css` and supply an empty bar inside the app. Use the versioned directory for all imports.
+
+```js
+import {mountCommands, placeCommandGroup} from "./index.mjs";
+
+const root = document.querySelector("#editor-app");
+const pin = root.querySelector("#pin");
+let pinned = false;
+const groups = placeCommandGroup([{id:"notes",items:[]}], "notes", "after", {
+  id: "actions",
+  items: [{
+    id: "pin", label: "Pin Note", shortcut: "Ctrl+Shift+P",
+    run() {
+      pinned = !pinned;
+      pin.setAttribute("aria-pressed", String(pinned));
+    },
+  }],
+});
+const commands = mountCommands(root, {
+  bar: root.querySelector("#bar"), menus: [{label:"Notebook",groups}],
+});
+pin.onclick = () => commands.invoke("pin");
+```
+
+Use `before`, `after` or `replace` with the ID of an existing group. Command IDs and keyboard equivalents must be unique across the mounted set. Shortcuts use Ctrl, Meta, Alt and Shift in that order, followed by an uppercase key. On Apple devices Ctrl becomes Meta unless you supply an explicit `apple` shortcut. Keep a visible alternative for shortcuts the browser reserves.
+
+Pass `context` to return the active target. Each command can define `enabled(target)` and `run(target)`. The menu saves this target while it holds focus and rechecks availability before acting. The optional `element` on the target receives focus on dismissal. For `textEditingCommands()`, also supply `model` and `editor` from the editing example below. The group owns its clipboard. Use one group per application. Call `commands.destroy()` when unmounting.
+
+[Lightbox](../../site/src/lightbox.ts) adds a browser-local Capture menu with `mountMenuExtra`. Its `setPanel(true)` switches the same trigger to a popover. `importFromDevices(provider)` reads optional photo, scan and sketch callbacks from the current source. The sample supplies local images without requesting hardware access. `toolbarDefault(item, {leading, trailing})` accepts two slot elements. Call `place("trailing")`, `place("hidden")`, `place("replace", otherButton)` or `place("leading")` to rearrange the actual control.
+
+## Swipe a row and resize a sheet
+
+Use `presentation.css` with a `.gl-swipe` wrapper and a full-width button. Provide the same action by keyboard. [Dispatch](../../site/src/dispatch.ts) moves focus to the next surviving message after archiving.
+
+```js
+import {mountSwipeActions, mountPresentation} from "./index.mjs";
+
+const dialog = document.querySelector("dialog.gl-sheet");
+const grip = dialog.querySelector("#grip");
+const sheet = mountPresentation(dialog, {
+  grip, initial: grip, scroller: dialog.querySelector("#stops"),
+  closeButton: dialog.querySelector("#close"), detents: [176,350,456],
+});
+const row = document.querySelector(".gl-swipe");
+const button = row.querySelector("button");
+const swipe = mountSwipeActions(row, {
+  button, activate: () => sheet.open(button),
+  leading: [{label:"Pin", color:"#176458", fullSwipe:true,
+    run:() => row.toggleAttribute("data-pinned")}],
+});
+```
+
+Choose an accessible name for the grip. Heights use CSS pixels and clamp to the visual viewport. Up and Down step through the stops. Page Up and Page Down move the scroll content. The wheel changes height at a scroll boundary. Escape during a drag restores the committed height. Use a second dialog with class `gl-cover`, a focus target and a close button to open a nested viewport cover. Dismissing it returns focus to its opener.
+
+Leading and trailing follow the row's direction. The first action on an edge can opt into full swipe. Tune `actionWidth` (88 pixels) and `fullThreshold` (0.65 of the row width). Dragging an open row shut cannot invoke the opposite action. A vertical gesture leaves scrolling to the browser. Losing capture or adding another contact cancels the drag. Call `destroy()` on the controls when removing them.
+
+## Review a share request
+
+[Postcard](../../site/src/pages/showcase/postcard.astro) uses `share.css` and an empty native dialog. Pass `mountShareLink(button, {dialog, item, onResult})` a function that returns either `{text}` or `{url}` with optional title, image and icon. The image takes precedence over the icon. Neither is sent. The browser receives the displayed text or HTTP(S) URL and optional title only when the user chooses a destination. Copy writes the exact value.
+
+`onResult` receives Cancelled, Copied, Failed or HandedOff. A handoff means the browser accepted the request. It cannot confirm delivery to a recipient. Clipboard and Web Share support depend on the browser, permissions, secure context and user activation. The [browser replay](../../evidence/web/postcard.json) exercises these branches through local adapters without publishing anything.
+
 ## Launch a document library
 
 Load `documents.css` from the same versioned directory as `index.mjs`. Give the launcher an empty element inside `.gl-documents > .gl-doc-board`. The library and launcher can also run without a GPU. [Folio](../../site/src/pages/showcase/folio.astro) connects the controls marked with `data-gl-lens` to the same glass surface as [Quill](../../site/src/pages/showcase/quill.astro).

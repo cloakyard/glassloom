@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-659253645d14f865",
+  "version": "glassloom-d55a68847e36b474",
   "sha256": "1fe0b87783e752aafb95424567e44716637570735e3f4b80f24b6f9bdfb4225c",
   "reproducible": true,
   "browsers": {
@@ -64,6 +64,31 @@
         ],
         "independentHistory": true,
         "restoredFormatting": true
+      },
+      "actions": {
+        "scoped": [
+          true,
+          false,
+          true
+        ],
+        "order": [
+          "Mark",
+          "Take Photo",
+          "Scan Document",
+          "Add Sketch"
+        ],
+        "stale": false,
+        "actions": [
+          "mark",
+          "pin",
+          "choose"
+        ],
+        "results": [
+          "HandedOff",
+          "Failed"
+        ],
+        "locked": true,
+        "returned": true
       },
       "opaque": {
         "status": "Opaque · WebGPU unavailable",
@@ -204,6 +229,31 @@
         "independentHistory": true,
         "restoredFormatting": true
       },
+      "actions": {
+        "scoped": [
+          true,
+          false,
+          true
+        ],
+        "order": [
+          "Mark",
+          "Take Photo",
+          "Scan Document",
+          "Add Sketch"
+        ],
+        "stale": false,
+        "actions": [
+          "mark",
+          "pin",
+          "choose"
+        ],
+        "results": [
+          "HandedOff",
+          "Failed"
+        ],
+        "locked": true,
+        "returned": true
+      },
       "opaque": {
         "status": "Opaque · WebGPU unavailable",
         "detail": "This page is secure, but the browser did not expose WebGPU. WebGL 2 is also unavailable.",
@@ -260,6 +310,31 @@
         ],
         "independentHistory": true,
         "restoredFormatting": true
+      },
+      "actions": {
+        "scoped": [
+          true,
+          false,
+          true
+        ],
+        "order": [
+          "Mark",
+          "Take Photo",
+          "Scan Document",
+          "Add Sketch"
+        ],
+        "stale": false,
+        "actions": [
+          "mark",
+          "pin",
+          "choose"
+        ],
+        "results": [
+          "HandedOff",
+          "Failed"
+        ],
+        "locked": true,
+        "returned": true
       },
       "opaque": {
         "status": "Opaque · WebGPU unavailable",
