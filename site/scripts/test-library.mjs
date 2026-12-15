@@ -119,7 +119,7 @@ async function actions(page, theme) {
     });
     assert.equal(panel, expected.panel, step);
     if (panel === "menu") {
-      assert(await focused(page.getByRole("menu", {name: title})));
+      assert(await focused(page.getByRole("menu", {name: title}).getByRole("menuitem").first()));
       assert.deepEqual(await page.getByRole("menuitem").allInnerTexts(), ["Mark for review…", "Remove place…"]);
     } else if (panel === "list") {
       assert(await focused(list(page)), step + " lost list focus");
@@ -147,7 +147,6 @@ async function actions(page, theme) {
   await record("menu-cancel");
   await key("Shift+F10");
   await record("keyboard-menu");
-  await key("ArrowDown");
   await key("Enter");
   await record("keyboard-result");
   await key("Escape");
@@ -175,6 +174,125 @@ async function actions(page, theme) {
   await key("ArrowDown");
   await record("navigate");
   assert.equal(Object.keys(trace).length, states.length);
+  return trace;
+}
+
+async function settings(page, theme, gpu) {
+  const {states} = await load("library-settings/" + theme + "/swiftui/observations.json");
+  const trace = {};
+  const trigger = tab => button(tab, "Open Settings");
+  const modal = tab => tab.getByRole("dialog", {name: "Library Settings"});
+  const summary = tab => tab.locator(".settings-bar [data-summary]");
+  const input = tab => modal(tab).getByRole("textbox", {name: "Profile"});
+  async function record(name, tab = page) {
+    const frame = states[Object.keys(trace).length];
+    assert.equal(frame.state, name);
+    const open = await modal(tab).isVisible();
+    assert.equal(open, frame.title !== "Place Library");
+    assert.equal(tab.context().pages().length + Number(open), frame.windows);
+    const value = await (open ? modal(tab).locator("[data-summary]") : summary(tab)).textContent();
+    assert(frame.labels.includes(value), name + ": " + value);
+    const focus = await tab.evaluate(() => document.activeElement.getAttribute("name") ||
+      document.activeElement.getAttribute("role") || document.activeElement.localName);
+    if (open) {
+      assert(await modal(tab).evaluate(el => el.matches(":modal") && el.contains(document.activeElement)));
+      // Role queries may include inert nodes. Exercise actual focus isolation.
+      assert(await tab.locator('[type=search]').evaluate(el => {
+        const active = document.activeElement;
+        el.focus();
+        return active === document.activeElement;
+      }));
+    } else {
+      assert(frame.labels.includes(await tab.locator("[data-count]").textContent()));
+      assert.equal(await tab.locator(".place-preview").isVisible(), frame.labels.includes("Still water"));
+    }
+    trace[name] = {value, focus, open};
+  }
+  await list(page).focus();
+  await record("library");
+  const before = await row(page, "Lake").evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+  const glass = page.locator("#lens");
+  // Compare only the toolbar, excluding changed labels and the dialog.
+  const crop = () => page.getByRole("group", {name: "Place navigation"}).screenshot();
+  const original = gpu && await crop();
+  await list(page).press("Control+,");
+  assert(await focused(input(page)));
+  assert(await input(page).evaluate(el => el.selectionStart === 0 && el.selectionEnd === el.value.length));
+  await record("opened");
+  await page.keyboard.press("Control+,");
+  await record("reused");
+  await page.keyboard.type("atlas");
+  await page.keyboard.press("Tab");
+  assert(await focused(modal(page).getByRole("switch", {name: "Show previews"})));
+  await page.keyboard.press("Space");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Escape");
+  const medium = modal(page).getByRole("radio", {name: "Medium", checked: true});
+  assert(await focused(medium), "Escape cancelled the size preview without leaving Settings");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Space");
+  await page.keyboard.press("Tab");
+  const strength = modal(page).getByRole("slider", {name: "Glass strength", exact: true});
+  assert(await focused(strength));
+  await strength.press("End");
+  for (let n = 0; n < 25; n++) await strength.press("ArrowLeft");
+  assert.equal(await strength.getAttribute("aria-valuetext"), "75%");
+  await record("tracking");
+  await strength.press("End");
+  await record("edited");
+  await page.keyboard.press("Escape");
+  assert(await focused(list(page)));
+  await record("returned");
+  assert(await row(page, "Lake").evaluate((el, size) => parseFloat(getComputedStyle(el).fontSize) > size, before));
+  if (gpu) {
+    assert(await glass.isVisible());
+    assert(!original.equals(await crop()), "The live glass must respond to the strength setting");
+  }
+  await page.keyboard.press("p");
+  await record("typed");
+  assert.equal(await find(page).inputValue(), "");
+  await find(page).press("p");
+  await record("refocused");
+  await trigger(page).press("Enter");
+  await record("linked");
+  await button(page, "Done").press("Enter");
+  assert(await focused(trigger(page)));
+  await record("closed");
+  const [other] = await Promise.all([
+    page.context().waitForEvent("page"), page.getByRole("link", {name: "New library tab"}).press("Enter"),
+  ]);
+  const synced = async (tab, value) => tab.waitForFunction(expected =>
+    document.querySelector(".settings-bar [data-summary]")?.textContent === expected, value);
+  await synced(other, trace.edited.value);
+  await record("second", other);
+  await trigger(other).press("Enter");
+  await record("second-link", other);
+  await other.keyboard.press("Escape");
+  assert(await focused(trigger(other)));
+  await record("second-return", other);
+  assert.equal(Object.keys(trace).length, states.length);
+
+  // An edit in a second tab reaches the original without leaking selection or interim IME text.
+  await other.setViewportSize({width: 320, height: 480});
+  await other.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
+  await trigger(other).click();
+  assert(await modal(other).evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+  await input(other).evaluate(el => {
+    el.dispatchEvent(new CompositionEvent("compositionstart"));
+    el.value = "unfinished";
+    el.dispatchEvent(new InputEvent("input", {isComposing: true}));
+  });
+  assert.equal(await summary(other).textContent(), trace.edited.value);
+  await input(other).evaluate(el => {
+    el.value = "東京";
+    el.dispatchEvent(new CompositionEvent("compositionend"));
+  });
+  await synced(page, trace.edited.value.replace("atlas", "東京"));
+  assert.equal(await find(page).inputValue(), "p");
+  assert.equal(await find(other).inputValue(), "");
+  await other.close();
+  await page.bringToFront();
   return trace;
 }
 
@@ -246,14 +364,19 @@ export async function checkLibrary(browser, gpu) {
       const rows = await actions(page, colorScheme);
       await page.reload();
       await mobile(page);
+      await page.goto(url.href);
+      await page.setViewportSize({width: 1180, height: 960});
+      if (gpu) await page.locator("#lens").waitFor();
+      const edits = await settings(page, colorScheme, gpu);
       assert.deepEqual(errors, []);
-      if (!result.navigation) Object.assign(result, {navigation: nav, actions: rows});
+      if (!result.navigation) Object.assign(result, {navigation: nav, actions: rows, settings: edits});
       else {
         assert.deepEqual(nav, result.navigation);
         assert.deepEqual(rows, result.actions);
+        assert.deepEqual(edits, result.settings);
       }
       result[colorScheme] = {deviceScaleFactor, touchEmulation: true, syntheticComposition: true, enlargedTextWidth: 320};
-      console.log(browser.browserType().name(), colorScheme, "13 Library states, 16 row actions and mobile checks passed");
+      console.log(browser.browserType().name(), colorScheme, "13 Library states, 16 row actions, 13 Settings states and mobile checks passed");
     } finally {
       await context.close();
     }

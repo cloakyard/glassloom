@@ -6,10 +6,14 @@ import {places} from "../../places";
 <Frame title="Place Library" description="Try Glassloom’s searchable list, navigation controls and row actions in a browser.">
   <header class="air-page-intro">
     <h1>Place Library</h1>
-    <p class="air-page-lede">Find a place, mark it for review or remove it from this tab. Open a second library to try a different selection.</p>
+    <p class="air-page-lede">Find a place and adjust the glass in Settings. Open Library tabs share your settings. Each tab keeps its own search and selection.</p>
   </header>
   <noscript>Enable JavaScript to try the library. <a href="/showcase/studies/">See the desktop recordings.</a></noscript>
   <section aria-label="Place Library" class="library" hidden>
+    <div class="strip settings-bar">
+      <span data-summary></span>
+      <button type="button" class="air-button" aria-haspopup="dialog" aria-controls="library-settings" data-open-settings>Open Settings</button>
+    </div>
     <div class="split">
       <div class="sidebar">
         <input type="search" aria-label="Find places" placeholder="Find places" autocomplete="off" spellcheck="false" aria-controls="places" />
@@ -20,7 +24,7 @@ import {places} from "../../places";
               <span>{name}<small>{preview}</small></span>
             </div>)}
         </div>
-        <p data-empty hidden>No matches</p>
+        <p id="no-matches" data-empty hidden>No matches</p>
         <div class="summary">
           <span role="status" data-count></span>
           <a class="text-link" href="/showcase/library/" target="_blank" rel="noopener" aria-label="New library tab">New tab <Icon name="link" size={15} /></a>
@@ -52,22 +56,47 @@ import {places} from "../../places";
       <button role="menuitem" data-review tabindex="-1">Mark for review…</button>
       <button role="menuitem" data-remove tabindex="-1">Remove place…</button>
     </div>
-    <dialog aria-labelledby="question" aria-describedby="prompt">
-      <h2 id="question" tabindex="-1"></h2>
-      <p id="prompt" data-prompt></p>
-      <div class="choices">
-        <button class="air-button" data-cancel>Cancel</button>
-        <button class="air-button air-button--primary" data-accept></button>
-      </div>
+    <template data-confirmation>
+      <dialog aria-labelledby="question" aria-describedby="prompt">
+        <h2 id="question" tabindex="-1"></h2>
+        <p id="prompt" data-prompt></p>
+        <div class="choices">
+          <button class="air-button" data-cancel>Cancel</button>
+          <button class="air-button air-button--primary" data-accept></button>
+        </div>
+      </dialog>
+    </template>
+    <dialog data-settings id="library-settings" aria-labelledby="settings-heading" aria-describedby="settings-hint">
+      <form method="dialog">
+        <h2 id="settings-heading">Library Settings</h2>
+        <p id="settings-hint">Changes apply to all open Library tabs.</p>
+        <label>Profile <input name="profile" type="text" maxlength="40" autocomplete="off" autofocus /></label>
+        <label>Show previews <input name="previews" type="checkbox" role="switch" checked /></label>
+        <div class="setting-row">
+          <span id="size-label">Label size</span>
+          <div role="radiogroup" aria-labelledby="size-label" aria-describedby="size-help">
+            {["Small", "Medium", "Large"].map(size =>
+              <button type="button" role="radio" aria-checked={size === "Medium" ? "true" : "false"}>{size}</button>)}
+          </div>
+        </div>
+        <label for="glass-strength">Glass strength <span aria-hidden="true" data-percent>50%</span></label>
+        <input id="glass-strength" type="range" name="strength" min="0" max="100" value="50" />
+        <p data-summary></p>
+        <p id="size-help">Use the arrows to move between sizes, Space to choose and Escape to cancel a preview.</p>
+        <div class="choices"><button class="air-button air-button--primary" type="submit">Done</button></div>
+      </form>
     </dialog>
   </section>
   <section class="instructions">
     <h2>Row actions</h2>
     <p id="commands">Right-click any row or select a place and use the three dots. With the list focused, press Shift+F10 to open the menu. Use the arrows to move, Enter to choose and Escape to cancel.</p>
-    <p>Removing a place takes an explicit choice. Pressing Enter when the confirmation opens leaves the place in your library. Reload this page to start over.</p>
+    <p>Removing a place takes an explicit choice. Pressing Enter when the confirmation opens leaves the place in your library. Reload this page to restore removed places.</p>
+    <p>With focus in the library, use Control+comma or Command+comma to open Settings where the browser allows it. Escape returns to the control you used.</p>
     <div class="air-page-actions">
-      <a href="/showcase/web/">Try Settings</a>
+      <a href="/showcase/web/">Notification settings</a>
       <a href="/source/web-library.txt">Browser recordings</a>
+      <a href="/source/web-access.txt">Orca and zoom</a>
+      <a href="/source/web-ime.txt">Pinyin input</a>
       <a href="/source/web-guide.txt">Standalone app guide</a>
       <a href="/showcase/layers/">Glass in motion</a>
       <a href="/roadmap/#web">Web roadmap</a>
@@ -77,6 +106,7 @@ import {places} from "../../places";
 <script>
   import {mountSurface} from "../../../../ports/web/surface.mjs";
   import {mountLibrary} from "../../../../ports/web/library.mjs";
+  import {mountLibrarySettings} from "../../../../ports/web/library-settings.mjs";
   import shader from "../../../../shaders/glass.wgsl?raw";
   import {landscape} from "../../places";
   const root = document.querySelector<HTMLElement>(".library")!;
@@ -84,17 +114,25 @@ import {places} from "../../places";
   rows.forEach((row, i) => landscape(row.querySelector("canvas")!, i, false));
   const status = root.querySelector<HTMLElement>("[data-renderer]")!;
   let place = 0;
+  let strength = .5;
   root.hidden = false;
   const surface = mountSurface({
     art: root.querySelector("#art"), canvas: root.querySelector("#lens"), shader,
     target: root.querySelector(".capsule"),
     paintBackdrop: (canvas: HTMLCanvasElement, dark: boolean) => landscape(canvas, place, dark),
-    material: () => ({radius: 26, strength: 0.42}),
+    material: () => ({radius: 26, strength}),
     onState({mode}: {mode: string}) { if (status.textContent !== mode) status.textContent = mode; },
   });
   mountLibrary(root, (selected: HTMLElement) => {
     const index = rows.indexOf(selected);
     if (place !== index) { place = index; surface.invalidate(); }
+  });
+  mountLibrarySettings(root, {
+    channelName: "glassloom:place-library:v1",
+    onChange(settings: {strength: number}) {
+      strength = settings.strength / 100;
+      surface.invalidate();
+    },
   });
 </script>
 <style>
@@ -104,12 +142,15 @@ import {places} from "../../places";
   .library { font-size: var(--air-text-body); }
   .split { display: grid; grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); border: 1px solid var(--air-line); border-radius: var(--air-radius-panel); overflow: hidden; background: var(--air-surface); }
   .sidebar { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
-  input { width: 100%; min-width: 0; font: inherit; font-size: 1rem; color: inherit; border: 1px solid var(--air-line-control); background: var(--air-page); border-radius: var(--air-radius-control); padding: 10px 12px; }
+  input:is([type=search], [type=text]) { width: 100%; min-width: 0; font: inherit; font-size: 1rem; color: inherit; border: 1px solid var(--air-line-control); background: var(--air-page); border-radius: var(--air-radius-control); padding: 10px 12px; }
   [role=listbox] { border-radius: 12px; }
   [role=option]:not([hidden]) { display: flex; align-items: center; gap: 12px; padding: 9px; border-radius: 10px; font-weight: 600; cursor: pointer; }
   [role=option] + [role=option] { margin-top: 4px; }
   [role=option] canvas { width: 27%; max-width: 66px; border-radius: 7px; }
   small { display: block; font-size: var(--air-text-label); font-weight: 400; color: var(--air-ink-secondary); }
+  [data-size=Small] [role=option] { font-size: .875em; }
+  [data-size=Large] [role=option] { font-size: 1.25em; }
+  [data-hide-previews] small, [data-hide-previews] .place-preview { display: none; }
   [role=option]:hover { background: var(--air-surface-soft); }
   [role=option][aria-selected=true] { color: var(--air-accent); background: var(--air-accent-soft); }
   .summary, .strip, .choices { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
@@ -123,7 +164,7 @@ import {places} from "../../places";
   .concealed { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; white-space: nowrap; overflow: hidden; }
   .capsule { display: flex; gap: 1px; padding: 4px; border-radius: 26px; background: var(--air-surface); box-shadow: 0 5px 18px #0e224330, inset 0 0 0 1px #ffffff4d; }
   #lens:not([hidden]) + .capsule { background: light-dark(#ffffff50, #0b182f70); }
-  button { font: inherit; color: inherit; cursor: pointer; }
+  button:not(.air-button) { font: inherit; color: inherit; cursor: pointer; }
   .capsule button { background: transparent; border: none; border-radius: 50%; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; }
   [data-previous] :global(svg) { transform: rotate(90deg); }
   [data-next] :global(svg) { transform: rotate(-90deg); }
@@ -136,13 +177,27 @@ import {places} from "../../places";
   [role=menu] { position: fixed; z-index: var(--air-z-dialog); width: 14rem; padding: 6px; border-radius: var(--air-radius-menu); }
   [role=menuitem] { width: 100%; display: block; border: 0; background: transparent; padding: 12px; text-align: start; border-radius: 7px; }
   [role=menuitem]:is(:hover, :focus) { background: var(--air-surface-hover); }
-  [data-remove] { color: var(--air-danger); }
+  button[data-remove]:not(.air-button) { color: var(--air-danger); }
   dialog { width: 23rem; padding: 24px; margin: auto; border-radius: var(--air-radius-dialog); }
   dialog::backdrop { background: #0a163752; }
   dialog h2, .instructions h2 { margin: 0; font-size: 1.3rem; }
   .choices { justify-content: flex-end; margin-block-start: 22px; }
   .choices button { white-space: normal; height: auto; }
   .choices [data-destructive] { background: #b42335; color: white; }
+  .settings-bar { margin: 0 0 14px; }
+  .settings-bar button, [data-settings] button { white-space: normal; height: auto; }
+  [data-settings] { width: 30rem; padding: clamp(16px, 4vw, 28px); }
+  [data-settings] :is(label, .setting-row) { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+  [data-settings] [type=text] { flex: 0 1 16rem; }
+  [data-settings] [type=checkbox] { width: 1.25rem; height: 1.25rem; margin: 0; }
+  [data-settings] [type=range] { width: 100%; margin: 8px 0 0; }
+  [data-settings] p { margin: 12px 0 0; }
+  #size-help { color: var(--air-ink-secondary); font-size: var(--air-text-label); }
+  [role=radiogroup] { display: flex; flex-wrap: wrap; gap: 3px; background: var(--air-surface-soft); border-radius: 10px; padding: 3px; }
+  [role=radio] { background: transparent; border: 0; border-radius: 8px; padding: 8px 12px; flex: 1 0 5.75em; touch-action: pan-y; }
+  [role=radio][aria-checked=true] { background: var(--air-surface); box-shadow: 0 1px 4px #07173526; font-weight: 600; }
+  [role=radio][data-pressed] { background: var(--air-accent-soft); }
+  [role=radio]:focus { outline: 2px solid var(--air-accent); }
   .instructions { margin-block: 40px; max-width: 75ch; }
   .instructions p { margin-block: 10px; }
   @media (max-width: 44rem) {
@@ -154,7 +209,7 @@ import {places} from "../../places";
     .detail { min-height: 275px; }
   }
   @media (forced-colors: active) {
-    [aria-selected=true], .capsule { outline: 2px solid Highlight; }
+    [aria-selected=true], [aria-checked=true], .capsule { outline: 2px solid Highlight; }
     .caption { background: Canvas; color: CanvasText; text-shadow: none; }
     button:disabled { color: GrayText; opacity: 1; }
   }

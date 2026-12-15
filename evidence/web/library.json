@@ -109,7 +109,7 @@
         "panel": "menu",
         "receipts": "Reviews: 0 · Removed: 0",
         "target": null,
-        "focus": "menu"
+        "focus": "menuitem"
       },
       "menu-cancel": {
         "title": "Larch",
@@ -123,7 +123,7 @@
         "panel": "menu",
         "receipts": "Reviews: 0 · Removed: 0",
         "target": null,
-        "focus": "menu"
+        "focus": "menuitem"
       },
       "keyboard-result": {
         "title": "Larch",
@@ -194,6 +194,73 @@
         "receipts": "Reviews: 1 · Removed: 1",
         "target": null,
         "focus": "listbox"
+      }
+    },
+    "settings": {
+      "library": {
+        "value": "Home · Previews on · Medium · 50%",
+        "focus": "listbox",
+        "open": false
+      },
+      "opened": {
+        "value": "Home · Previews on · Medium · 50%",
+        "focus": "profile",
+        "open": true
+      },
+      "reused": {
+        "value": "Home · Previews on · Medium · 50%",
+        "focus": "profile",
+        "open": true
+      },
+      "tracking": {
+        "value": "atlas · Previews off · Large · 75%",
+        "focus": "strength",
+        "open": true
+      },
+      "edited": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "strength",
+        "open": true
+      },
+      "returned": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "listbox",
+        "open": false
+      },
+      "typed": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "listbox",
+        "open": false
+      },
+      "refocused": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "input",
+        "open": false
+      },
+      "linked": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "profile",
+        "open": true
+      },
+      "closed": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "button",
+        "open": false
+      },
+      "second": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "body",
+        "open": false
+      },
+      "second-link": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "profile",
+        "open": true
+      },
+      "second-return": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "button",
+        "open": false
       }
     },
     "light": {
@@ -319,7 +386,7 @@
         "panel": "menu",
         "receipts": "Reviews: 0 · Removed: 0",
         "target": null,
-        "focus": "menu"
+        "focus": "menuitem"
       },
       "menu-cancel": {
         "title": "Larch",
@@ -333,7 +400,7 @@
         "panel": "menu",
         "receipts": "Reviews: 0 · Removed: 0",
         "target": null,
-        "focus": "menu"
+        "focus": "menuitem"
       },
       "keyboard-result": {
         "title": "Larch",
@@ -404,6 +471,73 @@
         "receipts": "Reviews: 1 · Removed: 1",
         "target": null,
         "focus": "listbox"
+      }
+    },
+    "settings": {
+      "library": {
+        "value": "Home · Previews on · Medium · 50%",
+        "focus": "listbox",
+        "open": false
+      },
+      "opened": {
+        "value": "Home · Previews on · Medium · 50%",
+        "focus": "profile",
+        "open": true
+      },
+      "reused": {
+        "value": "Home · Previews on · Medium · 50%",
+        "focus": "profile",
+        "open": true
+      },
+      "tracking": {
+        "value": "atlas · Previews off · Large · 75%",
+        "focus": "strength",
+        "open": true
+      },
+      "edited": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "strength",
+        "open": true
+      },
+      "returned": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "listbox",
+        "open": false
+      },
+      "typed": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "listbox",
+        "open": false
+      },
+      "refocused": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "input",
+        "open": false
+      },
+      "linked": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "profile",
+        "open": true
+      },
+      "closed": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "button",
+        "open": false
+      },
+      "second": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "body",
+        "open": false
+      },
+      "second-link": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "profile",
+        "open": true
+      },
+      "second-return": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "button",
+        "open": false
       }
     },
     "light": {
@@ -529,7 +663,7 @@
         "panel": "menu",
         "receipts": "Reviews: 0 · Removed: 0",
         "target": null,
-        "focus": "menu"
+        "focus": "menuitem"
       },
       "menu-cancel": {
         "title": "Larch",
@@ -543,7 +677,7 @@
         "panel": "menu",
         "receipts": "Reviews: 0 · Removed: 0",
         "target": null,
-        "focus": "menu"
+        "focus": "menuitem"
       },
       "keyboard-result": {
         "title": "Larch",
@@ -614,6 +748,73 @@
         "receipts": "Reviews: 1 · Removed: 1",
         "target": null,
         "focus": "listbox"
+      }
+    },
+    "settings": {
+      "library": {
+        "value": "Home · Previews on · Medium · 50%",
+        "focus": "listbox",
+        "open": false
+      },
+      "opened": {
+        "value": "Home · Previews on · Medium · 50%",
+        "focus": "profile",
+        "open": true
+      },
+      "reused": {
+        "value": "Home · Previews on · Medium · 50%",
+        "focus": "profile",
+        "open": true
+      },
+      "tracking": {
+        "value": "atlas · Previews off · Large · 75%",
+        "focus": "strength",
+        "open": true
+      },
+      "edited": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "strength",
+        "open": true
+      },
+      "returned": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "listbox",
+        "open": false
+      },
+      "typed": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "listbox",
+        "open": false
+      },
+      "refocused": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "input",
+        "open": false
+      },
+      "linked": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "profile",
+        "open": true
+      },
+      "closed": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "button",
+        "open": false
+      },
+      "second": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "body",
+        "open": false
+      },
+      "second-link": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "profile",
+        "open": true
+      },
+      "second-return": {
+        "value": "atlas · Previews off · Large · 100%",
+        "focus": "button",
+        "open": false
       }
     },
     "light": {
