@@ -1,4 +1,4 @@
-import {createGlassRenderer} from "../../ports/web/glass.mjs";
+import {mountSurface} from "../../ports/web/surface.mjs";
 import shader from "../../shaders/glass.wgsl?raw";
 
 // Keep the original backdrop separate. A second draw must never refract the previous frame.
@@ -42,77 +42,18 @@ export function mountScene(trial: HTMLElement) {
   const shift = trial.querySelector<HTMLInputElement>("#shift")!;
   const status = trial.querySelector<HTMLElement>("#render-status")!;
   const level = trial.querySelector<HTMLOutputElement>("#level")!;
-  const reduced = matchMedia("(prefers-reduced-transparency: reduce), (forced-colors: active)");
-  const contrast = matchMedia("(prefers-contrast: more)");
-  const dark = matchMedia("(prefers-color-scheme: dark)");
-  let renderer: Awaited<ReturnType<typeof createGlassRenderer>> = null;
-  let pending = false, unavailable = false, frame = 0, paused = false;
-
-  // Allow one replacement per page. A failing adapter must never start a retry loop.
-  let attemptedRecovery = false;
-  function fallback(error: unknown, reason?: string) {
-    console.warn("Glassloom switched to an opaque surface", error);
-    const recover = reason === "device-lost" && renderer !== null && !attemptedRecovery;
-    if (recover) attemptedRecovery = true;
-    renderer?.destroy();
-    renderer = null;
-    canvas.hidden = true;
-    unavailable = !recover;
-    schedule();
-  }
-  async function prepare() {
-    pending = true;
-    try {
-      const next = await createGlassRenderer(canvas, shader, fallback);
-      if (paused) next?.destroy();
-      else if (next) renderer = next;
-      else unavailable = true;
-    } catch (error) { fallback(error); }
-    finally { pending = false; schedule(); }
-  }
-  function schedule() {
-    if (!frame && !paused) frame = requestAnimationFrame(paint);
-  }
-  function paint() {
-    frame = 0;
-    const area = art.getBoundingClientRect();
-    if (!area.width || !area.height) return;
-    const box = form.getBoundingClientRect();
-    const scale = Math.min(devicePixelRatio, 3);
-    const w = Math.round(area.width * scale), h = Math.round(area.height * scale);
-    if (art.width !== w || art.height !== h) { art.width = w; art.height = h; }
-    coast(art, dark.matches, shift.checked);
-    const solid = opaque.checked || reduced.matches;
-    if (!solid && !renderer && !unavailable && !pending) void prepare();
-    if (!solid && renderer) {
-      try {
-        renderer.draw(art, {x: box.left - area.left, y: box.top - area.top, width: box.width,
-          height: box.height, radius: 24, continuous: true, scale, dark: dark.matches,
-          contrast: contrast.matches, strength: strength.valueAsNumber / 100});
-      } catch (error) { fallback(error); }
-    }
-    canvas.hidden = solid || !renderer;
-    opaque.disabled = reduced.matches || unavailable;
-    strength.disabled = canvas.hidden;
-    const mode = solid ? "Opaque" : unavailable ? "Opaque · WebGPU unavailable"
-      : renderer ? "WebGPU · Shared glass shader" : "Checking WebGPU…";
-    if (status.textContent !== mode) status.textContent = mode;
-    const presets: Record<string, string> = {"0": "Clear", "50": "Regular", "100": "Frosted"};
-    level.value = canvas.hidden ? "Off" : presets[strength.value] ?? strength.value + "%";
-  }
-  const observer = new ResizeObserver(schedule);
-  observer.observe(art);
-  observer.observe(form);
-  for (const control of [strength, opaque, shift]) control.addEventListener("input", schedule);
-  for (const pref of [dark, contrast, reduced]) pref.addEventListener("change", schedule);
-  window.addEventListener("resize", schedule);
-  window.addEventListener("pagehide", () => {
-    paused = true;
-    cancelAnimationFrame(frame);
-    frame = 0;
-    renderer?.destroy();
-    renderer = null;
+  const surface = mountSurface({
+    art, canvas, target: form, shader,
+    paintBackdrop: (source: HTMLCanvasElement, dark: boolean) => coast(source, dark, shift.checked),
+    material: () => ({radius: 24, continuous: true, strength: strength.valueAsNumber / 100}),
+    opaque: () => opaque.checked,
+    onState({mode, available}: {mode: string, available: boolean}) {
+      opaque.disabled = !available;
+      strength.disabled = canvas.hidden;
+      if (status.textContent !== mode) status.textContent = mode;
+      const presets: Record<string, string> = {"0": "Clear", "50": "Regular", "100": "Frosted"};
+      level.value = canvas.hidden ? "Off" : presets[strength.value] ?? strength.value + "%";
+    },
   });
-  window.addEventListener("pageshow", () => { paused = false; schedule(); });
-  schedule();
+  for (const control of [strength, opaque, shift]) control.addEventListener("input", surface.invalidate);
 }
