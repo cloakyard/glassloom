@@ -1,6 +1,42 @@
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import assert from "node:assert/strict";
 
+async function checkPaintOrder(page, accelerated, ...snapshots) {
+  const [swapped, restored] = await page.evaluate(async images => {
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d", {willReadFrequently: true});
+    let original;
+    const differences = [];
+    for (const image of images) {
+      const bytes = Uint8Array.from(atob(image), c => c.charCodeAt(0));
+      const bitmap = await createImageBitmap(new Blob([bytes], {type: "image/png"}));
+      if (!original) {
+        canvas.width = bitmap.width;
+        canvas.height = bitmap.height;
+      }
+      if (canvas.width !== bitmap.width || canvas.height !== bitmap.height) throw new Error("Stage resized");
+      ctx.drawImage(bitmap, 0, 0);
+      bitmap.close();
+      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      if (original) {
+        let max = 0, changed = 0;
+        for (let i = 0; i < pixels.length; i++) {
+          const delta = Math.abs(original[i] - pixels[i]);
+          if (delta) changed++;
+          max = Math.max(max, delta);
+        }
+        differences.push({max, changed});
+      } else original = pixels;
+    }
+    return differences;
+  }, snapshots.map(buffer => buffer.toString("base64")));
+  // At 1.25× the compositor can round a few CSS shadow samples differently.
+  // Such rounding must never count as a successful change in paint order.
+  assert(swapped.max > 1 && swapped.changed > 100, "The overlap must change with paint order");
+  assert(restored.max === 0 || (!accelerated && restored.max === 1 && restored.changed <= 32),
+    "Swapping back must recover the original pixels " + JSON.stringify(restored));
+}
+
 export async function checkLayers(browser, backend) {
   const accelerated = backend !== "Opaque";
   const page = await browser.newPage({viewport: {width: 1000, height: 840}, deviceScaleFactor: 1.25});
@@ -39,9 +75,9 @@ export async function checkLayers(browser, backend) {
     const original = await stage.screenshot();
     await swap.press("Enter");
     assert.equal(await page.locator("#order").textContent(), "Left pair in front");
-    assert(!original.equals(await stage.screenshot()), "The refracted overlap must change with paint order");
+    const swapped = await stage.screenshot();
     await swap.press("Enter");
-    assert(original.equals(await stage.screenshot()), "Swapping back must recover the original pixels");
+    await checkPaintOrder(page, accelerated, original, swapped, await stage.screenshot());
     if (accelerated) {
       await finish.press("End");
       assert(!original.equals(await stage.screenshot()), "Frost must change the layered result");
