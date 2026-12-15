@@ -86,8 +86,17 @@ async function adaptive(page) {
     const [step, key] = line.split(":");
     assert.equal(toolbar[i].step, step);
     if (skipped.includes(step)) continue; // Toolbar overflow and menu traversal belong to a separate control.
-    if (widths[step]) await page.setViewportSize({width: widths[step], height: 880});
-    else if (step === "reopen" || step === "refocus") await input.click();
+    if (widths[step]) {
+      await page.setViewportSize({width: widths[step], height: 880});
+      // A viewport change can finish before the surface paints. Check each
+      // backing store at the new size before sampling focus or clicking again.
+      await page.waitForFunction(width => innerWidth === width &&
+        [...document.querySelectorAll(".scene canvas:not([hidden])")].every(canvas => {
+          const rect = canvas.getBoundingClientRect();
+          return canvas.width === Math.round(rect.width * devicePixelRatio) &&
+            canvas.height === Math.round(rect.height * devicePixelRatio);
+        }), widths[step]);
+    } else if (step === "reopen" || step === "refocus") await input.click();
     else if (step === "water") await page.getByRole("radio", {name: "Water"}).click();
     else if (step === "pointer") await page.getByRole("option", {name: "Lake"}).click();
     else if (step === "act-all") await page.getByRole("radio", {name: "All", exact: true}).evaluate(el => el.click());
