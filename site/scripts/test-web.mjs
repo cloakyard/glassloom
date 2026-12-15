@@ -5,6 +5,7 @@ import { checkLayout } from "./test-layout.mjs";
 import { checkFolders } from "./test-folders.mjs";
 import { checkDrawing } from "./test-drawing.mjs";
 import { checkMaterial } from "./test-material.mjs";
+import { checkPalette } from "./test-palette.mjs";
 import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "playwright";
 import { readFile, writeFile } from "node:fs/promises";
@@ -23,6 +24,7 @@ const layout = {};
 const folders = {};
 const drawing = {};
 const materials = {};
+const palette = {};
 const gpu = process.argv.includes("--webgpu");
 const flags = ["--enable-unsafe-webgpu", "--use-angle=swiftshader", "--enable-features=Vulkan", "--use-vulkan=swiftshader"];
 
@@ -210,6 +212,7 @@ for (const engine of [chromium, firefox, webkit]) {
     folders[engine.name()] = await checkFolders(browser, accelerated);
     drawing[engine.name()] = await checkDrawing(browser, accelerated);
     materials[engine.name()] = await checkMaterial(browser, accelerated);
+    palette[engine.name()] = await checkPalette(browser, accelerated);
     await checkLayers(browser, accelerated);
   } finally {
     await browser.close();
@@ -224,4 +227,5 @@ if (process.argv.includes("--write")) {
   await writeFile(path("evidence/web/folders.json"), JSON.stringify(folders, null, 2) + "\n");
   await writeFile(path("evidence/web/drawing.json"), JSON.stringify(drawing, null, 2) + "\n");
   await writeFile(path("evidence/web/material.json"), JSON.stringify(materials, null, 2) + "\n");
+  await writeFile(path("evidence/web/palette.json"), JSON.stringify(palette, null, 2) + "\n");
 }
