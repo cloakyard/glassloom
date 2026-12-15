@@ -113,6 +113,8 @@ Route each contact through the shared input layer with a stable identity, positi
 | Linux | Replay direct touch on Wayland and X11. Check contact coordinates and cancellation across displays and scale changes. |
 | Web | Exercise Pointer Events in iOS and iPadOS Safari, Android Chrome and desktop browsers with touchscreens. Preserve native page scrolling, pinch zoom and text selection. |
 
+The [Music library replay](../evidence/web/table.json) now checks tap selection, a held row menu, touch reordering and six ways to cancel a pending selection in three engines. Chromium also replays a touchscreen scroll followed by a hold and a move through browser input emulation. Repeat on physical devices, including a hybrid laptop, and check native context menus, pinch zoom and touch targets in dense rows.
+
 1. **Tap and hold.** Verify hit targets at the edges of adjoining controls, press feedback, release outside, long-press actions and dismissal. Provide a touch path for actions that currently require hover, a secondary click or a modifier key.
 2. **Drag and scroll.** Distinguish a slider drag, column resize or row move from a swipe through a nested list. Exercise direction changes, handoff at scroll limits, momentum and a second contact during a drag.
 3. **Recover and verify.** Cancel on capture loss, interruption or removal. Check the final value, focus, accessibility action and painted state with glass and opaque surfaces. Record physical device results separately from simulated input and repeat the mouse and keyboard paths.

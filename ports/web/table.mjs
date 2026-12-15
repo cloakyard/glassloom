@@ -313,15 +313,25 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
   buildHeader();
   reader = mountLazyCollection(body, {items: [], cellHeight: rowHeight, cellWidth: "fill", gap: 0,
     paddingStart: topInset, paddingEnd: bottomInset, create: createRow, patch: patchRow, onRangeChange: syncSelection});
-  input = bindTableBody(grid, body, thumb, line, {signal, reader, pick, move,
-    movable: () => onMove && !sort && model.rows});
   if (actions) {
     menu = rowMenu(grid, actions, signal);
+    // A long touch may synthesize a mouse press on release. Its default
+    // focus transfer would immediately dismiss the menu. A new pointerdown
+    // outside the menu already dismisses it during capture.
+    body.addEventListener("mousedown", event => {
+      if (grid.hasAttribute("data-popup")) event.preventDefault();
+    }, {signal});
     body.addEventListener("contextmenu", event => {
       const row = event.target.closest(".gl-table-row");
-      if (row && menu.open(model.byId.get(row.dataset.key), event.clientX, event.clientY)) event.preventDefault();
+      if (!row) return;
+      if (grid.hasAttribute("data-popup") ||
+          menu.open(model.byId.get(row.dataset.key), event.clientX, event.clientY, event.pointerType === "touch")) {
+        event.preventDefault();
+      }
     }, {signal});
   }
+  input = bindTableBody(grid, body, thumb, line, {signal, reader, pick, move, open: menu?.open,
+    movable: () => onMove && !sort && model.rows});
   body.tabIndex = -1;
   body.addEventListener("focus", () => grid.focus({preventScroll: true}), {signal});
   body.addEventListener("click", event => {

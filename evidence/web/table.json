@@ -228,6 +228,24 @@
         318,
         97
       ]
+    },
+    "touch": {
+      "tap": "2",
+      "cancellations": [
+        "movement",
+        "pointercancel",
+        "lostpointercapture",
+        "second",
+        "scroll",
+        "outside"
+      ],
+      "held": "Fields",
+      "moved": "1,2,4,3,5,6,7,8,9,10,11,12,13",
+      "emulated": {
+        "scrolled": true,
+        "hold": "Orbit",
+        "moved": "1,2,4,3,5,6,7,8,10,9,11,12,13"
+      }
     }
   },
   "firefox": {
@@ -459,6 +477,19 @@
         318,
         97
       ]
+    },
+    "touch": {
+      "tap": "2",
+      "cancellations": [
+        "movement",
+        "pointercancel",
+        "lostpointercapture",
+        "second",
+        "scroll",
+        "outside"
+      ],
+      "held": "Fields",
+      "moved": "1,2,4,3,5,6,7,8,9,10,11,12,13"
     }
   },
   "webkit": {
@@ -690,6 +721,19 @@
         318,
         97
       ]
+    },
+    "touch": {
+      "tap": "2",
+      "cancellations": [
+        "movement",
+        "pointercancel",
+        "lostpointercapture",
+        "second",
+        "scroll",
+        "outside"
+      ],
+      "held": "Fields",
+      "moved": "1,2,4,3,5,6,7,8,9,10,11,12,13"
     }
   }
 }

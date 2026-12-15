@@ -1,3 +1,4 @@
+import {checkTableTouch} from "./test-table-touch.mjs";
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
@@ -151,6 +152,7 @@ export async function checkTable(browser, accelerated) {
     }
   }
   assert.deepEqual(errors, []);
+  result.touch = await checkTableTouch(browser);
   console.log(browser.browserType().name(), "table selection, sorting, clipping, column edits and moves passed");
   return result;
 }

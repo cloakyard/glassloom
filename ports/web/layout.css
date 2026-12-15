@@ -617,6 +617,7 @@
   outline: none;
 }
 .gl-table-menu button { padding-inline: 10px; width: 100%; border-radius: 5px; }
+.gl-table-menu[data-touch] button { min-height: 44px; }
 .gl-table-menu button:disabled { opacity: .45; }
 .gl-table-menu button:enabled:is(:focus, :hover) { background: #007aff; color: white; outline: none; }
 

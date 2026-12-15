@@ -3,7 +3,57 @@ import {destination} from "./table-model.mjs";
 export const topInset = 5, bottomInset = 10, rowHeight = 24;
 const clamp = (min, value, max) => Math.max(min, Math.min(max, value));
 
-export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, movable, move}) {
+// Defer touch selection until release. Leave native scrolling and pinch zoom
+// alone, even in manual order. A press belongs to one mounted row and key.
+function rowTouch(body, reader, select, open, signal) {
+  const doc = body.ownerDocument, win = doc.defaultView;
+  let press;
+  function cancel() {
+    if (!press) return;
+    win.clearTimeout(press.timer);
+    press.events.abort();
+    press = undefined;
+  }
+  function valid(event) {
+    const {x,y,key,row} = press;
+    return row.isConnected && reader.get(key) === row && row.dataset.key === key &&
+      Math.hypot(event.clientX-x,event.clientY-y) <= 10 &&
+      row.contains(row.getRootNode().elementFromPoint(event.clientX,event.clientY));
+  }
+  function start(event, row) {
+    const {pointerId,clientX:x,clientY:y} = event;
+    const key = row.dataset.key;
+    const events = new AbortController();
+    const options = {capture:true,passive:true,signal:events.signal};
+    press = {key,row,x,y,events};
+    win.addEventListener("pointermove", e => {
+      if (e.pointerId === pointerId && !valid(e)) cancel();
+    }, options);
+    win.addEventListener("pointerup", e => {
+      if (e.pointerId !== pointerId) return;
+      const tap = valid(e);
+      cancel();
+      if (tap) select(key,e);
+    }, options);
+    for (const name of ["pointercancel","lostpointercapture"]) win.addEventListener(name, e => {
+      if (e.pointerId === pointerId) cancel();
+    }, options);
+    for (const name of ["pointerdown","scroll","resize","keydown","contextmenu","visibilitychange"]) {
+      win.addEventListener(name,cancel,options);
+    }
+    win.addEventListener("blur",cancel,{signal:events.signal});
+    if (open) press.timer = win.setTimeout(() => {
+      if (!valid(event)) return cancel();
+      // A platform contextmenu can arrive before or after the timer. The
+      // first successful activation owns the gesture through release.
+      if (open(reader.itemAt(reader.indexOf(key)),x,y,true)) cancel();
+    },500);
+  }
+  signal.addEventListener("abort",cancel,{once:true});
+  return {start,cancel};
+}
+
+export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, movable, move, open}) {
   const win = grid.ownerDocument.defaultView;
   const options = {signal};
   let drag, frame;
@@ -90,7 +140,11 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, mo
     if (cancel || (active && !request)) scroll(top);
     else if (request) move(request);
   }
-  const cancel = () => finish(true);
+  const touch = rowTouch(body,reader,(key,event) => {
+    grid.focus({preventScroll:true});
+    pick(key,event);
+  },open,signal);
+  const cancel = () => { touch.cancel(); finish(true); };
   thumb.addEventListener("pointerdown", event => {
     if (drag || !event.isPrimary || event.button) return;
     event.preventDefault();
@@ -101,6 +155,7 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, mo
     if (drag || !event.isPrimary || event.button || event.target.closest("button,input,textarea,select,a,[contenteditable]")) return;
     const row = event.target.closest(".gl-table-row");
     if (!row || !inside(event.clientX, event.clientY, body.getBoundingClientRect())) return;
+    if (event.pointerType === "touch") return touch.start(event,row);
     // The scroll viewport can receive focus. Letting the mouse move focus
     // there after capture would immediately cancel the newly started drag.
     if (event.pointerType === "mouse") event.preventDefault();
@@ -108,7 +163,7 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, mo
     const id = row.dataset.key;
     pick(id, event);
     const rows = movable();
-    if (rows && !event.shiftKey && !event.ctrlKey && !event.metaKey && event.pointerType !== "touch") {
+    if (rows && !event.shiftKey && !event.ctrlKey && !event.metaKey) {
       const source = reader.itemAt(reader.indexOf(id));
       if (source) start(event, {source, rows});
     }
@@ -150,7 +205,7 @@ export function rowMenu(grid, actions, signal) {
     delete grid.dataset.popup;
     if (restore) grid.focus({preventScroll: true});
   }
-  function open(row, x, y) {
+  function open(row, x, y, touch = false) {
     const commands = actions(row.item);
     if (!commands?.length) return false;
     close(false);
@@ -164,6 +219,7 @@ export function rowMenu(grid, actions, signal) {
       button.onclick = () => { close(); run(); };
       menu.append(button);
     }
+    menu.toggleAttribute("data-touch",touch);
     menu.setAttribute("aria-label", row.item.label ?? row.id);
     grid.dataset.popup = "";
     menu.showPopover();
