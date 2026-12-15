@@ -1,0 +1,18 @@
+.gl-window {
+  font: 15px/1.45 system-ui,sans-serif; color-scheme: light dark;
+  background: light-dark(#eef4f9,#1b293b); color: light-dark(#163247,#edf6ff);
+  border: 1px solid light-dark(#cadae2,#475567); border-radius: 16px;
+  padding: 16px; margin-top: 12px; overflow-wrap: anywhere;
+}
+.gl-window h2 { font: 600 1.3em/1.25 system-ui,sans-serif; margin: 0 0 14px; }
+.gl-window label { display: grid; gap: 6px; min-width: 0; margin-bottom: 10px; }
+.gl-window :is(input,button) {
+  box-sizing: border-box; border: 1px solid light-dark(#bccdd7,#566a82); min-height: 44px;
+  background: light-dark(white,#2c3d52); color: inherit; font: inherit; margin: 0; padding: 7px 12px;
+}
+.gl-window input { min-width: 0; width: 100%; border-radius: 8px; accent-color: #137571; }
+.gl-window button { cursor: pointer; margin: 4px 6px 4px 0; border-radius: 40px; }
+.gl-window button:hover { border-color: currentColor; }
+.gl-window [data-destructive] { background: #a42c29; color: white; }
+.gl-window:focus-visible, .gl-window :focus-visible { outline: 3px solid light-dark(#006264,#affcf6); }
+.gl-window output { display: block; margin-top: 8px; }

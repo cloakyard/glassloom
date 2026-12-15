@@ -1,4 +1,4 @@
-import {mountSurface, shapeLayer} from "../../ports/web/surface.mjs";
+import {mountSurface, shapeLayer, defaultGlassLayer} from "../../ports/web/surface.mjs";
 import shader from "../../shaders/glass.wgsl?raw";
 
 // The DOM owns text, focus, selection and dialogs. All document scenes share
@@ -12,9 +12,12 @@ export function documentScene(root: HTMLElement) {
     const [art, canvas] = board.querySelectorAll("canvas");
     const elements = Array.from(board.querySelectorAll<HTMLElement>("[data-gl-lens]"));
     if (panel) elements.unshift(board);
-    const layers = elements.map(el => shapeLayer(el, () => ({
-      strength: strength.valueAsNumber / 100, continuous: el.hasAttribute("data-continuous"),
-    })));
+    const layers = elements.map(el => {
+      const layer = el.hasAttribute("data-gl-default") ? defaultGlassLayer : shapeLayer;
+      return layer(el, () => ({
+        strength: strength.valueAsNumber / 100, continuous: el.hasAttribute("data-continuous"),
+      }));
+    });
     return mountSurface({art, canvas, shader, layers, opaque: () => opaque.checked,
       diagnostic: panel ? undefined : get("diagnostic"),
       paintBackdrop(output: HTMLCanvasElement, dark: boolean) {
