@@ -11,6 +11,7 @@ import { checkAdaptive } from "./test-adaptive.mjs";
 import { checkToolbar } from "./test-toolbar.mjs";
 import { checkCollections } from "./test-collections.mjs";
 import { checkScrollBars } from "./test-scroll-bars.mjs";
+import { checkSplits } from "./test-splits.mjs";
 import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "playwright";
 import { readFile, writeFile } from "node:fs/promises";
@@ -35,6 +36,7 @@ const adaptive = {};
 const toolbar = {};
 const collections = {};
 const scrollBars = {};
+const splits = {};
 const gpu = process.argv.includes("--webgpu");
 const flags = ["--enable-unsafe-webgpu", "--use-angle=swiftshader", "--enable-features=Vulkan", "--use-vulkan=swiftshader"];
 
@@ -228,6 +230,7 @@ for (const engine of [chromium, firefox, webkit]) {
     toolbar[engine.name()] = await checkToolbar(browser, accelerated);
     collections[engine.name()] = await checkCollections(browser, accelerated);
     scrollBars[engine.name()] = await checkScrollBars(browser, accelerated);
+    splits[engine.name()] = await checkSplits(browser, accelerated);
     await checkLayers(browser, accelerated);
   } finally {
     await browser.close();
@@ -248,4 +251,5 @@ if (process.argv.includes("--write")) {
   await writeFile(path("evidence/web/toolbar.json"), JSON.stringify(toolbar, null, 2) + "\n");
   await writeFile(path("evidence/web/collections.json"), JSON.stringify(collections, null, 2) + "\n");
   await writeFile(path("evidence/web/scroll-bars.json"), JSON.stringify(scrollBars, null, 2) + "\n");
+  await writeFile(path("evidence/web/splits.json"), JSON.stringify(splits, null, 2) + "\n");
 }

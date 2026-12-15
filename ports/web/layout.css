@@ -406,6 +406,22 @@
 .gl-divider[aria-orientation=vertical]::before { inset: 0 -3px; cursor: col-resize; }
 .gl-divider[aria-orientation=horizontal]::before { inset: -3px 0; cursor: row-resize; }
 .gl-divider:is(:focus-visible, [data-keyboard])::before { background: var(--gl-focus, #007aff66); }
+/* Chromium snaps grid edges to whole CSS pixels even at 2×. Start the
+   rule and the adjacent pane on an integer, then paint the half pixel. */
+@media (min-resolution: 2dppx) {
+  [data-gl-split="horizontal"][data-gl-half] > .gl-divider,
+  [data-gl-split="horizontal"][data-gl-half]:dir(ltr) > :last-child,
+  [data-gl-split="horizontal"][data-gl-half]:dir(rtl) > :first-child {
+    position: relative;
+    left: -.5px;
+    translate: .5px 0;
+  }
+  [data-gl-split="vertical"][data-gl-half] > :not(:first-child) {
+    position: relative;
+    top: -.5px;
+    translate: 0 .5px;
+  }
+}
 @media (forced-colors: active) {
   .gl-divider { background: CanvasText; forced-color-adjust: none; }
   .gl-divider:is(:focus-visible, [data-keyboard])::before { background: Highlight; }

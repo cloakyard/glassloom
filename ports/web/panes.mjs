@@ -109,6 +109,7 @@ export function mountSplitPanes(root, {axis = "horizontal", min = 0, secondMin =
     limit = Math.max(min, span - 1 - secondMin);
     current = Math.max(min, Math.min(limit, preferred ?? (span - 1) / 2));
     root.style.setProperty("--gl-leading", current + "px");
+    root.toggleAttribute("data-gl-half", current % 1 === .5);
     divider.setAttribute("aria-valuenow", String(current));
     divider.setAttribute("aria-valuemax", String(limit));
   }
@@ -139,6 +140,7 @@ export function mountSplitPanes(root, {axis = "horizontal", min = 0, secondMin =
       observer.disconnect();
       divider.remove();
       delete root.dataset.glSplit;
+      root.removeAttribute("data-gl-half");
       root.style.removeProperty("--gl-leading");
       root.style.removeProperty("--gl-trailing-min");
       if (previousId === null) first.removeAttribute("id");

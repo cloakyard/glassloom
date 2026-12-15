@@ -80,8 +80,8 @@ def check_accessibility(tree, frames, *, role="separator", columns=COLUMNS):
     return dict(checked_states=len(tree), keyboard_states=7, external_changes=2)
 
 
-def inspect(folder, scale, theme, metal=False, linux=False, windows=False):
-    expected = {**POINTER, **EXTRA} if linux or windows else POINTER
+def inspect(folder, scale, theme, metal=False, linux=False, windows=False, web=False):
+    expected = {**POINTER, **EXTRA} if linux or windows or web else POINTER
     frames = {}
     for name, positions in expected.items():
         with Image.open(folder/(name+".png")) as im:
@@ -135,12 +135,39 @@ def linux(root, theme, reference=REFERENCE):
     return report
 
 
+def web(root):
+    scores = {}
+    for theme in ("light", "dark"):
+        native = mac(REFERENCE, theme)["swiftui"]
+        for scale in (1, 2):
+            key = f"{theme}-{scale}"
+            folder = root/key
+            trial = inspect(folder, scale, theme, web=True)
+            frames = trial["leading_sizes_pt"]
+            controls = json.loads((folder/"controls.json").read_text())
+            assert controls.keys() == frames.keys()
+            for state, rows in controls.items():
+                assert len(rows) == 2, (key, state)
+                for index, (value, focused) in enumerate(rows):
+                    assert value == (POINTER if state in POINTER else EXTRA)[state][index], (key, state, value)
+                    assert abs(value-frames[state][index]) <= .51, (key, state, value)
+                    expected = state not in ("initial", "miss", "miss-vertical") and (index == 0) == (state in COLUMNS)
+                    assert focused is expected, (key, state, index)
+            scores[key] = dict(**compare(native, trial, scale), keyboard_states=7, host_changes=2,
+                               checked_focus_and_values=len(controls))
+    return scores
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--linux", choices=("light", "dark"))
     parser.add_argument("--check-recorded", action="store_true")
+    parser.add_argument("--web", action="store_true")
     args = parser.parse_args()
+    if args.web:
+        print(json.dumps(web(args.root)))
+        raise SystemExit
     report = linux(args.root, args.linux) if args.linux else {t: mac(args.root, t) for t in ("light", "dark")}
     path = args.root/"results.json"
     if args.check_recorded:
