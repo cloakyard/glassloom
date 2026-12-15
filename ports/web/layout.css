@@ -13,6 +13,9 @@
 .gl-divider {
   align-self: stretch;
   flex: 0 0 1px;
+  /* Include the separator in a content-sized stack's intrinsic size. */
+  min-inline-size: 1px;
+  min-block-size: 1px;
   background: light-dark(rgb(0 0 0 / 9.6%), rgb(255 255 255 / 10%));
 }
 .gl-layers:where(:not([hidden])) {
