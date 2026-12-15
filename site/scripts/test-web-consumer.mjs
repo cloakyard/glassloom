@@ -114,6 +114,43 @@ try {
             return {edit, rejected, fallback, cleared};
           }, "/demo/" + version + "/index.mjs");
           assert.deepEqual(result, {edit: [true, true, "draft", 1, 3], rejected: true, fallback: ["b", "a", "a"], cleared: true});
+          const search = await page.evaluate(async src => {
+            const {mountSearch} = await import(src);
+            const root = document.body.appendChild(document.createElement("div"));
+            root.innerHTML = '<input role="combobox" value="L"><div id="matches" role="listbox"></div>';
+            const [field, list] = root.children;
+            let data = Array.from({length: 12}, (_, i) => ({name: "Lake " + i, id: String(i)}));
+            const submissions = [], edits = [];
+            const controller = mountSearch(root, {matches: () => data,
+              onChange: ({query}) => edits.push(query), onSubmit: ({item, query}) => submissions.push([item?.id, query])});
+            const key = (key, repeat = false) => field.dispatchEvent(new KeyboardEvent("keydown", {key, repeat}));
+            field.focus();
+            key("ArrowUp");
+            const cap = list.children.length;
+            const stale = list.lastChild;
+            data = [{id: "new", name: "Lake 7"}];
+            controller.refresh();
+            stale.click();
+            const reset = !field.hasAttribute("aria-activedescendant");
+            key("ArrowDown");
+            key("Enter");
+            key("Enter", true);
+            field.dispatchEvent(new CompositionEvent("compositionstart"));
+            field.value = "hu";
+            field.dispatchEvent(new InputEvent("input", {isComposing: true}));
+            key("Enter");
+            key("Escape");
+            const marked = list.hidden && field.value === "hu" && document.activeElement === field;
+            field.value = "湖";
+            field.dispatchEvent(new CompositionEvent("compositionend"));
+            field.dispatchEvent(new InputEvent("input"));
+            controller.destroy();
+            key("Enter");
+            root.remove();
+            return {cap, reset, marked, submissions, edits};
+          }, "/demo/" + version + "/index.mjs");
+          assert.deepEqual(search, {cap: 8, reset: true, marked: true, submissions: [["new", "Lake 7"]],
+            edits: ["L", "L", "Lake 7", "湖"]});
           const paints = await page.evaluate(async src => {
             const {mountSurface, materialLayer, shapeLayer} = await import(src);
             const append = tag => document.body.appendChild(document.createElement(tag));

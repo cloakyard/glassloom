@@ -207,3 +207,37 @@
   .gl-box-body { outline: 1px solid CanvasText; }
   .gl-ring::before { forced-color-adjust: none; background: conic-gradient(Highlight var(--gl-progress, 0%), GrayText 0); }
 }
+
+.gl-suggestions {
+  max-block-size: 10em;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--gl-material-face, var(--gl-panel, Canvas));
+  color: var(--gl-material-primary, var(--gl-ink, CanvasText));
+  padding: .25em;
+  border-radius: 1em;
+  box-shadow: 0 6px 20px #0002;
+}
+.gl-suggestions [role=option] {
+  padding: .45em .75em;
+  border-radius: .75em;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.gl-suggestions [role=option]:hover { background: light-dark(#0001, #fff2); }
+.gl-suggestions [aria-selected=true], .gl-suggestions [aria-selected=true]:hover {
+  background: Highlight;
+  color: HighlightText;
+  outline: 1px solid transparent;
+}
+.gl-unavailable:not([hidden]) {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  text-align: center;
+  gap: .5em;
+  overflow-wrap: anywhere;
+}
+.gl-unavailable > * { min-inline-size: 0; max-inline-size: 100%; margin: 0; }
+.gl-unavailable [data-query] { unicode-bidi: isolate; }

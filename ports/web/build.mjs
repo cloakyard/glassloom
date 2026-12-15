@@ -16,6 +16,7 @@ export {setLinkDestination} from "./link.mjs";
 export {mountPicker} from "./picker.mjs";
 export {mountPreferences} from "./preferences.mjs";
 export {mountLibrary} from "./library.mjs";
+export {mountSearch} from "./search.mjs";
 export {mountLibrarySettings} from "./library-settings.mjs";
 export {mountTabs, mountNavigationStack, mountSplitView} from "./navigation.mjs";
 export {mountForEach, mountTree} from "./collections.mjs";
@@ -33,7 +34,7 @@ export async function loadShader() {
 
 const files = new Map([["index.mjs", entry], [filename, shader], ["LICENSE", await read("../../LICENSE")]]);
 files.set("layout.css", await read("layout.css"));
-for (const name of ["glass", "surface", "material", "link", "picker", "preferences", "library", "library-settings", "navigation", "collections", "controls", "drawing", "popover"]) {
+for (const name of ["glass", "surface", "material", "link", "picker", "preferences", "library", "search", "library-settings", "navigation", "collections", "controls", "drawing", "popover"]) {
   files.set(name + ".mjs", await read(name + ".mjs"));
 }
 const hash = createHash("sha256");
