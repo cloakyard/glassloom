@@ -12,11 +12,16 @@ const browser = await chromium.launch({args: [
 try {
   const page = await browser.newPage();
   page.on("console", msg => console.warn(msg.text().slice(0, 450)));
-  const renderer = await readFile(new URL("../../ports/web/glass.mjs", import.meta.url));
+  const modules = new Map();
+  for (const name of ["glass", "material"]) {
+    modules.set("/" + name + ".mjs", await readFile(new URL("../../ports/web/" + name + ".mjs", import.meta.url)));
+  }
   const shader = await readFile(new URL("../../shaders/glass.wgsl", import.meta.url), "utf8");
-  await page.route("http://localhost/**", route => route.fulfill(
-    route.request().url().endsWith(".mjs") ? {contentType: "text/javascript", body: renderer}
-      : {contentType: "text/html", body: "<canvas></canvas>"}));
+  await page.route("http://localhost/**", route => {
+    const body = modules.get(new URL(route.request().url()).pathname);
+    return route.fulfill(body ? {contentType: "text/javascript", body}
+      : {contentType: "text/html", body: "<canvas></canvas>"});
+  });
   await page.goto("http://localhost/");
   const adapter = await page.evaluate(async code => {
     const {createGlassRenderer} = await import("/glass.mjs");

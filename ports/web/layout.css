@@ -1,3 +1,9 @@
+.gl-material {
+  background-color: var(--gl-material-face, Canvas);
+  color: var(--gl-material-primary, CanvasText);
+}
+.gl-material-secondary { color: var(--gl-material-secondary, CanvasText); }
+
 /* Logical axes follow the host's writing mode and text direction. */
 .gl-row:where(:not([hidden])), .gl-column:where(:not([hidden])) {
   display: flex;

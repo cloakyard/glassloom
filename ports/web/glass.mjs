@@ -1,7 +1,9 @@
+import {standardFinish} from "./material.mjs";
+
 // Keep the 28 floats in shaders/glass.wgsl order. All caller geometry is in CSS pixels.
 // A group joins equal circular members inside the supplied bounds, just like GlassToolbarGroup.
 export function lensParameters({x, y, width, height, radius, scale = 1,
-  strength = 0.5, dark = false, contrast = false, continuous = false, group,
+  strength = 0.5, dark = false, contrast = false, continuous = false, group, standard,
   bend = 45, brightness = 0, saturation = 1, rim = 1, highlight = 1, halo = 1}) {
   const {members = 2, vertical = false, spacing = 32, falloff = 0,
     filter = 0, diffusion = 0, shadow = 0} = group ?? {};
@@ -17,6 +19,17 @@ export function lensParameters({x, y, width, height, radius, scale = 1,
         spacing, falloff, filter, diffusion, shadow].every(Number.isFinite)
     || width <= 0 || height <= 0 || scale <= 0 || radius < 0) {
     throw new RangeError("Invalid glass geometry or finish");
+  }
+  // Zero members selects the flat background branch of the shared shader.
+  if (standard !== undefined) {
+    if (continuous || group) throw new RangeError("Standard materials use circular corners and no groups");
+    const finish = standardFinish(standard, dark, contrast);
+    return new Float32Array([
+      (x + width / 2) * scale, (y + height / 2) * scale, width * scale / 2, height * scale / 2,
+      Math.min(radius, width / 2, height / 2) * scale, scale, 0, finish.blur * scale,
+      finish.tint, Number(dark), 0, Number(contrast), finish.tone, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, finish.saturation, 0, 0, 0,
+    ]);
   }
   const s = Math.max(0, Math.min(1, strength));
   const frost = s < 0.5 ? 0.45 + s * 15.1 : 8 + (s - 0.5) * 44;

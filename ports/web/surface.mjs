@@ -1,4 +1,5 @@
 import {createGlassRenderer} from "./glass.mjs";
+import {materialPaint} from "./material.mjs";
 
 // Resolve the fallback's radius on each draw, after media queries and
 // layout have run. The current shader takes one circular radius per lens.
@@ -15,6 +16,16 @@ export function shapeLayer(target, finish = () => ({})) {
   }};
 }
 
+// Mix standard materials and refracting lenses in the same ordered stack.
+// Read the active profile on every draw so theme edits stay independent.
+export function materialLayer(target, thickness, profile = () => ({})) {
+  const present = materialPaint(target, thickness);
+  const layer = shapeLayer(target);
+  return {target, present, material(box, scale, dark) {
+    return {...layer.material(box, scale), standard: {...profile(dark), thickness}};
+  }};
+}
+
 // Both canvases share a CSS box. Anchors supply geometry in back-to-front order.
 // The host owns the art and controls. Invalidate on content or position changes.
 export function mountSurface({art, canvas, target, shader, paintBackdrop, material,
@@ -26,6 +37,13 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, materi
   let renderer = null;
   let pending = false, unavailable = false, frame = 0, paused = false;
 
+  function present(live) {
+    canvas.hidden = !live;
+    for (const anchor of layers) {
+      anchor.present?.({live, dark: dark.matches, contrast: contrast.matches});
+    }
+  }
+
   // Allow one replacement per page. A failing adapter must never start a retry loop.
   let attemptedRecovery = false;
   function fallback(error, reason) {
@@ -34,7 +52,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, materi
     if (recover) attemptedRecovery = true;
     renderer?.destroy();
     renderer = null;
-    canvas.hidden = true;
+    present(false);
     unavailable = !recover;
     schedule();
   }
@@ -67,13 +85,13 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, materi
         for (const anchor of layers) {
           const box = anchor.target.getBoundingClientRect();
           if (!box.width || !box.height) continue;
-          stack.push({...anchor.material(box, scale), x: box.left - area.left, y: box.top - area.top,
+          stack.push({...anchor.material(box, scale, dark.matches), x: box.left - area.left, y: box.top - area.top,
             width: box.width, height: box.height, scale, dark: dark.matches, contrast: contrast.matches});
         }
         renderer.draw(art, stack);
       } catch (error) { fallback(error); }
     }
-    canvas.hidden = solid || !renderer;
+    present(!solid && !!renderer);
     const mode = solid ? "Opaque" : unavailable ? "Opaque · WebGPU unavailable"
       : renderer ? "WebGPU · Shared glass shader" : "Checking WebGPU…";
     onState({mode, available: !reduced.matches && !unavailable});
@@ -92,10 +110,11 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, materi
     frame = 0;
     renderer?.destroy();
     renderer = null;
-    canvas.hidden = true;
+    present(false);
   }
   window.addEventListener("pagehide", suspend, options);
   window.addEventListener("pageshow", () => { paused = false; schedule(); }, options);
+  present(false);
   schedule();
   return {
     invalidate: schedule,

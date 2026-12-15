@@ -10,7 +10,8 @@ const shader = await read("../../shaders/glass.wgsl");
 const digest = createHash("sha256").update(shader).digest();
 const filename = "glass-" + digest.toString("hex").slice(0, 16) + ".wgsl";
 const entry = `export {createGlassRenderer, lensParameters} from "./glass.mjs";
-export {mountSurface, shapeLayer} from "./surface.mjs";
+export {mountSurface, shapeLayer, materialLayer} from "./surface.mjs";
+export {thicknesses} from "./material.mjs";
 export {setLinkDestination} from "./link.mjs";
 export {mountPicker} from "./picker.mjs";
 export {mountPreferences} from "./preferences.mjs";
@@ -31,7 +32,7 @@ export async function loadShader() {
 
 const files = new Map([["index.mjs", entry], [filename, shader], ["LICENSE", await read("../../LICENSE")]]);
 files.set("layout.css", await read("layout.css"));
-for (const name of ["glass", "surface", "link", "picker", "preferences", "library", "library-settings", "navigation", "collections", "controls", "drawing"]) {
+for (const name of ["glass", "surface", "material", "link", "picker", "preferences", "library", "library-settings", "navigation", "collections", "controls", "drawing"]) {
   files.set(name + ".mjs", await read(name + ".mjs"));
 }
 const hash = createHash("sha256");

@@ -112,6 +112,26 @@ try {
             return {edit, rejected, fallback, cleared};
           }, "/demo/" + version + "/index.mjs");
           assert.deepEqual(result, {edit: [true, true, "draft", 1, 3], rejected: true, fallback: "a", cleared: true});
+          const paints = await page.evaluate(async src => {
+            const {mountSurface, materialLayer, shapeLayer} = await import(src);
+            const append = tag => document.body.appendChild(document.createElement(tag));
+            const art = append("canvas"), canvas = append("canvas"), panel = append("div");
+            panel.className = "gl-material";
+            panel.innerHTML = '<span class="gl-material-secondary">Details</span>';
+            const state = () => [getComputedStyle(panel).backgroundColor, getComputedStyle(panel.firstChild).color];
+            const modes = [];
+            let ready;
+            const done = new Promise(resolve => ready = resolve);
+            const surface = mountSurface({art, canvas, layers: [materialLayer(panel, "thin"), shapeLayer(panel.firstChild)],
+              paintBackdrop() {}, onState({mode}) { if (mode.startsWith("Opaque")) ready(); }});
+            modes.push(state());
+            await done;
+            modes.push(state());
+            surface.destroy();
+            return [...modes, state(), canvas.hidden];
+          }, "/demo/" + version + "/index.mjs");
+          const thin = ["rgb(228, 228, 228)", "rgb(101, 101, 101)"];
+          assert.deepEqual(paints, [thin, thin, thin, true]);
         }
         if (mode === "webgpu") {
           const radii = await page.locator("label").evaluate(async (panel, src) => {
