@@ -21,21 +21,26 @@ export function mountTabs(group, onChange = () => {}) {
   if (panels.some(el => !el) || new Set(panels).size !== tabs.length) {
     throw new Error("Each tab must control a distinct panel");
   }
-  const enabled = () => tabs.filter(tab => !tab.disabled && !tab.hidden);
+  // Read the live order so Home, End and arrow keys follow reordered sections.
+  const enabled = () => [...group.querySelectorAll('button[role="tab"]')].filter(tab =>
+    tabs.includes(tab) && !tab.disabled && !tab.hidden && !tab.closest("[data-gl-section][hidden]"));
   let active;
-  function update(key) {
-    const next = enabled().find(tab => tab.id === key);
-    if (!next || next === active) return false;
-    const refocus = group.contains(document.activeElement) ||
-      panels[tabs.indexOf(active)]?.contains(document.activeElement);
+  function activate(next) {
+    if (next === active) return false;
+    const focused = group.getRootNode().activeElement;
+    const refocus = tabs.includes(focused) || panels[tabs.indexOf(active)]?.contains(focused);
     active = next;
     tabs.forEach((tab, i) => {
       tab.setAttribute("aria-selected", String(tab === active));
       tab.tabIndex = tab === active ? 0 : -1;
       panels[i].hidden = tab !== active;
     });
-    if (refocus) active.focus();
+    if (refocus) active?.focus();
     return true;
+  }
+  function update(key) {
+    const next = enabled().find(tab => tab.id === key);
+    return !!next && activate(next);
   }
   const initial = enabled().find(tab => tab.getAttribute("aria-selected") === "true") ?? enabled()[0];
   if (!initial || tabs.some(tab => !tab.id) || new Set(tabs.map(tab => tab.id)).size !== tabs.length) {
@@ -64,7 +69,75 @@ export function mountTabs(group, onChange = () => {}) {
     const tab = choices[index];
     if (update(tab.id)) onChange(tab.id);
   }, {signal});
-  return {get value() { return active.id; }, update, destroy: () => events.abort()};
+  return {get value() { return active?.id; }, update,
+    refresh(key = active?.id) {
+      const choices = enabled();
+      activate(choices.find(tab => tab.id === key) ?? choices[0]);
+    },
+    destroy: () => events.abort()};
+}
+
+// Selection belongs to the host. A temporarily hidden destination falls
+// back to the first visible tab until a user chooses another destination.
+export function mountTabDock(root, {selection, hiddenSections = [], order = [], minimized = false,
+  onChange = () => {}} = {}) {
+  const sections = [...root.querySelectorAll(":scope > [data-gl-section]")];
+  const members = sections.map(section => [...section.querySelectorAll(':scope > button[role="tab"]')]);
+  const names = sections.map(section => section.dataset.glSection);
+  if (!names.length || names.some(name => !name) || names.length !== new Set(names).size ||
+      members.flat().length !== root.querySelectorAll('[role="tab"]').length) {
+    throw new TypeError("Expected named sections with direct tab buttons");
+  }
+  const accessory = root.querySelector(":scope > [data-gl-accessory]");
+  let destroyed = false;
+  function select(key) {
+    selection = key;
+    onChange(key);
+  }
+  const tabs = mountTabs(root, select);
+  // Explicitly choosing the temporary fallback replaces a hidden key.
+  function reselect(event) {
+    const tab = event.target.closest('button[role="tab"]');
+    if (tab && tab.id === tabs.value && selection !== tab.id) select(tab.id);
+  }
+  root.addEventListener("click", reselect);
+  selection ??= tabs.value;
+  function update(changes = {}) {
+    if (destroyed) return;
+    const focused = root.getRootNode().activeElement;
+    const refocus = members.some(row => row.includes(focused));
+    selection = changes.selection ?? selection;
+    minimized = changes.minimized ?? minimized;
+    hiddenSections = [...(changes.hiddenSections ?? hiddenSections)];
+    order = [...(changes.order ?? order)];
+    const priority = tab => order.includes(tab.id) ? order.indexOf(tab.id) : order.length;
+    sections.forEach((section, i) => {
+      const row = members[i];
+      section.hidden = hiddenSections.includes(names[i]) || !row.some(tab => !tab.hidden);
+      if (!changes.order && root.hasAttribute("data-gl-dock")) return;
+      const sorted = [...row].sort((a, b) => priority(a) - priority(b));
+      sorted.forEach((tab, index) => {
+        const next = section.querySelectorAll(':scope > button[role="tab"]')[index];
+        if (next !== tab) section.insertBefore(tab, next);
+      });
+    });
+    const visible = sections.some(el => !el.hidden);
+    root.dataset.glDock = !visible && !accessory ? "empty" : minimized && visible ? "inline" : "expanded";
+    tabs.refresh(selection);
+    if (refocus) {
+      const current = root.querySelector('[role="tab"][aria-selected="true"]');
+      (current || accessory?.querySelector("button, a, input, [tabindex]"))?.focus({preventScroll: true});
+    }
+  }
+  update({order});
+  return {get value() { return tabs.value; }, get selection() { return selection; },
+    get placement() { return root.dataset.glDock; }, update,
+    destroy() {
+      destroyed = true;
+      tabs.destroy();
+      root.removeEventListener("click", reselect);
+      delete root.dataset.glDock;
+    }};
 }
 
 export function mountNavigationStack(root, onChange = () => {}) {

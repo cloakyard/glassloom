@@ -18,7 +18,7 @@ export {mountPreferences} from "./preferences.mjs";
 export {mountLibrary} from "./library.mjs";
 export {mountSearch} from "./search.mjs";
 export {mountLibrarySettings} from "./library-settings.mjs";
-export {mountTabs, mountNavigationStack, mountSplitView, mountInspector} from "./navigation.mjs";
+export {mountTabs, mountTabDock, mountNavigationStack, mountSplitView, mountInspector} from "./navigation.mjs";
 export {mountSplitPanes, mountArrangement, arrangementFrames} from "./panes.mjs";
 export {mountForEach, mountTree, mountLazyCollection, mountLazyPicker} from "./collections.mjs";
 export {mountViewThatFits, mountGeometryReader, readGeometry} from "./adaptive.mjs";

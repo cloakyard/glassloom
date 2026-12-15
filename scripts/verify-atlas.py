@@ -254,5 +254,44 @@ def verify(folder, host):
     return result
 
 
+def web(folder, scale):
+    """Reuse the desktop chart masks and tab geometry for the Web tour."""
+    from studio_capture import load
+    reference = load(ARCHIVE / "mac/results.json")
+    frames = {}
+    centers, edges, placements = [], [], set()
+    for step in STEPS[STEPS.index("route"):STEPS.index("compactwrap")+1]:
+        frame = rgb(folder/(step+".png"))
+        assert frame.shape == (512*scale, 704*scale, 3), (step, frame.shape)
+        page, enabled = destination(step), options(step)
+        names = TABS[:2] if "Hide" in enabled else TABS.copy()
+        if "Swap" in enabled:
+            names[:2] = reversed(names[:2])
+        center = check_bar(frame, scale, step, names, TABS[page], enabled)
+        centers.append(abs(center-reference["selectedTabCenterXPt"][step]))
+        if page:
+            chart = check_chart(frame, scale, step, page, enabled)
+            recorded = reference["charts"][step]
+            assert chart["placement"] == recorded["placement"], step
+            placements.add(chart["placement"])
+            edges.append(max(abs(a-b) for a, b in zip(chart["primaryLeftRightBottomPt"], recorded["primaryLeftRightBottomPt"])))
+        if step in ("clear", "frost"):
+            frames[step] = frame
+    assert max(centers) <= 4 and max(edges) <= 3, (centers, edges)
+    changes = {}
+    for name, box in [("bar", (38, 400, 660, 452)), ("detail", (480, 125, 667, 365))]:
+        a, b = (crop(frames[s], scale, box).astype(np.int16) for s in ("clear", "frost"))
+        changes[name] = float((abs(a-b).max(2) > 12).sum())/scale**2
+        assert changes[name] > 700, (name, changes)
+    return dict(states=len(centers), charts=len(edges), placements=sorted(placements),
+                max_center_error_pt=max(centers), max_edge_error_pt=max(edges), changed_area_pt2=changes)
+
+
 if __name__ == "__main__":
-    run(ARCHIVE, verify)
+    import sys
+    if sys.argv[1:2] == ["--web"]:
+        import json
+        from pathlib import Path
+        print(json.dumps(web(Path(sys.argv[2]), int(sys.argv[3]))))
+    else:
+        run(ARCHIVE, verify)

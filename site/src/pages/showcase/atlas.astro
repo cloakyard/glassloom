@@ -1,0 +1,218 @@
+---
+import Frame from "../../layouts/Frame.astro";
+import journal from "../../../../crates/glassloom/examples/quill/note.txt?raw";
+import "../../../../ports/web/layout.css";
+const sections = [["Logbook", ["Notes", "Route"]], ["Forecast", ["Weather", "Tides"]]] as const;
+const options = ["Mini", "Swap", "Hide", "Slim", "Overlay", "Flip", "Frost"];
+---
+<Frame title="Atlas" description="Plan a coastal walk with a journal, grouped tabs and a glass detail pane that adapts to the available space.">
+  <header class="air-page-intro">
+    <h1>Atlas</h1>
+    <p class="air-page-lede">Follow the coast from North pier. Change stops, check the tides and keep a journal as the map and glass controls move.</p>
+  </header>
+  <noscript>Enable JavaScript to try the coastal guide.</noscript>
+  <div id="study" hidden>
+    <section id="atlas" aria-label="Coastal walk">
+      <canvas id="art" aria-hidden="true"></canvas>
+      <canvas id="glass" aria-hidden="true" hidden></canvas>
+      <header><strong>Atlas &nbsp; / &nbsp; Coastal walk</strong><span id="status"></span></header>
+      <div class="options" role="group" aria-label="Layout">
+        {options.map(label => <button id={label.toLowerCase()} aria-pressed="false">{label}</button>)}
+      </div>
+      <div class="pages">
+        <div id="log" role="tabpanel" aria-labelledby="notes" hidden>
+          <textarea aria-label="Journal" id="journal" spellcheck="false">{journal.trimEnd()}</textarea>
+        </div>
+        {["route", "weather", "tides"].map((key, i) =>
+          <div id={key+"-page"} class="chart" role="tabpanel" aria-labelledby={key} hidden={i !== 0}>
+            <div class="coast"><span></span><strong></strong></div>
+            <div class="info"><span></span><strong></strong></div>
+          </div>)}
+      </div>
+      <div id="dock">
+        <div data-gl-accessory>
+          <span id="stop"></span>
+          <button id="next">Next stop</button>
+          <span>Coastal walk &nbsp; · &nbsp; 4 km</span>
+        </div>
+        {sections.map(([title, names]) =>
+          <div role="tablist" aria-label={title} data-gl-section={title}>
+            {names.map(name =>
+              <button role="tab" id={name.toLowerCase()} aria-controls={name === "Notes" ? "log" : name.toLowerCase()+"-page"}
+                aria-selected={name === "Route" ? "true" : "false"}>{name}</button>)}
+          </div>)}
+      </div>
+    </section>
+    <div class="report"><span id="placement" role="status"></span><span id="renderer"></span></div>
+    <p>Choose Slim to narrow the chart, then Overlay and Flip to move the detail across it. Mini moves Next stop beside the tabs. Frost changes the glass on both surfaces.</p>
+    <p>Swap moves Route before Notes. Hide removes the Forecast section. Bring Forecast back to restore a hidden selection. Edits to the journal last until you reload.</p>
+    <div class="air-page-actions">
+      <a href="/showcase/studies/#atlas">Desktop recordings</a>
+      <a href="/source/web-atlas.txt">Browser measurements</a>
+    </div>
+  </div>
+</Frame>
+<script>
+  import {mountArrangement} from "../../../../ports/web/panes.mjs";
+  import {mountTabDock} from "../../../../ports/web/navigation.mjs";
+  import {mountSurface, shapeLayer} from "../../../../ports/web/surface.mjs";
+  import shader from "../../../../shaders/glass.wgsl?raw";
+
+  const get = (id: string) => document.getElementById(id)!;
+  const atlas = get("atlas"), dock = get("dock"), journal = get("journal") as HTMLTextAreaElement;
+  const art = get("art") as HTMLCanvasElement, canvas = get("glass") as HTMLCanvasElement;
+  const charts = [...atlas.querySelectorAll<HTMLElement>(".chart")];
+  const active = (id: string) => get(id).getAttribute("aria-pressed") === "true";
+  const stops = ["North pier", "Blue cove", "South steps"];
+  const palettes = [["#166691", "#95dbea"], ["#8d3b48", "#ffba84"], ["#353875", "#a1b5ff"]];
+  const facts = [
+    [["First leg", "2.4 km"], ["Second leg", "1.6 km"], ["Return", "4.0 km"]],
+    [["Light wind", "18 °C"], ["Clear sky", "21 °C"], ["Low cloud", "16 °C"]],
+    [["High water", "3.1 m"], ["Falling", "2.2 m"], ["Low water", "0.8 m"]],
+  ];
+  let stop = 0;
+  function paintBackdrop(el: HTMLCanvasElement) {
+    const ctx = el.getContext("2d")!;
+    const box = el.getBoundingClientRect(), w = box.width, h = box.height;
+    ctx.save();
+    ctx.scale(el.width/w, el.height/h);
+    const wash = ctx.createLinearGradient(0, .28*h, w, .69*h);
+    for (const [at, color] of [[0, "#89d7c7"], [.43, "#dae4fa"], [.7, "#efd9c7"], [1, "#ffbb8e"]] as const) {
+      wash.addColorStop(at, color);
+    }
+    ctx.fillStyle = wash;
+    ctx.fillRect(0, 0, w, h);
+    const index = charts.findIndex(chart => !chart.hidden);
+    if (index >= 0) {
+      const rect = charts[index].firstElementChild!.getBoundingClientRect();
+      const width = rect.width, height = rect.height;
+      ctx.translate(rect.left - box.left, rect.top - box.top);
+      ctx.beginPath();
+      ctx.rect(0, 0, width, height);
+      ctx.clip();
+      const sky = ctx.createLinearGradient(0, 0, width * .9, height);
+      sky.addColorStop(0, palettes[index][0]);
+      sky.addColorStop(1, palettes[index][1]);
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, width, height);
+      ctx.beginPath();
+      ctx.arc(width - 64, 52, 30, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffe7a9";
+      ctx.fill();
+      ctx.scale(width, height);
+      ["#82dacf", "#308f9e", "#155e78", "#143e5b"].forEach((ink, i) => {
+        const base = .55 + i*.113 - stop*.032, rise = i%2 ? -.18 : .27;
+        ctx.beginPath();
+        ctx.moveTo(0, base);
+        ctx.bezierCurveTo(.21, base+rise, .3, base-rise, .54, base);
+        ctx.bezierCurveTo(.72, base+rise, .84, base-rise, 1, base);
+        ctx.lineTo(1, 1);
+        ctx.lineTo(0, 1);
+        ctx.fillStyle = ink;
+        ctx.fill();
+      });
+    }
+    ctx.restore();
+  }
+  get("study").hidden = false;
+  const tabs = mountTabDock(dock, {onChange: refresh});
+  const finish = () => ({strength: active("frost") ? 1 : 0});
+  const cards = charts.map(chart => chart.lastElementChild as HTMLElement);
+  const surface = mountSurface({art, canvas, shader, paintBackdrop,
+    layers: [...cards, dock].map(target => shapeLayer(target, finish)),
+    onState({mode}: {mode: string}) { get("renderer").textContent = mode; }});
+  function redraw() {
+    const visible = charts.find(chart => !chart.hidden);
+    get("placement").textContent = (visible?.dataset.glArrangement ?? "journal") + " · " + tabs.placement + " accessory";
+    surface.invalidate();
+  }
+  const layouts = charts.map(chart => mountArrangement(chart, {gap: 12, fraction: .32,
+    primary: {width: 300, height: 158}, secondary: {width: 160, height: 92}, onChange: redraw}));
+  function refresh() {
+    const compact = tabs.placement === "inline";
+    get("stop").textContent = compact ? (stop+1) + "/3" : "0" + (stop+1) + "   " + stops[stop];
+    charts.forEach((chart, i) => {
+      const coast = chart.firstElementChild!;
+      coast.firstElementChild!.textContent = get(chart.getAttribute("aria-labelledby")!).textContent + "   /   0" + (stop+1);
+      coast.lastElementChild!.textContent = stops[stop];
+      cards[i].firstElementChild!.textContent = facts[i][stop][0];
+      cards[i].lastElementChild!.textContent = facts[i][stop][1];
+    });
+    redraw();
+  }
+  atlas.querySelectorAll<HTMLButtonElement>(".options button").forEach(button => {
+    button.addEventListener("click", () => {
+      button.setAttribute("aria-pressed", String(!active(button.id)));
+      atlas.toggleAttribute("data-slim", active("slim"));
+      atlas.toggleAttribute("data-frost", active("frost"));
+      tabs.update({minimized: active("mini"), hiddenSections: active("hide") ? ["Forecast"] : [],
+        order: active("swap") ? ["route"] : []});
+      layouts.forEach((layout, i) => {
+        charts[i].dir = active("flip") ? "rtl" : "ltr";
+        layout.update({overlay: active("overlay")});
+      });
+      refresh();
+    });
+  });
+  get("next").addEventListener("click", () => { stop = (stop+1) % stops.length; refresh(); });
+  function count() { get("status").textContent = (journal.value.match(/\S+/gu)?.length ?? 0) + " words"; }
+  journal.addEventListener("input", count);
+  count();
+  refresh();
+</script>
+<style>
+  .air-page-intro { padding-block: clamp(16px, 3vw, 36px); }
+  #study { max-width: 704px; margin-inline: auto; padding-bottom: 48px; font-size: var(--air-text-body); color: var(--air-ink-secondary); }
+  #atlas {
+    display: grid; grid-template-columns: minmax(0, 1fr); position: relative; isolation: isolate;
+    grid-template-rows: 46px 54px minmax(0, 1fr) auto; height: 512px; padding: 0 24px 16px;
+    color: #153349; font-size: 14px; border-radius: 20px; overflow: clip; background: #dae4fa;
+    --gl-header-height: 22px; --gl-tab-height: 32px;
+  }
+  #atlas header, .report { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+  #atlas header { background: #f2f4f5; margin-inline: -24px; padding-inline: 24px; }
+  #atlas header strong { font-size: 18px; }
+  .report { margin-top: 14px; text-transform: capitalize; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+  button { font: inherit; color: inherit; cursor: pointer; min-width: 0; border: 0; background: #ffffffad; padding: 4px 8px; border-radius: 14px; }
+  button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+  .options { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; justify-content: center; }
+  .options button { min-width: 68px; }
+  [aria-pressed="true"], [role=tab][aria-selected=true] { color: white; background: #115daf; }
+  .pages { min-height: 0; margin-bottom: 8px; }
+  .chart, #log { width: 100%; height: 100%; margin-inline: auto; }
+  #atlas[data-slim] .chart { max-width: 316px; }
+  #log:not([hidden]) { display: grid; padding: 20px 32px; border-radius: 14px; background: #ffffffaa; }
+  textarea { font: 14px/17px system-ui; color: #153349; background: white; width: 100%; min-width: 0; height: 100%; padding: 5px; resize: none; }
+  .coast { padding: 18px 22px; color: white; text-align: left; text-shadow: 0 1px 5px #1239; }
+  .coast > * { direction: ltr; }
+  .coast strong { display: block; font-size: 27px; line-height: 1.3; }
+  #dock, .info {
+    background: #f1f5f7; box-shadow: inset 0 0 0 1px #ffffff66, 0 3px 15px #17243212;
+    color: #153349; transition: none;
+  }
+  #glass:not([hidden]) ~ .pages .info, #glass:not([hidden]) ~ #dock { background: #ffffffe0; }
+  #atlas:not([data-frost]) #glass:not([hidden]) ~ .pages .info,
+  #atlas:not([data-frost]) #glass:not([hidden]) ~ #dock { background: #ffffff59; }
+  #atlas:not([data-frost]) #glass[hidden] ~ .pages .info, #atlas:not([data-frost]) #glass[hidden] ~ #dock { background: #e3eafa; }
+  .info { display: grid; align-content: center; text-align: center; border-radius: 14px; }
+  .info strong { font-size: 24px; }
+  #dock [role=tab]:not([aria-selected=true]) { background: #76839820; }
+  #dock [role=tab] { padding: 2px; }
+  [data-gl-accessory] { display: flex; gap: 5px; align-items: center; justify-content: center; font-size: 13px; }
+  [data-gl-accessory] span { flex: 1; text-align: center; }
+  #next { width: 94px; min-height: 28px; }
+  [data-gl-dock=inline] [data-gl-accessory] span:first-child { flex: none; }
+  [data-gl-dock=inline] [data-gl-accessory] span:last-child { display: none; }
+  @media(max-width: 752px) {
+    #atlas { grid-template-rows: auto auto minmax(0, 1fr) auto; height: 590px; padding: 0 10px 10px; }
+    #atlas header { padding-block: 10px; }
+    .options { padding-block: 10px; }
+    #log:not([hidden]) { padding: 8px; }
+    #dock [data-gl-accessory] { overflow-wrap: anywhere; }
+    #dock[data-gl-dock=inline] [data-gl-accessory] { flex-direction: column; }
+    #next { max-width: 100%; width: auto; padding-inline: 4px; }
+    .coast { padding: 12px; }
+    .coast strong { font-size: 20px; }
+  }
+</style>

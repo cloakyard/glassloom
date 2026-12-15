@@ -452,3 +452,38 @@
   inset-block-start: auto;
 }
 [data-gl-arrangement] > :last-child { z-index: 1; }
+
+/* Keep one live accessory, including its focus, in either placement. */
+[data-gl-dock]:not([hidden]) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 var(--gl-section-gap, 8px);
+  padding: var(--gl-dock-padding, 6px);
+  border-radius: var(--gl-dock-radius, 16px);
+  min-width: 0;
+}
+[data-gl-dock="empty"]:not([hidden]) { display: none; }
+[data-gl-dock] > [data-gl-accessory] { flex: 1 0 100%; min-width: 0; min-height: var(--gl-accessory-height, 40px); }
+[data-gl-dock="inline"] > [data-gl-accessory] { order: 1; flex: 1; min-height: 0; }
+[data-gl-dock] > [data-gl-section]:not([hidden]) {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: 0 var(--gl-tab-gap, 3px);
+  flex-wrap: wrap;
+}
+[data-gl-dock="expanded"] > [data-gl-section]::before {
+  content: attr(aria-label);
+  flex: 0 0 100%;
+  text-align: center;
+  font-size: .75em;
+  line-height: var(--gl-header-height, 22px);
+}
+[data-gl-dock] [data-gl-section] > [role=tab] {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--gl-tab-height, 32px);
+  overflow-wrap: anywhere;
+  border-radius: var(--gl-tab-radius, 10px);
+}

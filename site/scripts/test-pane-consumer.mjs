@@ -74,3 +74,41 @@ export async function checkPaneConsumer(page, src) {
     savedSize: 248, invalid: false, reset: 259.5, clean: [2, false, true],
     placements: ["beside", "below", "trailing overlay", "bottom overlay", "beside"], cover: [472, 0, true, true]});
 }
+
+export async function checkDockConsumer(page, src) {
+  const result = await page.evaluate(async src => {
+    const {mountTabDock} = await import(src);
+    const root = document.body.appendChild(document.createElement("div"));
+    root.innerHTML = '<div data-gl-accessory><button>Next</button></div>' +
+      [["log", ["a", "b", "c"]], ["more", ["d"]]].map(([key, ids]) =>
+        '<div role="tablist" data-gl-section="' + key + '" aria-label="' + key + '">' +
+        ids.map(id => '<button role="tab" id="' + id + '" aria-controls="panel-' + id + '">' + id + '</button>').join("") +
+        '</div>').join("");
+    const panels = document.body.appendChild(document.createElement("div"));
+    panels.innerHTML = [..."abcd"].map(id => '<div role="tabpanel" id="panel-' + id + '"></div>').join("");
+    const changes = [];
+    const dock = mountTabDock(root, {selection: "d", onChange: key => changes.push(key)});
+    const focus = () => document.activeElement.id;
+    document.getElementById("d").focus();
+    dock.update({hiddenSections: ["more"], order: ["unknown", "b"], minimized: true});
+    const hidden = [dock.value, dock.selection, focus(), dock.placement];
+    dock.update({hiddenSections: []});
+    const shown = [dock.value, focus(), panels.querySelector(":not([hidden])").id];
+    dock.update({hiddenSections: ["more"]});
+    document.getElementById("b").click();
+    dock.update({hiddenSections: []});
+    const chosen = [dock.value, dock.selection, focus()];
+    root.dir = "rtl";
+    document.activeElement.dispatchEvent(new KeyboardEvent("keydown", {key: "ArrowLeft", bubbles: true}));
+    const next = [dock.value, focus()];
+    dock.update({hiddenSections: ["log", "more"]});
+    const empty = [dock.placement, panels.querySelectorAll(":not([hidden])").length, document.activeElement.textContent];
+    dock.destroy();
+    document.getElementById("c").click();
+    root.remove();
+    panels.remove();
+    return {hidden, shown, chosen, next, empty, changes};
+  }, src);
+  assert.deepEqual(result, {hidden: ["b", "d", "b", "inline"], shown: ["d", "d", "panel-d"],
+    chosen: ["b", "b", "b"], next: ["a", "a"], empty: ["expanded", 0, "Next"], changes: ["b", "a"]});
+}
