@@ -3,7 +3,7 @@ import Frame from "../../layouts/Frame.astro";
 import report from "../../../../evidence/web/glass/results.json";
 const locks = [["drop", "Drop", "D"], ["sound", "All sounds", "A"], ["previews", "Previews", "V"], ["section", "Both alerts", "B"]];
 ---
-<Frame title="Glassloom on the Web" description="Try a WebGPU glass surface and keyboard navigation in a live Settings form.">
+<Frame title="Glassloom on the Web" description="Try WebGPU or WebGL 2 glass and keyboard navigation in a live Settings form.">
   <header class="air-page-intro">
     <h1>Glassloom on the Web</h1>
     <p class="air-page-lede">Try the same sound picker and volume controls as the desktop Settings study. Your changes stay on this page.</p>
@@ -57,13 +57,14 @@ const locks = [["drop", "Drop", "D"], ["sound", "All sounds", "A"], ["previews",
   </section>
   <section class="notes">
     <h2>What this tests</h2>
-    <p>The WebGPU preview uses Glassloom’s portable shader on a painted backdrop. The text and controls remain in the browser. An opaque surface keeps the form usable when WebGPU is unavailable or transparency is reduced.</p>
+    <p>Glassloom draws the backdrop with WebGPU or WebGL 2. The text and controls stay in the browser. The form stays usable on an opaque surface if rendering fails or you reduce transparency.</p>
     <p>In {Object.keys(report.frames).length} software-rendered Chromium captures, the largest mean RGB difference from SwiftUI was {report.maxima.swiftui_interior.toFixed(2)} out of 255 inside the lens and {report.maxima.swiftui_rim.toFixed(2)} along the rim. These measurements cover Clear and Regular capsules. Hardware and assistive technology checks remain open.</p>
     <div class="study-links">
       <a href="/showcase/library/">Try the Place Library</a>
       <a href="/showcase/studies/#preferences">Desktop recordings</a>
       <a href="/source/glass.wgsl.txt">Shared shader</a>
-      <a href="/source/web-glass.txt">Optical results</a>
+      <a href="/source/web-glass.txt">WebGPU results</a>
+      <a href="/source/web-webgl.txt">WebGL 2 results</a>
       <a href="/source/web-preferences.txt">Browser controls</a>
       <a href="/showcase/layers/">Glass in motion</a>
       <a href="/roadmap/#web">Web roadmap</a>

@@ -13,20 +13,28 @@ python3 -m http.server 4321 --bind 127.0.0.1 --directory ./volume-demo
 
 Open [the volume slider](http://127.0.0.1:4321/). To integrate it, copy the generated `glassloom-<hash>` folder beside your application. Follow the import in the generated `app.mjs`. The [example](example/app.mjs) imports `mountSurface` and `loadShader`. The builder fills in the versioned path. Serve the directory over HTTPS or localhost with `text/css` for `.css` and a JavaScript MIME type for `.mjs`. Keep all files together. The folder name changes when a module, stylesheet or shader changes. The loader resolves the shader relative to the module and checks its full SHA-256 digest using Fetch integrity.
 
-[The host](surface.mjs) accepts separate background and output canvases, a DOM target, a drawing function and a material function. Pass `shader: loadShader` to load the file only when a GPU adapter and canvas context are available. A material supplies at least a radius in CSS pixels. Call `invalidate()` after a backdrop, position or finish change and `destroy()` when removing the view. Size and appearance changes update automatically. The host keeps the output hidden on failure. Give the foreground an opaque default fill.
+[The host](surface.mjs) accepts separate background and output canvases, a DOM target, a drawing function and a material function. Pass `shader: loadShader` to load the file only after acquiring a rendering context. A material supplies at least a radius in CSS pixels. Call `invalidate()` after a backdrop, position or finish change and `destroy()` when removing the view. Size and appearance changes update automatically. The host keeps the output hidden on failure. Give the foreground an opaque default fill.
 
 ### Browser support
 
 | Recorded engine | Tested behaviour |
 | --- | --- |
-| Chromium 160 | WebGPU on SwiftShader, forced opaque mode, shader integrity failure and recovery after explicit device destruction in Settings. |
-| Firefox 162 and WebKit 27.2 | Opaque controls with WebGPU disabled. Hardware acceleration on these engines remains unverified. |
+| Chromium 160 | WebGPU and WebGL 2 on SwiftShader, opaque mode, shader integrity failure, WebGPU device replacement and recovery from WebGL context loss. |
+| Firefox 162 and WebKit 27.2 | Opaque controls with both GPU APIs disabled. Hardware acceleration on these engines remains unverified. |
 
 The [consumer test](../../site/scripts/test-web-consumer.mjs) builds twice in a fresh temporary directory and compares every output byte. It serves only the generated files under a nested path. On Chromium the test adds a newline to otherwise valid WGSL. Integrity checking rejects the response, the panel stays opaque and ArrowRight still changes 50% to 51%. The three forced opaque runs issue zero shader requests. [Recorded versions and results](../../evidence/web/consumer.json)
 
+### Renderer selection and recovery
+
+On secure pages, `mountSurface` requests the default WebGPU adapter and tries the compatibility level once if the first request returns null. When both return null or the browser has no WebGPU API, the host loads [WebGL 2](webgl.mjs) on demand. A rejected adapter request, shader integrity failure or failed WebGPU device setup leaves the controls opaque. Set `webgl: false` to disable the additional renderer. The lower-level `createGlassRenderer` uses WebGPU only.
+
+Both renderers use the same material bytes, clipping and layer order. WebGL 2 requires the exact shared shader. The builder checks its SHA-256 against [the generated GLSL](glass-glsl.mjs) and the browser checks the loaded source again before compiling. To change the optics, edit [glass.wgsl](../../shaders/glass.wgsl), install `naga-cli` 31.0.1 and run `python3 scripts/webgl-shader.py` from the repository root. Use `--check` to verify the generated file. Consumers need only the built files.
+
+Read `onState.backend` for the active renderer (`"WebGPU"`, `"WebGL 2"` or `null` while opaque or starting). `webgpuReason` records why the host tried WebGL 2. When the browser loses the WebGL context the host shows the opaque controls until the restore event. The host rebuilds the renderer from the current control values.
+
 ### Diagnose an opaque surface
 
-Open the generated `check-gpu.html` on the affected device in the same way as the demo. It works offline. The first rows report the address scheme, secure context and API availability. The check then requests an adapter and device, draws a green pixel into a WebGPU canvas, reads it back and compiles the embedded glass shader. A dash means the step was skipped. A successful check still leaves the app’s texture copies, layer composition and visible output to verify.
+Open the generated `check-gpu.html` on the affected device in the same way as the demo. It works offline and checks WebGPU only. “No adapter offered” can appear here while the demo renders glass through WebGL 2. The first rows report the address scheme, secure context and API availability. The check then requests an adapter and device, draws a green pixel into a WebGPU canvas, reads it back and compiles the embedded glass shader. A dash means the step was skipped. A successful check still leaves the app’s texture copies, layer composition and visible output to verify.
 
 Music library, Almanac, Settings and the standalone example display the reason below the renderer status. To show the same message in another app, pass a dedicated, initially hidden element such as `<small id="diagnostic" role="status" hidden></small>` to `mountSurface` as `diagnostic: document.getElementById("diagnostic")`. For a custom or translated message, read `reason` and `detail` in `onState`. A successful draw, a user-selected opaque surface and reduced transparency all have a null failure reason.
 
@@ -38,10 +46,13 @@ Music library, Almanac, Settings and the standalone example display the reason b
 | `canvas`, `device-request` | Use a separate output canvas and check device availability. |
 | `shader-load`, `pipeline` | Check the versioned shader response and digest, then the browser’s shader compilation messages. |
 | `draw`, `gpu-error`, `device-lost` | Check texture dimensions, the backdrop source and the device error in the console. |
+| `webgl-context`, `webgl-pipeline`, `webgl-draw` | Check WebGL 2 availability, shader compilation and texture limits. Use a fresh output canvas for each surface. |
+| `webgl-source` | Rebuild the generated GLSL and ship it with its matching WGSL. A custom WGSL shader needs a matching translation. |
+| `webgl-lost` | Continue using the opaque controls while the browser restores the context. |
 
-On Android, a downloaded HTML page may open under `content://`. Glassloom checks the browser’s actual secure-context flag. If the default adapter request returns null, it tries the WebGPU compatibility feature level once. A rejected request ends setup immediately. This uses the same shader and leaves the browser’s adapter restrictions in force.
+On Android, a downloaded HTML page may open under `content://`. Glassloom checks the browser’s actual secure-context flag. A secure page with the WebGPU API can still receive two null adapter responses. That happens before the glass shader runs.
 
-The [standalone checks](../../site/scripts/test-gpu-fallbacks.mjs) exercise an HTTP origin and simulated failures on a phone-sized Chromium viewport. For the [compatibility result](../../evidence/web/consumer.json), the test withholds the first adapter and passes the compatibility request to Chromium on SwiftShader. Hardware and Android Chrome still need a device run.
+The [standalone checks](../../site/scripts/test-gpu-fallbacks.mjs) exercise an HTTP origin and simulated failures on a phone-sized Chromium viewport. For the [compatibility result](../../evidence/web/consumer.json), the test withholds the first adapter and passes the compatibility request to Chromium on SwiftShader. With both adapter responses withheld, the slider rendered through WebGL 2 and retained an edit across a simulated context loss. Hardware and mobile browsers still need device runs.
 
 ## Lay out a glass control
 
@@ -391,7 +402,7 @@ The [40-state replay](../../evidence/web/palette.json) measures content rectangl
 
 ## Draw a surface
 
-Place a WebGPU output canvas between the backdrop and the HTML controls. Keep the controls on an opaque background until the first draw succeeds. Supply an origin-clean, opaque canvas or ImageBitmap. The renderer cannot sample arbitrary elements behind a page.
+For direct WebGPU integration, place an output canvas between the backdrop and the HTML controls. Keep the controls on an opaque background until the first draw succeeds. Supply an origin-clean, opaque canvas or ImageBitmap. The renderer cannot sample arbitrary elements behind a page.
 
 ```js
 import {createGlassRenderer} from "./ports/web/glass.mjs";
@@ -572,6 +583,8 @@ Use the site's pinned Node tools and Playwright browsers. Run these commands fro
 ```sh
 python3 scripts/verify-web-glass.py
 python3 scripts/verify-web-glass.py --capture
+python3 scripts/verify-web-glass.py --webgl
+python3 scripts/verify-web-glass.py --webgl --capture
 python3 scripts/verify-web-motion.py
 python3 scripts/verify-web-motion.py --capture
 cd site
@@ -580,7 +593,7 @@ npm run verify
 npm run preview -- --host 127.0.0.1 --port 4321
 ```
 
-In a second terminal inside `site`, run `SITE_URL=http://127.0.0.1:4321 npm run test:web -- --webgpu`. Omit `--webgpu` to force the opaque fallback on all three engines. Only the isolated Chromium comparison uses test flags to request software WebGPU. The published page uses normal feature detection. To refresh evidence after a deliberate review, add `--write` to the capture, consumer and WebGPU test commands.
+In a second terminal inside `site`, run `SITE_URL=http://127.0.0.1:4321 npm run test:web -- --webgpu`. Omit `--webgpu` to force the opaque fallback on all three engines. The isolated Chromium run uses software rendering and repeats the overlap check with both WebGPU adapters withheld. The published page uses normal feature detection. To refresh evidence after a deliberate review, add `--write` to the capture, consumer and WebGPU test commands.
 
 To repeat the Linux input runs from `site`, serve the built page on loopback and install headed Playwright browsers, Xvfb, xdotool, xprop and dbus-run-session. The speech checks need Orca and AT-SPI in English. The folder, toolbar, split, table, calendar and search checks also need Python with PyGObject and AT-SPI. The last two commands need `fcitx5-remote`, Fcitx 5 with XIM, Classic UI and Pinyin, the GTK XIM module and Python with PyGObject and AT-SPI. Set `ATSPI_PYTHON` if needed. Each run creates a private display, session bus and home directory. Override the headed executables with `GLASS_CHROMIUM` or `GLASS_WEBKIT` if needed. Add `--write` to refresh the corresponding record.
 
