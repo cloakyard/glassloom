@@ -17,15 +17,15 @@ async function useInputMethod(name) {
   assert.fail("Fcitx did not switch to " + name + " from " + remote("-n"));
 }
 
-async function replay(engine, origin, x) {
+async function replay(engine, origin, x, search) {
   const browser = await engine.launch({headless: false,
     executablePath: engine === chromium ? process.env.GLASS_CHROMIUM : undefined});
   try {
     const page = await browser.newPage({viewport: null});
-    await page.goto(new URL("/showcase/library/", origin).href);
-    const field = page.getByRole("searchbox", {name: "Find places"});
+    await page.goto(new URL(search ? "/showcase/search/" : "/showcase/library/", origin).href);
+    const field = page.getByRole(search ? "combobox" : "searchbox", {name: "Find places"});
     await field.waitFor();
-    x("windowfocus", "--sync", x("search", "--onlyvisible", "--name", "Place Library").split("\n").at(-1));
+    x("windowfocus", "--sync", x("search", "--onlyvisible", "--name", search ? "Place search" : "Place Library").split("\n").at(-1));
     await page.waitForFunction(() => document.hasFocus());
     await field.click();
     await field.evaluate(el => {
@@ -41,12 +41,19 @@ async function replay(engine, origin, x) {
     async function sample(name, command, value, expected, count) {
       x(command, "--delay", "115", value);
       await wait(440);
-      const state = await field.evaluate(el => ({
-        value: el.value, places: document.querySelectorAll('[role=option]:not([hidden])').length,
+      const state = await field.evaluate((el, search) => ({
+        value: el.value, places: document.querySelectorAll(search ? "#results li" : '[role=option]:not([hidden])').length,
+        ...(search && {suggestions: document.querySelectorAll("#suggestions [role=option]").length,
+          expanded: el.getAttribute("aria-expanded"), empty: !document.querySelector("[data-unavailable]").hidden}),
         focused: el === document.activeElement, events: window.changes.splice(0),
-      }));
+      }), search);
       assert(state.focused, name);
       assert.equal(state.places, count, engine.name() + " " + name + " " + JSON.stringify(state));
+      if (search) {
+        assert.equal(state.suggestions, expected === null ? 0 : count, name);
+        assert.equal(state.expanded, String(state.suggestions > 0), name);
+        assert.equal(state.empty, count === 0, name);
+      }
       if (expected === null) {
         assert(state.events.includes("compositionstart") && state.events.includes("preedit"));
         assert(!state.events.includes("compositionend"));
@@ -70,8 +77,9 @@ async function replay(engine, origin, x) {
     await wait(350);
     const firstUndo = await field.inputValue();
     if (firstUndo === "la中国") x("key", "ctrl+z");
-    await page.waitForFunction(() => document.querySelector("[data-count]").textContent === "3 places",
-      undefined, {timeout: 3000});
+    await page.waitForFunction(search => search
+      ? document.querySelectorAll("#results li").length === 3 && document.querySelectorAll("#suggestions [role=option]").length === 3
+      : document.querySelector("[data-count]").textContent === "3 places", search, {timeout: 3000});
     const undoText = await field.inputValue();
     assert(["l", "la"].includes(undoText), "Unexpected undo text " + undoText);
     console.log(engine.name(), "native undo stops", firstUndo, undoText);
@@ -83,7 +91,7 @@ async function replay(engine, origin, x) {
   }
 }
 
-export async function checkIME(origin, x) {
+export async function checkIME(origin, x, search = false) {
   // Reuse the same Pinyin dictionary and preedit configuration as the Linux toolbar replay.
   execFileSync(process.env.ATSPI_PYTHON || "python3", ["-c",
     "from toolbar_xim import configure; from pathlib import Path; configure(Path.home())"],
@@ -101,7 +109,7 @@ export async function checkIME(origin, x) {
     await wait(750);
     assert.equal(server.exitCode, null, "Fcitx failed to start");
     const report = {inputMethod: "Fcitx 5 Pinyin, GTK XIM, Xvfb", browsers: {}};
-    for (const engine of [firefox, chromium]) report.browsers[engine.name()] = await replay(engine, origin, x);
+    for (const engine of [firefox, chromium]) report.browsers[engine.name()] = await replay(engine, origin, x, search);
     return report;
   } finally {
     server.kill();

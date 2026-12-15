@@ -14,9 +14,10 @@ assert(["localhost", "127.0.0.1"].includes(origin.hostname), "Serve the local sh
 const x = (...args) => execFileSync("xdotool", args, {encoding: "utf8"}).trim();
 const key = chord => x("key", "--clearmodifiers", chord);
 const folders = process.argv.includes("--folders");
-const output = new URL("../../evidence/web/" + (folders ? "folder-access" : "access") + ".json", import.meta.url);
+const search = process.argv.includes("--search");
+const output = new URL("../../evidence/web/" + (folders ? "folder-access" : search ? "search-access" : "access") + ".json", import.meta.url);
 
-async function isolated() {
+async function isolated(engine) {
   const dir = await mkdtemp(join(tmpdir(), "glassloom-reader-"));
   const display = spawn("Xvfb", ["-displayfd", "1", "-screen", "0", "1440x1000x24", "-nolisten", "tcp"]);
   try {
@@ -28,8 +29,11 @@ async function isolated() {
       XDG_DATA_HOME: join(dir, ".local/share"), GSETTINGS_BACKEND: "memory", ACCESSIBILITY_ENABLED: "1",
       GTK_A11Y: "atspi", MOZ_ACCESSIBILITY_ATK: "1"};
     for (const name of ["AT_SPI_BUS_ADDRESS", "DBUS_SESSION_BUS_ADDRESS", "WAYLAND_DISPLAY", "NO_AT_BRIDGE"]) delete env[name];
-    execFileSync("dbus-run-session", ["--", process.execPath, process.argv[1], "--session", dir, ...process.argv.slice(2)],
+    const args = ["--", process.execPath, process.argv[1], "--session", dir, ...process.argv.slice(2)];
+    if (engine) args.push("--engine", engine.name());
+    execFileSync("dbus-run-session", args,
       {env, stdio: "inherit", timeout: 180000});
+    if (engine) return JSON.parse(await readFile(join(dir, "result.json"), "utf8"));
   } finally {
     display.kill();
     await rm(dir, {recursive: true, force: true, maxRetries: 3});
@@ -135,7 +139,7 @@ async function replay(engine, dir) {
   const reader = spawn("orca", ["--debug-file=" + debug], {stdio: "ignore"});
   const done = once(reader, "exit");
   const intervals = [];
-  let zoom, mask;
+  let zoom, mask, scopeEvidence;
   let browser;
   try {
     for (let i = 0; i < 80; i++) {
@@ -155,12 +159,15 @@ async function replay(engine, dir) {
         .catch(async () => assert.fail(name + " focused " + await page.evaluate(() => document.activeElement.outerHTML.slice(0, 94))));
       // GTK can emit the new accessible name after the focus event. Wait
       // before sending the next key so its speech cannot satisfy this step.
-      await wait(folders && engine === webkit ? 1600 : 740);
+      await wait((folders || search) && engine === webkit ? 1600 : 740);
       intervals.push({name, start, duration: Date.now() - start, label});
     }
     if (folders) {
       const {checkFolderAccess} = await import("./web-folder-access.mjs");
       mask = await checkFolderAccess({page, origin, x, key, step, webkit: engine === webkit});
+    } else if (search) {
+      const {checkSearchAccess} = await import("./web-search-access.mjs");
+      scopeEvidence = await checkSearchAccess({page, origin, x, key, step, webkit: engine === webkit});
     } else zoom = await libraryActions(page, engine, step);
     assert.equal(reader.exitCode, null);
   } finally {
@@ -195,19 +202,35 @@ async function replay(engine, dir) {
     console.log(engine.name(), name, matches[0]?.slice(0, 75) || "(no matching utterance)");
   }
   for (const [name, result] of Object.entries(steps)) assert(result.utterances.length, engine.name() + " missed " + name);
+  if (search) return {version: browser.version(), steps, ...scopeEvidence};
   if (folders) return {version: browser.version(), steps, mask};
   return {version: browser.version(), route: engine === webkit ? "Tab to search, type p, Down, Tab to Place actions, Space and Return" : "Down and Shift+F10",
     steps, zoom, reset: true};
 }
 
-if (process.argv[2] !== "--session") await isolated();
-else if (process.argv.includes("--ime")) {
+const engines = [chromium, firefox, webkit];
+const ime = process.argv.includes("--ime");
+if (process.argv[2] !== "--session") {
+  if (search && !ime) {
+    // A previous browser's accessibility session can divert the radio
+    // arrow keys in Firefox. Give each replay a fresh bus and reader.
+    const browsers = {};
+    for (const engine of engines) browsers[engine.name()] = await isolated(engine);
+    const report = {reader: execFileSync("orca", ["--version"], {encoding: "utf8"}).trim(),
+      environment: "Isolated Xvfb and AT-SPI per browser, opaque surfaces, generated speech text", browsers};
+    if (process.argv.includes("--write")) await writeFile(output, JSON.stringify(report, null, 2) + "\n");
+  } else await isolated();
+} else if (ime) {
   const {checkIME} = await import("./web-ime.mjs");
-  const report = await checkIME(origin, x);
-  if (process.argv.includes("--write")) await writeFile(new URL("ime.json", output), JSON.stringify(report, null, 2) + "\n");
+  const report = await checkIME(origin, x, search);
+  if (process.argv.includes("--write")) await writeFile(new URL(search ? "search-ime.json" : "ime.json", output), JSON.stringify(report, null, 2) + "\n");
+} else if (search) {
+  const engine = engines.find(type => type.name() === process.argv.at(-1));
+  const dir = process.argv[3];
+  await writeFile(join(dir, "result.json"), JSON.stringify(await replay(engine, dir)));
 } else {
   const report = {reader: execFileSync("orca", ["--version"], {encoding: "utf8"}).trim(),
     environment: "Xvfb, AT-SPI, opaque surfaces, generated speech text", browsers: {}};
-  for (const engine of [chromium, firefox, webkit]) report.browsers[engine.name()] = await replay(engine, process.argv[3]);
+  for (const engine of engines) report.browsers[engine.name()] = await replay(engine, process.argv[3]);
   if (process.argv.includes("--write")) await writeFile(output, JSON.stringify(report, null, 2) + "\n");
 }
