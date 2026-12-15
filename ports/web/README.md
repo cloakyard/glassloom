@@ -192,6 +192,42 @@ Use `.gl-inspector-layout` around the main content and a trailing `.gl-inspector
 
 The [collection comparison](../../evidence/web/collections.json) checks clipped tiles, grid spans, clicks and wheel reversal in light and dark appearances at 1× and 2×. The [edge comparison](../../evidence/web/scroll-bars.json) checks 31 states at 1× in each appearance, including right-to-left resizing. SwiftUI had Reduce Transparency enabled, so the native comparison covers row boundaries. The normal fades use the desktop checks. Run the Web suite to repeat both comparisons.
 
+## Edit a table
+
+Try the [music library](../../site/src/pages/showcase/table.astro) at `/showcase/table/`. Give the empty host a height and set `overflow-x: auto` if it can be narrower than the visible column minimums plus 37 CSS pixels. Load the package’s `layout.css` and import `mountTable` and `moveTableRow` from its `index.mjs`.
+
+```js
+let items = [
+  {id: "albums", label: "Albums", children: [
+    {id: "blue", label: "Blue Hour", tracks: 11},
+    {id: "echo", label: "Echo", tracks: 7},
+  ]},
+  {id: "dawn", label: "Dawn", tracks: 8},
+];
+const table = mountTable(document.querySelector("#music"), {
+  label: "Releases", items, expanded: ["albums"], multiple: true,
+  branchLabel: ({name, expanded}) => name + (expanded ? ", expanded" : ", collapsed"),
+  columns: [
+    {id: "label", label: "Title", width: 200, min: 100},
+    {id: "tracks", label: "Tracks", width: 100, min: 80, trailing: true},
+  ],
+  onMove(request) {
+    items = moveTableRow(items, request);
+    table.update(items);
+  },
+});
+```
+
+Use permanent nonempty string IDs, unique across the whole tree. Give each row a readable `label` or supply it through the first column. Columns read the property named by their ID unless you pass `value(item)`. Click a header to sort siblings, or call `table.update(items, {sort: {id: "tracks", descending: true}})`. Missing values stay last. Pass `{sort: null}` to restore the source order. Set `sortable: false` to omit a sort action. Use `min` and `max` to constrain pointer and keyboard resizing. `table.toggleColumn("tracks")` redistributes the width and keeps at least one column visible.
+
+`table.ids` returns every expanded ID in display order. `table.value` reports selection, cursor, expanded IDs, sort and fitted columns. Use `onChange(state)` for user changes. Shift extends a range and Control or Command toggles a row in multiple selection mode. A collapsed child remains selected. Replacing the data drops deleted IDs. `create(item)` builds a custom cell element and `patch(element, item)` updates it. A mounted cell keeps its element across moves. Store drafts in the app if they must survive scrolling out of view. The table uses 24 CSS pixel rows and mounts only rows that intersect the viewport.
+
+In manual order, Alt + Up or Down and a pointer drag request one move. Hold near an edge to scroll. Escape cancels and restores the original position. The app receives `{row, parent, before}` with `null` for the root or the end of the sibling group. Ignore a request to reject it. The helper copies the affected path and leaves invalid or unchanged orders alone. A folder moves with its subtree. Supply `actions(item)` returning `{label, disabled, run}` entries for a context menu. Use `table.adjacentMove(id, direction)` to check availability and `table.moveBy(id, direction)` to request the move, with −1 for up or 1 for down. Call `table.destroy()` when replacing the view.
+
+The [replay](../../evidence/web/table.json) uses the desktop step files and [table verifier](../../scripts/verify-table.py). It compares cell markers, selection, header dividers and scroll thumb bounds with SwiftUI, checks nine move callbacks, and compares the body immediately after five drops with a later frame. The [package test](../../site/scripts/test-table-consumer.mjs) checks a 10,000-row jump, editor focus, duplicate IDs, deletion, divider rollback and stable sorting. These runs cover single-row moves, two integer scales and a solid grid under a separate glass toolbar. Physical touch drags, column reordering, fractional scale and hardware WebGPU still need comparison.
+
+The grid keeps DOM focus while its active row changes. Each disclosure button exposes its expanded state. As in the folder browser, `branchLabel({id, name, expanded, count})` lets the host include a localized state or child count in the row name. The [Orca replay](../../evidence/web/table-access.json) compares generated speech with the selected row through disclosure, a jump to the last row and a return to the first. Chromium and Firefox also check the selected AT-SPI row at both ends. Orca can miss a name after a jump. In WebKitGTK it can defer the state until returning to the folder. The replay checks the native row and disclosure control before moving away.
+
 ## Resize two panes
 
 Try [Split workspace](../../site/src/pages/showcase/splits.astro) at `/showcase/splits/`. Import `mountSplitPanes` from the versioned module and load its stylesheet. Give a bounded container two children. The controller inserts a named, focusable separator between them. Nest another split in either child to build a workspace with more than two panes.
@@ -498,7 +534,7 @@ npm run preview -- --host 127.0.0.1 --port 4321
 
 In a second terminal inside `site`, run `SITE_URL=http://127.0.0.1:4321 npm run test:web -- --webgpu`. Omit `--webgpu` to force the opaque fallback on all three engines. Only the isolated Chromium comparison uses test flags to request software WebGPU. The published page uses normal feature detection. To refresh evidence after a deliberate review, add `--write` to the capture, consumer and WebGPU test commands.
 
-To repeat the Linux input runs from `site`, serve the built page on loopback and install headed Playwright browsers, Xvfb, xdotool, xprop and dbus-run-session. The first four commands need Orca and AT-SPI in English. The folder, toolbar and search checks also need Python with PyGObject and AT-SPI. The last two commands need `fcitx5-remote`, Fcitx 5 with XIM, Classic UI and Pinyin, the GTK XIM module and Python with PyGObject and AT-SPI. Set `ATSPI_PYTHON` if needed. Each run creates a private display, session bus and home directory. Override the headed executables with `GLASS_CHROMIUM` or `GLASS_WEBKIT` if needed. Add `--write` to refresh the corresponding record.
+To repeat the Linux input runs from `site`, serve the built page on loopback and install headed Playwright browsers, Xvfb, xdotool, xprop and dbus-run-session. The speech checks need Orca and AT-SPI in English. The folder, toolbar, split, table and search checks also need Python with PyGObject and AT-SPI. The last two commands need `fcitx5-remote`, Fcitx 5 with XIM, Classic UI and Pinyin, the GTK XIM module and Python with PyGObject and AT-SPI. Set `ATSPI_PYTHON` if needed. Each run creates a private display, session bus and home directory. Override the headed executables with `GLASS_CHROMIUM` or `GLASS_WEBKIT` if needed. Add `--write` to refresh the corresponding record.
 
 ```sh
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs
@@ -506,6 +542,7 @@ SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --folders
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --toolbar
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --atlas
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --splits
+SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --table
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --search
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --ime
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --ime --search

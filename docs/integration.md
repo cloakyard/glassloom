@@ -1180,6 +1180,8 @@ For the [native sidebar comparison](research.md#sidebar-selection-and-disclosure
 
 ## Build a table
 
+Try the [music library](../site/src/pages/showcase/table.astro) in a browser. Open Albums, sort by Tracks and switch to Manual order to move rows. The [Web integration guide](../ports/web/README.md) describes the JavaScript API, custom cells and how the app accepts or rejects a move.
+
 Keep the data and interaction state separate so a scroll or selection change can reuse the same rows. These APIs are on `dev` for the next 0.1.x release. Build from the checkout to try them.
 
 ```rust
