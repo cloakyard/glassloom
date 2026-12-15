@@ -16,7 +16,9 @@ const key = chord => x("key", "--clearmodifiers", chord);
 const folders = process.argv.includes("--folders");
 const search = process.argv.includes("--search");
 const toolbar = process.argv.includes("--toolbar");
-const fixture = folders ? "folder-access" : search ? "search-access" : toolbar ? "toolbar-access" : "access";
+const atlas = process.argv.includes("--atlas");
+const separate = search || toolbar || atlas;
+const fixture = atlas ? "atlas-access" : folders ? "folder-access" : search ? "search-access" : toolbar ? "toolbar-access" : "access";
 const output = new URL("../../evidence/web/" + fixture + ".json", import.meta.url);
 
 async function isolated(engine) {
@@ -161,7 +163,7 @@ async function replay(engine, dir) {
         .catch(async () => assert.fail(name + " focused " + await page.evaluate(() => document.activeElement.outerHTML.slice(0, 94))));
       // GTK and rebuilt menus can emit the new name after focus. Keep
       // the next key and its speech outside this interval.
-      await wait(toolbar || ((folders || search) && engine === webkit) ? 1600 : 740);
+      await wait(atlas || toolbar || ((folders || search) && engine === webkit) ? 1600 : 740);
       intervals.push({name, start, duration: Date.now() - start, label});
     }
     if (folders) {
@@ -170,6 +172,9 @@ async function replay(engine, dir) {
     } else if (search) {
       const {checkSearchAccess} = await import("./web-search-access.mjs");
       details = await checkSearchAccess({page, origin, x, key, step, webkit: engine === webkit});
+    } else if (atlas) {
+      const {checkAtlasAccess} = await import("./web-atlas-access.mjs");
+      details = await checkAtlasAccess({page, origin, x, key, step, engine: engine.name()});
     } else if (toolbar) {
       const {checkToolbarAccess} = await import("./web-toolbar-access.mjs");
       details = await checkToolbarAccess({page, origin, x, key, step, engine: engine.name()});
@@ -210,7 +215,7 @@ async function replay(engine, dir) {
     if (toolbar && details?.menuFocus?.[name]) assert.equal(details.menuFocus[name].name, result.target);
     else assert(result.utterances.length, engine.name() + " missed " + name);
   }
-  if (search || toolbar) return {version: browser.version(), steps, ...details};
+  if (separate) return {version: browser.version(), steps, ...details};
   if (folders) return {version: browser.version(), steps, mask};
   return {version: browser.version(), route: engine === webkit ? "Tab to search, type p, Down, Tab to Place actions, Space and Return" : "Down and Shift+F10",
     steps, zoom, reset: true};
@@ -219,7 +224,7 @@ async function replay(engine, dir) {
 const engines = [chromium, firefox, webkit];
 const ime = process.argv.includes("--ime");
 if (process.argv[2] !== "--session") {
-  if ((search || toolbar) && !ime) {
+  if (separate && !ime) {
     // A previous browser's accessibility session can divert the arrow
     // keys in Firefox. Give each replay a fresh bus and reader.
     const browsers = {};
@@ -232,7 +237,7 @@ if (process.argv[2] !== "--session") {
   const {checkIME} = await import("./web-ime.mjs");
   const report = await checkIME(origin, x, search);
   if (process.argv.includes("--write")) await writeFile(new URL(search ? "search-ime.json" : "ime.json", output), JSON.stringify(report, null, 2) + "\n");
-} else if (search || toolbar) {
+} else if (separate) {
   const engine = engines.find(type => type.name() === process.argv.at(-1));
   const dir = process.argv[3];
   await writeFile(join(dir, "result.json"), JSON.stringify(await replay(engine, dir)));

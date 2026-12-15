@@ -1,0 +1,189 @@
+{
+  "reader": "Orca version 48.1, AT-SPI2 version: 2.56.2",
+  "environment": "Isolated Xvfb and AT-SPI per browser, opaque surfaces, generated speech text",
+  "browsers": {
+    "chromium": {
+      "version": "159.0.8154.6",
+      "steps": {
+        "sticky": {
+          "target": "Focus mode is sticky",
+          "utterances": [
+            "Focus mode is sticky."
+          ]
+        },
+        "forecast": {
+          "target": "Weather",
+          "utterances": [
+            "Weather page tab."
+          ]
+        },
+        "tides": {
+          "target": "Tides",
+          "utterances": [
+            "Tides page tab."
+          ]
+        },
+        "wrap": {
+          "target": "Notes",
+          "utterances": [
+            "Notes page tab."
+          ]
+        },
+        "reverse": {
+          "target": "Tides",
+          "utterances": [
+            "Tides page tab."
+          ]
+        },
+        "accessory": {
+          "target": "Next stop",
+          "utterances": [
+            "Next stop button."
+          ]
+        },
+        "inline": {
+          "target": "Tides",
+          "utterances": [
+            "Tides page tab."
+          ]
+        },
+        "first": {
+          "target": "Notes",
+          "utterances": [
+            "Notes page tab."
+          ]
+        },
+        "route": {
+          "target": "Route",
+          "utterances": [
+            "Route page tab."
+          ]
+        }
+      },
+      "accessoryFocusRetained": true,
+      "stop": "Blue cove"
+    },
+    "firefox": {
+      "version": "162.0",
+      "steps": {
+        "sticky": {
+          "target": "Focus mode is sticky",
+          "utterances": [
+            "Focus mode is sticky."
+          ]
+        },
+        "forecast": {
+          "target": "Weather",
+          "utterances": [
+            "Weather page tab."
+          ]
+        },
+        "tides": {
+          "target": "Tides",
+          "utterances": [
+            "Tides page tab."
+          ]
+        },
+        "wrap": {
+          "target": "Notes",
+          "utterances": [
+            "Notes page tab."
+          ]
+        },
+        "reverse": {
+          "target": "Tides",
+          "utterances": [
+            "Tides page tab."
+          ]
+        },
+        "accessory": {
+          "target": "Next stop",
+          "utterances": [
+            "Next stop button."
+          ]
+        },
+        "inline": {
+          "target": "Tides",
+          "utterances": [
+            "Tides page tab."
+          ]
+        },
+        "first": {
+          "target": "Notes",
+          "utterances": [
+            "Notes page tab."
+          ]
+        },
+        "route": {
+          "target": "Route",
+          "utterances": [
+            "Route page tab."
+          ]
+        }
+      },
+      "accessoryFocusRetained": true,
+      "stop": "Blue cove"
+    },
+    "webkit": {
+      "version": "27.2",
+      "steps": {
+        "sticky": {
+          "target": "Focus mode is sticky",
+          "utterances": [
+            "Focus mode is sticky."
+          ]
+        },
+        "forecast": {
+          "target": "Weather",
+          "utterances": [
+            "Weather page tab."
+          ]
+        },
+        "tides": {
+          "target": "Tides",
+          "utterances": [
+            "Tides page tab."
+          ]
+        },
+        "wrap": {
+          "target": "Notes",
+          "utterances": [
+            "Notes page tab."
+          ]
+        },
+        "reverse": {
+          "target": "Tides",
+          "utterances": [
+            "Tides page tab."
+          ]
+        },
+        "accessory": {
+          "target": "Next stop",
+          "utterances": [
+            "Next stop button."
+          ]
+        },
+        "inline": {
+          "target": "Tides",
+          "utterances": [
+            "Tides page tab."
+          ]
+        },
+        "first": {
+          "target": "Notes",
+          "utterances": [
+            "Notes page tab."
+          ]
+        },
+        "route": {
+          "target": "Route",
+          "utterances": [
+            "Route page tab."
+          ]
+        }
+      },
+      "accessoryFocusRetained": true,
+      "stop": "Blue cove"
+    }
+  }
+}
