@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { chromium, firefox, webkit } from "playwright";
 
 const origin = process.env.SITE_URL || "http://127.0.0.1:4321";
-const pages = ["/", "/showcase/", "/showcase/preview/", "/showcase/web/", "/showcase/library/", "/showcase/navigation/", "/showcase/layout/", "/showcase/folders/", "/showcase/drawing/", "/showcase/layers/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
+const pages = ["/", "/showcase/", "/showcase/preview/", "/showcase/web/", "/showcase/library/", "/showcase/navigation/", "/showcase/layout/", "/showcase/folders/", "/showcase/drawing/", "/showcase/materials/", "/showcase/palette/", "/showcase/layers/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
 
 async function checkPreviewFilm(page) {
   await page.goto(new URL("/showcase/preview/", origin).href);
@@ -85,6 +85,8 @@ async function checkShell(page, route, width, textSize) {
     assert.equal(await web.locator('a[href="/showcase/layout/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/folders/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/drawing/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/materials/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/palette/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/layers/"]').count(), 1);
     assert.equal(await web.locator('a[href="/source/web-guide.txt"]').count(), 1);
     const milestones = page.locator('section[aria-labelledby="release-milestones"] li strong');
@@ -144,6 +146,27 @@ async function checkShell(page, route, width, textSize) {
       await folders.press("ArrowRight");
       assert(await folders.getByRole("treeitem", {name: "Notes"}).isVisible());
       assert(await folders.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      return;
+    }
+    if (route === "/showcase/materials/") {
+      await page.getByRole("checkbox", {name: "Swap backdrop colors"}).check();
+      await page.getByRole("img", {name: /swapped color bands/}).waitFor();
+      assert.equal(await page.locator(".gl-material:visible").count(), 5);
+      assert(await page.locator(".studio").evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      return;
+    }
+    if (route === "/showcase/palette/") {
+      await page.getByRole("button", {name: "Tint"}).click();
+      const panel = page.getByRole("dialog", {name: "Tint"});
+      await panel.waitFor();
+      assert(await panel.evaluate(el => {
+        const box = el.getBoundingClientRect();
+        return box.left >= 0 && box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight &&
+          el.scrollWidth <= el.clientWidth + 1;
+      }), "Tint panel must fit the viewport");
+      await panel.getByRole("slider", {name: "Opacity"}).press("Home");
+      await panel.getByRole("button", {name: "Done"}).click();
+      assert.equal(await page.locator("#color").textContent(), "#227e9200");
       return;
     }
     if (route === "/showcase/drawing/") {

@@ -242,6 +242,8 @@ Radius and bounds are in logical pixels. The crate clamps the radius to half the
 
 ## Choose a standard material
 
+In a browser, pass `materialLayer(panel, "regular")` before any glass buttons in the surface's layer list. Give the panel the `gl-material` class, one CSS corner radius and `gl-material-secondary` on secondary text. The [Web profiles](../ports/web/material.mjs) choose the ink and solid fallback for the current appearance. [Tune the five thicknesses](../site/src/pages/showcase/materials.astro) and [compare their measurements](../evidence/web/material.json).
+
 On `dev`, use a standard material for a flat, blurred background. The five choices in `GlassMaterialThickness` run from `UltraThin` through `Thin`, `Regular`, `Thick` and `UltraThick`. Thicker materials hide more detail behind the content. Use `GlassSurface` when you want the refracting edges and highlights of Liquid Glass.
 
 ```rust
@@ -1312,6 +1314,8 @@ Call `inspector.present(&opener, &initial, window, cx)` with focus handles for t
 Run the [palette example](../crates/glassloom/examples/scroll_bars/scene.rs) with `cargo run --locked -p glassloom --example scroll_bars`. Press **M** to center Sample 17, **E** to jump to the end or **T** to return to the start. Choose a row and open **Details** to adjust the glass. **S**, **H** and **V** select soft, hard and hidden edges. **A** changes the axis and **G** switches between lazy and eager content. The index shortcuts apply to lazy rows. [Compare the recorded positions](research.md#pinned-bars-and-inspector-resizing).
 
 ### Anchor a popover and edit a color
+
+Try the [Web tint studio](../site/src/pages/showcase/palette.astro). The [browser controllers](../ports/web/popover.mjs) use a native dialog. The color picker sends live changes through `onChange`, restores the previous value on cancellation and calls `onCommit` on Done. The [Web recording](../evidence/web/palette.json) measures panel positions and the same composites over white and black.
 
 Keep one `GlassColorPicker` in the view that owns the selection. Create it with `GlassColorPicker::new("Tint", initial, cx)` and register the callbacks there. Render the trigger inside your layout and the overlay last in a full-window relative container. Putting the overlay outside a scroll view lets it follow a moving button without inheriting the row’s clipping rectangle.
 

@@ -85,6 +85,8 @@ Use unique string IDs across the tree. An update validates the whole hierarchy b
 
 For editable lists, `mountForEach(container, create, patch)` creates each element once and calls the optional patch function on every update. Use `list.update(items)` to reconcile the order, `list.get(id)` for the existing node and `list.destroy()` to remove the rows. Set draft values in `create` so a later patch does not overwrite an edit. In a `.gl-form`, a `.gl-field` contains a label and a value. A `.gl-group` lets multiple fields share a grid with their siblings. Use `--gl-group-inset` for per-child inline margins.
 
+The active row is the tree's single tab stop. Real focus follows the keyboard cursor across filtering and removal. The optional `branchLabel({id, name, count, expanded})` callback supplies a localized accessible name. The folder example includes the number of visible or hidden subfolders so the change is audible even when a reader skips the expansion state. A badge is appended to the name.
+
 ## Confirm changes and show progress
 
 The [controls module](controls.mjs) exports three helpers.
@@ -112,6 +114,44 @@ The source scale in `original` mode is independent of the canvas scale. Other mo
 Each gradient stop supplies a position, an sRGB integer and optional opacity. Reuse the ramp across sizes and shapes. Linear gradients use normalized `from` and `to` points. Radial gradients take a normalized center and logical `inner` and `outer` radii. Angular gradients use clockwise `start` and `sweep` degrees in unit coordinates. Rasterization returns straight-alpha ImageData. Composite it on an opaque backdrop before handing the result to the shader.
 
 The [drawing replay](../../evidence/web/drawing.json) checks the desktop coastal bitmap and gradient fixtures. Across three engines, crop edges were within 0.5 CSS pixels and the worst image tile mean absolute channel error was 0.888 on a 0–255 scale. Chromium used SwiftShader for the lens. Firefox and WebKit used an opaque substitute, so their face and rim errors measure the visible fallback difference. Wide gamut and hardware rendering remain open.
+
+## Tune a standard material
+
+Try [Background materials](../../site/src/pages/showcase/materials.astro) at `/showcase/materials/`. Place a `.gl-material` element with a uniform corner radius over the canvas and use `.gl-material-secondary` for secondary ink. Import `materialLayer`, `shapeLayer`, `loadShader` and `mountSurface` from the generated entry module.
+
+```js
+const light = {blurScale: 1.1, tintScale: .95};
+const night = {brightness: 8, saturation: 1.2};
+const surface = mountSurface({
+  art, canvas, shader: loadShader, paintBackdrop,
+  layers: [
+    materialLayer(panel, "regular", dark => dark ? night : light),
+    shapeLayer(button, () => ({strength: .55, continuous: true})),
+  ],
+});
+light.blurScale = 1.25;
+surface.invalidate();
+```
+
+The exported `thicknesses` are `ultraThin`, `thin`, `regular`, `thick` and `ultraThick`. The shader samples the layers in order. A button can refract the material below it. Its strength is independent of the material profile. Set `blurScale`, `tintScale` and `saturation` from 0 to 2 and `brightness` from −64 to 64. The defaults are 1, 1, 1.3 and 0. For direct draws, pass `standard: {thickness: "thin", blurScale: 1.5}` with the rectangle and radius.
+
+Reduce Transparency, forced colors and GPU loss select the opaque treatment. Increased contrast uses neutral ink, a black or white tint and at least 84% tint opacity on live materials. The [recording](../../evidence/web/material.json) compares all 30 solid samples to SwiftUI. The Mac reference had Reduce Transparency enabled. The live patch comparisons use Glassloom on Linux at the same scale. Browser preference emulation and software rendering leave native vibrancy, system transitions and physical GPUs open.
+
+## Anchor a panel and edit a color
+
+Open the [tint studio](../../site/src/pages/showcase/palette.astro) at `/showcase/palette/`. Use `mountPopover({opener, dialog, initial, boundary, edge, fallbackFocus, onClose})` with a button and a labeled native dialog. The optional boundary limits placement inside the viewport. The default edge is `bottom`. Pass `top`, `leading`, `trailing` or a callback returning an edge. If space runs out the panel flips sides, then tries the other axis. For a very small viewport it fits inside the available area and scrolls. Open and dismiss with `open()` and `dismiss()`. The optional `onClose` receives the dismissal reason. Supply a fallback focus target if the opener can disappear.
+
+```js
+const picker = mountColorPicker({
+  opener: editButton, label: "Tint", edge: "top", value: [34, 126, 146, 255],
+  onChange: bytes => preview(bytes),
+  onCommit: bytes => save(bytes),
+});
+```
+
+Each array holds red, green, blue and opacity as integer bytes. `picker.value` returns a copy of the saved color. Pass `supportsOpacity: false` for RGB only. Escape, Cancel, an outside click or loss of the opener rolls back a live preview. The outside click is consumed. `setValue(bytes)` replaces the saved color programmatically. Use `destroy()` on either controller when removing the view.
+
+The [40-state replay](../../evidence/web/palette.json) measures content rectangles, focus, sliders, commit counts and pixels over black and white. The browser uses an in-page dialog. Native color panels, arrow rendering, animation and wide-gamut color still need comparison.
 
 ## Draw a surface
 
@@ -228,6 +268,8 @@ The [replay](../../evidence/web/navigation.json) checks the [17 desktop states a
 
 ## Check Linux input and announcements
 
+The [folder replay](../../evidence/web/folder-access.json) runs 19 actions per browser in Orca sticky focus mode. Chromium and Firefox announce the expanded or collapsed state. WebKitGTK speaks the updated count of visible or hidden subfolders. It can call Reset view a combo box. In all three browsers, focus returned to the opener on cancellation and confirmation. AT-SPI returned eight mask characters for eight sample letters. The sample did not appear in generated speech. This check covers one synthetic input on a private bus.
+
 The [Orca replay](../../evidence/web/access.json) checks 15 shared actions per browser, from finding Pine to removing the last matching place. Chromium 159 and Firefox 162 use a field fill to avoid single-letter browse commands, then Down and Shift+F10. WebKitGTK 27.2 uses only the keyboard. Tab reaches search, Insert+A twice enables sticky focus mode, P filters the list and Down selects Pine. Tab passes New library tab and reaches Place actions. Space opens the menu for review and Return reopens it for removal. MiniBrowser can intercept Shift+F10.
 
 The GTK page crashed when Orca focused the menu button containing an inline SVG. Using a text ellipsis with the same accessible name and popup semantics allowed both keyboard activations to finish. Orca still calls the GTK button a combo box. The test checks its name and both subsequent menu actions.
@@ -255,10 +297,11 @@ npm run preview -- --host 127.0.0.1 --port 4321
 
 In a second terminal inside `site`, run `SITE_URL=http://127.0.0.1:4321 npm run test:web -- --webgpu`. Omit `--webgpu` to force the opaque fallback on all three engines. Only the isolated Chromium comparison uses test flags to request software WebGPU. The published page uses normal feature detection. To refresh evidence after a deliberate review, add `--write` to the capture, consumer and WebGPU test commands.
 
-To repeat the Linux input runs from `site`, serve the built page on loopback and install headed Playwright browsers, Xvfb, xdotool, xprop and dbus-run-session. The first command needs Orca and AT-SPI in English. The second needs `fcitx5-remote`, Fcitx 5 with XIM, Classic UI and Pinyin, the GTK XIM module and Python with PyGObject and AT-SPI. Set `ATSPI_PYTHON` if needed. Each run creates a private display, session bus and home directory. Override the headed executables with `GLASS_CHROMIUM` or `GLASS_WEBKIT` if needed. Add `--write` to refresh the corresponding record.
+To repeat the Linux input runs from `site`, serve the built page on loopback and install headed Playwright browsers, Xvfb, xdotool, xprop and dbus-run-session. The first two commands need Orca and AT-SPI in English. The folder check also needs Python with PyGObject and AT-SPI. The last command needs `fcitx5-remote`, Fcitx 5 with XIM, Classic UI and Pinyin, the GTK XIM module and Python with PyGObject and AT-SPI. Set `ATSPI_PYTHON` if needed. Each run creates a private display, session bus and home directory. Override the headed executables with `GLASS_CHROMIUM` or `GLASS_WEBKIT` if needed. Add `--write` to refresh the corresponding record.
 
 ```sh
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs
+SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --folders
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --ime
 ```
 

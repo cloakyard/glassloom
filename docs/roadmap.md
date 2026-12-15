@@ -3,7 +3,7 @@
 <!-- progress:start -->
 **[SwiftUI component parity](components.md)** · 0 of 134 verified on all 4 platforms. 134 partial and 0 planned.
 
-536 of 536 component–platform pairs still need verification (100.0% pending). 460 have evidence (85.8%), including 460 partial and 0 verified comparisons. 76 have no recorded comparison.
+536 of 536 component–platform pairs still need verification (100.0% pending). 463 have evidence (86.4%), including 463 partial and 0 verified comparisons. 73 have no recorded comparison.
 
 **1.0 must-haves** · 0 of 45 components verified on all 4 platforms. 180/180 pairs have evidence (100.0%). 180 pairs still need verification.
 
@@ -63,7 +63,7 @@ Next, check field, list and Settings announcements with Narrator. The [toolbar p
 
 ## Web
 
-[Folder browser](../site/src/pages/showcase/folders.astro) · [Images and gradients](../site/src/pages/showcase/drawing.astro) · [Glass layout](../site/src/pages/showcase/layout.astro) · [Glass in motion](../site/src/pages/showcase/layers.astro) · [Photo navigation](../site/src/pages/showcase/navigation.astro) · [Place Library](../site/src/pages/showcase/library.astro) · [Settings](../site/src/pages/showcase/web.astro) · [Browser measurements and reproduction](../ports/web/README.md)
+[Background materials](../site/src/pages/showcase/materials.astro) · [Tint studio](../site/src/pages/showcase/palette.astro) · [Folder browser](../site/src/pages/showcase/folders.astro) · [Images and gradients](../site/src/pages/showcase/drawing.astro) · [Glass layout](../site/src/pages/showcase/layout.astro) · [Glass in motion](../site/src/pages/showcase/layers.astro) · [Photo navigation](../site/src/pages/showcase/navigation.astro) · [Place Library](../site/src/pages/showcase/library.astro) · [Settings](../site/src/pages/showcase/web.astro) · [Browser measurements and reproduction](../ports/web/README.md)
 
 Web adds one comparison for each of the 134 targets. The inventory grows from 402 to 536 pairs. Chromium, Firefox and WebKit supply evidence for the same Web column. The existing desktop release and its install checks keep their original scope.
 
@@ -72,9 +72,11 @@ The prototype shares the portable WGSL shader with Linux. The application suppli
 1. **Render an app-owned surface.** The [SwiftShader replay](../evidence/web/motion/results.json) compares 506 scroll steps and both toolbar orders with SwiftUI at 2×. After resizing, four stacked lenses matched full redraws at 1×, 1.25×, 1.5× and 2×. Next, repeat these checks on hardware and measure device recovery, idle draws and input latency on both glass and opaque surfaces.
 2. **Navigate and edit.** The [Library replay](../evidence/web/library.json) checks 13 navigation states, 16 row actions and 13 Settings states in both appearances on Chromium, Firefox and WebKit. Open tabs share edits while keeping their own filters and selections. On Linux, [Orca and browser zoom](../evidence/web/access.json) cover all three engines, including the removal prompt and the empty list. The [Pinyin replay](../evidence/web/ime.json) checks composition, cancellation and native undo in Chromium and Firefox. WebKitGTK completed the Library replay by keyboard with Orca. The [photo browser](../evidence/web/navigation.json) adds 17 navigation states and 13 keyboard checkpoints for tabs, a saved path and a collapsible sidebar. Next, compare interactive transitions, three-column layouts, physical touch and input methods on other platforms.
 3. **Lay out controls and shapes.** The [layout replay](../evidence/web/layout.json) compares stacks, spacers, separators, clipped hits, six shapes, text sizes, label arrangements and link activation against SwiftUI. It covers light and dark appearances at 2× in all three engines. Check fractional scales, mixed writing systems, screen reader names and animated boundaries next.
-4. **Preserve selection and edits.** The [folder replay](../evidence/web/folders.json) covers nested selection through edits and collapse, narrow scrolling, form geometry, confirmation focus, masked edits and indicator values. Next, compare screen reader output, repeated row moves during composition and expansion with physical touch.
+4. **Preserve selection and edits.** The [folder replay](../evidence/web/folders.json) covers nested selection through edits and collapse, narrow scrolling, form geometry, confirmation focus, masked edits and indicator values. The [Orca recording](../evidence/web/folder-access.json) checks disclosure, filtered results, reset focus and masked input. Check VoiceOver, Narrator, repeated row moves during composition and expansion with physical touch next.
 5. **Draw images and colors.** The [drawing replay](../evidence/web/drawing.json) measures crop edges, alpha tints, glass over images, adaptive swatches and three gradient geometries. Check wide gamut, fractional scale and animated stops on hardware next.
-6. **Ship a browser integration.** The [standalone build](../evidence/web/consumer.json) supplies versioned CSS, ES modules and a shader checked by SHA-256. Two clean builds matched byte for byte. The volume control worked with software WebGPU, a mismatched shader and no WebGPU. Evaluate a Rust/Wasm binding against the same controls and shader.
+6. **Tune background materials.** The [material replay](../evidence/web/material.json) matches the five sets of SwiftUI solid colors. It compares translucent patches with the Linux renderer at 1× and 2×. Live SwiftUI vibrancy and hardware contrast changes remain open.
+7. **Anchor a panel and preview a tint.** The [40-state replay](../evidence/web/palette.json) checks movement, mirrored placement, keyboard focus, cancellation and the opacity of a color over black and white. Check arrow rendering, native color panels and wide-gamut output next.
+8. **Ship a browser integration.** The [standalone build](../evidence/web/consumer.json) supplies versioned CSS, ES modules and a shader checked by SHA-256. Two clean builds matched byte for byte. The volume control worked with software WebGPU, a mismatched shader and no WebGPU. Evaluate a Rust/Wasm binding against the same controls and shader.
 
 Each Web must-have has a first comparison. Run `python3 scripts/progress.py --remaining Web --tier must` to review what still needs verification. Use `--tier good` to see the next group.
 
