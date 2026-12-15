@@ -28,6 +28,10 @@ export {mountTable, moveTableRow} from "./table.mjs";
 export {mountViewThatFits, mountGeometryReader, readGeometry} from "./adaptive.mjs";
 export {mountToolbar, mountToolbarTitleMenu} from "./toolbar.mjs";
 export {mountConfirmation, mountSecureField, setIndicator} from "./controls.mjs";
+export {createDocumentLibrary, downloadDocument} from "./documents.mjs";
+export {mountDocumentLaunchView} from "./launch-view.mjs";
+export {createTextDocument, createDocumentGroup} from "./text-document.mjs";
+export {mountTextEditor} from "./text-editor.mjs";
 export {createTimeline, createPhases, createKeyframes} from "./animation.mjs";
 export {createAsyncImage} from "./async-image.mjs";
 export {mountRefreshable} from "./refresh.mjs";
@@ -45,7 +49,8 @@ export async function loadShader() {
 
 const files = new Map([["index.mjs", entry], [filename, shader], ["LICENSE", await read("../../LICENSE")]]);
 files.set("layout.css", await read("layout.css"));
-for (const name of ["glass", "webgl", "glass-glsl", "surface", "material", "link", "picker", "calendar", "preferences", "library", "search", "library-settings", "navigation", "panes", "collections", "table", "table-input", "table-model", "adaptive", "toolbar", "controls", "drawing", "animation", "async-image", "refresh", "canvas", "popover"]) {
+files.set("documents.css", await read("documents.css"));
+for (const name of ["glass", "webgl", "glass-glsl", "surface", "material", "link", "picker", "calendar", "preferences", "library", "search", "library-settings", "navigation", "panes", "collections", "table", "table-input", "table-model", "adaptive", "toolbar", "controls", "documents", "launch-view", "text-document", "text-editor", "drawing", "animation", "async-image", "refresh", "canvas", "popover"]) {
   files.set(name + ".mjs", await read(name + ".mjs"));
 }
 const hash = createHash("sha256");

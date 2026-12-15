@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-cddf860566fd93ae",
+  "version": "glassloom-659253645d14f865",
   "sha256": "1fe0b87783e752aafb95424567e44716637570735e3f4b80f24b6f9bdfb4225c",
   "reproducible": true,
   "browsers": {
@@ -52,6 +52,18 @@
           10,
           0
         ]
+      },
+      "document": {
+        "rejected": [
+          "normalized conflict",
+          "traversal",
+          "batch collision",
+          "size",
+          "cancel",
+          "move collision"
+        ],
+        "independentHistory": true,
+        "restoredFormatting": true
       },
       "opaque": {
         "status": "Opaque · WebGPU unavailable",
@@ -180,6 +192,18 @@
           0
         ]
       },
+      "document": {
+        "rejected": [
+          "normalized conflict",
+          "traversal",
+          "batch collision",
+          "size",
+          "cancel",
+          "move collision"
+        ],
+        "independentHistory": true,
+        "restoredFormatting": true
+      },
       "opaque": {
         "status": "Opaque · WebGPU unavailable",
         "detail": "This page is secure, but the browser did not expose WebGPU. WebGL 2 is also unavailable.",
@@ -224,6 +248,18 @@
           10,
           0
         ]
+      },
+      "document": {
+        "rejected": [
+          "normalized conflict",
+          "traversal",
+          "batch collision",
+          "size",
+          "cancel",
+          "move collision"
+        ],
+        "independentHistory": true,
+        "restoredFormatting": true
       },
       "opaque": {
         "status": "Opaque · WebGPU unavailable",

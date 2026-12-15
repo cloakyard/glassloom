@@ -400,6 +400,51 @@ Each array holds red, green, blue and opacity as integer bytes. `picker.value` r
 
 The [40-state replay](../../evidence/web/palette.json) measures content rectangles, focus, sliders, commit counts and pixels over black and white. The browser uses an in-page dialog. Native color panels, arrow rendering, animation and wide-gamut color still need comparison.
 
+## Launch a document library
+
+Load `documents.css` from the same versioned directory as `index.mjs`. Give the launcher an empty element inside `.gl-documents > .gl-doc-board`. The library and launcher can also run without a GPU. [Folio](../../site/src/pages/showcase/folio.astro) connects the controls marked with `data-gl-lens` to the same glass surface as [Quill](../../site/src/pages/showcase/quill.astro).
+
+```js
+import {createDocumentLibrary, mountDocumentLaunchView} from "./index.mjs";
+
+const library = createDocumentLibrary();
+const launcher = mountDocumentLaunchView(document.querySelector("#launcher"), {
+  library,
+  templates: [{name: "Plan.txt", text: "Route, timing and supplies"}],
+});
+```
+
+Choose **Import** and **Choose from device** to read UTF-8 text or Markdown files up to 64 KiB each. The library checks every file before adding any to the Inbox. A duplicate name, unsupported extension, decoding failure or cancellation leaves the entire batch out. Names compare in NFC and lowercase within each folder. From another file picker, pass its `files` to `await library.importFiles(files, {signal})`.
+
+**Export** makes an in-memory copy on the Shelf. Rename keeps the extension. Move transfers a saved file from the Shelf to the Archive. Forget removes only a recent entry. Use **Download** in the file list to keep the original bytes on disk. The library never changes the files you picked. The app clipboard copies decoded text. Call `launcher.destroy()` to close the dialog and detach the controls.
+
+The [Folio replay](../../evidence/web/folio.json) compares file names with the [macOS recording](../../evidence/interaction/folio/mac/disk.tsv) after each step. Four downloads per run check the bytes after file operations. A separate upload includes a UTF-8 signature, CRLF, an emoji and literal HTML. The test checks that the text stays inert and the bytes survive removing the recent entry.
+
+## Edit several drafts
+
+Place a native `<textarea id="notes" aria-label="Notes"></textarea>` inside a `div.gl-text-editor`. The text area handles keyboard and touch input. An aria-hidden layer paints the styled runs using the same fixed-width grid.
+
+```js
+import {createDocumentGroup, mountTextEditor} from "./index.mjs";
+
+const drafts = createDocumentGroup();
+const note = drafts.open("first", "Blue ink");
+const editor = mountTextEditor(document.querySelector("#notes"), note);
+editor.run(doc => {
+  doc.select(0, 4);
+  doc.format("bold");
+  doc.save();
+});
+editor.setDocument(drafts.open("second", "New draft"));
+editor.setDocument(drafts.open("first"));
+```
+
+For one document, use `createTextDocument(text, {historyLimit: 80})`. Line endings normalize to LF. Selections use UTF-16 offsets with an exclusive end, like a text area. Use `editor.run` to update the model and restore focus. Commands include `format` (bold, italic, underline or plain), document-wide `align`, literal `find` and `replaceAll`, `undo`, `redo`, `save` and `reset`. Pass `{onChange: doc => …}` as the third argument to `mountTextEditor` to update controls on selection or text changes. Call `editor.destroy()` when removing the editor.
+
+Switching keys keeps separate selections and undo histories. `drafts.close(key)` returns false on unsaved changes. After confirming with the user, pass `{discard: true}` to close and restore the last save. Reopening a closed document starts a fresh history. Quill's Save lasts until reload. Download exports plain text. Cut and Paste buttons use app-local text, while the browser handles native clipboard shortcuts.
+
+The [Quill replay](../../evidence/web/quill.json) checks the [desktop edits](../../evidence/interaction/quill/mac/edits.tsv) in both appearances. Page movement, dragging and soft wraps depend on browser font metrics. The draft comparison checks focused text and explicit selection against [Writing Desk](../../evidence/interaction/studio/linux/x11/1/observations.json). Chromium exercises composition and undo. In a 390-pixel viewport, a double tap selects Blue. The test applies bold, swipes inside the editor, waits for scrolling to settle and checks that the styled layer and the native field stay aligned through undo. Emulated taps and composition leave physical selection handles, real candidate windows, mixed writing directions and assistive range geometry open.
+
 ## Animate a scene and refresh its image
 
 [Daybreak](../../site/src/daybreak.ts) at `/showcase/daybreak/` shares one elapsed time between a numeric keyframe track and a sequence of labels. The scene draws its moving mesh under the shared glass surface. A separate glass surface holds the playback controls so moving the sun does not repaint the buttons.
