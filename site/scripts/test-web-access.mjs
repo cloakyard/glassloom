@@ -15,7 +15,9 @@ const x = (...args) => execFileSync("xdotool", args, {encoding: "utf8"}).trim();
 const key = chord => x("key", "--clearmodifiers", chord);
 const folders = process.argv.includes("--folders");
 const search = process.argv.includes("--search");
-const output = new URL("../../evidence/web/" + (folders ? "folder-access" : search ? "search-access" : "access") + ".json", import.meta.url);
+const toolbar = process.argv.includes("--toolbar");
+const fixture = folders ? "folder-access" : search ? "search-access" : toolbar ? "toolbar-access" : "access";
+const output = new URL("../../evidence/web/" + fixture + ".json", import.meta.url);
 
 async function isolated(engine) {
   const dir = await mkdtemp(join(tmpdir(), "glassloom-reader-"));
@@ -139,7 +141,7 @@ async function replay(engine, dir) {
   const reader = spawn("orca", ["--debug-file=" + debug], {stdio: "ignore"});
   const done = once(reader, "exit");
   const intervals = [];
-  let zoom, mask, scopeEvidence;
+  let zoom, mask, details;
   let browser;
   try {
     for (let i = 0; i < 80; i++) {
@@ -157,9 +159,9 @@ async function replay(engine, dir) {
       else await action();
       await page.waitForFunction(selector => document.activeElement.matches(selector), expected)
         .catch(async () => assert.fail(name + " focused " + await page.evaluate(() => document.activeElement.outerHTML.slice(0, 94))));
-      // GTK can emit the new accessible name after the focus event. Wait
-      // before sending the next key so its speech cannot satisfy this step.
-      await wait((folders || search) && engine === webkit ? 1600 : 740);
+      // GTK and rebuilt menus can emit the new name after focus. Keep
+      // the next key and its speech outside this interval.
+      await wait(toolbar || ((folders || search) && engine === webkit) ? 1600 : 740);
       intervals.push({name, start, duration: Date.now() - start, label});
     }
     if (folders) {
@@ -167,7 +169,10 @@ async function replay(engine, dir) {
       mask = await checkFolderAccess({page, origin, x, key, step, webkit: engine === webkit});
     } else if (search) {
       const {checkSearchAccess} = await import("./web-search-access.mjs");
-      scopeEvidence = await checkSearchAccess({page, origin, x, key, step, webkit: engine === webkit});
+      details = await checkSearchAccess({page, origin, x, key, step, webkit: engine === webkit});
+    } else if (toolbar) {
+      const {checkToolbarAccess} = await import("./web-toolbar-access.mjs");
+      details = await checkToolbarAccess({page, origin, x, key, step, engine: engine.name()});
     } else zoom = await libraryActions(page, engine, step);
     assert.equal(reader.exitCode, null);
   } finally {
@@ -201,8 +206,11 @@ async function replay(engine, dir) {
     steps[name] = {target: label, utterances: [...new Set(matches)]};
     console.log(engine.name(), name, matches[0]?.slice(0, 75) || "(no matching utterance)");
   }
-  for (const [name, result] of Object.entries(steps)) assert(result.utterances.length, engine.name() + " missed " + name);
-  if (search) return {version: browser.version(), steps, ...scopeEvidence};
+  for (const [name, result] of Object.entries(steps)) {
+    if (toolbar && details?.menuFocus?.[name]) assert.equal(details.menuFocus[name].name, result.target);
+    else assert(result.utterances.length, engine.name() + " missed " + name);
+  }
+  if (search || toolbar) return {version: browser.version(), steps, ...details};
   if (folders) return {version: browser.version(), steps, mask};
   return {version: browser.version(), route: engine === webkit ? "Tab to search, type p, Down, Tab to Place actions, Space and Return" : "Down and Shift+F10",
     steps, zoom, reset: true};
@@ -211,9 +219,9 @@ async function replay(engine, dir) {
 const engines = [chromium, firefox, webkit];
 const ime = process.argv.includes("--ime");
 if (process.argv[2] !== "--session") {
-  if (search && !ime) {
-    // A previous browser's accessibility session can divert the radio
-    // arrow keys in Firefox. Give each replay a fresh bus and reader.
+  if ((search || toolbar) && !ime) {
+    // A previous browser's accessibility session can divert the arrow
+    // keys in Firefox. Give each replay a fresh bus and reader.
     const browsers = {};
     for (const engine of engines) browsers[engine.name()] = await isolated(engine);
     const report = {reader: execFileSync("orca", ["--version"], {encoding: "utf8"}).trim(),
@@ -224,7 +232,7 @@ if (process.argv[2] !== "--session") {
   const {checkIME} = await import("./web-ime.mjs");
   const report = await checkIME(origin, x, search);
   if (process.argv.includes("--write")) await writeFile(new URL(search ? "search-ime.json" : "ime.json", output), JSON.stringify(report, null, 2) + "\n");
-} else if (search) {
+} else if (search || toolbar) {
   const engine = engines.find(type => type.name() === process.argv.at(-1));
   const dir = process.argv[3];
   await writeFile(join(dir, "result.json"), JSON.stringify(await replay(engine, dir)));

@@ -1,0 +1,267 @@
+{
+  "reader": "Orca version 48.1, AT-SPI2 version: 2.56.2",
+  "environment": "Isolated Xvfb and AT-SPI per browser, opaque surfaces, generated speech text",
+  "browsers": {
+    "chromium": {
+      "version": "159.0.8154.6",
+      "steps": {
+        "sticky": {
+          "target": "Focus mode is sticky",
+          "utterances": [
+            "Focus mode is sticky."
+          ]
+        },
+        "pin": {
+          "target": "Pin",
+          "utterances": [
+            "Pin toggle button not pressed."
+          ]
+        },
+        "share": {
+          "target": "Share",
+          "utterances": [
+            "Share button."
+          ]
+        },
+        "collapse": {
+          "target": "More",
+          "utterances": [
+            "More collapsed button."
+          ]
+        },
+        "open": {
+          "target": "Navigation",
+          "utterances": [
+            "Navigation."
+          ]
+        },
+        "organize": {
+          "target": "Organize",
+          "utterances": [
+            "Organize."
+          ]
+        },
+        "enter": {
+          "target": "Pin",
+          "utterances": [
+            "Pin check menu item not checked."
+          ]
+        },
+        "skip-disabled": {
+          "target": "Share",
+          "utterances": [
+            "Share."
+          ]
+        },
+        "back": {
+          "target": "Organize",
+          "utterances": []
+        },
+        "return": {
+          "target": "Pin",
+          "utterances": []
+        },
+        "select": {
+          "target": "Share",
+          "utterances": [
+            "Share."
+          ]
+        },
+        "invoke": {
+          "target": "More",
+          "utterances": [
+            "More collapsed button."
+          ]
+        },
+        "restore": {
+          "target": "Share",
+          "utterances": [
+            "Share button."
+          ]
+        }
+      },
+      "menuFocus": {
+        "enter": {
+          "name": "Pin",
+          "role": "check menu item"
+        },
+        "back": {
+          "name": "Organize",
+          "role": "menu item"
+        },
+        "return": {
+          "name": "Pin",
+          "role": "check menu item"
+        }
+      },
+      "limitation": "AT-SPI focus required at each change of level. Orca can omit the first name after the menu changes."
+    },
+    "firefox": {
+      "version": "162.0",
+      "steps": {
+        "sticky": {
+          "target": "Focus mode is sticky",
+          "utterances": [
+            "Focus mode is sticky."
+          ]
+        },
+        "pin": {
+          "target": "Pin",
+          "utterances": [
+            "Pin toggle button not pressed."
+          ]
+        },
+        "share": {
+          "target": "Share",
+          "utterances": [
+            "Share button."
+          ]
+        },
+        "collapse": {
+          "target": "More",
+          "utterances": [
+            "More collapsed button."
+          ]
+        },
+        "open": {
+          "target": "Navigation",
+          "utterances": [
+            "Navigation."
+          ]
+        },
+        "organize": {
+          "target": "Organize",
+          "utterances": [
+            "Organize."
+          ]
+        },
+        "enter": {
+          "target": "Pin",
+          "utterances": [
+            "Pin check menu item not checked."
+          ]
+        },
+        "skip-disabled": {
+          "target": "Share",
+          "utterances": [
+            "Share."
+          ]
+        },
+        "back": {
+          "target": "Organize",
+          "utterances": [
+            "Organize."
+          ]
+        },
+        "return": {
+          "target": "Pin",
+          "utterances": [
+            "Pin check menu item not checked."
+          ]
+        },
+        "select": {
+          "target": "Share",
+          "utterances": [
+            "Share."
+          ]
+        },
+        "invoke": {
+          "target": "More",
+          "utterances": [
+            "More collapsed button."
+          ]
+        },
+        "restore": {
+          "target": "Share",
+          "utterances": [
+            "Share button."
+          ]
+        }
+      }
+    },
+    "webkit": {
+      "version": "27.2",
+      "steps": {
+        "sticky": {
+          "target": "Focus mode is sticky",
+          "utterances": [
+            "Focus mode is sticky."
+          ]
+        },
+        "pin": {
+          "target": "Pin",
+          "utterances": [
+            "Pin toggle button not pressed."
+          ]
+        },
+        "share": {
+          "target": "Share",
+          "utterances": [
+            "Share button."
+          ]
+        },
+        "collapse": {
+          "target": "More",
+          "utterances": [
+            "More combo box More."
+          ]
+        },
+        "open": {
+          "target": "Navigation",
+          "utterances": [
+            "Navigation."
+          ]
+        },
+        "organize": {
+          "target": "Organize",
+          "utterances": [
+            "Organize."
+          ]
+        },
+        "enter": {
+          "target": "Pin",
+          "utterances": [
+            "Pin check menu item not checked."
+          ]
+        },
+        "skip-disabled": {
+          "target": "Share",
+          "utterances": [
+            "Share."
+          ]
+        },
+        "back": {
+          "target": "Organize",
+          "utterances": [
+            "Organize."
+          ]
+        },
+        "return": {
+          "target": "Pin",
+          "utterances": [
+            "Pin check menu item not checked."
+          ]
+        },
+        "select": {
+          "target": "Share",
+          "utterances": [
+            "Share."
+          ]
+        },
+        "invoke": {
+          "target": "More",
+          "utterances": [
+            "More combo box More.",
+            "More combo box"
+          ]
+        },
+        "restore": {
+          "target": "Share",
+          "utterances": [
+            "Share button."
+          ]
+        }
+      }
+    }
+  }
+}
