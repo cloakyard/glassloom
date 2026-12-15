@@ -1,0 +1,140 @@
+{
+  "chromium": {
+    "version": "160.0.8195.19",
+    "proposals": [
+      "roomy",
+      "exact",
+      "narrow",
+      "short",
+      "compact",
+      "below",
+      "fallback",
+      "restored"
+    ],
+    "viewer": {
+      "renderer": "WebGPU · Shared glass shader",
+      "focus": "Full → Title → Icons → Full",
+      "selected": "Larch",
+      "intrinsicChange": "Title → Full",
+      "externalFocus": "Available width"
+    },
+    "scores": {
+      "light-1": {
+        "max_edge_error_pt": 0,
+        "rule_pixels": 1,
+        "hits": 28,
+        "restored": true
+      },
+      "light-2": {
+        "max_edge_error_pt": 0,
+        "rule_pixels": 1,
+        "hits": 28,
+        "restored": true
+      },
+      "dark-1": {
+        "max_edge_error_pt": 0,
+        "rule_pixels": 1,
+        "hits": 28,
+        "restored": true
+      },
+      "dark-2": {
+        "max_edge_error_pt": 0,
+        "rule_pixels": 1,
+        "hits": 28,
+        "restored": true
+      }
+    }
+  },
+  "firefox": {
+    "version": "162.0",
+    "proposals": [
+      "roomy",
+      "exact",
+      "narrow",
+      "short",
+      "compact",
+      "below",
+      "fallback",
+      "restored"
+    ],
+    "viewer": {
+      "renderer": "Opaque · WebGPU unavailable",
+      "focus": "Full → Title → Icons → Full",
+      "selected": "Larch",
+      "intrinsicChange": "Title → Full",
+      "externalFocus": "Available width"
+    },
+    "scores": {
+      "light-1": {
+        "max_edge_error_pt": 0,
+        "rule_pixels": 1,
+        "hits": 28,
+        "restored": true
+      },
+      "light-2": {
+        "max_edge_error_pt": 0,
+        "rule_pixels": 1,
+        "hits": 28,
+        "restored": true
+      },
+      "dark-1": {
+        "max_edge_error_pt": 0,
+        "rule_pixels": 1,
+        "hits": 28,
+        "restored": true
+      },
+      "dark-2": {
+        "max_edge_error_pt": 0,
+        "rule_pixels": 1,
+        "hits": 28,
+        "restored": true
+      }
+    }
+  },
+  "webkit": {
+    "version": "27.2",
+    "proposals": [
+      "roomy",
+      "exact",
+      "narrow",
+      "short",
+      "compact",
+      "below",
+      "fallback",
+      "restored"
+    ],
+    "viewer": {
+      "renderer": "Opaque · WebGPU unavailable",
+      "focus": "Full → Title → Icons → Full",
+      "selected": "Larch",
+      "intrinsicChange": "Title → Full",
+      "externalFocus": "Available width"
+    },
+    "scores": {
+      "light-1": {
+        "max_edge_error_pt": 0,
+        "rule_pixels": 1,
+        "hits": 28,
+        "restored": true
+      },
+      "light-2": {
+        "max_edge_error_pt": 0,
+        "rule_pixels": 1,
+        "hits": 28,
+        "restored": true
+      },
+      "dark-1": {
+        "max_edge_error_pt": 0,
+        "rule_pixels": 1,
+        "hits": 28,
+        "restored": true
+      },
+      "dark-2": {
+        "max_edge_error_pt": 0,
+        "rule_pixels": 1,
+        "hits": 28,
+        "restored": true
+      }
+    }
+  }
+}
