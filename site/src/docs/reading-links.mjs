@@ -1,6 +1,14 @@
 // Public routes for the evidence and examples linked from repository Markdown.
 export function readingLinks(html) {
   return html
+    .replaceAll('href="../site/src/pages/showcase/notebook.astro"', 'href="/showcase/notebook/"')
+    .replaceAll('href="../evidence/web/notebook.json"', 'href="/source/web-notebook.txt"')
+    .replaceAll('href="../site/src/pages/showcase/dispatch.astro"', 'href="/showcase/dispatch/"')
+    .replaceAll('href="../evidence/web/dispatch.json"', 'href="/source/web-dispatch.txt"')
+    .replaceAll('href="../site/src/pages/showcase/lightbox.astro"', 'href="/showcase/lightbox/"')
+    .replaceAll('href="../evidence/web/lightbox.json"', 'href="/source/web-lightbox.txt"')
+    .replaceAll('href="../site/src/pages/showcase/postcard.astro"', 'href="/showcase/postcard/"')
+    .replaceAll('href="../evidence/web/postcard.json"', 'href="/source/web-postcard.txt"')
     .replaceAll('href="../site/src/pages/showcase/daybreak.astro"', 'href="/showcase/daybreak/"')
     .replaceAll('href="../site/src/pages/showcase/folio.astro"', 'href="/showcase/folio/"')
     .replaceAll('href="../site/src/pages/showcase/quill.astro"', 'href="/showcase/quill/"')

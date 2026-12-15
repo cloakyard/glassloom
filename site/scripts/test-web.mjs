@@ -20,6 +20,9 @@ import { checkPaths } from "./test-paths.mjs";
 import { checkDaybreak } from "./test-daybreak.mjs";
 import { checkFolio } from "./test-folio.mjs";
 import { checkQuill } from "./test-quill.mjs";
+import { checkNotebook } from "./test-notebook.mjs";
+import { checkDispatch } from "./test-dispatch.mjs";
+import { checkLightbox, checkPostcard } from "./test-device-actions.mjs";
 import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "playwright";
 import { readFile, writeFile } from "node:fs/promises";
@@ -52,6 +55,10 @@ const paths = {};
 const daybreak = {};
 const folio = {};
 const quill = {};
+const notebook = {};
+const dispatch = {};
+const lightbox = {};
+const postcard = {};
 const gpu = process.argv.includes("--webgpu");
 const flags = ["--enable-unsafe-webgpu", "--use-angle=swiftshader", "--enable-features=Vulkan", "--use-vulkan=swiftshader"];
 
@@ -253,6 +260,10 @@ for (const engine of [chromium, firefox, webkit]) {
     daybreak[engine.name()] = await checkDaybreak(browser, accelerated);
     folio[engine.name()] = await checkFolio(browser, accelerated);
     quill[engine.name()] = await checkQuill(browser, accelerated);
+    notebook[engine.name()] = await checkNotebook(browser, accelerated);
+    dispatch[engine.name()] = await checkDispatch(browser, accelerated);
+    lightbox[engine.name()] = await checkLightbox(browser, accelerated);
+    postcard[engine.name()] = await checkPostcard(browser, accelerated);
     await checkLayers(browser, accelerated ? "WebGPU" : "Opaque");
     if (accelerated) await checkLayers(browser, "WebGL 2");
   } finally {
@@ -282,4 +293,8 @@ if (process.argv.includes("--write")) {
   await writeFile(path("evidence/web/daybreak.json"), JSON.stringify(daybreak, null, 2) + "\n");
   await writeFile(path("evidence/web/folio.json"), JSON.stringify(folio, null, 2) + "\n");
   await writeFile(path("evidence/web/quill.json"), JSON.stringify(quill, null, 2) + "\n");
+  await writeFile(path("evidence/web/notebook.json"), JSON.stringify(notebook, null, 2) + "\n");
+  await writeFile(path("evidence/web/dispatch.json"), JSON.stringify(dispatch, null, 2) + "\n");
+  await writeFile(path("evidence/web/lightbox.json"), JSON.stringify(lightbox, null, 2) + "\n");
+  await writeFile(path("evidence/web/postcard.json"), JSON.stringify(postcard, null, 2) + "\n");
 }
