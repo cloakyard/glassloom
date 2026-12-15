@@ -1,0 +1,128 @@
+{
+  "chromium": {
+    "version": "160.0.8195.19",
+    "renderer": "WebGPU · Shared glass shader",
+    "library": {
+      "states": 19,
+      "highlights": {
+        "next": "Lake",
+        "second": "Lagoon",
+        "previous": "Lake",
+        "again": "Lagoon"
+      },
+      "compared": "query, scope, result count and presentation against SwiftUI and Linux X11"
+    },
+    "toolbar": {
+      "compared": 43,
+      "skipped": [
+        "more",
+        "all",
+        "dismiss",
+        "return",
+        "tab",
+        "back"
+      ],
+      "widths": {
+        "middle": 520,
+        "compact": 360,
+        "narrow": 240,
+        "restored": 1060,
+        "tiny": 210,
+        "shrink": 240,
+        "wide": 1060
+      },
+      "accepted": [
+        "Lagoon",
+        "Lyon",
+        "Lake",
+        "Lake"
+      ],
+      "activation": "keyboard, pointer and DOM click"
+    },
+    "recovery": "320px dark, 200% text, mixed scripts and literal markup, restore focus and all eight results"
+  },
+  "firefox": {
+    "version": "162.0",
+    "renderer": "Opaque · WebGPU unavailable",
+    "library": {
+      "states": 19,
+      "highlights": {
+        "next": "Lake",
+        "second": "Lagoon",
+        "previous": "Lake",
+        "again": "Lagoon"
+      },
+      "compared": "query, scope, result count and presentation against SwiftUI and Linux X11"
+    },
+    "toolbar": {
+      "compared": 43,
+      "skipped": [
+        "more",
+        "all",
+        "dismiss",
+        "return",
+        "tab",
+        "back"
+      ],
+      "widths": {
+        "middle": 520,
+        "compact": 360,
+        "narrow": 240,
+        "restored": 1060,
+        "tiny": 210,
+        "shrink": 240,
+        "wide": 1060
+      },
+      "accepted": [
+        "Lagoon",
+        "Lyon",
+        "Lake",
+        "Lake"
+      ],
+      "activation": "keyboard, pointer and DOM click"
+    },
+    "recovery": "320px dark, 200% text, mixed scripts and literal markup, restore focus and all eight results"
+  },
+  "webkit": {
+    "version": "27.2",
+    "renderer": "Opaque · WebGPU unavailable",
+    "library": {
+      "states": 19,
+      "highlights": {
+        "next": "Lake",
+        "second": "Lagoon",
+        "previous": "Lake",
+        "again": "Lagoon"
+      },
+      "compared": "query, scope, result count and presentation against SwiftUI and Linux X11"
+    },
+    "toolbar": {
+      "compared": 43,
+      "skipped": [
+        "more",
+        "all",
+        "dismiss",
+        "return",
+        "tab",
+        "back"
+      ],
+      "widths": {
+        "middle": 520,
+        "compact": 360,
+        "narrow": 240,
+        "restored": 1060,
+        "tiny": 210,
+        "shrink": 240,
+        "wide": 1060
+      },
+      "accepted": [
+        "Lagoon",
+        "Lyon",
+        "Lake",
+        "Lake"
+      ],
+      "activation": "keyboard, pointer and DOM click"
+    },
+    "recovery": "320px dark, 200% text, mixed scripts and literal markup, restore focus and all eight results"
+  }
+}
