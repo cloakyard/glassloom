@@ -1,0 +1,425 @@
+{
+  "chromium": {
+    "version": "160.0.8195.19",
+    "scores": {
+      "opaque-dark-1": {
+        "wide": {
+          "iou": 0.99223
+        },
+        "tall": {
+          "iou": 0.98264
+        },
+        "restored": {
+          "iou": 0.99223
+        },
+        "compact": {
+          "iou": 0.98881
+        }
+      },
+      "opaque-dark-2": {
+        "wide": {
+          "iou": 0.99535
+        },
+        "tall": {
+          "iou": 0.98679
+        },
+        "restored": {
+          "iou": 0.99535
+        },
+        "compact": {
+          "iou": 0.99908
+        }
+      },
+      "opaque-light-1": {
+        "wide": {
+          "iou": 0.99182
+        },
+        "tall": {
+          "iou": 0.98534
+        },
+        "restored": {
+          "iou": 0.99182
+        },
+        "compact": {
+          "iou": 0.98881
+        }
+      },
+      "opaque-light-2": {
+        "wide": {
+          "iou": 0.99494
+        },
+        "tall": {
+          "iou": 0.99097
+        },
+        "restored": {
+          "iou": 0.99494
+        },
+        "compact": {
+          "iou": 0.99908
+        }
+      },
+      "webgl-dark-1": {
+        "wide": {
+          "iou": 0.98616,
+          "interior": 2.943,
+          "rim": 8.394
+        },
+        "tall": {
+          "iou": 0.9658,
+          "interior": 2.88,
+          "rim": 6.137
+        },
+        "restored": {
+          "iou": 0.98616,
+          "interior": 2.943,
+          "rim": 8.394
+        },
+        "compact": {
+          "iou": 0.97416
+        },
+        "shift": {
+          "interior": 4.844,
+          "rim": 12.441,
+          "change": 5.793
+        },
+        "control": {
+          "interior": 4.911,
+          "rim": 10.472,
+          "change": 5.631
+        }
+      },
+      "webgl-dark-2": {
+        "wide": {
+          "iou": 0.99008,
+          "interior": 2.946,
+          "rim": 5.895
+        },
+        "tall": {
+          "iou": 0.97616,
+          "interior": 2.88,
+          "rim": 4.562
+        },
+        "restored": {
+          "iou": 0.99008,
+          "interior": 2.946,
+          "rim": 5.895
+        },
+        "compact": {
+          "iou": 0.97947
+        },
+        "shift": {
+          "interior": 4.826,
+          "rim": 11.807,
+          "change": 5.771
+        },
+        "control": {
+          "interior": 4.894,
+          "rim": 9.195,
+          "change": 5.61
+        }
+      },
+      "webgl-light-1": {
+        "wide": {
+          "iou": 0.9929,
+          "interior": 4.921,
+          "rim": 12.214
+        },
+        "tall": {
+          "iou": 0.9874,
+          "interior": 5,
+          "rim": 11.625
+        },
+        "restored": {
+          "iou": 0.9929,
+          "interior": 4.921,
+          "rim": 12.214
+        },
+        "compact": {
+          "iou": 0.98747
+        },
+        "shift": {
+          "interior": 6.458,
+          "rim": 15.053,
+          "change": 7.008
+        },
+        "control": {
+          "interior": 6.234,
+          "rim": 12.954,
+          "change": 6.51
+        }
+      },
+      "webgl-light-2": {
+        "wide": {
+          "iou": 0.99617,
+          "interior": 4.924,
+          "rim": 9.495
+        },
+        "tall": {
+          "iou": 0.98785,
+          "interior": 4.999,
+          "rim": 9.518
+        },
+        "restored": {
+          "iou": 0.99617,
+          "interior": 4.924,
+          "rim": 9.495
+        },
+        "compact": {
+          "iou": 0.9936
+        },
+        "shift": {
+          "interior": 6.462,
+          "rim": 12.592,
+          "change": 7.012
+        },
+        "control": {
+          "interior": 6.237,
+          "rim": 12.106,
+          "change": 6.516
+        }
+      },
+      "webgpu-dark-1": {
+        "wide": {
+          "iou": 0.98616,
+          "interior": 2.943,
+          "rim": 8.394
+        },
+        "tall": {
+          "iou": 0.9658,
+          "interior": 2.88,
+          "rim": 6.137
+        },
+        "restored": {
+          "iou": 0.98616,
+          "interior": 2.943,
+          "rim": 8.394
+        },
+        "compact": {
+          "iou": 0.97416
+        },
+        "shift": {
+          "interior": 4.844,
+          "rim": 12.441,
+          "change": 5.793
+        },
+        "control": {
+          "interior": 4.911,
+          "rim": 10.472,
+          "change": 5.631
+        }
+      },
+      "webgpu-dark-2": {
+        "wide": {
+          "iou": 0.99008,
+          "interior": 2.946,
+          "rim": 5.895
+        },
+        "tall": {
+          "iou": 0.97616,
+          "interior": 2.88,
+          "rim": 4.562
+        },
+        "restored": {
+          "iou": 0.99008,
+          "interior": 2.946,
+          "rim": 5.895
+        },
+        "compact": {
+          "iou": 0.97947
+        },
+        "shift": {
+          "interior": 4.826,
+          "rim": 11.807,
+          "change": 5.771
+        },
+        "control": {
+          "interior": 4.894,
+          "rim": 9.195,
+          "change": 5.61
+        }
+      },
+      "webgpu-light-1": {
+        "wide": {
+          "iou": 0.9929,
+          "interior": 4.921,
+          "rim": 12.214
+        },
+        "tall": {
+          "iou": 0.9874,
+          "interior": 5,
+          "rim": 11.625
+        },
+        "restored": {
+          "iou": 0.9929,
+          "interior": 4.921,
+          "rim": 12.214
+        },
+        "compact": {
+          "iou": 0.98747
+        },
+        "shift": {
+          "interior": 6.458,
+          "rim": 15.053,
+          "change": 7.008
+        },
+        "control": {
+          "interior": 6.234,
+          "rim": 12.954,
+          "change": 6.51
+        }
+      },
+      "webgpu-light-2": {
+        "wide": {
+          "iou": 0.99617,
+          "interior": 4.924,
+          "rim": 9.495
+        },
+        "tall": {
+          "iou": 0.98785,
+          "interior": 4.999,
+          "rim": 9.518
+        },
+        "restored": {
+          "iou": 0.99617,
+          "interior": 4.924,
+          "rim": 9.495
+        },
+        "compact": {
+          "iou": 0.9936
+        },
+        "shift": {
+          "interior": 6.462,
+          "rim": 12.592,
+          "change": 7.012
+        },
+        "control": {
+          "interior": 6.237,
+          "rim": 12.106,
+          "change": 6.516
+        }
+      }
+    }
+  },
+  "firefox": {
+    "version": "162.0",
+    "scores": {
+      "opaque-dark-1": {
+        "wide": {
+          "iou": 0.99263
+        },
+        "tall": {
+          "iou": 0.98222
+        },
+        "restored": {
+          "iou": 0.99263
+        },
+        "compact": {
+          "iou": 0.98848
+        }
+      },
+      "opaque-dark-2": {
+        "wide": {
+          "iou": 0.99539
+        },
+        "tall": {
+          "iou": 0.98631
+        },
+        "restored": {
+          "iou": 0.99539
+        },
+        "compact": {
+          "iou": 0.99891
+        }
+      },
+      "opaque-light-1": {
+        "wide": {
+          "iou": 0.99262
+        },
+        "tall": {
+          "iou": 0.98656
+        },
+        "restored": {
+          "iou": 0.99262
+        },
+        "compact": {
+          "iou": 0.98813
+        }
+      },
+      "opaque-light-2": {
+        "wide": {
+          "iou": 0.99566
+        },
+        "tall": {
+          "iou": 0.9908
+        },
+        "restored": {
+          "iou": 0.99566
+        },
+        "compact": {
+          "iou": 0.99839
+        }
+      }
+    }
+  },
+  "webkit": {
+    "version": "27.2",
+    "scores": {
+      "opaque-dark-1": {
+        "wide": {
+          "iou": 0.99255
+        },
+        "tall": {
+          "iou": 0.98269
+        },
+        "restored": {
+          "iou": 0.99255
+        },
+        "compact": {
+          "iou": 0.98879
+        }
+      },
+      "opaque-dark-2": {
+        "wide": {
+          "iou": 0.99535
+        },
+        "tall": {
+          "iou": 0.98689
+        },
+        "restored": {
+          "iou": 0.99535
+        },
+        "compact": {
+          "iou": 0.99908
+        }
+      },
+      "opaque-light-1": {
+        "wide": {
+          "iou": 0.99235
+        },
+        "tall": {
+          "iou": 0.98613
+        },
+        "restored": {
+          "iou": 0.99235
+        },
+        "compact": {
+          "iou": 0.98856
+        }
+      },
+      "opaque-light-2": {
+        "wide": {
+          "iou": 0.99556
+        },
+        "tall": {
+          "iou": 0.99159
+        },
+        "restored": {
+          "iou": 0.99556
+        },
+        "compact": {
+          "iou": 0.99828
+        }
+      }
+    }
+  }
+}

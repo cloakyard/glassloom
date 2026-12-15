@@ -1,0 +1,109 @@
+---
+import Frame from "../../layouts/Frame.astro";
+import DocumentGlass from "../../components/DocumentGlass.astro";
+import "../../../../ports/web/documents.css";
+---
+<Frame title="Glass shapes" description="Resize a single glass control and compare continuous corners with a circular capsule.">
+  <header class="air-page-intro">
+    <h1>Glass shapes</h1>
+    <p class="air-page-lede">Turn the lens upright or shrink it to a near square. The radius follows the shorter side. Slide a color boundary underneath to see the refraction.</p>
+  </header>
+  <noscript>Enable JavaScript to try the shapes.</noscript>
+  <section class="gl-documents" id="shapes" aria-label="Glass shapes" hidden>
+    <div class="gl-doc-board">
+      <div id="stage">
+        <div id="swatch">
+          <canvas aria-hidden="true"></canvas><canvas aria-hidden="true" hidden></canvas>
+          <div id="lens"></div>
+        </div>
+      </div>
+      <div class="gl-launch-bar" role="group" aria-label="Lens size">
+        <button aria-pressed="true" data-size="128,64">Wide</button>
+        <button aria-pressed="false" data-size="64,88">Tall</button>
+        <button aria-pressed="false" data-size="76,72">Compact</button>
+      </div>
+      <div class="options">
+        <label><input id="circular" type="checkbox" /> Compare circular corners</label>
+        <label><input id="split" type="checkbox" /> Split backdrop</label>
+        <input id="shift" type="range" aria-label="Move color boundary" min="-40" max="40" value="0" step="5" disabled />
+      </div>
+      <div id="size" class="gl-file-status" role="status"></div>
+    </div>
+    <DocumentGlass />
+    <p>Opaque mode uses a solid CSS capsule. The corner comparison is available with WebGPU or WebGL 2.</p>
+    <div class="air-page-actions">
+      <a href="/showcase/studies/#shape-outlines">Desktop recordings</a>
+      <a href="/source/web-shapes.txt">Browser measurements</a>
+    </div>
+  </section>
+</Frame>
+<script>
+  import {defaultGlassLayer, shapeLayer, mountSurface} from "../../../../ports/web/surface.mjs";
+  import shader from "../../../../shaders/glass.wgsl?raw";
+
+  const root = document.querySelector<HTMLElement>("#shapes")!;
+  const get = (id: string) => root.querySelector<HTMLElement>("#"+id)!;
+  const input = (id: string) => get(id) as HTMLInputElement;
+  const [art, canvas] = root.querySelectorAll("canvas");
+  const lens = get("lens"), split = input("split"), shift = input("shift");
+  const circular = input("circular"), strength = input("strength"), opaque = input("opaque");
+  const finish = () => ({strength: strength.valueAsNumber / 100});
+  strength.value = "50";
+  root.hidden = false;
+  const surface = mountSurface({art,canvas,shader,diagnostic:get("diagnostic"),
+    layers: [
+      {...defaultGlassLayer(lens,finish),enabled:() => !circular.checked},
+      {...shapeLayer(lens,finish),enabled:() => circular.checked},
+    ],
+    opaque: () => opaque.checked,
+    paintBackdrop(output: HTMLCanvasElement) {
+      const ctx = output.getContext("2d")!;
+      const {width,height} = output;
+      const edge = (76 + shift.valueAsNumber) * width / 152;
+      ctx.fillStyle = "#1f5c75";
+      ctx.fillRect(0,0,width,height);
+      if (split.checked) {
+        ctx.fillStyle = "#e9dfcf";
+        ctx.fillRect(edge,0,width-edge,height);
+      }
+      get("stage").style.setProperty("--edge", split.checked ? shift.value+"px" : "100%");
+    },
+    onState({mode,available}: {mode:string,available:boolean}) {
+      get("renderer").textContent = mode;
+      strength.disabled = circular.disabled = !available || opaque.checked;
+      root.toggleAttribute("data-live",!canvas.hidden);
+      const {offsetWidth:w,offsetHeight:h} = lens;
+      const kind = canvas.hidden ? "Solid" : circular.checked ? "Circular" : "Continuous";
+      get("size").textContent = `${kind} · ${w} × ${h} · Radius ${Math.min(w,h)/2}`;
+    },
+  });
+  const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-size]"));
+  for (const button of buttons) button.onclick = () => {
+    const [w,h] = button.dataset.size!.split(",");
+    lens.style.width = w+"px";
+    lens.style.height = h+"px";
+    for (const b of buttons) b.setAttribute("aria-pressed",String(b === button));
+    surface.invalidate();
+  };
+  function update() {
+    shift.disabled = !split.checked;
+    get("percent").textContent = strength.value+"%";
+    surface.invalidate();
+  }
+  for (const field of [strength,opaque,shift,split,circular]) field.oninput = update;
+  update();
+  window.addEventListener("pagehide",e => { if (!e.persisted) surface.destroy(); });
+</script>
+<style>
+  .air-page-intro { padding-bottom: 0; }
+  #stage { display: grid; place-items: center; min-height: 224px;
+    background: linear-gradient(90deg,#1f5c75 calc(50% + var(--edge,100%)),#e9dfcf 0); }
+  #swatch { display: grid; place-items: center; position: relative; width: 152px; height: 96px; }
+  #swatch canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #lens { position: relative; width: 128px; height: 64px; background: var(--paper); }
+  #shapes[data-live] #lens { background: transparent; }
+  .gl-launch-bar button:first-child { margin-right: 0; }
+  .gl-launch-bar button { flex: 1; min-height: 44px; }
+  .options { display: grid; gap: 12px; padding: 20px; }
+  .options input[type=range] { width: 100%; margin: 0; min-height: 32px; }
+</style>
