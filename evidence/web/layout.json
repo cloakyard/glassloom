@@ -49,6 +49,51 @@
           ]
         }
       },
+      "shapes": {
+        "hits": 21,
+        "restored": true,
+        "overlap": {
+          "wide": {
+            "rectangle": 1,
+            "rounded": 0.998972,
+            "uneven": 1,
+            "circle": 1,
+            "ellipse": 0.999456,
+            "capsule": 0.998087,
+            "default": 0.997807,
+            "glass_capsule": 0.998361,
+            "glass_circle": 0.99628,
+            "circular_control": 0.994537
+          },
+          "tall": {
+            "rectangle": 1,
+            "rounded": 0.998467,
+            "uneven": 0.999583,
+            "circle": 1,
+            "ellipse": 1,
+            "capsule": 0.997058,
+            "default": 0.995461,
+            "glass_capsule": 0.99748,
+            "glass_circle": 0.99628,
+            "circular_control": 0.99076
+          },
+          "border": {
+            "rectangle": 1,
+            "rounded": 0.988806,
+            "uneven": 0.99768,
+            "circle": 0.99473,
+            "ellipse": 0.967296,
+            "capsule": 0.984264,
+            "default": 0.997807,
+            "glass_capsule": 0.998361,
+            "glass_circle": 0.99628
+          }
+        },
+        "default_rim_mae": {
+          "wide": 18.407,
+          "tall": 18.167
+        }
+      },
       "styles": [
         {
           "name": "Bookmarks",
@@ -161,6 +206,51 @@
           ]
         }
       },
+      "shapes": {
+        "hits": 21,
+        "restored": true,
+        "overlap": {
+          "wide": {
+            "rectangle": 1,
+            "rounded": 0.999486,
+            "uneven": 1,
+            "circle": 1,
+            "ellipse": 0.999767,
+            "capsule": 0.999453,
+            "default": 0.997261,
+            "glass_capsule": 0.996933,
+            "glass_circle": 0.993053,
+            "circular_control": 0.993387
+          },
+          "tall": {
+            "rectangle": 1,
+            "rounded": 0.999234,
+            "uneven": 0.999583,
+            "circle": 1,
+            "ellipse": 0.999774,
+            "capsule": 0.999159,
+            "default": 0.994511,
+            "glass_capsule": 0.995288,
+            "glass_circle": 0.993053,
+            "circular_control": 0.987329
+          },
+          "border": {
+            "rectangle": 1,
+            "rounded": 0.995522,
+            "uneven": 0.99768,
+            "circle": 0.99473,
+            "ellipse": 0.959684,
+            "capsule": 0.992132,
+            "default": 0.997261,
+            "glass_capsule": 0.996933,
+            "glass_circle": 0.993053
+          }
+        },
+        "default_rim_mae": {
+          "wide": 8.856,
+          "tall": 6.841
+        }
+      },
       "styles": [
         {
           "name": "Bookmarks",
@@ -235,8 +325,8 @@
     "light": {
       "geometry": {
         "score": {
-          "max_edge_error_pt": 0.5,
-          "max_divider_error_pt": 0.5,
+          "max_edge_error_pt": 0,
+          "max_divider_error_pt": 0,
           "max_contrast_error": 0,
           "restored": true
         },
@@ -253,12 +343,12 @@
             "contrast": 23
           },
           "column": {
-            "center_pt": 154,
+            "center_pt": 153.5,
             "thickness_pt": 1,
             "contrast": 23
           },
           "glass": {
-            "center_pt": 270.5,
+            "center_pt": 270,
             "thickness_pt": 1,
             "contrast": 15.33
           }
@@ -276,6 +366,51 @@
             92,
             92
           ]
+        }
+      },
+      "shapes": {
+        "hits": 21,
+        "restored": true,
+        "overlap": {
+          "wide": {
+            "rectangle": 1,
+            "rounded": 0.999678,
+            "uneven": 0.999874,
+            "circle": 0.998138,
+            "ellipse": 0.999456,
+            "capsule": 0.998564,
+            "default": 0.995215,
+            "glass_capsule": 0.997951,
+            "glass_circle": 0.995346,
+            "circular_control": 0.995215
+          },
+          "tall": {
+            "rectangle": 1,
+            "rounded": 0.99952,
+            "uneven": 0.999722,
+            "circle": 0.998138,
+            "ellipse": 0.999661,
+            "capsule": 0.997792,
+            "default": 0.990124,
+            "glass_capsule": 0.996848,
+            "glass_circle": 0.995346,
+            "circular_control": 0.990124
+          },
+          "border": {
+            "rectangle": 1,
+            "rounded": 0.992504,
+            "uneven": 0.997322,
+            "circle": 0.978737,
+            "ellipse": 0.96153,
+            "capsule": 0.984449,
+            "default": 0.995215,
+            "glass_capsule": 0.997951,
+            "glass_circle": 0.995346
+          }
+        },
+        "default_rim_mae": {
+          "wide": 16.379,
+          "tall": 12.511
         }
       },
       "styles": [
@@ -347,8 +482,8 @@
     "dark": {
       "geometry": {
         "score": {
-          "max_edge_error_pt": 0.5,
-          "max_divider_error_pt": 0.5,
+          "max_edge_error_pt": 0,
+          "max_divider_error_pt": 0,
           "max_contrast_error": 0.34,
           "restored": true
         },
@@ -365,12 +500,12 @@
             "contrast": 21
           },
           "column": {
-            "center_pt": 154,
+            "center_pt": 153.5,
             "thickness_pt": 1,
             "contrast": 21
           },
           "glass": {
-            "center_pt": 270.5,
+            "center_pt": 270,
             "thickness_pt": 1,
             "contrast": 15.67
           }
@@ -388,6 +523,51 @@
             92,
             92
           ]
+        }
+      },
+      "shapes": {
+        "hits": 21,
+        "restored": true,
+        "overlap": {
+          "wide": {
+            "rectangle": 1,
+            "rounded": 0.99955,
+            "uneven": 0.999843,
+            "circle": 0.99713,
+            "ellipse": 0.999146,
+            "capsule": 0.999282,
+            "default": 0.996068,
+            "glass_capsule": 0.996484,
+            "glass_circle": 0.992024,
+            "circular_control": 0.996068
+          },
+          "tall": {
+            "rectangle": 1,
+            "rounded": 0.999329,
+            "uneven": 0.999676,
+            "circle": 0.99713,
+            "ellipse": 0.999378,
+            "capsule": 0.998896,
+            "default": 0.986618,
+            "glass_capsule": 0.994595,
+            "glass_circle": 0.992024,
+            "circular_control": 0.986618
+          },
+          "border": {
+            "rectangle": 1,
+            "rounded": 0.992526,
+            "uneven": 0.997144,
+            "circle": 0.97873,
+            "ellipse": 0.956179,
+            "capsule": 0.987235,
+            "default": 0.996068,
+            "glass_capsule": 0.996484,
+            "glass_circle": 0.992024
+          }
+        },
+        "default_rim_mae": {
+          "wide": 21.94,
+          "tall": 15.467
         }
       },
       "styles": [
@@ -507,6 +687,51 @@
           ]
         }
       },
+      "shapes": {
+        "hits": 21,
+        "restored": true,
+        "overlap": {
+          "wide": {
+            "rectangle": 1,
+            "rounded": 0.999453,
+            "uneven": 0.999686,
+            "circle": 0.999302,
+            "ellipse": 0.998446,
+            "capsule": 0.998394,
+            "default": 0.994944,
+            "glass_capsule": 0.998429,
+            "glass_circle": 0.996432,
+            "circular_control": 0.994944
+          },
+          "tall": {
+            "rectangle": 1,
+            "rounded": 0.999185,
+            "uneven": 0.999583,
+            "circle": 0.999302,
+            "ellipse": 0.999039,
+            "capsule": 0.99753,
+            "default": 0.990859,
+            "glass_capsule": 0.997584,
+            "glass_circle": 0.996432,
+            "circular_control": 0.990859
+          },
+          "border": {
+            "rectangle": 1,
+            "rounded": 0.989527,
+            "uneven": 0.997321,
+            "circle": 0.981336,
+            "ellipse": 0.960911,
+            "capsule": 0.984846,
+            "default": 0.994944,
+            "glass_capsule": 0.998429,
+            "glass_circle": 0.996432
+          }
+        },
+        "default_rim_mae": {
+          "wide": 16.397,
+          "tall": 12.441
+        }
+      },
       "styles": [
         {
           "name": "Bookmarks",
@@ -617,6 +842,51 @@
             92,
             92
           ]
+        }
+      },
+      "shapes": {
+        "hits": 21,
+        "restored": true,
+        "overlap": {
+          "wide": {
+            "rectangle": 1,
+            "rounded": 0.999068,
+            "uneven": 0.999686,
+            "circle": 0.997828,
+            "ellipse": 0.9974,
+            "capsule": 0.999146,
+            "default": 0.996,
+            "glass_capsule": 0.996791,
+            "glass_circle": 0.992796,
+            "circular_control": 0.995966
+          },
+          "tall": {
+            "rectangle": 1,
+            "rounded": 0.99861,
+            "uneven": 0.999629,
+            "circle": 0.997828,
+            "ellipse": 0.998191,
+            "capsule": 0.998739,
+            "default": 0.98714,
+            "glass_capsule": 0.995067,
+            "glass_circle": 0.992796,
+            "circular_control": 0.987089
+          },
+          "border": {
+            "rectangle": 1,
+            "rounded": 0.991045,
+            "uneven": 0.997321,
+            "circle": 0.980668,
+            "ellipse": 0.955168,
+            "capsule": 0.988011,
+            "default": 0.996,
+            "glass_capsule": 0.996791,
+            "glass_circle": 0.992796
+          }
+        },
+        "default_rim_mae": {
+          "wide": 21.936,
+          "tall": 15.417
         }
       },
       "styles": [

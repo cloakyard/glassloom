@@ -6,7 +6,9 @@ import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 
 const url = new URL("/showcase/layout/", process.env.SITE_URL || "http://localhost:4321");
-const grader = fileURLToPath(new URL("../../scripts/verify-stacks.py", import.meta.url));
+const grader = name => fileURLToPath(new URL("../../scripts/verify-" + name + ".py", import.meta.url));
+const points = (await readFile(new URL("../../reference/interaction/shapes.points", import.meta.url), "utf8"))
+  .trim().split("\n").map(row => row.split(" ").map(Number));
 const reference = async path => JSON.parse(await readFile(new URL("../../evidence/interaction/" + path, import.meta.url)));
 const stacks = await reference("stacks/results.json");
 
@@ -30,25 +32,57 @@ async function boxes(frame) {
   });
 }
 
-async function compareStacks(page, theme) {
-  const frame = page.locator("#stacks");
-  const compact = page.locator("#compact");
-  const native = stacks[theme].swiftui;
-  await compact.scrollIntoViewIfNeeded();
-  const folder = await mkdtemp(join(tmpdir(), "glassloom-stacks-"));
+async function record(page, name, theme, replay, opaque = false) {
+  const frame = page.locator("#" + name);
+  const folder = await mkdtemp(join(tmpdir(), "glassloom-" + name + "-"));
   // Pin only the surrounding scroll viewport to avoid capturing a partial
   // device pixel of the article above it. Leave the specimen untouched.
-  const pin = await page.addStyleTag({content: ".comparison .viewport {position:fixed; right:0; top:0; z-index:1}"});
+  const pin = await page.addStyleTag({content: ".viewport:has(> #" + name + ") {position:fixed; right:0; top:0; z-index:1}"});
   try {
+    const hits = await replay(frame, async state => {
+      // Firefox can scroll to a fractional CSS pixel when focusing controls.
+      // Normalize the screenshot origin without changing the pinned frame.
+      await page.evaluate(() => window.scrollTo({top: 0, behavior: "instant"}));
+      const {x, y, width, height} = await frame.boundingBox();
+      assert.deepEqual([width, Math.round(height)], [520, 352]);
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      await page.screenshot({clip: {x: Math.round(x), y: Math.round(y), width, height: 352}, path: join(folder, state + ".png")});
+    });
+    await writeFile(join(folder, "hits.txt"), hits.join("\n"));
+    return JSON.parse(execFileSync(process.env.PYTHON || "python3", [grader(name), folder, opaque ? "--opaque" : "--web", theme]));
+  } finally {
+    await pin.evaluate(el => el.remove());
+    await rm(folder, {recursive: true, force: true});
+  }
+}
+
+async function compareShapes(page, theme, accelerated) {
+  const style = page.locator("#style");
+  return record(page, "shapes", theme, async (frame, capture) => {
+    for (const state of ["wide", "tall", "border", "restored"]) {
+      await style.selectOption(state === "restored" ? "wide" : state);
+      await capture(state);
+    }
+    await frame.evaluate(root => {
+      window.shapeHits = [];
+      root.addEventListener("click", e => window.shapeHits.push(e.target.dataset.shape ?? "background"));
+    });
+    const {x, y} = await frame.boundingBox();
+    for (const [dx, dy] of points) await page.mouse.click(x + dx, y + dy);
+    return page.evaluate(() => window.shapeHits);
+  }, !accelerated);
+}
+
+async function compareStacks(page, theme) {
+  const compact = page.locator("#compact");
+  const native = stacks[theme].swiftui;
+  return record(page, "stacks", theme, async (frame, capture) => {
     for (const state of ["wide", "compact", "restored"]) {
       await compact.setChecked(state === "compact");
       const tiles = await boxes(frame);
       const expected = Object.fromEntries(Object.entries(native.states[state].tiles).map(([key, t]) => [key, t.bounds]));
       assert.deepEqual(tiles, expected, state);
-      const {x, y, width, height} = await frame.boundingBox();
-      assert.deepEqual([width, Math.round(height)], [520, 352]);
-      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-      await page.screenshot({clip: {x: Math.round(x), y: Math.round(y), width, height: 352}, path: join(folder, state + ".png")});
+      await capture(state);
     }
     await frame.evaluate(root => {
       window.tileHits = [];
@@ -63,13 +97,8 @@ async function compareStacks(page, theme) {
       assert.deepEqual(await page.evaluate(() => window.tileHits), native.hits.slice(0, count));
       assert.equal((await page.locator("#hit").innerText()).toLowerCase(), native.hits[count - 1] + " pressed");
     }
-    const hits = await page.evaluate(() => window.tileHits);
-    await writeFile(join(folder, "hits.txt"), hits.join("\n"));
-    return JSON.parse(execFileSync(process.env.PYTHON || "python3", [grader, folder, "--web", theme]));
-  } finally {
-    await pin.evaluate(el => el.remove());
-    await rm(folder, {recursive: true, force: true});
-  }
+    return page.evaluate(() => window.tileHits);
+  });
 }
 
 async function checkLabels(page, theme) {
@@ -193,14 +222,15 @@ export async function checkLayout(browser, accelerated) {
     if (!accelerated) await page.addInitScript(() => Object.defineProperty(navigator, "gpu", {value: undefined}));
     try {
       await page.goto(url.href);
-      await page.waitForFunction(() => document.querySelectorAll('[data-mode]:not([data-mode^="Checking"])').length === 2);
-      assert.equal(await page.locator("#study canvas:not([hidden])").count(), accelerated ? 4 : 2);
+      await page.waitForFunction(() => document.querySelectorAll('[data-mode]:not([data-mode^="Checking"])').length === 3);
+      assert.equal(await page.locator("#study canvas:not([hidden])").count(), accelerated ? 6 : 3);
+      const shapes = await compareShapes(page, colorScheme, accelerated);
       const geometry = await compareStacks(page, colorScheme);
       const labels = await checkLabels(page, colorScheme);
       const text = await checkText(page, colorScheme);
-      report[colorScheme] = {geometry, ...labels, ...text};
+      report[colorScheme] = {geometry, shapes, ...labels, ...text};
       assert.deepEqual(errors, []);
-      console.log(browser.browserType().name(), colorScheme, "stack masks, clipped hits, links, labels and text passed");
+      console.log(browser.browserType().name(), colorScheme, "stack and shape masks, hits, links, labels and text passed");
     } finally {
       await page.close();
     }
