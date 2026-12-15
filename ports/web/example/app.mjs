@@ -1,0 +1,27 @@
+import {mountSurface, loadShader} from "./glassloom/index.mjs";
+
+const volume = document.querySelector("#volume");
+const readout = document.querySelector("output");
+const status = document.querySelector("[role=status]");
+volume.addEventListener("input", () => { readout.value = volume.value + "%"; });
+mountSurface({
+  art: document.querySelector("#art"),
+  canvas: document.querySelector("#lens"),
+  target: document.querySelector("label"),
+  shader: loadShader,
+  material: () => ({radius: 24, continuous: true, strength: 0.5}),
+  paintBackdrop(canvas, dark) {
+    const ctx = canvas.getContext("2d");
+    const {width, height} = canvas;
+    const gradient = ctx.createLinearGradient(0, 0, width, height);
+    gradient.addColorStop(0, dark ? "#172150" : "#66bde2");
+    gradient.addColorStop(1, dark ? "#815769" : "#fed39a");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, width, height);
+    ctx.fillStyle = dark ? "#366780" : "#387eb4";
+    ctx.beginPath();
+    ctx.arc(width / 4, height * 1.23, height * 0.8, 0, 2 * Math.PI);
+    ctx.fill();
+  },
+  onState({mode}) { status.textContent = mode; },
+});

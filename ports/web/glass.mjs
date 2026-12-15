@@ -36,13 +36,15 @@ function render(encoder, target, pipeline, bindings) {
   pass.end();
 }
 
-// Pass the unmodified text of shaders/glass.wgsl. Missing WebGPU returns null.
+// Accept the unmodified text of shaders/glass.wgsl or a lazy loader.
+// Only fetch a shader once the browser can use it.
 // GPU and validation errors are surfaced to the host so it can restore opaque UI.
 export async function createGlassRenderer(canvas, shader, onError = console.error) {
   const adapter = await navigator.gpu?.requestAdapter();
   if (!adapter) return null;
   const context = canvas.getContext("webgpu");
   if (!context) return null;
+  const code = typeof shader === "function" ? await shader() : shader;
   const device = await adapter.requestDevice();
   let backdrop, glassGroup, levels, uniform, disposed = false;
   function destroy() {
@@ -62,7 +64,7 @@ export async function createGlassRenderer(canvas, shader, onError = console.erro
   device.addEventListener("uncapturederror", event => failed(event.error));
   try {
     const format = navigator.gpu.getPreferredCanvasFormat();
-    const module = device.createShaderModule({code: shader});
+    const module = device.createShaderModule({code});
     const make = (fragment, target) => device.createRenderPipelineAsync({
       layout: "auto", vertex: {module, entryPoint: "vertex"},
       fragment: {...fragment, targets: [{format: target}]},

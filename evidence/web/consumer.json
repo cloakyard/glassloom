@@ -1,0 +1,41 @@
+{
+  "version": "glassloom-3547791a2610c808",
+  "sha256": "1fe0b87783e752aafb95424567e44716637570735e3f4b80f24b6f9bdfb4225c",
+  "reproducible": true,
+  "browsers": {
+    "chromium": {
+      "version": "160.0.8195.19",
+      "webgpu": {
+        "status": "WebGPU · Shared glass shader",
+        "volume": "51%",
+        "shaderRequests": 1
+      },
+      "stale": {
+        "status": "Opaque · WebGPU unavailable",
+        "volume": "51%",
+        "shaderRequests": 1
+      },
+      "opaque": {
+        "status": "Opaque · WebGPU unavailable",
+        "volume": "51%",
+        "shaderRequests": 0
+      }
+    },
+    "firefox": {
+      "version": "162.0",
+      "opaque": {
+        "status": "Opaque · WebGPU unavailable",
+        "volume": "51%",
+        "shaderRequests": 0
+      }
+    },
+    "webkit": {
+      "version": "27.2",
+      "opaque": {
+        "status": "Opaque · WebGPU unavailable",
+        "volume": "51%",
+        "shaderRequests": 0
+      }
+    }
+  }
+}

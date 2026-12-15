@@ -1,0 +1,41 @@
+// Build a portable ESM directory and a separate consumer using only Node built-ins.
+import {createHash} from "node:crypto";
+import {mkdir, readFile, writeFile} from "node:fs/promises";
+import {join} from "node:path";
+
+const output = process.argv[2];
+if (!output || process.argv.length !== 3) throw new Error("Usage: node ports/web/build.mjs <new directory>");
+const read = file => readFile(new URL(file, import.meta.url));
+const shader = await read("../../shaders/glass.wgsl");
+const digest = createHash("sha256").update(shader).digest();
+const filename = "glass-" + digest.toString("hex").slice(0, 16) + ".wgsl";
+const entry = `export {createGlassRenderer, lensParameters} from "./glass.mjs";
+export {mountSurface} from "./surface.mjs";
+export {mountPicker} from "./picker.mjs";
+export {mountPreferences} from "./preferences.mjs";
+export {mountLibrary} from "./library.mjs";
+
+export async function loadShader() {
+  const url = new URL("./${filename}", import.meta.url);
+  const response = await fetch(url, {integrity: "sha256-${digest.toString("base64")}"});
+  if (!response.ok) throw new Error("Glass shader request failed with " + response.status);
+  return response.text();
+}
+`;
+
+const files = new Map([["index.mjs", entry], [filename, shader], ["LICENSE", await read("../../LICENSE")]]);
+for (const name of ["glass", "surface", "picker", "preferences", "library"]) {
+  files.set(name + ".mjs", await read(name + ".mjs"));
+}
+const hash = createHash("sha256");
+for (const [name, contents] of files) hash.update(name).update("\0").update(contents).update("\0");
+const version = "glassloom-" + hash.digest("hex").slice(0, 16);
+const app = (await read("example/app.mjs")).toString().replace("./glassloom/", "./" + version + "/");
+const html = await read("example/index.html");
+// Never overwrite an existing directory or mix two builds.
+await mkdir(output);
+await mkdir(join(output, version));
+for (const [name, contents] of files) await writeFile(join(output, version, name), contents);
+await writeFile(join(output, "app.mjs"), app);
+await writeFile(join(output, "index.html"), html);
+console.log(version);

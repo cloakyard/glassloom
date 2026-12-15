@@ -1,0 +1,96 @@
+import assert from "node:assert/strict";
+import {execFileSync} from "node:child_process";
+import {createHash} from "node:crypto";
+import {once} from "node:events";
+import {mkdtemp, readFile, readdir, rm, writeFile} from "node:fs/promises";
+import {createServer} from "node:http";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {fileURLToPath} from "node:url";
+import {chromium, firefox, webkit} from "playwright";
+
+const path = file => new URL("../../" + file, import.meta.url);
+const builder = fileURLToPath(path("ports/web/build.mjs"));
+const scratch = await mkdtemp(join(tmpdir(), "glassloom-consumer-"));
+const shader = await readFile(path("shaders/glass.wgsl"));
+const sha256 = createHash("sha256").update(shader).digest("hex");
+const flags = ["--enable-unsafe-webgpu", "--use-angle=swiftshader", "--enable-features=Vulkan", "--use-vulkan=swiftshader"];
+const assets = new Map();
+const reads = [];
+let stale = false;
+const server = createServer((req, res) => {
+  const data = assets.get(req.url);
+  if (!data) return res.writeHead(404).end();
+  reads.push(req.url);
+  const wgsl = req.url.endsWith(".wgsl");
+  res.setHeader("Content-Type", wgsl ? "text/plain" : req.url.endsWith(".mjs") ? "text/javascript" : "text/html");
+  res.setHeader("Cache-Control", "no-store");
+  // Valid WGSL with different bytes must fail integrity before compilation.
+  res.end(stale && wgsl ? Buffer.concat([data, Buffer.from("\n")]) : data);
+});
+
+try {
+  const build = folder => execFileSync(process.execPath, [builder, folder], {cwd: scratch, encoding: "utf8"}).trim();
+  const version = build("first");
+  assert.match(version, /^glassloom-[0-9a-f]{16}$/);
+  assert.equal(build("repeat"), version);
+  async function readTree(folder) {
+    const dir = join(scratch, folder);
+    const files = await readdir(dir, {recursive: true, withFileTypes: true});
+    const map = new Map();
+    for (const file of files) {
+      if (file.isDirectory()) continue;
+      assert(file.isFile());
+      const prefix = file.parentPath === dir ? "" : version + "/";
+      map.set("/demo/" + prefix + file.name, await readFile(join(file.parentPath, file.name)));
+    }
+    return map;
+  }
+  const first = await readTree("first");
+  assert.deepEqual(first, await readTree("repeat"));
+  const shaderPath = "/demo/" + version + "/glass-" + sha256.slice(0, 16) + ".wgsl";
+  assert.deepEqual(first.get(shaderPath), shader);
+  for (const [name, data] of first) assets.set(name, data);
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const url = "http://127.0.0.1:" + server.address().port + "/demo/index.html";
+  const report = {version, sha256, reproducible: true, browsers: {}};
+  for (const engine of [chromium, firefox, webkit]) {
+    const gpu = engine === chromium;
+    const browser = await engine.launch(gpu ? {args: flags} : {});
+    try {
+      const results = report.browsers[engine.name()] = {version: browser.version()};
+      for (const mode of gpu ? ["webgpu", "stale", "opaque"] : ["opaque"]) {
+        stale = mode === "stale";
+        reads.length = 0;
+        const page = await browser.newPage({viewport: {width: 360, height: 640}});
+        page.setDefaultTimeout(8000);
+        const errors = [];
+        page.on("pageerror", e => errors.push(e.message));
+        if (mode === "opaque") await page.addInitScript(() => Object.defineProperty(navigator, "gpu", {value: undefined}));
+        await page.goto(url);
+        const expected = mode === "webgpu" ? "WebGPU · Shared glass shader" : "Opaque · WebGPU unavailable";
+        await page.getByText(expected, {exact: true}).waitFor();
+        assert.equal(await page.locator("#lens").isVisible(), mode === "webgpu");
+        assert.equal(reads.filter(name => name === shaderPath).length, mode === "opaque" ? 0 : 1);
+        await page.getByRole("slider", {name: "Volume"}).press("ArrowRight");
+        assert.equal(await page.locator("output").innerText(), "51%");
+        assert.deepEqual(errors, []);
+        results[mode] = {status: expected, volume: "51%", shaderRequests: reads.filter(name => name === shaderPath).length};
+        await page.close();
+      }
+      console.log(engine.name(), "standalone consumer passed", Object.keys(results).slice(1));
+    } finally {
+      await browser.close();
+    }
+  }
+  if (process.argv.includes("--write")) {
+    await writeFile(path("evidence/web/consumer.json"), JSON.stringify(report, null, 2) + "\n");
+  } else {
+    const saved = JSON.parse(await readFile(path("evidence/web/consumer.json")));
+    assert.equal(report.version, saved.version, "Web package changed. Review and refresh the build evidence.");
+  }
+} finally {
+  server.close();
+  await rm(scratch, {recursive: true, force: true});
+}
