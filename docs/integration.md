@@ -1002,6 +1002,8 @@ The clock skips missed ticks. Pausing stores the elapsed time. Seeking while pau
 
 ## Draw a bitmap behind glass
 
+For Web, try [Images and gradients](../site/src/pages/showcase/drawing.astro). The [Canvas helpers](../ports/web/drawing.mjs) use logical bounds, an independent source scale and a normalized alignment point. The [drawing replay](../evidence/web/drawing.json) measures both the artwork and the lens over it.
+
 Prepare a `GlassImage` in your view state from decoded, tightly packed sRGB RGBA bytes with straight alpha. Supply the asset’s pixel dimensions and its pixels per logical point. The constructor returns `None` for an invalid scale, empty dimensions or a byte count that disagrees with the dimensions. This example takes a 64 × 40 source at 2×, with an intrinsic size of 32 × 20 pt.
 
 ```rust
@@ -1121,6 +1123,8 @@ let clipped = div().w(px(104.)).h(px(64.)).overflow_hidden().child(lens);
 Run the shapes example with `-- --motion` and press C to move the background. Run `./scripts/compare-shapes --motion` for the Mac recording or `./scripts/compare-linux --shape-motion` in both appearances for settled X11 and Wayland captures. Add `--buffers` after `--motion` in the Mac comparison to replay two and three Metal drawables in both launch orders. The studies page includes the rectangular clip, foreground stripe and timing plot.
 
 ## Build a sidebar
+
+Try the [Web folder browser](../site/src/pages/showcase/folders.astro). The [collection controllers](../ports/web/collections.mjs) key rows by stable string IDs. Reversing Favorites preserves each draft and its selection. Hiding a selected descendant moves the keyboard cursor to a visible ancestor until the branch reopens. [Browser replay](../evidence/web/folders.json)
 
 Store a `GlassListState` in the host view. Give each row a unique, stable integer ID across the entire list. The selected ID and expanded branches survive sorting, insertion and collapse. Use the change callback to store the new state and notify the view.
 
@@ -2255,6 +2259,8 @@ Attach `.on_action` listeners on the focused path. Register the Archive Copy lis
 Run the [Field Notes example](../crates/glassloom/examples/notebook/scene.rs) with `cargo run --locked -p glassloom --example notebook` from the development checkout. The two fields share a private clipboard. Try selecting the title, cutting it from Edit and pressing Command+Z on Mac or Ctrl+Z elsewhere. Open the inspector and adjust Glass strength to change the menu and toolbar controls together. [Compare recorded commands](research.md#commands-in-field-notes)
 
 ## Present a confirmation sheet
+
+The [Web folder browser](../site/src/pages/showcase/folders.astro) uses a native modal dialog. Its [confirmation controller](../ports/web/controls.mjs) focuses Cancel on entry and restores the opener on exit. The example opts into Return to reset the view. Space activates the focused button.
 
 Keep an `Option<GlassSheet>` and a stable opener `FocusHandle` in your view. Give the opener that handle with `.track_focus(&self.opener)`. In the opening action, create one presentation and notify the view.
 

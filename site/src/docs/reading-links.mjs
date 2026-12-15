@@ -1,6 +1,13 @@
 // Public routes for the evidence and examples linked from repository Markdown.
 export function readingLinks(html) {
   return html
+    .replaceAll('href="../site/src/pages/showcase/folders.astro"', 'href="/showcase/folders/"')
+    .replaceAll('href="../site/src/pages/showcase/drawing.astro"', 'href="/showcase/drawing/"')
+    .replaceAll('href="../evidence/web/folders.json"', 'href="/source/web-folders.txt"')
+    .replaceAll('href="../evidence/web/drawing.json"', 'href="/source/web-drawing.txt"')
+    .replaceAll('href="../ports/web/collections.mjs"', 'href="/source/web-collections.mjs.txt"')
+    .replaceAll('href="../ports/web/controls.mjs"', 'href="/source/web-controls.mjs.txt"')
+    .replaceAll('href="../ports/web/drawing.mjs"', 'href="/source/web-drawing.mjs.txt"')
     .replaceAll('href="../site/src/pages/showcase/layout.astro"', 'href="/showcase/layout/"')
     .replaceAll('href="../evidence/web/layout.json"', 'href="/source/web-layout.txt"')
     .replaceAll('href="../ports/web/layout.css"', 'href="/source/web-layout.css.txt"')

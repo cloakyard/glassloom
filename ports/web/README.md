@@ -65,6 +65,54 @@ surface.invalidate();
 
 The [2× replay](../../evidence/web/layout.json) checks stack masks, divider contrast, clipped hits, 21 shape clicks, text baselines, link routing and the accessible text of all three labels. Across both appearances and three engines, the lowest SwiftUI silhouette overlap was 99.7% for fills and 95.5% for inside borders. Chromium rounded some painted edges by half a CSS pixel. The two measured lines matched SwiftUI heights, with width differences up to 5.5 CSS pixels. These comparisons use system fonts and browser accessibility snapshots. Spoken labels and hardware WebGPU remain open.
 
+## Keep folders and edits together
+
+Try the [folder browser](../../site/src/pages/showcase/folders.astro) at `/showcase/folders/`. Give the tree an empty container with an accessible label. Include the versioned stylesheet and import `mountTree` and `mountForEach` from the generated entry module.
+
+```js
+const inbox = {id: "inbox", name: "Inbox", badge: 12};
+const saved = {id: "saved", name: "Saved"};
+const local = {id: "local", name: "Local", children: [inbox, saved]};
+const sections = [{id: "library", name: "Library", items: [local]}];
+const tree = mountTree(document.querySelector("#folders"), {
+  sections, expanded: ["local"], selection: "saved",
+  onChange({selection}) { showFolder(selection); },
+});
+filter.addEventListener("input", () => tree.update(sections, {filter: filter.value}));
+```
+
+Use unique string IDs across the tree. An update validates the whole hierarchy before changing rows. Each section owns its keyed elements. Filtering shows matching paths and preserves the expansion set for when the filter clears. Closing a branch retains the bound selection and moves the active descendant to a visible ancestor. Removing the selected item selects the first visible row, falling back to the first remaining item if the filter hides everything. `tree.value` returns the selection, expanded IDs and visible IDs. A host update is silent. Call `destroy()` when removing the tree.
+
+For editable lists, `mountForEach(container, create, patch)` creates each element once and calls the optional patch function on every update. Use `list.update(items)` to reconcile the order, `list.get(id)` for the existing node and `list.destroy()` to remove the rows. Set draft values in `create` so a later patch does not overwrite an edit. In a `.gl-form`, a `.gl-field` contains a label and a value. A `.gl-group` lets multiple fields share a grid with their siblings. Use `--gl-group-inset` for per-child inline margins.
+
+## Confirm changes and show progress
+
+The [controls module](controls.mjs) exports three helpers.
+
+- `mountConfirmation({opener, dialog, cancel, confirm, onClose})` uses a native modal dialog with two buttons. Tab and Shift+Tab cycle between the buttons. Escape cancels, and the result callback receives a boolean after focus returns to the opener. The optional `defaultReturn: true` sends Return to Confirm even when Cancel has focus. Use this only for a clearly documented, safe action.
+- `mountSecureField(input)` keeps a native password editor and prevents copy, cut and dragging out. The helper never reads the value. The host is responsible for secure transport, storage and autocomplete settings. Both mount helpers return a `destroy()` method.
+- `setIndicator(control, value)` updates a native progress or meter element. Wrap it in a `.gl-ring` to draw its normalized value as a ring. Keep an accessible name on the native control.
+
+The [folder replay](../../evidence/web/folders.json) checks 20 sidebar states, 12 narrow scrolling states, 15 form hits, 18 sheet states, 11 masked editing states and 12 levels of four indicators. The form markers matched SwiftUI bounds at 2× in both appearances. The browser checks measure selection ranges and control values. Screen reader speech, system clipboard contents, password managers and touch hardware remain unverified.
+
+## Draw artwork behind glass
+
+Try [Images and gradients](../../site/src/pages/showcase/drawing.astro) at `/showcase/drawing/`. The [drawing helpers](drawing.mjs) work on an app-owned canvas in `paintBackdrop`.
+
+```js
+const tint = tintBitmap(image, "#8946bd80");
+const rasterize = createGradient([[0, 0x2454ed], [.36, 0x17beb7, .85], [1, 0xff6040]]);
+const pixels = rasterize(160, 112, 2, {type: "radial", center: [.5, .5], outer: 76});
+ctx.putImageData(pixels, 0, 0);
+drawBitmap(ctx, tint, {x: 0, y: 0, width: 320, height: 224}, {mode: "fill", anchor: [.5, .5]});
+```
+
+The source scale in `original` mode is independent of the canvas scale. Other modes are `fit`, `fill` and `stretch`. The two anchor fractions allocate horizontal and vertical free space or overflow. Clipping defaults to on. Tinting retains the source alpha mask.
+
+Each gradient stop supplies a position, an sRGB integer and optional opacity. Reuse the ramp across sizes and shapes. Linear gradients use normalized `from` and `to` points. Radial gradients take a normalized center and logical `inner` and `outer` radii. Angular gradients use clockwise `start` and `sweep` degrees in unit coordinates. Rasterization returns straight-alpha ImageData. Composite it on an opaque backdrop before handing the result to the shader.
+
+The [drawing replay](../../evidence/web/drawing.json) checks the desktop coastal bitmap and gradient fixtures. Across three engines, crop edges were within 0.5 CSS pixels and the worst image tile mean absolute channel error was 0.888 on a 0–255 scale. Chromium used SwiftShader for the lens. Firefox and WebKit used an opaque substitute, so their face and rim errors measure the visible fallback difference. Wide gamut and hardware rendering remain open.
+
 ## Draw a surface
 
 Place a WebGPU output canvas between the backdrop and the HTML controls. Keep the controls on an opaque background until the first draw succeeds. Supply an origin-clean, opaque canvas or ImageBitmap. The renderer cannot sample arbitrary elements behind a page.

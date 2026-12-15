@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { chromium, firefox, webkit } from "playwright";
 
 const origin = process.env.SITE_URL || "http://127.0.0.1:4321";
-const pages = ["/", "/showcase/", "/showcase/preview/", "/showcase/web/", "/showcase/library/", "/showcase/navigation/", "/showcase/layout/", "/showcase/layers/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
+const pages = ["/", "/showcase/", "/showcase/preview/", "/showcase/web/", "/showcase/library/", "/showcase/navigation/", "/showcase/layout/", "/showcase/folders/", "/showcase/drawing/", "/showcase/layers/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
 
 async function checkPreviewFilm(page) {
   await page.goto(new URL("/showcase/preview/", origin).href);
@@ -83,6 +83,8 @@ async function checkShell(page, route, width, textSize) {
     assert.equal(await web.locator('a[href="/showcase/library/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/navigation/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/layout/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/folders/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/drawing/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/layers/"]').count(), 1);
     assert.equal(await web.locator('a[href="/source/web-guide.txt"]').count(), 1);
     const milestones = page.locator('section[aria-labelledby="release-milestones"] li strong');
@@ -133,6 +135,21 @@ async function checkShell(page, route, width, textSize) {
       assert(await scene.locator(".lens-pair").evaluateAll(pairs =>
         pairs.length === 2 && pairs.every(p => p.clientWidth >= 2 * p.clientHeight && p.clientHeight > 0)));
       assert.equal(await page.getByRole("img", {name: /toolbar over a page of text/}).count(), 2);
+      return;
+    }
+    if (route === "/showcase/folders/") {
+      const folders = page.getByRole("tree", {name: "Folders"});
+      await folders.waitFor();
+      await folders.press("End");
+      await folders.press("ArrowRight");
+      assert(await folders.getByRole("treeitem", {name: "Notes"}).isVisible());
+      assert(await folders.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      return;
+    }
+    if (route === "/showcase/drawing/") {
+      await page.getByRole("radio", {name: "Image"}).check();
+      await page.getByRole("img", {name: /Coastal image/}).waitFor();
+      assert(await page.locator(".studio").evaluate(el => el.scrollWidth <= el.clientWidth + 1));
       return;
     }
     if (route === "/showcase/layout/") {
