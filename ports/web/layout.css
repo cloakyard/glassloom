@@ -26,6 +26,78 @@
 }
 .gl-layers > * { grid-area: 1 / 1; }
 
+/* Group modifiers reach each child without adding a row or grid track. */
+.gl-group:where(:not([hidden])), .gl-field:where(:not([hidden])) { display: contents; }
+.gl-group > * { margin-inline: var(--gl-group-inset, 0); }
+.gl-box-title { margin-inline: 10px; margin-block-end: 3px; }
+.gl-box-body {
+  padding: 5px;
+  border-radius: 6px;
+  background: light-dark(rgb(0 0 0 / 3%), rgb(255 255 255 / 3%));
+}
+.gl-form:where(:not([hidden])) {
+  display: grid;
+  grid-template-columns: fit-content(45%) minmax(0, 1fr);
+  gap: 8px;
+  align-items: end;
+  justify-items: start;
+}
+.gl-field > :first-child { justify-self: end; text-align: end; }
+.gl-field > * { min-inline-size: 0; max-inline-size: 100%; overflow-wrap: anywhere; }
+
+.gl-tree {
+  overflow: auto;
+  overscroll-behavior: contain;
+  --gl-indent: 12px;
+  --gl-row-height: max(32px, 2em);
+  --gl-accent: light-dark(#165aca, #2363bf);
+}
+.gl-tree .gl-section-title, .gl-tree .gl-item:where(:not([hidden])) {
+  box-sizing: border-box;
+  min-block-size: var(--gl-row-height);
+  display: flex;
+  align-items: center;
+  margin-inline: 10px;
+}
+.gl-tree .gl-section-title { padding-inline: 4px; font-size: .9em; font-weight: 600; opacity: .75; }
+.gl-tree .gl-item {
+  padding-inline-start: calc((var(--gl-level) - 1) * var(--gl-indent));
+  padding-inline-end: 10px;
+  border-radius: 7px;
+  user-select: none;
+  cursor: pointer;
+}
+.gl-tree .gl-item:hover { background: light-dark(#0000000d, #ffffff12); }
+.gl-tree [aria-selected="true"].gl-item { background: light-dark(#0000001a, #ffffff26); }
+.gl-tree:focus [aria-selected="true"].gl-item { color: white; background: var(--gl-accent); }
+.gl-tree .gl-disclosure { flex: 0 0 17px; display: grid; place-items: center; align-self: stretch; }
+.gl-tree [aria-expanded] > .gl-disclosure::before {
+  content: "";
+  inline-size: 6px;
+  block-size: 6px;
+  border-inline-end: 2px solid;
+  border-block-end: 2px solid;
+  transform: rotate(-45deg);
+}
+.gl-tree [aria-expanded]:dir(rtl) > .gl-disclosure::before { transform: rotate(45deg); }
+.gl-tree [aria-expanded="true"] > .gl-disclosure::before { transform: rotate(45deg); }
+.gl-tree [aria-expanded="true"]:dir(rtl) > .gl-disclosure::before { transform: rotate(-45deg); }
+.gl-tree .gl-badge { margin-inline-start: auto; padding-inline-start: 8px; font-size: .9em; font-variant-numeric: tabular-nums; }
+
+.gl-ring {
+  display: inline-grid;
+  position: relative;
+  inline-size: var(--gl-diameter, 32px);
+  aspect-ratio: 1;
+}
+.gl-ring::before {
+  content: "";
+  border-radius: 50%;
+  background: conic-gradient(currentColor var(--gl-progress, 0%), light-dark(#0002, #fff3) 0);
+  mask: radial-gradient(closest-side, transparent calc(100% - 4px), black calc(100% - 3px));
+}
+.gl-ring > :is(progress, meter) { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+
 /* Give the frame both dimensions. A circle fits the shorter axis. */
 .gl-shape-frame:where(:not([hidden])) {
   container-type: size;
@@ -82,4 +154,7 @@
 }
 @media (forced-colors: active) {
   .gl-divider { background: CanvasText; forced-color-adjust: none; }
+  .gl-tree .gl-item[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .gl-box-body { outline: 1px solid CanvasText; }
+  .gl-ring::before { forced-color-adjust: none; background: conic-gradient(Highlight var(--gl-progress, 0%), GrayText 0); }
 }

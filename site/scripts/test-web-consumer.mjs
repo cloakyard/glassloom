@@ -83,6 +83,36 @@ try {
             && Math.abs(title.left - slider.left) < .5 && Math.abs(output.right - slider.right) < .5;
         });
         assert(row, "Volume and its value should align with opposite ends of the slider");
+        if (mode === "opaque") {
+          const result = await page.evaluate(async src => {
+            const {mountForEach, mountTree} = await import(src);
+            const root = document.body.appendChild(document.createElement("div"));
+            const list = mountForEach(root, () => document.createElement("input"));
+            const a = {id: "a", name: "A"}, b = {id: "b", name: "B"};
+            list.update([a, b]);
+            const editor = list.get("b");
+            editor.value = "draft";
+            editor.focus();
+            editor.setSelectionRange(1, 3);
+            list.update([b, a]);
+            const edit = [root.firstChild === editor, document.activeElement === editor, editor.value,
+              editor.selectionStart, editor.selectionEnd];
+            list.destroy();
+            const sections = items => [{id: "library", name: "Library", items}];
+            const tree = mountTree(root, {sections: sections([a, b]), selection: b.id});
+            const before = root.innerHTML;
+            let rejected = false;
+            try { tree.update(sections([{...a, children: [b]}, b])); }
+            catch (e) { rejected = e instanceof TypeError && root.innerHTML === before; }
+            tree.update(sections([a]));
+            const fallback = tree.value.selection;
+            tree.update([]);
+            const cleared = !root.hasAttribute("aria-activedescendant") && !tree.value.selection;
+            tree.destroy();
+            return {edit, rejected, fallback, cleared};
+          }, "/demo/" + version + "/index.mjs");
+          assert.deepEqual(result, {edit: [true, true, "draft", 1, 3], rejected: true, fallback: "a", cleared: true});
+        }
         if (mode === "webgpu") {
           const radii = await page.locator("label").evaluate(async (panel, src) => {
             const {shapeLayer} = await import(src);
