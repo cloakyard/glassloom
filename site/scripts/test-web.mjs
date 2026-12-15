@@ -1,4 +1,5 @@
 import { checkLibrary } from "./test-library.mjs";
+import { checkLayers } from "./test-layers.mjs";
 import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "playwright";
 import { readFile, writeFile } from "node:fs/promises";
@@ -194,6 +195,7 @@ for (const engine of [chromium, firefox, webkit]) {
     results[engine.name()] = {version: browser.version(), surface: accelerated ? "WebGPU" : "opaque", ...recording};
     console.log(engine.name(), steps.length, "Settings states, edits, narrow reflow passed");
     library[engine.name()] = await checkLibrary(browser, accelerated);
+    await checkLayers(browser, accelerated);
   } finally {
     await browser.close();
   }

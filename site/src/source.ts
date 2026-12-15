@@ -158,6 +158,7 @@ export const sources = [
   { path: "ports/web/surface.mjs", file: "web-surface.mjs", label: "Shared DOM surface and WebGPU recovery" },
   { path: "ports/web/build.mjs", file: "web-build.mjs", label: "Versioned browser package builder" },
   { path: "ports/web/example/app.mjs", file: "web-volume.mjs", label: "Standalone volume control" },
+  { path: "evidence/web/motion/results.json", file: "web-motion", label: "WebGPU scroll, shadow, clipping and overlapping toolbar measurements" },
   { path: "evidence/web/glass/results.json", file: "web-glass", label: "WebGPU capsule comparisons against SwiftUI and Metal" },
   { path: "evidence/web/preferences.json", file: "web-preferences", label: "Settings focus and selection on three browser engines" },
   { path: "ports/web/README.md", file: "web-guide", label: "Web prototype and browser replay instructions" },
