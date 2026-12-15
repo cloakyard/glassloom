@@ -1,0 +1,156 @@
+// The native text area owns the caret, touch handles, wrapping, selection and
+// input method. A non-interactive mirror paints formatted runs in the same grid.
+export function mountTextEditor(field, model, {onChange = () => {}} = {}) {
+  const host = field.parentElement;
+  const mirror = document.createElement("div");
+  mirror.className = "gl-text-runs";
+  mirror.setAttribute("aria-hidden", "true");
+  host.insertBefore(mirror, field);
+  const events = new AbortController();
+  const listen = (node, name, fn) => node.addEventListener(name, fn, {signal: events.signal});
+  let composing = false, restoring = false, before = null;
+  function selection() {
+    return {start: field.selectionStart, end: field.selectionEnd, direction: field.selectionDirection};
+  }
+  function read() {
+    if (composing || restoring || field.value !== model.text) return;
+    const {start, end, direction} = selection();
+    model.select(start, end, direction);
+    onChange(model);
+  }
+  function scroll() {
+    mirror.scrollTop = field.scrollTop;
+    mirror.scrollLeft = field.scrollLeft;
+  }
+  function layout() {
+    mirror.style.width = field.clientWidth + "px";
+    mirror.style.height = field.clientHeight + "px";
+    scroll();
+  }
+  function paint() {
+    const runs = model.runs(), text = model.text;
+    const nodes = [];
+    let at = 0;
+    for (const run of runs) {
+      if (at < run.start) nodes.push(text.slice(at, run.start));
+      const part = document.createElement("span");
+      if (run.bold) part.style.fontWeight = "700";
+      if (run.italic) part.style.fontStyle = "italic";
+      if (run.underline) part.style.textDecoration = "underline";
+      part.textContent = text.slice(run.start, run.end);
+      nodes.push(part);
+      at = run.end;
+    }
+    nodes.push(text.slice(at) + (text.endsWith("\n") ? "\u200b" : ""));
+    mirror.replaceChildren(...nodes);
+    field.style.textAlign = mirror.style.textAlign = model.alignment;
+    host.toggleAttribute("data-formatted", runs.length > 0 && !composing);
+    layout();
+    onChange(model);
+  }
+  function reveal(offset) {
+    const walker = document.createTreeWalker(mirror, NodeFilter.SHOW_TEXT);
+    for (let node; (node = walker.nextNode()); offset -= node.length) {
+      if (offset > node.length) continue;
+      const range = document.createRange();
+      range.setStart(node, offset);
+      range.collapse(true);
+      const rect = range.getBoundingClientRect(), bounds = mirror.getBoundingClientRect();
+      if (rect.height && (rect.bottom > bounds.bottom || rect.top < bounds.top)) {
+        field.scrollTop += rect.top - bounds.top - bounds.height/2;
+      }
+      scroll();
+      break;
+    }
+  }
+  function render(focus = true) {
+    const {start,end,direction} = model.selection;
+    // WebKit sends a synchronous focus event with a temporary caret at 0.
+    // Don't feed that intermediate selection back into the document.
+    restoring = true;
+    try {
+      if (field.value !== model.text) field.value = model.text;
+      if (focus) field.focus({preventScroll: true});
+      field.setSelectionRange(start,end,direction);
+    } finally { restoring = false; }
+    paint();
+    if (focus) reveal(direction === "backward" ? start : end);
+  }
+
+  // Find the changed range within the previous selection boundaries. This
+  // covers paste, cut, speech input and autocorrection as well as typing.
+  function input(event) {
+    if (composing) return;
+    const old = model.text, next = field.value, after = selection();
+    const prior = before ?? model.selection;
+    before = null;
+    if (old !== next) {
+      let start = 0, right = old.length, nextRight = next.length;
+      const stop = Math.min(prior.start, after.start);
+      while (start < stop && old[start] === next[start]) start++;
+      while (right > prior.end && nextRight > start && old[right-1] === next[nextRight-1]) {
+        right--; nextRight--;
+      }
+      model.select(start, right);
+      model.replace(next.slice(start, nextRight), event.inputType === "insertText" && !event.isComposing);
+    }
+    model.select(after.start, after.end, after.direction);
+    paint();
+  }
+  function run(action) {
+    if (composing) return;
+    read();
+    action(model);
+    render();
+  }
+  listen(field, "beforeinput", event => {
+    if (composing) return;
+    if (event.cancelable && ["historyUndo","historyRedo"].includes(event.inputType)) {
+      event.preventDefault();
+      run(doc => event.inputType === "historyUndo" ? doc.undo() : doc.redo());
+    } else before = selection();
+  });
+  listen(field, "compositionstart", () => {
+    before = selection();
+    composing = true;
+    host.removeAttribute("data-formatted");
+  });
+  listen(field, "compositionend", event => { composing = false; input(event); });
+  listen(field, "input", input);
+  listen(field, "keydown", event => {
+    if (composing || event.isComposing || event.altKey || !(event.ctrlKey || event.metaKey)) return;
+    const key = event.key.toLowerCase();
+    const style = {b:"bold", i:"italic", u:"underline"}[key];
+    if (key === "z" || key === "y") {
+      event.preventDefault();
+      run(doc => key === "y" || event.shiftKey ? doc.redo() : doc.undo());
+    } else if (style) {
+      event.preventDefault();
+      run(doc => doc.format(style));
+    }
+  });
+  for (const type of ["select","keyup","pointerup","focus","blur"]) listen(field, type, read);
+  listen(document, "selectionchange", () => { if (document.activeElement === field) read(); });
+  listen(field, "scroll", scroll);
+  const observer = new ResizeObserver(layout);
+  observer.observe(field);
+  render(false);
+  return {
+    run,
+    setDocument(next) {
+      if (composing) field.blur();
+      // The previous model may already have been closed and reset. Don't
+      // write the field's stale selection back into a saved revision.
+      before = null;
+      model = next;
+      field.scrollTop = 0;
+      render();
+    },
+    destroy() {
+      events.abort();
+      observer.disconnect();
+      mirror.remove();
+      host.removeAttribute("data-formatted");
+    },
+  };
+}

@@ -1,0 +1,119 @@
+.gl-documents {
+  --paper: light-dark(#fff, #273548);
+  --line: light-dark(#2248592e, #ffffff35);
+  --ink: light-dark(#162d3e, #f4f9ff);
+  --accent: light-dark(#125c62, #a8f0e4);
+  --selected: light-dark(#13666e, #105961);
+  margin-block: 1.5rem;
+  color-scheme: light dark;
+  color: var(--ink);
+  max-width: 740px;
+  container-type: inline-size;
+}
+.gl-documents [hidden] { display: none !important; }
+.gl-doc-board {
+  position: relative;
+  isolation: isolate;
+  border-radius: 20px;
+  box-shadow: 0 1px 3px #15284116, 0 12px 36px #14263a14;
+  overflow: hidden;
+  background: light-dark(#e0eafa,#203349);
+  font: 14px/1.45 system-ui,sans-serif;
+}
+.gl-doc-board > canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.gl-doc-board :is(button,input,textarea) { font: inherit; color: inherit; box-sizing: border-box; }
+.gl-doc-board button, .gl-file-dialog input {
+  padding: 7px 13px; min-height: 38px; border: 1px solid var(--line); background: var(--paper);
+  border-radius: 21px; overflow-wrap: anywhere;
+}
+.gl-doc-board button { cursor: pointer; position: relative; }
+.gl-doc-board button::after { content: ""; position: absolute; inset: -3px 0; }
+.gl-documents[data-live] [data-gl-lens]:not([aria-pressed="true"]) { background: transparent; border-color: transparent; }
+.gl-doc-board button:enabled:hover { box-shadow: inset 0 0 0 1px var(--accent); }
+.gl-doc-board button:disabled { cursor: default; opacity: .52; }
+.gl-doc-board button:is([aria-pressed="true"],[aria-current="true"]), .gl-file-footer button:first-child {
+  color: white; background: var(--selected);
+}
+.gl-doc-board :focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.gl-document-settings, .gl-launch-bar, .gl-launch-actions, .gl-file-options, .gl-file-footer {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+}
+.gl-document-settings { margin-block: 1.25rem; font-size: .9rem; }
+.gl-document-settings input[type=range] { flex: 1; min-width: 90px; margin: 0; }
+.gl-document-settings small { flex-basis: 100%; }
+.gl-launch-bar { padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.gl-launch-bar button:first-child { margin-right: auto; }
+.gl-launch-body { display: grid; grid-template-columns: minmax(130px, 28%) minmax(0, 1fr); min-height: 248px; }
+.gl-current, .gl-recent { min-width: 0; padding: 18px; }
+.gl-recent { border-right: 1px solid var(--line); }
+.gl-recent h3, .gl-file-dialog h3 { margin: 0 0 12px; font: 600 16px/1.4 system-ui,sans-serif; }
+.gl-recent > div { display: grid; gap: 8px; max-height: 230px; overflow: auto; padding: 4px; margin: -4px; }
+.gl-recent button { text-align: start; border-radius: 10px; }
+.gl-recent button:not([aria-current],[aria-pressed="true"]) { background: transparent; }
+.gl-paper {
+  min-height: 140px; display: grid; align-content: center; gap: 6px; border-radius: 15px; padding: 18px 22px;
+  background: light-dark(#fff8e8,#403b39); margin-bottom: 14px; overflow-wrap: anywhere;
+}
+.gl-paper[data-saved=true] { background: light-dark(#e3f4f1,#153f44); }
+.gl-paper strong { font-size: 22px; line-height: 1.2; }
+.gl-paper p { margin: 0; white-space: pre-wrap; max-height: 4.5em; overflow: auto; }
+.gl-launch-actions { display: grid; grid-template-columns: repeat(3, 1fr); }
+.gl-file-status { padding: 12px 20px; background: light-dark(#18585f,#183841); color: white; overflow-wrap: anywhere; }
+.gl-file-status[data-kind=error] { background: #963f2d; }
+.gl-library { padding: 14px 20px; background: var(--paper); }
+.gl-library summary { cursor: pointer; font-weight: 550; }
+.gl-library > div { max-height: 280px; overflow: auto; padding: 4px; margin: -4px; }
+.gl-library > div > div { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; }
+.gl-library button:first-child { text-align: start; border: 0; padding-inline: 3px; }
+.gl-file-dialog {
+  width: min(440px, 90vw); max-height: 82dvh; box-sizing: border-box; padding: 22px; border: 1px solid var(--line);
+  border-radius: 20px; color: var(--ink); background: var(--paper); box-shadow: 0 18px 80px #10223333;
+  overflow-wrap: anywhere;
+}
+.gl-file-dialog::backdrop { background: #0b193859; }
+.gl-file-dialog pre { font: 15px/1.6 system-ui,sans-serif; white-space: pre-wrap; user-select: text; }
+.gl-file-dialog input { margin-block: 6px; width: 100%; border-radius: 10px; }
+.gl-file-options { margin-block: 16px; }
+.gl-file-footer { margin-top: 20px; justify-content: end; }
+@container (max-width: 580px) {
+  .gl-launch-body { display: flex; flex-direction: column-reverse; }
+  .gl-recent { border: 0; padding-top: 0; }
+  .gl-recent > div { display: flex; flex-wrap: wrap; }
+  .gl-recent p { margin: 0; }
+  .gl-launch-bar { padding: 12px; justify-content: center; }
+  .gl-launch-actions, .gl-launch-bar { gap: 8px; }
+  .gl-launch-actions button, .gl-launch-bar button { padding-inline: 6px; font-size: 13px; }
+  .gl-current { padding: 12px; }
+  .gl-paper { padding: 13px; min-height: 108px; }
+}
+@media (forced-colors: active) {
+  .gl-doc-board button:is([aria-pressed="true"],[aria-current="true"]) { outline: 2px solid Highlight; }
+}
+
+.gl-text-editor {
+  position: relative; margin-bottom: 12px; border: 1px solid var(--line); border-radius: 14px;
+  color: var(--ink); background: var(--paper); overflow: hidden;
+}
+.gl-text-editor:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+.gl-text-editor .gl-text-runs, .gl-text-editor textarea {
+  white-space: pre-wrap; overflow-wrap: break-word; word-break: normal; box-sizing: border-box;
+  margin: 0; padding: 12px; border: none; width: 100%; height: 232px; tab-size: 4;
+  letter-spacing: normal; font: 15px/21px ui-monospace, "DejaVu Sans Mono", monospace;
+  font-variant-ligatures: none; text-transform: none;
+}
+.gl-text-editor .gl-text-runs {
+  position: absolute; top: 0; left: 0; pointer-events: none; user-select: none; overflow: hidden;
+  visibility: hidden; color: var(--ink);
+}
+.gl-text-editor textarea {
+  position: relative; resize: none; display: block; background: transparent; overflow-y: auto; caret-color: var(--ink);
+}
+.gl-text-editor textarea:focus-visible { outline: none; }
+.gl-text-editor[data-formatted] .gl-text-runs { visibility: visible; }
+.gl-text-editor[data-formatted] textarea { color: transparent; }
+.gl-text-editor[data-formatted] textarea::selection { background: #3388ee44; color: transparent; }
+@media (forced-colors: active) {
+  .gl-text-editor[data-formatted] textarea { color: CanvasText; }
+  .gl-text-editor[data-formatted] textarea::selection { color: HighlightText; background: Highlight; }
+  .gl-text-editor[data-formatted] .gl-text-runs { visibility: hidden; }
+}
