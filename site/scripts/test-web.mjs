@@ -18,6 +18,8 @@ import { checkTable } from "./test-table.mjs";
 import { checkAlmanac } from "./test-almanac.mjs";
 import { checkPaths } from "./test-paths.mjs";
 import { checkDaybreak } from "./test-daybreak.mjs";
+import { checkFolio } from "./test-folio.mjs";
+import { checkQuill } from "./test-quill.mjs";
 import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "playwright";
 import { readFile, writeFile } from "node:fs/promises";
@@ -48,6 +50,8 @@ const table = {};
 const almanac = {};
 const paths = {};
 const daybreak = {};
+const folio = {};
+const quill = {};
 const gpu = process.argv.includes("--webgpu");
 const flags = ["--enable-unsafe-webgpu", "--use-angle=swiftshader", "--enable-features=Vulkan", "--use-vulkan=swiftshader"];
 
@@ -247,6 +251,8 @@ for (const engine of [chromium, firefox, webkit]) {
     almanac[engine.name()] = await checkAlmanac(browser, accelerated);
     paths[engine.name()] = await checkPaths(browser, accelerated);
     daybreak[engine.name()] = await checkDaybreak(browser, accelerated);
+    folio[engine.name()] = await checkFolio(browser, accelerated);
+    quill[engine.name()] = await checkQuill(browser, accelerated);
     await checkLayers(browser, accelerated ? "WebGPU" : "Opaque");
     if (accelerated) await checkLayers(browser, "WebGL 2");
   } finally {
@@ -274,4 +280,6 @@ if (process.argv.includes("--write")) {
   await writeFile(path("evidence/web/almanac.json"), JSON.stringify(almanac, null, 2) + "\n");
   await writeFile(path("evidence/web/paths.json"), JSON.stringify(paths, null, 2) + "\n");
   await writeFile(path("evidence/web/daybreak.json"), JSON.stringify(daybreak, null, 2) + "\n");
+  await writeFile(path("evidence/web/folio.json"), JSON.stringify(folio, null, 2) + "\n");
+  await writeFile(path("evidence/web/quill.json"), JSON.stringify(quill, null, 2) + "\n");
 }
