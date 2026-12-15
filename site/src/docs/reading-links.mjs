@@ -1,6 +1,10 @@
 // Public routes for the evidence and examples linked from repository Markdown.
 export function readingLinks(html) {
   return html
+    .replaceAll('href="../site/src/pages/showcase/daybreak.astro"', 'href="/showcase/daybreak/"')
+    .replaceAll('href="../site/src/pages/showcase/paths.astro"', 'href="/showcase/paths/"')
+    .replaceAll('href="../evidence/web/daybreak.json"', 'href="/source/web-daybreak.txt"')
+    .replaceAll('href="../evidence/web/paths.json"', 'href="/source/web-paths.txt"')
     .replaceAll('href="../site/src/pages/showcase/almanac.astro"', 'href="/showcase/almanac/"')
     .replaceAll('href="../evidence/web/almanac.json"', 'href="/source/web-almanac.txt"')
     .replaceAll('href="../evidence/web/almanac-access.json"', 'href="/source/web-almanac-access.txt"')

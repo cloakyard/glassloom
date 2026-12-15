@@ -400,6 +400,75 @@ Each array holds red, green, blue and opacity as integer bytes. `picker.value` r
 
 The [40-state replay](../../evidence/web/palette.json) measures content rectangles, focus, sliders, commit counts and pixels over black and white. The browser uses an in-page dialog. Native color panels, arrow rendering, animation and wide-gamut color still need comparison.
 
+## Animate a scene and refresh its image
+
+[Daybreak](../../site/src/daybreak.ts) at `/showcase/daybreak/` shares one elapsed time between a numeric keyframe track and a sequence of labels. The scene draws its moving mesh under the shared glass surface. A separate glass surface holds the playback controls so moving the sun does not repaint the buttons.
+
+```js
+const track = createKeyframes([112, 158], [
+  {to: [352, 80], duration: 600},
+  {to: [592, 158], duration: 600},
+]);
+const labels = createPhases([
+  {value: "First light", duration: 450},
+  {value: "High noon", duration: 450},
+  {value: "Afterglow", duration: 300},
+]);
+const clock = createTimeline({
+  duration: track.duration, interval: 50,
+  render({elapsed}) {
+    sun = track.sample(elapsed);
+    badge.textContent = labels.sample(elapsed).value;
+    surface.invalidate();
+  },
+});
+clock.seek(0);
+clock.play();
+```
+
+Durations are milliseconds. Omit `interval` for display cadence. A late tick samples current time. Call `pause()`, `seek(ms)` or `play()` to control playback and `destroy()` on removal. System Reduce Motion or `setReduced(true)` finishes automatic playback and still allows explicit seeks. Sample the return track from zero after `track.retarget(clock.elapsed, {to: [112, 158], duration: 600})`. Supported curves are `smooth`, `linear` and `hold`.
+
+`createMeshGradient(columns, rows, colors)` returns a function taking pixel width, pixel height and row-major normalized coordinate pairs. Pass each color as `0xRRGGBB` or `[0xRRGGBB, opacity]`. The outer vertices must follow the unit square and each cell must remain convex. The result is an `ImageData` with premultiplied perceptual interpolation and straight-alpha output.
+
+```js
+const images = createAsyncImage(({image, phase}) => {
+  currentImage = image;
+  status.textContent = phase;
+  surface.invalidate();
+});
+const refresh = () => images.refresh("coast", async signal => {
+  const response = await fetch("/coast.png", {signal});
+  if (!response.ok) throw new Error("Image request failed");
+  return response.blob();
+});
+const pull = mountRefreshable(viewport, {
+  refresh, enabled: () => images.state.phase !== "loading",
+  progress: fraction => { bar.style.width = 100 * fraction + "%"; },
+});
+refreshButton.addEventListener("click", refresh);
+```
+
+`refresh` declines concurrent work. `load` replaces an active request. Both accept an image URL, blob or producer receiving an abort signal. The last decoded image and its key survive cancellation and failure. Keep cross-origin assets readable by canvas. Call `cancel()` to interrupt loading and `destroy()` on both controllers at teardown.
+
+Attach the gesture to a bounded region and provide a keyboard-accessible Refresh button. The default pull threshold is 64 CSS pixels. A downward drag must start at the top. Retreat below the threshold, move sideways, add another contact or cancel capture to abandon the gesture. Mark additional interactive regions with `data-no-pull`. The [browser replay](../../evidence/web/daybreak.json) uses simulated contacts. Physical touchscreens and trackpad momentum remain open.
+
+## Draw paths and test their contents
+
+[Paths and nested corners](../../site/src/pages/showcase/paths.astro) at `/showcase/paths/` uses native `Path2D` contours in a fixed drawing coordinate system. Set the canvas CSS dimensions independently of its backing pixels.
+
+```js
+const parent = createContainerShape({x: 0, y: 0, width: 160, height: 128}, 38);
+const child = {x: 8, y: 8, width: 144, height: 112};
+const scene = mountCanvas(canvas, {width: 160, height: 128, draw(layer) {
+  layer.fill(parent.concentric(child), "#1fcc80", {id: "tile"});
+}});
+canvas.onclick = e => select(scene.hitTest(e.clientX, e.clientY));
+```
+
+`relative` makes circular corners. `concentric` uses a continuous curve. Both subtract the smallest edge gap, clamp to the child size and return a path. Supply the nearest enclosing shape for nested geometry. Set `rule: "evenodd"` for alternating holes. Fills with an ID are tested in reverse paint order with their original transform and clip. Strokes are visual only. Use `clipped(path, paint)` and `translated(x, y, paint)` to limit changes to one group. Provide accessible HTML actions for interactive regions.
+
+Call `redraw()` when content changes and `destroy()` when removing the canvas. The default draws at device scale up to 3×. For fine strokes, `minRasterScale: 2` or `4` allocates a separate raster before downsampling. The [SwiftUI comparison](../../evidence/web/paths.json) uses 4× internally for a 560 × 360 CSS pixel drawing, about 12.3 MiB of extra RGBA storage.
+
 ## Draw a surface
 
 For direct WebGPU integration, place an output canvas between the backdrop and the HTML controls. Keep the controls on an opaque background until the first draw succeeds. Supply an origin-clean, opaque canvas or ImageBitmap. The renderer cannot sample arbitrary elements behind a page.

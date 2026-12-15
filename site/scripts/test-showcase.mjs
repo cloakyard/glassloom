@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { chromium, firefox, webkit } from "playwright";
 
 const origin = process.env.SITE_URL || "http://127.0.0.1:4321";
-const pages = ["/", "/showcase/", "/showcase/preview/", "/showcase/web/", "/showcase/library/", "/showcase/navigation/", "/showcase/layout/", "/showcase/folders/", "/showcase/drawing/", "/showcase/materials/", "/showcase/palette/", "/showcase/search/", "/showcase/splits/", "/showcase/atlas/", "/showcase/table/", "/showcase/almanac/", "/showcase/collections/", "/showcase/scroll-bars/", "/showcase/adaptive/", "/showcase/toolbar/", "/showcase/layers/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
+const pages = ["/", "/showcase/", "/showcase/preview/", "/showcase/web/", "/showcase/library/", "/showcase/navigation/", "/showcase/layout/", "/showcase/folders/", "/showcase/drawing/", "/showcase/materials/", "/showcase/palette/", "/showcase/search/", "/showcase/splits/", "/showcase/atlas/", "/showcase/table/", "/showcase/almanac/", "/showcase/daybreak/", "/showcase/paths/", "/showcase/collections/", "/showcase/scroll-bars/", "/showcase/adaptive/", "/showcase/toolbar/", "/showcase/layers/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
 
 async function checkPreviewFilm(page) {
   await page.goto(new URL("/showcase/preview/", origin).href);
@@ -92,6 +92,8 @@ async function checkShell(page, route, width, textSize) {
     assert.equal(await web.locator('a[href="/showcase/atlas/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/table/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/almanac/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/daybreak/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/paths/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/collections/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/scroll-bars/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/adaptive/"]').count(), 1);
@@ -177,6 +179,21 @@ async function checkShell(page, route, width, textSize) {
       for (const selector of ["#workspace", "#library", "#editor"]) {
         assert(await page.locator(selector).evaluate(el => el.scrollWidth <= el.clientWidth + 1), selector);
       }
+      return;
+    }
+    if (route === "/showcase/daybreak/") {
+      await page.getByRole("button", {name: "Noon", exact: true}).press("Enter");
+      assert.equal(await page.locator("#phase").innerText(), "High noon");
+      await page.getByRole("button", {name: "Coast", exact: true}).press("Enter");
+      await page.locator('#daybreak[data-state="ready"]').waitFor();
+      assert(await page.locator("#deck").evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      return;
+    }
+    if (route === "/showcase/paths/") {
+      await page.locator("#winding").press("Enter");
+      assert.equal(await page.locator("#hit").innerText(), "Inside blue");
+      await page.locator("#even").press("Enter");
+      assert.equal(await page.locator("#hit").innerText(), "Outside the filled paths");
       return;
     }
     if (route === "/showcase/almanac/") {
