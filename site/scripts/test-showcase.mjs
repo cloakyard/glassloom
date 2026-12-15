@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { chromium, firefox, webkit } from "playwright";
 
 const origin = process.env.SITE_URL || "http://127.0.0.1:4321";
-const pages = ["/", "/showcase/", "/showcase/preview/", "/showcase/web/", "/showcase/library/", "/showcase/navigation/", "/showcase/layout/", "/showcase/folders/", "/showcase/drawing/", "/showcase/materials/", "/showcase/palette/", "/showcase/search/", "/showcase/adaptive/", "/showcase/toolbar/", "/showcase/layers/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
+const pages = ["/", "/showcase/", "/showcase/preview/", "/showcase/web/", "/showcase/library/", "/showcase/navigation/", "/showcase/layout/", "/showcase/folders/", "/showcase/drawing/", "/showcase/materials/", "/showcase/palette/", "/showcase/search/", "/showcase/collections/", "/showcase/scroll-bars/", "/showcase/adaptive/", "/showcase/toolbar/", "/showcase/layers/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
 
 async function checkPreviewFilm(page) {
   await page.goto(new URL("/showcase/preview/", origin).href);
@@ -88,6 +88,8 @@ async function checkShell(page, route, width, textSize) {
     assert.equal(await web.locator('a[href="/showcase/materials/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/palette/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/search/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/collections/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/scroll-bars/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/adaptive/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/toolbar/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/layers/"]').count(), 1);
@@ -156,6 +158,36 @@ async function checkShell(page, route, width, textSize) {
       await page.getByRole("img", {name: /swapped color bands/}).waitFor();
       assert.equal(await page.locator(".gl-material:visible").count(), 5);
       assert(await page.locator(".studio").evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      return;
+    }
+    if (route === "/showcase/collections/") {
+      await page.locator("#jump").fill("1250");
+      await page.locator("#jump").press("Enter");
+      assert.equal(await page.locator("#number").textContent(), "Color 1250");
+      assert.equal(await page.locator('#colors [aria-selected="true"]').count(), 1);
+      await page.locator("#next").click();
+      assert.equal(await page.locator("#number").textContent(), "Color 1");
+      for (const selector of [".browser", "#bar"]) {
+        assert(await page.locator(selector).evaluate(el => el.scrollWidth <= el.clientWidth + 1), selector);
+      }
+      return;
+    }
+    if (route === "/showcase/scroll-bars/") {
+      await page.locator("#details").click();
+      assert(await page.locator("#panel").isVisible());
+      assert(await page.locator("#done").evaluate(el => el === document.activeElement));
+      if (width <= 320) await page.locator("#layout[data-stacked]").waitFor();
+      for (const selector of ["#layout", "#panel .content"]) {
+        assert(await page.locator(selector).evaluate(el => el.scrollWidth <= el.clientWidth + 1), selector);
+      }
+      await page.locator("#strength").press("End");
+      assert.equal(await page.locator("#percent").textContent(), "100%");
+      await page.keyboard.press("Escape");
+      assert(await page.locator("#details").evaluate(el => el === document.activeElement));
+      await page.locator("#horizontal").check();
+      await page.locator("#last").click();
+      await page.waitForFunction(() => document.querySelector("#samples").scrollLeft > 0);
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), route);
       return;
     }
     if (route === "/showcase/adaptive/") {

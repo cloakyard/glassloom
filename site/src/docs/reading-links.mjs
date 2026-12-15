@@ -1,6 +1,10 @@
 // Public routes for the evidence and examples linked from repository Markdown.
 export function readingLinks(html) {
   return html
+    .replaceAll('href="../site/src/pages/showcase/collections.astro"', 'href="/showcase/collections/"')
+    .replaceAll('href="../site/src/pages/showcase/scroll-bars.astro"', 'href="/showcase/scroll-bars/"')
+    .replaceAll('href="../evidence/web/collections.json"', 'href="/source/web-collections.txt"')
+    .replaceAll('href="../evidence/web/scroll-bars.json"', 'href="/source/web-scroll-bars.txt"')
     .replaceAll('href="../site/src/pages/showcase/adaptive.astro"', 'href="/showcase/adaptive/"')
     .replaceAll('href="../site/src/pages/showcase/toolbar.astro"', 'href="/showcase/toolbar/"')
     .replaceAll('href="../evidence/web/adaptive.json"', 'href="/source/web-adaptive.txt"')

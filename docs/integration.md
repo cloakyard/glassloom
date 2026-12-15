@@ -1254,6 +1254,8 @@ Run the [table example](../crates/glassloom/examples/table.rs) with `cargo run -
 
 ## Scroll through a collection
 
+Try the [Web color browser](../site/src/pages/showcase/collections.astro). The [collection controllers](../ports/web/collections.mjs) use stable string IDs for edits, selection and jumps. Give the viewport a bounded size. Use `mountLazyCollection` for custom cells or `mountLazyPicker` for a single selection with arrow keys. Both use native scrolling. A fixed cell size lets the reader position an offscreen item without building the intervening rows.
+
 Keep one `GlassScrollReader` in your view for each viewport. Pass it to `GlassScrollView::vertical` or `GlassScrollView::horizontal` with a stable ID and the viewport length. One lane makes a stack. More lanes give you columns in a vertical grid or rows in a horizontal grid.
 
 ```rust
@@ -1285,6 +1287,8 @@ Run the [swatch browser](../crates/glassloom/examples/collections.rs) with `carg
 Run `./scripts/compare-collections` on a 2× Mac. Repeat `./scripts/compare-linux --collections` in light and with `GLASS_APPEARANCE=dark` on the Docker host. The [collection study](research.md#scrolling-and-grid-placement) describes the measured states and remaining gaps.
 
 ### Pin controls and show an inspector
+
+In [Glass at the scroll edge](../site/src/pages/showcase/scroll-bars.astro), the Web collection measures the pinned bars before aligning jumps. The [surface](../ports/web/surface.mjs) draws visible samples and fades before its glass pass. The [inspector](../ports/web/navigation.mjs) keeps the preferred width through dismissal, mirrors the divider under right-to-left layout and stacks below the content in narrow windows.
 
 On the development branch, give a scroll view a `GlassSafeAreaBar` at either end. Each bar takes its extent and any GPUI element. A vertical view reserves height at the top and bottom. A horizontal view reserves width on the left and right.
 

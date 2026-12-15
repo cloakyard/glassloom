@@ -145,6 +145,53 @@ For editable lists, `mountForEach(container, create, patch)` creates each elemen
 
 The active row is the tree's single tab stop. Real focus follows the keyboard cursor across filtering and removal. The optional `branchLabel({id, name, count, expanded})` callback supplies a localized accessible name. The folder example includes the number of visible or hidden subfolders so the change is audible even when a reader skips the expansion state. A badge is appended to the name.
 
+## Browse thousands of items
+
+Try [Color collection](../../site/src/pages/showcase/collections.astro) at `/showcase/collections/`. Load the generated stylesheet and import `mountLazyPicker` from the versioned entry module. Start with an empty, labeled viewport with a bounded height.
+
+```html
+<div id="samples" aria-label="Samples" style="height: 320px"></div>
+```
+
+```js
+const items = Array.from({length: 5000}, (_, i) => ({id: String(i + 1)}));
+const viewport = document.querySelector("#samples");
+const picker = mountLazyPicker(viewport, {
+  items, cellWidth: 96, cellHeight: 44, lanes: "auto", gap: 8,
+  create: () => document.createElement("div"),
+  patch(node, item) { node.textContent = "Sample " + item.id; },
+});
+picker.select("2500", "center");
+picker.update(items.slice().reverse());
+```
+
+Give each item a unique nonempty string ID. Selection follows that ID through a reorder. The listbox keeps focus while the arrow keys, Page Up, Page Down, Home and End move the selection. Style `[aria-selected=true]` to distinguish it. Read `picker.selection` or pass `onChange(id)`. Call `picker.destroy()` when removing the view.
+
+For custom cells with interactive children, use `mountLazyCollection` directly. Its return value is also available as `picker.reader` on the picker. `reader.visibleRange` includes the first partially visible item and excludes the index at `end`. `reader.get(id)` returns a mounted node or `undefined`. Store drafts by ID in your application so they survive scrolling out of view. Use `reader.scrollTo(id, "nearest")` to reveal a cell without selecting it. Other anchors are `"start"`, `"center"` and `"end"`. A hidden viewport remembers the last request until it has space.
+
+Set `lanes: 1` and `cellWidth: "fill"` for a vertical stack. For a horizontal stack use `axis: "horizontal"` and `cellHeight: "fill"`. The scrolling dimension is fixed in CSS pixels. For small, fully mounted grids, set `--gl-columns: repeat(3, 1fr)` on `.gl-grid`. Its `.gl-grid-row` children share those tracks through CSS subgrid. Set `--gl-span: 2` on a cell to span two columns and use `--gl-row-gap` and `--gl-column-gap` on the grid to adjust spacing.
+
+### Pin controls and open an inspector
+
+In [Glass at the scroll edge](../../site/src/pages/showcase/scroll-bars.astro), bars sit over the viewport as siblings. Pass the bar elements as `startBar` and `endBar` when creating the collection. It measures them again after a resize so jumps land clear of the controls.
+
+```js
+const layers = [
+  scrollEdgeLayer(startBar, viewport, {edge: "start",
+    profile: () => ({style: "soft", strength: 0.5})}),
+  scrollEdgeLayer(endBar, viewport, {edge: "end"}),
+  shapeLayer(button), // Uses the button's uniform CSS border radius.
+];
+const surface = mountSurface({art, canvas, layers, scrollSource: viewport,
+  paintBackdrop, shader: loadShader});
+```
+
+Redraw the visible content in `paintBackdrop` using the art canvas's 2D context. Edge layers run before the glass controls. Set the same `axis` as the collection. Choose `"soft"` for a fade, `"hard"` for glass with a solid fallback, or `"hidden"` to skip the effect. Reduce Transparency suppresses both effects. Set `opaque: true` in the profile to explicitly paint a solid edge. Call `surface.invalidate()` after changing the profile and `surface.destroy()` on teardown.
+
+Use `.gl-inspector-layout` around the main content and a trailing `.gl-inspector` panel. Give the panel an ID and place a named divider and a Done button inside it. Call `mountInspector(layout, {opener, panel, divider, done, min: 164, width: 200, max: 280, contentMin: 160})`. Drag the divider or focus it and press the arrow keys to resize. The panel stacks below the content when both minimum widths no longer fit and restores the preferred width when space returns. Escape closes it and returns focus to the opener. Call the inspector's `destroy()` on teardown.
+
+The [collection comparison](../../evidence/web/collections.json) checks clipped tiles, grid spans, clicks and wheel reversal in light and dark appearances at 1× and 2×. The [edge comparison](../../evidence/web/scroll-bars.json) checks 31 states at 1× in each appearance, including right-to-left resizing. SwiftUI had Reduce Transparency enabled, so the native comparison covers row boundaries. The normal fades use the desktop checks. Run the Web suite to repeat both comparisons.
+
 ## Confirm changes and show progress
 
 The [controls module](controls.mjs) exports three helpers.

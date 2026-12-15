@@ -3,7 +3,7 @@
 <!-- progress:start -->
 **[SwiftUI component parity](components.md)** · 0 of 134 verified on all 4 platforms. 134 partial and 0 planned.
 
-536 of 536 component–platform pairs still need verification (100.0% pending). 471 have evidence (87.9%), including 471 partial and 0 verified comparisons. 65 have no recorded comparison.
+536 of 536 component–platform pairs still need verification (100.0% pending). 481 have evidence (89.7%), including 481 partial and 0 verified comparisons. 55 have no recorded comparison.
 
 **1.0 must-haves** · 0 of 45 components verified on all 4 platforms. 180/180 pairs have evidence (100.0%). 180 pairs still need verification.
 
@@ -63,7 +63,7 @@ Next, check field, list and Settings announcements with Narrator. The [toolbar p
 
 ## Web
 
-[Adaptive layout](../site/src/pages/showcase/adaptive.astro) · [Adaptive toolbar](../site/src/pages/showcase/toolbar.astro) · [Place search](../site/src/pages/showcase/search.astro) · [Background materials](../site/src/pages/showcase/materials.astro) · [Tint studio](../site/src/pages/showcase/palette.astro) · [Folder browser](../site/src/pages/showcase/folders.astro) · [Images and gradients](../site/src/pages/showcase/drawing.astro) · [Glass layout](../site/src/pages/showcase/layout.astro) · [Glass in motion](../site/src/pages/showcase/layers.astro) · [Photo navigation](../site/src/pages/showcase/navigation.astro) · [Place Library](../site/src/pages/showcase/library.astro) · [Settings](../site/src/pages/showcase/web.astro) · [Browser measurements and reproduction](../ports/web/README.md)
+[Color collection](../site/src/pages/showcase/collections.astro) · [Glass at the scroll edge](../site/src/pages/showcase/scroll-bars.astro) · [Adaptive layout](../site/src/pages/showcase/adaptive.astro) · [Adaptive toolbar](../site/src/pages/showcase/toolbar.astro) · [Place search](../site/src/pages/showcase/search.astro) · [Background materials](../site/src/pages/showcase/materials.astro) · [Tint studio](../site/src/pages/showcase/palette.astro) · [Folder browser](../site/src/pages/showcase/folders.astro) · [Images and gradients](../site/src/pages/showcase/drawing.astro) · [Glass layout](../site/src/pages/showcase/layout.astro) · [Glass in motion](../site/src/pages/showcase/layers.astro) · [Photo navigation](../site/src/pages/showcase/navigation.astro) · [Place Library](../site/src/pages/showcase/library.astro) · [Settings](../site/src/pages/showcase/web.astro) · [Browser measurements and reproduction](../ports/web/README.md)
 
 Web adds one comparison for each of the 134 targets. The inventory grows from 402 to 536 pairs. Chromium, Firefox and WebKit supply evidence for the same Web column. The existing desktop release and its install checks keep their original scope.
 
@@ -79,7 +79,9 @@ The prototype shares the portable WGSL shader with Linux. The application suppli
 8. **Search and recover from empty results.** The [browser replay](../evidence/web/search.json) checks 19 library states against SwiftUI and Linux, plus 43 search states from the Linux adaptive toolbar. The [Orca recording](../evidence/web/search-access.json) separates spoken results from radio focus and checked state on WebKitGTK. The [Pinyin replay](../evidence/web/search-ime.json) checks candidate visibility, undo and cancellation in Chromium and Firefox. Compare toolbar overflow, custom suggestion rows and input methods on other systems next.
 9. **Fit controls to a bounded space.** The [layout replay](../evidence/web/adaptive.json) matches eight SwiftUI proposals in each appearance at 1× and 2×. It checks nested coordinates, one physical pixel for the rule, rejected hit targets and restoration. Compare fractional scales and transformed containers next.
 10. **Keep toolbar groups together.** The [toolbar replay](../evidence/web/toolbar.json) checks 812 focus samples per direction, overflow, disabled actions and submenu focus in three engines. The [Orca replay](../evidence/web/toolbar-access.json) follows Share into More and back. Chromium can omit a spoken name when changing menu levels. Compare live window drags, localized groups and other screen readers next.
-11. **Ship a browser integration.** The [standalone build](../evidence/web/consumer.json) supplies versioned CSS, ES modules and a shader checked by SHA-256. Two clean builds matched byte for byte. The volume control worked with software WebGPU, a mismatched shader and no WebGPU. Evaluate a Rust/Wasm binding against the same controls and shader.
+11. **Scroll through a collection.** The [collection replay](../evidence/web/collections.json) matches the SwiftUI tile positions, clipped edges, spans and 20 clicks at each appearance and scale. At most 56 of 5,000 items appeared in the four views. Test variable cell sizes, pinned sections and physical trackpads next.
+12. **Pin controls and open an inspector.** The [edge replay](../evidence/web/scroll-bars.json) compares row boundaries with SwiftUI and repeats 31 desktop states per appearance, including mirrored drags and focus restoration. Chromium removed both effects with Reduce Transparency. Capture SwiftUI with transparency enabled to compare regular fades and glass.
+13. **Ship a browser integration.** The [standalone build](../evidence/web/consumer.json) supplies versioned CSS, ES modules and a shader checked by SHA-256. Two clean builds matched byte for byte. The volume control worked with software WebGPU, a mismatched shader and no WebGPU. Evaluate a Rust/Wasm binding against the same controls and shader.
 
 Each Web must-have has a first comparison. Run `python3 scripts/progress.py --remaining Web --tier must` to review what still needs verification. Use `--tier good` to see the next group.
 
