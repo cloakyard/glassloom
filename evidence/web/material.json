@@ -1,0 +1,394 @@
+{
+  "chromium": {
+    "version": "160.0.8195.19",
+    "surface": "WebGPU",
+    "1x": {
+      "light": {
+        "frames": 24,
+        "solidRGB": [
+          [
+            222,
+            67,
+            95
+          ],
+          [
+            228,
+            69,
+            101
+          ],
+          [
+            234,
+            71,
+            107
+          ],
+          [
+            240,
+            72,
+            113
+          ],
+          [
+            246,
+            74,
+            119
+          ]
+        ],
+        "swiftuiMaxChannelError": 0,
+        "normalStripeContrast": [
+          59,
+          23,
+          9,
+          1,
+          0
+        ],
+        "sharpStripeContrast": [
+          110,
+          91,
+          72,
+          53,
+          33
+        ],
+        "backdropChange": [
+          62,
+          51.67,
+          41,
+          30.33,
+          19.33
+        ],
+        "brightnessChange": [
+          13,
+          15,
+          17,
+          19,
+          21
+        ],
+        "linuxMaxPatchChannelError": 0,
+        "increasedContrastMinRatio": 15.65
+      },
+      "dark": {
+        "frames": 24,
+        "solidRGB": [
+          [
+            32,
+            232,
+            156
+          ],
+          [
+            38,
+            233,
+            162
+          ],
+          [
+            44,
+            233,
+            168
+          ],
+          [
+            50,
+            234,
+            174
+          ],
+          [
+            56,
+            235,
+            180
+          ]
+        ],
+        "swiftuiMaxChannelError": 0,
+        "normalStripeContrast": [
+          49,
+          19,
+          7,
+          0,
+          0
+        ],
+        "sharpStripeContrast": [
+          91,
+          74,
+          57,
+          40,
+          24
+        ],
+        "backdropChange": [
+          52.67,
+          43,
+          33.33,
+          23.33,
+          13.67
+        ],
+        "brightnessChange": [
+          14.33,
+          16.67,
+          18.33,
+          20,
+          21
+        ],
+        "linuxMaxPatchChannelError": 0,
+        "increasedContrastMinRatio": 15.12
+      }
+    },
+    "2x": {
+      "light": {
+        "frames": 24,
+        "solidRGB": [
+          [
+            222,
+            67,
+            95
+          ],
+          [
+            228,
+            69,
+            101
+          ],
+          [
+            234,
+            71,
+            107
+          ],
+          [
+            240,
+            72,
+            113
+          ],
+          [
+            246,
+            74,
+            119
+          ]
+        ],
+        "swiftuiMaxChannelError": 0,
+        "normalStripeContrast": [
+          59,
+          23,
+          12,
+          5,
+          0
+        ],
+        "sharpStripeContrast": [
+          110,
+          91,
+          72,
+          53,
+          33
+        ],
+        "backdropChange": [
+          62,
+          51.67,
+          41,
+          30.33,
+          19.33
+        ],
+        "brightnessChange": [
+          13,
+          15,
+          17,
+          19,
+          21
+        ],
+        "linuxMaxPatchChannelError": 0,
+        "increasedContrastMinRatio": 15.65
+      },
+      "dark": {
+        "frames": 24,
+        "solidRGB": [
+          [
+            32,
+            232,
+            156
+          ],
+          [
+            38,
+            233,
+            162
+          ],
+          [
+            44,
+            233,
+            168
+          ],
+          [
+            50,
+            234,
+            174
+          ],
+          [
+            56,
+            235,
+            180
+          ]
+        ],
+        "swiftuiMaxChannelError": 0,
+        "normalStripeContrast": [
+          49,
+          19,
+          10,
+          4,
+          0
+        ],
+        "sharpStripeContrast": [
+          91,
+          74,
+          57,
+          40,
+          24
+        ],
+        "backdropChange": [
+          52.67,
+          43,
+          33.33,
+          23.33,
+          13.67
+        ],
+        "brightnessChange": [
+          14.33,
+          16.67,
+          18.33,
+          20,
+          21
+        ],
+        "linuxMaxPatchChannelError": 0,
+        "increasedContrastMinRatio": 15.12
+      }
+    }
+  },
+  "firefox": {
+    "version": "162.0",
+    "surface": "opaque",
+    "1x": {
+      "light": {
+        "frames": 7,
+        "solidRGB": [
+          [
+            222,
+            67,
+            95
+          ],
+          [
+            228,
+            69,
+            101
+          ],
+          [
+            234,
+            71,
+            107
+          ],
+          [
+            240,
+            72,
+            113
+          ],
+          [
+            246,
+            74,
+            119
+          ]
+        ],
+        "swiftuiMaxChannelError": 0,
+        "increasedContrastMinRatio": 15.61
+      },
+      "dark": {
+        "frames": 7,
+        "solidRGB": [
+          [
+            32,
+            232,
+            156
+          ],
+          [
+            38,
+            233,
+            162
+          ],
+          [
+            44,
+            233,
+            168
+          ],
+          [
+            50,
+            234,
+            174
+          ],
+          [
+            56,
+            235,
+            180
+          ]
+        ],
+        "swiftuiMaxChannelError": 0,
+        "increasedContrastMinRatio": 11.73
+      }
+    }
+  },
+  "webkit": {
+    "version": "27.2",
+    "surface": "opaque",
+    "1x": {
+      "light": {
+        "frames": 7,
+        "solidRGB": [
+          [
+            222,
+            67,
+            95
+          ],
+          [
+            228,
+            69,
+            101
+          ],
+          [
+            234,
+            71,
+            107
+          ],
+          [
+            240,
+            72,
+            113
+          ],
+          [
+            246,
+            74,
+            119
+          ]
+        ],
+        "swiftuiMaxChannelError": 0,
+        "increasedContrastMinRatio": 15.61
+      },
+      "dark": {
+        "frames": 7,
+        "solidRGB": [
+          [
+            32,
+            232,
+            156
+          ],
+          [
+            38,
+            233,
+            162
+          ],
+          [
+            44,
+            233,
+            168
+          ],
+          [
+            50,
+            234,
+            174
+          ],
+          [
+            56,
+            235,
+            180
+          ]
+        ],
+        "swiftuiMaxChannelError": 0,
+        "increasedContrastMinRatio": 11.73
+      }
+    }
+  }
+}
