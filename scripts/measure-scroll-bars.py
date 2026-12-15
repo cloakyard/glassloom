@@ -80,8 +80,21 @@ def report(folder, platform):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true")
+    parser.add_argument("--web", type=Path)
     parser.add_argument("--platform", choices=("mac", "windows", "linux"))
     args = parser.parse_args()
+    if args.web:
+        import contextlib
+        import sys
+        scores = {}
+        for theme in ("light", "dark"):
+            folder = args.web / theme
+            with contextlib.redirect_stdout(sys.stderr):
+                checks["check_reference"](ROOT / "swiftui" / theme, theme == "dark")
+                checks["check_run"](folder, theme == "dark", expected_scale=1)
+            scores[theme] = report(folder, "web")
+        print(json.dumps(scores))
+        return
     for platform in [args.platform] if args.platform else ("mac", "windows", "linux"):
         root = ROOT / platform
         folders = sorted(f.parent for f in root.rglob("start.png"))

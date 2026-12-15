@@ -1,0 +1,199 @@
+---
+import Frame from "../../layouts/Frame.astro";
+import "../../../../ports/web/layout.css";
+---
+<Frame title="Glass at the scroll edge" description="Scroll behind pinned glass controls. Change the edge treatment and resize the inspector.">
+  <header class="air-page-intro">
+    <h1>Glass at the scroll edge</h1>
+    <p class="air-page-lede">Scroll the samples under the buttons. Choose a sample and open Details to tune the glass or resize the inspector.</p>
+  </header>
+  <noscript>Enable JavaScript to try the scroll controls.</noscript>
+  <div id="study" hidden>
+    <div class="tools">
+      <div class="jumps" role="group" aria-label="Scroll to sample">
+        <button id="first">First</button>
+        <button id="middle">Middle</button>
+        <button id="last">Last</button>
+      </div>
+      <label>Edge
+        <select id="style"><option value="soft">Soft</option><option value="hard">Hard</option><option value="hidden">Hidden</option></select>
+      </label>
+    </div>
+    <div class="gl-inspector-layout" id="layout">
+      <div id="frame">
+        <canvas aria-hidden="true"></canvas>
+        <canvas aria-hidden="true" hidden></canvas>
+        <div id="samples" aria-label="Samples"></div>
+        <div class="pinned" id="start"><button id="details">Details</button></div>
+        <div class="pinned" id="end"><button id="top">Top</button></div>
+      </div>
+      <aside class="gl-inspector" aria-label="Sample details" id="panel" hidden>
+        <div id="divider" aria-label="Resize inspector"></div>
+        <div class="content">
+          <strong id="name"></strong>
+          <div id="swatch"></div>
+          <label for="strength">Glass strength</label>
+          <input type="range" min="0" max="100" step="5" value="50" id="strength" />
+          <output for="strength" id="percent">50%</output>
+          <label><input id="opaque" type="checkbox" /> Opaque</label>
+          <button id="done">Done</button>
+        </div>
+      </aside>
+    </div>
+    <div class="tools">
+      <label><input type="checkbox" id="horizontal" /> Horizontal</label>
+      <label><input type="checkbox" id="rtl" /> Right to left</label>
+      <span id="renderer"></span>
+    </div>
+    <p>The soft edge grows denser as rows slide behind the bar. The hard edge has a distinct boundary. Hidden leaves the controls in place.</p>
+    <p>Drag the inspector divider or focus it and use Left and Right. Home and End set its minimum and maximum widths. Escape cancels a drag or closes Details.</p>
+    <div class="air-page-actions">
+      <a href="/showcase/studies/#scroll-bars">Desktop recordings</a>
+      <a href="/source/web-scroll-bars.txt">Browser measurements</a>
+    </div>
+  </div>
+</Frame>
+<script>
+  import {mountLazyPicker} from "../../../../ports/web/collections.mjs";
+  import {mountInspector} from "../../../../ports/web/navigation.mjs";
+  import {mountSurface, scrollEdgeLayer, shapeLayer} from "../../../../ports/web/surface.mjs";
+  import shader from "../../../../shaders/glass.wgsl?raw";
+
+  const get = (id: string) => document.getElementById(id)!;
+  const input = (id: string) => get(id) as HTMLInputElement;
+  const frame = get("frame"), samples = get("samples"), layout = get("layout");
+  const startBar = get("start"), endBar = get("end");
+  const strength = input("strength"), opaque = input("opaque"), direction = input("rtl"), axis = input("horizontal");
+  const [art, canvas] = frame.querySelectorAll("canvas");
+  const colors = ["#217e92", "#d87639", "#6557a2", "#c14e75", "#328663", "#4666aa"];
+  const items = Array.from({length: 48}, (_, i) => ({id: "sample-" + i, label: "Sample " + (i + 1),
+    color: colors[i % colors.length]}));
+  const profile = () => ({style: (get("style") as HTMLSelectElement).value,
+    strength: strength.valueAsNumber / 100, opaque: opaque.checked});
+  const edges = () => {
+    const orientation = axis.checked ? "horizontal" : "vertical";
+    return [scrollEdgeLayer(startBar, samples, {edge: "start", axis: orientation, profile}),
+      scrollEdgeLayer(endBar, samples, {edge: "end", axis: orientation, profile})];
+  };
+  const layers = [...edges(), ...[get("details"), get("top")].map(button =>
+    shapeLayer(button, () => ({strength: profile().strength, continuous: true})))];
+
+  // The application owns the backdrop. Draw from the actual visible options
+  // so clipping, native scrolling and the refracting controls share one frame.
+  function paintBackdrop(el: HTMLCanvasElement, dark: boolean) {
+    const bounds = el.getBoundingClientRect();
+    const ctx = el.getContext("2d")!;
+    ctx.save();
+    ctx.scale(el.width / bounds.width, el.height / bounds.height);
+    ctx.fillStyle = dark ? "#1e1e1e" : "#ffffff";
+    ctx.fillRect(0, 0, bounds.width, bounds.height);
+    ctx.font = "500 14px system-ui";
+    ctx.textBaseline = "middle";
+    ctx.textAlign = direction.checked ? "right" : "left";
+    for (const cell of samples.querySelectorAll<HTMLElement>("[role=option]")) {
+      const item = items[Number(cell.dataset.glIndex)];
+      const rect = cell.getBoundingClientRect();
+      const x = rect.left - bounds.left, y = rect.top - bounds.top;
+      ctx.fillStyle = item.color;
+      ctx.fillRect(x, y, rect.width, rect.height);
+      ctx.fillStyle = "white";
+      const inset = axis.checked ? 12 : 24;
+      ctx.fillText(item.label, x + (direction.checked ? rect.width - inset : inset), y + rect.height / 2);
+      if (cell.ariaSelected === "true") {
+        ctx.beginPath();
+        ctx.arc(x + (direction.checked ? 12 : rect.width - 12), y + rect.height / 2, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+  get("study").hidden = false;
+  const surface = mountSurface({art, canvas, shader, layers, scrollSource: samples, paintBackdrop,
+    opaque: () => opaque.checked,
+    onState({mode}: {mode: string}) { get("renderer").textContent = mode; }});
+  function show(id: string) {
+    const item = items.find(item => item.id === id)!;
+    get("name").textContent = item.label;
+    get("swatch").style.backgroundColor = item.color;
+    surface.invalidate();
+  }
+  function mount() {
+    const horizontal = axis.checked;
+    frame.toggleAttribute("data-horizontal", horizontal);
+    layers.splice(0, 2, ...edges());
+    const picker = mountLazyPicker(samples, {items, startBar, endBar, gap: 0,
+      axis: horizontal ? "horizontal" : "vertical",
+      cellWidth: horizontal ? 120 : "fill", cellHeight: horizontal ? "fill" : 40,
+      create(item: typeof items[number]) {
+        const node = document.createElement("div");
+        node.setAttribute("aria-label", item.label);
+        return node;
+      },
+      onRangeChange: surface.invalidate, onChange: show});
+    show(picker.selection);
+    return picker;
+  }
+  let picker = mount();
+  mountInspector(layout, {opener: get("details"), panel: get("panel"), divider: get("divider"),
+    done: get("done"), onChange: surface.invalidate});
+  const goTop = () => picker.reader.scrollTo(items[0].id, "start");
+  get("top").addEventListener("click", goTop);
+  get("first").addEventListener("click", goTop);
+  get("middle").addEventListener("click", () => picker.reader.scrollTo(items[16].id, "center"));
+  get("last").addEventListener("click", () => picker.reader.scrollTo(items[47].id, "end"));
+  direction.addEventListener("change", () => {
+    layout.dir = direction.checked ? "rtl" : "ltr";
+    picker.reader.refresh();
+    surface.invalidate();
+  });
+  axis.addEventListener("change", () => {
+    picker.destroy();
+    picker = mount();
+  });
+  get("style").addEventListener("change", surface.invalidate);
+  strength.addEventListener("input", () => {
+    get("percent").textContent = strength.value + "%";
+    surface.invalidate();
+  });
+  opaque.addEventListener("change", () => {
+    strength.disabled = opaque.checked;
+    surface.invalidate();
+  });
+</script>
+<style>
+  .air-page-intro { padding-block: clamp(16px, 3vw, 36px); }
+  #study { max-width: 720px; margin: auto; font-size: var(--air-text-body); color: var(--air-ink); overflow-wrap: anywhere; padding-bottom: 64px; }
+  #layout { isolation: isolate; background: var(--air-surface); box-shadow: 0 0 0 1px var(--air-line); }
+  #frame { position: relative; height: 400px; overflow: hidden; isolation: isolate; }
+  #layout[data-stacked] #frame { flex: none; }
+  #samples, canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  canvas { z-index: -1; pointer-events: none; }
+  #samples { scrollbar-width: none; }
+  #samples :global([role=option]) { cursor: pointer; }
+  #samples:focus-visible { outline-offset: -3px; }
+  .pinned { position: absolute; display: grid; place-items: center; inset-inline: 0; }
+  #start { top: 0; height: 56px; }
+  #end { bottom: 0; height: 44px; }
+  #frame:not([data-horizontal]) .pinned::before {
+    content: ""; position: absolute; left: 16px; width: 10px; height: 10px; border-radius: 50%; background: #00ccff;
+  }
+  #frame:not([data-horizontal]) #end::before { background: #ff9500; }
+  #frame[data-horizontal] .pinned { inset: 0 auto; width: min(96px, 40%); height: auto; }
+  #frame[data-horizontal] #start { inset-inline-start: 0; }
+  #frame[data-horizontal] #end { inset-inline-end: 0; }
+  button, select {
+    color: inherit; font: inherit; cursor: pointer; border-radius: 20px; background: var(--air-surface-soft);
+    padding: 8px 14px; max-width: 100%; min-width: 0; border: 1px solid var(--air-line);
+  }
+  .pinned button { font-weight: 550; min-height: 36px; background: var(--air-surface); }
+  canvas:not([hidden]) ~ .pinned button { background: light-dark(#ffffffb0, #171721be); border-color: transparent; }
+  #panel { background: light-dark(#f3f3f5, #252528); }
+  .content { padding: 14px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; max-height: 400px; overflow: auto; }
+  #swatch { height: 44px; border-radius: 8px; }
+  #done { justify-self: center; color: var(--air-on-action); background: var(--air-accent); }
+  input { margin: 0; cursor: pointer; max-width: 100%; accent-color: var(--air-accent); }
+  .tools, label, .jumps { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .tools { justify-content: space-between; margin-block: 16px; }
+  p, #renderer { color: var(--air-ink-secondary); }
+  .air-page-actions { margin-top: 32px; }
+</style>

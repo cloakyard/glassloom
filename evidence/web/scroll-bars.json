@@ -1,0 +1,330 @@
+{
+  "chromium": {
+    "version": "160.0.8195.19",
+    "light": {
+      "renderer": "WebGPU · Shared glass shader",
+      "states": 31,
+      "focus": {
+        "inspect": "Done",
+        "drag": "Resize inspector",
+        "left": "Resize inspector",
+        "right": "Resize inspector",
+        "minimum": "Resize inspector",
+        "maximum": "Resize inspector",
+        "dismiss": "Details",
+        "reopen": "Done",
+        "done": "Details",
+        "leading": "Done",
+        "rtl-drag": "Resize inspector",
+        "close": "Details"
+      },
+      "resizedStart": 80,
+      "centeredTop": 198,
+      "dragCancelled": true,
+      "reduced": "Identical hidden, hard and soft frames, WebGPU restored"
+    },
+    "dark": {
+      "renderer": "Opaque · WebGPU unavailable",
+      "states": 31,
+      "focus": {
+        "inspect": "Done",
+        "drag": "Resize inspector",
+        "left": "Resize inspector",
+        "right": "Resize inspector",
+        "minimum": "Resize inspector",
+        "maximum": "Resize inspector",
+        "dismiss": "Details",
+        "reopen": "Done",
+        "done": "Details",
+        "leading": "Done",
+        "rtl-drag": "Resize inspector",
+        "close": "Details"
+      },
+      "resizedStart": 80,
+      "centeredTop": 198,
+      "dragCancelled": true
+    },
+    "scores": {
+      "light": {
+        "appearance": "light",
+        "scale": 1,
+        "rows_pt": {
+          "first": [
+            56,
+            96
+          ],
+          "centered": [
+            186,
+            226
+          ],
+          "last": [
+            316,
+            356
+          ]
+        },
+        "max_boundary_error_pt": 0,
+        "edge_mae_from_hidden_rgb": {
+          "soft": 56.78,
+          "hard": 70.04
+        },
+        "inspector_widths_pt": {
+          "inspect": 200,
+          "drag": 240,
+          "reopen": 280,
+          "leading": 280,
+          "rtl-drag": 228,
+          "close": 0
+        }
+      },
+      "dark": {
+        "appearance": "dark",
+        "scale": 1,
+        "rows_pt": {
+          "first": [
+            56,
+            96
+          ],
+          "centered": [
+            186,
+            226
+          ],
+          "last": [
+            316,
+            356
+          ]
+        },
+        "max_boundary_error_pt": 0,
+        "edge_mae_from_hidden_rgb": {
+          "soft": 35.32,
+          "hard": 71.45
+        },
+        "inspector_widths_pt": {
+          "inspect": 200,
+          "drag": 240,
+          "reopen": 280,
+          "leading": 280,
+          "rtl-drag": 228,
+          "close": 0
+        }
+      }
+    }
+  },
+  "firefox": {
+    "version": "162.0",
+    "light": {
+      "renderer": "Opaque · WebGPU unavailable",
+      "states": 31,
+      "focus": {
+        "inspect": "Done",
+        "drag": "Resize inspector",
+        "left": "Resize inspector",
+        "right": "Resize inspector",
+        "minimum": "Resize inspector",
+        "maximum": "Resize inspector",
+        "dismiss": "Details",
+        "reopen": "Done",
+        "done": "Details",
+        "leading": "Done",
+        "rtl-drag": "Resize inspector",
+        "close": "Details"
+      },
+      "resizedStart": 80,
+      "centeredTop": 198,
+      "dragCancelled": true
+    },
+    "dark": {
+      "renderer": "Opaque · WebGPU unavailable",
+      "states": 31,
+      "focus": {
+        "inspect": "Done",
+        "drag": "Resize inspector",
+        "left": "Resize inspector",
+        "right": "Resize inspector",
+        "minimum": "Resize inspector",
+        "maximum": "Resize inspector",
+        "dismiss": "Details",
+        "reopen": "Done",
+        "done": "Details",
+        "leading": "Done",
+        "rtl-drag": "Resize inspector",
+        "close": "Details"
+      },
+      "resizedStart": 80,
+      "centeredTop": 198,
+      "dragCancelled": true
+    },
+    "scores": {
+      "light": {
+        "appearance": "light",
+        "scale": 1,
+        "rows_pt": {
+          "first": [
+            56,
+            96
+          ],
+          "centered": [
+            186,
+            226
+          ],
+          "last": [
+            316,
+            356
+          ]
+        },
+        "max_boundary_error_pt": 0,
+        "edge_mae_from_hidden_rgb": {
+          "soft": 57.18,
+          "hard": 120.75
+        },
+        "inspector_widths_pt": {
+          "inspect": 200,
+          "drag": 240,
+          "reopen": 280,
+          "leading": 280,
+          "rtl-drag": 228,
+          "close": 0
+        }
+      },
+      "dark": {
+        "appearance": "dark",
+        "scale": 1,
+        "rows_pt": {
+          "first": [
+            56,
+            96
+          ],
+          "centered": [
+            186,
+            226
+          ],
+          "last": [
+            316,
+            356
+          ]
+        },
+        "max_boundary_error_pt": 0,
+        "edge_mae_from_hidden_rgb": {
+          "soft": 34.76,
+          "hard": 71.45
+        },
+        "inspector_widths_pt": {
+          "inspect": 200,
+          "drag": 240,
+          "reopen": 280,
+          "leading": 280,
+          "rtl-drag": 228,
+          "close": 0
+        }
+      }
+    }
+  },
+  "webkit": {
+    "version": "27.2",
+    "light": {
+      "renderer": "Opaque · WebGPU unavailable",
+      "states": 31,
+      "focus": {
+        "inspect": "Done",
+        "drag": "Resize inspector",
+        "left": "Resize inspector",
+        "right": "Resize inspector",
+        "minimum": "Resize inspector",
+        "maximum": "Resize inspector",
+        "dismiss": "Details",
+        "reopen": "Done",
+        "done": "Details",
+        "leading": "Done",
+        "rtl-drag": "Resize inspector",
+        "close": "Details"
+      },
+      "resizedStart": 80,
+      "centeredTop": 198,
+      "dragCancelled": true
+    },
+    "dark": {
+      "renderer": "Opaque · WebGPU unavailable",
+      "states": 31,
+      "focus": {
+        "inspect": "Done",
+        "drag": "Resize inspector",
+        "left": "Resize inspector",
+        "right": "Resize inspector",
+        "minimum": "Resize inspector",
+        "maximum": "Resize inspector",
+        "dismiss": "Details",
+        "reopen": "Done",
+        "done": "Details",
+        "leading": "Done",
+        "rtl-drag": "Resize inspector",
+        "close": "Details"
+      },
+      "resizedStart": 80,
+      "centeredTop": 198,
+      "dragCancelled": true
+    },
+    "scores": {
+      "light": {
+        "appearance": "light",
+        "scale": 1,
+        "rows_pt": {
+          "first": [
+            56,
+            96
+          ],
+          "centered": [
+            186,
+            226
+          ],
+          "last": [
+            316,
+            356
+          ]
+        },
+        "max_boundary_error_pt": 0,
+        "edge_mae_from_hidden_rgb": {
+          "soft": 56.89,
+          "hard": 120.75
+        },
+        "inspector_widths_pt": {
+          "inspect": 200,
+          "drag": 240,
+          "reopen": 280,
+          "leading": 280,
+          "rtl-drag": 228,
+          "close": 0
+        }
+      },
+      "dark": {
+        "appearance": "dark",
+        "scale": 1,
+        "rows_pt": {
+          "first": [
+            56,
+            96
+          ],
+          "centered": [
+            186,
+            226
+          ],
+          "last": [
+            316,
+            356
+          ]
+        },
+        "max_boundary_error_pt": 0,
+        "edge_mae_from_hidden_rgb": {
+          "soft": 35.33,
+          "hard": 71.45
+        },
+        "inspector_widths_pt": {
+          "inspect": 200,
+          "drag": 240,
+          "reopen": 280,
+          "leading": 280,
+          "rtl-drag": 228,
+          "close": 0
+        }
+      }
+    }
+  }
+}
