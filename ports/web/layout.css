@@ -75,7 +75,8 @@
 }
 .gl-tree .gl-item:hover { background: light-dark(#0000000d, #ffffff12); }
 .gl-tree [aria-selected="true"].gl-item { background: light-dark(#0000001a, #ffffff26); }
-.gl-tree:focus [aria-selected="true"].gl-item { color: white; background: var(--gl-accent); }
+.gl-tree:focus-within [aria-selected="true"].gl-item { color: white; background: var(--gl-accent); }
+.gl-tree .gl-item:focus-visible { outline-offset: -2px; }
 .gl-tree .gl-disclosure { flex: 0 0 17px; display: grid; place-items: center; align-self: stretch; }
 .gl-tree [aria-expanded] > .gl-disclosure::before {
   content: "";

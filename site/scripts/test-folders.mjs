@@ -35,7 +35,7 @@ async function walk(page, theme, short = false) {
       const area = root.getBoundingClientRect();
       const all = selector => [...root.querySelectorAll(selector)].filter(el => el.getClientRects().length);
       const selected = root.querySelector('[aria-selected="true"]');
-      const active = document.getElementById(root.getAttribute("aria-activedescendant"));
+      const [active] = root.querySelectorAll('[role=treeitem][tabindex="0"]');
       const box = selected?.getBoundingClientRect();
       return {
         active: active?.getClientRects().length ? active.dataset.key : null,
@@ -84,12 +84,15 @@ async function edits(page) {
   await tree.getByRole("treeitem", {name: "Icons 3"}).click();
   await filter.fill("no folder");
   assert(await page.getByText("No matching folders").isVisible());
-  assert.equal(await tree.getAttribute("aria-activedescendant"), null);
+  assert.equal(await tree.getAttribute("tabindex"), "0");
+  assert.equal(await tree.locator('[tabindex="0"]').count(), 0);
   await filter.clear();
   assert.equal(await page.locator("#title").innerText(), "Icons");
   assert.equal(await tree.getByRole("treeitem", {selected: true}).count(), 0);
   await tree.press("ArrowRight");
   assert.equal(await tree.getByRole("treeitem", {selected: true}).count(), 1);
+  assert.equal(await tree.locator('[tabindex="0"]').count(), 1);
+  assert(await tree.getByRole("treeitem", {name: "Icons 3"}).evaluate(el => el === document.activeElement));
   await tree.evaluate(node => node.dir = "rtl");
   await tree.press("ArrowRight");
   assert.equal(await page.locator("#title").innerText(), "Design");

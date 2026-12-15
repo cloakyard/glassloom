@@ -42,7 +42,7 @@ const indicators = [
       </div>
     </section>
     <div class="readout gl-row">
-      <span role="status" id="selection"></span><span class="gl-spacer"></span><span id="renderer"></span>
+      <span role="status" aria-live="polite" aria-atomic="true" id="selection"></span><span class="gl-spacer"></span><span id="renderer"></span>
     </div>
     <p id="keys">Use Up and Down to select. Right opens a folder, and Left closes it or moves to its parent. Filtering shows matching paths.</p>
     <dialog aria-labelledby="prompt" aria-describedby="effect">
@@ -143,12 +143,18 @@ const indicators = [
     const current = all.find(item => item.id === selection)!;
     get("#title").textContent = current.name;
     get("#count").textContent = current.badge ? current.badge + " items" : "";
-    get("#selection").textContent = current.name + (visible.includes(selection) ? " selected" : " selected · hidden in list");
+    const status = get("#selection");
+    const message = current.name + (visible.includes(selection) ? " selected" : " selected · hidden in list");
+    if (status.textContent !== message) status.textContent = message;
     get("#empty").hidden = !!visible.length;
     const index = (Number(selection) - 1) % 4;
     if (index !== place) { place = index; surface.invalidate(); }
   }
-  const tree = mountTree(get("#tree"), {sections: sections(), selection: inbox.id, onChange: show});
+  const tree = mountTree(get("#tree"), {sections: sections(), selection: inbox.id, onChange: show,
+    branchLabel({name, count, expanded}: {name: string, count: number, expanded: boolean}) {
+      return name + ", " + count + (count === 1 ? " subfolder" : " subfolders") + (expanded ? " visible" : " hidden");
+    },
+  });
   function refresh(reset = false) {
     tree.update(sections(), {filter: search.value, ...(reset ? {selection: inbox.id, expanded: []} : {})});
     drafts.update(favorites);
@@ -211,7 +217,7 @@ const indicators = [
     content: ""; width: 14px; height: 12px; flex: none; background: var(--air-accent);
     clip-path: polygon(0 0, 37% 0, 50% 22%, 100% 22%, 100% 100%, 0 100%); border-radius: 2px;
   }
-  #tree:focus :global([aria-selected="true"] .gl-name::before) { background: currentColor; }
+  #tree:focus-within :global([aria-selected="true"] .gl-name::before) { background: currentColor; }
   #empty { margin: -320px 18px 0; pointer-events: none; }
   .scene {
     isolation: isolate; position: relative; display: grid; grid-template-columns: minmax(0, 1fr);

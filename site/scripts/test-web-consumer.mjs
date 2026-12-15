@@ -104,14 +104,16 @@ try {
             let rejected = false;
             try { tree.update(sections([{...a, children: [b]}, b])); }
             catch (e) { rejected = e instanceof TypeError && root.innerHTML === before; }
+            root.focus();
+            const focused = document.activeElement.dataset.key;
             tree.update(sections([a]));
-            const fallback = tree.value.selection;
+            const fallback = [focused, tree.value.selection, document.activeElement.dataset.key];
             tree.update([]);
-            const cleared = !root.hasAttribute("aria-activedescendant") && !tree.value.selection;
+            const cleared = root === document.activeElement && root.tabIndex === 0 && !tree.value.selection;
             tree.destroy();
             return {edit, rejected, fallback, cleared};
           }, "/demo/" + version + "/index.mjs");
-          assert.deepEqual(result, {edit: [true, true, "draft", 1, 3], rejected: true, fallback: "a", cleared: true});
+          assert.deepEqual(result, {edit: [true, true, "draft", 1, 3], rejected: true, fallback: ["b", "a", "a"], cleared: true});
           const paints = await page.evaluate(async src => {
             const {mountSurface, materialLayer, shapeLayer} = await import(src);
             const append = tag => document.body.appendChild(document.createElement(tag));

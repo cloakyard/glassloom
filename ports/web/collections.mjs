@@ -40,15 +40,12 @@ export function mountForEach(root, create, patch = () => {}) {
   return {update, get: id => nodes.get(id), destroy: () => update([])};
 }
 
-let serial = 0;
-
 // Bind the selection to the item ID. The keyboard cursor may be on a visible
 // ancestor while the selected row is inside a collapsed or filtered branch.
-export function mountTree(root, {sections, selection, expanded = [], onChange = () => {}}) {
+export function mountTree(root, {sections, selection, expanded = [], branchLabel, onChange = () => {}}) {
   const events = new AbortController();
-  const prefix = "gl-tree-" + ++serial + "-";
   const lists = new WeakMap();
-  let sequence = 0, query = "", cursor, selected = selection;
+  let query = "", cursor, selected = selection;
   let open = new Set(expanded), data, rows = new Map(), visible = [];
   const element = (tag, cls) => {
     const node = root.ownerDocument.createElement(tag);
@@ -58,7 +55,6 @@ export function mountTree(root, {sections, selection, expanded = [], onChange = 
   function createRow() {
     const node = element("div", "gl-item");
     node.setAttribute("role", "treeitem");
-    node.id = prefix + ++sequence;
     const arrow = element("span", "gl-disclosure");
     arrow.setAttribute("aria-hidden", "true");
     node.append(arrow, element("span", "gl-name gl-text"), element("span", "gl-badge"));
@@ -68,6 +64,7 @@ export function mountTree(root, {sections, selection, expanded = [], onChange = 
     const {id, name, badge, level, position, size, branch, shown} = row;
     row.node = node;
     node.dataset.key = id;
+    node.tabIndex = row === cursor ? 0 : -1;
     node.hidden = !shown;
     node.style.setProperty("--gl-level", level);
     node.setAttribute("aria-level", level);
@@ -78,6 +75,11 @@ export function mountTree(root, {sections, selection, expanded = [], onChange = 
     else node.removeAttribute("aria-expanded");
     const [, title, count] = node.children;
     const value = badge == null || badge === 0 ? "" : String(badge);
+    const label = branch && branchLabel
+      ? branchLabel({id, name, expanded: row.expanded, count: row.children.filter(child => child.matches).length})
+      : name;
+    const accessible = value ? label + " " + value : label;
+    if (node.getAttribute("aria-label") !== accessible) node.setAttribute("aria-label", accessible);
     if (title.textContent !== name) title.textContent = name;
     if (count.textContent !== value) count.textContent = value;
     count.hidden = !value;
@@ -101,6 +103,7 @@ export function mountTree(root, {sections, selection, expanded = [], onChange = 
   });
 
   function render() {
+    const focused = root.contains(root.getRootNode().activeElement);
     rows = new Map();
     visible = [];
     function visit(items, parent, result, shown, level) {
@@ -123,12 +126,17 @@ export function mountTree(root, {sections, selection, expanded = [], onChange = 
       return {...section, rows: result};
     });
     if (!rows.has(selected)) selected = visible[0]?.id ?? rows.keys().next().value;
-    groups.update(views);
     let active = rows.get(selected);
     while (active && !active.shown) active = active.parent;
     cursor = active ?? visible[0];
-    if (cursor) root.setAttribute("aria-activedescendant", cursor.node.id);
-    else root.removeAttribute("aria-activedescendant");
+    // WebKitGTK can leave a tree's active descendant silent in Orca. Keep
+    // one tab stop and move real focus, including after a filter or removal.
+    root.tabIndex = cursor ? -1 : 0;
+    groups.update(views);
+    if (focused) focusCursor();
+  }
+  function focusCursor() {
+    (cursor?.node ?? root).focus({preventScroll: true});
   }
   function value() {
     return {selection: selected, expanded: [...open], visible: visible.map(row => row.id)};
@@ -176,15 +184,15 @@ export function mountTree(root, {sections, selection, expanded = [], onChange = 
   update(sections);
   root.setAttribute("role", "tree");
   root.classList.add("gl-tree");
-  root.tabIndex = 0;
   const {signal} = events;
+  root.addEventListener("focus", focusCursor, {signal});
   root.addEventListener("click", event => {
     const node = event.target.closest(".gl-item");
     const row = rows.get(node?.dataset.key);
     if (!row?.shown) return;
-    root.focus({preventScroll: true});
     if (row.branch && event.target.closest(".gl-disclosure") && !query) toggle(row);
     else choose(row);
+    focusCursor();
   }, {signal});
   root.addEventListener("keydown", event => {
     if (!cursor || event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
@@ -212,7 +220,9 @@ export function mountTree(root, {sections, selection, expanded = [], onChange = 
     destroy() {
       events.abort();
       groups.destroy();
-      root.removeAttribute("aria-activedescendant");
+      root.removeAttribute("tabindex");
+      root.removeAttribute("role");
+      root.classList.remove("gl-tree");
     },
   };
 }
