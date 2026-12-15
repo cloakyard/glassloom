@@ -1,8 +1,9 @@
 import {createGlassRenderer} from "./glass.mjs";
 
-// One lens, anchored to a DOM element. Both canvases share a CSS box.
-// A host owns the art, finish and controls. Invalidate when any of them change.
+// Both canvases share a CSS box. Anchors supply geometry in back-to-front order.
+// The host owns the art and controls. Invalidate on content or position changes.
 export function mountSurface({art, canvas, target, shader, paintBackdrop, material,
+  layers = [{target, material}], scrollSource,
   opaque = () => false, onState = () => {}}) {
   const reduced = matchMedia("(prefers-reduced-transparency: reduce), (forced-colors: active)");
   const contrast = matchMedia("(prefers-contrast: more)");
@@ -39,7 +40,6 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, materi
     frame = 0;
     const area = art.getBoundingClientRect();
     if (!area.width || !area.height) return;
-    const box = target.getBoundingClientRect();
     const scale = Math.min(devicePixelRatio, 3);
     const w = Math.round(area.width * scale), h = Math.round(area.height * scale);
     if (art.width !== w || art.height !== h) { art.width = w; art.height = h; }
@@ -48,9 +48,14 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, materi
     if (!solid && !renderer && !unavailable && !pending) void prepare();
     if (!solid && renderer) {
       try {
-        renderer.draw(art, {...material(), x: box.left - area.left, y: box.top - area.top, width: box.width,
-          height: box.height, scale, dark: dark.matches,
-          contrast: contrast.matches});
+        const stack = [];
+        for (const anchor of layers) {
+          const box = anchor.target.getBoundingClientRect();
+          if (!box.width || !box.height) continue;
+          stack.push({...anchor.material(box, scale), x: box.left - area.left, y: box.top - area.top,
+            width: box.width, height: box.height, scale, dark: dark.matches, contrast: contrast.matches});
+        }
+        renderer.draw(art, stack);
       } catch (error) { fallback(error); }
     }
     canvas.hidden = solid || !renderer;
@@ -60,11 +65,12 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, materi
   }
   const observer = new ResizeObserver(schedule);
   observer.observe(art);
-  observer.observe(target);
+  for (const anchor of layers) observer.observe(anchor.target);
   const events = new AbortController();
   const options = {signal: events.signal};
   for (const pref of [dark, contrast, reduced]) pref.addEventListener("change", schedule, options);
   window.addEventListener("resize", schedule, options);
+  scrollSource?.addEventListener("scroll", schedule, {...options, passive: true});
   function suspend() {
     paused = true;
     cancelAnimationFrame(frame);
