@@ -192,6 +192,35 @@ Use `.gl-inspector-layout` around the main content and a trailing `.gl-inspector
 
 The [collection comparison](../../evidence/web/collections.json) checks clipped tiles, grid spans, clicks and wheel reversal in light and dark appearances at 1× and 2×. The [edge comparison](../../evidence/web/scroll-bars.json) checks 31 states at 1× in each appearance, including right-to-left resizing. SwiftUI had Reduce Transparency enabled, so the native comparison covers row boundaries. The normal fades use the desktop checks. Run the Web suite to repeat both comparisons.
 
+## Choose calendar dates
+
+Try [Almanac](../../site/src/pages/showcase/almanac.astro) at `/showcase/almanac/`. Load the package’s `layout.css` and import the two mount functions from `index.mjs`. Give each calendar an empty host.
+
+```js
+const days = {min: "2024-01-24", max: "2024-03-15", today: "2024-02-12",
+  excluded: ["2024-02-14", "2024-02-28"], firstWeekday: 1};
+const arrival = mountDatePicker(document.querySelector("#arrival"), {
+  ...days, label: "Arrival", value: "2024-01-31",
+  onChange(date) { console.log(date); }
+});
+const sessions = mountMultiDatePicker(document.querySelector("#sessions"), {
+  ...days, label: "Sessions", anchor: "2024-02-06", value: ["2024-02-06", "2024-02-21"],
+  onChange(dates) { console.log(dates); }
+});
+```
+
+Supply Gregorian days as `YYYY-MM-DD` in years 1 through 9999. The host decides which day counts as today. The inclusive range and excluded days govern navigation. When narrowing a range, pass the values to keep in the same `update` call. An empty range disables the calendar. For multiple selection, supply an array or Set. Reading `value` returns a sorted copy, including offscreen dates.
+
+Tab visits one day per month grid. Arrows move by day or week. Home and End find the first and last available days of the month. Page Up and Page Down remember the preferred day across short months. Hold Shift to move by year. Return or Space commits. Read `cursor` for the focused day or call `reveal(date)` to focus an available day without selecting it. Pass `update(patch, {resetPage: true})` to return to the selection or multi-date anchor even if its value is unchanged. Call `destroy()` on unmount.
+
+Set `size` to `"large"` (308 × 328 CSS pixels) or `"desktop"` (138 × 148 with a jump to today). Set `locale` for Intl formatting, `labels` for translated `previous`, `next` and `today` actions, `firstWeekday` from 0 (Sunday) to 6 and `dir: "rtl"` to mirror columns and horizontal keys. Pass `layers: [arrival.layer(profile), sessions.layer(profile)]` to `mountSurface` with a shared function such as `const profile = () => ({strength: 0.6})`. Each calendar draws one lens behind its buttons and keeps a solid face when the renderer is unavailable. Invalidate the surface after changing the profile.
+
+`mountToolbarTitleMenu(button, {label, items, value, onChange})` takes a list of unique `{id, label, disabled?}` entries and an enabled ID. Type to find an entry or navigate with arrows. Escape cancels. `mountHelpLink({opener, dialog, label, done})` uses a named button and a caller-owned dialog containing the dismissal button. Both support the popover's optional `boundary` and return focus to the opener. Allow space above and below it so the panel can flip near a viewport edge.
+
+The [browser replay](../../evidence/web/almanac.json) follows the 60 [desktop actions](../almanac.steps) and compares six selected day centres with recorded SwiftUI frames. This covers graphical Gregorian selection. Time fields, wheels, other calendar systems and system Help routing remain open.
+
+The [Orca replay](../../evidence/web/almanac-access.json) checks focus, date names and pressed states on Linux. Firefox and WebKitGTK matched all 16 speech intervals. In Chromium, Orca skipped February 29 after a month change and the second Next month button. AT-SPI exposed the correct focused controls. WebKitGTK announced the two dialog openers as combo boxes.
+
 ## Edit a table
 
 Try the [music library](../../site/src/pages/showcase/table.astro) at `/showcase/table/`. Give the empty host a height and set `overflow-x: auto` if it can be narrower than the visible column minimums plus 37 CSS pixels. Load the package’s `layout.css` and import `mountTable` and `moveTableRow` from its `index.mjs`.
@@ -534,7 +563,7 @@ npm run preview -- --host 127.0.0.1 --port 4321
 
 In a second terminal inside `site`, run `SITE_URL=http://127.0.0.1:4321 npm run test:web -- --webgpu`. Omit `--webgpu` to force the opaque fallback on all three engines. Only the isolated Chromium comparison uses test flags to request software WebGPU. The published page uses normal feature detection. To refresh evidence after a deliberate review, add `--write` to the capture, consumer and WebGPU test commands.
 
-To repeat the Linux input runs from `site`, serve the built page on loopback and install headed Playwright browsers, Xvfb, xdotool, xprop and dbus-run-session. The speech checks need Orca and AT-SPI in English. The folder, toolbar, split, table and search checks also need Python with PyGObject and AT-SPI. The last two commands need `fcitx5-remote`, Fcitx 5 with XIM, Classic UI and Pinyin, the GTK XIM module and Python with PyGObject and AT-SPI. Set `ATSPI_PYTHON` if needed. Each run creates a private display, session bus and home directory. Override the headed executables with `GLASS_CHROMIUM` or `GLASS_WEBKIT` if needed. Add `--write` to refresh the corresponding record.
+To repeat the Linux input runs from `site`, serve the built page on loopback and install headed Playwright browsers, Xvfb, xdotool, xprop and dbus-run-session. The speech checks need Orca and AT-SPI in English. The folder, toolbar, split, table, calendar and search checks also need Python with PyGObject and AT-SPI. The last two commands need `fcitx5-remote`, Fcitx 5 with XIM, Classic UI and Pinyin, the GTK XIM module and Python with PyGObject and AT-SPI. Set `ATSPI_PYTHON` if needed. Each run creates a private display, session bus and home directory. Override the headed executables with `GLASS_CHROMIUM` or `GLASS_WEBKIT` if needed. Add `--write` to refresh the corresponding record.
 
 ```sh
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs
@@ -543,6 +572,7 @@ SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --toolbar
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --atlas
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --splits
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --table
+SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --almanac
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --search
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --ime
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --ime --search

@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { chromium, firefox, webkit } from "playwright";
 
 const origin = process.env.SITE_URL || "http://127.0.0.1:4321";
-const pages = ["/", "/showcase/", "/showcase/preview/", "/showcase/web/", "/showcase/library/", "/showcase/navigation/", "/showcase/layout/", "/showcase/folders/", "/showcase/drawing/", "/showcase/materials/", "/showcase/palette/", "/showcase/search/", "/showcase/splits/", "/showcase/atlas/", "/showcase/table/", "/showcase/collections/", "/showcase/scroll-bars/", "/showcase/adaptive/", "/showcase/toolbar/", "/showcase/layers/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
+const pages = ["/", "/showcase/", "/showcase/preview/", "/showcase/web/", "/showcase/library/", "/showcase/navigation/", "/showcase/layout/", "/showcase/folders/", "/showcase/drawing/", "/showcase/materials/", "/showcase/palette/", "/showcase/search/", "/showcase/splits/", "/showcase/atlas/", "/showcase/table/", "/showcase/almanac/", "/showcase/collections/", "/showcase/scroll-bars/", "/showcase/adaptive/", "/showcase/toolbar/", "/showcase/layers/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
 
 async function checkPreviewFilm(page) {
   await page.goto(new URL("/showcase/preview/", origin).href);
@@ -91,6 +91,7 @@ async function checkShell(page, route, width, textSize) {
     assert.equal(await web.locator('a[href="/showcase/splits/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/atlas/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/table/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/almanac/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/collections/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/scroll-bars/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/adaptive/"]').count(), 1);
@@ -176,6 +177,29 @@ async function checkShell(page, route, width, textSize) {
       for (const selector of ["#workspace", "#library", "#editor"]) {
         assert(await page.locator(selector).evaluate(el => el.scrollWidth <= el.clientWidth + 1), selector);
       }
+      return;
+    }
+    if (route === "/showcase/almanac/") {
+      const title = page.locator("#term");
+      await title.click();
+      await page.keyboard.press("s");
+      await page.keyboard.press("Enter");
+      assert.equal(await title.innerText(), "Spring studio");
+      const help = page.getByRole("button", {name: "Calendar help"});
+      await help.click();
+      await page.locator("#done").click();
+      assert(await help.evaluate(el => el === document.activeElement));
+      await page.locator("#reset").click();
+      const arrival = page.locator("#arrival");
+      await arrival.getByRole("button", {name: "Next month"}).click();
+      assert.equal(await arrival.locator(":focus").getAttribute("data-date"), "2024-02-29");
+      await page.locator("#reset").click();
+      assert.equal(await arrival.locator(".gl-calendar-day[tabindex='0']").getAttribute("data-date"), "2024-01-31");
+      await page.locator("#density").click();
+      await page.locator("#sessions").getByRole("button", {name: "Go to today"}).click();
+      await page.keyboard.press("Space");
+      assert.equal(await page.locator("#count").innerText(), "3 selected");
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       return;
     }
     if (route === "/showcase/table/") {

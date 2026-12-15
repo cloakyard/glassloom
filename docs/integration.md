@@ -1970,6 +1970,8 @@ Pass `GlassCalendarLabels` to `.labels(...)` for translated month names, abbrevi
 
 The [Almanac example](../crates/glassloom/examples/almanac/scene.rs) uses `GlassMenu::toolbar_title` to change terms and `GlassHelpLink::new` to open a popover. Give Help a descriptive name such as “Calendar help” and track the opener’s focus so dismissal can return to it. [Compare calendar selections](research.md#calendar-selection-in-almanac) across the two sizes and SwiftUI.
 
+In a browser, try [Almanac](../site/src/pages/showcase/almanac.astro). Import `mountDatePicker` and `mountMultiDatePicker` from the Web package and load its `layout.css`. Supply civil dates as `YYYY-MM-DD` strings. Pass one `value` for arrival, or an `anchor` and an array of dates for sessions. Both expose `cursor` separately from `value`. Use `picker.layer(profile)` for each calendar in one shared surface. The [browser measurements](../evidence/web/almanac.json) compare the selected days with the desktop recordings.
+
 ## Add a segmented picker
 
 `GlassSegmentedPicker` shows one choice from a list of text labels. Give it a stable ID, an accessible group name, the options in display order, and the selected index. Store the index in your view. The callback receives the new index once per change.

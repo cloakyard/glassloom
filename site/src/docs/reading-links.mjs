@@ -1,6 +1,9 @@
 // Public routes for the evidence and examples linked from repository Markdown.
 export function readingLinks(html) {
   return html
+    .replaceAll('href="../site/src/pages/showcase/almanac.astro"', 'href="/showcase/almanac/"')
+    .replaceAll('href="../evidence/web/almanac.json"', 'href="/source/web-almanac.txt"')
+    .replaceAll('href="../evidence/web/almanac-access.json"', 'href="/source/web-almanac-access.txt"')
     .replaceAll('href="../evidence/web/table-access.json"', 'href="/source/web-table-access.txt"')
     .replaceAll('href="../site/src/pages/showcase/table.astro"', 'href="/showcase/table/"')
     .replaceAll('href="../evidence/web/table.json"', 'href="/source/web-table.txt"')
