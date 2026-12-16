@@ -1,0 +1,82 @@
+//! Keep direct pans on the scroll views present at contact down. Rendered
+//! hitbox numbers only live for a frame, while a reader survives redraws.
+use super::{Frame, HitboxBehavior, Pixels, Point, Window};
+use std::{cell::RefCell, rc::Weak};
+
+pub(super) type Target = Weak<RefCell<Point<Pixels>>>;
+
+#[derive(Default)]
+pub(super) struct Route {
+    // Front to back, including scrollable ancestors. A weak reference keeps
+    // the allocation's identity distinct without retaining the old content.
+    targets: Vec<Target>,
+    cancelled: bool,
+}
+
+impl Frame {
+    fn scroll_targets(&self, at: Point<Pixels>) -> impl Iterator<Item = &Target> {
+        let mut blocked = false;
+        self.hitboxes
+            .iter()
+            .rev()
+            .take_while(move |hit| {
+                if blocked {
+                    return false;
+                }
+                blocked = hit.behavior == HitboxBehavior::BlockMouse
+                    && hit.bounds.intersect(&hit.content_mask.bounds).contains(&at);
+                true
+            })
+            .filter_map(move |hit| {
+                let target = hit.scroll_target.as_ref()?;
+                hit.bounds
+                    .intersect(&hit.content_mask.bounds)
+                    .contains(&at)
+                    .then_some(target)
+            })
+    }
+}
+
+impl Window {
+    pub(super) fn begin_scroll_route(&mut self, at: Point<Pixels>) {
+        let route = &mut self.touch_route;
+        route.cancelled = false;
+        route.targets.clear();
+        route
+            .targets
+            .extend(self.rendered_frame.scroll_targets(at).cloned());
+    }
+
+    pub(super) fn accepts_scroll_route(&mut self, at: Point<Pixels>) -> bool {
+        let route = &mut self.touch_route;
+        if route.cancelled {
+            return false;
+        }
+        let frame = &self.rendered_frame;
+        let mut current = frame.scroll_targets(at).peekable();
+        // Once an ancestor takes over, a child can move away from the
+        // original hit point. Allow it to leave the path only while it is
+        // still mounted. Dismissing it must not scroll the page underneath.
+        for previous in &route.targets {
+            if current
+                .next_if(|candidate| previous.ptr_eq(candidate))
+                .is_some()
+            {
+                continue;
+            }
+            if current.peek().is_none()
+                || !frame.hitboxes.iter().any(|hit| {
+                    hit.scroll_target
+                        .as_ref()
+                        .is_some_and(|key| previous.ptr_eq(key))
+                })
+            {
+                route.cancelled = true;
+                return false;
+            }
+        }
+        // A new sibling, sheet or replacement must wait for its own contact.
+        route.cancelled = current.next().is_some();
+        !route.cancelled
+    }
+}

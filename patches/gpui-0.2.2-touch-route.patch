@@ -1,0 +1,59 @@
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -55,4 +55,5 @@
+
+ mod prompts;
++mod touch_route;
+ mod touch_momentum;
+ mod touch_scroll;
+@@ -550,4 +551,5 @@
+     /// Flags that specify hitbox behavior.
+     pub behavior: HitboxBehavior,
++    scroll_target: Option<touch_route::Target>,
+ }
+
+@@ -887,4 +889,5 @@
+     touch_tap: bool,
+     touch_hold: bool,
++    touch_route: touch_route::Route,
+     hold_timer: Option<Task<()>>,
+     mouse_position: Point<Pixels>,
+@@ -1295,4 +1298,5 @@
+             touch_tap: false,
+             touch_hold: false,
++            touch_route: touch_route::Route::default(),
+             hold_timer: None,
+             mouse_position,
+@@ -3801,4 +3805,13 @@
+     /// This method should only be called as part of the prepaint phase of element drawing.
+     pub fn insert_hitbox(&mut self, bounds: Bounds<Pixels>, behavior: HitboxBehavior) -> Hitbox {
++        self.insert_scroll_hitbox(bounds, behavior, None)
++    }
++
++    pub(crate) fn insert_scroll_hitbox(
++        &mut self,
++        bounds: Bounds<Pixels>,
++        behavior: HitboxBehavior,
++        scroll_target: Option<std::rc::Weak<std::cell::RefCell<Point<Pixels>>>>,
++    ) -> Hitbox {
+         self.invalidator.debug_assert_prepaint();
+
+@@ -3811,4 +3824,5 @@
+             content_mask,
+             behavior,
++            scroll_target,
+         };
+         self.next_frame.hitboxes.push(hitbox.clone());
+--- a/src/elements/div.rs
++++ b/src/elements/div.rs
+@@ -1687,5 +1687,9 @@
+                         |window| {
+                             let hitbox = if self.should_insert_hitbox(&style, window, cx) {
+-                                Some(window.insert_hitbox(bounds, self.hitbox_behavior))
++                                Some(window.insert_scroll_hitbox(
++                                    bounds,
++                                    self.hitbox_behavior,
++                                    self.scroll_offset.as_ref().map(std::rc::Rc::downgrade),
++                                ))
+                             } else {
+                                 None
