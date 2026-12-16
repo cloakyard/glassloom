@@ -7,7 +7,7 @@ use super::Stream;
 use glassloom::{GlassSearch, gpui::*};
 use scene::Notes;
 use serde_json::{Value, json};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 struct Demo {
     notes: Entity<Notes>,
@@ -33,15 +33,6 @@ struct Replay {
 }
 
 impl Replay {
-    fn hold(self, until: Instant, w: &mut Window, cx: &mut App) {
-        if Instant::now() >= until {
-            self.advance(w, cx);
-        } else {
-            w.refresh();
-            w.on_next_frame(move |w, cx| self.hold(until, w, cx));
-        }
-    }
-
     fn advance(mut self, w: &mut Window, cx: &mut App) {
         let step = self.trace.len();
         let Some(sample) = self.sequence.get(step) else {
@@ -60,6 +51,11 @@ impl Replay {
         let code = notes.code.clone();
         let board = notes.board.clone();
         match event[0].as_str().unwrap() {
+            "lift" => {
+                let (surface, sample) = self.contacts.up(1).unwrap();
+                assert_eq!(surface, 1);
+                w.dispatch_event(PlatformInput::Touch(sample), cx);
+            }
             "key" => {
                 w.dispatch_event(
                     PlatformInput::KeyDown(KeyDownEvent {
@@ -133,14 +129,26 @@ impl Replay {
         assert_eq!(board.text().as_deref(), Some("untouched"));
         assert_eq!(code.read(cx).len_utf16(), 5);
         self.trace.push(json!([event, actual, mark.is_some()]));
-        w.refresh();
-        if self
-            .sequence
-            .get(step + 1)
-            .is_some_and(|s| matches!(s[0][0].as_str(), Some("hold" | "edge" | "rest")))
-        {
-            return self.hold(Instant::now() + Duration::from_millis(650), w, cx);
+        let next = self.sequence.get(step + 1).and_then(|s| s[0][0].as_str());
+        if next == Some("lift") {
+            // Deliver the final sampled position and release in one dispatch
+            // turn, before the editor can run its first pending scroll frame.
+            return self.advance(w, cx);
         }
+        if matches!(next, Some("hold" | "edge" | "rest")) {
+            // Leave the window idle. Polling with refresh() here would mask
+            // a missing frame request in the editor's own scroll clock.
+            let delay = if next == Some("edge") { 1200 } else { 650 };
+            w.spawn(cx, async move |cx| {
+                cx.background_executor()
+                    .timer(Duration::from_millis(delay))
+                    .await;
+                cx.update(|w, cx| self.advance(w, cx)).unwrap();
+            })
+            .detach();
+            return;
+        }
+        w.refresh();
         w.on_next_frame(move |w, _| w.on_next_frame(move |w, cx| self.advance(w, cx)));
     }
 }
@@ -232,7 +240,33 @@ pub fn open(cx: &mut App, steps: &str) {
             [["move", 22, 84], "route 14 19"],
             [["longer"], "route 0 0"],
             [["cancel", 22, 84], "route 0 0"],
-            [["rest", 0], "route 0 0"]
+            [["rest", 0], "route 0 0"],
+            [["down", 42, 146], "route 0 0"],
+            [["hold", 42, 146], "route 0 3"],
+            [["up", 42, 146], "route 0 3"],
+            [["down", 59, 158], "route 0 3"],
+            [["move", 340, 260], "route 0 23"],
+            [["lift"], "route 0 23"],
+            [["rest", 0], "route 0 23"],
+            // Search uses the same handles. Password text stays indivisible
+            // even if a new drag begins exactly where a handle would be.
+            [["down", 44, 338], "route 0 23"],
+            [["hold", 44, 338], "search 0 5"],
+            [["up", 44, 338], "search 0 5"],
+            [["down", 71, 348], "search 0 5"],
+            [["move", 208, 348], "search 0 11"],
+            [["up", 208, 348], "search 0 11"],
+            [["down", 40, 335], "search 0 11"],
+            [["move", 208, 335], "search 11 11"],
+            [["cancel", 208, 335], "search 0 11"],
+            [["down", 36, 276], "search 0 11"],
+            [["hold", 36, 276], "code 0 5"],
+            [["up", 36, 276], "code 0 5"],
+            [["down", 29, 268], "code 0 5"],
+            [["move", 96, 268], "code 0 5"],
+            [["up", 96, 268], "code 0 5"],
+            [["down", 340, 276], "code 0 5"],
+            [["up", 340, 276], "code 5 5"]
         ])
         .as_array()
         .unwrap()

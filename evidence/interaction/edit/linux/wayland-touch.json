@@ -3,7 +3,7 @@
   "scales": {
     "1": {
       "scale": 1.0,
-      "frames": 124,
+      "frames": 148,
       "shared_samples": 54,
       "samples": [
         [
@@ -1096,13 +1096,226 @@
             0
           ],
           "route 0 0",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            146
+          ],
+          "route 0 0",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            146
+          ],
+          "route 0 3",
+          false
+        ],
+        [
+          [
+            "up",
+            42,
+            146
+          ],
+          "route 0 3",
+          false
+        ],
+        [
+          [
+            "down",
+            59,
+            158
+          ],
+          "route 0 3",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            260
+          ],
+          "route 0 23",
+          false
+        ],
+        [
+          [
+            "lift"
+          ],
+          "route 0 23",
+          false
+        ],
+        [
+          [
+            "rest",
+            0
+          ],
+          "route 0 23",
+          false
+        ],
+        [
+          [
+            "down",
+            44,
+            338
+          ],
+          "route 0 23",
+          false
+        ],
+        [
+          [
+            "hold",
+            44,
+            338
+          ],
+          "search 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            44,
+            338
+          ],
+          "search 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            71,
+            348
+          ],
+          "search 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            208,
+            348
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "up",
+            208,
+            348
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "down",
+            40,
+            335
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "move",
+            208,
+            335
+          ],
+          "search 11 11",
+          false
+        ],
+        [
+          [
+            "cancel",
+            208,
+            335
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "down",
+            36,
+            276
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "hold",
+            36,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            36,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            29,
+            268
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            96,
+            268
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            96,
+            268
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            276
+          ],
+          "code 5 5",
           false
         ]
       ]
     },
     "2": {
       "scale": 2.0,
-      "frames": 124,
+      "frames": 148,
       "shared_samples": 54,
       "samples": [
         [
@@ -2195,6 +2408,219 @@
             0
           ],
           "route 0 0",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            146
+          ],
+          "route 0 0",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            146
+          ],
+          "route 0 3",
+          false
+        ],
+        [
+          [
+            "up",
+            42,
+            146
+          ],
+          "route 0 3",
+          false
+        ],
+        [
+          [
+            "down",
+            59,
+            158
+          ],
+          "route 0 3",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            260
+          ],
+          "route 0 23",
+          false
+        ],
+        [
+          [
+            "lift"
+          ],
+          "route 0 23",
+          false
+        ],
+        [
+          [
+            "rest",
+            0
+          ],
+          "route 0 23",
+          false
+        ],
+        [
+          [
+            "down",
+            44,
+            338
+          ],
+          "route 0 23",
+          false
+        ],
+        [
+          [
+            "hold",
+            44,
+            338
+          ],
+          "search 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            44,
+            338
+          ],
+          "search 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            71,
+            348
+          ],
+          "search 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            208,
+            348
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "up",
+            208,
+            348
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "down",
+            40,
+            335
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "move",
+            208,
+            335
+          ],
+          "search 11 11",
+          false
+        ],
+        [
+          [
+            "cancel",
+            208,
+            335
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "down",
+            36,
+            276
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "hold",
+            36,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            36,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            29,
+            268
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            96,
+            268
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            96,
+            268
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            276
+          ],
+          "code 5 5",
           false
         ]
       ]
