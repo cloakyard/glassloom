@@ -7,6 +7,9 @@ on:
     paths:
       - '.github/workflows/appkit-touch.yml'
       - 'crates/glassloom/examples/ranges.rs'
+      - 'crates/glassloom/examples/switch.rs'
+      - 'crates/glassloom/examples/splits.rs'
+      - 'crates/glassloom/examples/splits/**'
       - 'crates/glassloom/src/**'
       - 'patches/*touch*'
       - 'scripts/prepare'
@@ -17,7 +20,7 @@ permissions:
   contents: read
 
 jobs:
-  ranges:
+  controls:
     runs-on: macos-26
     timeout-minutes: 20
     env:
@@ -41,7 +44,7 @@ jobs:
             target/debug
           restore-keys: macos-26-menu-v1-
           key: macos-26-menu-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'patches/*.rs') }}
-      - name: Replay direct contact samples in the AppKit ranges window
+      - name: Replay direct contact samples in the AppKit control windows
         run: scripts/compare-touch-appkit
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

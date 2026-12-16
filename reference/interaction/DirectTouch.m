@@ -1,4 +1,4 @@
-// Linked only into the replay copy of the ranges example. AppKit doesn't
+// Linked only into replay copies of the public examples. AppKit doesn't
 // provide a constructor for hardware NSTouch samples. Stand in for the two
 // objects the responder reads, leaving GPUIView and the rest of the app live.
 #import <AppKit/AppKit.h>
@@ -9,8 +9,9 @@
 @end
 
 @implementation GLContact
-- (NSTouchType)type { return NSTouchTypeDirect; }
+- (NSTouchType)type { return _identity ? NSTouchTypeDirect : NSTouchTypeIndirect; }
 - (NSPoint)locationInView:(NSView *)view {
+    if (!_identity) abort();
     return NSMakePoint(NSMinX(view.bounds) + _point.x, NSMaxY(view.bounds) - _point.y);
 }
 @end
@@ -25,7 +26,8 @@
 - (NSEventModifierFlags)modifierFlags { return 0; }
 - (NSSet *)touchesMatchingPhase:(NSTouchPhase)phase inView:(NSView *)view {
     if (phase != _phase || view != _view) abort();
-    return [NSSet setWithObject:_sample];
+    // An unrelated indirect sample must never join the direct gesture.
+    return [NSSet setWithObjects:_sample, [GLContact new], nil];
 }
 @end
 
@@ -38,33 +40,80 @@ static NSView *findView(NSView *root) {
     return nil;
 }
 
-static const struct {
-    NSTouchPhase phase;
-    int finger;
-    int x, y;
-} steps[] = {
-    // A vertical pan and a cancelled tap must leave the model untouched.
-    {NSTouchPhaseBegan, 1, 105, 77},
-    {NSTouchPhaseMoved, 1, 105, 25},
-    {NSTouchPhaseEnded, 1, 105, 25},
-    {NSTouchPhaseBegan, 1, 350, 70},
-    {NSTouchPhaseCancelled, 1, 350, 70},
-    // Discard a live preview, first on cancellation and then on a second touch.
-    {NSTouchPhaseBegan, 1, 180, 77},
-    {NSTouchPhaseMoved, 1, 255, 77},
-    {NSTouchPhaseCancelled, 1, 255, 77},
-    {NSTouchPhaseBegan, 1, 180, 77},
-    {NSTouchPhaseMoved, 1, 105, 77},
-    {NSTouchPhaseBegan, 2, 350, 70},
-    {NSTouchPhaseEnded, 1, 105, 77},
-    {NSTouchPhaseEnded, 2, 350, 70},
-    // Reuse the identities. Commit once, then step once.
-    {NSTouchPhaseBegan, 1, 180, 77},
-    {NSTouchPhaseMoved, 1, 105, 77},
-    {NSTouchPhaseEnded, 1, 105, 77},
-    {NSTouchPhaseBegan, 2, 350, 70},
-    {NSTouchPhaseEnded, 2, 350, 70},
-};
+// The runner supplies a compact list of contacts and accessibility actions.
+// Read native peers after each frame so a transient wrong value can't be
+// concealed by a later rollback or an extra callback.
+static NSArray *steps;
+static NSDictionary<NSString *, NSView *> *peers(NSView *view) {
+    NSMutableDictionary *peers = [NSMutableDictionary dictionary];
+    for (NSView *child in view.subviews) {
+        if (!child.isAccessibilityElement || !child.accessibilityLabel.length) continue;
+        if (peers[child.accessibilityLabel]) abort();
+        peers[child.accessibilityLabel] = child;
+    }
+    return peers;
+}
+
+static void record(NSView *view) {
+    NSDictionary *nodes = peers(view);
+    NSMutableDictionary *frame = [NSMutableDictionary dictionary];
+    for (NSString *name in nodes) {
+        NSView *node = nodes[name];
+        NSMutableDictionary *item = [@{@"value": node.accessibilityValue,
+                                       @"role": node.accessibilityRole,
+                                       @"focused": @(node.isAccessibilityFocused)} mutableCopy];
+        if ([node.accessibilityRole isEqual:NSAccessibilitySplitterRole]) {
+            item[@"min"] = node.accessibilityMinValue;
+            item[@"max"] = node.accessibilityMaxValue;
+            item[@"vertical"] = @(node.accessibilityOrientation == NSAccessibilityOrientationVertical);
+            item[@"enabled"] = @(node.isAccessibilityEnabled);
+        }
+        frame[name] = item;
+    }
+    NSData *data = [NSJSONSerialization dataWithJSONObject:frame options:NSJSONWritingSortedKeys error:nil];
+    printf("ax %s\n", [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding].UTF8String);
+    fflush(stdout);
+}
+
+static void perform(NSView *view, NSArray *step) {
+    NSString *action = step[0];
+    if ([action isEqual:@"resize"]) {
+        [view.window setContentSize:NSMakeSize([step[1] doubleValue], [step[2] doubleValue])];
+        return;
+    }
+    if ([action hasPrefix:@"ax-"]) {
+        NSView *node = peers(view)[step[1]];
+        if (!node) abort();
+        if ([action isEqual:@"ax-set"]) [node setAccessibilityValue:step[2]];
+        else if ([action isEqual:@"ax-focus"]) [node setAccessibilityFocused:YES];
+        else if ([action isEqual:@"ax-inc"] && [node accessibilityPerformIncrement]) return;
+        else if ([action isEqual:@"ax-dec"] && [node accessibilityPerformDecrement]) return;
+        else if ([action isEqual:@"ax-press"] && [node accessibilityPerformPress]) return;
+        else abort();
+        return;
+    }
+    GLFrame *frame = [GLFrame new];
+    frame.view = view;
+    frame.sample = [GLContact new];
+    // Equal identities in distinct objects exercise the native lifetime rules.
+    NSNumber *finger = step.count == 4 ? step[3] : @1;
+    frame.sample.identity = [[NSMutableString alloc] initWithFormat:@"contact-%@", finger];
+    frame.sample.point = NSMakePoint([step[1] doubleValue], [step[2] doubleValue]);
+    NSEvent *event = (NSEvent *)(id)frame;
+    if ([action isEqual:@"down"]) {
+        frame.phase = NSTouchPhaseBegan;
+        [view touchesBeganWithEvent:event];
+    } else if ([action isEqual:@"move"]) {
+        frame.phase = NSTouchPhaseMoved;
+        [view touchesMovedWithEvent:event];
+    } else if ([action isEqual:@"up"]) {
+        frame.phase = NSTouchPhaseEnded;
+        [view touchesEndedWithEvent:event];
+    } else if ([action isEqual:@"cancel"]) {
+        frame.phase = NSTouchPhaseCancelled;
+        [view touchesCancelledWithEvent:event];
+    } else abort();
+}
 
 static void advance(size_t index) {
     NSView *view = findView(NSApp.keyWindow.contentView);
@@ -74,33 +123,26 @@ static void advance(size_t index) {
         return;
     }
     if (!(view.allowedTouchTypes & NSTouchTypeMaskDirect)) abort();
-    if (index == sizeof(steps) / sizeof(*steps)) {
+    record(view);
+    if (index == steps.count) {
         puts("replay complete");
         exit(0);
     }
-    GLFrame *frame = [GLFrame new];
-    frame.phase = steps[index].phase;
-    frame.view = view;
-    frame.sample = [GLContact new];
-    // Equal identities in distinct objects exercise the native lifetime rules.
-    frame.sample.identity = [[NSMutableString alloc] initWithFormat:@"contact-%d", steps[index].finger];
-    frame.sample.point = NSMakePoint(steps[index].x, steps[index].y);
-    NSEvent *event = (NSEvent *)(id)frame;
     printf("sample %zu\n", index);
     fflush(stdout);
-    switch (frame.phase) {
-        case NSTouchPhaseBegan: [view touchesBeganWithEvent:event]; break;
-        case NSTouchPhaseMoved: [view touchesMovedWithEvent:event]; break;
-        case NSTouchPhaseEnded: [view touchesEndedWithEvent:event]; break;
-        case NSTouchPhaseCancelled: [view touchesCancelledWithEvent:event]; break;
-        default: abort();
-    }
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 8),
+    perform(view, steps[index]);
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 5),
                    dispatch_get_main_queue(), ^{ advance(index + 1); });
 }
 
 __attribute__((constructor)) static void installReplay(void) {
     if (!getenv("GLASSLOOM_APPKIT_REPLAY")) return;
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC),
-                   dispatch_get_main_queue(), ^{ advance(0); });
+                   dispatch_get_main_queue(), ^{
+        NSString *sequence = NSProcessInfo.processInfo.environment[@"GLASSLOOM_APPKIT_REPLAY"];
+        steps = [NSJSONSerialization JSONObjectWithData:[sequence dataUsingEncoding:NSUTF8StringEncoding]
+                                              options:0 error:nil];
+        if (!steps.count) abort();
+        advance(0);
+    });
 }
