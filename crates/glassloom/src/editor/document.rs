@@ -3,6 +3,7 @@
 //! one offset, a hard break owns a byte between the rows.
 use super::*;
 use gpui::{TextRun, Window};
+mod wrap;
 
 /// Layout shared by text shaping, caret movement, hit testing and input-method geometry.
 /// Insets are measured from the outer field edge. Use the desktop preset for a
@@ -181,6 +182,35 @@ impl View {
         // boundaries. Keep blank paragraphs, including a final empty line.
         for paragraph in text.split('\n') {
             let body = SharedString::from(paragraph.replace('\t', " "));
+
+            if wrap::needs_logical_breaks(&body) {
+                let mut shape = |range: Range<usize>, level| {
+                    let mut runs = self
+                        .formats
+                        .runs(offset + range.start..offset + range.end, &style);
+                    let part = &body[range];
+                    let mark = wrap::direction_mark(part, level);
+                    runs[0].len += mark.len();
+                    let line = system.shape_line(
+                        format!("{mark}{part}").into(),
+                        self.metrics.font_size,
+                        &runs,
+                        None,
+                    );
+                    TextLine::row(line, mark.len(), level)
+                };
+                let full = shape(0..body.len(), None);
+                wrap::paragraph(
+                    full,
+                    &body,
+                    offset,
+                    width.max(px(1.)),
+                    &mut shape,
+                    &mut rows,
+                );
+                offset += paragraph.len() + 1;
+                continue;
+            }
 
             let mut cuts = vec![0];
             if !body.is_empty()

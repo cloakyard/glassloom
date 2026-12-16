@@ -23,6 +23,7 @@ url = "2.5"
 ashpd = { version = "0.14", default-features = false, features = ["async-io", "open_uri"] }
 image = { version = "0.25", default-features = false }
 unicode-bidi = "0.3.18"
+unicode-linebreak = "0.1.5"
 unicode-segmentation = "1.14"
 gpui = { path = "../../.deps/zed-linux/crates/gpui" }
 

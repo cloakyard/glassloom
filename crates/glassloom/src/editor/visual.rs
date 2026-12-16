@@ -2,10 +2,11 @@
 //! Keep the platform's shaped glyph positions. Resolve direction per cluster
 //! so a caret, a touch handle and an IME query all use the same edges.
 use super::*;
-use unicode_bidi::ParagraphBidiInfo;
+use unicode_bidi::{Level, ParagraphBidiInfo};
 
 pub(crate) struct TextLine {
     shaped: ShapedLine,
+    prefix: usize,
     cells: Vec<Cell>,
     pub(super) base_rtl: bool,
 }
@@ -25,19 +26,36 @@ impl std::ops::Deref for TextLine {
 
 impl TextLine {
     pub(super) fn new(shaped: ShapedLine) -> Self {
+        Self::row(shaped, 0, None)
+    }
+
+    // A continuation can begin with a different strong direction. Its
+    // shaping-only directional mark must never become an editable stop.
+    pub(super) fn row(shaped: ShapedLine, prefix: usize, base: Option<Level>) -> Self {
         let (cells, base_rtl) = cells(
-            &shaped.text,
+            &shaped.text[prefix..],
             shaped.width,
             shaped
                 .runs
                 .iter()
-                .flat_map(|r| r.glyphs.iter().map(|g| (g.index, g.position.x))),
+                .flat_map(|r| r.glyphs.iter())
+                .filter_map(|g| Some((g.index.checked_sub(prefix)?, g.position.x))),
+            base,
         );
         Self {
             shaped,
+            prefix,
             cells,
             base_rtl,
         }
+    }
+
+    pub(super) fn into_advances(mut self) -> Vec<(usize, Pixels)> {
+        self.cells.sort_unstable_by_key(|c| c.bytes.start);
+        self.cells
+            .into_iter()
+            .map(|c| (c.bytes.end, c.span.end - c.span.start))
+            .collect()
     }
 
     pub(super) fn x_for_index(&self, byte: usize) -> Pixels {
@@ -48,9 +66,9 @@ impl TextLine {
         edge(
             &self.cells,
             byte,
-            (end && byte > 0) || byte == self.shaped.len(),
+            (end && byte > 0) || byte + self.prefix == self.shaped.len(),
         )
-        .unwrap_or_else(|| self.shaped.x_for_index(byte))
+        .unwrap_or_else(|| self.shaped.x_for_index(byte + self.prefix))
     }
 
     pub(super) fn nearer_trailing(&self, byte: usize, x: Pixels) -> bool {
@@ -83,7 +101,11 @@ impl TextLine {
     }
 
     pub(super) fn closest_index_for_x(&self, x: Pixels) -> usize {
-        hit(&self.cells, x).unwrap_or_else(|| self.shaped.closest_index_for_x(x))
+        hit(&self.cells, x).unwrap_or_else(|| {
+            self.shaped
+                .closest_index_for_x(x)
+                .saturating_sub(self.prefix)
+        })
     }
 
     pub(super) fn segments(&self, range: Range<usize>, trailing: bool) -> Segments {
@@ -123,11 +145,12 @@ fn cells(
     text: &str,
     width: Pixels,
     glyphs: impl Iterator<Item = (usize, Pixels)>,
+    base: Option<Level>,
 ) -> (Vec<Cell>, bool) {
-    if text.is_ascii() || width <= px(0.) {
+    if (text.is_ascii() && !base.is_some_and(|b| b.is_rtl())) || width <= px(0.) {
         return (Vec::new(), false);
     }
-    let bidi = ParagraphBidiInfo::new(text, None);
+    let bidi = ParagraphBidiInfo::new(text, base);
     if !bidi.has_rtl() {
         return (Vec::new(), false);
     }
@@ -254,7 +277,12 @@ mod tests {
             [(0, 0.), (1, 20.), (3, 10.), (5, 30.)],
             [(0, 0.), (3, 10.), (1, 20.), (5, 30.)],
         ] {
-            let (line, _) = cells(text, px(40.), glyphs.into_iter().map(|(i, x)| (i, px(x))));
+            let (line, _) = cells(
+                text,
+                px(40.),
+                glyphs.into_iter().map(|(i, x)| (i, px(x))),
+                None,
+            );
             assert_eq!(segments(&line, 0..3), [px(0.)..px(10.), px(20.)..px(30.)]);
             assert_eq!(segments(&line, 1..5), [px(10.)..px(30.)]);
             assert_eq!(edge(&line, 1, true), Some(px(10.)));
@@ -270,7 +298,12 @@ mod tests {
     #[test]
     fn rtl_marks_and_ligatures_keep_grapheme_stops() {
         // One ligature for lam-alef with a combining mark on lam.
-        let (line, _) = cells("ل\u{64e}ا", px(24.), [(0, px(0.)), (2, px(2.))].into_iter());
+        let (line, _) = cells(
+            "ل\u{64e}ا",
+            px(24.),
+            [(0, px(0.)), (2, px(2.))].into_iter(),
+            None,
+        );
         assert_eq!(line.len(), 2);
         assert_eq!(hit(&line, px(-4.)), Some(6));
         assert_eq!(hit(&line, px(11.)), Some(4));
