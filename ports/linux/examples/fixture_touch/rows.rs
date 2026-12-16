@@ -45,25 +45,8 @@ impl Replay {
                 cx,
             );
         };
-        let delivery = if let Some(expected) = self.sequence.get(step) {
-            let event = &expected[0];
-            let slot = event[3].as_i64().unwrap_or(1) as i32;
-            let xy = || (event[1].as_f64().unwrap(), event[2].as_f64().unwrap());
-            match event[0].as_str().unwrap() {
-                "initial" | "hold" => None,
-                "down" => Some(self.contacts.down(slot, 1, xy().0, xy().1).unwrap()),
-                "move" => Some(self.contacts.motion(slot, xy().0, xy().1).unwrap()),
-                "cancel" => Some(self.contacts.cancel().unwrap()),
-                "up" => {
-                    if step > 0 && self.sequence[step - 1][0][0] == "move" {
-                        // Rest before lifting after a pan. This measures the
-                        // scroll distance without a variable release velocity.
-                        std::thread::sleep(std::time::Duration::from_millis(65));
-                    }
-                    self.contacts.up(slot)
-                }
-                _ => unreachable!(),
-            }
+        let delivery = if step < self.sequence.len() {
+            self.contacts.sample(&self.sequence, step)
         } else {
             match step - self.sequence.len() {
                 0 => {
