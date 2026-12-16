@@ -353,7 +353,9 @@ To move by word in Name or search, use Option–Left or Option–Right on Mac an
 
 On the development branch, `GlassTextField`, `GlassTextEditor` and `GlassSearch` handle direct touches automatically. Tap to position the caret on lift. Hold for half a second to select a word, then drag to extend the selection. Reverse across the word to extend the other end. Swipe before the hold to scroll a long note.
 
-After lifting, drag either blue handle to adjust the selection. Moving one handle past the other reverses the selection. In a multiline editor, hold a drag near the top or bottom edge to keep selecting through the document. Moving farther into the edge speeds up scrolling. Bring the finger back into the middle or lift to stop.
+After lifting, drag either blue handle to adjust the selection. Moving one handle past the other reverses the selection. To select beyond the visible text, keep your finger near the left or right edge of a single-line field or search box. In a multiline editor, use the top or bottom edge. Moving farther into the edge speeds up scrolling. Bring the finger back into the middle or lift to stop.
+
+In text that mixes writing directions, a single selection can highlight several separate parts of a line. For example, in “A אבג B” the start handle for the Hebrew word sits on its right. Tap either side of the word to place the caret there. Left and Right follow the letters on screen. Shift selection, word commands and deletion use text order. Up and Down in a note remember the horizontal position, even when a shorter line intervenes.
 
 A second finger cancels an active selection drag and restores the prior range and scroll position. A keyboard command or an input method can take over before lift. A late release cannot move the new caret. A hold on `GlassSecureField` selects the entire value. It has no handles that might disclose word boundaries.
 
