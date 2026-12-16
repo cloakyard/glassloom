@@ -44,7 +44,7 @@ const indicators = [
     <div class="readout gl-row">
       <span role="status" aria-live="polite" aria-atomic="true" id="selection"></span><span class="gl-spacer"></span><span id="renderer"></span>
     </div>
-    <p id="keys">Use Up and Down to select. Right opens a folder, and Left closes it or moves to its parent. Filtering shows matching paths.</p>
+    <p id="keys">Use Up and Down to select. Right opens a folder, and Left closes it or moves to its parent. Filtering shows matching paths. Hold or right-click a folder for actions, or press Shift + F10.</p>
     <dialog aria-labelledby="prompt" aria-describedby="effect">
       <h2 id="prompt">Reset view?</h2>
       <p id="effect">Restore the original folders and clear the filter. This removes the Shared note. Return resets the view.</p>
@@ -151,6 +151,17 @@ const indicators = [
     if (index !== place) { place = index; surface.invalidate(); }
   }
   const tree = mountTree(get("#tree"), {sections: sections(), selection: inbox.id, onChange: show,
+    actions(item: typeof inbox) {
+      const select = {label: "Select " + item.name, run() {
+        tree.update(sections(), {selection: item.id});
+        show(tree.value);
+      }};
+      if (!favorites.includes(item)) return [select];
+      return [select, {label: "Move to top", disabled: favorites[0] === item, run() {
+        favorites = [item, ...favorites.filter(other => other !== item)];
+        refresh();
+      }}];
+    },
     branchLabel({name, count, expanded}: {name: string, count: number, expanded: boolean}) {
       return name + ", " + count + (count === 1 ? " subfolder" : " subfolders") + (expanded ? " visible" : " hidden");
     },

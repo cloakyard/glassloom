@@ -148,6 +148,10 @@
   user-select: none;
   cursor: pointer;
 }
+@media (pointer: coarse) {
+  .gl-tree { --gl-row-height: max(44px, 2em); }
+  .gl-tree .gl-item .gl-disclosure { flex-basis: 44px; }
+}
 .gl-tree .gl-item:hover { background: light-dark(#0000000d, #ffffff12); }
 .gl-tree [aria-selected="true"].gl-item { background: light-dark(#0000001a, #ffffff26); }
 .gl-tree:focus-within [aria-selected="true"].gl-item { color: white; background: var(--gl-accent); }
@@ -546,7 +550,7 @@
 }
 .gl-table-grid:focus-visible { outline: none; }
 .gl-table-grid:focus-visible .gl-table-header { outline: 2px solid var(--gl-table-accent); outline-offset: -2px; }
-.gl-table-grid button, .gl-table-menu button {
+.gl-table-grid button, .gl-row-menu button {
   display: block;
   appearance: none;
   border: 0;
@@ -671,7 +675,7 @@
   inset-inline-end: 3px;
   touch-action: none;
 }
-.gl-table-menu {
+.gl-row-menu {
   position: fixed;
   inset: auto;
   margin: 0;
@@ -686,10 +690,10 @@
   font: 13px/24px system-ui, sans-serif;
   outline: none;
 }
-.gl-table-menu button { padding-inline: 10px; width: 100%; border-radius: 5px; }
-.gl-table-menu[data-touch] button { min-height: 44px; }
-.gl-table-menu button:disabled { opacity: .45; }
-.gl-table-menu button:enabled:is(:focus, :hover) { background: #007aff; color: white; outline: none; }
+.gl-row-menu button { padding-inline: 10px; width: 100%; border-radius: 5px; }
+.gl-row-menu[data-touch] button { min-height: 44px; }
+.gl-row-menu button:disabled { opacity: .45; }
+.gl-row-menu button:enabled:is(:focus, :hover) { background: #007aff; color: white; outline: none; }
 
 /* Each calendar is one lens. All 42 positions share its backing surface. */
 .gl-calendar-picker {

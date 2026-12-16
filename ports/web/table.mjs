@@ -1,6 +1,7 @@
 import {mountLazyCollection, mountForEach} from "./collections.mjs";
 import {bindDivider} from "./panes.mjs";
-import {bindTableBody, rowMenu, topInset, bottomInset} from "./table-input.mjs";
+import {rowMenu} from "./row-input.mjs";
+import {bindTableBody, topInset, bottomInset} from "./table-input.mjs";
 import {columnsFor, fit, limits, project, remember, resize, toggle} from "./table-model.mjs";
 export {moveTableRow} from "./table-model.mjs";
 
@@ -309,8 +310,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
       case "ContextMenu": case "F10": {
         if (!menu || !current || (key === "F10" && !event.shiftKey)) return;
         reveal(current.id);
-        const box = reader.get(current.id).getBoundingClientRect();
-        if (menu.open(current, box.left + box.width / 2, box.top + box.height / 2)) event.preventDefault();
+        if (menu.at(reader.get(current.id))) event.preventDefault();
         return;
       }
       case "Home": index = 0; break;
@@ -364,21 +364,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
   reader = mountLazyCollection(body, {items: [], cellHeight: initialSize, cellWidth: "fill", gap: 0,
     paddingStart: topInset, paddingEnd: bottomInset, create: createRow, patch: patchRow, onRangeChange: syncSelection});
   if (actions) {
-    menu = rowMenu(grid, actions, signal);
-    // A long touch may synthesize a mouse press on release. Its default
-    // focus transfer would immediately dismiss the menu. A new pointerdown
-    // outside the menu already dismisses it during capture.
-    body.addEventListener("mousedown", event => {
-      if (grid.hasAttribute("data-popup")) event.preventDefault();
-    }, {signal});
-    body.addEventListener("contextmenu", event => {
-      const row = event.target.closest(".gl-table-row");
-      if (!row) return;
-      if (grid.hasAttribute("data-popup") ||
-          menu.open(model.byId.get(row.dataset.key), event.clientX, event.clientY, event.pointerType === "touch")) {
-        event.preventDefault();
-      }
-    }, {signal});
+    menu = rowMenu(grid, body, ".gl-table-row", key => model.byId.get(key)?.item, actions, signal);
   }
   input = bindTableBody(grid, body, thumb, line, {signal, reader, pick, move, open: menu?.open,
     movable: () => onMove && !sort && model.rows});

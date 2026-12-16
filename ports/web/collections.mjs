@@ -1,3 +1,5 @@
+import {rowMenu, rowTouch} from "./row-input.mjs";
+
 // A renderer owns the element children of one container. Keys survive
 // reordering. Keep user-edited fields on the node, not in the mount callback.
 function validate(items, seen = new Set()) {
@@ -293,10 +295,10 @@ export function mountLazyPicker(root, {selection, onChange = () => {}, onRangeCh
 
 // Bind the selection to the item ID. The keyboard cursor may be on a visible
 // ancestor while the selected row is inside a collapsed or filtered branch.
-export function mountTree(root, {sections, selection, expanded = [], branchLabel, onChange = () => {}}) {
+export function mountTree(root, {sections, selection, expanded = [], branchLabel, actions, onChange = () => {}}) {
   const events = new AbortController();
   const lists = new WeakMap();
-  let query = "", cursor, selected = selection;
+  let query = "", cursor, menu, touch, selected = selection;
   let open = new Set(expanded), data, rows = new Map(), visible = [];
   const element = (tag, cls) => {
     const node = root.ownerDocument.createElement(tag);
@@ -354,6 +356,8 @@ export function mountTree(root, {sections, selection, expanded = [], branchLabel
   });
 
   function render() {
+    touch?.cancel();
+    menu?.close();
     const focused = root.contains(root.getRootNode().activeElement);
     rows = new Map();
     visible = [];
@@ -401,7 +405,7 @@ export function mountTree(root, {sections, selection, expanded = [], branchLabel
         const children = index(item.children ?? []);
         if (children.length) branches.add(item.id);
         const matches = item.name.toLowerCase().includes(term) || children.some(child => child.matches);
-        return {...item, children, matches};
+        return {...item, item, children, matches};
       });
     }
     validate(next);
@@ -436,8 +440,20 @@ export function mountTree(root, {sections, selection, expanded = [], branchLabel
   root.setAttribute("role", "tree");
   root.classList.add("gl-tree");
   const {signal} = events;
+  if (actions) {
+    menu = rowMenu(root, root, ".gl-item", key => rows.get(key)?.item, actions, signal,
+      "[aria-expanded] > .gl-disclosure");
+    // Preserve the native click path for taps, mouse and assistive technology.
+    touch = rowTouch(root, key => rows.get(key)?.node, null, menu.open, signal);
+    root.addEventListener("pointerdown", event => {
+      if (event.pointerType !== "touch" || !event.isPrimary || event.button) return;
+      const node = event.target.closest(".gl-item");
+      if (node && !event.target.closest("[aria-expanded] > .gl-disclosure")) touch.start(event, node);
+    }, {signal});
+  }
   root.addEventListener("focus", focusCursor, {signal});
   root.addEventListener("click", event => {
+    if (menu?.active()) return;
     const node = event.target.closest(".gl-item");
     const row = rows.get(node?.dataset.key);
     if (!row?.shown) return;
@@ -450,6 +466,11 @@ export function mountTree(root, {sections, selection, expanded = [], branchLabel
     const index = visible.indexOf(cursor);
     const rtl = getComputedStyle(root).direction === "rtl";
     switch (event.key) {
+      case "ContextMenu": case "F10":
+        if (!menu || (event.key === "F10" && !event.shiftKey)) return;
+        reveal();
+        if (menu.at(cursor.node)) event.preventDefault();
+        return;
       case "Home": choose(visible[0]); break;
       case "End": choose(visible.at(-1)); break;
       case "ArrowUp": choose(visible[index - 1]); break;
@@ -470,6 +491,7 @@ export function mountTree(root, {sections, selection, expanded = [], branchLabel
     update, get value() { return value(); },
     destroy() {
       events.abort();
+      menu?.destroy();
       groups.destroy();
       root.removeAttribute("tabindex");
       root.removeAttribute("role");

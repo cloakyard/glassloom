@@ -1,57 +1,8 @@
+import {rowTouch} from "./row-input.mjs";
 import {destination} from "./table-model.mjs";
 
 export const topInset = 5, bottomInset = 10;
 const clamp = (min, value, max) => Math.max(min, Math.min(max, value));
-
-// Defer touch selection until release. Leave native scrolling and pinch zoom
-// alone, even in manual order. A press belongs to one mounted row and key.
-function rowTouch(body, reader, select, open, signal) {
-  const doc = body.ownerDocument, win = doc.defaultView;
-  let press;
-  function cancel() {
-    if (!press) return;
-    win.clearTimeout(press.timer);
-    press.events.abort();
-    press = undefined;
-  }
-  function valid(event) {
-    const {x,y,key,row} = press;
-    return row.isConnected && reader.get(key) === row && row.dataset.key === key &&
-      Math.hypot(event.clientX-x,event.clientY-y) <= 10 &&
-      row.contains(row.getRootNode().elementFromPoint(event.clientX,event.clientY));
-  }
-  function start(event, row) {
-    const {pointerId,clientX:x,clientY:y} = event;
-    const key = row.dataset.key;
-    const events = new AbortController();
-    const options = {capture:true,passive:true,signal:events.signal};
-    press = {key,row,x,y,events};
-    win.addEventListener("pointermove", e => {
-      if (e.pointerId === pointerId && !valid(e)) cancel();
-    }, options);
-    win.addEventListener("pointerup", e => {
-      if (e.pointerId !== pointerId) return;
-      const tap = valid(e);
-      cancel();
-      if (tap) select(key,e);
-    }, options);
-    for (const name of ["pointercancel","lostpointercapture"]) win.addEventListener(name, e => {
-      if (e.pointerId === pointerId) cancel();
-    }, options);
-    for (const name of ["pointerdown","scroll","resize","keydown","contextmenu","visibilitychange"]) {
-      win.addEventListener(name,cancel,options);
-    }
-    win.addEventListener("blur",cancel,{signal:events.signal});
-    if (open) press.timer = win.setTimeout(() => {
-      if (!valid(event)) return cancel();
-      // A platform contextmenu can arrive before or after the timer. The
-      // first successful activation owns the gesture through release.
-      if (open(reader.itemAt(reader.indexOf(key)),x,y,true)) cancel();
-    },500);
-  }
-  signal.addEventListener("abort",cancel,{once:true});
-  return {start,cancel};
-}
 
 export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, movable, move, open}) {
   const win = grid.ownerDocument.defaultView;
@@ -165,7 +116,7 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, mo
       pick(source.id,event);
     }
   }
-  const touch = rowTouch(body,reader,(key,event) => {
+  const touch = rowTouch(body,key => reader.get(key),(key,event) => {
     grid.focus({preventScroll:true});
     pick(key,event);
   },open,signal);
@@ -221,68 +172,4 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, mo
   grid.addEventListener("blur", cancel, options);
   body.addEventListener("scroll", sync, {signal, passive: true});
   return {sync, cancel, scroll};
-}
-
-// Use the top layer so a narrow or horizontally scrolled grid cannot clip a
-// row command. The context target is independent of the selected rows.
-export function rowMenu(grid, actions, signal) {
-  const doc = grid.ownerDocument;
-  const menu = doc.createElement("div");
-  menu.className = "gl-table-menu";
-  menu.setAttribute("role", "menu");
-  menu.popover = "manual";
-  menu.tabIndex = -1;
-  grid.after(menu);
-  function close(restore = true) {
-    if (!menu.matches(":popover-open")) return;
-    menu.hidePopover();
-    menu.replaceChildren();
-    delete grid.dataset.popup;
-    if (restore) grid.focus({preventScroll: true});
-  }
-  function open(row, x, y, touch = false) {
-    const commands = actions(row.item, {touch});
-    if (!commands?.length) return false;
-    close(false);
-    for (const {label, disabled, run} of commands) {
-      const button = doc.createElement("button");
-      button.type = "button";
-      button.tabIndex = -1;
-      button.setAttribute("role", "menuitem");
-      button.textContent = label;
-      button.disabled = !!disabled;
-      button.onclick = () => { close(); run(); };
-      menu.append(button);
-    }
-    menu.toggleAttribute("data-touch",touch);
-    menu.setAttribute("aria-label", row.item.label ?? row.id);
-    grid.dataset.popup = "";
-    menu.showPopover();
-    menu.style.left = clamp(4, x, doc.documentElement.clientWidth - menu.offsetWidth - 4) + "px";
-    menu.style.top = clamp(4, y, doc.documentElement.clientHeight - menu.offsetHeight - 4) + "px";
-    menu.focus({preventScroll: true});
-    return true;
-  }
-  menu.addEventListener("contextmenu", event => event.preventDefault(), {signal});
-  menu.addEventListener("keydown", event => {
-    const buttons = [...menu.querySelectorAll("button:enabled")];
-    const i = buttons.indexOf(menu.getRootNode().activeElement);
-    switch (event.key) {
-      case "ArrowDown": buttons[(i + 1) % buttons.length]?.focus(); break;
-      case "ArrowUp": buttons[i <= 0 ? buttons.length - 1 : i - 1]?.focus(); break;
-      case "Home": buttons[0]?.focus(); break;
-      case "End": buttons.at(-1)?.focus(); break;
-      case "Escape": close(); break;
-      case "Tab": close(); return;
-      default: return;
-    }
-    event.preventDefault();
-  }, {signal});
-  for (const type of ["pointerdown", "focusin", "scroll", "resize", "blur"]) {
-    doc.defaultView.addEventListener(type, event => {
-      if (type === "blur" && event.target !== doc.defaultView) return;
-      if (!event.composedPath().includes(menu)) close(type === "scroll" || type === "resize");
-    }, {capture: true, signal});
-  }
-  return {open, close, destroy() { close(false); menu.remove(); }};
 }
