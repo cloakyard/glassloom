@@ -1,9 +1,9 @@
-//! Drive the actual GPUI recognizer and GlassSplitView in a Wayland window.
+//! Drive the actual GPUI recognizer and Glassloom controls in a Wayland window.
 //! Only the compositor's contact stream is simulated.
 #[path = "../renderer/wayland_touch.rs"]
 mod wayland_touch;
 
-use glassloom::{GlassSplitView, gpui::*};
+use glassloom::{GlassButton, GlassSlider, GlassSplitView, gpui::*};
 use std::{
     cell::{Cell, RefCell},
     rc::Rc,
@@ -12,6 +12,10 @@ use wayland_touch::Contacts;
 
 #[derive(Clone, Default)]
 struct Record {
+    gain: Rc<Cell<i32>>,
+    changes: Rc<RefCell<Vec<i32>>>,
+    editing: Rc<RefCell<Vec<bool>>>,
+    taps: Rc<Cell<usize>>,
     sizes: Rc<Cell<[i32; 2]>>,
     commits: Rc<RefCell<Vec<(usize, i32)>>>,
 }
@@ -49,12 +53,46 @@ impl Render for Scene {
             .minimums(px(48.), px(64.))
             .initial_size(px(96.))
             .on_resize(observe(1));
-        div().w(px(400.)).h(px(208.)).child(
+        let split = div().w(px(400.)).h(px(208.)).child(
             GlassSplitView::horizontal("list", pane(0), detail)
                 .minimums(px(88.), px(112.))
                 .initial_size(px(160.))
                 .on_resize(observe(0)),
+        );
+        let gain = self.0.gain.clone();
+        let changes = self.0.changes.clone();
+        let editing = self.0.editing.clone();
+        let slider = GlassSlider::new(
+            "gain",
+            "Gain",
+            0.0..=100.0,
+            gain.get() as f64,
+            move |value, w, _| {
+                gain.set(value as i32);
+                changes.borrow_mut().push(gain.get());
+                w.refresh();
+            },
         )
+        .step(5.)
+        .opaque(true)
+        .reduce_motion(true)
+        .on_editing_change(move |active, _, _| editing.borrow_mut().push(active));
+        let taps = self.0.taps.clone();
+        let button = GlassButton::new("reset", "Reset", move |_, _| taps.set(taps.get() + 1));
+        div()
+            .relative()
+            .size_full()
+            .child(split)
+            .child(div().absolute().left(px(0.)).top(px(300.)).child(button))
+            .child(
+                div()
+                    .absolute()
+                    .left(px(0.))
+                    .top(px(240.))
+                    .w(px(230.))
+                    .h(px(26.))
+                    .child(slider),
+            )
     }
 }
 
@@ -114,17 +152,60 @@ fn replay(w: &mut Window, record: Record, mut contacts: Contacts<u8>, step: usiz
             }
             7 => {
                 assert_eq!(sizes, [200, 78]);
-                // The adjacent pane outside the grip must not start a resize.
+                // A cancelled tap must not become a synthetic click.
+                send(contacts.down(1, 1, 18., 312.));
+                send(contacts.cancel());
+                assert_eq!(record.taps.get(), 0);
+                send(contacts.down(1, 1, 18., 312.));
+                send(contacts.up(1));
+            }
+            8 => {
+                assert_eq!(record.taps.get(), 1);
+                send(contacts.down(2, 1, 115., 253.));
+                send(contacts.motion(2, 175., 253.));
+            }
+            9 => {
+                assert_eq!(record.gain.get(), 80);
+                send(contacts.cancel());
+                assert_eq!(record.gain.get(), 50);
+            }
+            10 => {
+                send(contacts.down(2, 1, 115., 253.));
+                send(contacts.motion(2, 55., 253.));
+            }
+            11 => {
+                assert_eq!(record.gain.get(), 20);
+                // The host replaces the preview before the release arrives.
+                record.gain.set(65);
+            }
+            12 => {
+                send(contacts.motion(2, 35., 253.));
+                send(contacts.up(2));
+                assert_eq!(record.gain.get(), 65);
+            }
+            13 => {
+                send(contacts.down(2, 1, 145., 253.));
+                send(contacts.motion(2, 155., 253.));
+                send(contacts.up(2));
+            }
+            14 => {
+                // An unclaimed drag can start a fling which consumes the next
+                // contact. Check this outside the grip after the control edits.
                 send(contacts.down(1, 1, 228., 104.));
                 send(contacts.motion(1, 251., 104.));
                 send(contacts.up(1));
             }
             _ => {
+                assert_eq!(record.taps.get(), 1);
+                assert_eq!(record.gain.get(), 70);
+                assert_eq!(*record.changes.borrow(), [80, 50, 20, 70]);
+                assert_eq!(*record.editing.borrow(), [true, false, true, false, true, false]);
                 assert_eq!(sizes, [200, 78]);
                 assert_eq!(*record.commits.borrow(), [(0, 200), (1, 78)]);
                 println!(
                     "{}",
-                    serde_json::json!({"scale":w.scale_factor(),"sizes":sizes,
+                    serde_json::json!({"scale":w.scale_factor(),"sizes":sizes,"taps":record.taps.get(),
+                    "slider":{"changes":*record.changes.borrow(), "editing":*record.editing.borrow(), "value":record.gain.get()},
                     "commits":*record.commits.borrow(),"frames":step+1})
                 );
                 cx.quit();
@@ -142,6 +223,7 @@ fn main() {
         cx.open_window(WindowOptions::default(), |w, cx| {
             w.set_window_title("Glassloom contact replay");
             let record = Record::default();
+            record.gain.set(50);
             let observations = record.clone();
             w.on_next_frame(move |w, _| replay(w, observations, Contacts::new(), 0));
             cx.new(|_| Scene(record))

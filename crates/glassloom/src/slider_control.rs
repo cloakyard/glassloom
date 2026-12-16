@@ -51,6 +51,12 @@ impl Follow {
     }
 }
 
+struct TouchEdit {
+    original: f64,
+    scale: GlassValueRange,
+    restore: Change,
+}
+
 struct State {
     follow: Option<Follow>,
     focus: FocusHandle,
@@ -59,13 +65,33 @@ struct State {
     last_pointer_value: Option<f64>,
     value: f64,
     editing: Option<Editing>,
+    touch: Option<TouchEdit>,
 }
 
 impl State {
+    fn begin(&mut self, x: Pixels, w: &mut Window, cx: &mut Context<Self>) {
+        self.follow = None;
+        self.last_pointer_value = None;
+        self.thumb.press(x);
+        if let Some(edit) = &self.editing {
+            edit(true, w, cx);
+        }
+        cx.notify();
+    }
+
     fn end(&mut self, w: &mut Window, cx: &mut Context<Self>) {
         if self.thumb.is_pressed() {
             self.follow = None;
             self.thumb.release();
+            // A successful release clears the touch before ending the edit.
+            // Interruptions undo only the preview still owned by this gesture.
+            if let Some(touch) = self.touch.take()
+                && self.value != touch.original
+                && self.last_pointer_value == Some(self.value)
+            {
+                self.value = touch.original;
+                (touch.restore)(touch.original, w, cx);
+            }
             cx.notify();
             if let Some(edit) = &self.editing {
                 edit(false, w, cx);
@@ -205,6 +231,7 @@ impl RenderOnce for GlassSlider {
                 last_pointer_value: None,
                 value,
                 editing: None,
+                touch: None,
             }
         });
         let focus = state.read(cx).focus.clone();
@@ -220,9 +247,17 @@ impl RenderOnce for GlassSlider {
             if !smooth {
                 s.follow = None;
             }
+            // An app edit or a new range supersedes a touch, even if the
+            // platform delivers the release in a later frame.
+            let replaced = s
+                .touch
+                .as_ref()
+                .is_some_and(|t| t.scale != scale || s.value != value);
             s.value = value;
             s.editing = self.editing;
-            if disabled && s.thumb.is_pressed() {
+            if (disabled || replaced) && s.thumb.is_pressed() {
+                s.touch = None;
+                s.follow = None;
                 s.thumb = GlassSliderThumb::default();
                 if let Some(edit) = s.editing.clone() {
                     window.defer(cx, move |w, cx| edit(false, w, cx));
@@ -242,6 +277,8 @@ impl RenderOnce for GlassSlider {
         let track = self
             .track
             .unwrap_or_else(|| rgba(if dark { 0xffffff38 } else { 0x00000024 }).into());
+        #[cfg(gpui_accesskit)]
+        let touch_change = self.change.clone();
         let change = self.change;
         let target = state.downgrade();
         let adjust: Adjust = Rc::new(move |input, w, cx| {
@@ -279,9 +316,14 @@ impl RenderOnce for GlassSlider {
         let drag = adjust.clone();
         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
         let peer_spec = (self.label, focus.clone(), adjust.clone());
+        #[cfg(gpui_accesskit)]
+        let touch_focus = focus.clone();
         let face = canvas(
-            |_, _, _| (),
-            move |bounds: Bounds<Pixels>, _, w, _cx| {
+            |_bounds, _window, _| {
+                #[cfg(gpui_accesskit)]
+                _window.insert_hitbox(_bounds, gpui::HitboxBehavior::Normal)
+            },
+            move |bounds: Bounds<Pixels>, _hitbox, w, _cx| {
                 let length = travel(bounds);
                 let x = bounds.left() + px(15.);
                 let y = bounds.center().y;
@@ -355,8 +397,66 @@ impl RenderOnce for GlassSlider {
                     });
                 }
                 if !disabled {
+                    #[cfg(gpui_accesskit)]
+                    {
+                        use gpui::{TouchDragEvent, TouchPhase};
+                        let pressed = tracking.clone();
+                        let update = drag.clone();
+                        w.on_mouse_event(move |e: &TouchDragEvent, phase, w, cx| {
+                            if !phase.bubble() {
+                                return;
+                            }
+                            let x = e.position.x;
+                            if e.phase == TouchPhase::Started {
+                                if pressed.read(cx).thumb.is_pressed()
+                                    || !_hitbox.is_hovered_at(e.start_position, w)
+                                {
+                                    return;
+                                }
+                                w.prevent_default();
+                                focus::focus(&touch_focus, w, cx);
+                                pressed.update(cx, |s, cx| {
+                                    s.touch = Some(TouchEdit {
+                                        original: s.value,
+                                        scale,
+                                        restore: touch_change.clone(),
+                                    });
+                                    s.begin(x, w, cx);
+                                });
+                                update(Input::Pointer(scale.at(bounds, x)), w, cx);
+                            } else {
+                                if pressed.read(cx).touch.is_none() {
+                                    return;
+                                }
+                                match e.phase {
+                                    TouchPhase::Moved => {
+                                        pressed.update(cx, |s, cx| {
+                                            s.thumb.move_to(x);
+                                            cx.notify();
+                                        });
+                                        update(Input::Drag(scale.at(bounds, x)), w, cx);
+                                    }
+                                    TouchPhase::Ended => {
+                                        update(Input::Pointer(scale.at(bounds, x)), w, cx);
+                                        pressed.update(cx, |s, cx| {
+                                            s.touch = None;
+                                            s.end(w, cx);
+                                        });
+                                    }
+                                    TouchPhase::Cancelled => {
+                                        pressed.update(cx, |s, cx| s.end(w, cx))
+                                    }
+                                    TouchPhase::Started => unreachable!(),
+                                }
+                            }
+                            cx.stop_propagation();
+                        });
+                    }
                     w.on_mouse_event(move |e: &MouseMoveEvent, phase, w, cx| {
-                        if !phase.capture() || !tracking.read(cx).thumb.is_pressed() {
+                        if !phase.capture()
+                            || !tracking.read(cx).thumb.is_pressed()
+                            || tracking.read(cx).touch.is_some()
+                        {
                             return;
                         }
                         if e.pressed_button != Some(MouseButton::Left) {
@@ -440,7 +540,7 @@ impl RenderOnce for GlassSlider {
             let released = state.clone();
             let up = adjust.clone();
             let release = move |e: &MouseUpEvent, w: &mut Window, cx: &mut App| {
-                if !released.read(cx).thumb.is_pressed() {
+                if !released.read(cx).thumb.is_pressed() || released.read(cx).touch.is_some() {
                     return;
                 }
                 up(
@@ -454,16 +554,11 @@ impl RenderOnce for GlassSlider {
                 .tab_stop(true)
                 .cursor_pointer()
                 .on_mouse_down(MouseButton::Left, move |e, w, cx| {
+                    if pressed.read(cx).touch.is_some() {
+                        return;
+                    }
                     focus::focus(&focus, w, cx);
-                    pressed.update(cx, |s, cx| {
-                        s.follow = None;
-                        s.last_pointer_value = None;
-                        s.thumb.press(e.position.x);
-                        if let Some(edit) = &s.editing {
-                            edit(true, w, cx);
-                        }
-                        cx.notify();
-                    });
+                    pressed.update(cx, |s, cx| s.begin(e.position.x, w, cx));
                     down(
                         Input::Pointer(scale.at(pressed.read(cx).bounds, e.position.x)),
                         w,
@@ -480,6 +575,8 @@ impl RenderOnce for GlassSlider {
                     let key = event.keystroke.key.as_str();
                     if key == "escape" && state.read(cx).thumb.is_pressed() {
                         state.update(cx, |s, cx| s.end(w, cx));
+                    } else if state.read(cx).touch.is_some() {
+                        return;
                     } else if let Some(next) = scale.key(state.read(cx).value, key) {
                         adjust(Input::Set(next), w, cx);
                     } else {

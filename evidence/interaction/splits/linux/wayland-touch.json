@@ -7,6 +7,24 @@
         200,
         78
       ],
+      "taps": 1,
+      "slider": {
+        "changes": [
+          80,
+          50,
+          20,
+          70
+        ],
+        "editing": [
+          true,
+          false,
+          true,
+          false,
+          true,
+          false
+        ],
+        "value": 70
+      },
       "commits": [
         [
           0,
@@ -17,7 +35,7 @@
           78
         ]
       ],
-      "frames": 9
+      "frames": 16
     },
     "2": {
       "scale": 2.0,
@@ -25,6 +43,24 @@
         200,
         78
       ],
+      "taps": 1,
+      "slider": {
+        "changes": [
+          80,
+          50,
+          20,
+          70
+        ],
+        "editing": [
+          true,
+          false,
+          true,
+          false,
+          true,
+          false
+        ],
+        "value": 70
+      },
       "commits": [
         [
           0,
@@ -35,7 +71,7 @@
           78
         ]
       ],
-      "frames": 9
+      "frames": 16
     }
   }
 }
