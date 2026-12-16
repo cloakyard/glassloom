@@ -96,7 +96,10 @@ def verify_touch(folder):
     stages = {
         "initial": (50, None), "pending": (50, None), "vertical": (50, None),
         "preview": (80, SLIDER), "cancelled": (50, SLIDER), "one-tap": (55, SLIDER),
-        "keyboard": (60, SLIDER), "mouse": (55, SLIDER), "double-scale": (20, SLIDER),
+        "keyboard": (60, SLIDER), "mouse": (55, SLIDER),
+        "before-automation": (80, SLIDER), "automation": (30, SLIDER), "late-up": (30, SLIDER),
+        "before-arrow": (60, SLIDER), "arrow": (55, SLIDER), "late-cancel": (55, SLIDER),
+        "same-preview": (80, SLIDER), "same-confirmed": (80, SLIDER), "double-scale": (20, SLIDER),
     }
     assert list(nodes) == list(stages), (folder, list(nodes))
     for name, (value, focus) in stages.items():
@@ -110,6 +113,9 @@ def verify_touch(folder):
     assert actual == [
         "scale 1", "edit true", "slider 80", "slider 50", "edit false",
         "stepper 55", "slider 60", "stepper 55",
+        "edit true", "slider 80", "edit false", "slider 30",
+        "edit true", "slider 60", "edit false", "slider 55",
+        "edit true", "slider 80", "edit false",
         "scale 2", "edit true", "slider 20", "edit false",
     ], (folder, "callbacks", actual)
     return len(nodes)

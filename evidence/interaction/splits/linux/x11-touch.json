@@ -22,6 +22,8 @@
         252,
         252,
         232,
+        232,
+        232,
         232
       ],
       "scroll_deltas": [
@@ -49,7 +51,8 @@
       "switch_changes": [
         true,
         false,
-        true
+        true,
+        false
       ],
       "slider": {
         "changes": [
@@ -57,7 +60,9 @@
           50,
           20,
           70,
-          40
+          40,
+          80,
+          85
         ],
         "editing": [
           true,
@@ -67,9 +72,11 @@
           true,
           false,
           true,
+          false,
+          true,
           false
         ],
-        "value": 40
+        "value": 85
       },
       "commits": [
         [
@@ -97,7 +104,7 @@
           106
         ]
       ],
-      "frames": 43
+      "frames": 45
     },
     "1.25": {
       "scale": 1.25,
@@ -120,6 +127,8 @@
         252,
         252,
         232,
+        232,
+        232,
         232
       ],
       "scroll_deltas": [
@@ -147,7 +156,8 @@
       "switch_changes": [
         true,
         false,
-        true
+        true,
+        false
       ],
       "slider": {
         "changes": [
@@ -155,7 +165,9 @@
           50,
           20,
           70,
-          40
+          40,
+          80,
+          85
         ],
         "editing": [
           true,
@@ -165,9 +177,11 @@
           true,
           false,
           true,
+          false,
+          true,
           false
         ],
-        "value": 40
+        "value": 85
       },
       "commits": [
         [
@@ -195,7 +209,7 @@
           106
         ]
       ],
-      "frames": 43
+      "frames": 45
     },
     "1.5": {
       "scale": 1.5,
@@ -218,6 +232,8 @@
         252,
         252,
         232,
+        232,
+        232,
         232
       ],
       "scroll_deltas": [
@@ -245,7 +261,8 @@
       "switch_changes": [
         true,
         false,
-        true
+        true,
+        false
       ],
       "slider": {
         "changes": [
@@ -253,7 +270,9 @@
           50,
           20,
           70,
-          40
+          40,
+          80,
+          85
         ],
         "editing": [
           true,
@@ -263,9 +282,11 @@
           true,
           false,
           true,
+          false,
+          true,
           false
         ],
-        "value": 40
+        "value": 85
       },
       "commits": [
         [
@@ -293,7 +314,7 @@
           106
         ]
       ],
-      "frames": 43
+      "frames": 45
     },
     "2": {
       "scale": 2.0,
@@ -316,6 +337,8 @@
         252,
         252,
         232,
+        232,
+        232,
         232
       ],
       "scroll_deltas": [
@@ -343,7 +366,8 @@
       "switch_changes": [
         true,
         false,
-        true
+        true,
+        false
       ],
       "slider": {
         "changes": [
@@ -351,7 +375,9 @@
           50,
           20,
           70,
-          40
+          40,
+          80,
+          85
         ],
         "editing": [
           true,
@@ -361,9 +387,11 @@
           true,
           false,
           true,
+          false,
+          true,
           false
         ],
-        "value": 40
+        "value": 85
       },
       "commits": [
         [
@@ -391,7 +419,7 @@
           106
         ]
       ],
-      "frames": 43
+      "frames": 45
     }
   }
 }

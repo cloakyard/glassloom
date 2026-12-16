@@ -37,6 +37,19 @@ RANGES = [
     (("move", 255, 77), 80, "edit true", "slider 80"),
     (("resize", 408, 260), 25, "slider 25", "edit false"),
     (("up", 255, 77), 25),
+    (("down", 117, 77), 25),
+    (("move", 255, 77), 80, "edit true", "slider 80"),
+    (("ax-set", "Glass strength", 32), 30, "edit false", "slider 30"),
+    (("move", 105, 77), 30),
+    (("up", 105, 77), 30),
+    (("down", 130, 77), 30),
+    (("move", 205, 77), 60, "edit true", "slider 60"),
+    (("ax-inc", "Glass strength"), 65, "edit false", "slider 65"),
+    (("cancel", 205, 77), 65),
+    (("down", 217, 77), 65),
+    (("move", 255, 77), 80, "edit true", "slider 80"),
+    (("ax-set", "Glass strength", 80), 80, "edit false"),
+    (("cancel", 255, 77), 80),
 ]
 
 SWITCH = [
@@ -58,7 +71,11 @@ SWITCH = [
     (("up", 192, 100), 1, "switch change true"),
     (("down", 180, 100), 1),
     (("up", 180, 100), 0, "switch change false"),
+    (("down", 168, 100), 0),
+    (("move", 192, 100), 0),
     (("ax-press", "Soundings"), 1, "switch change true"),
+    (("move", 168, 100), 1),
+    (("up", 168, 100), 1),
 ]
 
 SPLITS = [
@@ -81,6 +98,11 @@ SPLITS = [
     (("down", 300, 230, 2), (231.5, 68.5)),
     (("up", 300, 230, 2), (231.5, 68.5)),
     (("up", 216, 60), (231.5, 68.5)),
+    (("down", 256, 60), (231.5, 68.5)),
+    (("move", 216, 60), (191.5, 68.5)),
+    (("ax-set", COLUMN, 220), (220, 68.5), "column 220"),
+    (("up", 216, 60), (220, 68.5)),
+    (("ax-set", COLUMN, 231.5), (231.5, 68.5), "column 231.5"),
     (("ax-focus", ROW), (231.5, 68.5)),
     (("ax-inc", ROW), (231.5, 76.5), "row 76.5"),
     (("ax-dec", ROW), (231.5, 68.5), "row 68.5"),

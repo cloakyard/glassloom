@@ -34,6 +34,12 @@ NESTED = [
     step("outer-unfocused", "set", (201, 100), ROW, COLUMN, 201),
     step("restore-inner", "set", (201, 239.5), ROW, ROW, 239.5),
     step("return-focus", "focus", (201, 239.5), COLUMN, COLUMN),
+    step("mirror-nested", "r", (201, 239.5), COLUMN),
+    step("leading-grow", "inc", (209, 239.5), COLUMN, COLUMN),
+    step("physical-left", "left", (217, 239.5), COLUMN),
+    step("mirrored-inner", "focus", (217, 239.5), ROW, ROW),
+    step("mirrored-down", "down", (217, 247.5), ROW),
+    step("restore-direction", "r", (217, 247.5), ROW),
 ]
 INSPECTOR = [
     step("closed", "initial", ()),
@@ -95,9 +101,10 @@ def verify(example, rows):
             x, y, w, h = item["rect"]
             if label == ROW:
                 outer = controls[COLUMN]["rect"]
-                desired = (expected[0]+1, outer[1]+value-4, width-expected[0]-1, 7)
+                desired = (0 if mirrored else expected[0]+1, outer[1]+value-4, width-expected[0]-1, 7)
             else:
-                offset = width-value-4 if label == PANEL and not mirrored else value-4
+                on_right = (label == PANEL) != mirrored
+                offset = width-value-4 if on_right else value-4
                 desired = (offset, y, 7, 400 if label == PANEL else 480)
             orientation = "AXHorizontalOrientation" if label == ROW else "AXVerticalOrientation"
             if item["AXOrientation"] != orientation or any(abs(a-b) > 1 for a, b in zip((x, y, w, h), desired)):

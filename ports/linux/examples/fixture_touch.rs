@@ -427,6 +427,24 @@ fn replay(w: &mut Window, record: Record, mut contacts: Stream, step: usize) {
             }
             41 => {
                 assert_eq!(sizes, [232, 106]);
+                send(contacts.down(1, 1, 95., 253.));
+                send(contacts.motion(1, 175., 253.));
+                w.dispatch_event(key("right"), cx);
+            }
+            42 => {
+                assert_eq!(record.gain.get(), 85);
+                assert_eq!(record.editing.borrow().last(), Some(&false));
+                send(contacts.motion(1, 55., 253.));
+                send(contacts.up(1));
+                assert_eq!(record.gain.get(), 85);
+                send(contacts.down(1, 1, 162., 312.));
+                send(contacts.motion(1, 125., 312.));
+                w.dispatch_event(key("space"), cx);
+            }
+            43 => {
+                assert_eq!(*record.switches.borrow(), [true, false, true, false]);
+                send(contacts.motion(1, 162., 312.));
+                send(contacts.up(1));
                 // An unclaimed drag can start a fling which consumes the next
                 // contact. Check this outside the grip after the control edits.
                 send(contacts.down(1, 1, 260., 104.));
@@ -436,9 +454,10 @@ fn replay(w: &mut Window, record: Record, mut contacts: Stream, step: usize) {
             _ => {
                 assert_eq!(record.taps.get(), 1);
                 assert_eq!(*record.pans.borrow(), [[0, -33], [0, 38], [0, -24], [0, -21], [23, 0]]);
-                assert_eq!(record.gain.get(), 40);
-                assert_eq!(*record.changes.borrow(), [80, 50, 20, 70, 40]);
-                assert_eq!(*record.editing.borrow(), [true, false, true, false, true, false, true, false]);
+                assert_eq!(record.gain.get(), 85);
+                assert_eq!(*record.switches.borrow(), [true, false, true, false]);
+                assert_eq!(*record.changes.borrow(), [80, 50, 20, 70, 40, 80, 85]);
+                assert_eq!(*record.editing.borrow(), [true, false].repeat(5));
                 assert_eq!(sizes, [232, 106]);
                 assert_eq!(*record.commits.borrow(), [
                     (0, 200), (1, 78), (0, 208), (0, 240), (0, 232), (1, 106),

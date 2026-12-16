@@ -51,6 +51,28 @@ def replay_touch(exe, out):
             expect("keyboard", 60)
             click(hwnd, 350, 82)
             expect("mouse", 55)
+            # Another input source can take ownership before the contact ends.
+            finger.move(192, 77)
+            finger.move(255, 77)
+            expect("before-automation", 80)
+            ranges.set(SLIDER, 32)
+            expect("automation", 30)
+            finger.move(105, 77)
+            finger.release()
+            expect("late-up", 30)
+            finger.move(130, 77)
+            finger.move(205, 77)
+            expect("before-arrow", 60)
+            key(hwnd, 0x25)
+            expect("arrow", 55)
+            finger.release(cancel=True)
+            expect("late-cancel", 55)
+            finger.move(192, 77)
+            finger.move(255, 77)
+            expect("same-preview", 80)
+            ranges.set(SLIDER, 80)
+            finger.release(cancel=True)
+            expect("same-confirmed", 80)
             key(hwnd, ord("4"), settle=.5)
             finger.move(360, 154)
             finger.move(210, 154)
@@ -63,7 +85,11 @@ def replay_touch(exe, out):
     events = [line for line in (out / "app.log").read_text().splitlines()
               if line.startswith(("slider ", "stepper ", "edit "))]
     expected = ["edit true", "slider 80", "slider 50", "edit false",
-                "stepper 55", "slider 60", "stepper 55", "edit true", "slider 20", "edit false"]
+                "stepper 55", "slider 60", "stepper 55",
+                "edit true", "slider 80", "edit false", "slider 30",
+                "edit true", "slider 60", "edit false", "slider 55",
+                "edit true", "slider 80", "edit false",
+                "edit true", "slider 20", "edit false"]
     if events != expected:
         raise RuntimeError(f"Unexpected touch callback sequence {events}")
     (out / "touch.json").write_text(json.dumps(dict(
