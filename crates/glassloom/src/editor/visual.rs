@@ -64,6 +64,25 @@ impl TextLine {
         }
     }
 
+    #[cfg(target_os = "windows")]
+    pub(super) fn character_bounds(&self, offsets: &[usize]) -> Vec<Range<Pixels>> {
+        if !self.cells.is_empty() {
+            return character_bounds(&self.cells, offsets);
+        }
+        let mut glyphs = self.runs.iter().flat_map(|run| &run.glyphs).peekable();
+        let mut edges = offsets.iter().map(|&i| {
+            while glyphs.next_if(|g| g.index < i).is_some() {}
+            glyphs.peek().map_or(self.width, |g| g.position.x)
+        });
+        let mut previous = edges.next().unwrap_or_default();
+        edges
+            .map(|end| {
+                let start = std::mem::replace(&mut previous, end);
+                start..end
+            })
+            .collect()
+    }
+
     pub(super) fn into_advances(mut self) -> Vec<(usize, Pixels)> {
         self.cells.sort_unstable_by_key(|c| c.bytes.start);
         self.cells
@@ -277,6 +296,21 @@ fn edge(cells: &[Cell], byte: usize, trailing: bool) -> Option<Pixels> {
     })
 }
 
+// Emit in document order. A boundary can have two different screen
+// positions, so each character must keep both of its own edges.
+#[cfg(any(target_os = "windows", test))]
+fn character_bounds(cells: &[Cell], offsets: &[usize]) -> Vec<Range<Pixels>> {
+    let mut spans = vec![px(0.)..px(0.); offsets.len() - 1];
+    for c in cells {
+        let start = offsets.partition_point(|&i| i < c.bytes.start);
+        let end = offsets.partition_point(|&i| i < c.bytes.end);
+        if let Some(span) = spans.get_mut(start..end) {
+            span.fill(c.span.clone());
+        }
+    }
+    spans
+}
+
 fn segments(cells: &[Cell], bytes: Range<usize>) -> Vec<Range<Pixels>> {
     let mut spans: Vec<Range<Pixels>> = Vec::new();
     for cell in cells {
@@ -315,6 +349,15 @@ mod tests {
             );
             assert_eq!(segments(&line, 0..3), [px(0.)..px(10.), px(20.)..px(30.)]);
             assert_eq!(segments(&line, 1..5), [px(10.)..px(30.)]);
+            assert_eq!(
+                character_bounds(&line, &[0, 1, 3, 5, 6]),
+                [
+                    px(0.)..px(10.),
+                    px(20.)..px(30.),
+                    px(10.)..px(20.),
+                    px(30.)..px(40.)
+                ]
+            );
             assert_eq!(edge(&line, 1, true), Some(px(10.)));
             assert_eq!(edge(&line, 1, false), Some(px(30.)));
             assert_eq!(edge(&line, 5, true), Some(px(10.)));

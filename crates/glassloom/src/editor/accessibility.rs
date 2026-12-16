@@ -1,6 +1,6 @@
 //! Plain fields only. AT-SPI addresses Unicode scalars, the GPUI input
 //! handler uses UTF-16, and the editor stores UTF-8 byte offsets.
-use super::Editor;
+use super::{Editor, text_units::TextUnits};
 use gpui::{
     AccessibleAction, App, StatefulInteractiveElement,
     accesskit::{ActionData, Node, NodeId, Role, TextDirection, TextPosition, TextSelection},
@@ -8,44 +8,41 @@ use gpui::{
 use std::{cell::RefCell, rc::Rc};
 use unicode_segmentation::UnicodeSegmentation;
 
-// Each word start within an AccessKit run must fit in a u8.
-const RUN: usize = 255;
 impl Editor {
-    pub(super) fn run_position(offset: usize) -> (usize, usize) {
-        let run = offset.saturating_sub(1) / RUN;
-        (run, offset - run * RUN)
-    }
-
     pub(crate) fn accessible<E: StatefulInteractiveElement>(
         &self,
         element: E,
         mut select: impl FnMut(&str, usize, usize, &mut App) + 'static,
     ) -> E {
         let text: gpui::SharedString = self.text.clone().into();
-        let bounds: Rc<[usize]> = text
-            .char_indices()
-            .map(|(byte, _)| byte)
-            .chain(std::iter::once(text.len()))
-            .collect();
-        let anchor = bounds.partition_point(|&b| b < self.anchor);
-        let head = bounds.partition_point(|&b| b < self.head);
+        let units = Rc::new(TextUnits::scalars(&text));
+        let trailing = self.trailing_edge().is_some();
+        let anchor = units.position(
+            self.anchor,
+            self.anchor > self.head || (self.anchor == self.head && trailing),
+        );
+        let head = units.position(self.head, trailing);
         let ids = Rc::new(RefCell::new(Vec::<NodeId>::new()));
         let run_ids = ids.clone();
         let value = text.clone();
-        let offsets = bounds.clone();
+        let layout = units.clone();
         element
             .aria_value(text.clone())
             .a11y_synthetic_children(move |tree| {
-                let len = offsets.len() - 1;
-                let count = len.div_ceil(RUN).max(1);
+                let offsets = &layout.offsets;
+                let count = layout.runs.len();
                 let mut ids = run_ids.borrow_mut();
+                ids.clear();
                 ids.extend((0..count).map(|i| tree.synthetic_node_id(i)));
                 let mut words = value.unicode_word_indices().map(|(i, _)| i).peekable();
-                for i in 0..count {
-                    let start = i * RUN;
-                    let end = (start + RUN).min(len);
+                for (i, part) in layout.runs.iter().enumerate() {
+                    let (start, end) = (part.start, part.end);
                     let mut run = Node::new(Role::TextRun);
-                    run.set_text_direction(TextDirection::LeftToRight);
+                    run.set_text_direction(if part.rtl {
+                        TextDirection::RightToLeft
+                    } else {
+                        TextDirection::LeftToRight
+                    });
                     run.set_value(&value[offsets[start]..offsets[end]]);
                     let mut lengths = Vec::with_capacity(end - start);
                     let mut starts = Vec::new();
@@ -57,20 +54,17 @@ impl Editor {
                     }
                     run.set_character_lengths(lengths);
                     run.set_word_starts(starts);
-                    if i > 0 {
+                    if i > 0 && !layout.runs[i - 1].line_end {
                         run.set_previous_on_line(ids[i - 1]);
                     }
-                    if i + 1 < count {
+                    if !part.line_end {
                         run.set_next_on_line(ids[i + 1]);
                     }
                     tree.push_child(ids[i], run);
                 }
-                let pos = |offset| {
-                    let (index, character_index) = Self::run_position(offset);
-                    TextPosition {
-                        node: ids[index],
-                        character_index,
-                    }
+                let pos = |(index, character_index): (usize, usize)| TextPosition {
+                    node: ids[index],
+                    character_index,
                 };
                 tree.parent_node().set_text_selection(TextSelection {
                     anchor: pos(anchor),
@@ -83,10 +77,7 @@ impl Editor {
                 };
                 let byte = |p: &TextPosition| {
                     let run = ids.borrow().iter().position(|&id| id == p.node)?;
-                    if p.character_index > RUN {
-                        return None;
-                    }
-                    bounds.get(run * RUN + p.character_index).copied()
+                    units.byte(run, p.character_index)
                 };
                 if let (Some(a), Some(h)) = (byte(&range.anchor), byte(&range.focus)) {
                     select(&text, a, h, cx);
@@ -100,6 +91,7 @@ mod tests {
     use super::*;
     #[test]
     fn empty_and_full_runs_have_valid_endpoints() {
+        const RUN: usize = 255;
         for (n, expected) in [
             (0, (0, 0)),
             (RUN, (0, RUN)),
@@ -107,7 +99,10 @@ mod tests {
             (RUN * 2, (1, RUN)),
             (RUN * 2 + 1, (2, 1)),
         ] {
-            assert_eq!(Editor::run_position(n), expected);
+            assert_eq!(
+                TextUnits::scalars(&"x".repeat(n)).position(n, true),
+                expected
+            );
         }
     }
 

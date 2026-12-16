@@ -1,4 +1,4 @@
-//! One selectable text run for a Windows single-line editor, using its painted geometry.
+//! Publish text in logical order, with one direction per UI Automation run.
 use super::{Editor, Layout, Line, text_units::TextUnits};
 use crate::windows_access::{Node, NodeId, Role, fresh_id};
 use gpui::{
@@ -8,17 +8,18 @@ use gpui::{
 use std::rc::Rc;
 
 pub(crate) struct FieldText {
-    id: NodeId,
+    ids: Vec<NodeId>,
     text: String,
     units: TextUnits,
 }
 
 impl FieldText {
     pub(crate) fn new(text: &str) -> Self {
+        let units = TextUnits::new(text);
         Self {
-            id: fresh_id(),
+            ids: units.runs.iter().map(|_| fresh_id()).collect(),
             text: text.to_owned(),
-            units: TextUnits::new(text),
+            units,
         }
     }
 
@@ -27,23 +28,28 @@ impl FieldText {
     }
 
     pub(crate) fn describe(&self, parent: &mut Node, editor: &Editor) {
-        let position = |byte| TextPosition {
-            node: self.id,
-            character_index: self.units.character(byte),
+        let position = |byte, trailing| {
+            let (i, character_index) = self.units.position(byte, trailing);
+            TextPosition {
+                node: self.ids[i],
+                character_index,
+            }
         };
+        let trailing = editor.trailing_edge().is_some();
         parent.add_action(Action::SetTextSelection);
         parent.set_text_selection(TextSelection {
-            anchor: position(editor.anchor),
-            focus: position(editor.head),
+            anchor: position(
+                editor.anchor,
+                editor.anchor > editor.head || (editor.anchor == editor.head && trailing),
+            ),
+            focus: position(editor.head, trailing),
         });
     }
 
     pub(crate) fn apply(&self, editor: &mut Editor, range: TextSelection) -> bool {
         let byte = |p: TextPosition| {
-            if p.node != self.id {
-                return None;
-            }
-            self.units.offsets.get(p.character_index).copied()
+            let i = self.ids.iter().position(|&id| id == p.node)?;
+            self.units.byte(i, p.character_index)
         };
         match (byte(range.anchor), byte(range.focus)) {
             (Some(a), Some(h)) => editor.apply_selection(&self.text, a, h),
@@ -59,66 +65,78 @@ impl FieldText {
                 if bounds.is_empty() {
                     return;
                 }
-                let mut node = Node::new(Role::TextRun);
-                node.set_value(self.text.as_str());
-                let offsets = &self.units.offsets;
-                node.set_character_lengths(
-                    offsets
-                        .windows(2)
-                        .map(|p| (p[1] - p[0]) as u8)
-                        .collect::<Vec<_>>(),
-                );
-                node.set_word_lengths(self.units.words.clone());
-                if let Some(painted) = layout.borrow().as_ref()
-                    && let Line::Text(line) = &painted.line
-                {
-                    let line_bounds = painted.bounds;
-                    let scale = f64::from(w.scale_factor());
-                    let px = |v: gpui::Pixels| f64::from(f32::from(v)) * scale;
-                    let glyphs = line.runs.iter().flat_map(|run| &run.glyphs);
-                    // Walk the shaped glyphs once. Logical byte order cannot represent
-                    // mixed-direction geometry in a single AccessKit text run.
-                    if glyphs.clone().map(|g| g.index).is_sorted()
-                        && glyphs.clone().map(|g| g.position.x).is_sorted()
-                    {
-                        let mut glyphs = glyphs.peekable();
-                        let edges: Vec<_> = offsets
-                            .iter()
-                            .map(|&i| {
-                                while glyphs.next_if(|g| g.index < i).is_some() {}
-                                let x = glyphs.peek().map_or(line.width, |g| g.position.x);
-                                px((line_bounds.left() + x).clamp(bounds.left(), bounds.right()))
-                            })
-                            .collect();
-                        let left = edges[0];
-                        node.set_text_direction(TextDirection::LeftToRight);
+                let painted = layout.borrow();
+                let geometry = painted.as_ref().and_then(|p| match &p.line {
+                    Line::Text(line) if line.text.as_ref() == self.text.as_str() => {
+                        Some((p.bounds, line.character_bounds(&self.units.offsets)))
+                    }
+                    _ => None,
+                });
+                let scale = f64::from(w.scale_factor());
+                let px = |v: gpui::Pixels| f64::from(f32::from(v)) * scale;
+                for (i, run) in self.units.runs.iter().enumerate() {
+                    let mut node = Node::new(Role::TextRun);
+                    let offsets = &self.units.offsets[run.start..=run.end];
+                    node.set_value(&self.text[offsets[0]..offsets[offsets.len() - 1]]);
+                    node.set_character_lengths(
+                        offsets
+                            .windows(2)
+                            .map(|p| (p[1] - p[0]) as u8)
+                            .collect::<Vec<_>>(),
+                    );
+                    node.set_word_lengths(self.units.word_lengths(&self.text, i));
+                    node.set_text_direction(if run.rtl {
+                        TextDirection::RightToLeft
+                    } else {
+                        TextDirection::LeftToRight
+                    });
+                    if i > 0 && !self.units.runs[i - 1].line_end {
+                        node.set_previous_on_line(self.ids[i - 1]);
+                    }
+                    if !run.line_end {
+                        node.set_next_on_line(self.ids[i + 1]);
+                    }
+                    if let Some((line, spans)) = &geometry {
+                        let x = |v: gpui::Pixels| {
+                            px((line.left() + v).clamp(bounds.left(), bounds.right()))
+                        };
+                        let span = &spans[run.start..run.end];
+                        let (left, right) = match (span.first(), span.last()) {
+                            (Some(a), Some(b)) if run.rtl => (x(b.start), x(a.end)),
+                            (Some(a), Some(b)) => (x(a.start), x(b.end)),
+                            _ => (x(gpui::px(0.)), x(gpui::px(0.))),
+                        };
                         node.set_bounds(Rect {
                             x0: left,
-                            y0: px(line_bounds.top().max(bounds.top())),
-                            x1: *edges.last().unwrap(),
-                            y1: px(line_bounds.bottom().min(bounds.bottom())),
+                            y0: px(line.top().max(bounds.top())),
+                            x1: right,
+                            y1: px(line.bottom().min(bounds.bottom())),
                         });
                         node.set_character_positions(
-                            edges[..edges.len() - 1]
-                                .iter()
-                                .map(|x| (x - left) as f32)
+                            span.iter()
+                                .map(|s| {
+                                    (if run.rtl {
+                                        right - x(s.end)
+                                    } else {
+                                        x(s.start) - left
+                                    }) as f32
+                                })
                                 .collect::<Vec<_>>(),
                         );
                         node.set_character_widths(
-                            edges
-                                .windows(2)
-                                .map(|p| (p[1] - p[0]) as f32)
+                            span.iter()
+                                .map(|s| (x(s.end) - x(s.start)) as f32)
                                 .collect::<Vec<_>>(),
                         );
                     }
+                    w.paint_windows_accessibility(WindowsAccessNode {
+                        id: self.ids[i],
+                        parent: Some(parent),
+                        node: Rc::new(node),
+                        focus: None,
+                        action: Rc::new(|_| {}),
+                    });
                 }
-                w.paint_windows_accessibility(WindowsAccessNode {
-                    id: self.id,
-                    parent: Some(parent),
-                    node: Rc::new(node),
-                    focus: None,
-                    action: Rc::new(|_| {}),
-                });
             },
         )
         .absolute()

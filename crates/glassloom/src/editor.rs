@@ -23,7 +23,7 @@ mod snapshot;
 mod visual;
 pub use snapshot::{GlassTextDocument, GlassTextDocumentError};
 use visual::{Segments, TextLine};
-#[cfg(any(target_os = "windows", test))]
+#[cfg(any(gpui_accesskit, target_os = "windows", test))]
 mod text_units;
 #[cfg(target_os = "windows")]
 pub(crate) mod windows_text;
