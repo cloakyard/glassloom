@@ -230,7 +230,7 @@ fn open(state: &Entity<State>, pressed: bool, w: &mut Window, cx: &mut App) {
         }
         crate::focus::focus(s.input(), w, cx);
         s.scrolls[0].scroll_to_item(0);
-        s.touch_rows = w.is_touch_tap();
+        s.touch_rows = w.is_touch_tap() || w.is_touch_hold();
         let mut tracking = Tracking::opened(pressed && !s.touch_rows);
         tracking.active = s.first_enabled;
         s.set(tracking, cx)

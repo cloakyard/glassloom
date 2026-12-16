@@ -436,10 +436,17 @@ impl View {
             ));
             row = row.child(el.child(content));
         }
-        if self.grips && self.data.has_siblings(id) {
+        let has_grip = self.grips && self.data.has_siblings(id);
+        if has_grip {
             row = row.child(self.grip(id, index, active));
         }
         if let Some(menu) = &self.menu {
+            let grip = px(if has_grip { self.layout.row } else { 0. });
+            row =
+                row.child(
+                    self.taps
+                        .hold(id, grip, self.live.read(cx).focus.clone(), menu.clone()),
+                );
             let open_menu = menu.clone();
             let view = self.clone();
             row = row.on_mouse_down(MouseButton::Right, move |e, w, cx| {

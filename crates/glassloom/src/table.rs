@@ -9,7 +9,7 @@ mod tests;
 mod views;
 use crate::{
     GlassRowSize, GlassScrollReader, GlassScrollView,
-    collection::tap::{Taps, Target},
+    collection::tap::{RowMenu, Taps, Target},
     focus,
 };
 use gpui::{
@@ -61,7 +61,6 @@ impl Layout {
 
 type Change = Rc<dyn Fn(GlassTableState, &mut Window, &mut App)>;
 type MoveRow = Rc<dyn Fn(GlassTableMove, &mut Window, &mut App)>;
-type RowMenu = Rc<dyn Fn(usize, Point<Pixels>, &mut Window, &mut App)>;
 
 /// Render a table backed by a persistent data snapshot and a host-owned state.
 /// Store the changed state in the host and notify the view before the next frame.
@@ -157,7 +156,7 @@ impl GlassTable {
         self
     }
 
-    /// Open a host-supplied menu at the pointer or with Shift-F10 on a visible row.
+    /// Open a host-supplied menu with a long press, secondary click or Shift-F10.
     pub fn on_context_menu(
         mut self,
         show: impl Fn(usize, Point<Pixels>, &mut Window, &mut App) + 'static,

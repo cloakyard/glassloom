@@ -6,6 +6,8 @@ use gpui::{
 };
 use std::{cell::RefCell, rc::Rc};
 
+pub(crate) type RowMenu = Rc<dyn Fn(usize, Point<Pixels>, &mut Window, &mut App)>;
+
 #[derive(Clone, PartialEq)]
 pub(crate) enum Target {
     Row(usize),
@@ -59,6 +61,18 @@ impl Taps {
                         touch.cancel();
                     }
                 });
+                let keyboard = taps.clone();
+                w.on_key_event(move |_: &gpui::KeyDownEvent, phase, _, _| {
+                    if phase.capture() {
+                        keyboard.cancel();
+                    }
+                });
+                let scroll = taps.clone();
+                w.on_mouse_event(move |_: &super::Wheel, phase, _, _| {
+                    if phase.capture() {
+                        scroll.cancel();
+                    }
+                });
                 w.on_mouse_event(move |_: &MouseDownEvent, phase, w, _| {
                     if phase.capture() && !w.is_touch_tap() {
                         taps.cancel();
@@ -67,6 +81,44 @@ impl Taps {
             },
         )
         .absolute()
+    }
+
+    /// Wait for the platform's long press, then hit-test the current row.
+    /// A disclosure button owns its own tap and a grip can still begin a
+    /// drag after a pause. Neither should open the row's menu.
+    pub(crate) fn hold(
+        &self,
+        id: usize,
+        grip: Pixels,
+        focus: gpui::FocusHandle,
+        open: RowMenu,
+    ) -> impl IntoElement + use<> {
+        let taps = self.clone();
+        canvas(
+            |bounds, w, _| w.insert_hitbox(bounds, HitboxBehavior::Normal),
+            move |bounds, hit, w, _| {
+                w.on_mouse_event(move |event: &gpui::LongPressEvent, phase, w, cx| {
+                    let at = event.start_position;
+                    if phase.bubble()
+                        && matches!(event.phase, TouchPhase::Started)
+                        && w.is_window_active()
+                        && !w.default_prevented()
+                        && at.x < bounds.right() - grip
+                        && hit.is_hovered_at(at, w)
+                        && taps.began_on(Target::Row(id), bounds, at)
+                    {
+                        taps.cancel();
+                        crate::focus::focus(&focus, w, cx);
+                        open(id, at, w, cx);
+                        w.prevent_default();
+                        cx.stop_propagation();
+                    }
+                });
+            },
+        )
+        .absolute()
+        .inset_0()
+        .size_full()
     }
 
     pub(crate) fn region<F: Fn(Modifiers, &mut Window, &mut App) + 'static>(

@@ -1,7 +1,7 @@
 //! Single-selection sidebar lists with stable row IDs, disclosure and fixed-height virtualization.
 use crate::{
     GlassRowSize, GlassScrollReader, GlassScrollView,
-    collection::tap::{Taps, Target},
+    collection::tap::{RowMenu, Taps, Target},
 };
 use gpui::{
     App, ElementId, FocusHandle, FontWeight, Hsla, KeyDownEvent, MouseButton, PathBuilder, Pixels,
@@ -191,7 +191,6 @@ fn outline(sections: Vec<GlassListSection>, state: &GlassListState) -> Vec<Line>
     lines
 }
 
-type RowMenu = Rc<dyn Fn(usize, gpui::Point<Pixels>, &mut Window, &mut App)>;
 type Change = Rc<dyn Fn(GlassListState, &mut Window, &mut App)>;
 
 /// A sidebar-style list. Keep the returned state in the host and notify it on change.
@@ -227,8 +226,8 @@ impl GlassList {
             row_menu: None,
         }
     }
-    /// Open commands for the row under a secondary click or for the selected row
-    /// with Shift-F10. The callback receives a stable row ID and a window-relative anchor.
+    /// Long press or right-click a row to open commands. Shift-F10 targets the selected row.
+    /// The callback receives a stable row ID and a window-relative anchor.
     pub fn on_context_menu(
         mut self,
         open: impl Fn(usize, gpui::Point<Pixels>, &mut Window, &mut App) + 'static,
@@ -560,6 +559,8 @@ impl RenderOnce for GlassList {
                     }))
                 };
                 if let Some(open_menu) = self.row_menu.clone() {
+                    line =
+                        line.child(targets.hold(id, px(0.), row_focus.clone(), open_menu.clone()));
                     let list_focus = row_focus.clone();
                     line = line.on_mouse_down(MouseButton::Right, move |event, w, cx| {
                         w.prevent_default();
