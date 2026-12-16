@@ -26,7 +26,7 @@ npm run build:offline -- ../touch-demos
 npm run test:offline
 ```
 
-Each HTML file includes the controls, styles, shaders and license. Open a single file directly to try Settings (`web.html`), Glass shapes, Almanac, Music library (`table.html`), Writing Desk, Field Notes or Palette. A file previewer may block scripts. Open the file in a browser that permits local JavaScript. The [offline test](../../site/scripts/test-offline.mjs) runs with the network disabled at a 390-pixel viewport. Chromium simulates two declined WebGPU requests and checks WebGL 2. Firefox and WebKit use the opaque fallback. Device policies for local downloads can differ from these tests.
+Each HTML file includes the controls, styles, shaders and license. The nine standalone demos include Settings (`web.html`), Glass shapes, Almanac, Music library (`table.html`), Writing Desk, Field Notes, Palette, the split notebook (`splits.html`) and the scrolling inspector (`scroll-bars.html`). A file previewer may block scripts. Open the file in a browser that permits local JavaScript. The [offline test](../../site/scripts/test-offline.mjs) runs with the network disabled at a 390-pixel viewport. Chromium simulates two declined WebGPU requests and checks WebGL 2. Firefox and WebKit use the opaque fallback. Device policies for local downloads can differ from these tests.
 
 ### Browser support
 
@@ -337,6 +337,8 @@ const preview = mountSplitPanes(document.querySelector("#detail"), {
 Sizes are in CSS pixels and exclude the one-pixel rule. Arrow keys move it by `step` (8 by default). Left and Right follow the physical direction in a mirrored layout. Home and End select the limits. Escape cancels a drag. A parent smaller than both minima plus the divider clips the trailing pane.
 
 `list.value` is the displayed width. `list.preferred` survives temporary constraints. Pass `onResize(size)` to save committed edits in the host. Restore with `list.update(size)` or return to equal shares with `list.update(null)`. Both are silent. Call `destroy()` on each split at teardown. Use `mountSplitView` for navigation with a collapsible sidebar.
+
+On touchscreens the split rule keeps its one-pixel width with a 44 × 44 CSS pixel grip in the middle. Drag across the rule to resize. A swipe along the rule leaves the page free to scroll. The split view, inspector and column headers share [divider handling](panes.mjs). A second finger, lost capture, window blur or a resize cancels the preview without calling `onResize`. An app update also ends the gesture and takes precedence over any late release. See the [touch checks](../../evidence/web/touch.json).
 
 The [replay](../../evidence/web/splits.json) uses the same pointer steps and pixel grader as SwiftUI. It checks two scales in both appearances. The last two absolute changes use browser form fields. They do not measure an assistive API setting a value.
 

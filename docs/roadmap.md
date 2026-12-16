@@ -110,10 +110,12 @@ Route each contact through the shared input layer with a stable identity, positi
 | --- | --- |
 | macOS | Verify direct screen taps, drags and multiple contacts where the device and AppKit expose them. Trackpad taps, gestures and momentum require a separate recording. |
 | Windows | Exercise touchscreen input on a tablet and a convertible, including switching between touch, pen and mouse. |
-| Linux | Replay direct touch on Wayland and X11. Check contact coordinates and cancellation across displays and scale changes. |
+| Linux | Verify contact delivery from a Wayland compositor on hardware, including seat removal and moving between displays. Add the X11 input path and repeat the same checks. |
 | Web | Exercise Pointer Events in iOS and iPadOS Safari, Android Chrome and desktop browsers with touchscreens. Preserve native page scrolling, pinch zoom and text selection. |
 
-The [browser touch replay](../evidence/web/touch.json) covers range previews and cancellation, month swipes, taps outside the visible date marker and switching menu input between touch, keyboard and mouse. Chromium also checks native page scrolling, a second contact and a tap immediately after a swipe. These checks use browser emulation. Direct screen input and assistive announcements on hardware remain open.
+The Linux preview now listens for Wayland touchscreen contacts. The [Wayland replay](../evidence/interaction/splits/linux/wayland-touch.json) feeds simulated contacts through the same mapper into a GPUI window at 1× and 2×. It checks a button tap, slider rollback, an app replacing a live value, both splitter axes, parent scrolling, mouse cancellation and keyboard resizing. Run `scripts/compare-touch-wayland` with Sway and a working Vulkan device. The replay starts after the compositor boundary. Test real device delivery, long presses and mixed input on hardware before marking this path verified.
+
+The [browser touch replay](../evidence/web/touch.json) covers range previews and cancellation, month swipes, taps outside the visible date marker and switching menu input between touch, keyboard and mouse. It also checks touch resizing in split panes, an inspector and a table, including mirrored columns and interrupted drags. Chromium also checks native page scrolling, a second contact and a tap immediately after a swipe. These checks use browser emulation. Direct screen input and assistive announcements on hardware remain open.
 
 The [Music library replay](../evidence/web/table.json) checks 44-pixel rows and disclosure buttons on touchscreens, tap selection, a held row menu, touch reordering and six ways to cancel a pending selection in three engines. Chromium also replays a touchscreen scroll followed by a hold and a move through browser input emulation. Repeat on physical devices, including a hybrid laptop, and check native context menus, pinch zoom and touch targets in dense rows.
 

@@ -912,6 +912,10 @@ fn workspace() -> impl IntoElement {
 
 A stable ID keeps the leading size while the split stays mounted. Without an initial size, both panes share the available space equally until one reaches its minimum. Allow room for both minimums and a 1 pt divider. A smaller parent clips the trailing pane. To remember a size across launches, save the logical width or height from `.on_resize(|size, window, cx| { /* update your view */ })` and pass it back to `.initial_size(...)` on the next mount.
 
+During a drag the view previews the new size. In the 0.1 development API, `.on_resize` fires once on release if the displayed size changed. It previously fired during movement. Escape, focus loss, a change in the parent span or a cancelled contact discards the preview. The previous preference survives, including equal sharing. Keyboard and accessibility changes still commit immediately.
+
+The Linux preview adds a 44 × 44 pt touch target at the center of the 1 pt rule. The 7 pt mouse target stays narrow. Drag along the resize axis to adjust the split. Swipe parallel to the rule to scroll the enclosing view. A second contact cancels the drag.
+
 Drag the divider or use the arrow keys along its axis in 8 pt steps. Home and End go to the limits. Attach `GlassButton::handle_tab` to the enclosing focus scope for Tab traversal, as in the [nested example](../crates/glassloom/examples/splits.rs). Run `cargo run --locked -p glassloom --example splits`. The [comparison](research.md#resizable-split-views) covers pointer input on Mac and Linux and extra keyboard and accessibility checks on Linux.
 
 ## Adapt to available space
@@ -2631,7 +2635,9 @@ Add `.smooth_tracking(true)` to ease the thumb and filled track during a pointer
 
 Smooth tracking requires an active three-buffer Mac window. Reduce Motion, two-buffer windows and other backends use direct tracking. For direct tracking with [an early redraw](research.md#slider-position-after-a-reversal), leave smoothing off and call `glassloom::request_glass_frame(window)` immediately after `cx.notify()` in the callback.
 
-Arrow keys change the value by one step, or 1% of a continuous range. Page Up and Page Down move ten increments. Home and End select the limits. The example routes Tab at the window root. Use `.track_focus(&self.focus)` to supply a focus handle. For pointer gestures, `.on_editing_change(...)` reports the start and end of tracking. Escape ends tracking and keeps the last published value. Dragging past either end clamps the value.
+Arrow keys change the value by one step, or 1% of a continuous range. Page Up and Page Down move ten increments. Home and End select the limits. The example routes Tab at the window root. Use `.track_focus(&self.focus)` to supply a focus handle. Use `.on_editing_change(...)` to observe the start and end of tracking. Escape ends a mouse drag and keeps the last published value. Dragging past either end clamps the value.
+
+With the Linux preview on Wayland, tap the track or drag horizontally. Vertical swipes pass through to a scrolling parent. A drag sends each new value to the host. Escape, focus loss or contact cancellation sends the starting value back if the gesture still owns the preview. Rendering a different value or range ends the gesture and preserves the app's update. See the [two-scale input replay](../evidence/interaction/splits/linux/wayland-touch.json).
 
 Pass `.opaque(true)` for reduced transparency and `.reduce_motion(true)` to suppress stretch while retaining the held lens. Use `.disabled(true)` to disable input.
 
