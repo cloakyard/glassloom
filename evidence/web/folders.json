@@ -593,6 +593,12 @@
         ],
         "controls": 4
       }
+    },
+    "actions": {
+      "input": "CDP touch",
+      "height": 44,
+      "moved": "Saved",
+      "selected": "2"
     }
   },
   "firefox": {
@@ -1189,6 +1195,12 @@
         ],
         "controls": 4
       }
+    },
+    "actions": {
+      "input": "pointer events",
+      "height": 44,
+      "moved": "Saved",
+      "selected": "2"
     }
   },
   "webkit": {
@@ -1785,6 +1797,12 @@
         ],
         "controls": 4
       }
+    },
+    "actions": {
+      "input": "pointer events",
+      "height": 44,
+      "moved": "Saved",
+      "selected": "2"
     }
   }
 }

@@ -364,7 +364,8 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
   reader = mountLazyCollection(body, {items: [], cellHeight: initialSize, cellWidth: "fill", gap: 0,
     paddingStart: topInset, paddingEnd: bottomInset, create: createRow, patch: patchRow, onRangeChange: syncSelection});
   if (actions) {
-    menu = rowMenu(grid, body, ".gl-table-row", key => model.byId.get(key)?.item, actions, signal);
+    menu = rowMenu(grid, {body, selector: ".gl-table-row", itemFor: key => model.byId.get(key)?.item,
+      actions, signal});
   }
   input = bindTableBody(grid, body, thumb, line, {signal, reader, pick, move, open: menu?.open,
     movable: () => onMove && !sort && model.rows});

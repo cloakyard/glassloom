@@ -43,7 +43,7 @@ export function rowTouch(body, get, select, open, signal) {
       if (!valid(event)) return cancel();
       // A platform contextmenu can arrive before or after the timer. The
       // first successful activation owns the gesture through release.
-      if (open(key,x,y,true)) cancel();
+      if (open(row,x,y,true)) cancel();
     },500);
   }
   signal.addEventListener("abort",cancel,{once:true});
@@ -52,7 +52,7 @@ export function rowTouch(body, get, select, open, signal) {
 
 // Use the top layer so a narrow or horizontally scrolled host cannot clip a
 // row command. The context target is independent of the selected rows.
-export function rowMenu(host, body, selector, itemFor, actions, signal, exclude) {
+export function rowMenu(host, {body, selector, itemFor, actions, signal, exclude}) {
   const doc = host.ownerDocument;
   const menu = doc.createElement("div");
   menu.className = "gl-row-menu";
@@ -60,14 +60,17 @@ export function rowMenu(host, body, selector, itemFor, actions, signal, exclude)
   menu.popover = "manual";
   menu.tabIndex = -1;
   host.after(menu);
+  let anchor;
   function close(restore = true) {
     if (!menu.matches(":popover-open")) return;
+    anchor = undefined;
     menu.hidePopover();
     menu.replaceChildren();
     delete host.dataset.popup;
     if (restore) host.focus({preventScroll: true});
   }
-  function open(key, x, y, touch = false) {
+  function open(node, x, y, touch = false) {
+    const key = node.dataset.key;
     const item = itemFor(key);
     if (!item) return false;
     const commands = actions(item, {touch});
@@ -86,6 +89,7 @@ export function rowMenu(host, body, selector, itemFor, actions, signal, exclude)
     menu.toggleAttribute("data-touch",touch);
     menu.setAttribute("aria-label", item.label ?? item.name ?? key);
     host.dataset.popup = "";
+    anchor = {node, box: node.getBoundingClientRect()};
     menu.showPopover();
     menu.style.left = clamp(4, x, doc.documentElement.clientWidth - menu.offsetWidth - 4) + "px";
     menu.style.top = clamp(4, y, doc.documentElement.clientHeight - menu.offsetHeight - 4) + "px";
@@ -94,7 +98,7 @@ export function rowMenu(host, body, selector, itemFor, actions, signal, exclude)
   }
   function at(node) {
     const box = node.getBoundingClientRect();
-    return open(node.dataset.key, box.left + box.width / 2, box.top + box.height / 2);
+    return open(node, box.left + box.width / 2, box.top + box.height / 2);
   }
   // A platform context menu can beat the timer. Suppress duplicate context
   // events and the compatibility click that may follow a successful hold.
@@ -106,7 +110,7 @@ export function rowMenu(host, body, selector, itemFor, actions, signal, exclude)
     const node = event.target.closest(selector);
     if (!node || (exclude && event.target.closest(exclude))) return;
     const touch = event.pointerType === "touch" || !!event.sourceCapabilities?.firesTouchEvents;
-    if (active() || open(node.dataset.key, event.clientX, event.clientY, touch)) event.preventDefault();
+    if (active() || open(node, event.clientX, event.clientY, touch)) event.preventDefault();
   }, {signal});
   menu.addEventListener("contextmenu", event => event.preventDefault(), {signal});
   menu.addEventListener("keydown", event => {
@@ -126,7 +130,14 @@ export function rowMenu(host, body, selector, itemFor, actions, signal, exclude)
   for (const type of ["pointerdown", "focusin", "scroll", "resize", "blur"]) {
     doc.defaultView.addEventListener(type, event => {
       if (type === "blur" && event.target !== doc.defaultView) return;
-      if (!event.composedPath().includes(menu)) close(type === "scroll" || type === "resize");
+      if (!anchor || event.composedPath().includes(menu)) return;
+      // Revealing the row before opening can deliver a queued scroll event
+      // afterwards. Only dismiss when the anchor actually moved or left.
+      if (type === "scroll" && anchor.node.isConnected) {
+        const {left, top} = anchor.node.getBoundingClientRect();
+        if (left === anchor.box.left && top === anchor.box.top) return;
+      }
+      close(type === "scroll" || type === "resize");
     }, {capture: true, signal});
   }
   return {open, at, active, close, destroy() { close(false); menu.remove(); }};

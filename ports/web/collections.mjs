@@ -441,14 +441,15 @@ export function mountTree(root, {sections, selection, expanded = [], branchLabel
   root.classList.add("gl-tree");
   const {signal} = events;
   if (actions) {
-    menu = rowMenu(root, root, ".gl-item", key => rows.get(key)?.item, actions, signal,
-      "[aria-expanded] > .gl-disclosure");
+    const exclude = "[aria-expanded] > .gl-disclosure";
+    menu = rowMenu(root, {body: root, selector: ".gl-item", itemFor: key => rows.get(key)?.item,
+      actions, signal, exclude});
     // Preserve the native click path for taps, mouse and assistive technology.
     touch = rowTouch(root, key => rows.get(key)?.node, null, menu.open, signal);
     root.addEventListener("pointerdown", event => {
       if (event.pointerType !== "touch" || !event.isPrimary || event.button) return;
       const node = event.target.closest(".gl-item");
-      if (node && !event.target.closest("[aria-expanded] > .gl-disclosure")) touch.start(event, node);
+      if (node && !event.target.closest(exclude)) touch.start(event, node);
     }, {signal});
   }
   root.addEventListener("focus", focusCursor, {signal});

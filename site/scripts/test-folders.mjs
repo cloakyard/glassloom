@@ -218,6 +218,92 @@ async function indicators(page, theme) {
   return {levels, controls: 4};
 }
 
+async function folderActions(browser) {
+  const page = await browser.newPage({viewport: {width: 390, height: 844}, hasTouch: true});
+  page.setDefaultTimeout(6000);
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  try {
+    await page.addInitScript(disableGlassAPIs);
+    await page.goto(url.href);
+    const tree = page.getByRole("tree", {name: "Folders"});
+    const row = id => tree.locator('[data-key="' + id + '"]');
+    const selected = () => tree.locator('[aria-selected="true"]').getAttribute("data-key");
+    const menu = page.getByRole("menu");
+    const move = menu.getByRole("menuitem", {name: "Move to top"});
+    await row(2).scrollIntoViewIfNeeded();
+    const point = async node => {
+      const box = await node.boundingBox();
+      return {x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2)};
+    };
+    const press = async node => {
+      const {x, y} = await point(node);
+      const pointer = {pointerType: "touch", pointerId: 12, isPrimary: true, clientX: x, clientY: y};
+      await node.dispatchEvent("pointerdown", pointer);
+      return () => node.dispatchEvent("pointerup", pointer);
+    };
+    // Reuse the keyed nodes during an active hold. Neither the old target
+    // nor the row now under the contact should receive a menu.
+    const end = await press(row(2));
+    await page.locator("#move").evaluate(button => button.click());
+    await page.waitForTimeout(600);
+    await end();
+    assert(await menu.isHidden());
+    assert.equal(await selected(), "1");
+    await page.locator("#move").evaluate(button => button.click());
+
+    const chromium = browser.browserType().name() === "chromium";
+    if (chromium) {
+      const session = await page.context().newCDPSession(page);
+      await session.send("Input.dispatchTouchEvent", {type: "touchStart", touchPoints: [await point(row(2))]});
+      await menu.waitFor();
+      await session.send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []});
+    } else {
+      const release = await press(row(2));
+      await menu.waitFor();
+      await release();
+      await row(2).dispatchEvent("click");
+    }
+    assert.equal(await menu.getAttribute("aria-label"), "Saved");
+    assert.equal(await selected(), "1");
+    const height = (await move.boundingBox()).height;
+    assert(height >= 44);
+    await move.tap();
+    assert(await menu.isHidden());
+    assert.equal(await tree.getByRole("treeitem").first().getAttribute("data-key"), "2");
+    assert.equal(await selected(), "1");
+    await row(2).click({button: "right"});
+    assert(await move.isDisabled());
+    await page.keyboard.press("Escape");
+    assert(await row(1).evaluate(node => node === document.activeElement));
+    await page.keyboard.press("Shift+F10");
+    assert.equal(await menu.getAttribute("aria-label"), "Inbox");
+    await page.keyboard.press("End");
+    await page.keyboard.press("Enter");
+    assert.equal(await tree.getByRole("treeitem").first().getAttribute("data-key"), "1");
+    await row(3).locator(".gl-disclosure").tap();
+    await row(4).tap();
+    assert.equal(await selected(), "4");
+    // Deliver a scroll already queued when the menu opened, then move the
+    // same scrollport again. Only the second event moves the anchor.
+    await row(2).evaluate(node => {
+      node.closest('[role="tree"]').scrollTop = 0;
+      node.dispatchEvent(new MouseEvent("contextmenu", {bubbles: true, cancelable: true}));
+    });
+    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+    assert(await menu.isVisible());
+    await tree.evaluate(el => { el.scrollTop = 18; });
+    await menu.waitFor({state: "hidden"});
+    await row(2).click({button: "right"});
+    await menu.getByRole("menuitem", {name: "Select Saved"}).tap();
+    assert.equal(await selected(), "2");
+    assert.deepEqual(errors, []);
+    return {input: chromium ? "CDP touch" : "pointer events", height, moved: "Saved", selected: await selected()};
+  } finally {
+    await page.close();
+  }
+}
+
 export async function checkFolders(browser, accelerated) {
   const report = {version: browser.version(), surface: accelerated ? "WebGPU" : "opaque",
     columns: ["state", "selection", "highlightCenter", "scrollTop"]};
@@ -252,5 +338,6 @@ export async function checkFolders(browser, accelerated) {
       await page.close();
     }
   }
+  report.actions = await folderActions(browser);
   return report;
 }
