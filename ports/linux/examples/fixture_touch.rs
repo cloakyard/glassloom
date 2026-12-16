@@ -9,7 +9,9 @@ mod samples;
 #[path = "../renderer/x11_touch.rs"]
 mod x11_touch;
 
-use glassloom::{GlassButton, GlassSlider, GlassSplitView, GlassSwitch, gpui::*};
+use glassloom::{
+    GlassButton, GlassLayoutDirection, GlassSlider, GlassSplitView, GlassSwitch, gpui::*,
+};
 use input::Stream;
 use std::{
     cell::{Cell, RefCell},
@@ -27,6 +29,10 @@ struct Record {
     finish_drag: Rc<Cell<bool>>,
     taps: Rc<Cell<usize>>,
     sizes: Rc<Cell<[i32; 2]>>,
+    direction: Rc<Cell<GlassLayoutDirection>>,
+    constrained: Rc<Cell<bool>>,
+    shifted: Rc<Cell<bool>>,
+    widths: Rc<RefCell<Vec<i32>>>,
     commits: Rc<RefCell<Vec<(usize, i32)>>>,
 }
 
@@ -63,12 +69,18 @@ impl Render for Scene {
             .minimums(px(48.), px(64.))
             .initial_size(px(96.))
             .on_resize(observe(1));
-        let split = div().w(px(400.)).h(px(208.)).child(
-            GlassSplitView::horizontal("list", pane(0), detail)
-                .minimums(px(88.), px(112.))
-                .initial_size(px(160.))
-                .on_resize(observe(0)),
-        );
+        let minimum = if self.0.constrained.get() { 168. } else { 112. };
+        let split = div()
+            .w(px(400.))
+            .h(px(208.))
+            .ml(px(if self.0.shifted.get() { 36. } else { 0. }))
+            .child(
+                GlassSplitView::horizontal("list", pane(0), detail)
+                    .layout_direction(self.0.direction.get())
+                    .minimums(px(88.), px(minimum))
+                    .initial_size(px(160.))
+                    .on_resize(observe(0)),
+            );
         let gain = self.0.gain.clone();
         let changes = self.0.changes.clone();
         let editing = self.0.editing.clone();
@@ -151,6 +163,9 @@ fn replay(w: &mut Window, record: Record, mut contacts: Stream, step: usize) {
             w.dispatch_event(PlatformInput::Touch(event), cx);
         };
         let sizes = record.sizes.get();
+        if step >= 29 {
+            record.widths.borrow_mut().push(sizes[0]);
+        }
         let position = |x| point(px(x), px(104.));
         let key = |name| PlatformInput::KeyDown(KeyDownEvent {
             keystroke: Keystroke::parse(name).unwrap(),
@@ -327,11 +342,6 @@ fn replay(w: &mut Window, record: Record, mut contacts: Stream, step: usize) {
             25 => {
                 send(contacts.up(1));
                 assert_eq!(*record.switches.borrow(), [true, false, true]);
-                // An unclaimed drag can start a fling which consumes the next
-                // contact. Check this outside the grip after the control edits.
-                send(contacts.down(1, 1, 228., 104.));
-                send(contacts.motion(1, 251., 104.));
-                send(contacts.up(1));
             }
             26 => {
                 assert_eq!(sizes, [200, 78]);
@@ -354,17 +364,89 @@ fn replay(w: &mut Window, record: Record, mut contacts: Stream, step: usize) {
                 assert_eq!(*record.commits.borrow(), [(0, 200), (1, 78)]);
                 w.dispatch_event(key("right"), cx);
             }
+            29 => {
+                assert_eq!(sizes, [208, 78]);
+                send(contacts.down(1, 1, 208., 104.));
+                send(contacts.motion(1, 248., 104.));
+            }
+            30 => {
+                assert_eq!(sizes, [248, 78]);
+                record.direction.set(GlassLayoutDirection::RightToLeft);
+            }
+            31 => {
+                // Release in the old coordinate system cannot commit a mirrored size.
+                assert_eq!(sizes, [208, 78]);
+                send(contacts.motion(1, 258., 104.));
+                send(contacts.up(1));
+            }
+            32 => {
+                assert_eq!(sizes, [208, 78]);
+                // Moving left grows the leading pane now that it's on the right.
+                send(contacts.down(1, 1, 191., 104.));
+                send(contacts.motion(1, 159., 104.));
+                send(contacts.up(1));
+            }
+            33 => {
+                assert_eq!(sizes, [240, 78]);
+                w.dispatch_event(key("right"), cx);
+            }
+            34 => {
+                assert_eq!(sizes, [232, 78]);
+                // The child remains a vertical split, now on the left.
+                send(contacts.down(1, 1, 80., 78.));
+                send(contacts.motion(1, 80., 106.));
+                send(contacts.up(1));
+            }
+            35 => {
+                assert_eq!(sizes, [232, 106]);
+                send(contacts.down(1, 1, 167., 104.));
+                send(contacts.motion(1, 202., 104.));
+            }
+            36 => {
+                assert_eq!(sizes, [197, 106]);
+                record.constrained.set(true);
+            }
+            37 => {
+                assert_eq!(sizes, [231, 106]);
+                send(contacts.up(1));
+                record.constrained.set(false);
+            }
+            38 => {
+                assert_eq!(sizes, [232, 106]);
+                send(contacts.down(1, 1, 167., 104.));
+                send(contacts.motion(1, 147., 104.));
+            }
+            39 => {
+                assert_eq!(sizes, [252, 106]);
+                record.shifted.set(true);
+            }
+            40 => {
+                send(contacts.up(1));
+                record.shifted.set(false);
+                record.direction.set(GlassLayoutDirection::LeftToRight);
+            }
+            41 => {
+                assert_eq!(sizes, [232, 106]);
+                // An unclaimed drag can start a fling which consumes the next
+                // contact. Check this outside the grip after the control edits.
+                send(contacts.down(1, 1, 260., 104.));
+                send(contacts.motion(1, 283., 104.));
+                send(contacts.up(1));
+            }
             _ => {
                 assert_eq!(record.taps.get(), 1);
                 assert_eq!(*record.pans.borrow(), [[0, -33], [0, 38], [0, -24], [0, -21], [23, 0]]);
                 assert_eq!(record.gain.get(), 40);
                 assert_eq!(*record.changes.borrow(), [80, 50, 20, 70, 40]);
                 assert_eq!(*record.editing.borrow(), [true, false, true, false, true, false, true, false]);
-                assert_eq!(sizes, [208, 78]);
-                assert_eq!(*record.commits.borrow(), [(0, 200), (1, 78), (0, 208)]);
+                assert_eq!(sizes, [232, 106]);
+                assert_eq!(*record.commits.borrow(), [
+                    (0, 200), (1, 78), (0, 208), (0, 240), (0, 232), (1, 106),
+                ]);
                 println!(
                     "{}",
                     serde_json::json!({"scale":w.scale_factor(),"sizes":sizes,"taps":record.taps.get(),
+                    "layout_change_widths":*record.widths.borrow(),
                     "scroll_deltas":*record.pans.borrow(),
                     "switch_changes":*record.switches.borrow(),
                     "slider":{"changes":*record.changes.borrow(), "editing":*record.editing.borrow(), "value":record.gain.get()},
