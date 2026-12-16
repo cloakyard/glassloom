@@ -1,0 +1,196 @@
+"""Drive the public switch and both split axes through real Win32 touch injection."""
+import argparse
+import json
+from pathlib import Path
+import time
+import traceback
+
+import comtypes.client
+
+from components import Ranges
+from desktop import desktop
+from touch_checks import COLUMN, ROW, check_split, check_switch, verify
+from touch_input import Finger
+from window_pixels import client_image
+
+
+def observe(hwnd, out, size, read, check):
+    def frame(stage):
+        # The compositor and retained UIA providers may publish independently.
+        deadline = time.monotonic() + 3
+        while True:
+            nodes = read(stage)
+            image = client_image(hwnd, *size)
+            try:
+                result = check(stage, image, nodes)
+            except AssertionError:
+                if time.monotonic() >= deadline:
+                    image.save(out / (stage + ".png"))
+                    print(stage, nodes, flush=True)
+                    raise
+                time.sleep(.05)
+                continue
+            image.save(out / (stage + ".png"))
+            print(stage, result, flush=True)
+            return
+    return frame
+
+
+def splits(exe, out):
+    with desktop(exe, out, arguments=["--study"]) as (capture, key, _, _, _):
+        hwnd = capture("opened", "Glass splits", 1, witness_pixels=[((8, 8), (255, 255, 255))])
+        ranges = Ranges(hwnd, out, COLUMN, ROW)
+        finger = Finger(hwnd)
+
+        def read(stage):
+            ranges.record(stage)
+            return ranges.history[stage]
+
+        frame = observe(hwnd, out, (448, 352), read, check_split)
+        try:
+            frame("initial")
+            finger.move(250, 60)  # 26 px from the rule, beyond the extended grip
+            finger.move(280, 60)
+            finger.release()
+            frame("outside")
+            finger.move(224, 60)
+            finger.move(224, 90)
+            finger.release()
+            frame("parallel")
+
+            # Start 18 px from the 1 px rule, outside its 7 px mouse target.
+            finger.move(242, 60)
+            finger.move(274, 60)
+            frame("column-preview")
+            finger.release(cancel=True)
+            frame("column-cancel")
+            finger.move(242, 60)
+            finger.move(400, 60)
+            frame("column-limit")
+            finger.move(274, 60)
+            frame("column-reverse")
+            finger.release()
+            frame("column-release")
+
+            finger.move(224, 248)
+            finger.move(224, 213)
+            frame("row-preview")
+            key(hwnd, 0x1B)
+            finger.move(224, 270)
+            finger.release()
+            frame("row-escape")
+            finger.move(224, 248)
+            finger.move(224, 150)
+            frame("row-limit")
+            finger.move(224, 213)
+            finger.release()
+            frame("row-release")
+
+            finger.move(256, 60)
+            finger.move(216, 60)
+            frame("second-preview")
+            finger.move(300, 230, slot=1)
+            frame("second-cancel")
+            finger.release(slot=1)
+            finger.move(280, 60)
+            finger.release()
+            frame("late-release")
+            key(hwnd, 0x27)
+            frame("keyboard")
+        finally:
+            finger.cancel_all()
+
+
+def switch(exe, out):
+    with desktop(exe, out, arguments=["--study"]) as (capture, key, click, _, _):
+        hwnd = capture("opened", "Glass switch", 1, witness_pixels=[((8, 8), (56, 143, 163))])
+        ui = comtypes.client.GetModule("UIAutomationCore.dll")
+        client = comtypes.client.CreateObject(ui.CUIAutomation, interface=ui.IUIAutomation)
+        root = client.ElementFromHandle(hwnd)
+        condition = client.CreatePropertyCondition(ui.UIA_NamePropertyId, "Soundings")
+        node = root.FindFirst(ui.TreeScope_Descendants, condition)
+        toggle = node.GetCurrentPattern(ui.UIA_TogglePatternId).QueryInterface(ui.IUIAutomationTogglePattern)
+        finger = Finger(hwnd)
+        history = {}
+
+        def read(stage):
+            box = node.CurrentBoundingRectangle
+            history[stage] = dict(toggle=toggle.CurrentToggleState,
+                                  enabled=bool(node.CurrentIsEnabled),
+                                  focused=bool(node.CurrentHasKeyboardFocus),
+                                  size=[box.right - box.left, box.bottom - box.top])
+            (out / "toggle.json").write_text(json.dumps(history, indent=2) + "\n")
+            return history[stage]
+
+        def drag_right():
+            finger.move(168, 100)
+            finger.move(192, 100)
+
+        frame = observe(hwnd, out, (360, 200), read, check_switch)
+        try:
+            key(hwnd, ord("S"))  # reduced motion isolates preview position from spring timing
+            frame("initial")
+            finger.move(168, 100)
+            finger.move(168, 150)
+            finger.release()
+            frame("vertical")
+            drag_right()
+            frame("preview")
+            finger.move(168, 100)
+            frame("reversed")
+            finger.release()
+            frame("unchanged")
+            drag_right()
+            frame("before-escape")
+            key(hwnd, 0x1B)
+            finger.release()
+            frame("escape")
+            drag_right()
+            frame("before-second")
+            finger.move(270, 125, slot=1)
+            finger.release()
+            finger.release(slot=1)
+            frame("second-finger")
+            drag_right()
+            finger.release()
+            frame("drag-on")
+            finger.move(180, 100)
+            finger.release()
+            frame("tap-off")
+
+            drag_right()
+            frame("before-disable")
+            key(hwnd, ord("D"))
+            frame("disabled")
+            finger.release()
+            frame("blocked")
+            key(hwnd, ord("E"))
+            drag_right()
+            key(hwnd, ord("F"))
+            frame("finish-preview")
+            finger.release()
+            frame("finish-on")
+            key(hwnd, ord("E"))
+            click(hwnd, 180, 100)
+            frame("mouse-off")
+            key(hwnd, 0x20)
+            frame("keyboard-on")
+        finally:
+            finger.cancel_all()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("examples", type=Path)
+    parser.add_argument("out", type=Path)
+    args = parser.parse_args()
+    errors = []
+    for name, replay in [("splits", splits), ("switch", switch)]:
+        try:
+            replay(args.examples / (name + ".exe"), args.out / name)
+        except Exception:
+            traceback.print_exc()
+            errors.append(name)
+    if errors:
+        raise RuntimeError(f"Touch replay failed for {errors}")
+    verify(args.out)
