@@ -2,8 +2,8 @@
   "source": "Simulated direct contacts sent to GPUIView",
   "macOS": "26.7.3",
   "arch": "arm64",
-  "revision": "a681c41ac8bb104639bd9399014df6e778600a3b",
-  "run": "49862878488",
+  "revision": "110d6f95b493dcd87fe6ad8f4cecd7bceb2766bf",
+  "run": "49879603073",
   "studies": {
     "ranges": [
       {
