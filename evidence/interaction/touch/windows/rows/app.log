@@ -2,6 +2,10 @@ rows station 0 true
 rows station 2 true
 rows clip 0 true manual
 rows clip 2 true manual
+rows menu Station 3
+rows menu Clip 3
+rows choose Clip 3
+rows clip 2 true manual
 rows move 1
 rows move 3
 rows clip 2 true seconds-asc
