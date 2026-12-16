@@ -1,3 +1,5 @@
+import {touchActivation} from "./contact.mjs";
+
 // Compose menus without mutating the host's original groups.
 export function placeCommandGroup(groups, anchor, position, group) {
   const index = groups.findIndex(item => item.id === anchor);
@@ -110,7 +112,7 @@ export function mountCommands(root, {bar, menus, context = () => null,
     popup.style.top = Math.max(6,top + popup.offsetHeight <= innerHeight ? top :
       Math.min(box.top-popup.offsetHeight-5,innerHeight-popup.offsetHeight-6)) + "px";
   }
-  function open(i) {
+  function open(i, touch = false) {
     const menu = menus[i], button = buttons[i];
     if (menu.active && !menu.active()) return;
     if (trigger === button) return close();
@@ -146,6 +148,7 @@ export function mountCommands(root, {bar, menus, context = () => null,
         popup.append(entry);
       }
     }
+    popup.toggleAttribute("data-touch",touch);
     popup.showPopover();
     position();
     popup.focus({preventScroll:true});
@@ -159,7 +162,8 @@ export function mountCommands(root, {bar, menus, context = () => null,
     button.setAttribute("aria-expanded", "false");
     // Keep the editing target while a pointer moves to the menu bar.
     button.onmousedown = e => e.preventDefault();
-    button.onclick = () => open(index);
+    const touched = touchActivation(button, events.signal);
+    button.onclick = event => open(index,touched(event));
     button.onkeydown = e => {
       if (e.key === "ArrowDown") {
         e.preventDefault();

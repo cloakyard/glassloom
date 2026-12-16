@@ -1,3 +1,6 @@
+import {touchActivation} from "./contact.mjs";
+import {mountTouchSlider} from "./slider.mjs";
+
 // Match GlassPopover's logical edges, gap and fallback order. Use viewport
 // coordinates throughout so a native top-layer dialog escapes clipped parents.
 function place(anchor, width, height, box, edge, rtl) {
@@ -83,9 +86,11 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
     // A moving opener can change position without resizing or scrolling.
     frame = requestAnimationFrame(position);
   }
-  function open() {
+  const touched = touchActivation(opener, events.signal);
+  function open(event) {
     if (active || events.signal.aborted || opener.disabled || !opener.getClientRects().length) return;
     opener.focus({preventScroll: true});
+    dialog.toggleAttribute("data-gl-touch",touched(event));
     onOpen?.();
     dialog.showModal();
     active = true;
@@ -135,6 +140,7 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
   return {open, dismiss, destroy() {
     events.abort();
     dismiss("destroy");
+    dialog.removeAttribute("data-gl-touch");
     dialog.classList.remove("gl-popover");
     for (const [name, value] of attributes) {
       if (value === null) opener.removeAttribute(name);
@@ -180,7 +186,7 @@ export function mountColorPicker({opener, label, value, supportsOpacity = true, 
       number.textContent = slider.value;
       onChange?.([...draft]);
     });
-    return {row, slider, number};
+    return {row, slider, number, touch:mountTouchSlider(slider)};
   });
   const actions = element("div"), cancel = element("button", "Cancel"), done = element("button", "Done");
   actions.append(cancel, done);
@@ -196,6 +202,7 @@ export function mountColorPicker({opener, label, value, supportsOpacity = true, 
       if (draft[3] !== saved[3]) onChange?.([...draft]);
     },
     onClose(reason) {
+      for (const channel of channels) channel.touch.cancel();
       if (reason === "commit") {
         saved = [...draft];
         onCommit?.([...saved]);
@@ -214,7 +221,7 @@ export function mountColorPicker({opener, label, value, supportsOpacity = true, 
       saved = color;
       draft = [...saved];
     },
-    destroy() { panel.destroy(); dialog.remove(); }};
+    destroy() { panel.destroy(); for (const channel of channels) channel.touch.destroy(); dialog.remove(); }};
 }
 
 // A named help button opens the caller's content. Share placement, focus

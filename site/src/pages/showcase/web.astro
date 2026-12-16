@@ -109,6 +109,7 @@ const locks = [["drop", "Drop", "D"], ["sound", "All sounds", "A"], ["previews",
   .strength { margin-block: 16px; }
   .volume label { min-height: 20px; }
   [type=range] { width: 100%; margin: 0; }
+  @media (any-pointer: coarse) { [type=range] { min-height: 44px; } }
   [type=number] { width: 4.3em; font: inherit; padding: 4px 6px; background: light-dark(white, #333843); color: inherit; border-radius: 6px; border: 1px solid var(--air-line-control); }
   [role=switch] { appearance: none; flex: none; width: 44px; height: 26px; margin: 0; background: #818896; border-radius: 20px; padding: 3px; }
   [role=switch]::before { display: block; content: ""; width: 20px; height: 20px; background: white; box-shadow: 0 1px 4px #0003; border-radius: 50%; }

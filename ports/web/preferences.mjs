@@ -1,3 +1,4 @@
+import {mountTouchSlider} from "./slider.mjs";
 import {mountPicker} from "./picker.mjs";
 
 // Native controls keep browser editing, zoom, label association and tab traversal.
@@ -44,6 +45,7 @@ export function mountPreferences(form, changed) {
     lock(flag, !locked[flag]);
     form.dispatchEvent(new CustomEvent("availability", {detail: {key: flag, locked: locked[flag]}}));
   }, options);
+  const slider = mountTouchSlider(volume);
   const percent = form.querySelector("output[name=percent]");
   const display = () => {
     percent.value = Math.round(volume.valueAsNumber * 100) + "%";
@@ -52,5 +54,5 @@ export function mountPreferences(form, changed) {
   volume.addEventListener("input", display, options);
   display();
   refresh();
-  return {lock, focusSound: picker.focus, destroy() { picker.destroy(); events.abort(); }};
+  return {lock, focusSound: picker.focus, destroy() { slider.destroy(); picker.destroy(); events.abort(); }};
 }

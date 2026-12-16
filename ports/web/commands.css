@@ -14,4 +14,4 @@
 .gl-command-popup kbd { font: 12px system-ui, sans-serif; margin-inline-start: auto; opacity: .8; }
 .gl-command-popup button:enabled:is(:hover, :focus) { color: white; background: var(--selected, Highlight); outline-offset: -3px; }
 .gl-command-popup button:disabled { opacity: .52; cursor: default; }
-@media (pointer:coarse) { .gl-command-popup button { min-height: 44px; } }
+.gl-command-popup[data-touch] button { min-height: 44px; }

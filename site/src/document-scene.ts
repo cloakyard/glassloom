@@ -1,3 +1,4 @@
+import {mountTouchSlider} from "../../ports/web/slider.mjs";
 import {mountSurface, shapeLayer, defaultGlassLayer} from "../../ports/web/surface.mjs";
 import shader from "../../shaders/glass.wgsl?raw";
 
@@ -42,6 +43,7 @@ export function documentScene(root: HTMLElement) {
       },
     });
   }
+  const sliders = Array.from(root.querySelectorAll<HTMLInputElement>('input[type="range"]'), field => mountTouchSlider(field));
   const surface = mount(root.querySelector<HTMLElement>(".gl-doc-board")!);
   const panels = Array.from(root.querySelectorAll<HTMLElement>("[data-gl-panel]"), el => mount(el,true));
   function finish() {
@@ -53,6 +55,7 @@ export function documentScene(root: HTMLElement) {
   finish();
   window.addEventListener("pagehide", e => {
     if (e.persisted) return;
+    for (const slider of sliders) slider.destroy();
     surface.destroy();
     for (const panel of panels) panel.destroy();
   });

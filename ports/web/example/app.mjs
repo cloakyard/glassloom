@@ -1,8 +1,9 @@
-import {mountSurface, shapeLayer, loadShader} from "./glassloom/index.mjs";
+import {mountTouchSlider, mountSurface, shapeLayer, loadShader} from "./glassloom/index.mjs";
 
 const volume = document.querySelector("#volume");
 const readout = document.querySelector("output");
 const status = document.querySelector("[role=status]");
+mountTouchSlider(volume);
 volume.addEventListener("input", () => { readout.value = volume.value + "%"; });
 mountSurface({
   art: document.querySelector("#art"),

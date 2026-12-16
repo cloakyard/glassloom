@@ -1,3 +1,4 @@
+import {mountTouchSlider} from "../../ports/web/slider.mjs";
 import {mountSurface} from "../../ports/web/surface.mjs";
 import shader from "../../shaders/glass.wgsl?raw";
 
@@ -38,6 +39,7 @@ export function mountScene(trial: HTMLElement) {
   const canvas = trial.querySelector<HTMLCanvasElement>("#lens")!;
   const form = trial.querySelector("form")!;
   const strength = trial.querySelector<HTMLInputElement>("#strength")!;
+  mountTouchSlider(strength);
   const opaque = trial.querySelector<HTMLInputElement>("#opaque")!;
   const shift = trial.querySelector<HTMLInputElement>("#shift")!;
   const status = trial.querySelector<HTMLElement>("#render-status")!;

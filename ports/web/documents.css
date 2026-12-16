@@ -40,6 +40,7 @@
 }
 .gl-document-settings { margin-block: 1.25rem; font-size: .9rem; }
 .gl-document-settings input[type=range] { flex: 1; min-width: 90px; margin: 0; }
+@media (any-pointer: coarse) { .gl-documents input[type=range] { min-height: 44px; } }
 .gl-document-settings small { flex-basis: 100%; }
 .gl-launch-bar { padding: 16px 20px; border-bottom: 1px solid var(--line); }
 .gl-launch-bar button:first-child { margin-right: auto; }

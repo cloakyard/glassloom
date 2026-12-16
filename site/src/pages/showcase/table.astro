@@ -44,6 +44,7 @@ import "../../../../ports/web/layout.css";
   </div>
 </Frame>
 <script>
+  import {mountTouchSlider} from "../../../../ports/web/slider.mjs";
   import {mountTable, moveTableRow} from "../../../../ports/web/table.mjs";
   import {mountSurface, shapeLayer} from "../../../../ports/web/surface.mjs";
   import shader from "../../../../shaders/glass.wgsl?raw";
@@ -52,6 +53,7 @@ import "../../../../ports/web/layout.css";
   const strength = get("strength") as HTMLInputElement, opaque = get("opaque") as HTMLInputElement;
   const [art, canvas] = get("specimen").querySelectorAll("canvas");
   get("study").hidden = false;
+  mountTouchSlider(strength);
   const surface = mountSurface({art, canvas, shader, diagnostic: get("diagnostic"), opaque: () => opaque.checked,
     layers: [shapeLayer(get("lens"), () => ({strength: strength.valueAsNumber / 100}))],
     paintBackdrop(el: HTMLCanvasElement) {
@@ -161,7 +163,7 @@ import "../../../../ports/web/layout.css";
   .tools button { font: inherit; padding: .45em .65em; border-radius: .55em; border: 1px solid #8885;
     color: inherit; background: #8881; cursor: pointer; }
   .tools button:disabled { opacity: .55; cursor: default; }
-  #strength { width: 100%; margin: 0; }
+  #strength { min-height: 44px; width: 100%; margin: 0; }
   #percent { float: right; }
   #summary { margin-bottom: 1rem; }
   #summary, #renderer { font-size: .88rem; }

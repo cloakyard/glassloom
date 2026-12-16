@@ -1,15 +1,31 @@
-// Own one contact for the duration of a gesture. A second finger revokes
-// ownership until both contacts lift. Leave taps to native button activation.
-export function bindContact(element, {signal, begin, move, end, cancel}) {
+// A click can be a MouseEvent even when it follows a touch. Keep the last
+// pointer source on this opener only. Keyboard and programmatic opens reset it.
+export function touchActivation(opener, signal) {
+  let touch = false;
+  opener.addEventListener("pointerdown", event => {
+    if (event.isPrimary) touch = event.pointerType === "touch";
+  }, {signal});
+  opener.addEventListener("pointercancel", () => { touch = false; }, {signal});
+  return event => {
+    // WebKit sends a mouse-typed compatibility click after touchend.
+    const source = event?.detail && (touch || event.pointerType === "touch");
+    touch = false;
+    return !!source;
+  };
+}
+
+// A second finger revokes ownership until both contacts lift. Native button
+// activation owns taps. Grids can use implicit capture on the original cell.
+export function bindContact(element, {signal, begin, move, end, cancel, capture = true}) {
+  const doc = element.ownerDocument, win = doc.defaultView;
   let contact, suppress = false;
-  const listen = (node,name,fn,capture = false) => node.addEventListener(name,fn,{signal,capture});
   function finish(event) {
     if (!contact) return;
     const start = contact;
     contact = null;
     start.listeners.abort();
-    if (element.hasPointerCapture(start.id)) element.releasePointerCapture(start.id);
-    if (!event) {
+    if (capture && element.hasPointerCapture(start.id)) element.releasePointerCapture(start.id);
+    if (!event || !element.isConnected) {
       suppress = true;
       cancel();
       return;
@@ -25,41 +41,44 @@ export function bindContact(element, {signal, begin, move, end, cancel}) {
     }
     move(start,event);
   }
-  listen(element,"pointerdown",event => {
-    if (!event.isPrimary || event.button !== 0 || contact || begin(event) === false) return;
+  element.addEventListener("pointerdown",event => {
+    if (!event.isPrimary || event.button !== 0 || contact) return;
     suppress = false;
+    if (begin(event) === false || signal.aborted) return;
     const listeners = new AbortController();
     contact = {id:event.pointerId, x:event.clientX, y:event.clientY, dx:0, dy:0, axis:null, listeners};
-    element.setPointerCapture(contact.id);
+    if (capture) element.setPointerCapture(contact.id);
     // Only the active control needs global listeners, even in a long list.
-    const capture = {signal:listeners.signal, capture:true};
-    document.addEventListener("pointerdown",e => {
-      if (e.pointerId !== contact.id) finish();
-    },capture);
-    window.addEventListener("blur",() => finish(),{signal:listeners.signal});
-    document.addEventListener("keydown",e => {
+    const options = {signal:listeners.signal, capture:true};
+    const interrupt = () => finish();
+    doc.addEventListener("pointerdown",e => {
+      if (e.pointerId !== contact.id) interrupt();
+    },options);
+    doc.addEventListener("pointermove",e => {
+      if (contact.id === e.pointerId) update(contact,e);
+    },options);
+    doc.addEventListener("pointerup",e => {
+      if (contact.id === e.pointerId) finish(e);
+    },options);
+    for (const name of ["pointercancel","lostpointercapture"]) doc.addEventListener(name,e => {
+      if (contact.id === e.pointerId) interrupt();
+    },options);
+    for (const name of ["blur","pagehide","resize"]) win.addEventListener(name,interrupt,{signal:listeners.signal});
+    doc.addEventListener("visibilitychange",interrupt,options);
+    doc.addEventListener("keydown",e => {
       if (e.key === "Escape") {
         e.preventDefault();
         e.stopPropagation();
-        finish();
+        interrupt();
       }
-    },capture);
-  });
-  listen(element,"pointermove",event => {
-    if (contact?.id === event.pointerId) update(contact,event);
-  });
-  listen(element,"pointerup",event => {
-    if (contact?.id === event.pointerId) finish(event);
-  });
-  for (const name of ["pointercancel","lostpointercapture"]) listen(element,name,event => {
-    if (contact?.id === event.pointerId) finish();
-  });
-  listen(element,"click",event => {
+    },options);
+  },{signal});
+  element.addEventListener("click",event => {
     if (!suppress || event.detail === 0) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     suppress = false;
-  },true);
+  },{signal,capture:true});
   signal.addEventListener("abort",() => finish(),{once:true});
   return () => finish();
 }

@@ -1,3 +1,4 @@
+import {mountTouchSlider} from "../../ports/web/slider.mjs";
 import {createWindowGroup, showAlert} from "../../ports/web/windows.mjs";
 import {createTextDocument} from "../../ports/web/text-document.mjs";
 import {mountTextEditor} from "../../ports/web/text-editor.mjs";
@@ -111,6 +112,7 @@ export function mountStudio(root: HTMLElement) {
       input.valueAsNumber = strength.valueAsNumber / 100;
       output.textContent = strength.value + "%";
     }
+    const slider = mountTouchSlider(input);
     input.oninput = () => {
       strength.valueAsNumber = Math.round(input.valueAsNumber * 100);
       strength.dispatchEvent(new Event("input"));
@@ -120,7 +122,7 @@ export function mountStudio(root: HTMLElement) {
     button("Done",close);
     element.append(output);
     element.addEventListener("keydown", (e: KeyboardEvent) => shortcut(e,close));
-    return {focus: () => input.focus()};
+    return {focus: () => input.focus(), destroy:slider.destroy};
   }};
   function tools() { windows.show("tools",utility); }
   function alert(destructive: boolean) {
