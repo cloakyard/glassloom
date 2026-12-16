@@ -95,27 +95,30 @@ def replay_touch(exe, out):
         ranges = Ranges(hwnd, out, SLIDER, STEPPER, GAUGE)
         finger = Finger(hwnd)
 
-        def expect(stage, value):
+        # The stepper suppresses default mouse focus. A tap must preserve
+        # the slider's keyboard focus just like the existing mouse replay.
+        def expect(stage, value, focus=SLIDER):
             # Win32 input is queued. A successful injection does not mean that
             # the next GPUI frame has reached the retained UIA providers yet.
             deadline = time.monotonic() + 3
             while True:
                 ranges.record(stage)
                 values = [row["value"] for row in ranges.history[stage].values()]
-                if values == [value] * 3:
+                focused = [name for name, row in ranges.history[stage].items() if row["focused"]]
+                if values == [value] * 3 and focused == ([focus] if focus else []):
                     print(f"Touch {stage} {values}", flush=True)
                     return
                 if time.monotonic() >= deadline:
-                    raise RuntimeError(f"{stage} expected {value}, got {values}")
+                    raise RuntimeError(f"{stage} expected {value}, focus {focus}, got {values}, {focused}")
                 time.sleep(.05)
 
         try:
-            expect("initial", 50)
+            expect("initial", 50, None)
             finger.move(105, 77)
-            expect("pending", 50)
+            expect("pending", 50, None)
             finger.move(105, 25)
             finger.release()
-            expect("vertical", 50)
+            expect("vertical", 50, None)
             finger.move(180, 77)
             finger.move(255, 77)
             expect("preview", 80)
@@ -140,7 +143,7 @@ def replay_touch(exe, out):
     events = [line for line in (out / "app.log").read_text().splitlines()
               if line.startswith(("slider ", "stepper ", "edit "))]
     expected = ["edit true", "slider 80", "slider 50", "edit false",
-                "stepper 55", "stepper 60", "stepper 55", "edit true", "slider 20", "edit false"]
+                "stepper 55", "slider 60", "stepper 55", "edit true", "slider 20", "edit false"]
     if events != expected:
         raise RuntimeError(f"Unexpected touch callback sequence {events}")
     (out / "touch.json").write_text(json.dumps(dict(
