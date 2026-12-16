@@ -84,6 +84,15 @@ static void record(NSView *view) {
         if ([node.accessibilityRole isEqual:NSAccessibilityCheckBoxRole]) {
             item[@"enabled"] = @(node.isAccessibilityEnabled);
         }
+        if ([node.accessibilityRole isEqual:NSAccessibilityRadioGroupRole]) {
+            NSMutableArray *choices = [NSMutableArray array];
+            for (NSView *choice in node.subviews) {
+                if (!choice.isAccessibilityElement) continue;
+                [choices addObject:@[choice.accessibilityLabel, @(choice.isAccessibilityEnabled),
+                                     choice.accessibilityValue]];
+            }
+            item[@"choices"] = choices;
+        }
         if ([node.accessibilityRole isEqual:NSAccessibilityMenuItemRole]) {
             item[@"height"] = @(NSHeight(node.frame));
             item[@"enabled"] = @(node.isAccessibilityEnabled);

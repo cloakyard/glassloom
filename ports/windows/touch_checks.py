@@ -14,6 +14,7 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "scripts"))
 import calendar_touch
 import rows_touch
+import targets_touch
 
 ROOT = REPO / "evidence/interaction/touch/windows"
 MENU = json.loads((REPO / "reference/interaction/menu-touch.json").read_text())
@@ -182,7 +183,8 @@ def verify_collection(folder, gestures, check):
             check_coast(folder, stage, previous, events[0])
         commands.extend(callbacks)
     log = (folder/"app.log").read_text().splitlines()
-    actual = [line for line in log if line.startswith(name + " ")]
+    prefix = "playback" if name == "touch_targets" else name
+    actual = [line for line in log if line.startswith(prefix + " ")]
     assert actual == commands and len(states) == len(gestures), (actual, commands)
     print(name, len(states), "UIA states,", len(actual), "callbacks")
 
@@ -191,6 +193,7 @@ def verify(root):
     verify_collection(root/"calendar", calendar_touch.GESTURES, calendar_touch.verify)
     verify_collection(root/"rows", list(rows_touch.gestures(desktop=True)),
                       lambda stage, state, expected: rows_touch.verify(stage, state, expected, windows=True))
+    verify_collection(root/"touch_targets", list(targets_touch.gestures()), targets_touch.verify_windows)
     verify_menu(root/"menu")
     for name, stages, check, data, prefix, events in (
         ("splits", SPLITS, check_split, "ranges.json", ("column ", "row "),

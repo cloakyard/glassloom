@@ -10,6 +10,7 @@ import tempfile
 
 import calendar_touch
 import rows_touch
+import targets_touch
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "target/appkit-touch"
@@ -117,6 +118,7 @@ SPLITS = [
 
 MENU = json.loads((ROOT / "reference/interaction/menu-touch.json").read_text())
 STUDIES = {"ranges": RANGES, "switch": SWITCH, "splits": SPLITS, "menu": MENU,
+           "touch_targets": list(targets_touch.samples()),
            "calendar": list(calendar_touch.samples()), "rows": list(rows_touch.samples(desktop=True))}
 
 
@@ -124,7 +126,7 @@ def parse_log(name, steps, lines):
     frames = []
     events = []
     for line in lines:
-        if line.startswith(("sample ", "edit ", "slider ", "stepper ", "column ", "row ", "switch change ", "menu choose ", "calendar ", "rows ")):
+        if line.startswith(("sample ", "edit ", "slider ", "stepper ", "column ", "row ", "switch change ", "menu choose ", "playback ", "calendar ", "rows ")):
             events.append(line)
         elif line.startswith("ax "):
             index = len(frames)
@@ -151,12 +153,15 @@ def verify(name, frames):
                         "Current strength": "AXLevelIndicator"},
              "switch": {"Soundings": "AXCheckBox"},
              "splits": {COLUMN: "AXSplitter", ROW: "AXSplitter"},
-             "menu": {"Layers": "AXMenuButton"}, "calendar": {}, "rows": {}}[name]
+             "menu": {"Layers": "AXMenuButton"}, "calendar": {}, "rows": {}, "touch_targets": {}}[name]
     for index, (frame, step) in enumerate(zip(frames, steps)):
         action, value, *callbacks = step
         if frame["action"] != list(action) or frame["callbacks"] != callbacks:
             raise ValueError((name, index, action, callbacks, frame))
         nodes = frame["accessibility"]
+        if name == "touch_targets":
+            targets_touch.verify_mac(index, nodes, value)
+            continue
         if name == "rows":
             rows_touch.verify(index, nodes, value)
             if action[0] == "still" and nodes != frames[index-1]["accessibility"]:

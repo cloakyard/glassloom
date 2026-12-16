@@ -9,7 +9,7 @@ import comtypes.client
 
 from components import Ranges
 from desktop import desktop
-from touch_checks import COLUMN, MENU, ROW, calendar_touch, rows_touch, check_split, check_switch, verify
+from touch_checks import COLUMN, MENU, ROW, calendar_touch, rows_touch, targets_touch, check_split, check_switch, verify
 from touch_input import Finger
 from window_pixels import client_image
 
@@ -229,6 +229,22 @@ def menu(exe, out):
     sequence(exe, out, MENU, "Glass menu")
 
 
+def touch_targets(exe, out):
+    sequence(exe, out, list(targets_touch.samples()), "Playback settings", [((4, 4), (242, 244, 245))])
+    frames = json.loads((out/"observations.json").read_text())["states"]
+    history = {}
+    for frame in frames:
+        settings = {}
+        for node in frame["automation"]["controls"]:
+            if "toggle" in node or "range" in node or "selected" in node:
+                name = node["name"]
+                if name in settings:
+                    raise ValueError(("duplicate setting", name))
+                settings[name] = {k: v for k, v in node.items() if k not in ("name", "rect")}
+        history[frame["state"]] = settings
+    (out/"touch_targets.json").write_text(json.dumps(history, indent=2) + "\n")
+
+
 def rows(exe, out):
     sequence(exe, out, list(rows_touch.samples(desktop=True)), "Field recordings", [((4, 4), (242, 244, 245))])
     frames = json.loads((out/"observations.json").read_text())["states"]
@@ -275,7 +291,8 @@ if __name__ == "__main__":
     parser.add_argument("out", type=Path)
     args = parser.parse_args()
     errors = []
-    for name, replay in [("splits", splits), ("switch", switch), ("menu", menu), ("calendar", calendar), ("rows", rows)]:
+    for name, replay in [("splits", splits), ("switch", switch), ("menu", menu), ("calendar", calendar),
+                         ("rows", rows), ("touch_targets", touch_targets)]:
         try:
             replay(args.examples / (name + ".exe"), args.out / name)
         except Exception:
