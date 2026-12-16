@@ -241,7 +241,7 @@ export function rowMenu(grid, actions, signal) {
     if (restore) grid.focus({preventScroll: true});
   }
   function open(row, x, y, touch = false) {
-    const commands = actions(row.item);
+    const commands = actions(row.item, {touch});
     if (!commands?.length) return false;
     close(false);
     for (const {label, disabled, run} of commands) {

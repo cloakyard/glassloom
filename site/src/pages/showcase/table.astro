@@ -34,7 +34,7 @@ import "../../../../ports/web/layout.css";
         <small id="diagnostic" role="status" hidden></small>
       </div>
     </div>
-    <p>Drag a header divider to resize a column. Use Shift to select a range. Touch and hold a row for actions, right-click it or press Shift + F10.</p>
+    <p>Drag a header divider to resize a column. Use Shift to select a range. Touch and hold a row to add it to your selection or select a range. Open row actions with a right-click or Shift + F10.</p>
     <p>In manual order, drag the striped handle at the end of a row. Swipe elsewhere to scroll. You can also choose Move up or Move down from the row actions, or use Alt + ↑ or ↓. Hold a drag near an edge to scroll. Escape cancels the move.</p>
     <div class="air-page-actions">
       <a href="/showcase/studies/#table-rows">Desktop recordings</a>
@@ -114,7 +114,7 @@ import "../../../../ports/web/layout.css";
     table.update(items, {sort: null});
     report();
   }
-  function actions({id}: Release) {
+  function actions({id}: Release, {touch}: {touch: boolean}) {
     const parent = items.find(row => row.children?.some(child => child.id === id));
     const before = (parent?.children ?? items)[0].id;
     const commands = [
@@ -122,6 +122,14 @@ import "../../../../ports/web/layout.css";
       {label: "Move to top", disabled: id === before,
         run: () => manual(moveTableRow(items, {row: id, parent: parent?.id, before}))},
     ];
+    if (touch) {
+      const {selection, cursor} = table.value;
+      commands.push({
+        label: selection.includes(id) ? "Remove from selection" : "Add to selection",
+        run: () => table.select(id, {toggle: true}),
+      });
+      if (cursor) commands.push({label: "Select range", run: () => table.select(id, {extend: true})});
+    }
     if (!table.value.sort) {
       for (const direction of [-1, 1]) commands.push({
         label: direction < 0 ? "Move up" : "Move down",

@@ -72,11 +72,15 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
     input?.sync();
   }
   function pick(id, event) {
+    select(id, {toggle: event.ctrlKey || event.metaKey, extend: event.shiftKey});
+  }
+  // Row actions can use the same anchor and ID checks as modified clicks.
+  function select(id, {toggle = false, extend = false} = {}) {
+    if (signal.aborted) return false;
     const index = reader.indexOf(id), from = reader.indexOf(anchor);
-    if (index < 0) return;
-    const additive = multiple && (event.ctrlKey || event.metaKey);
-    if (!additive) selected.clear();
-    if (multiple && event.shiftKey && from >= 0) {
+    if (index < 0) return false;
+    if (!multiple || !toggle) selected.clear();
+    if (multiple && extend && from >= 0) {
       for (let i = Math.min(from, index); i <= Math.max(from, index); i++) selected.add(reader.itemAt(i).id);
     } else {
       if (!selected.delete(id)) selected.add(id);
@@ -85,6 +89,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
     cursor = id;
     syncSelection();
     changed();
+    return true;
   }
   function reveal(id) {
     const i = reader.indexOf(id);
@@ -399,7 +404,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
   coarse.addEventListener("change",() => setDensity(density),{signal});
   display();
   return {
-    update, toggleColumn, adjacentMove, moveBy, setDensity,
+    update, select, toggleColumn, adjacentMove, moveBy, setDensity,
     get value() { return value(); },
     get ids() { return model.rows.map(row => row.id); },
     destroy() {

@@ -83,6 +83,27 @@ export async function checkTableTouch(browser) {
     assert(await menu.isHidden());
     const result = {tap:await selection(),cancellations,held:"Fields",moved:await order(),
       moveGrip:handle,rowHeight:sizes[1][1],disclosure:sizes[2],grip:sizes[3]};
+    // Use the reordered projection (2, 4, 3), including its range anchor.
+    const selected = () => body.locator('[aria-selected="true"]').evaluateAll(rows => rows.map(r => r.dataset.key));
+    async function action(id,name) {
+      const point = await position(id);
+      const contact = {pointerType:"touch",pointerId:19,isPrimary:true,
+        clientX:point.x,clientY:point.y,bubbles:true};
+      await row(id).dispatchEvent("pointerdown",contact);
+      await menu.waitFor();
+      await row(id).dispatchEvent("pointerup",contact);
+      await menu.getByRole("menuitem",{name,exact:true}).tap();
+      assert(await menu.isHidden());
+      return selected();
+    }
+    const add = await action(3,"Add to selection");
+    const remove = await action(3,"Remove from selection");
+    const range = await action(2,"Select range");
+    assert.deepEqual([add,remove,range],[["2","3"],["2"],["2","4","3"]]);
+    assert.equal(await order(),result.moved);
+    await row(2).tap({position:{x:106,y:12}});
+    assert.deepEqual(await selected(),["2"]);
+    result.selection = {add,remove,range};
     // Real browser input routing for scrolling and release, in addition to
     // deterministic DOM pointer cancellation on all engines.
     if (browser.browserType().name() === "chromium") {

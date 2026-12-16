@@ -112,12 +112,14 @@ export async function checkTableConsumer(page, src) {
     [[{row: "z", parent: null, before: "b"}], ["g", "z", "a", "b"]]);
   assert.deepEqual(await page.evaluate(() => {
     const {table, host} = window.inventory;
+    const rejected = !table.select("c",{extend:true}) && !table.select("removed",{toggle:true});
+    const preserved = table.value.selection;
     const hidden = table.toggleColumn("label"), last = table.toggleColumn("n");
     table.destroy();
     const clean = host.childElementCount === 0;
     host.remove();
     delete window.inventory;
-    return [hidden, last, clean];
-  }), [true, false, true]);
+    return [rejected, preserved, hidden, last, clean, table.select("g")];
+  }), [true, ["z"], true, false, true, false]);
   return {rows: 10000, builtThroughJump: result.jump[1], rowHeights: [result.density[0],result.density[5]], editorSelection: result.retained.slice(2, 4)};
 }
