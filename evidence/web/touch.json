@@ -35,6 +35,30 @@
       "outside": true,
       "commandSwitch": true
     },
+    "dividers": {
+      "cancelled": [
+        "second",
+        "escape",
+        "lost",
+        "cancel",
+        "blur",
+        "resize",
+        "reverse"
+      ],
+      "mirroredColumn": 165,
+      "inspector": 224,
+      "table": [
+        206,
+        172,
+        145
+      ],
+      "screen": {
+        "gripOffset": 19,
+        "columns": 145,
+        "rows": 328,
+        "pageScroll": true
+      }
+    },
     "emulated": {
       "sliderCommits": [
         80
@@ -83,6 +107,24 @@
       ],
       "outside": true,
       "commandSwitch": true
+    },
+    "dividers": {
+      "cancelled": [
+        "second",
+        "escape",
+        "lost",
+        "cancel",
+        "blur",
+        "resize",
+        "reverse"
+      ],
+      "mirroredColumn": 165,
+      "inspector": 224,
+      "table": [
+        206,
+        172,
+        145
+      ]
     }
   },
   "webkit": {
@@ -120,6 +162,24 @@
       ],
       "outside": true,
       "commandSwitch": true
+    },
+    "dividers": {
+      "cancelled": [
+        "second",
+        "escape",
+        "lost",
+        "cancel",
+        "blur",
+        "resize",
+        "reverse"
+      ],
+      "mirroredColumn": 165,
+      "inspector": 224,
+      "table": [
+        206,
+        172,
+        145
+      ]
     }
   }
 }

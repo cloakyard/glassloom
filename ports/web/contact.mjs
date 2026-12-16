@@ -47,7 +47,8 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
     if (begin(event) === false || signal.aborted) return;
     const listeners = new AbortController();
     contact = {id:event.pointerId, x:event.clientX, y:event.clientY, dx:0, dy:0, axis:null, listeners};
-    if (capture) element.setPointerCapture(contact.id);
+    // Only real pointer streams have a browser capture target.
+    if (capture && event.isTrusted) element.setPointerCapture(contact.id);
     // Only the active control needs global listeners, even in a long list.
     const options = {signal:listeners.signal, capture:true};
     const interrupt = () => finish();

@@ -1,10 +1,11 @@
+import {bindContact} from "./contact.mjs";
+
 // The inspector sizes its trailing pane. A split sizes its leading pane.
 // A captured drag always uses the original pointer offset, even at a limit.
 export function bindDivider(divider, {horizontal = true, trailing = false, pane,
-  min, step, range, resize, commit = () => {}, signal}) {
+  min, step, range, resize, begin = () => {}, commit = () => {}, signal}) {
   const options = {signal};
   const direction = () => (horizontal && divider.matches(":dir(rtl)") ? -1 : 1) * (trailing ? -1 : 1);
-  const coordinate = event => horizontal ? event.clientX : event.clientY;
   const arrows = horizontal ? ["ArrowLeft", "ArrowRight"] : ["ArrowUp", "ArrowDown"];
   let drag;
   divider.tabIndex = 0;
@@ -12,36 +13,64 @@ export function bindDivider(divider, {horizontal = true, trailing = false, pane,
   divider.setAttribute("aria-orientation", horizontal ? "vertical" : "horizontal");
   divider.setAttribute("aria-controls", pane.id);
   divider.setAttribute("aria-valuemin", String(min));
-  function finish(cancel) {
+  function rollback() {
     if (!drag) return;
-    const {id, original, start} = drag;
+    const {original,start} = drag;
     drag = undefined;
-    if (divider.hasPointerCapture(id)) divider.releasePointerCapture(id);
-    if (cancel) resize(original);
-    else if (start !== range().current) commit(range().current);
+    divider.removeAttribute("data-dragging");
+    if (range().current !== start) resize(original);
   }
-  const cancel = () => finish(true);
-  divider.addEventListener("keydown", event => {
-    if (event.defaultPrevented) return;
-    if (drag) {
-      if (event.key !== "Escape") return;
+  const cancel = bindContact(divider, {
+    signal,
+    begin(event) {
       event.preventDefault();
-      cancel();
-      return;
-    }
+      divider.removeAttribute("data-keyboard");
+      divider.focus({preventScroll:true});
+      if (signal.aborted) return false;
+      begin();
+      const {current, preferred} = range();
+      drag = {start:current, original:preferred, sign:direction(), touch:event.pointerType === "touch"};
+    },
+    move({axis,dx,dy}) {
+      if (!drag) return;
+      if (direction() !== drag.sign) return rollback();
+      // Wait for an intentional touch drag on the resize axis. Let the
+      // browser scroll or zoom across the divider without changing its size.
+      if (drag.touch && axis !== (horizontal ? "x" : "y")) return;
+      const target = drag.start + drag.sign * (horizontal ? dx : dy);
+      const {current, limit, min:lower = min} = range();
+      const value = Math.max(lower, Math.min(limit, target));
+      if (current !== value) {
+        divider.toggleAttribute("data-dragging",true);
+        resize(value === drag.start ? drag.original : value);
+      }
+    },
+    end() {
+      if (!drag) return;
+      const {start} = drag;
+      drag = undefined;
+      divider.removeAttribute("data-dragging");
+      const {current} = range();
+      if (start !== current) commit(current);
+    },
+    cancel:rollback,
+  });
+  divider.addEventListener("keydown", event => {
+    if (event.defaultPrevented || drag) return;
     if (event.metaKey || event.altKey || event.ctrlKey) return;
-    const {current, limit} = range();
+    const {current, limit, min:lower = min} = range();
     const index = arrows.indexOf(event.key);
     let value;
-    if (event.key === "Home") value = min;
+    if (event.key === "Home") value = lower;
     else if (event.key === "End") value = limit;
     else if (index >= 0) value = current + (index ? step : -step) * direction();
     else return;
     event.preventDefault();
     // Firefox can keep :focus-visible off after a pointer drag.
     divider.toggleAttribute("data-keyboard", true);
-    value = Math.max(min, Math.min(limit, value));
+    value = Math.max(lower, Math.min(limit, value));
     if (value === current) return;
+    begin();
     resize(value);
     commit(value);
   }, options);
@@ -49,31 +78,6 @@ export function bindDivider(divider, {horizontal = true, trailing = false, pane,
     divider.removeAttribute("data-keyboard");
     cancel();
   }, options);
-  divider.ownerDocument.defaultView.addEventListener("blur", cancel, options);
-  divider.addEventListener("pointerdown", event => {
-    if (event.button !== 0 || drag || !event.isPrimary) return;
-    event.preventDefault();
-    divider.removeAttribute("data-keyboard");
-    divider.focus({preventScroll: true});
-    divider.setPointerCapture(event.pointerId);
-    const {current, preferred} = range();
-    drag = {id: event.pointerId, origin: coordinate(event), start: current, original: preferred, sign: direction()};
-  }, options);
-  function move(event) {
-    if (drag?.id !== event.pointerId) return;
-    const target = drag.start + drag.sign * (coordinate(event) - drag.origin);
-    const {current, limit} = range();
-    const value = Math.max(min, Math.min(limit, target));
-    if (current !== value) resize(value === drag.start ? drag.original : value);
-  }
-  divider.addEventListener("pointermove", move, options);
-  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
-    divider.addEventListener(type, event => {
-      if (drag?.id !== event.pointerId) return;
-      if (type === "pointerup") move(event);
-      finish(type !== "pointerup");
-    }, options);
-  }
   return cancel;
 }
 
@@ -121,7 +125,10 @@ export function mountSplitPanes(root, {axis = "horizontal", min = 0, secondMin =
   const cancel = bindDivider(divider, {horizontal, pane: first, min, step, signal: events.signal,
     range: () => ({current, preferred, limit}), resize, commit: onResize});
   const observer = new ResizeObserver(([entry]) => {
-    span = horizontal ? entry.contentRect.width : entry.contentRect.height;
+    const next = horizontal ? entry.contentRect.width : entry.contentRect.height;
+    if (span === next) return;
+    cancel();
+    span = next;
     layout();
   });
   observer.observe(root);

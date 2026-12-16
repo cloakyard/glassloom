@@ -95,7 +95,12 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
     else if (i === reader.count - 1) input.scroll(body.scrollHeight);
     else if (top + rowHeight > body.scrollTop + body.clientHeight) input.scroll(top + rowHeight - body.clientHeight);
   }
+  const dividers = [];
+  function stopResizing() {
+    for (const cancel of dividers) cancel();
+  }
   function display() {
+    stopResizing();
     input.cancel();
     menu?.close();
     prune();
@@ -211,6 +216,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
   }
   function buildHeader() {
     grips?.abort();
+    dividers.length = 0;
     grips = new AbortController();
     const {signal} = grips;
     header.replaceChildren();
@@ -238,24 +244,25 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
         grip.setAttribute("aria-label", "Resize " + column.label);
         cell.append(grip);
         let start;
-        const begin = () => { start = slots; };
-        grip.addEventListener("pointerdown", begin, {signal});
-        grip.addEventListener("keydown", event => { if (event.key !== "Escape") begin(); }, {signal});
-        bindDivider(grip, {pane: cell, min: column.min, step: 8, signal,
+        dividers.push(bindDivider(grip, {pane: cell, min: column.min, step: 8, signal,
+          begin() { start = slots; },
           range: () => ({...limits(slots, i), current: slots[i].width, preferred: slots[i].width}),
           resize(width) {
             const {min, limit} = limits(start, i);
             slots = resize(start, i, Math.max(min, Math.min(limit, width)));
             layout();
           },
-          commit() { remember(columns, slots); changed(); }});
+          commit() { remember(columns, slots); changed(); }}));
       }
       header.append(cell);
     }
     layout();
   }
   function toggleColumn(id) {
-    if (signal.aborted || !toggle(columns, slots, id)) return false;
+    if (signal.aborted) return false;
+    // Never persist temporary widths when rebuilding a header mid-drag.
+    stopResizing();
+    if (!toggle(columns, slots, id)) return false;
     const focused = header.contains(grid.getRootNode().activeElement);
     buildHeader();
     display();
@@ -323,6 +330,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
     const size = cellSize(next);
     density = next;
     if (size === reader.cellSize) return;
+    stopResizing();
     input.cancel();
     menu?.close();
     const keepCursor = grid.getRootNode().activeElement === grid && reader.get(cursor);
@@ -366,8 +374,12 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
     }
   }, {signal});
   grid.addEventListener("keydown", keydown, {signal});
+  let lastWidth = available();
   const observer = new ResizeObserver(() => {
-    slots = fit(columns, available());
+    if (lastWidth === available()) return;
+    stopResizing();
+    lastWidth = available();
+    slots = fit(columns, lastWidth);
     layout();
   });
   observer.observe(grid);

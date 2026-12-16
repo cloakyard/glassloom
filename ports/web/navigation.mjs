@@ -295,7 +295,13 @@ export function mountInspector(root, {opener, panel, divider, done, min = 164, w
     event.preventDefault();
     setShown(false);
   }, options);
-  const observer = new ResizeObserver(layout);
+  let lastWidth = root.clientWidth;
+  const observer = new ResizeObserver(() => {
+    if (lastWidth === root.clientWidth) return;
+    lastWidth = root.clientWidth;
+    cancel();
+    layout();
+  });
   observer.observe(root);
   layout();
   return {open: () => setShown(true), dismiss: () => setShown(false), get shown() { return shown; },

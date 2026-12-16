@@ -6,7 +6,7 @@ const views = ["Dawn", "Noon", "Dusk"];
 <Frame title="Split workspace" description="Resize a landscape preview and a notebook, then compare both dividers with the recorded SwiftUI views.">
   <header class="air-page-intro">
     <h1>Split workspace</h1>
-    <p class="air-page-lede">Choose a view of the lake and write a note. Drag either divider to make room. Switch views and your draft stays with the scene.</p>
+    <p class="air-page-lede">Choose a view of the lake and write a note. Drag either divider to make room. On a touchscreen, use the handle in the middle. Switch views and your draft stays with the scene.</p>
   </header>
   <noscript>Enable JavaScript to try both dividers.</noscript>
   <div id="study" hidden>
@@ -207,6 +207,12 @@ const views = ["Dawn", "Noon", "Dusk"];
   textarea { flex: 1; resize: none; padding: 4px; font: inherit; color: inherit; border: 0; background: transparent; min-height: 42px; min-width: 0; }
   .actions, .actions label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .actions { margin-top: 16px; }
+  @media (any-pointer: coarse) {
+    #workspace #library { padding-inline-end: 14px; }
+    #preview { padding-bottom: 24px; }
+    #detail #editor { padding-top: 22px; }
+    #next, .actions :is(button, label, input[type=number]) { min-height: 44px; }
+  }
   #renderer { margin-inline-start: auto; }
   #renderer, p { color: var(--air-ink-secondary); }
   h2 { font-size: 1.4rem; line-height: 1.25; margin: 0; }

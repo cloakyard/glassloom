@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {checkDividers} from "./test-divider-touch.mjs";
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
 
 const url = name => new URL("/showcase/"+name+"/",process.env.SITE_URL || "http://localhost:4321").href;
@@ -217,6 +218,7 @@ export async function checkTouch(browser) {
     result.slider = await slider(page);
     result.calendar = await calendar(page);
     result.menus = await menus(page);
+    result.dividers = await checkDividers(page,chromium);
     if (chromium) result.emulated = await touchscreen(browser,errors);
     assert.deepEqual(errors,[]);
   } finally { await page.close(); }

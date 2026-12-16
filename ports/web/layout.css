@@ -367,7 +367,7 @@
   inset-inline-start: -6px;
   width: 12px;
   cursor: col-resize;
-  touch-action: none;
+  touch-action: pan-y pinch-zoom;
   user-select: none;
   z-index: 1;
 }
@@ -399,15 +399,46 @@
 .gl-splitter {
   position: relative;
   background: var(--gl-rule, light-dark(#e5e5e5, #393939));
-  touch-action: none;
+  touch-action: pan-y pinch-zoom;
   user-select: none;
   outline: none;
   z-index: 1;
 }
+.gl-splitter[aria-orientation=horizontal] { touch-action: pan-x pinch-zoom; }
 .gl-splitter::before { content: ""; position: absolute; }
 .gl-splitter[aria-orientation=vertical]::before { inset: 0 -3px; cursor: col-resize; }
 .gl-splitter[aria-orientation=horizontal]::before { inset: -3px 0; cursor: row-resize; }
 .gl-splitter:is(:focus-visible, [data-keyboard])::before { background: var(--gl-focus, #007aff66); }
+/* Keep the rule at one pixel. Only the center grip reaches into a
+   neighboring pane by 22px, leaving the rest of its controls accessible. */
+@media (any-pointer: coarse) {
+  .gl-inspector > [role=separator] { width: 24px; inset-inline-start: -12px; }
+  .gl-splitter[aria-orientation=vertical]::before { inset-inline: -12px; }
+  .gl-splitter[aria-orientation=horizontal]::before { inset-block: -12px; }
+  .gl-splitter::after, .gl-inspector > [role=separator]::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    box-sizing: border-box;
+    height: 44px;
+    width: 44px;
+    border: solid transparent;
+    border-width: 6px 20px;
+    border-radius: 22px;
+    background: light-dark(#526070, #c0c9d4) content-box;
+    cursor: col-resize;
+  }
+  .gl-splitter[aria-orientation=horizontal]::after {
+    border-width: 20px 6px;
+    cursor: row-resize;
+  }
+  .gl-inspector > [role=separator]::before { width: 24px; border-inline-width: 10px; }
+  .gl-splitter[data-dragging]::after, .gl-inspector > [role=separator][data-dragging]::before {
+    background-color: Highlight;
+  }
+}
 /* Chromium snaps grid edges to whole CSS pixels even at 2×. Start the
    rule and the adjacent pane on an integer, then paint the half pixel. */
 @media (min-resolution: 2dppx) {
@@ -512,7 +543,6 @@
 .gl-table-grid[data-comfortable] .gl-table-grip {
   inset-inline-end: -12px;
   width: 24px;
-  touch-action: pan-y pinch-zoom;
 }
 .gl-table-grid:focus-visible { outline: none; }
 .gl-table-grid:focus-visible .gl-table-header { outline: 2px solid var(--gl-table-accent); outline-offset: -2px; }
@@ -574,7 +604,7 @@
   inset-inline-end: -4px;
   z-index: 1;
   width: 9px;
-  touch-action: none;
+  touch-action: pan-y pinch-zoom;
   cursor: col-resize;
 }
 .gl-table-grip:is(:focus-visible, [data-keyboard]) { outline: 2px solid var(--gl-table-accent); outline-offset: -2px; }

@@ -18,6 +18,9 @@ async function measure(page, folder) {
   const board = page.locator("#benchmark");
   await board.scrollIntoViewIfNeeded();
   await board.evaluate(el => {
+    // Firefox can stop at a fractional scroll limit. Align the document
+    // and the rule to the same pixel grid before capturing the board.
+    window.scrollTo({top:Math.floor(window.scrollY),behavior:"instant"});
     const {x, y} = el.getBoundingClientRect();
     el.style.position = "relative";
     el.style.left = Math.round(x) - x + "px";

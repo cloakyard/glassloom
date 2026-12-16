@@ -55,6 +55,7 @@ import "../../../../ports/web/layout.css";
 </Frame>
 <script>
   import {mountLazyPicker} from "../../../../ports/web/collections.mjs";
+  import {mountTouchSlider} from "../../../../ports/web/slider.mjs";
   import {mountInspector} from "../../../../ports/web/navigation.mjs";
   import {mountSurface, scrollEdgeLayer, shapeLayer} from "../../../../ports/web/surface.mjs";
   import shader from "../../../../shaders/glass.wgsl?raw";
@@ -134,7 +135,8 @@ import "../../../../ports/web/layout.css";
     return picker;
   }
   let picker = mount();
-  mountInspector(layout, {opener: get("details"), panel: get("panel"), divider: get("divider"),
+  const slider = mountTouchSlider(strength);
+  const inspector = mountInspector(layout, {opener: get("details"), panel: get("panel"), divider: get("divider"),
     done: get("done"), onChange: surface.invalidate});
   const goTop = () => picker.reader.scrollTo(items[0].id, "start");
   get("top").addEventListener("click", goTop);
@@ -158,6 +160,13 @@ import "../../../../ports/web/layout.css";
   opaque.addEventListener("change", () => {
     strength.disabled = opaque.checked;
     surface.invalidate();
+  });
+  window.addEventListener("pagehide", event => {
+    if (event.persisted) return;
+    slider.destroy();
+    inspector.destroy();
+    picker.destroy();
+    surface.destroy();
   });
 </script>
 <style>
@@ -196,4 +205,7 @@ import "../../../../ports/web/layout.css";
   .tools { justify-content: space-between; margin-block: 16px; }
   p, #renderer { color: var(--air-ink-secondary); }
   .air-page-actions { margin-top: 32px; }
+  @media (any-pointer: coarse) {
+    .tools :is(button, label, select), #panel :is(button, input[type=range]) { min-height: 44px; }
+  }
 </style>
