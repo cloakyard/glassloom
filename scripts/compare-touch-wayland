@@ -10,6 +10,7 @@ if [[ ${1:-} == --rows ]]; then
 elif [[ ${1:-} == --edit ]]; then
     GLASS_TOUCH_EDIT=$(python3 -B scripts/edit_touch.py)
     export GLASS_TOUCH_EDIT
+    export GLASS_REPLAY_TIMEOUT=65s
     shift
 elif [[ ${1:-} == --targets ]]; then
     GLASS_TOUCH_TARGETS=$(python3 -B scripts/targets_touch.py)
@@ -57,7 +58,7 @@ SWAY
         coproc KEYS { exec "$2"; }
         read -r -t 8 ready <&"${KEYS[0]}"
         [[ "$ready" == ready ]]
-        timeout 30s "$1"
+        timeout "${GLASS_REPLAY_TIMEOUT:-30s}" "$1"
     ' replay "$binary" "$keyboard" > "$dir/report.json" 2>"$dir/events.log" || {
         tail -n 25 "$dir/events.log" "$dir/sway.log" >&2
         exit 1

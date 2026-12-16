@@ -87,8 +87,10 @@ impl Replay {
                 doc.set_text("One\nTwo\nThree\nFour\nFive\nSix\nSeven\nEight\nNine", cx);
                 doc.select_utf16(0..0, cx);
             }),
-            "visible" => note.update(cx, |doc, cx| {
-                assert_eq!(doc.selection_utf16(), 0..0, "scroll moved the caret");
+            "visible" | "edge" | "rest" => note.update(cx, |doc, cx| {
+                if event[0] == "visible" {
+                    assert_eq!(doc.selection_utf16(), 0..0, "scroll moved the caret");
+                }
                 assert_eq!(
                     doc.character_index_for_point(point(px(32.), px(146.)), w, cx),
                     Some(event[1].as_u64().unwrap() as usize)
@@ -135,7 +137,7 @@ impl Replay {
         if self
             .sequence
             .get(step + 1)
-            .is_some_and(|s| s[0][0] == "hold")
+            .is_some_and(|s| matches!(s[0][0].as_str(), Some("hold" | "edge" | "rest")))
         {
             return self.hold(Instant::now() + Duration::from_millis(650), w, cx);
         }
@@ -198,7 +200,39 @@ pub fn open(cx: &mut App, steps: &str) {
             [["visible", 8], "search 10 10"],
             [["down", 42, 146], "search 10 10"],
             [["hold", 42, 146], "route 8 13"],
-            [["up", 42, 146], "route 8 13"]
+            [["up", 42, 146], "route 8 13"],
+        ])
+        .as_array()
+        .unwrap()
+        .clone(),
+    );
+    sequence.extend(
+        json!([
+            // Hold the end handle beyond the field without repeated moves.
+            // Reverse past the fixed byte, then roll back the range and scroll.
+            [["down", 69, 158], "route 8 13"],
+            [["move", 340, 260], "route 8 33"],
+            [["edge", 24], "route 8 44"],
+            [["move", 22, 84], "route 8 19"],
+            [["edge", 0], "route 0 8"],
+            [["down", 130, 166, 2], "route 8 13"],
+            [["up", 130, 166, 2], "route 8 13"],
+            [["up", 22, 84], "route 8 13"],
+            [["rest", 8], "route 8 13"],
+            // The original long press can also scroll. On release the
+            // selection and visible rows must stay put.
+            [["down", 42, 166], "route 8 13"],
+            [["hold", 42, 166], "route 14 18"],
+            [["move", 340, 260], "route 14 33"],
+            [["edge", 24], "route 14 44"],
+            [["up", 340, 260], "route 14 44"],
+            [["rest", 24], "route 14 44"],
+            // A programmatic change while a frame is pending must win.
+            [["down", 64, 222], "route 14 44"],
+            [["move", 22, 84], "route 14 19"],
+            [["longer"], "route 0 0"],
+            [["cancel", 22, 84], "route 0 0"],
+            [["rest", 0], "route 0 0"]
         ])
         .as_array()
         .unwrap()

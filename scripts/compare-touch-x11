@@ -10,6 +10,7 @@ if [[ ${1:-} == --rows ]]; then
 elif [[ ${1:-} == --edit ]]; then
     GLASS_TOUCH_EDIT=$(python3 -B scripts/edit_touch.py)
     export GLASS_TOUCH_EDIT
+    export GLASS_REPLAY_TIMEOUT=65s
     shift
 elif [[ ${1:-} == --targets ]]; then
     GLASS_TOUCH_TARGETS=$(python3 -B scripts/targets_touch.py)
@@ -36,7 +37,7 @@ for scale in 1 1.25 1.5 2; do
     mkdir -m700 "$dir"
     HOME="$dir" XDG_RUNTIME_DIR="$dir" GPUI_X11_SCALE_FACTOR=$scale \
         xvfb-run -a -s '-screen 0 1920x1280x24 -nolisten tcp' dbus-run-session -- \
-        bash -ec 'timeout 30s "$1" --x11 > "$HOME/report.json"' replay "$binary" \
+        bash -ec 'timeout "${GLASS_REPLAY_TIMEOUT:-30s}" "$1" --x11 > "$HOME/report.json"' replay "$binary" \
         > "$dir/events.log" 2>&1 || {
             tail -n 28 "$dir/events.log" >&2
             exit 1
