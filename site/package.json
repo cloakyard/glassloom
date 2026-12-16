@@ -18,17 +18,21 @@
     "test:docs": "node scripts/test-docs.mjs",
     "test:web": "node scripts/test-web.mjs",
     "test:web-consumer": "node scripts/test-web-consumer.mjs",
-    "test:showcase": "node scripts/test-showcase.mjs"
+    "test:showcase": "node scripts/test-showcase.mjs",
+    "build:offline": "node scripts/build-offline.mjs",
+    "test:offline": "node scripts/test-offline.mjs"
   },
   "dependencies": {
     "@astrojs/starlight": "0.43.3",
     "astro": "7.5.1"
   },
   "devDependencies": {
+    "esbuild": "0.28.2",
     "github-slugger": "2.0.0",
     "mdast-util-from-markdown": "2.1.0",
     "mdast-util-to-string": "4.0.0",
     "playwright": "1.66.0",
+    "ultrahtml": "1.7.0",
     "wrangler": "4.173.1"
   },
   "overrides": {

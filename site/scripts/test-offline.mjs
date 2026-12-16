@@ -1,0 +1,105 @@
+import assert from "node:assert/strict";
+import {mkdtemp,rm} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {pathToFileURL} from "node:url";
+import {chromium,firefox,webkit} from "playwright";
+import {buildOffline} from "./build-offline.mjs";
+import {disableGlassAPIs} from "./opaque-rendering.mjs";
+
+async function exercise(page,name,live) {
+  const el = selector => page.locator(selector);
+  const tap = selector => el(selector).tap();
+  if (name === "palette" && live) {
+    await page.waitForFunction(() => !document.querySelector("#glass").disabled);
+    await tap("#glass");
+  }
+  const status = {web:"#render-status",palette:"#mode"}[name] ?? "#renderer";
+  const expected = live ? "WebGL 2" : name === "palette" ? "Lens off" : "Opaque";
+  await page.waitForFunction(([id,text]) => document.querySelector(id)?.textContent.includes(text),[status,expected]);
+  switch (name) {
+  case "shapes":
+    await page.getByRole("button",{name:"All nine"}).tap();
+    assert.equal(await el(".sample:visible").count(),9);
+    await tap("#tuning summary");
+    assert.equal(await el("#highlight").isEnabled(),live);
+    if (live) {
+      await el("#highlight").tap({position:{x:16,y:20}});
+      assert(Number(await el("#highlight").inputValue()) < 100);
+      await tap("#restore");
+      assert.equal(await el("#highlight-value").textContent(),"100%");
+    }
+    break;
+  case "almanac":
+    await tap("#arrival .gl-calendar-forward");
+    await el('#arrival [data-date="2024-02-29"]').tap({position:{x:2,y:2}});
+    assert.equal(await el("#arrival-date").innerText(),"2024-02-29");
+    break;
+  case "web":
+    await el("#volume").tap({position:{x:5,y:12}});
+    assert.equal(await el("#volume").getAttribute("aria-valuetext"),"0%");
+    break;
+  case "studio":
+    await tap("#new");
+    await page.getByRole("textbox",{name:"Title"}).fill("Cedar");
+    await page.getByRole("button",{name:"Save",exact:true}).tap();
+    assert.match(await el("#saved1").innerText(),/Cedar/);
+    break;
+  case "notebook":
+    await el("#commands button").first().tap();
+    await page.getByRole("menu").waitFor();
+    break;
+  case "table":
+    await tap("#genre");
+    assert.equal(await el("#genre").innerText(),"Show Genre");
+    break;
+  case "palette":
+    await tap("#edit");
+    await page.getByRole("dialog",{name:"Tint",exact:true}).waitFor();
+    break;
+  default:
+    assert.fail("Missing offline interaction for "+name);
+  }
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1),name);
+}
+
+async function check(engine,directory,names) {
+  const live = engine === chromium;
+  const browser = await engine.launch(live ? {args:["--use-angle=swiftshader","--enable-unsafe-swiftshader"]} : {});
+  try {
+    const page = await browser.newPage({hasTouch:true,offline:true,viewport:{width:390,height:844},
+      isMobile:engine !== firefox,deviceScaleFactor:2});
+    page.setDefaultTimeout(12000);
+    // Replay the two null adapter responses observed on Android. Other engines
+    // exercise the same files without a graphics context.
+    if (live) await page.addInitScript(() => Object.defineProperty(navigator,"gpu",{
+      value:{requestAdapter:async () => null},
+    }));
+    else await page.addInitScript(disableGlassAPIs);
+    const errors = [], requests = [];
+    page.on("pageerror",error => errors.push(error.message));
+    page.on("request",r => requests.push(r.url()));
+    for (const name of names) {
+      const file = pathToFileURL(join(directory,name+".html")).href;
+      await page.goto(file);
+      try {
+        await exercise(page,name,live);
+        assert.deepEqual(errors,[]);
+        // Firefox does not emit a request for the local document itself.
+        assert.equal(page.url(),file);
+        assert.deepEqual(requests.splice(0).filter(url => url !== file),[]);
+      } catch (error) {
+        console.error(engine.name(),name,errors,requests,await page.locator("#mode,#renderer,#render-status").allTextContents());
+        throw error;
+      }
+    }
+    console.log(engine.name(),names.length,"offline touch demos passed",live ? "WebGL 2" : "opaque");
+  } finally { await browser.close(); }
+}
+
+const temp = await mkdtemp(join(tmpdir(),"glassloom-offline-"));
+try {
+  const directory = join(temp,"demos");
+  const names = await buildOffline(directory);
+  for (const engine of [chromium,firefox,webkit]) await check(engine,directory,names);
+} finally { await rm(temp,{recursive:true,force:true}); }
