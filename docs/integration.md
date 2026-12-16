@@ -232,7 +232,7 @@ When working in the repository itself, rerun `./scripts/prepare` after updating.
 
 An [open menu](#add-a-glass-menu) takes the contact immediately. Elsewhere a stationary contact becomes a left-button press and release when the finger lifts. Once movement exceeds 8 logical pixels, the slider, switch or divider under the starting point can claim a drag along its axis. Otherwise, the enclosing view receives pixel scrolling along the dominant axis. The first scroll includes the distance already travelled. A second finger cancels the gesture until all contacts lift.
 
-Pen and mouse events keep their existing handling. A mouse press, lost pointer capture, window deactivation or a DPI change interrupts the touch edit. Hold a row for 500 ms to request its context menu. Pinch gestures and momentum scrolling remain open. See [the linked range replay](#replay-linked-range-input) for the Windows test procedure.
+Pen and mouse events keep their existing handling. A mouse press, lost pointer capture, window deactivation or a DPI change interrupts the touch edit. Hold a row for 500 ms to request its context menu. A fast swipe in a [scroll view](#scroll-with-direct-touch) can continue after lift. Pinch gestures remain open. See [the linked range replay](#replay-linked-range-input) for the Windows test procedure.
 
 To exercise the [switch](../evidence/interaction/touch/windows/switch/toggle.json), [split panes](../evidence/interaction/touch/windows/splits/ranges.json), [menu](../evidence/interaction/touch/windows/menu/observations.json), [calendar](../evidence/interaction/touch/windows/calendar/calendar.json) and [Field Recordings example](../evidence/interaction/touch/windows/rows/rows.json), use the same [Windows test desktop](#replay-windows-layout-and-range-controls). Leave it idle while the driver injects touch, pointer and keyboard input and reads UI Automation.
 
@@ -1443,9 +1443,17 @@ For a column, pass the viewport height to `vertical`, the viewport width to `con
 
 Run the [scroll example](../crates/glassloom/examples/scroll_glass.rs) with `cargo run --locked -p glassloom --example scroll_glass` on Mac, `cargo run --locked -p glassloom --features windows-glass --example scroll_glass` on Windows, or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example scroll_glass` on Linux. Scroll horizontally over the upper capsules and vertically over the lower ones. The [scene](../crates/glassloom/examples/scroll_glass/scene.rs) shows how to hold glass in place while content moves underneath. The [wheel study](research.md#wheel-input-behind-glass) measures direction, timing and the three materials.
 
-Give each nested viewport its own reader and stable element ID. With `content`, a child consumes an aligned wheel event whenever it can move, including the step that reaches its edge. The next event in that direction can move the parent. When the pointer is over a perpendicular child and the dominant axis of a precise diagonal matches the parent, the parent moves by twice that component, up to its scroll limit. Equal components select the vertical axis.
+Give each nested viewport its own reader and stable element ID. With either `content` or `items`, a child consumes an aligned wheel event whenever it can move, including the step that reaches its edge. The next event in that direction can move the parent. When the pointer is over a perpendicular child and the dominant axis of a precise diagonal matches the parent, the parent moves by twice that component, up to its scroll limit. Equal components select the vertical axis.
 
 Append `-- --nested` to the scroll example for a vertical page, or `-- --horizontal-page` for a horizontal page. Scroll over the left capsule (vertical column), the right capsule (horizontal row) and the exposed page at the right. Compare the resulting offsets with the [SwiftUI wheel study](research.md#nested-wheel-routing).
+
+### Scroll with direct touch
+
+Keep the reader alive across renders and use a different reader for each child. Lists, tables and lazy grids use the same routing as ordinary content. A vertical drag over a horizontal strip can scroll the page. A drag along the strip stays horizontal even if the finger crosses into a different control.
+
+A fast swipe can coast after lift. A touch during motion stops the page without activating the control under the finger. A new tap after the page stops activates it normally. Pause briefly before lifting for a precise stop. Using the wheel, pressing a key or resizing the window interrupts momentum. Leave the operating system in charge of trackpad momentum.
+
+Run `scripts/compare-touch-wayland --nested` and `scripts/compare-touch-x11 --nested` to check the [painted positions](research.md#touch-momentum-and-nested-scrolling). The replays need Sway or Xvfb respectively and a working Vulkan device. The Windows procedure uses the [Field Recordings example](../crates/glassloom/examples/rows.rs) to compare the scrollbar with UI Automation.
 
 ## Add a glass button
 
