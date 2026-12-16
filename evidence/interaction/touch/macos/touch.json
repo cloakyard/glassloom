@@ -2,8 +2,8 @@
   "source": "Simulated direct contacts sent to GPUIView",
   "macOS": "26.7.3",
   "arch": "arm64",
-  "revision": "c7b022baea34aea7a4a861d783cf8fc5d1a35a20",
-  "run": "49777742512",
+  "revision": "aa75b510f447911b256f4d8ac9bdff9f8bc1621f",
+  "run": "49786464861",
   "studies": {
     "ranges": [
       {
@@ -2355,6 +2355,934 @@
             ],
             "value": 48,
             "vertical": 0
+          }
+        }
+      }
+    ],
+    "menu": [
+      {
+        "action": [
+          "initial"
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Layers": {
+            "focused": false,
+            "role": "AXMenuButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          180,
+          90
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Layers": {
+            "focused": false,
+            "role": "AXMenuButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          180,
+          90
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Currents": {
+            "enabled": false,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Depth contours": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Layers": {
+            "focused": false,
+            "role": "AXMenuButton",
+            "value": null
+          },
+          "Reset view": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Soundings": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          180,
+          170
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Currents": {
+            "enabled": false,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Depth contours": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Layers": {
+            "focused": false,
+            "role": "AXMenuButton",
+            "value": null
+          },
+          "Reset view": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Soundings": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          180,
+          170
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Currents": {
+            "enabled": false,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Depth contours": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Layers": {
+            "focused": false,
+            "role": "AXMenuButton",
+            "value": null
+          },
+          "Reset view": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Soundings": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          180,
+          247
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Currents": {
+            "enabled": false,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Depth contours": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Layers": {
+            "focused": false,
+            "role": "AXMenuButton",
+            "value": null
+          },
+          "Reset view": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Soundings": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          180,
+          247
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Currents": {
+            "enabled": false,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Depth contours": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Layers": {
+            "focused": false,
+            "role": "AXMenuButton",
+            "value": null
+          },
+          "Reset view": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Soundings": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          180,
+          132
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Currents": {
+            "enabled": false,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Depth contours": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Layers": {
+            "focused": false,
+            "role": "AXMenuButton",
+            "value": null
+          },
+          "Reset view": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Soundings": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "cancel",
+          180,
+          132
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Currents": {
+            "enabled": false,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Depth contours": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Layers": {
+            "focused": false,
+            "role": "AXMenuButton",
+            "value": null
+          },
+          "Reset view": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Soundings": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          180,
+          132
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Currents": {
+            "enabled": false,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Depth contours": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Layers": {
+            "focused": false,
+            "role": "AXMenuButton",
+            "value": null
+          },
+          "Reset view": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Soundings": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          180,
+          220
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Currents": {
+            "enabled": false,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Depth contours": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Layers": {
+            "focused": false,
+            "role": "AXMenuButton",
+            "value": null
+          },
+          "Reset view": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Soundings": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          180,
+          220
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Currents": {
+            "enabled": false,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Depth contours": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Layers": {
+            "focused": false,
+            "role": "AXMenuButton",
+            "value": null
+          },
+          "Reset view": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Soundings": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          180,
+          220
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Currents": {
+            "enabled": false,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Depth contours": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Layers": {
+            "focused": false,
+            "role": "AXMenuButton",
+            "value": null
+          },
+          "Reset view": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Soundings": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          180,
+          220
+        ],
+        "callbacks": [
+          "menu choose Soundings"
+        ],
+        "accessibility": {
+          "Layers": {
+            "focused": false,
+            "role": "AXMenuButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          180,
+          90
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Layers": {
+            "focused": false,
+            "role": "AXMenuButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          180,
+          90
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Currents": {
+            "enabled": false,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Depth contours": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Layers": {
+            "focused": false,
+            "role": "AXMenuButton",
+            "value": null
+          },
+          "Reset view": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Soundings": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          180,
+          132
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Currents": {
+            "enabled": false,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Depth contours": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Layers": {
+            "focused": false,
+            "role": "AXMenuButton",
+            "value": null
+          },
+          "Reset view": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Soundings": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          180,
+          272,
+          2
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Currents": {
+            "enabled": false,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Depth contours": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Layers": {
+            "focused": false,
+            "role": "AXMenuButton",
+            "value": null
+          },
+          "Reset view": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Soundings": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          180,
+          132
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Currents": {
+            "enabled": false,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Depth contours": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Layers": {
+            "focused": false,
+            "role": "AXMenuButton",
+            "value": null
+          },
+          "Reset view": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Soundings": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          180,
+          272,
+          2
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Currents": {
+            "enabled": false,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Depth contours": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Layers": {
+            "focused": false,
+            "role": "AXMenuButton",
+            "value": null
+          },
+          "Reset view": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Soundings": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          40,
+          180
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Currents": {
+            "enabled": false,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Depth contours": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Layers": {
+            "focused": false,
+            "role": "AXMenuButton",
+            "value": null
+          },
+          "Reset view": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Soundings": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          40,
+          180
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Layers": {
+            "focused": false,
+            "role": "AXMenuButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          180,
+          90
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Layers": {
+            "focused": false,
+            "role": "AXMenuButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          180,
+          90
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Currents": {
+            "enabled": false,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Depth contours": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Layers": {
+            "focused": false,
+            "role": "AXMenuButton",
+            "value": null
+          },
+          "Reset view": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Soundings": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          180,
+          145
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Currents": {
+            "enabled": false,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Depth contours": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Layers": {
+            "focused": false,
+            "role": "AXMenuButton",
+            "value": null
+          },
+          "Reset view": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Soundings": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          180,
+          145
+        ],
+        "callbacks": [
+          "menu choose Depth contours"
+        ],
+        "accessibility": {
+          "Layers": {
+            "focused": false,
+            "role": "AXMenuButton",
+            "value": null
           }
         }
       }
