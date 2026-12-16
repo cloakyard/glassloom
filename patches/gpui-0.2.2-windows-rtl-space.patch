@@ -1,0 +1,39 @@
+--- a/src/platform/windows/direct_write.rs
++++ b/src/platform/windows/direct_write.rs
+@@ -562,4 +562,6 @@
+             let mut utf8_offset = 0usize;
+             let mut utf16_offset = 0u32;
++            let rtl = !text.is_ascii()
++                && unicode_bidi::get_base_direction(text) == unicode_bidi::Direction::Rtl;
+             let text_layout = {
+                 let first_run = &font_runs[0];
+@@ -586,7 +588,5 @@
+                 // character is RTL. Keep the unconstrained line anchored
+                 // at x = 0 so GPUI can align it to its final content box.
+-                if !text.is_ascii()
+-                    && unicode_bidi::get_base_direction(text) == unicode_bidi::Direction::Rtl
+-                {
++                if rtl {
+                     format.SetReadingDirection(DWRITE_READING_DIRECTION_RIGHT_TO_LEFT)?;
+                     format.SetTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING)?;
+@@ -659,8 +659,19 @@
+                 width: 0.0,
+             };
++            // Trailing alignment excludes end-of-line whitespace. In an RTL
++            // paragraph those advances hang off the left of the layout.
++            // Include them in the origin so the first visual cell starts at
++            // zero. The renderer already counts them in the line width.
++            let origin_x = if rtl && text.ends_with(char::is_whitespace) {
++                let mut metrics = DWRITE_TEXT_METRICS::default();
++                text_layout.GetMetrics(&mut metrics)?;
++                metrics.widthIncludingTrailingWhitespace - metrics.width
++            } else {
++                0.0
++            };
+             text_layout.Draw(
+                 Some(&renderer_context as *const _ as _),
+                 &text_renderer.0,
+-                0.0,
++                origin_x,
+                 0.0,
+             )?;
