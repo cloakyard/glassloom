@@ -1482,11 +1482,15 @@ The [15 pointer states](../reference/interaction/splits.steps) include a miss 6 
 | X11 and Wayland at 2×, [light](../evidence/interaction/splits/linux/light/results.json) and [dark](../evidence/interaction/splits/linux/dark/results.json) | 0 pt | 0 pt |
 | X11 and Wayland at 1×, both appearances | 0.5 pt | 0.5 pt |
 
+On [macOS 26.7.3](https://github.com/cloakyard/glassloom/actions/runs/49777742512), a separate Accessibility client operated the public examples. In the [nested layout](../evidence/interaction/splits/macos/accessibility/splits.json), setting the outer width to 201 pt left focus on the row divider. Mirroring placed the leading pane on the right. An accessibility increment grew it to 209 pt and Left Arrow grew it to 217 pt. The inner divider moved with its parent and still accepted Down Arrow.
+
+The [inspector](../evidence/interaction/splits/macos/accessibility/scroll_bars.json) narrowed from 280 to 199 pt in a 360 pt window. Restoring the window to 720 pt recovered the 280 pt preference. Escape returned focus to Details. Reopening restored the saved 219 pt width and focused Done. Across 40 observations the client checked focus and value notifications, both axes and the seven-point grip positions to within half a point. Screen reader speech requires a separate run.
+
 The [Wayland](../evidence/interaction/splits/linux/wayland-touch.json) and [X11](../evidence/interaction/splits/linux/x11-touch.json) contact replays include a nested, mirrored split. Changing direction during a 248 pt preview restored the committed 208 pt width. A fresh leftward drag grew the leading pane on the right to 240 pt. Right reduced it to 232 pt. Changing the trailing minimum temporarily constrained the pane to 231 pt. Restoring the previous limit recovered the 232 pt preference. Moving the container during a subsequent drag also discarded the preview. The app received six committed sizes across all 45 steps in each run.
 
 The [grader](../scripts/verify-splits.py) measures each pane boundary and checks that the rule is continuous and one point thick. It excludes the Mac window buttons from the solid panel check. The 252 images include 180 shared pointer frames and 72 additional Linux frames. Linux used llvmpipe. Across all eight Linux runs, AT-SPI exposed two named separators with distinct limits. Up changed the row height by 8 pt, Right left that height alone, Home and End reached the limits, and Tab moved focus to the column divider. Two AT-SPI value changes resized the left pane to 156 pt and the top pane to 120 pt. Both changes appeared in the captured pixels.
 
-Run `./scripts/compare-splits` on a 2× Mac and `./scripts/compare-linux --splits` with `GLASS_APPEARANCE=light` and `dark`. These are settled positions. Live drag timing, native keyboard behavior, spoken output, automatic persistence, resizing the parent, nested interaction and higher Windows display scales remain open.
+Run `./scripts/compare-splits` on a 2× Mac and `./scripts/compare-linux --splits` with `GLASS_APPEARANCE=light` and `dark`. These image comparisons measure settled positions. Live drag timing, keyboard parity with SwiftUI, spoken output, persistence across launches and higher Windows display scales remain open.
 
 ### Desktop glass button
 

@@ -160,6 +160,8 @@ export const sources = [
   { path: "evidence/web/atlas.json", file: "web-atlas", label: "Atlas tab centers, chart bounds and glass changes on the Web" },
   { path: "evidence/interaction/ranges/windows/touch/touch.json", file: "windows-touch", label: "Windows touch, mouse and keyboard callback sequence" },
   { path: "evidence/interaction/ranges/windows/touch/ranges.json", file: "windows-touch-controls", label: "Windows UI Automation during touch input and simulated DPI changes" },
+  { path: "evidence/interaction/splits/macos/accessibility/splits.json", file: "appkit-nested-splits", label: "macOS Accessibility focus and adjustments in nested and mirrored panes" },
+  { path: "evidence/interaction/splits/macos/accessibility/scroll_bars.json", file: "appkit-inspector", label: "macOS Accessibility focus and width changes through inspector resize and dismissal" },
   { path: "evidence/interaction/touch/macos/touch.json", file: "appkit-touch", label: "AppKit slider, stepper, gauge, switch and splitter states during simulated direct touch" },
   { path: "evidence/interaction/touch/windows/splits/ranges.json", file: "windows-split-touch", label: "Windows divider positions and focus through touch previews, rollback and resize" },
   { path: "evidence/interaction/touch/windows/switch/toggle.json", file: "windows-switch-touch", label: "Windows switch state and focus through touch, mouse, keyboard and accessibility actions" },

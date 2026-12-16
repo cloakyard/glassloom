@@ -3,6 +3,8 @@ export function readingLinks(html) {
   return html
     .replaceAll('href="../evidence/interaction/ranges/windows/touch/touch.json"', 'href="/source/windows-touch.txt"')
     .replaceAll('href="../evidence/interaction/ranges/windows/touch/ranges.json"', 'href="/source/windows-touch-controls.txt"')
+    .replaceAll('href="../evidence/interaction/splits/macos/accessibility/splits.json"', 'href="/source/appkit-nested-splits.txt"')
+    .replaceAll('href="../evidence/interaction/splits/macos/accessibility/scroll_bars.json"', 'href="/source/appkit-inspector.txt"')
     .replaceAll('href="../evidence/interaction/touch/macos/touch.json"', 'href="/source/appkit-touch.txt"')
     .replaceAll('href="../evidence/interaction/touch/windows/splits/ranges.json"', 'href="/source/windows-split-touch.txt"')
     .replaceAll('href="../evidence/interaction/touch/windows/switch/toggle.json"', 'href="/source/windows-switch-touch.txt"')

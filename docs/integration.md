@@ -54,7 +54,7 @@ In a development checkout, run `./scripts/prepare` before building. The GPUI vie
 
 GPUI tracks the contact by its AppKit identity across events. Positions are logical points in the view, independent of backing scale. A stationary tap activates on release. After 8 pt of movement, a slider, switch or divider can claim its own axis. A swipe across that axis scrolls the parent. A second contact cancels the edit. Wait for both fingers to lift before starting another drag.
 
-To repeat the [66 recorded states](../evidence/interaction/touch/macos/touch.json) on a Mac with Xcode, Rust and Python 3, run `./scripts/compare-touch-appkit` in a graphical session. Keep the example windows in front. The runner links a test helper into the ranges, switch and split examples. It feeds simulated samples to the AppKit responder and records accessibility values and callbacks in `target/appkit-touch`. This exercises the control code from the view onwards. Physical delivery, trackpad behavior and VoiceOver announcements require separate checks.
+To repeat the [88 recorded states](../evidence/interaction/touch/macos/touch.json) on a Mac with Xcode, Rust and Python 3, run `./scripts/compare-touch-appkit` in a graphical session. Keep the example windows in front. The runner links a test helper into the ranges, switch and split examples. It feeds simulated samples to the AppKit responder and records accessibility values and callbacks in `target/appkit-touch`. Run `./scripts/compare-touch-appkit --check-recorded` with Python 3 on any desktop to check the saved actions, roles, values and callbacks. Physical delivery, trackpad behavior and VoiceOver announcements require separate checks.
 
 ## Add the crate to an app
 
@@ -925,7 +925,7 @@ Reproduce the [stack comparison](research.md#stack-spacing-and-layer-order) with
 
 ## Resize two panes
 
-In the [Web workspace](../site/src/pages/showcase/splits.astro), an outer split sets the width of the view list. An inner split controls the preview height. Use [mountSplitPanes](../ports/web/panes.mjs) on a bounded box with two children. Save the preferred size after a user change so a temporary clamp in a narrow parent cannot replace it. The inspector uses the same pointer capture and keyboard behavior.
+In the [Web workspace](../site/src/pages/showcase/splits.astro), an outer split sets the width of the view list. An inner split controls the preview height. Use [mountSplitPanes](../ports/web/panes.mjs) on a bounded box with two children. Save the preferred size after a user change so a temporary clamp in a narrow parent cannot replace it. The inspector uses the same pointer capture and keyboard behavior. During a touch drag, an arrow key discards the provisional width and steps from the saved one. Lifting the finger afterwards has no effect.
 
 Use `GlassSplitView::horizontal` for a sidebar and detail view. Use `GlassSplitView::vertical` to put a preview above notes. Each pane accepts any GPUI element. The split fills its parent, so give the parent a definite size.
 
@@ -950,6 +950,8 @@ A stable ID keeps the leading size while the split stays mounted. Without an ini
 On `dev`, pass `.layout_direction(GlassLayoutDirection::RightToLeft)` to place the leading pane on the right. Its saved width moves with it. A physical Left arrow moves the rule left, so the right pane grows. An accessibility increment always grows the leading pane. A vertical split keeps the preview above the notes in either direction. Press **R** in the [nested example](../crates/glassloom/examples/splits.rs) to try it.
 
 During a drag the view previews the new size. In the 0.1 development API, `.on_resize` fires once on release if the displayed size changed. It previously fired during movement. Escape, focus loss or contact cancellation discards the preview. Moving or resizing the parent along the split axis also cancels the drag, as does changing the axis, layout direction or limits. The previous preference survives, including equal sharing. Keyboard and accessibility changes still commit immediately.
+
+On a Mac with Xcode, Rust and Python 3, run `./scripts/compare-split-access` from a graphical session with Accessibility permission. Keep the windows in front. A separate client operates the [nested dividers](../evidence/interaction/splits/macos/accessibility/splits.json) and [resizable inspector](../evidence/interaction/splits/macos/accessibility/scroll_bars.json) through the system Accessibility API. It checks focus, range limits, grip positions and notifications. Run `./scripts/compare-split-access --check-recorded` on any desktop to check the saved observations.
 
 On macOS, Windows and the Linux preview, the divider has a 44 × 44 pt touch target at the center of the 1 pt rule. The 7 pt mouse target stays narrow. Drag along the resize axis to adjust the split. Swipe parallel to the rule to scroll the enclosing view. A second contact cancels the drag.
 
