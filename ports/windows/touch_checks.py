@@ -138,6 +138,34 @@ def verify_menu(folder):
     print("menu", len(frames), "UIA states,", len(actual), "callbacks")
 
 
+def check_coast(folder, stage, previous, action):
+    """Compare the rendered body independently of cached UIA row providers."""
+    def body(name):
+        with Image.open(folder / f"{name}.png") as frame:
+            return frame.convert("RGB").crop((224, 56, 584, 281))
+
+    before, after = body(previous), body(stage)
+    if action[0] == "still":
+        if before.tobytes() != after.tobytes():
+            raise ValueError((stage, "table kept moving after the catch"))
+        return
+
+    # The 225 pt body leaves 3 pt above and below a 60 pt thumb.
+    # At 96 DPI the endpoints are 159 px apart along its track.
+    ys = [y for y in range(after.height) if max(after.getpixel((351, y))) < 175]
+    if len(ys) != 60 or ys[-1] - ys[0] != 59:
+        raise ValueError((stage, "missing or broken scrollbar thumb", ys))
+    if action[0] == "catch":
+        if not 3 < ys[0] < 162:
+            raise ValueError((stage, "thumb did not stop partway", ys[0]))
+    elif ys[0] != (162 if action[3] < 0 else 3):
+        raise ValueError((stage, "thumb did not reach its endpoint", ys[0]))
+    # Ignore the scrollbar itself when checking that the cells moved.
+    cells = (10, 0, 336, after.height)
+    if before.crop(cells).tobytes() == after.crop(cells).tobytes():
+        raise ValueError((stage, "table cells did not move"))
+
+
 def verify_collection(folder, gestures, check):
     name = folder.name
     states = json.loads((folder/f"{name}.json").read_text())
@@ -147,8 +175,11 @@ def verify_collection(folder, gestures, check):
         index += len(events)
         stage = "initial" if index == 1 else f"release-{index - 1}"
         check(stage, states[stage], expected)
-        if events[0][0] == "still" and states[stage] != states[f"release-{index-2}"]:
-            raise ValueError((stage, "scroll continued after catch", states[stage]))
+        if events[0][0] in ("catch", "fling", "still"):
+            previous = f"release-{index-2}"
+            if events[0][0] == "still" and states[stage] != states[previous]:
+                raise ValueError((stage, "rows changed after catch", states[stage]))
+            check_coast(folder, stage, previous, events[0])
         commands.extend(callbacks)
     log = (folder/"app.log").read_text().splitlines()
     actual = [line for line in log if line.startswith(name + " ")]

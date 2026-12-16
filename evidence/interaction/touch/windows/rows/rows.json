@@ -1342,5 +1342,141 @@
       "height": 44,
       "width": 225
     }
+  },
+  "release-128": {
+    "Stations": {
+      "visible": [
+        "Station 01",
+        "Station 02",
+        "Station 03",
+        "Station 04",
+        "Station 05"
+      ],
+      "selected": [
+        "Station 02"
+      ],
+      "height": 44
+    },
+    "Clips": {
+      "visible": [
+        "Clip 17",
+        "Clip 18",
+        "Clip 19",
+        "Clip 20"
+      ],
+      "selected": [],
+      "height": 44,
+      "width": 225
+    }
+  },
+  "release-129": {
+    "Stations": {
+      "visible": [
+        "Station 01",
+        "Station 02",
+        "Station 03",
+        "Station 04",
+        "Station 05"
+      ],
+      "selected": [
+        "Station 02"
+      ],
+      "height": 44
+    },
+    "Clips": {
+      "visible": [
+        "Clip 12",
+        "Clip 13",
+        "Clip 14",
+        "Clip 15"
+      ],
+      "selected": [],
+      "height": 44,
+      "width": 225
+    }
+  },
+  "release-130": {
+    "Stations": {
+      "visible": [
+        "Station 01",
+        "Station 02",
+        "Station 03",
+        "Station 04",
+        "Station 05"
+      ],
+      "selected": [
+        "Station 02"
+      ],
+      "height": 44
+    },
+    "Clips": {
+      "visible": [
+        "Clip 12",
+        "Clip 13",
+        "Clip 14",
+        "Clip 15"
+      ],
+      "selected": [],
+      "height": 44,
+      "width": 225
+    }
+  },
+  "release-131": {
+    "Stations": {
+      "visible": [
+        "Station 01",
+        "Station 02",
+        "Station 03",
+        "Station 04",
+        "Station 05"
+      ],
+      "selected": [
+        "Station 02"
+      ],
+      "height": 44
+    },
+    "Clips": {
+      "visible": [
+        "Clip 01",
+        "Clip 02",
+        "Clip 03",
+        "Clip 04",
+        "Clip 05"
+      ],
+      "selected": [
+        "Clip 04"
+      ],
+      "height": 44,
+      "width": 225
+    }
+  },
+  "release-133": {
+    "Stations": {
+      "visible": [
+        "Station 01",
+        "Station 02",
+        "Station 03",
+        "Station 04",
+        "Station 05"
+      ],
+      "selected": [
+        "Station 03"
+      ],
+      "height": 44
+    },
+    "Clips": {
+      "visible": [
+        "Clip 01",
+        "Clip 02",
+        "Clip 03",
+        "Clip 04",
+        "Clip 05"
+      ],
+      "selected": [
+        "Clip 04"
+      ],
+      "height": 44,
+      "width": 225
+    }
   }
 }
