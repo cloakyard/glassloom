@@ -35,6 +35,9 @@ on:
       - 'crates/glassloom/examples/menu.rs'
       - 'crates/glassloom/examples/calendar.rs'
       - 'scripts/calendar_touch.py'
+      - 'scripts/rows_touch.py'
+      - 'crates/glassloom/examples/rows.rs'
+      - 'crates/glassloom/examples/rows/**'
       - 'crates/glassloom/src/**'
       - 'crates/glassloom/examples/collections*'
       - 'crates/glassloom/examples/collections/**'
@@ -91,7 +94,7 @@ jobs:
         shell: bash
         run: |
           ./scripts/prepare
-          cargo build --locked -p glassloom --features windows-glass --example collections --example adaptive --example paths --example splits --example switch --example menu --example calendar --example stepper --example slider
+          cargo build --locked -p glassloom --features windows-glass --example collections --example adaptive --example paths --example splits --example switch --example menu --example calendar --example rows --example stepper --example slider
       - name: Prepare the Windows recording
         shell: pwsh
         run: |

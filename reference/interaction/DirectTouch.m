@@ -62,6 +62,17 @@ static void record(NSView *view) {
         NSMutableDictionary *item = [@{@"value": node.accessibilityValue ?: [NSNull null],
                                        @"role": node.accessibilityRole,
                                        @"focused": @(node.isAccessibilityFocused)} mutableCopy];
+        if ([node.accessibilityRole isEqual:NSAccessibilityOutlineRole]) {
+            NSArray *rows = node.accessibilityVisibleRows;
+            NSMutableArray *visible = [NSMutableArray array], *selected = [NSMutableArray array];
+            for (id row in rows) {
+                [visible addObject:[row accessibilityLabel]];
+                if ([row isAccessibilitySelected]) [selected addObject:[row accessibilityLabel]];
+            }
+            item[@"visible"] = visible;
+            item[@"selected"] = selected;
+            item[@"height"] = @(NSHeight([rows.firstObject accessibilityFrame]));
+        }
         if ([node.accessibilityRole isEqual:NSAccessibilityCheckBoxRole]) {
             item[@"enabled"] = @(node.isAccessibilityEnabled);
         }

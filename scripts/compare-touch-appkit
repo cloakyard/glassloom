@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 
 import calendar_touch
+import rows_touch
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "target/appkit-touch"
@@ -116,14 +117,14 @@ SPLITS = [
 
 MENU = json.loads((ROOT / "reference/interaction/menu-touch.json").read_text())
 STUDIES = {"ranges": RANGES, "switch": SWITCH, "splits": SPLITS, "menu": MENU,
-           "calendar": list(calendar_touch.samples())}
+           "calendar": list(calendar_touch.samples()), "rows": list(rows_touch.samples())}
 
 
 def parse_log(name, steps, lines):
     frames = []
     events = []
     for line in lines:
-        if line.startswith(("sample ", "edit ", "slider ", "stepper ", "column ", "row ", "switch change ", "menu choose ", "calendar ")):
+        if line.startswith(("sample ", "edit ", "slider ", "stepper ", "column ", "row ", "switch change ", "menu choose ", "calendar ", "rows ")):
             events.append(line)
         elif line.startswith("ax "):
             index = len(frames)
@@ -150,12 +151,15 @@ def verify(name, frames):
                         "Current strength": "AXLevelIndicator"},
              "switch": {"Soundings": "AXCheckBox"},
              "splits": {COLUMN: "AXSplitter", ROW: "AXSplitter"},
-             "menu": {"Layers": "AXMenuButton"}, "calendar": {}}[name]
+             "menu": {"Layers": "AXMenuButton"}, "calendar": {}, "rows": {}}[name]
     for index, (frame, step) in enumerate(zip(frames, steps)):
         action, value, *callbacks = step
         if frame["action"] != list(action) or frame["callbacks"] != callbacks:
             raise ValueError((name, index, action, callbacks, frame))
         nodes = frame["accessibility"]
+        if name == "rows":
+            rows_touch.verify(index, nodes, value)
+            continue
         if name == "calendar":
             calendar_touch.verify(index, nodes, value)
             continue

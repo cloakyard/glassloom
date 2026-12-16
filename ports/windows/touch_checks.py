@@ -13,6 +13,7 @@ from PIL import Image
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "scripts"))
 import calendar_touch
+import rows_touch
 
 ROOT = REPO / "evidence/interaction/touch/windows"
 MENU = json.loads((REPO / "reference/interaction/menu-touch.json").read_text())
@@ -137,23 +138,26 @@ def verify_menu(folder):
     print("menu", len(frames), "UIA states,", len(actual), "callbacks")
 
 
-def verify_calendar(folder):
-    states = json.loads((folder/"calendar.json").read_text())
+def verify_collection(folder, gestures, check):
+    name = folder.name
+    states = json.loads((folder/f"{name}.json").read_text())
     index = 0
     commands = []
-    for events, expected, *callbacks in calendar_touch.GESTURES:
+    for events, expected, *callbacks in gestures:
         index += len(events)
         stage = "initial" if index == 1 else f"release-{index - 1}"
-        calendar_touch.verify(stage, states[stage], expected)
+        check(stage, states[stage], expected)
         commands.extend(callbacks)
     log = (folder/"app.log").read_text().splitlines()
-    actual = [line for line in log if line.startswith("calendar ")]
-    assert actual == commands and len(states) == len(calendar_touch.GESTURES), (actual, commands)
-    print("calendar", len(states), "UIA states,", len(actual), "callbacks")
+    actual = [line for line in log if line.startswith(name + " ")]
+    assert actual == commands and len(states) == len(gestures), (actual, commands)
+    print(name, len(states), "UIA states,", len(actual), "callbacks")
 
 
 def verify(root):
-    verify_calendar(root/"calendar")
+    verify_collection(root/"calendar", calendar_touch.GESTURES, calendar_touch.verify)
+    verify_collection(root/"rows", list(rows_touch.gestures()),
+                      lambda stage, state, expected: rows_touch.verify(stage, state, expected, windows=True))
     verify_menu(root/"menu")
     for name, stages, check, data, prefix, events in (
         ("splits", SPLITS, check_split, "ranges.json", ("column ", "row "),

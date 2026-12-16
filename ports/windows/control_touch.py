@@ -9,7 +9,7 @@ import comtypes.client
 
 from components import Ranges
 from desktop import desktop
-from touch_checks import COLUMN, MENU, ROW, calendar_touch, check_split, check_switch, verify
+from touch_checks import COLUMN, MENU, ROW, calendar_touch, rows_touch, check_split, check_switch, verify
 from touch_input import Finger
 from window_pixels import client_image
 
@@ -211,6 +211,25 @@ def menu(exe, out):
     sequence(exe, out, MENU, "Glass menu")
 
 
+def rows(exe, out):
+    sequence(exe, out, list(rows_touch.samples()), "Field recordings", [((4, 4), (242, 244, 245))])
+    frames = json.loads((out/"observations.json").read_text())["states"]
+    history = {}
+    for frame in frames:
+        controls = frame["automation"]["controls"]
+        result = {}
+        for key, prefix in (("Stations", "Station "), ("Clips", "Clip ")):
+            # A table cell can repeat the row label. Use the full row bounds.
+            items = sorted((n for n in controls if n["name"].startswith(prefix)
+                            and "rect" in n and n["rect"][2] >= (170 if key == "Stations" else 300)),
+                           key=lambda n: n["rect"][1])
+            result[key] = dict(visible=[n["name"] for n in items],
+                               selected=[n["name"] for n in items if n.get("selected")],
+                               height=items[0]["rect"][3] if items else None)
+        history[frame["state"]] = result
+    (out/"rows.json").write_text(json.dumps(history, indent=2) + "\n")
+
+
 def calendar(exe, out):
     sequence(exe, out, list(calendar_touch.samples()), "Glass calendar", [((4, 4), (242, 244, 245))])
     frames = json.loads((out/"observations.json").read_text())["states"]
@@ -230,7 +249,7 @@ if __name__ == "__main__":
     parser.add_argument("out", type=Path)
     args = parser.parse_args()
     errors = []
-    for name, replay in [("splits", splits), ("switch", switch), ("menu", menu), ("calendar", calendar)]:
+    for name, replay in [("splits", splits), ("switch", switch), ("menu", menu), ("calendar", calendar), ("rows", rows)]:
         try:
             replay(args.examples / (name + ".exe"), args.out / name)
         except Exception:
