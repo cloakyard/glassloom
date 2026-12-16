@@ -333,6 +333,55 @@ impl RenderOnce for GlassSplitView {
                 },
             )
             .when(focused, |el| el.bg(rgba(0x007aff66)));
+        #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+        let update_peer = {
+            use crate::slider_access::{Peer, Scale};
+            use crate::value_range::{Adjust, Input};
+            let update = change.clone();
+            let adjust: Adjust = Rc::new(move |input, w, cx| {
+                let action = match input {
+                    Input::Key("up") => Change::Step(8.),
+                    Input::Key("down") => Change::Step(-8.),
+                    Input::Set(n) if (n as f32).is_finite() => Change::Set(px(n as f32)),
+                    _ => return,
+                };
+                update(action, w, cx);
+            });
+            let current = state.clone();
+            let peer_focus = focus.clone();
+            // Key each peer by its split, and report the same clipped strip
+            // used by pointer input. A separate layout box can end up outside
+            // the panes when the strip occupies the full height.
+            let peer = w.with_id(id.clone(), |w| {
+                w.use_keyed_state("glass-split-ax", cx, |w, cx| {
+                    Peer::new(w, cx, peer_focus.clone(), adjust.clone())
+                })
+            });
+            move |bounds: Bounds<Pixels>, w: &mut Window, cx: &mut App| {
+                let s = current.read(cx);
+                let max = limits.constrain(s.span, s.span);
+                let value = f64::from(f32::from(s.position(limits)));
+                let visible = bounds.intersect(&w.content_mask().bounds);
+                let active = peer_focus.is_focused(w) && w.is_window_active();
+                peer.update(cx, |peer, _| {
+                    if let Some(peer) = peer {
+                        peer.update(
+                            &_label,
+                            visible,
+                            Scale::Splitter {
+                                min: limits.first,
+                                max,
+                                travel: axis,
+                            },
+                            value,
+                            max > limits.first,
+                            active,
+                            adjust,
+                        );
+                    }
+                });
+            }
+        };
         let handle = {
             use crate::touch::{self, Capture, Drag};
             use gpui::{HitboxBehavior, size};
@@ -350,7 +399,9 @@ impl RenderOnce for GlassSplitView {
                             w.insert_hitbox(grip, HitboxBehavior::Normal),
                         )
                     },
-                    move |_, (strip, grip), w, _| {
+                    move |_bounds, (strip, grip), w, _cx| {
+                        #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+                        update_peer(_bounds, w, _cx);
                         touch::on_drag(
                             w,
                             axis,
@@ -376,57 +427,6 @@ impl RenderOnce for GlassSplitView {
                         );
                     },
                 )
-                .size_full(),
-            )
-        };
-        #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
-        let handle = {
-            use crate::slider_access::{Peer, Scale};
-            use crate::value_range::{Adjust, Input};
-            let update = change.clone();
-            let adjust: Adjust = Rc::new(move |input, w, cx| {
-                let action = match input {
-                    Input::Key("up") => Change::Step(8.),
-                    Input::Key("down") => Change::Step(-8.),
-                    Input::Set(n) if (n as f32).is_finite() => Change::Set(px(n as f32)),
-                    _ => return,
-                };
-                update(action, w, cx);
-            });
-            let current = state.clone();
-            let peer_focus = focus.clone();
-            handle.child(
-                canvas(
-                    |_, _, _| (),
-                    move |bounds, _, w, cx| {
-                        let peer = w.use_keyed_state("glass-split-ax", cx, |w, cx| {
-                            Peer::new(w, cx, peer_focus.clone(), adjust.clone())
-                        });
-                        let s = current.read(cx);
-                        let max = limits.constrain(s.span, s.span);
-                        let value = f64::from(f32::from(s.position(limits)));
-                        let visible = bounds.intersect(&w.content_mask().bounds);
-                        let active = peer_focus.is_focused(w) && w.is_window_active();
-                        peer.update(cx, |peer, _| {
-                            if let Some(peer) = peer {
-                                peer.update(
-                                    &_label,
-                                    visible,
-                                    Scale::Splitter {
-                                        min: limits.first,
-                                        max,
-                                        travel: axis,
-                                    },
-                                    value,
-                                    max > limits.first,
-                                    active,
-                                    adjust,
-                                );
-                            }
-                        });
-                    },
-                )
-                .absolute()
                 .size_full(),
             )
         };

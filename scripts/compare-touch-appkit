@@ -105,6 +105,9 @@ def verify(name, steps, lines):
             if name == "splits":
                 for label, low, high, vertical in [(COLUMN, 88, 287, True), (ROW, 48, 143, False)]:
                     node = nodes[label]
+                    size = [7, 88] if vertical else [400, 7]
+                    if node["size"] != size:
+                        raise ValueError((action, label, size, node))
                     if (node["role"], node["min"], node["max"], node["vertical"], node["enabled"]) != (
                             "AXSplitter", low, high, vertical, True):
                         raise ValueError((action, label, node))

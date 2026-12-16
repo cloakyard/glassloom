@@ -63,6 +63,7 @@ static void record(NSView *view) {
                                        @"role": node.accessibilityRole,
                                        @"focused": @(node.isAccessibilityFocused)} mutableCopy];
         if ([node.accessibilityRole isEqual:NSAccessibilitySplitterRole]) {
+            item[@"size"] = @[@(NSWidth(node.frame)), @(NSHeight(node.frame))];
             item[@"min"] = node.accessibilityMinValue;
             item[@"max"] = node.accessibilityMaxValue;
             item[@"vertical"] = @(node.accessibilityOrientation == NSAccessibilityOrientationVertical);
@@ -83,7 +84,10 @@ static void perform(NSView *view, NSArray *step) {
     }
     if ([action hasPrefix:@"ax-"]) {
         NSView *node = peers(view)[step[1]];
-        if (!node) abort();
+        if (!node) {
+            NSLog(@"Missing control for %@, present peers %@", step, peers(view).allKeys);
+            abort();
+        }
         if ([action isEqual:@"ax-set"]) [node setAccessibilityValue:step[2]];
         else if ([action isEqual:@"ax-focus"]) [node setAccessibilityFocused:YES];
         else if ([action isEqual:@"ax-inc"] && [node accessibilityPerformIncrement]) return;
