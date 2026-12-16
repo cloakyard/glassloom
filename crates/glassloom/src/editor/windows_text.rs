@@ -73,7 +73,10 @@ impl FieldText {
                     _ => None,
                 });
                 let scale = f64::from(w.scale_factor());
-                let px = |v: gpui::Pixels| f64::from(f32::from(v)) * scale;
+                // UI Automation clients can truncate origin and width
+                // independently. Round the physical edges once, before
+                // taking differences, so adjacent letters share a pixel edge.
+                let px = |v: gpui::Pixels| (f64::from(f32::from(v)) * scale).round();
                 for (i, run) in self.units.runs.iter().enumerate() {
                     let mut node = Node::new(Role::TextRun);
                     let offsets = &self.units.offsets[run.start..=run.end];
