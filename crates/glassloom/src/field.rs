@@ -356,15 +356,8 @@ impl<const M: bool, const L: bool> GlassField<M, L> {
         }
         if mods == Default::default()
             && matches!(key, "left" | "right")
-            && (self.editor.visual_step(&self.layout, key == "right")
-                || (self.editor.selection().is_empty()
-                    && self
-                        .editor
-                        .document
-                        .as_ref()
-                        .is_some_and(|doc| doc.cross_wrap(self.editor.head, key == "right"))))
+            && self.editor.visual_step(&self.layout, key == "right")
         {
-            self.editor.break_group();
             w.prevent_default();
             cx.stop_propagation();
             cx.notify();

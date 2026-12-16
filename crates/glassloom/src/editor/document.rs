@@ -387,20 +387,34 @@ impl Document {
         let n = v.row_at(editor.head);
         let row = &v.rows[n];
         let range = editor.selection();
-        if !row.line.has_visual_order()
-            || range.start < row.range.start
-            || range.end > row.range.end
-        {
+        if range.start < row.range.start || range.end > row.range.end {
             return None;
         }
-        let local = row.local(range.start)..row.local(range.end);
         let trailing = editor.trailing_edge().is_some();
-        let (target, byte, end) = if let Some((i, end)) = row.line.arrow(local, trailing, right) {
+        let local = row.local(range.start)..row.local(range.end);
+        let movement = if row.line.has_visual_order() {
+            row.line.arrow(local, trailing, right)
+        } else if range.is_empty()
+            && editor.head
+                == if right {
+                    row.range.end
+                } else {
+                    row.range.start
+                }
+        {
+            // Even an ordinary LTR line can lead into a reversed run.
+            None
+        } else {
+            return None;
+        };
+        let forward = right != row.line.base_rtl;
+        let (target, byte, end) = if let Some((i, end)) = movement {
             (n, row.range.start + i, end)
-        } else if right != row.line.base_rtl && n + 1 < v.rows.len() {
-            (n + 1, v.rows[n + 1].range.start, false)
-        } else if right == row.line.base_rtl && n > 0 {
-            (n - 1, v.rows[n - 1].range.end, true)
+        } else if let Some(target) = n.checked_add_signed(if forward { 1 } else { -1 })
+            && let Some(next) = v.rows.get(target)
+        {
+            let (i, end) = next.line.boundary(forward);
+            (target, next.range.start + i, end)
         } else {
             (n, editor.head, trailing)
         };
@@ -410,26 +424,6 @@ impl Document {
         Some((byte, end))
     }
 
-    // Both edges of a soft wrap refer to the same byte. Cross that visual
-    // edge before consuming a character, while Shift continues to select text.
-    pub(crate) fn cross_wrap(&self, head: usize, right: bool) -> bool {
-        let mut v = self.0.borrow_mut();
-        if v.rows.is_empty() {
-            return false;
-        }
-        let n = v.row_at(head);
-        let cross = if right {
-            n + 1 < v.rows.len() && v.rows[n].range.end == head && v.rows[n + 1].range.start == head
-        } else {
-            n > 0 && v.rows[n].range.start == head && v.rows[n - 1].range.end == head
-        };
-        if cross {
-            v.upstream = (!right).then_some(head);
-            v.preferred = None;
-            v.reveal = true;
-        }
-        cross
-    }
     pub(crate) fn scroll(&self, delta: Pixels) -> bool {
         let mut v = self.0.borrow_mut();
         let offset = (v.offset - delta).clamp(px(0.), v.limit());

@@ -17,6 +17,20 @@ struct Cell {
     rtl: bool,
 }
 
+impl Cell {
+    fn caret(&self, right: bool) -> (usize, bool) {
+        let trailing = right != self.rtl;
+        (
+            if trailing {
+                self.bytes.end
+            } else {
+                self.bytes.start
+            },
+            trailing,
+        )
+    }
+}
+
 impl std::ops::Deref for TextLine {
     type Target = ShapedLine;
     fn deref(&self) -> &ShapedLine {
@@ -78,6 +92,28 @@ impl TextLine {
 
     pub(super) fn has_visual_order(&self) -> bool {
         !self.cells.is_empty()
+    }
+
+    // The first visible edge in reading order can be inside the logical
+    // line. For example Latin letters can start a continuation of RTL text.
+    pub(super) fn boundary(&self, first: bool) -> (usize, bool) {
+        let right = first == self.base_rtl;
+        let mut visible = self.cells.iter().filter(|c| c.span.start < c.span.end);
+        let cell = if right {
+            visible.next_back()
+        } else {
+            visible.next()
+        };
+        cell.map_or_else(
+            || {
+                if first {
+                    (0, false)
+                } else {
+                    (self.shaped.len() - self.prefix, true)
+                }
+            },
+            |c| c.caret(right),
+        )
     }
 
     // Plain arrows walk the painted graphemes. A selection collapses to
@@ -215,20 +251,14 @@ fn adjacent(cells: &[Cell], x: Pixels, right: bool) -> Option<(usize, bool)> {
     } else {
         cells.partition_point(|c| c.span.start < x).checked_sub(1)?
     };
-    let c = cells.get(i)?;
-    let trailing = right != c.rtl;
-    Some((if trailing { c.bytes.end } else { c.bytes.start }, trailing))
+    Some(cells.get(i)?.caret(right))
 }
 
 fn hit(cells: &[Cell], x: Pixels) -> Option<usize> {
     let i = cells.partition_point(|c| c.span.end <= x);
     let c = cells.get(i).or_else(|| cells.last())?;
     let right = x - c.span.start > c.span.end - x;
-    Some(if right == c.rtl {
-        c.bytes.start
-    } else {
-        c.bytes.end
-    })
+    Some(c.caret(right).0)
 }
 
 fn edge(cells: &[Cell], byte: usize, trailing: bool) -> Option<Pixels> {
