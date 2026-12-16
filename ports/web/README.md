@@ -26,7 +26,7 @@ npm run build:offline -- ../touch-demos
 npm run test:offline
 ```
 
-Each HTML file includes the controls, styles, shaders and license. The nine standalone demos include Settings (`web.html`), Glass shapes, Almanac, Music library (`table.html`), Writing Desk, Field Notes, Palette, the split notebook (`splits.html`) and the scrolling inspector (`scroll-bars.html`). A file previewer may block scripts. Open the file in a browser that permits local JavaScript. The [offline test](../../site/scripts/test-offline.mjs) runs with the network disabled at a 390-pixel viewport. Chromium simulates two declined WebGPU requests and checks WebGL 2. Firefox and WebKit use the opaque fallback. Device policies for local downloads can differ from these tests.
+Each HTML file includes the controls, styles, shaders and license. The ten standalone demos include Settings (`web.html`), Glass shapes, Almanac, Folder browser (`folders.html`), Music library (`table.html`), Writing Desk, Field Notes, Palette, the split notebook (`splits.html`) and the scrolling inspector (`scroll-bars.html`). A file previewer may block scripts. Open the file in a browser that permits local JavaScript. The [offline test](../../site/scripts/test-offline.mjs) runs with the network disabled at a 390-pixel viewport. Chromium simulates two declined WebGPU requests and checks WebGL 2. Firefox and WebKit use the opaque fallback. Device policies for local downloads can differ from these tests.
 
 ### Browser support
 
@@ -185,12 +185,17 @@ const local = {id: "local", name: "Local", children: [inbox, saved]};
 const sections = [{id: "library", name: "Library", items: [local]}];
 const tree = mountTree(document.querySelector("#folders"), {
   sections, expanded: ["local"], selection: "saved",
+  actions(item) {
+    return [{label: "Show details", run: () => showDetails(item.id)}];
+  },
   onChange({selection}) { showFolder(selection); },
 });
 filter.addEventListener("input", () => tree.update(sections, {filter: filter.value}));
 ```
 
 Use unique string IDs across the tree. An update validates the whole hierarchy before changing rows. Each section owns its keyed elements. Filtering shows matching paths and preserves the expansion set for when the filter clears. Closing a branch retains the bound selection and moves the active descendant to a visible ancestor. Removing the selected item selects the first visible row, falling back to the first remaining item if the filter hides everything. `tree.value` returns the selection, expanded IDs and visible IDs. A host update is silent. Call `destroy()` when removing the tree.
+
+Pass `actions(item, {touch})` to offer commands on a hold, right-click or Shift+F10. Each command has a label, a `run` callback and an optional `disabled` flag. The item is the original object supplied by the app. Opening the menu preserves selection. Touch commands are at least 44 CSS pixels tall. Tap one to run it or use the arrow keys and Enter. Escape closes the menu and restores focus. Updating the tree cancels a pending hold and closes the menu.
 
 For editable lists, `mountForEach(container, create, patch)` creates each element once and calls the optional patch function on every update. Use `list.update(items)` to reconcile the order, `list.get(id)` for the existing node and `list.destroy()` to remove the rows. Set draft values in `create` so a later patch does not overwrite an edit. In a `.gl-form`, a `.gl-field` contains a label and a value. A `.gl-group` lets multiple fields share a grid with their siblings. Use `--gl-group-inset` for per-child inline margins.
 
