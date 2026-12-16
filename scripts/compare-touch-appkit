@@ -143,8 +143,7 @@ def parse_log(name, steps, lines):
     return frames
 
 
-def verify(name, frames):
-    steps = STUDIES[name]
+def verify(name, frames, steps):
     if len(frames) != len(steps):
         raise ValueError((name, "expected frames", len(steps), "got", len(frames)))
     roles = {"ranges": {"Glass strength": "AXSlider", "Fine adjustment": "AXIncrementor",
@@ -202,9 +201,14 @@ def main():
     os.chdir(ROOT)
     if args.check_recorded:
         archive = ROOT / "evidence/interaction/touch/macos/touch.json"
-        studies = json.loads(archive.read_text())["studies"]
-        for name in STUDIES:
-            verify(name, studies[name])
+        recording = json.loads(archive.read_text())
+        for name, steps in STUDIES.items():
+            # This archived run predates held row actions. Keep all of its
+            # assertions, without accepting shorter sequences in new runs.
+            if name == "rows" and recording["run"] == "49800363135":
+                steps = list(rows_touch.samples(holds=False))
+                print("Checking the earlier AppKit recording without row holds")
+            verify(name, recording["studies"][name], steps)
         return
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "touch.json").unlink(missing_ok=True)
@@ -223,7 +227,7 @@ def main():
                 subprocess.run([f"target/debug/examples/{name}", "--study"], stdout=log, timeout=35,
                                env=dict(os.environ, GLASSLOOM_APPKIT_REPLAY=sequence), check=True)
             studies[name] = parse_log(name, steps, path.read_text().splitlines())
-            verify(name, studies[name])
+            verify(name, studies[name], steps)
     result = dict(source="Simulated direct contacts sent to GPUIView", macOS=platform.mac_ver()[0],
                   arch=platform.machine(), revision=subprocess.check_output(
                       ["git", "rev-parse", "HEAD"], text=True).strip(),
