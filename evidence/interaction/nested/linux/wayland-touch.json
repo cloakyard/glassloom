@@ -206,6 +206,60 @@
             80
           ],
           3
+        ],
+        [
+          "replaced during momentum",
+          [
+            64,
+            0,
+            80
+          ],
+          3
+        ],
+        [
+          "restored before slop",
+          [
+            64,
+            88,
+            80
+          ],
+          3
+        ],
+        [
+          "old contact rejected",
+          [
+            64,
+            88,
+            80
+          ],
+          3
+        ],
+        [
+          "dismissed during momentum",
+          [
+            64,
+            0,
+            80
+          ],
+          3
+        ],
+        [
+          "tap after dismissal",
+          [
+            64,
+            0,
+            80
+          ],
+          4
+        ],
+        [
+          "new parent gesture",
+          [
+            32,
+            0,
+            80
+          ],
+          4
         ]
       ]
     },
@@ -414,6 +468,60 @@
             80
           ],
           3
+        ],
+        [
+          "replaced during momentum",
+          [
+            64,
+            0,
+            80
+          ],
+          3
+        ],
+        [
+          "restored before slop",
+          [
+            64,
+            88,
+            80
+          ],
+          3
+        ],
+        [
+          "old contact rejected",
+          [
+            64,
+            88,
+            80
+          ],
+          3
+        ],
+        [
+          "dismissed during momentum",
+          [
+            64,
+            0,
+            80
+          ],
+          3
+        ],
+        [
+          "tap after dismissal",
+          [
+            64,
+            0,
+            80
+          ],
+          4
+        ],
+        [
+          "new parent gesture",
+          [
+            32,
+            0,
+            80
+          ],
+          4
         ]
       ]
     }

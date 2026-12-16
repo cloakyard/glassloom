@@ -29,6 +29,8 @@ impl Paint {
 struct Page {
     outer: GlassScrollReader,
     rows: GlassScrollReader,
+    alternate: GlassScrollReader,
+    dismissed: bool,
     columns: GlassScrollReader,
     paint: Paint,
 }
@@ -51,6 +53,23 @@ impl Render for Page {
                 .bg(rgb(if index % 2 == 0 { 0xdce9fe } else { 0xf3f7fe }))
             },
         );
+        // Keep the original reader alive after dismissal, as a tab host
+        // would. A replacement can even reuse the same element ID.
+        let rows = if self.dismissed {
+            let row = self.paint.row.clone();
+            canvas(
+                |_, _, _| (),
+                move |bounds, (), _, _| {
+                    row.set(f32::from(bounds.top()).round() as i32);
+                },
+            )
+            .w(px(240.))
+            .h(px(176.))
+            .flex_none()
+            .into_any_element()
+        } else {
+            rows.into_any_element()
+        };
         let column = self.paint.column.clone();
         let columns = GlassScrollView::horizontal("columns", &self.columns, px(240.)).items(
             5,
@@ -86,6 +105,7 @@ impl Render for Page {
 }
 
 struct Replay {
+    page: Entity<Page>,
     paint: Paint,
     contacts: Stream,
     step: usize,
@@ -243,7 +263,60 @@ impl Replay {
                 send(c.up(1));
                 ("escape", [64, 48, 80])
             }
-            21 => ("blocked fling and tap", [64, 48, 80]),
+            21 => {
+                // Replace the child between the lift and the first frame
+                // of momentum. Neither the saved reader nor its replacement
+                // may receive the old fling.
+                send(c.down(1, 1, 100., 80.));
+                for y in [60., 40.] {
+                    thread::sleep(Duration::from_millis(16));
+                    send(c.motion(1, 100., y));
+                }
+                send(c.up(1));
+                self.page.update(cx, |page, cx| {
+                    std::mem::swap(&mut page.rows, &mut page.alternate);
+                    cx.notify();
+                });
+                ("blocked fling and tap", [64, 48, 80])
+            }
+            22 => {
+                send(c.down(1, 1, 100., 64.));
+                self.page.update(cx, |page, cx| {
+                    std::mem::swap(&mut page.rows, &mut page.alternate);
+                    cx.notify();
+                });
+                ("replaced during momentum", [64, 0, 80])
+            }
+            23 => {
+                send(c.motion(1, 100., 100.));
+                send(c.up(1));
+                ("restored before slop", [64, 88, 80])
+            }
+            24 => {
+                send(c.down(1, 1, 100., 60.));
+                for y in [80., 100.] {
+                    thread::sleep(Duration::from_millis(16));
+                    send(c.motion(1, 100., y));
+                }
+                send(c.up(1));
+                self.page.update(cx, |page, cx| {
+                    page.dismissed = true;
+                    cx.notify();
+                });
+                ("old contact rejected", [64, 88, 80])
+            }
+            25 => {
+                send(c.down(1, 1, 100., 80.));
+                send(c.up(1));
+                ("dismissed during momentum", [64, 0, 80])
+            }
+            26 => {
+                send(c.down(1, 1, 100., 80.));
+                send(c.motion(1, 100., 112.));
+                send(c.cancel());
+                ("tap after dismissal", [64, 0, 80])
+            }
+            27 => ("new parent gesture", [32, 0, 80]),
             _ => unreachable!(),
         };
         assert_eq!(observed, expected, "{label}");
@@ -251,11 +324,12 @@ impl Replay {
             0..=16 => 0,
             17 | 18 => 1,
             19 | 20 => 2,
-            _ => 3,
+            21..=25 => 3,
+            _ => 4,
         };
         assert_eq!(clicks, expected_clicks, "{label}");
         self.trace.push(json!([label, observed, clicks]));
-        if self.step == 21 {
+        if self.step == 27 {
             println!(
                 "{}",
                 json!({"scale": w.scale_factor(), "fields":["page_y","child_y","child_x"],
@@ -265,7 +339,7 @@ impl Replay {
             return;
         }
         self.step += 1;
-        if self.step == 16 {
+        if matches!(self.step, 16 | 22 | 25) {
             self.wait_for_fling(Instant::now() + Duration::from_millis(600), w, cx);
         } else {
             w.on_next_frame(move |w, _| w.on_next_frame(move |w, cx| self.advance(w, cx)));
@@ -283,15 +357,16 @@ impl Replay {
 
 pub fn open(cx: &mut App) {
     cx.open_window(WindowOptions::default(), |w, cx| {
-        let page = Page::default();
+        let page = cx.new(|_| Page::default());
         let replay = Replay {
-            paint: page.paint.clone(),
+            page: page.clone(),
+            paint: page.read(cx).paint.clone(),
             contacts: Stream::new(w),
             step: 0,
             trace: Vec::new(),
         };
         w.on_next_frame(move |w, _| w.on_next_frame(move |w, cx| replay.advance(w, cx)));
-        cx.new(|_| page)
+        page
     })
     .detach_and_log_err(cx);
     cx.activate(true);
