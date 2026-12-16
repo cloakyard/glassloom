@@ -1,0 +1,1778 @@
+{
+  "source": "Simulated direct contacts sent to GPUIView",
+  "macOS": "26.7.3",
+  "arch": "arm64",
+  "revision": "cb0a852b81e6c25438f62a429879f34da5d5ebaf",
+  "run": "49745865157",
+  "studies": {
+    "ranges": [
+      {
+        "action": [
+          "initial"
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "value": 50
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 50
+          },
+          "Glass strength": {
+            "focused": false,
+            "role": "AXSlider",
+            "value": 50
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          105,
+          77
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "value": 50
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 50
+          },
+          "Glass strength": {
+            "focused": false,
+            "role": "AXSlider",
+            "value": 50
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          105,
+          25
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "value": 50
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 50
+          },
+          "Glass strength": {
+            "focused": false,
+            "role": "AXSlider",
+            "value": 50
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          105,
+          25
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "value": 50
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 50
+          },
+          "Glass strength": {
+            "focused": false,
+            "role": "AXSlider",
+            "value": 50
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          350,
+          70
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "value": 50
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 50
+          },
+          "Glass strength": {
+            "focused": false,
+            "role": "AXSlider",
+            "value": 50
+          }
+        }
+      },
+      {
+        "action": [
+          "cancel",
+          350,
+          70
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "value": 50
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 50
+          },
+          "Glass strength": {
+            "focused": false,
+            "role": "AXSlider",
+            "value": 50
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          180,
+          77
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "value": 50
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 50
+          },
+          "Glass strength": {
+            "focused": false,
+            "role": "AXSlider",
+            "value": 50
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          255,
+          77
+        ],
+        "callbacks": [
+          "edit true",
+          "slider 80"
+        ],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "value": 80
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 80
+          },
+          "Glass strength": {
+            "focused": true,
+            "role": "AXSlider",
+            "value": 80
+          }
+        }
+      },
+      {
+        "action": [
+          "cancel",
+          255,
+          77
+        ],
+        "callbacks": [
+          "slider 50",
+          "edit false"
+        ],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "value": 50
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 50
+          },
+          "Glass strength": {
+            "focused": true,
+            "role": "AXSlider",
+            "value": 50
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          180,
+          77
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "value": 50
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 50
+          },
+          "Glass strength": {
+            "focused": true,
+            "role": "AXSlider",
+            "value": 50
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          105,
+          77
+        ],
+        "callbacks": [
+          "edit true",
+          "slider 20"
+        ],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "value": 20
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 20
+          },
+          "Glass strength": {
+            "focused": true,
+            "role": "AXSlider",
+            "value": 20
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          350,
+          70,
+          2
+        ],
+        "callbacks": [
+          "slider 50",
+          "edit false"
+        ],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "value": 50
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 50
+          },
+          "Glass strength": {
+            "focused": true,
+            "role": "AXSlider",
+            "value": 50
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          105,
+          77
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "value": 50
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 50
+          },
+          "Glass strength": {
+            "focused": true,
+            "role": "AXSlider",
+            "value": 50
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          350,
+          70,
+          2
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "value": 50
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 50
+          },
+          "Glass strength": {
+            "focused": true,
+            "role": "AXSlider",
+            "value": 50
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          180,
+          77
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "value": 50
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 50
+          },
+          "Glass strength": {
+            "focused": true,
+            "role": "AXSlider",
+            "value": 50
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          105,
+          77
+        ],
+        "callbacks": [
+          "edit true",
+          "slider 20"
+        ],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "value": 20
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 20
+          },
+          "Glass strength": {
+            "focused": true,
+            "role": "AXSlider",
+            "value": 20
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          105,
+          77
+        ],
+        "callbacks": [
+          "edit false"
+        ],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "value": 20
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 20
+          },
+          "Glass strength": {
+            "focused": true,
+            "role": "AXSlider",
+            "value": 20
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          350,
+          70
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "value": 20
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 20
+          },
+          "Glass strength": {
+            "focused": true,
+            "role": "AXSlider",
+            "value": 20
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          350,
+          70
+        ],
+        "callbacks": [
+          "stepper 25"
+        ],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "value": 25
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 25
+          },
+          "Glass strength": {
+            "focused": true,
+            "role": "AXSlider",
+            "value": 25
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          117,
+          77
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "value": 25
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 25
+          },
+          "Glass strength": {
+            "focused": true,
+            "role": "AXSlider",
+            "value": 25
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          255,
+          77
+        ],
+        "callbacks": [
+          "edit true",
+          "slider 80"
+        ],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "value": 80
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 80
+          },
+          "Glass strength": {
+            "focused": true,
+            "role": "AXSlider",
+            "value": 80
+          }
+        }
+      },
+      {
+        "action": [
+          "resize",
+          408,
+          260
+        ],
+        "callbacks": [
+          "slider 25",
+          "edit false"
+        ],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "value": 25
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 25
+          },
+          "Glass strength": {
+            "focused": true,
+            "role": "AXSlider",
+            "value": 25
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          255,
+          77
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "value": 25
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 25
+          },
+          "Glass strength": {
+            "focused": true,
+            "role": "AXSlider",
+            "value": 25
+          }
+        }
+      }
+    ],
+    "switch": [
+      {
+        "action": [
+          "initial"
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Soundings": {
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          168,
+          100
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Soundings": {
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          168,
+          150
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Soundings": {
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          168,
+          150
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Soundings": {
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          168,
+          100
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Soundings": {
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          192,
+          100
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Soundings": {
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          168,
+          100
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Soundings": {
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          168,
+          100
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Soundings": {
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          168,
+          100
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Soundings": {
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          192,
+          100
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Soundings": {
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          230,
+          125,
+          2
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Soundings": {
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          230,
+          125,
+          2
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Soundings": {
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          192,
+          100
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Soundings": {
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          168,
+          100
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Soundings": {
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          192,
+          100
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Soundings": {
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          192,
+          100
+        ],
+        "callbacks": [
+          "switch change true"
+        ],
+        "accessibility": {
+          "Soundings": {
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          180,
+          100
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Soundings": {
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          180,
+          100
+        ],
+        "callbacks": [
+          "switch change false"
+        ],
+        "accessibility": {
+          "Soundings": {
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "ax-press",
+          "Soundings"
+        ],
+        "callbacks": [
+          "switch change true"
+        ],
+        "accessibility": {
+          "Soundings": {
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      }
+    ],
+    "splits": [
+      {
+        "action": [
+          "initial"
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Column width": {
+            "enabled": true,
+            "focused": false,
+            "max": 287,
+            "min": 88,
+            "role": "AXSplitter",
+            "size": [
+              7,
+              88
+            ],
+            "value": 199.5,
+            "vertical": 1
+          },
+          "Row height": {
+            "enabled": true,
+            "focused": false,
+            "max": 143,
+            "min": 48,
+            "role": "AXSplitter",
+            "size": [
+              400,
+              7
+            ],
+            "value": 103.5,
+            "vertical": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          250,
+          60
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Column width": {
+            "enabled": true,
+            "focused": false,
+            "max": 287,
+            "min": 88,
+            "role": "AXSplitter",
+            "size": [
+              7,
+              88
+            ],
+            "value": 199.5,
+            "vertical": 1
+          },
+          "Row height": {
+            "enabled": true,
+            "focused": false,
+            "max": 143,
+            "min": 48,
+            "role": "AXSplitter",
+            "size": [
+              400,
+              7
+            ],
+            "value": 103.5,
+            "vertical": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          280,
+          60
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Column width": {
+            "enabled": true,
+            "focused": false,
+            "max": 287,
+            "min": 88,
+            "role": "AXSplitter",
+            "size": [
+              7,
+              88
+            ],
+            "value": 199.5,
+            "vertical": 1
+          },
+          "Row height": {
+            "enabled": true,
+            "focused": false,
+            "max": 143,
+            "min": 48,
+            "role": "AXSplitter",
+            "size": [
+              400,
+              7
+            ],
+            "value": 103.5,
+            "vertical": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          280,
+          60
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Column width": {
+            "enabled": true,
+            "focused": false,
+            "max": 287,
+            "min": 88,
+            "role": "AXSplitter",
+            "size": [
+              7,
+              88
+            ],
+            "value": 199.5,
+            "vertical": 1
+          },
+          "Row height": {
+            "enabled": true,
+            "focused": false,
+            "max": 143,
+            "min": 48,
+            "role": "AXSplitter",
+            "size": [
+              400,
+              7
+            ],
+            "value": 103.5,
+            "vertical": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          242,
+          60
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Column width": {
+            "enabled": true,
+            "focused": false,
+            "max": 287,
+            "min": 88,
+            "role": "AXSplitter",
+            "size": [
+              7,
+              88
+            ],
+            "value": 199.5,
+            "vertical": 1
+          },
+          "Row height": {
+            "enabled": true,
+            "focused": false,
+            "max": 143,
+            "min": 48,
+            "role": "AXSplitter",
+            "size": [
+              400,
+              7
+            ],
+            "value": 103.5,
+            "vertical": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          274,
+          60
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Column width": {
+            "enabled": true,
+            "focused": true,
+            "max": 287,
+            "min": 88,
+            "role": "AXSplitter",
+            "size": [
+              7,
+              88
+            ],
+            "value": 231.5,
+            "vertical": 1
+          },
+          "Row height": {
+            "enabled": true,
+            "focused": false,
+            "max": 143,
+            "min": 48,
+            "role": "AXSplitter",
+            "size": [
+              400,
+              7
+            ],
+            "value": 103.5,
+            "vertical": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "cancel",
+          274,
+          60
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Column width": {
+            "enabled": true,
+            "focused": true,
+            "max": 287,
+            "min": 88,
+            "role": "AXSplitter",
+            "size": [
+              7,
+              88
+            ],
+            "value": 199.5,
+            "vertical": 1
+          },
+          "Row height": {
+            "enabled": true,
+            "focused": false,
+            "max": 143,
+            "min": 48,
+            "role": "AXSplitter",
+            "size": [
+              400,
+              7
+            ],
+            "value": 103.5,
+            "vertical": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          242,
+          60
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Column width": {
+            "enabled": true,
+            "focused": true,
+            "max": 287,
+            "min": 88,
+            "role": "AXSplitter",
+            "size": [
+              7,
+              88
+            ],
+            "value": 199.5,
+            "vertical": 1
+          },
+          "Row height": {
+            "enabled": true,
+            "focused": false,
+            "max": 143,
+            "min": 48,
+            "role": "AXSplitter",
+            "size": [
+              400,
+              7
+            ],
+            "value": 103.5,
+            "vertical": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          400,
+          60
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Column width": {
+            "enabled": true,
+            "focused": true,
+            "max": 287,
+            "min": 88,
+            "role": "AXSplitter",
+            "size": [
+              7,
+              88
+            ],
+            "value": 287,
+            "vertical": 1
+          },
+          "Row height": {
+            "enabled": true,
+            "focused": false,
+            "max": 143,
+            "min": 48,
+            "role": "AXSplitter",
+            "size": [
+              400,
+              7
+            ],
+            "value": 103.5,
+            "vertical": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          274,
+          60
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Column width": {
+            "enabled": true,
+            "focused": true,
+            "max": 287,
+            "min": 88,
+            "role": "AXSplitter",
+            "size": [
+              7,
+              88
+            ],
+            "value": 231.5,
+            "vertical": 1
+          },
+          "Row height": {
+            "enabled": true,
+            "focused": false,
+            "max": 143,
+            "min": 48,
+            "role": "AXSplitter",
+            "size": [
+              400,
+              7
+            ],
+            "value": 103.5,
+            "vertical": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          274,
+          60
+        ],
+        "callbacks": [
+          "column 231.5"
+        ],
+        "accessibility": {
+          "Column width": {
+            "enabled": true,
+            "focused": true,
+            "max": 287,
+            "min": 88,
+            "role": "AXSplitter",
+            "size": [
+              7,
+              88
+            ],
+            "value": 231.5,
+            "vertical": 1
+          },
+          "Row height": {
+            "enabled": true,
+            "focused": false,
+            "max": 143,
+            "min": 48,
+            "role": "AXSplitter",
+            "size": [
+              400,
+              7
+            ],
+            "value": 103.5,
+            "vertical": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          224,
+          248
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Column width": {
+            "enabled": true,
+            "focused": true,
+            "max": 287,
+            "min": 88,
+            "role": "AXSplitter",
+            "size": [
+              7,
+              88
+            ],
+            "value": 231.5,
+            "vertical": 1
+          },
+          "Row height": {
+            "enabled": true,
+            "focused": false,
+            "max": 143,
+            "min": 48,
+            "role": "AXSplitter",
+            "size": [
+              400,
+              7
+            ],
+            "value": 103.5,
+            "vertical": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          224,
+          150
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Column width": {
+            "enabled": true,
+            "focused": false,
+            "max": 287,
+            "min": 88,
+            "role": "AXSplitter",
+            "size": [
+              7,
+              88
+            ],
+            "value": 231.5,
+            "vertical": 1
+          },
+          "Row height": {
+            "enabled": true,
+            "focused": true,
+            "max": 143,
+            "min": 48,
+            "role": "AXSplitter",
+            "size": [
+              400,
+              7
+            ],
+            "value": 48,
+            "vertical": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          224,
+          213
+        ],
+        "callbacks": [
+          "row 68.5"
+        ],
+        "accessibility": {
+          "Column width": {
+            "enabled": true,
+            "focused": false,
+            "max": 287,
+            "min": 88,
+            "role": "AXSplitter",
+            "size": [
+              7,
+              88
+            ],
+            "value": 231.5,
+            "vertical": 1
+          },
+          "Row height": {
+            "enabled": true,
+            "focused": true,
+            "max": 143,
+            "min": 48,
+            "role": "AXSplitter",
+            "size": [
+              400,
+              7
+            ],
+            "value": 68.5,
+            "vertical": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          256,
+          60
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Column width": {
+            "enabled": true,
+            "focused": false,
+            "max": 287,
+            "min": 88,
+            "role": "AXSplitter",
+            "size": [
+              7,
+              88
+            ],
+            "value": 231.5,
+            "vertical": 1
+          },
+          "Row height": {
+            "enabled": true,
+            "focused": true,
+            "max": 143,
+            "min": 48,
+            "role": "AXSplitter",
+            "size": [
+              400,
+              7
+            ],
+            "value": 68.5,
+            "vertical": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          216,
+          60
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Column width": {
+            "enabled": true,
+            "focused": true,
+            "max": 287,
+            "min": 88,
+            "role": "AXSplitter",
+            "size": [
+              7,
+              88
+            ],
+            "value": 191.5,
+            "vertical": 1
+          },
+          "Row height": {
+            "enabled": true,
+            "focused": false,
+            "max": 143,
+            "min": 48,
+            "role": "AXSplitter",
+            "size": [
+              400,
+              7
+            ],
+            "value": 68.5,
+            "vertical": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          300,
+          230,
+          2
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Column width": {
+            "enabled": true,
+            "focused": true,
+            "max": 287,
+            "min": 88,
+            "role": "AXSplitter",
+            "size": [
+              7,
+              88
+            ],
+            "value": 231.5,
+            "vertical": 1
+          },
+          "Row height": {
+            "enabled": true,
+            "focused": false,
+            "max": 143,
+            "min": 48,
+            "role": "AXSplitter",
+            "size": [
+              400,
+              7
+            ],
+            "value": 68.5,
+            "vertical": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          300,
+          230,
+          2
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Column width": {
+            "enabled": true,
+            "focused": true,
+            "max": 287,
+            "min": 88,
+            "role": "AXSplitter",
+            "size": [
+              7,
+              88
+            ],
+            "value": 231.5,
+            "vertical": 1
+          },
+          "Row height": {
+            "enabled": true,
+            "focused": false,
+            "max": 143,
+            "min": 48,
+            "role": "AXSplitter",
+            "size": [
+              400,
+              7
+            ],
+            "value": 68.5,
+            "vertical": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          216,
+          60
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Column width": {
+            "enabled": true,
+            "focused": true,
+            "max": 287,
+            "min": 88,
+            "role": "AXSplitter",
+            "size": [
+              7,
+              88
+            ],
+            "value": 231.5,
+            "vertical": 1
+          },
+          "Row height": {
+            "enabled": true,
+            "focused": false,
+            "max": 143,
+            "min": 48,
+            "role": "AXSplitter",
+            "size": [
+              400,
+              7
+            ],
+            "value": 68.5,
+            "vertical": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "ax-focus",
+          "Row height"
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Column width": {
+            "enabled": true,
+            "focused": false,
+            "max": 287,
+            "min": 88,
+            "role": "AXSplitter",
+            "size": [
+              7,
+              88
+            ],
+            "value": 231.5,
+            "vertical": 1
+          },
+          "Row height": {
+            "enabled": true,
+            "focused": true,
+            "max": 143,
+            "min": 48,
+            "role": "AXSplitter",
+            "size": [
+              400,
+              7
+            ],
+            "value": 68.5,
+            "vertical": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "ax-inc",
+          "Row height"
+        ],
+        "callbacks": [
+          "row 76.5"
+        ],
+        "accessibility": {
+          "Column width": {
+            "enabled": true,
+            "focused": false,
+            "max": 287,
+            "min": 88,
+            "role": "AXSplitter",
+            "size": [
+              7,
+              88
+            ],
+            "value": 231.5,
+            "vertical": 1
+          },
+          "Row height": {
+            "enabled": true,
+            "focused": true,
+            "max": 143,
+            "min": 48,
+            "role": "AXSplitter",
+            "size": [
+              400,
+              7
+            ],
+            "value": 76.5,
+            "vertical": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "ax-dec",
+          "Row height"
+        ],
+        "callbacks": [
+          "row 68.5"
+        ],
+        "accessibility": {
+          "Column width": {
+            "enabled": true,
+            "focused": false,
+            "max": 287,
+            "min": 88,
+            "role": "AXSplitter",
+            "size": [
+              7,
+              88
+            ],
+            "value": 231.5,
+            "vertical": 1
+          },
+          "Row height": {
+            "enabled": true,
+            "focused": true,
+            "max": 143,
+            "min": 48,
+            "role": "AXSplitter",
+            "size": [
+              400,
+              7
+            ],
+            "value": 68.5,
+            "vertical": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "ax-set",
+          "Column width",
+          400
+        ],
+        "callbacks": [
+          "column 287"
+        ],
+        "accessibility": {
+          "Column width": {
+            "enabled": true,
+            "focused": false,
+            "max": 287,
+            "min": 88,
+            "role": "AXSplitter",
+            "size": [
+              7,
+              88
+            ],
+            "value": 287,
+            "vertical": 1
+          },
+          "Row height": {
+            "enabled": true,
+            "focused": true,
+            "max": 143,
+            "min": 48,
+            "role": "AXSplitter",
+            "size": [
+              400,
+              7
+            ],
+            "value": 68.5,
+            "vertical": 0
+          }
+        }
+      },
+      {
+        "action": [
+          "ax-set",
+          "Row height",
+          -1
+        ],
+        "callbacks": [
+          "row 48"
+        ],
+        "accessibility": {
+          "Column width": {
+            "enabled": true,
+            "focused": false,
+            "max": 287,
+            "min": 88,
+            "role": "AXSplitter",
+            "size": [
+              7,
+              88
+            ],
+            "value": 287,
+            "vertical": 1
+          },
+          "Row height": {
+            "enabled": true,
+            "focused": true,
+            "max": 143,
+            "min": 48,
+            "role": "AXSplitter",
+            "size": [
+              400,
+              7
+            ],
+            "value": 48,
+            "vertical": 0
+          }
+        }
+      }
+    ]
+  }
+}
