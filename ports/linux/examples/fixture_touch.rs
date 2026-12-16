@@ -4,10 +4,10 @@
 mod glass_contacts;
 #[path = "fixture_touch/input.rs"]
 mod input;
-#[path = "fixture_touch/rows.rs"]
-mod rows;
 #[path = "fixture_touch/menu.rs"]
 mod menu;
+#[path = "fixture_touch/rows.rs"]
+mod rows;
 #[path = "../tests/support/xinput.rs"]
 mod samples;
 #[path = "../renderer/x11_touch.rs"]
