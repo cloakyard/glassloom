@@ -10,6 +10,7 @@ from comtypes import COMError
 from appearance import dark_apps
 from components import Ranges
 from desktop import desktop
+from ranges_touch import replay_touch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from linked_ranges import GAUGE, SLIDER, STEPPER, interruptions, reverse_drag
@@ -76,3 +77,4 @@ if __name__ == "__main__":
                 traceback.print_exc()
     if errors:
         raise RuntimeError(f"Failed native replays: {errors}")
+    replay_touch(args.exe, args.out / "touch")
