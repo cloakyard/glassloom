@@ -2,8 +2,8 @@
   "source": "Simulated direct contacts sent to GPUIView",
   "macOS": "26.7.3",
   "arch": "arm64",
-  "revision": "cac22004097b2863e285263dc100942f2c8fec05",
-  "run": "49809395715",
+  "revision": "10a2c2207f489bc9b6a790ba8082ebd1629c0546",
+  "run": "49814129870",
   "studies": {
     "ranges": [
       {
@@ -7675,7 +7675,7 @@
         "action": [
           "down",
           335,
-          171
+          154
         ],
         "callbacks": [],
         "accessibility": {
@@ -7724,12 +7724,19 @@
         "action": [
           "hold",
           335,
-          171
+          154
         ],
         "callbacks": [
           "rows menu Clip 3"
         ],
         "accessibility": {
+          "Add to selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
           "Clear selection": {
             "enabled": true,
             "focused": false,
@@ -7755,6 +7762,13 @@
             "width": 201
           },
           "Select Clip 03": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Select range": {
             "enabled": true,
             "focused": false,
             "height": 44,
@@ -7789,10 +7803,17 @@
         "action": [
           "move",
           381,
-          199
+          181
         ],
         "callbacks": [],
         "accessibility": {
+          "Add to selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
           "Clear selection": {
             "enabled": true,
             "focused": false,
@@ -7818,6 +7839,13 @@
             "width": 201
           },
           "Select Clip 03": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Select range": {
             "enabled": true,
             "focused": false,
             "height": 44,
@@ -7852,10 +7880,17 @@
         "action": [
           "up",
           381,
-          199
+          181
         ],
         "callbacks": [],
         "accessibility": {
+          "Add to selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
           "Clear selection": {
             "enabled": true,
             "focused": false,
@@ -7881,6 +7916,13 @@
             "width": 201
           },
           "Select Clip 03": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Select range": {
             "enabled": true,
             "focused": false,
             "height": 44,
@@ -7915,10 +7957,17 @@
         "action": [
           "down",
           381,
-          199
+          181
         ],
         "callbacks": [],
         "accessibility": {
+          "Add to selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
           "Clear selection": {
             "enabled": true,
             "focused": false,
@@ -7944,6 +7993,13 @@
             "width": 201
           },
           "Select Clip 03": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Select range": {
             "enabled": true,
             "focused": false,
             "height": 44,
@@ -7978,7 +8034,7 @@
         "action": [
           "up",
           381,
-          199
+          181
         ],
         "callbacks": [
           "rows choose Clip 3"
@@ -8040,6 +8096,1549 @@
             "selected": [
               "Clip 03"
             ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          335,
+          125
+        ],
+        "callbacks": [
+          "rows clip 2 true manual"
+        ],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 02"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          335,
+          154
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 02"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "hold",
+          335,
+          154
+        ],
+        "callbacks": [
+          "rows menu Clip 3"
+        ],
+        "accessibility": {
+          "Add to selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Clear selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 02"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Select Clip 03": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Select range": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          335,
+          154
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Add to selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Clear selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 02"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Select Clip 03": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Select range": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          381,
+          225
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Add to selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Clear selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 02"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Select Clip 03": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Select range": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          381,
+          225
+        ],
+        "callbacks": [
+          "rows Add Clip 3 {2, 3}"
+        ],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 02",
+              "Clip 03"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          335,
+          83
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 02",
+              "Clip 03"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "cancel",
+          335,
+          83
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 02",
+              "Clip 03"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          335,
+          154
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 02",
+              "Clip 03"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "hold",
+          335,
+          154
+        ],
+        "callbacks": [
+          "rows menu Clip 3"
+        ],
+        "accessibility": {
+          "Clear selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 02",
+              "Clip 03"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Remove from selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Select Clip 03": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Select range": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          335,
+          154
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Clear selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 02",
+              "Clip 03"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Remove from selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Select Clip 03": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Select range": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          381,
+          225
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Clear selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 02",
+              "Clip 03"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Remove from selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Select Clip 03": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Select range": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          381,
+          225
+        ],
+        "callbacks": [
+          "rows Remove Clip 3 {2}"
+        ],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 02"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          335,
+          83
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 02"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "hold",
+          335,
+          83
+        ],
+        "callbacks": [
+          "rows menu Clip 1"
+        ],
+        "accessibility": {
+          "Add to selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Clear selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 02"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Select Clip 01": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Select range": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          335,
+          83
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Add to selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Clear selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 02"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Select Clip 01": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Select range": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          381,
+          198
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Add to selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Clear selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 02"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Select Clip 01": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Select range": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          381,
+          198
+        ],
+        "callbacks": [
+          "rows Range Clip 1 {1, 2, 3}"
+        ],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          335,
+          83
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "hold",
+          335,
+          83
+        ],
+        "callbacks": [
+          "rows menu Clip 1"
+        ],
+        "accessibility": {
+          "Clear selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Remove from selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Select Clip 01": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Select range": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          335,
+          83
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Clear selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Remove from selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Select Clip 01": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Select range": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          381,
+          242
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Clear selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Remove from selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Select Clip 01": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Select range": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          381,
+          242
+        ],
+        "callbacks": [
+          "rows choose Clip 0"
+        ],
+        "accessibility": {
+          "Clips": {
+            "focused": true,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          335,
+          125
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Clips": {
+            "focused": true,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [],
             "value": null,
             "visible": [
               "Clip 01",
@@ -9369,6 +10968,443 @@
             "height": 44,
             "role": "AXOutline",
             "selected": [],
+            "value": null,
+            "visible": [
+              "Clip 20",
+              "Clip 19",
+              "Clip 18",
+              "Clip 17",
+              "Clip 16"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          333,
+          83
+        ],
+        "callbacks": [
+          "rows clip 20 true seconds-asc"
+        ],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 20"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 20",
+              "Clip 19",
+              "Clip 18",
+              "Clip 17",
+              "Clip 16"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          335,
+          154
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 20"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 20",
+              "Clip 19",
+              "Clip 18",
+              "Clip 17",
+              "Clip 16"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "hold",
+          335,
+          154
+        ],
+        "callbacks": [
+          "rows menu Clip 18"
+        ],
+        "accessibility": {
+          "Add to selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Clear selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 20"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 20",
+              "Clip 19",
+              "Clip 18",
+              "Clip 17",
+              "Clip 16"
+            ],
+            "width": 201
+          },
+          "Select Clip 18": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Select range": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          335,
+          154
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Add to selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Clear selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 20"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 20",
+              "Clip 19",
+              "Clip 18",
+              "Clip 17",
+              "Clip 16"
+            ],
+            "width": 201
+          },
+          "Select Clip 18": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Select range": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          381,
+          269
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Add to selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Clear selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 20"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 20",
+              "Clip 19",
+              "Clip 18",
+              "Clip 17",
+              "Clip 16"
+            ],
+            "width": 201
+          },
+          "Select Clip 18": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Select range": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          381,
+          269
+        ],
+        "callbacks": [
+          "rows Range Clip 18 {18, 19, 20}"
+        ],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 20",
+              "Clip 19",
+              "Clip 18"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 20",
+              "Clip 19",
+              "Clip 18",
+              "Clip 17",
+              "Clip 16"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          333,
+          83
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 20",
+              "Clip 19",
+              "Clip 18"
+            ],
             "value": null,
             "visible": [
               "Clip 20",

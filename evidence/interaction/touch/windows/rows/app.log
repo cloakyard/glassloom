@@ -6,9 +6,21 @@ rows menu Station 3
 rows menu Clip 3
 rows choose Clip 3
 rows clip 2 true manual
+rows menu Clip 3
+rows Add Clip 3 {2, 3}
+rows menu Clip 3
+rows Remove Clip 3 {2}
+rows menu Clip 1
+rows Range Clip 1 {1, 2, 3}
+rows menu Clip 1
+rows choose Clip 0
+rows clip 2 true manual
 rows move 1
 rows move 3
 rows clip 2 true seconds-asc
+rows clip 20 true seconds-asc
+rows menu Clip 18
+rows Range Clip 18 {18, 19, 20}
 rows clip 20 true seconds-asc
 rows clip 20 true seconds-desc
 rows spacing false
