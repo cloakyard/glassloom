@@ -260,6 +260,7 @@ impl GlassSearch {
     }
 
     fn edit(&mut self, command: EditCommand, cx: &mut Context<Self>) {
+        self.contact.interrupt();
         if self.editor.execute(command, None, cx) {
             self.refresh(cx);
         } else {
@@ -268,6 +269,7 @@ impl GlassSearch {
     }
 
     fn key(&mut self, event: &KeyDownEvent, w: &mut Window, cx: &mut Context<Self>) {
+        self.contact.interrupt();
         if self.editor.marked.is_some() {
             return;
         }

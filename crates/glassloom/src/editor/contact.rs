@@ -6,8 +6,8 @@ use gpui::ScrollEvent as Wheel;
 #[cfg(not(gpui_accesskit))]
 use gpui::ScrollWheelEvent as Wheel;
 use gpui::{
-    Bounds, HitboxBehavior, KeyDownEvent, LongPressEvent, MouseDownEvent, MouseUpEvent, Pixels,
-    Point, TouchDragEvent, TouchPhase, WeakEntity, canvas, prelude::*, px,
+    Bounds, HitboxBehavior, LongPressEvent, MouseDownEvent, MouseUpEvent, Pixels, Point,
+    TouchDragEvent, TouchPhase, WeakEntity, canvas, prelude::*, px,
 };
 use gpui::{Focusable, Window};
 use std::{cell::Cell, rc::Rc};
@@ -100,12 +100,6 @@ impl Selection {
                                 },
                             ),
                         );
-                    }
-                });
-                let key = selection.clone();
-                w.on_key_event(move |_: &KeyDownEvent, phase, _, _| {
-                    if phase.capture() {
-                        key.interrupt();
                     }
                 });
                 let scroll = selection.clone();

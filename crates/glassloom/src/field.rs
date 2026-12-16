@@ -310,6 +310,7 @@ impl<const M: bool, const L: bool> GlassField<M, L> {
         cx.notify();
     }
     fn edit(&mut self, command: EditCommand, cx: &mut Context<Self>) {
+        self.contact.interrupt();
         self.editor.execute(command, self.clipboard.as_ref(), cx);
         self.refresh(cx);
     }
@@ -318,6 +319,7 @@ impl<const M: bool, const L: bool> GlassField<M, L> {
         self.editor.pointer_index(&self.layout, p, M)
     }
     fn key(&mut self, event: &KeyDownEvent, w: &mut Window, cx: &mut Context<Self>) {
+        self.contact.interrupt();
         let key = event.keystroke.key.as_str();
         let mods = event.keystroke.modifiers;
         let primary = if cfg!(target_os = "macos") {
