@@ -3,7 +3,6 @@
 mod run;
 use super::scene::Notes;
 use glassloom::{GlassTextEditor, GlassTextField, gpui::*};
-use serde_json::json;
 
 pub(super) fn start(view: Entity<Notes>, w: &mut Window, cx: &mut App) {
     let title = view.read(cx).title.clone();
@@ -168,11 +167,9 @@ impl Check {
             after_paint(w, move |w, cx| self.cross(n + 1, w, cx));
             return;
         }
-        println!(
-            "text-check {}",
-            json!({"platform":std::env::consts::OS,"scale":w.scale_factor(),
-            "offsets":OFFSETS,"caret_x": self.xs,"row_ends":self.rows})
-        );
-        cx.quit();
+        self.more(w, cx);
     }
 }
+
+#[path = "continuation.rs"]
+mod continuation;
