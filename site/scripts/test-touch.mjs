@@ -13,8 +13,14 @@ async function gesture(target, from, to, finish = "release") {
       bubbles:true,cancelable:true,pointerType:"touch",pointerId:41,isPrimary:true,
       clientX:r.left+fraction*r.width,clientY:r.top+r.height*.5,...extra,
     }));
+    if (finish === "late") {
+      point("pointermove",to);
+      point("pointerup",to);
+      return;
+    }
     point("pointerdown",from);
     point("pointermove",to);
+    if (finish === "hold") return;
     if (finish === "second") point("pointerdown",.5,{pointerId:42,isPrimary:false});
     if (finish === "escape") el.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}));
     if (finish === "cancel") point("pointercancel",to);
@@ -57,7 +63,19 @@ async function slider(page) {
   await volume.evaluate(el => { el.dir = "ltr"; });
   await volume.click({position:{x:bounds.width*.5,y:10}});
   assert.equal(await volume.getAttribute("aria-valuetext"),"50%");
-  return {tap:80,cancelled,ends:[0,100],mirroredKey:90,mouse:50};
+  await events();
+  await gesture(volume,.5,.8,"hold");
+  await volume.press("ArrowDown");
+  await gesture(volume,.8,.2,"late");
+  assert.deepEqual(await events(),["input 0.8","input 0.7","change 0.7"]);
+  assert.equal(await volume.getAttribute("aria-valuetext"),"70%");
+  await gesture(volume,.7,1,"hold");
+  await volume.press("End");
+  await page.waitForFunction(() => window.log.includes("change 1"));
+  await gesture(volume,1,.2,"late");
+  assert.deepEqual(await events(),["input 1","change 1"]);
+  assert.equal(await volume.inputValue(),"1");
+  return {tap:80,cancelled,ends:[0,100],mirroredKey:90,mouse:50,handedToKey:70,confirmedLimit:100};
 }
 
 async function calendar(page) {
@@ -173,13 +191,23 @@ async function touchscreen(browser, errors) {
       assert.equal(await volume.inputValue(),mode === "release" ? "0.8":"0.5",mode);
       assert.deepEqual(await page.evaluate(() => window.commits),mode === "release" ? ["0.8"] : []);
     }
+    await send("touchStart",point(.8));
+    await send("touchMove",point(.2));
+    await page.waitForFunction(() => document.querySelector("#volume").value === "0.2");
+    await page.keyboard.press("ArrowUp");
+    assert.equal(await volume.inputValue(),"0.3");
+    await send("touchMove",point(.9));
+    await send("touchEnd");
+    assert.equal(await volume.inputValue(),"0.3");
+    assert.deepEqual(await page.evaluate(() => window.commits),["0.8","0.3"]);
+
     const top = await page.evaluate(() => scrollY);
     await send("touchStart",point(.15));
     for (const dy of [-18,-56,-106,-155]) await send("touchMove",point(.15,dy));
     await send("touchEnd");
     await page.waitForFunction(y => scrollY > y+20,top);
-    assert.equal(await volume.inputValue(),"0.8");
-    assert.deepEqual(await page.evaluate(() => window.commits),["0.8"]);
+    assert.equal(await volume.inputValue(),"0.3");
+    assert.deepEqual(await page.evaluate(() => window.commits),["0.8","0.3"]);
 
     await page.goto(url("almanac"));
     const panel = page.locator("#arrival");
@@ -202,7 +230,7 @@ async function touchscreen(browser, errors) {
     await page.waitForFunction(y => scrollY > y+20,initial);
     assert.equal(await page.locator("#arrival-date").innerText(),"2024-02-29");
     assert.equal(await panel.locator('[tabindex="0"]').getAttribute("data-date"),"2024-02-29");
-    return {sliderCommits:[80],scrollPreserved:true,month:"2024-02",selected:"2024-02-29",
+    return {sliderCommits:[80,30],scrollPreserved:true,month:"2024-02",selected:"2024-02-29",
       interruptions:["second","cancel"]};
   } finally { await page.close(); }
 }

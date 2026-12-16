@@ -15,7 +15,9 @@
         100
       ],
       "mirroredKey": 90,
-      "mouse": 50
+      "mouse": 50,
+      "handedToKey": 70,
+      "confirmedLimit": 100
     },
     "calendar": {
       "cell": [
@@ -46,6 +48,7 @@
         "reverse"
       ],
       "mirroredColumn": 165,
+      "handedToKey": 173,
       "inspector": 224,
       "table": [
         206,
@@ -61,7 +64,8 @@
     },
     "emulated": {
       "sliderCommits": [
-        80
+        80,
+        30
       ],
       "scrollPreserved": true,
       "month": "2024-02",
@@ -88,7 +92,9 @@
         100
       ],
       "mirroredKey": 90,
-      "mouse": 50
+      "mouse": 50,
+      "handedToKey": 70,
+      "confirmedLimit": 100
     },
     "calendar": {
       "cell": [
@@ -119,6 +125,7 @@
         "reverse"
       ],
       "mirroredColumn": 165,
+      "handedToKey": 173,
       "inspector": 224,
       "table": [
         206,
@@ -143,7 +150,9 @@
         100
       ],
       "mirroredKey": 90,
-      "mouse": 50
+      "mouse": 50,
+      "handedToKey": 70,
+      "confirmedLimit": 100
     },
     "calendar": {
       "cell": [
@@ -174,6 +183,7 @@
         "reverse"
       ],
       "mirroredColumn": 165,
+      "handedToKey": 173,
       "inspector": 224,
       "table": [
         206,

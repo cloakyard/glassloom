@@ -17,6 +17,7 @@ async function drag(divider,dx,dy,finish = "release") {
     const preview = size();
     if (finish === "second") point("pointerdown",12,12,{isPrimary:false,pointerId:48});
     if (finish === "escape") el.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true,cancelable:true}));
+    if (finish === "key") el.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowLeft",bubbles:true,cancelable:true}));
     if (finish === "lost") point("lostpointercapture",dx,dy);
     if (finish === "cancel") point("pointercancel",dx,dy);
     if (finish === "blur") el.blur();
@@ -86,6 +87,8 @@ export async function checkDividers(page,chromium) {
   assert.equal(await status.innerText(),"View list width 157 pixels.");
   await columns.press("ArrowLeft");
   assert.equal(await value(columns),165);
+  assert.deepEqual(await drag(columns,-30,0,"key"),[195,173,false]);
+  assert.equal(await status.innerText(),"View list width 173 pixels.");
   assert.equal(await page.locator("#note").inputValue(),"Keep this draft");
 
   await visit("scroll-bars");
@@ -109,7 +112,7 @@ export async function checkDividers(page,chromium) {
   assert.deepEqual(await drag(grip,-36,0),[206,206,false]);
   assert.deepEqual(await widths(),[206,172,145]);
   assert.equal(await page.locator("#summary").innerText(),"0 selected · By title ↑");
-  const result = {cancelled,mirroredColumn:165,inspector:224,table:await widths()};
+  const result = {cancelled,mirroredColumn:165,handedToKey:173,inspector:224,table:await widths()};
   if (chromium) {
     await page.setViewportSize({width:390,height:750});
     await visit("splits");

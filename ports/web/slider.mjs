@@ -21,16 +21,21 @@ export function mountTouchSlider(field, {inset = 8} = {}) {
     return low + (rtl ? 1-fraction : fraction)*(high-low);
   }
   function restore() {
-    if (field.value === preview && preview !== start) write(start);
+    if (start == null) return;
+    const original = start;
+    start = undefined;
+    if (field.value === preview && preview !== original) write(original);
   }
   // Native range controls can also move their thumb in response to the
   // Touch Events following pointerdown, even when pointerdown was cancelled.
   // Keep page panning enabled. While a real touch owns the range, publish
   // only the preview/commit above and discard the native duplicate.
-  let touching = false, release;
+  let touching = false, adjusting, release;
   function reset() {
     win.clearTimeout(release);
+    win.clearTimeout(adjusting);
     touching = false;
+    adjusting = undefined;
   }
   field.addEventListener("touchstart", () => {
     win.clearTimeout(release);
@@ -40,7 +45,18 @@ export function mountTouchSlider(field, {inset = 8} = {}) {
     if (!event.targetTouches.length) release = win.setTimeout(reset,0);
   },{signal,passive:true});
   for (const type of ["input","change"]) field.addEventListener(type,event => {
-    if (!touching || !event.isTrusted || preview == null) return;
+    if (!event.isTrusted || preview == null) return;
+    if (adjusting) {
+      // Keep the native range's keyboard result when a browser later sends
+      // a compatibility event from the finger that's still on the screen.
+      preview = field.value;
+      if (type === "change") {
+        win.clearTimeout(adjusting);
+        adjusting = undefined;
+      }
+      return;
+    }
+    if (!touching) return;
     event.stopImmediatePropagation();
     field.value = preview;
   },{signal,capture:true});
@@ -60,6 +76,8 @@ export function mountTouchSlider(field, {inset = 8} = {}) {
       left = box.left + inset;
       span = box.width - 2*inset;
       rtl = win.getComputedStyle(field).direction === "rtl";
+      win.clearTimeout(adjusting);
+      adjusting = undefined;
       start = preview = field.value;
       // Grabbing the edge of the thumb should not jump the value.
       const delta = position(event.clientX)-field.valueAsNumber;
@@ -75,12 +93,30 @@ export function mountTouchSlider(field, {inset = 8} = {}) {
         return false;
       }
       if (!axis) write(position(event.clientX));
-      if (field.value !== start) notify("change");
+      const changed = field.value !== start;
+      start = undefined;
+      if (changed) notify("change");
       return false;
     },
     cancel:restore,
   });
-  field.addEventListener("keydown",() => { cancel(); reset(); },{signal});
+  field.addEventListener("keydown",event => {
+    if (start == null && !touching) return;
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","PageUp","PageDown","Home","End"].includes(event.key)) return;
+    // Native range commands operate on the live preview. End ownership
+    // without rolling back or synthesizing a second input/change pair.
+    const confirm = start != null && preview !== start && field.value === preview;
+    start = undefined;
+    cancel();
+    // A key at a limit may leave the thumb in place. If the browser
+    // didn't emit change for this key, commit the touch preview once.
+    win.clearTimeout(adjusting);
+    adjusting = win.setTimeout(() => {
+      adjusting = undefined;
+      if (confirm && !signal.aborted && field.value === preview) notify("change");
+    },0);
+  },{signal});
   field.addEventListener("blur",cancel,{signal});
   return {cancel,destroy() { reset(); events.abort(); field.style.touchAction = original; }};
 }

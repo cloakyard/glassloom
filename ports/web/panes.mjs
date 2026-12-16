@@ -56,15 +56,19 @@ export function bindDivider(divider, {horizontal = true, trailing = false, pane,
     cancel:rollback,
   });
   divider.addEventListener("keydown", event => {
-    if (event.defaultPrevented || drag) return;
+    if (event.defaultPrevented || (drag && !drag.touch)) return;
     if (event.metaKey || event.altKey || event.ctrlKey) return;
-    const {current, limit, min:lower = min} = range();
     const index = arrows.indexOf(event.key);
+    if (index < 0 && event.key !== "Home" && event.key !== "End") return;
+    // Like a desktop splitter, step from the last committed pane size.
+    // Revoke touch capture first so a late release cannot commit twice.
+    if (drag) cancel();
+    if (signal.aborted) return;
+    const {current, limit, min:lower = min} = range();
     let value;
     if (event.key === "Home") value = lower;
     else if (event.key === "End") value = limit;
-    else if (index >= 0) value = current + (index ? step : -step) * direction();
-    else return;
+    else value = current + (index ? step : -step) * direction();
     event.preventDefault();
     // Firefox can keep :focus-visible off after a pointer drag.
     divider.toggleAttribute("data-keyboard", true);
