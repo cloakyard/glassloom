@@ -11,16 +11,20 @@ pub(super) struct Pan {
     moved: bool,
     caught: bool,
     frame_pending: bool,
+    trace: bool,
 }
 
 impl Window {
-    /// A viewport consumed the current pixel delta and changed its offset.
-    /// Merely blocking propagation (for example behind a modal) is insufficient.
-    pub fn accept_touch_scroll(&mut self) {
-        self.pan.moved = true;
+    /// Report whether a scroll step moved this viewport. A blocked child
+    /// still gives ancestors a chance to consume the same step.
+    pub fn report_touch_scroll(&mut self, moved: bool) {
+        self.pan.moved |= moved;
     }
 
     pub(super) fn interrupt_pan(&mut self, cx: &mut App) {
+        if self.pan.trace {
+            eprintln!("pan interrupted, coasting={}", self.pan.fling.is_some());
+        }
         self.pan.tracker = Tracker::default();
         if let Some((_, mut event)) = self.pan.fling.take() {
             event.touch_phase = TouchPhase::Cancelled;
@@ -44,6 +48,8 @@ impl Window {
                 if drag.pending_press.strong_count() != 0 {
                     self.pan.caught = self.pan.fling.is_some();
                     self.interrupt_pan(cx);
+                    self.pan.trace = cfg!(debug_assertions)
+                        && std::env::var_os("GLASS_TRACE_TOUCH_SCROLL").is_some();
                     self.pan.tracker.begin(Instant::now());
                 }
                 // Like the Linux recognizer, a finger catching a moving page
@@ -68,6 +74,12 @@ impl Window {
                         self.pan.moved = false;
                         let result =
                             self.dispatch_input(PlatformInput::ScrollWheel(event.clone()), cx);
+                        if self.pan.trace {
+                            eprintln!(
+                                "pan {:?} moved={} at {now:?}",
+                                event.touch_phase, self.pan.moved
+                            );
+                        }
                         if self.pan.moved
                             && let ScrollDelta::Pixels(d) = event.delta
                         {
@@ -80,7 +92,15 @@ impl Window {
                         return Some(result);
                     }
                     TouchPhase::Ended => {
-                        if let Some(fling) = self.pan.tracker.release(now)
+                        let release = self.pan.tracker.release(now);
+                        if self.pan.trace {
+                            eprintln!(
+                                "pan release {now:?} fling={} active={}",
+                                release.is_some(),
+                                self.is_window_active()
+                            );
+                        }
+                        if let Some(fling) = release
                             && self.is_window_active()
                         {
                             self.pan.fling = Some((fling, event.clone()));
@@ -123,6 +143,9 @@ impl Window {
         } else if !done {
             self.schedule_pan_frame();
             return;
+        }
+        if self.pan.trace {
+            eprintln!("pan frame {dx} {dy} done={done} moved={}", self.pan.moved);
         }
         if done || !self.pan.moved {
             if let Some((_, end)) = self.pan.fling.take() {

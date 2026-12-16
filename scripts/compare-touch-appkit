@@ -229,7 +229,7 @@ def main():
             timeout = max(35, 20 + delay)
             with path.open("w") as log:
                 subprocess.run([f"target/debug/examples/{name}", "--study"], stdout=log, timeout=timeout,
-                               env=dict(os.environ, GLASSLOOM_APPKIT_REPLAY=sequence), check=True)
+                               env=dict(os.environ, GLASSLOOM_APPKIT_REPLAY=sequence, GLASS_TRACE_TOUCH_SCROLL="1"), check=True)
             studies[name] = parse_log(name, steps, path.read_text().splitlines())
             verify(name, studies[name])
     result = dict(source="Simulated direct contacts sent to GPUIView", macOS=platform.mac_ver()[0],

@@ -284,11 +284,14 @@ impl GlassScrollView {
         .w(px(0.))
         .h(px(0.));
 
-        let scroll = move |event: &Wheel, _window: &mut Window, cx: &mut App| {
+        let scroll = move |event: &Wheel, window: &mut Window, cx: &mut App| {
             let Some((view, line_height, handoffs, start)) = route.get() else {
                 return;
             };
             let delta = event.delta.pixel_delta(*line_height);
+            if delta == gpui::Point::default() {
+                return;
+            }
             let diagonal = event.delta.precise() && delta.x != px(0.) && delta.y != px(0.);
             let dominant = if delta.x.abs() > delta.y.abs() {
                 Axis::Horizontal
@@ -296,6 +299,7 @@ impl GlassScrollView {
                 Axis::Vertical
             };
             if dominant != axis {
+                window.report_touch_scroll(false);
                 if diagonal {
                     handoffs.0.set(handoffs.0.get().wrapping_add(1));
                 }
@@ -310,10 +314,9 @@ impl GlassScrollView {
             let old = handle.offset();
             let limit = handle.max_offset().along(axis);
             let next = old.apply_along(axis, |p| (p + step).clamp(-limit, px(0.)));
+            window.report_touch_scroll(next != old);
             if next != old {
                 handle.set_offset(next);
-                #[cfg(not(gpui_accesskit))]
-                _window.accept_touch_scroll();
                 cx.notify(*view);
                 // A partial step belongs to this viewport. At the edge the next
                 // wheel event can bubble to an enclosing view.
