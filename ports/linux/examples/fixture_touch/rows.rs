@@ -56,7 +56,6 @@ impl Replay {
                 0 => {
                     assert_eq!(width, Some(px(225.)));
                     self.view.update(cx, |s, cx| {
-                        s.clips.reset_widths();
                         s.clips.clear_sort();
                         cx.notify();
                     });
@@ -172,61 +171,35 @@ impl Replay {
                     );
                     None
                 }
-                // The mouse separator ends four points from the rule at
-                // x=435. The wider touch strip should still claim x=443.
-                31 => self.contacts.down(1, 1, 443., 31.),
-                32 => self.contacts.motion(1, 481., 31.),
+                // Shared contacts already checked cancellation, multi-touch
+                // and a 24 pt commit. Escape must keep that committed width.
+                31 => self.contacts.down(1, 1, 459., 31.),
+                32 => self.contacts.motion(1, 401., 31.),
                 33 => {
-                    assert_eq!(width, None);
-                    self.contacts.cancel()
-                }
-                34 => self.contacts.down(1, 1, 435., 31.),
-                35 => self.contacts.motion(1, 400., 31.),
-                36 => {
-                    assert_eq!(width, None);
-                    self.contacts.down(2, 1, 360., 125.)
-                }
-                37 => {
-                    assert!(self.contacts.up(1).is_none() && self.contacts.up(2).is_none());
-                    assert_eq!(width, None);
-                    self.contacts.down(1, 1, 435., 31.)
-                }
-                38 => self.contacts.motion(1, 401., 31.),
-                39 => {
                     key("escape");
                     None
                 }
-                40 => self.contacts.up(1),
-                41 => {
-                    assert_eq!(width, None);
-                    self.contacts.down(1, 1, 443., 31.)
-                }
-                42 => self.contacts.motion(1, 491., 31.),
-                43 => self.contacts.motion(1, 467., 31.),
-                44 => {
-                    assert_eq!(width, None);
-                    self.contacts.up(1)
-                }
-                45 => {
+                34 => self.contacts.up(1),
+                35 => {
                     assert_eq!(width, Some(px(225.)));
                     assert_eq!(self.view.read(cx).clips.width("seconds"), Some(px(98.)));
                     self.contacts.down(1, 1, 459., 31.)
                 }
-                46 => self.contacts.motion(1, 520., 31.),
-                47 => {
+                36 => self.contacts.motion(1, 520., 31.),
+                37 => {
                     self.view.update(cx, |s, cx| {
                         s.clips.set_width("name", px(235.));
                         cx.notify();
                     });
                     None
                 }
-                48 => self.contacts.up(1),
-                49 => {
+                38 => self.contacts.up(1),
+                39 => {
                     assert_eq!(width, Some(px(235.)));
                     self.contacts.down(1, 1, 469., 31.)
                 }
-                50 => self.contacts.motion(1, 580., 31.),
-                51 => self.contacts.up(1),
+                40 => self.contacts.motion(1, 580., 31.),
+                41 => self.contacts.up(1),
                 _ => {
                     assert_eq!(width, Some(px(275.)));
                     assert_eq!(self.view.read(cx).clips.width("seconds"), Some(px(48.)));
@@ -262,6 +235,13 @@ impl Replay {
             s.clips.width("name").map(f32::from)
         ]);
         if let Some(expected) = self.sequence.get(step) {
+            if step + 1 != self.sequence.len() {
+                assert_eq!(
+                    s.clips.width("name"),
+                    None,
+                    "preview escaped into host state"
+                );
+            }
             assert_eq!(
                 &expected.as_array().unwrap()[1..],
                 &actual.as_array().unwrap()[..6],

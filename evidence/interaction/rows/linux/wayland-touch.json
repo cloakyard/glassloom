@@ -3,8 +3,8 @@
   "scales": {
     "1": {
       "scale": 1.0,
-      "frames": 106,
-      "shared_samples": 54,
+      "frames": 108,
+      "shared_samples": 66,
       "after_mouse_move": [
         1,
         2,
@@ -167,75 +167,39 @@
           ]
         ],
         [
-          59,
+          65,
           [
             2,
             true,
-            5,
-            true,
-            false,
-            false,
-            null
-          ]
-        ],
-        [
-          61,
-          [
-            2,
-            true,
-            11,
-            true,
-            false,
-            false,
-            null
-          ]
-        ],
-        [
-          64,
-          [
-            3,
-            true,
-            11,
-            true,
-            false,
-            false,
-            null
-          ]
-        ],
-        [
-          66,
-          [
             4,
             true,
-            11,
-            true,
             false,
             false,
-            null
+            225.0
           ]
         ],
         [
-          72,
+          71,
           [
+            2,
+            true,
             5,
             true,
-            11,
-            true,
             false,
             false,
-            null
+            225.0
           ]
         ],
         [
-          74,
+          73,
           [
-            5,
+            2,
             true,
             11,
             true,
             false,
-            true,
-            null
+            false,
+            225.0
           ]
         ],
         [
@@ -246,12 +210,60 @@
             11,
             true,
             false,
-            true,
-            null
+            false,
+            225.0
           ]
         ],
         [
           78,
+          [
+            4,
+            true,
+            11,
+            true,
+            false,
+            false,
+            225.0
+          ]
+        ],
+        [
+          84,
+          [
+            5,
+            true,
+            11,
+            true,
+            false,
+            false,
+            225.0
+          ]
+        ],
+        [
+          86,
+          [
+            5,
+            true,
+            11,
+            true,
+            false,
+            true,
+            225.0
+          ]
+        ],
+        [
+          88,
+          [
+            3,
+            true,
+            11,
+            true,
+            false,
+            true,
+            225.0
+          ]
+        ],
+        [
+          90,
           [
             3,
             true,
@@ -259,11 +271,11 @@
             true,
             false,
             false,
-            null
+            225.0
           ]
         ],
         [
-          80,
+          92,
           [
             3,
             true,
@@ -271,23 +283,11 @@
             true,
             false,
             false,
-            null
+            225.0
           ]
         ],
         [
-          81,
-          [
-            3,
-            true,
-            9,
-            true,
-            false,
-            false,
-            null
-          ]
-        ],
-        [
-          98,
+          93,
           [
             3,
             true,
@@ -299,7 +299,7 @@
           ]
         ],
         [
-          101,
+          103,
           [
             3,
             true,
@@ -311,7 +311,7 @@
           ]
         ],
         [
-          105,
+          107,
           [
             3,
             true,
@@ -326,8 +326,8 @@
     },
     "2": {
       "scale": 2.0,
-      "frames": 106,
-      "shared_samples": 54,
+      "frames": 108,
+      "shared_samples": 66,
       "after_mouse_move": [
         1,
         2,
@@ -490,75 +490,39 @@
           ]
         ],
         [
-          59,
+          65,
           [
             2,
             true,
-            5,
-            true,
-            false,
-            false,
-            null
-          ]
-        ],
-        [
-          61,
-          [
-            2,
-            true,
-            11,
-            true,
-            false,
-            false,
-            null
-          ]
-        ],
-        [
-          64,
-          [
-            3,
-            true,
-            11,
-            true,
-            false,
-            false,
-            null
-          ]
-        ],
-        [
-          66,
-          [
             4,
             true,
-            11,
-            true,
             false,
             false,
-            null
+            225.0
           ]
         ],
         [
-          72,
+          71,
           [
+            2,
+            true,
             5,
             true,
-            11,
-            true,
             false,
             false,
-            null
+            225.0
           ]
         ],
         [
-          74,
+          73,
           [
-            5,
+            2,
             true,
             11,
             true,
             false,
-            true,
-            null
+            false,
+            225.0
           ]
         ],
         [
@@ -569,12 +533,60 @@
             11,
             true,
             false,
-            true,
-            null
+            false,
+            225.0
           ]
         ],
         [
           78,
+          [
+            4,
+            true,
+            11,
+            true,
+            false,
+            false,
+            225.0
+          ]
+        ],
+        [
+          84,
+          [
+            5,
+            true,
+            11,
+            true,
+            false,
+            false,
+            225.0
+          ]
+        ],
+        [
+          86,
+          [
+            5,
+            true,
+            11,
+            true,
+            false,
+            true,
+            225.0
+          ]
+        ],
+        [
+          88,
+          [
+            3,
+            true,
+            11,
+            true,
+            false,
+            true,
+            225.0
+          ]
+        ],
+        [
+          90,
           [
             3,
             true,
@@ -582,11 +594,11 @@
             true,
             false,
             false,
-            null
+            225.0
           ]
         ],
         [
-          80,
+          92,
           [
             3,
             true,
@@ -594,23 +606,11 @@
             true,
             false,
             false,
-            null
+            225.0
           ]
         ],
         [
-          81,
-          [
-            3,
-            true,
-            9,
-            true,
-            false,
-            false,
-            null
-          ]
-        ],
-        [
-          98,
+          93,
           [
             3,
             true,
@@ -622,7 +622,7 @@
           ]
         ],
         [
-          101,
+          103,
           [
             3,
             true,
@@ -634,7 +634,7 @@
           ]
         ],
         [
-          105,
+          107,
           [
             3,
             true,
