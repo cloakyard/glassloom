@@ -54,7 +54,7 @@ In a development checkout, run `./scripts/prepare` before building. The GPUI vie
 
 GPUI tracks the contact by its AppKit identity across events. Positions are logical points in the view, independent of backing scale. A stationary tap activates on release. After 8 pt of movement, a slider, switch or divider can claim its own axis. A swipe across that axis scrolls the parent. A second contact cancels the edit. Wait for both fingers to lift before starting another drag.
 
-To repeat the [170 recorded states](../evidence/interaction/touch/macos/touch.json) on a Mac with Xcode, Rust and Python 3, run `./scripts/compare-touch-appkit` in a graphical session. Keep the example windows in front. The runner links a test helper into the ranges, switch, split, menu, calendar and rows examples. It feeds simulated samples to the AppKit responder and records accessibility values and callbacks in `target/appkit-touch`. Run `./scripts/compare-touch-appkit --check-recorded` with Python 3 on any desktop to check the saved actions, roles, values and callbacks. Physical delivery, trackpad behavior and VoiceOver announcements require separate checks.
+To repeat the [236 recorded states](../evidence/interaction/touch/macos/touch.json) on a Mac with Xcode, Rust and Python 3, run `./scripts/compare-touch-appkit` in a graphical session. Keep the example windows in front. The runner links a test helper into the ranges, switch, split, menu, calendar and rows examples. It feeds simulated samples to the AppKit responder and records accessibility values and callbacks in `target/appkit-touch`. Run `./scripts/compare-touch-appkit --check-recorded` with Python 3 on any desktop to check the saved actions, roles, values and callbacks. Physical delivery, trackpad behavior and VoiceOver announcements require separate checks.
 
 ## Add the crate to an app
 
@@ -234,14 +234,14 @@ An [open menu](#add-a-glass-menu) takes the contact immediately. Elsewhere a sta
 
 Pen and mouse events keep their existing handling. A mouse press, lost pointer capture, window deactivation or a DPI change interrupts the touch edit. Long presses, pinch gestures and momentum scrolling remain open. See [the linked range replay](#replay-linked-range-input) for the Windows test procedure.
 
-To exercise the [switch](../evidence/interaction/touch/windows/switch/toggle.json), [split panes](../evidence/interaction/touch/windows/splits/ranges.json), [menu](../evidence/interaction/touch/windows/menu/observations.json), [calendar](../evidence/interaction/touch/windows/calendar/calendar.json) and Field Recordings example, use the same [Windows test desktop](#replay-windows-layout-and-range-controls). Leave it idle while the driver injects touch, pointer and keyboard input and reads UI Automation.
+To exercise the [switch](../evidence/interaction/touch/windows/switch/toggle.json), [split panes](../evidence/interaction/touch/windows/splits/ranges.json), [menu](../evidence/interaction/touch/windows/menu/observations.json), [calendar](../evidence/interaction/touch/windows/calendar/calendar.json) and [Field Recordings example](../evidence/interaction/touch/windows/rows/rows.json), use the same [Windows test desktop](#replay-windows-layout-and-range-controls). Leave it idle while the driver injects touch, pointer and keyboard input and reads UI Automation.
 
 ```sh
 cargo build --locked -p glassloom --features windows-glass --example splits --example switch --example menu --example calendar --example rows
 python ports/windows/control_touch.py target/debug/examples target/components/touch
 ```
 
-On any platform with Pillow, run `python3 ports/windows/touch_checks.py` to check calendar focus and selection, menu items, thumb and divider positions against accessible state and committed callbacks. Pass a directory such as `target/components/touch` to check a fresh run.
+On any platform with Pillow, run `python3 ports/windows/touch_checks.py` to check visible rows, selection, column widths, calendar focus, menu items, thumb and divider positions against accessible state and committed callbacks. Pass a directory such as `target/components/touch` to check a fresh run.
 
 ## Put glass behind content
 

@@ -881,6 +881,10 @@ In the Linux replay, moving Clip 09 to the beginning during a held touch left Cl
 
 Dragging 24 pt changed the first column from 201 to 225 pt and the second from 122 to 98 pt. Escape discarded a later edit. Changing the preferred width to 235 pt from the host during another drag kept that value after release. The next drag stopped at 275 pt, leaving the second column its 48 pt minimum.
 
+The [AppKit recording](../evidence/interaction/touch/macos/touch.json) shows the first header growing from 201 to 239 pt, then returning to 201 pt on cancellation. A second finger cancelled a 166 pt preview. On the third drag the width reached 249 pt and returned to 225 pt before release. Only the release sent a change to the host.
+
+On Windows, the [first run](https://github.com/cloakyard/glassloom/actions/runs/49794777818) painted Clip 02 as selected while UI Automation exposed no SelectionItem pattern for the table row. AccessKit Windows 0.29.2 supports this pattern on tree items. Glassloom now uses that role with the description “row” and keeps the grid, column cells and row index. The [two readings of Clip 02](../evidence/interaction/touch/windows/rows/selection.json) show the change. The [new Win32 run](https://github.com/cloakyard/glassloom/actions/runs/49796158466) produced the same 12 changes as AppKit. The [26 snapshots](../evidence/interaction/touch/windows/rows/rows.json) check selection and complete rows. After the 88 pt pan, the top inset also showed the bottom 5 pt of Clip 02. Clip 03 was the first complete row. Check how Narrator announces the hierarchy on hardware.
+
 #### AppKit navigation outside the viewport
 
 A [shorter viewport](https://github.com/cloakyard/glassloom/actions/runs/49154521536) puts the last row of each control out of reach of a pointer. The in-app client reads the expanded order three rows at a time. It asks AppKit to reveal a row without selecting it, then uses the original reference to press it. The probe also tries to press Icons after collapse and Shared after deletion. Neither stale action changes the selection.

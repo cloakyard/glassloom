@@ -8,6 +8,8 @@ export function readingLinks(html) {
     .replaceAll('href="../evidence/interaction/touch/macos/touch.json"', 'href="/source/appkit-touch.txt"')
     .replaceAll('href="../evidence/interaction/touch/windows/splits/ranges.json"', 'href="/source/windows-split-touch.txt"')
     .replaceAll('href="../evidence/interaction/touch/windows/menu/observations.json"', 'href="/source/windows-menu-touch.txt"')
+    .replaceAll('href="../evidence/interaction/touch/windows/rows/selection.json"', 'href="/source/windows-row-selection.txt"')
+    .replaceAll('href="../evidence/interaction/touch/windows/rows/rows.json"', 'href="/source/windows-rows-touch.txt"')
     .replaceAll('href="../evidence/interaction/touch/windows/calendar/calendar.json"', 'href="/source/windows-calendar-touch.txt"')
     .replaceAll('href="../evidence/interaction/touch/windows/switch/toggle.json"', 'href="/source/windows-switch-touch.txt"')
     .replaceAll('href="../evidence/interaction/menu/linux/wayland-touch.json"', 'href="/source/wayland-menu-touch.txt"')
