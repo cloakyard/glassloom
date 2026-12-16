@@ -26,6 +26,7 @@ impl ThumbDrag {
 }
 
 pub(super) struct RowDrag {
+    layout: Layout,
     pub(super) data: GlassTableData,
     pub(super) ids: Rc<Vec<usize>>,
     source: std::ops::Range<usize>,
@@ -68,11 +69,13 @@ impl RowDrag {
         data: GlassTableData,
         ids: Rc<Vec<usize>>,
         index: usize,
+        layout: Layout,
         start: Pixels,
         origin: Pixels,
     ) -> Self {
         let end = Self::after_subtree(&data, &ids, index);
         Self {
+            layout,
             data,
             ids,
             source: index..end,
@@ -99,14 +102,14 @@ impl RowDrag {
             return;
         }
         self.pointer = Some(pos);
-        self.edge = Self::local(pos, bounds).and_then(|y| {
-            let height = f32::from(bounds.size.height) - HEADER;
-            let band = ROW.min(height / 2.);
+        self.edge = self.local(pos, bounds).and_then(|y| {
+            let height = f32::from(bounds.size.height) - self.layout.header;
+            let band = self.layout.row.min(height / 2.);
             let distance = y.min(height - y);
             if distance >= band {
                 return None;
             }
-            let velocity = ROW * 16. * (1. - distance / band);
+            let velocity = self.layout.row * 16. * (1. - distance / band);
             let velocity = if y < band { -velocity } else { velocity };
             let last = self
                 .edge
@@ -116,14 +119,14 @@ impl RowDrag {
         });
     }
 
-    fn local(pos: Point<Pixels>, bounds: Bounds<Pixels>) -> Option<f32> {
+    fn local(&self, pos: Point<Pixels>, bounds: Bounds<Pixels>) -> Option<f32> {
         let local = pos - bounds.origin;
         (bounds.contains(&pos)
             && local.x >= px(LEFT)
             && local.x < bounds.size.width - px(RIGHT)
-            && local.y >= px(HEADER)
+            && local.y >= px(self.layout.header)
             && local.y < bounds.size.height)
-            .then(|| f32::from(local.y) - HEADER)
+            .then(|| f32::from(local.y) - self.layout.header)
     }
 
     /// Apply elapsed motion before the scroll view chooses which rows to build.
@@ -137,7 +140,7 @@ impl RowDrag {
         let Some((speed, last)) = &mut self.edge else {
             return false;
         };
-        let limit = scroll_limit(self.ids.len(), body);
+        let limit = self.layout.limit(self.ids.len(), body);
         let dt = now.saturating_duration_since(*last).as_secs_f32().min(0.05);
         *last = now;
         let offset = (reader.vertical_offset() + px(*speed * dt)).clamp(px(0.), limit);
@@ -162,16 +165,16 @@ impl RowDrag {
         if self.pointer.is_none() && (pos.y - self.start).abs() < px(4.) {
             return None;
         }
-        let origin = px(HEADER + TOP) - offset;
-        let y = Self::local(pos, bounds)? - TOP + f32::from(offset);
-        let extent = self.ids.len() as f32 * ROW;
+        let origin = px(self.layout.header + TOP) - offset;
+        let y = self.local(pos, bounds)? - TOP + f32::from(offset);
+        let extent = self.ids.len() as f32 * self.layout.row;
         if y < -TOP || y >= extent + END {
             return None;
         }
         // A hold at either limit can end inside the table's outer insets.
-        let i = ((y.max(0.) / ROW) as usize).min(self.ids.len().checked_sub(1)?);
+        let i = ((y.max(0.) / self.layout.row) as usize).min(self.ids.len().checked_sub(1)?);
         let target = self.ids[i];
-        let after = y >= (i as f32 + 0.5) * ROW;
+        let after = y >= (i as f32 + 0.5) * self.layout.row;
         // The projection is in manual order and contains every sibling
         // of a visible row. Resolve the gap directly from that projection,
         // without searching the full sibling list on every animation frame.
@@ -198,10 +201,10 @@ impl RowDrag {
             parent,
             before,
         };
-        let marker = origin + px(ROW * line as f32);
+        let marker = origin + px(self.layout.row * line as f32);
         Some((
             request,
-            marker.clamp(px(HEADER + 1.), bounds.size.height - px(1.)),
+            marker.clamp(px(self.layout.header + 1.), bounds.size.height - px(1.)),
         ))
     }
 }
@@ -301,7 +304,7 @@ impl View {
                     }
                 });
                 w.on_mouse_event(move |e: &MouseUpEvent, phase, w, cx| {
-                    if phase.capture() && e.button == MouseButton::Left {
+                    if phase.capture() && e.button == MouseButton::Left && !w.is_touch_tap() {
                         tracking.drag(e.position, bounds, true, w, cx);
                     }
                 });
@@ -328,7 +331,14 @@ mod tests {
             (1..=13).map(GlassTableRow::new),
         );
         let ids = data.visible_rows(&GlassTableState::default());
-        let mut grab = RowDrag::new(data, ids, 0, px(109.), px(0.));
+        let mut grab = RowDrag::new(
+            data,
+            ids,
+            0,
+            Layout::new(GlassRowSize::Desktop, px(264.)),
+            px(109.),
+            px(0.),
+        );
         let reader = GlassScrollReader::new();
         let body = px(231.);
         let start = Instant::now();
@@ -389,6 +399,7 @@ mod tests {
                 data.clone(),
                 ids.clone(),
                 index,
+                Layout::new(GlassRowSize::Desktop, px(264.)),
                 px(109. + ROW * index as f32),
                 px(0.),
             )

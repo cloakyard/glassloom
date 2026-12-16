@@ -39,7 +39,7 @@ pub use document::GlassDocumentGroup;
 pub mod commands;
 pub use checkbox::{CheckState, GlassCheckbox};
 pub use collection::{
-    GlassGrid, GlassGridRow, GlassSafeAreaBar, GlassScrollAnchor, GlassScrollEdgeStyle,
+    GlassGrid, GlassGridRow, GlassRowSize, GlassSafeAreaBar, GlassScrollAnchor, GlassScrollEdgeStyle,
     GlassScrollReader, GlassScrollView,
 };
 pub use color_picker::GlassColorPicker;

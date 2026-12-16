@@ -1,5 +1,8 @@
 //! Single-selection sidebar lists with stable row IDs, disclosure and fixed-height virtualization.
-use crate::{GlassScrollReader, GlassScrollView};
+use crate::{
+    GlassRowSize, GlassScrollReader, GlassScrollView,
+    collection::tap::{Taps, Target},
+};
 use gpui::{
     App, ElementId, FocusHandle, FontWeight, Hsla, KeyDownEvent, MouseButton, PathBuilder, Pixels,
     SharedString, Window, WindowAppearance, canvas, div, point, prelude::*, px, rgb, size,
@@ -200,6 +203,7 @@ pub struct GlassList {
     sections: Vec<GlassListSection>,
     width: Pixels,
     height: Pixels,
+    row_size: GlassRowSize,
     focus: Option<FocusHandle>,
     change: Change,
     row_menu: Option<RowMenu>,
@@ -217,6 +221,7 @@ impl GlassList {
             sections: Vec::new(),
             width: px(248.),
             height: px(352.),
+            row_size: GlassRowSize::default(),
             focus: None,
             change: Rc::new(change),
             row_menu: None,
@@ -238,6 +243,11 @@ impl GlassList {
     pub fn size(mut self, width: Pixels, height: Pixels) -> Self {
         self.width = width;
         self.height = height;
+        self
+    }
+    /// Set the spacing of every virtualized row, including section headings.
+    pub fn row_size(mut self, size: GlassRowSize) -> Self {
+        self.row_size = size;
         self
     }
     pub fn track_focus(mut self, focus: &FocusHandle) -> Self {
@@ -269,17 +279,40 @@ pub(crate) fn chevron(open: bool, color: Hsla) -> impl IntoElement {
     .size(px(12.))
 }
 
+struct Interaction {
+    focus: FocusHandle,
+    reader: GlassScrollReader,
+    taps: Taps,
+    row: f32,
+    state: Rc<GlassListState>,
+}
+
 impl RenderOnce for GlassList {
     fn render(self, w: &mut Window, cx: &mut App) -> impl IntoElement {
-        let retained = w.use_keyed_state(self.id.clone(), cx, |_, cx| {
-            (
-                self.focus
-                    .unwrap_or_else(|| cx.focus_handle())
-                    .tab_stop(true),
-                GlassScrollReader::new(),
-            )
+        let row = self.row_size.extent(ROW);
+        let row_height = px(row);
+        let state = Rc::new(self.state);
+        let retained = w.use_keyed_state(self.id.clone(), cx, |_, cx| Interaction {
+            focus: self
+                .focus
+                .unwrap_or_else(|| cx.focus_handle())
+                .tab_stop(true),
+            reader: GlassScrollReader::new(),
+            taps: Taps::default(),
+            row,
+            state: state.clone(),
         });
-        let (focus, reader) = retained.read(cx).clone();
+        let (focus, reader, taps) = retained.update(cx, |live, _| {
+            if live.state != state || live.row != row || !w.is_window_active() {
+                live.taps.cancel();
+            }
+            live.reader.rescale_rows(live.row, row);
+            live.row = row;
+            live.state = state.clone();
+            (live.focus.clone(), live.reader.clone(), live.taps.clone())
+        });
+        let disclosure_width = self.row_size.extent(14.);
+        let targets = taps.clone();
         let active = focus.is_focused(w) && w.is_window_active();
         let dark = matches!(
             w.appearance(),
@@ -310,7 +343,7 @@ impl RenderOnce for GlassList {
         let tree_id = crate::windows_access::node_id(self.id.clone(), w, cx);
         #[cfg(any(gpui_accesskit, target_os = "windows", target_os = "macos"))]
         let label = tree_label(&self.sections);
-        let lines = Rc::new(outline(self.sections, &self.state));
+        let lines = Rc::new(outline(self.sections, &state));
         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
         let outline = crate::outline_access::Outline::default();
         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
@@ -330,7 +363,6 @@ impl RenderOnce for GlassList {
                 .collect::<Vec<_>>(),
         );
         let navigation = lines.clone();
-        let state = Rc::new(self.state);
         let keys = state.clone();
         let change = self.change;
         let key_change = change.clone();
@@ -341,7 +373,7 @@ impl RenderOnce for GlassList {
         let height = self.height;
         let items = GlassScrollView::vertical("rows", &reader, height).items_with_end_inset(
             lines.len(),
-            size(self.width, px(ROW)),
+            size(self.width, row_height),
             px(10.),
             move |index, _, _| {
                 let Line::Row {
@@ -402,6 +434,16 @@ impl RenderOnce for GlassList {
                 } else {
                     0x606061
                 };
+                let row_change = change.clone();
+                let current = state.clone();
+                let handle = row_focus.clone();
+                let select = move |w: &mut Window, cx: &mut App| {
+                    crate::focus::focus(&handle, w, cx);
+                    let mut next = (*current).clone();
+                    next.selection = Some(id);
+                    row_change(next, w, cx);
+                };
+                let touch = select.clone();
                 let mut line = div()
                     .id(id)
                     .relative()
@@ -409,7 +451,7 @@ impl RenderOnce for GlassList {
                     .items_center()
                     .h_full()
                     .mx(px(10.))
-                    .pl(px(15. + indent))
+                    .pl(px(1. + disclosure_width + indent))
                     .pr(px(10.))
                     .gap(px(8.))
                     .rounded(px(8.))
@@ -417,6 +459,7 @@ impl RenderOnce for GlassList {
                     .line_height(px(16.))
                     .text_color(rgb(ink))
                     .when(selected, |el| el.bg(rgb(selection)))
+                    .child(targets.region(Target::Row(id), move |_, w, cx| touch(w, cx)))
                     .when_some(row.marker, |el, color| {
                         el.child(div().flex_none().size(px(12.)).rounded(px(3.)).bg(color))
                     })
@@ -441,18 +484,26 @@ impl RenderOnce for GlassList {
                     };
                     #[cfg(gpui_accesskit)]
                     let accessible_toggle = toggle.clone();
+                    let touch = toggle.clone();
                     let disclosure = div()
                         .id("disclose")
                         .absolute()
                         .left(px(1. + indent))
                         .top_0()
-                        .w(px(14.))
+                        .w(px(disclosure_width))
                         .h_full()
                         .flex()
                         .items_center()
                         .justify_center()
                         .child(chevron(open, rgb(secondary).into()))
+                        .child(
+                            targets
+                                .region(Target::Disclosure(id, open), move |_, w, cx| touch(w, cx)),
+                        )
                         .on_mouse_down(MouseButton::Left, move |_, w, cx| {
+                            if w.is_touch_tap() {
+                                return;
+                            }
                             w.prevent_default();
                             cx.stop_propagation();
                             toggle(w, cx);
@@ -480,15 +531,6 @@ impl RenderOnce for GlassList {
                     },
                     row.label.clone(),
                 ));
-                let change = change.clone();
-                let state = state.clone();
-                let focus = row_focus.clone();
-                let select = move |w: &mut Window, cx: &mut App| {
-                    crate::focus::focus(&focus, w, cx);
-                    let mut next = (*state).clone();
-                    next.selection = Some(id);
-                    change(next, w, cx);
-                };
                 #[cfg(gpui_accesskit)]
                 let mut line = line
                     .role(gpui::Role::TreeItem)
@@ -541,6 +583,9 @@ impl RenderOnce for GlassList {
                     }
                 }
                 line.on_mouse_down(MouseButton::Left, move |_, w, cx| {
+                    if w.is_touch_tap() {
+                        return;
+                    }
                     w.prevent_default();
                     cx.stop_propagation();
                     select(w, cx);
@@ -557,6 +602,7 @@ impl RenderOnce for GlassList {
             .bg(rgb(background))
             .track_focus(&focus)
             .tab_stop(true)
+            .child(taps.reset_on_input())
             .child(items);
         #[cfg(target_os = "windows")]
         let list = {
@@ -611,7 +657,7 @@ impl RenderOnce for GlassList {
                 active,
                 move |request, w, cx| {
                     if let Request::Navigate { index, select, .. } = request {
-                        viewport.reveal_row(slots[index], px(ROW), height);
+                        viewport.reveal_row(slots[index], row_height, height);
                         w.refresh();
                         if !select {
                             return;
@@ -637,6 +683,7 @@ impl RenderOnce for GlassList {
             ))
         };
         list.on_key_down(move |event: &KeyDownEvent, w, cx| {
+            taps.cancel();
             if event.keystroke.key == "f10"
                 && event.keystroke.modifiers == gpui::Modifiers::shift()
                 && let Some(open) = &keyboard_menu
@@ -655,7 +702,7 @@ impl RenderOnce for GlassList {
             }
             let mut next = (*keys).clone();
             if let Some(index) = next.step(&navigation, &event.keystroke.key) {
-                reader.reveal_row(index, px(ROW), height);
+                reader.reveal_row(index, row_height, height);
                 w.prevent_default();
                 cx.stop_propagation();
                 key_change(next, w, cx);

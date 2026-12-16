@@ -134,7 +134,14 @@ fn a_second_view_cannot_cancel_a_drag_by_reading_the_same_snapshot() {
     let data = GlassTableData::new([column("n")], [folder.into(), row(3)]);
     let state = GlassTableState::default();
     let initial = data.visible_rows(&state);
-    let drag = Drag::Row(RowDrag::new(data.clone(), initial, 1, px(80.), px(0.)));
+    let drag = Drag::Row(RowDrag::new(
+        data.clone(),
+        initial,
+        1,
+        Layout::new(GlassRowSize::Desktop, px(264.)),
+        px(80.),
+        px(0.),
+    ));
     let mut other = state.clone();
     other.set_expanded(1, true);
     let expanded = data.visible_rows(&other);

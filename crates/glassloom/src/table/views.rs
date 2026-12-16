@@ -25,7 +25,7 @@ impl View {
         let mut header = div()
             .w_full()
             .flex_none()
-            .h(px(HEADER))
+            .h(px(self.layout.header))
             .flex()
             .items_center()
             .pl(px(LEFT))
@@ -55,7 +55,11 @@ impl View {
                 .flex()
                 .items_center()
                 .justify_between()
-                .pl(px(if i == 0 { 17. } else { 10. }))
+                .pl(px(if i == 0 {
+                    self.layout.disclosure + 2.
+                } else {
+                    10.
+                }))
                 .pr(px(5.))
                 .when(direction.is_some(), |el| {
                     el.font_weight(FontWeight::SEMIBOLD)
@@ -66,11 +70,23 @@ impl View {
             if column.sortable {
                 let view = self.clone();
                 let click_key = key.clone();
-                cell = cell.on_mouse_down(MouseButton::Left, move |_, w, cx| {
-                    w.prevent_default();
-                    cx.stop_propagation();
-                    view.sort(&click_key, w, cx);
-                });
+                let touch = view.clone();
+                let sort_key = key.clone();
+                cell = cell
+                    .child(
+                        self.taps
+                            .region(Target::Column(key.clone(), direction), move |_, w, cx| {
+                                touch.sort(&sort_key, w, cx)
+                            }),
+                    )
+                    .on_mouse_down(MouseButton::Left, move |_, w, cx| {
+                        if w.is_touch_tap() {
+                            return;
+                        }
+                        w.prevent_default();
+                        cx.stop_propagation();
+                        view.sort(&click_key, w, cx);
+                    });
             }
             #[cfg(any(gpui_accesskit, target_os = "windows", target_os = "macos"))]
             let label = match direction {
@@ -147,6 +163,9 @@ impl View {
                     .on_mouse_down(MouseButton::Left, move |event, w, cx| {
                         w.prevent_default();
                         cx.stop_propagation();
+                        if w.is_touch_tap() {
+                            return;
+                        }
                         view.focus(w, cx);
                         view.live.update(cx, |live, _| {
                             live.drag = Some(Drag::Column(Resize {
@@ -167,7 +186,7 @@ impl View {
         count: usize,
         reader: &GlassScrollReader,
     ) -> Option<impl IntoElement + use<>> {
-        let limit = scroll_limit(count, self.body);
+        let limit = self.layout.limit(count, self.body);
         if limit == px(0.) {
             return None;
         }
@@ -187,7 +206,7 @@ impl View {
             return None;
         }
         let offset = reader.vertical_offset().clamp(px(0.), limit);
-        let top = px(HEADER + 3.) + travel * (f32::from(offset) / f32::from(limit));
+        let top = px(self.layout.header + 3.) + travel * (f32::from(offset) / f32::from(limit));
         let view = self.clone();
         Some(
             div()
@@ -202,6 +221,9 @@ impl View {
                 .on_mouse_down(MouseButton::Left, move |e, w, cx| {
                     w.prevent_default();
                     cx.stop_propagation();
+                    if w.is_touch_tap() {
+                        return;
+                    }
                     view.focus(w, cx);
                     view.live.update(cx, |live, _| {
                         live.drag = Some(Drag::Scroll(ThumbDrag {
@@ -224,6 +246,7 @@ impl View {
         #[cfg(target_os = "windows")] parent: crate::windows_access::NodeId,
     ) -> impl IntoElement + use<> {
         let trigger = self.clone();
+        let touch = self.clone();
         let color = if highlighted {
             0xffffff
         } else if self.dark {
@@ -233,14 +256,24 @@ impl View {
         };
         let button = div()
             .id("toggle")
+            .relative()
             .flex_none()
-            .w(px(15.))
+            .w(px(self.layout.disclosure))
             .h_full()
             .flex()
             .justify_center()
             .items_center()
             .child(crate::list::chevron(open, rgb(color).into()))
+            .child(
+                self.taps
+                    .region(Target::Disclosure(id, open), move |_, w, cx| {
+                        touch.disclose(id, w, cx)
+                    }),
+            )
             .on_mouse_down(MouseButton::Left, move |_, w, cx| {
+                if w.is_touch_tap() {
+                    return;
+                }
                 w.prevent_default();
                 cx.stop_propagation();
                 trigger.disclose(id, w, cx);
@@ -313,6 +346,7 @@ impl View {
             (_, false, _) => 0xf5f5f5,
         };
         let title = self.row_title(id);
+        let tap = self.clone();
         let mut row = div()
             .id(id)
             .relative()
@@ -321,7 +355,10 @@ impl View {
             .items_center()
             .rounded(px(8.))
             .bg(rgb(bg))
-            .when(active, |el| el.text_color(rgb(0xffffff)));
+            .when(active, |el| el.text_color(rgb(0xffffff)))
+            .child(self.taps.region(Target::Row(id), move |mods, w, cx| {
+                tap.select(id, mods, w, cx)
+            }));
         #[cfg(target_os = "windows")]
         let row_id = crate::windows_access::node_id(("row", id), w, cx);
         for (i, slot) in self.slots.iter().enumerate() {
@@ -349,7 +386,7 @@ impl View {
                         row_id,
                     ))
                 } else {
-                    el.child(div().flex_none().w(px(15.)))
+                    el.child(div().flex_none().w(px(self.layout.disclosure)))
                 };
             }
             let mut content = div()
@@ -466,6 +503,9 @@ impl View {
         ));
         let view = self.clone();
         row.on_mouse_down(MouseButton::Left, move |e, w, cx| {
+            if w.is_touch_tap() {
+                return;
+            }
             w.prevent_default();
             cx.stop_propagation();
             view.select(id, e.modifiers, w, cx);
@@ -479,6 +519,7 @@ impl View {
                         view.data.clone(),
                         ids,
                         index,
+                        view.layout,
                         e.position.y,
                         live.reader.vertical_offset(),
                     )));

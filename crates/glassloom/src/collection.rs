@@ -1,5 +1,6 @@
 //! Single-axis scrolling and fixed-cell collections. Persistent item state belongs to the host view.
 mod bar;
+pub(crate) mod tap;
 pub use bar::{GlassSafeAreaBar, GlassScrollEdgeStyle};
 #[cfg(gpui_accesskit)]
 use gpui::ScrollEvent as Wheel;
@@ -15,6 +16,26 @@ use std::{
     ops::Range,
     rc::Rc,
 };
+
+/// Row spacing for lists and tables. This is a layout choice, so a change
+/// between keyboard, mouse and touch never moves a row under the pointer.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum GlassRowSize {
+    /// Preserve the standard 32 pt list and 24 pt table rows.
+    #[default]
+    Desktop,
+    /// Reserve 44 pt rows and a wider disclosure control.
+    Touch,
+}
+
+impl GlassRowSize {
+    pub(crate) fn extent(self, desktop: f32) -> f32 {
+        match self {
+            Self::Desktop => desktop,
+            Self::Touch => 44.,
+        }
+    }
+}
 
 // The opaque sidebar and the table share SwiftUI's solid selection fills.
 pub(crate) fn opaque_selection(dark: bool, focused: bool) -> u32 {
@@ -73,6 +94,13 @@ impl GlassScrollReader {
         self.pending.take();
         self.handle
             .set_offset(point(self.handle.offset().x, -offset));
+    }
+
+    /// Preserve the first visible row and the fraction scrolled through it.
+    pub(crate) fn rescale_rows(&self, old: f32, new: f32) {
+        if old != new && self.pending.get().is_none() {
+            self.set_vertical_offset(self.vertical_offset() * (new / old));
+        }
     }
 
     /// Use the nearest edge for both keyboard and assistive navigation.

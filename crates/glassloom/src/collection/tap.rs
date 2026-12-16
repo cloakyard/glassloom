@@ -1,0 +1,121 @@
+//! Listen to the first contact without claiming it. The platform recognizer
+//! still owns scrolling, cancellation and competition with controls in cells.
+use gpui::{
+    App, Bounds, HitboxBehavior, Modifiers, MouseDownEvent, MouseUpEvent, Pixels, Point,
+    SharedString, TouchDragEvent, TouchPhase, Window, canvas, prelude::*,
+};
+use std::{cell::RefCell, rc::Rc};
+
+#[derive(Clone, PartialEq)]
+pub(crate) enum Target {
+    Row(usize),
+    Disclosure(usize, bool),
+    Column(SharedString, Option<bool>),
+}
+
+struct Contact {
+    target: Target,
+    bounds: Bounds<Pixels>,
+    origin: Point<Pixels>,
+    armed: bool,
+}
+
+/// Shared by the currently visible rows of one collection, including their
+/// disclosure controls. Rebuilding a virtualized slot must not transfer a tap.
+#[derive(Default, Clone)]
+pub(crate) struct Taps(Rc<RefCell<Option<Contact>>>);
+
+impl Taps {
+    pub(crate) fn cancel(&self) {
+        self.0.borrow_mut().take();
+    }
+
+    /// Paint before the targets. A contact in padding or an empty slot also
+    /// supersedes the last candidate, even if that gesture became a scroll.
+    pub(crate) fn reset_on_input(&self) -> impl IntoElement + use<> {
+        let taps = self.clone();
+        canvas(
+            |_, _, _| (),
+            move |_, _, w, _| {
+                let touch = taps.clone();
+                w.on_mouse_event(move |e: &TouchDragEvent, phase, _, _| {
+                    if phase.capture() && matches!(e.phase, TouchPhase::Started) {
+                        touch.cancel();
+                    }
+                });
+                w.on_mouse_event(move |_: &MouseDownEvent, phase, w, _| {
+                    if phase.capture() && !w.is_touch_tap() {
+                        taps.cancel();
+                    }
+                });
+            },
+        )
+        .absolute()
+    }
+
+    pub(crate) fn region<F: Fn(Modifiers, &mut Window, &mut App) + 'static>(
+        &self,
+        target: Target,
+        activate: F,
+    ) -> impl IntoElement + use<F> {
+        let taps = self.clone();
+        canvas(
+            |bounds, w, _| w.insert_hitbox(bounds, HitboxBehavior::Normal),
+            move |bounds, hit, w, _| {
+                let inside = move |at: Point<Pixels>, w: &Window| {
+                    bounds.contains(&at)
+                        && at.x < bounds.right()
+                        && at.y < bounds.bottom()
+                        && hit.is_hovered_at(at, w)
+                };
+                // In capture order the last hit is the deepest target.
+                let first = taps.clone();
+                let start = inside.clone();
+                let key = target.clone();
+                w.on_mouse_event(move |e: &TouchDragEvent, phase, w, _| {
+                    if phase.capture()
+                        && matches!(e.phase, TouchPhase::Started)
+                        && e.position == e.start_position
+                        && start(e.position, w)
+                    {
+                        *first.0.borrow_mut() = Some(Contact {
+                            target: key.clone(),
+                            bounds,
+                            origin: e.position,
+                            armed: false,
+                        });
+                    }
+                });
+                // A resolved tap arrives as a synthetic mouse pair. Let a
+                // custom cell handle it first, then arm only the original row.
+                let press = taps.clone();
+                let down = inside.clone();
+                let key = target.clone();
+                w.on_mouse_event(move |e: &MouseDownEvent, phase, w, cx| {
+                    if phase.bubble() && w.is_touch_tap() && down(e.position, w) {
+                        if let Some(c) = press.0.borrow_mut().as_mut() {
+                            c.armed =
+                                c.target == key && c.bounds == bounds && c.origin == e.position;
+                        }
+                        w.prevent_default();
+                        cx.stop_propagation();
+                    }
+                });
+                w.on_mouse_event(move |e: &MouseUpEvent, phase, w, cx| {
+                    if phase.bubble() && w.is_touch_tap() && inside(e.position, w) {
+                        let contact = taps.0.borrow_mut().take();
+                        if let Some(c) = contact.filter(|c| c.armed) {
+                            if c.target == target && c.bounds == bounds && w.is_window_active() {
+                                activate(e.modifiers, w, cx);
+                            }
+                            cx.stop_propagation();
+                        }
+                    }
+                });
+            },
+        )
+        .absolute()
+        .inset_0()
+        .size_full()
+    }
+}

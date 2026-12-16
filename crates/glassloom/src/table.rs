@@ -5,7 +5,11 @@ use gesture::{Drag, Resize, RowDrag, ThumbDrag};
 #[cfg(test)]
 mod tests;
 mod views;
-use crate::{GlassScrollReader, GlassScrollView, focus};
+use crate::{
+    GlassRowSize, GlassScrollReader, GlassScrollView,
+    collection::tap::{Taps, Target},
+    focus,
+};
 use gpui::{
     App, CursorStyle, ElementId, Entity, FocusHandle, FontWeight, KeyDownEvent, Modifiers,
     MouseButton, MouseMoveEvent, MouseUpEvent, Pixels, Point, SharedString, Window,
@@ -25,12 +29,31 @@ const LEFT: f32 = 10.;
 const RIGHT: f32 = 27.;
 const END: f32 = 10.;
 
-fn scroll_limit(count: usize, body: Pixels) -> Pixels {
-    let rows = px(ROW * count as f32);
-    if rows <= body {
-        px(0.)
-    } else {
-        rows + px(END) - body
+#[derive(Clone, Copy, PartialEq)]
+struct Layout {
+    row: f32,
+    header: f32,
+    disclosure: f32,
+}
+
+impl Layout {
+    fn new(size: GlassRowSize, height: Pixels) -> Self {
+        // Keep a valid body even in a host sized for a single desktop header.
+        let available = (f32::from(height) - TOP - 1.).max(HEADER);
+        Self {
+            row: size.extent(ROW),
+            header: size.extent(HEADER).min(available),
+            disclosure: size.extent(15.),
+        }
+    }
+
+    fn limit(self, count: usize, body: Pixels) -> Pixels {
+        let rows = px(self.row * count as f32);
+        if rows <= body {
+            px(0.)
+        } else {
+            rows + px(END) - body
+        }
     }
 }
 
@@ -49,6 +72,7 @@ pub struct GlassTable {
     state: GlassTableState,
     width: Pixels,
     height: Pixels,
+    row_size: GlassRowSize,
     focus: Option<FocusHandle>,
     multiple: bool,
     menu: Option<RowMenu>,
@@ -71,6 +95,7 @@ impl GlassTable {
             state: state.clone(),
             width: px(560.),
             height: px(264.),
+            row_size: GlassRowSize::default(),
             focus: None,
             multiple: false,
             menu: None,
@@ -89,6 +114,12 @@ impl GlassTable {
         );
         self.width = width;
         self.height = height;
+        self
+    }
+
+    /// Set row, header and disclosure spacing without changing the table extent.
+    pub fn row_size(mut self, size: GlassRowSize) -> Self {
+        self.row_size = size;
         self
     }
 
@@ -134,6 +165,8 @@ impl GlassTable {
 }
 
 struct Interaction {
+    layout: Layout,
+    taps: Taps,
     focus: FocusHandle,
     reader: GlassScrollReader,
     drag: Option<Drag>,
@@ -155,11 +188,13 @@ impl Interaction {
     }
 
     fn reveal(&self, index: usize, body: Pixels) {
-        self.reader.reveal_row(index, px(ROW), body);
+        self.reader.reveal_row(index, px(self.layout.row), body);
     }
 }
 
 struct View {
+    layout: Layout,
+    taps: Taps,
     live: Entity<Interaction>,
     data: GlassTableData,
     change: Change,
@@ -229,6 +264,7 @@ impl View {
     }
 
     fn key(&self, e: &KeyDownEvent, w: &mut Window, cx: &mut App) {
+        self.taps.cancel();
         let key = e.keystroke.key.as_str();
         let mods = e.keystroke.modifiers;
         if key == "f10" && mods == Modifiers::shift() {
@@ -277,7 +313,7 @@ impl View {
             }
             self.edit(w, cx, |live| {
                 let ids = self.data.visible_rows(&live.state);
-                let page = (f32::from(self.body) / ROW).floor().max(1.) as usize;
+                let page = (f32::from(self.body) / self.layout.row).floor().max(1.) as usize;
                 let Some(index) = live.state.navigate(&self.data, &ids, key, extend, page) else {
                     return;
                 };
@@ -292,7 +328,8 @@ impl View {
 impl RenderOnce for GlassTable {
     fn render(self, w: &mut Window, cx: &mut App) -> impl IntoElement {
         let width = self.width - px(LEFT + RIGHT);
-        let body = self.height - px(HEADER + TOP);
+        let layout = Layout::new(self.row_size, self.height);
+        let body = self.height - px(layout.header + TOP);
         let slots = Rc::new(self.data.fit(&self.state, width));
         let ids = self.data.visible_rows(&self.state);
         let count = ids.len();
@@ -309,6 +346,8 @@ impl RenderOnce for GlassTable {
             })
             .detach();
             Interaction {
+                layout,
+                taps: Taps::default(),
                 reader: GlassScrollReader::new(),
                 drag: None,
                 focus,
@@ -318,7 +357,15 @@ impl RenderOnce for GlassTable {
             }
         });
         let on_move = self.on_move.filter(|_| self.state.sort().is_none());
-        let (focus, reader) = live.update(cx, |live, _| {
+        let (focus, reader, taps) = live.update(cx, |live, _| {
+            if live.state != self.state || live.layout != layout || !w.is_window_active() {
+                live.taps.cancel();
+            }
+            if live.layout != layout {
+                live.interrupt_drag();
+                live.reader.rescale_rows(live.layout.row, layout.row);
+                live.layout = layout;
+            }
             live.state = self.state;
             if let Some(id) = live.reveal_after_move.take()
                 && live.state.current() == Some(id)
@@ -336,13 +383,15 @@ impl RenderOnce for GlassTable {
             {
                 w.request_animation_frame();
             }
-            (live.focus.clone(), live.reader.clone())
+            (live.focus.clone(), live.reader.clone(), live.taps.clone())
         });
         let dark = matches!(
             w.appearance(),
             WindowAppearance::Dark | WindowAppearance::VibrantDark
         );
         let view = Rc::new(View {
+            taps,
+            layout,
             live,
             data: self.data,
             change: self.change,
@@ -364,7 +413,7 @@ impl RenderOnce for GlassTable {
         let keys = ids.clone();
         let scroll = GlassScrollView::vertical("body", &reader, body + px(TOP)).keyed_items(
             count,
-            size(width, px(ROW)),
+            size(width, px(layout.row)),
             (px(TOP), px(END)),
             move |i| keys[i],
             move |i, w, cx| rows.row(ids[i], i, w, cx),
@@ -385,6 +434,7 @@ impl RenderOnce for GlassTable {
             .line_height(px(16.))
             .track_focus(&focus)
             .tab_stop(true)
+            .child(view.taps.reset_on_input())
             .child(view.header(cx))
             .child(div().flex_none().ml(px(LEFT)).child(scroll))
             .children(view.scrollbar(count, &reader))
