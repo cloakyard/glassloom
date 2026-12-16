@@ -54,7 +54,7 @@ In a development checkout, run `./scripts/prepare` before building. The GPUI vie
 
 GPUI tracks the contact by its AppKit identity across events. Positions are logical points in the view, independent of backing scale. A stationary tap activates on release. After 8 pt of movement, a slider, switch or divider can claim its own axis. A swipe across that axis scrolls the parent. A second contact cancels the edit. Wait for both fingers to lift before starting another drag.
 
-To repeat the [114 recorded states](../evidence/interaction/touch/macos/touch.json) on a Mac with Xcode, Rust and Python 3, run `./scripts/compare-touch-appkit` in a graphical session. Keep the example windows in front. The runner links a test helper into the ranges, switch, split and menu examples. It feeds simulated samples to the AppKit responder and records accessibility values and callbacks in `target/appkit-touch`. Run `./scripts/compare-touch-appkit --check-recorded` with Python 3 on any desktop to check the saved actions, roles, values and callbacks. Physical delivery, trackpad behavior and VoiceOver announcements require separate checks.
+To repeat the [170 recorded states](../evidence/interaction/touch/macos/touch.json) on a Mac with Xcode, Rust and Python 3, run `./scripts/compare-touch-appkit` in a graphical session. Keep the example windows in front. The runner links a test helper into the ranges, switch, split, menu and calendar examples. It feeds simulated samples to the AppKit responder and records accessibility values and callbacks in `target/appkit-touch`. Run `./scripts/compare-touch-appkit --check-recorded` with Python 3 on any desktop to check the saved actions, roles, values and callbacks. Physical delivery, trackpad behavior and VoiceOver announcements require separate checks.
 
 ## Add the crate to an app
 
@@ -234,14 +234,14 @@ An [open menu](#add-a-glass-menu) takes the contact immediately. Elsewhere a sta
 
 Pen and mouse events keep their existing handling. A mouse press, lost pointer capture, window deactivation or a DPI change interrupts the touch edit. Long presses, pinch gestures and momentum scrolling remain open. See [the linked range replay](#replay-linked-range-input) for the Windows test procedure.
 
-To exercise the [switch](../evidence/interaction/touch/windows/switch/toggle.json), [split panes](../evidence/interaction/touch/windows/splits/ranges.json) and [menu](../evidence/interaction/touch/windows/menu/observations.json), use the same [Windows test desktop](#replay-windows-layout-and-range-controls). Leave it idle while the driver injects touch, pointer and keyboard input and reads UI Automation.
+To exercise the [switch](../evidence/interaction/touch/windows/switch/toggle.json), [split panes](../evidence/interaction/touch/windows/splits/ranges.json), [menu](../evidence/interaction/touch/windows/menu/observations.json) and [calendar](../evidence/interaction/touch/windows/calendar/calendar.json), use the same [Windows test desktop](#replay-windows-layout-and-range-controls). Leave it idle while the driver injects touch, pointer and keyboard input and reads UI Automation.
 
 ```sh
-cargo build --locked -p glassloom --features windows-glass --example splits --example switch --example menu
+cargo build --locked -p glassloom --features windows-glass --example splits --example switch --example menu --example calendar
 python ports/windows/control_touch.py target/debug/examples target/components/touch
 ```
 
-On any platform with Pillow, run `python3 ports/windows/touch_checks.py` to check the recorded menu items, thumb and divider positions against accessible state and committed callbacks. Pass a directory such as `target/components/touch` to check a fresh run.
+On any platform with Pillow, run `python3 ports/windows/touch_checks.py` to check calendar focus and selection, menu items, thumb and divider positions against accessible state and committed callbacks. Pass a directory such as `target/components/touch` to check a fresh run.
 
 ## Put glass behind content
 
@@ -1440,6 +1440,8 @@ let button = GlassButton::new("soundings", "Soundings", move |_, cx| {
 div().child(button)
 ```
 
+On `dev`, call `button.in_touch_target(size(px(132.), px(44.)))` as the last builder step to center a button in a larger rectangular tap area. Import `size` and `px` from `glassloom::gpui`. Reserve at least enough space for the face. The target takes up layout space, so adjacent buttons can each have their own area. The mouse hit shape, keyboard focus ring and accessibility bounds stay on the face. A direct tap must start and end in the same target.
+
 Omit `.control_size(...)` to keep the original 28 pt Large button. The [five desktop sizes](research.md#glass-button-sizes) set the face height, horizontal padding, label size and focus ring together. On a shared surface, explicit bounds take precedence and only the font size changes. The material strength is independent of button size.
 
 | `GlassButtonSize` | Mini | Small | Regular | Large | ExtraLarge |
@@ -2007,7 +2009,15 @@ let sessions = GlassMultiDatePicker::new(
 );
 ```
 
-Both sizes use the same selection and focus state. The default `Large` layout measures 308 × 328 pt. `Desktop` measures 138 × 148 pt and shows the neighboring dates as context. Supply a local date with `.today(date)` to mark it. The dot between the Desktop month arrows moves focus to that date if available. The host owns time zone conversion and decides what to retain when a range shrinks.
+Choose a layout with `.size(...)`. The default is `GlassCalendarSize::Large`. On `dev`, use `GlassCalendarSize::Touch` for 44 pt day cells and paging arrows. Call `size.extent()` on a `GlassCalendarSize` to reserve space before rendering. If you match all variants in an existing app, add an arm for `Touch`.
+
+| Layout | Picker size | Day tap area | Visible day button |
+| --- | --- | --- | --- |
+| Desktop | 138 × 148 pt | 18.5 × 18 pt | 16 pt |
+| Large | 308 × 328 pt | 40 × 38 pt | 30 pt |
+| Touch | 336 × 366 pt | 44 × 44 pt | 30 pt |
+
+The three layouts share selection and focus handling. On touch, the full cell accepts the tap. An unavailable day keeps its own space. In Desktop, neighboring dates provide context only. Supply a local date with `.today(date)` to mark it. The dot between the Desktop month arrows moves focus to that date if available. The host owns time zone conversion and decides what to retain when a range shrinks.
 
 Tab visits one day in the grid. Arrow keys move by day or week, skipping unavailable dates. Home and End go to the first and last available dates in the month. Page Up and Page Down change months. Hold Shift to change years. Space or Return commits the focused day. January 31 can page through February and back to a 31-day month without losing the preferred day.
 
@@ -2015,7 +2025,9 @@ On `dev`, swipe horizontally across the day grid to page one month on release. S
 
 Pass `GlassCalendarLabels` to `.labels(...)` for translated month names, abbreviated headings, weekday labels and navigation actions. Supply weekdays in Sunday-first order, even with `.first_weekday(1)` for Monday. Use `.layout_direction(GlassLayoutDirection::RightToLeft)` to reverse the columns, arrows and horizontal keys together.
 
-The [Almanac example](../crates/glassloom/examples/almanac/scene.rs) uses `GlassMenu::toolbar_title` to change terms and `GlassHelpLink::new` to open a popover. Give Help a descriptive name such as “Calendar help” and track the opener’s focus so dismissal can return to it. [Compare calendar selections](research.md#calendar-selection-in-almanac) across the two sizes and SwiftUI.
+Run `cargo run --locked -p glassloom --example calendar` on macOS or Windows. On Linux, use `cargo run --locked --manifest-path ports/linux/Cargo.toml --example calendar`. The [calendar example](../crates/glassloom/examples/calendar.rs) opens on January 31. Swipe twice to reach March 31 without changing the arrival date. Use Mirror to reverse paging or Sessions to try the compact multi-date picker, where February 29 is unavailable.
+
+The [Almanac example](../crates/glassloom/examples/almanac/scene.rs) uses `GlassMenu::toolbar_title` to change terms and `GlassHelpLink::new` to open a popover. Give Help a descriptive name such as “Calendar help” and track the opener’s focus so dismissal can return to it. [Compare calendar selections](research.md#calendar-selection-in-almanac) for Large and Desktop against SwiftUI.
 
 In a browser, try [Almanac](../site/src/pages/showcase/almanac.astro). Import `mountDatePicker` and `mountMultiDatePicker` from the Web package and load its `layout.css`. Supply civil dates as `YYYY-MM-DD` strings. Pass one `value` for arrival, or an `anchor` and an array of dates for sessions. Both expose `cursor` separately from `value`. Set `swipe: false` to leave horizontal gestures to the browser. Use `picker.layer(profile)` for each calendar in one shared surface. The [browser measurements](../evidence/web/almanac.json) compare the selected days with the desktop recordings.
 
