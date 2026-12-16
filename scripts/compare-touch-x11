@@ -3,7 +3,11 @@
 # enter the production XInput mapper before the same controls used on Wayland.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-if [[ ${1:-} == --rows ]]; then
+example=fixture_touch
+if [[ ${1:-} == --direction ]]; then
+    example=touch_edit
+    shift
+elif [[ ${1:-} == --rows ]]; then
     GLASS_TOUCH_ROWS=$(python3 -B scripts/rows_touch.py)
     export GLASS_TOUCH_ROWS
     shift
@@ -25,9 +29,13 @@ elif [[ ${1:-} == --menu ]]; then
 fi
 if [[ $# == 0 ]]; then
     ./scripts/prepare-linux
-    cargo build --locked --manifest-path ports/linux/Cargo.toml --example fixture_touch
+    cargo build --locked --manifest-path ports/linux/Cargo.toml --example "$example"
 fi
-binary=$(realpath "${1:-${CARGO_TARGET_DIR:-ports/linux/target}/debug/examples/fixture_touch}")
+binary=$(realpath "${1:-${CARGO_TARGET_DIR:-ports/linux/target}/debug/examples/$example}")
+if [[ $example == touch_edit ]]; then
+    export GLASS_EDIT_EXAMPLE="$binary" GLASS_REPLAY_TIMEOUT=90s
+    binary="$PWD/ports/linux/record-direction"
+fi
 run=$(mktemp -d)
 trap 'rm -rf "$run"' EXIT
 unset DISPLAY WAYLAND_DISPLAY SWAYSOCK
@@ -43,6 +51,10 @@ for scale in 1 1.25 1.5 2; do
             exit 1
         }
 done
+if [[ $example == touch_edit ]]; then
+    "${ATSPI_PYTHON:-python3}" -B ports/linux/direction_access.py --collect "$run"
+    exit 0
+fi
 "${PYTHON:-python3}" - "$run" <<'PY'
 import json, os, sys
 from pathlib import Path

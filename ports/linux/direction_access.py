@@ -1,5 +1,7 @@
 """Exercise mixed text through AT-SPI in an isolated graphical session."""
 import json
+import os
+from pathlib import Path
 import subprocess
 import sys
 
@@ -47,11 +49,41 @@ def check(pid):
     return observed
 
 
+def collect(directory):
+    backend = os.environ["XDG_SESSION_TYPE"]
+    scales = ["1", "2"] if backend == "wayland" else ["1", "1.25", "1.5", "2"]
+    measurements = {}
+    reference = None
+    for scale in scales:
+        data = json.loads((directory / scale / "direction.json").read_text())
+        assert data.pop("scale") == float(scale) and data.pop("platform") == "linux"
+        xs = data.pop("caret_x")
+        # At fractional scales the origin can snap differently. Distances
+        # between graphemes and all logical stops must remain stable.
+        positions = [round(x - xs[0], 3) for x in xs]
+        if reference is None:
+            reference = data, positions
+        assert (data, positions) == reference, (scale, data, positions, reference)
+        measurements[scale] = xs
+    report, _ = reference
+    print(json.dumps(dict(backend=backend, caret_x=measurements, **report), indent=2))
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "--collect":
+        collect(Path(sys.argv[2]))
+        sys.exit(0)
     with subprocess.Popen([sys.argv[1], "--study", "--mixed"], stdout=subprocess.DEVNULL) as app:
         try:
             results = check(app.pid)
         finally:
             app.terminate()
             app.wait(timeout=10)
-    print(json.dumps(dict(selections=results, password_protected=True)))
+    access = dict(selections=results, password_protected=True)
+    if len(sys.argv) == 3:
+        output = Path(sys.argv[2])
+        report = json.loads(output.read_text())
+        report["atspi"] = access
+        output.write_text(json.dumps(report) + "\n")
+    else:
+        print(json.dumps(access))
