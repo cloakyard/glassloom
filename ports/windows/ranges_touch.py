@@ -55,7 +55,7 @@ class Finger:
 
     def send(self, flags, point):
         x, y = point.x, point.y
-        # InitializeTouchInjection reserves one zero-based contact slot.
+        # Use slot zero in the single-contact injection device.
         # Windows chooses the pointer ID that the application receives.
         event = Touch(pointer=Pointer(kind=2, id=0, flags=flags, pixel=point),
                       mask=CONTACT_AREA | ORIENTATION | PRESSURE,
@@ -96,10 +96,18 @@ def replay_touch(exe, out):
         finger = Finger(hwnd)
 
         def expect(stage, value):
-            ranges.record(stage)
-            values = [row["value"] for row in ranges.history[stage].values()]
-            if values != [value] * 3:
-                raise RuntimeError(f"{stage} expected {value}, got {values}")
+            # Win32 input is queued. A successful injection does not mean that
+            # the next GPUI frame has reached the retained UIA providers yet.
+            deadline = time.monotonic() + 3
+            while True:
+                ranges.record(stage)
+                values = [row["value"] for row in ranges.history[stage].values()]
+                if values == [value] * 3:
+                    print(f"Touch {stage} {values}", flush=True)
+                    return
+                if time.monotonic() >= deadline:
+                    raise RuntimeError(f"{stage} expected {value}, got {values}")
+                time.sleep(.05)
 
         try:
             expect("initial", 50)

@@ -66,6 +66,7 @@ if __name__ == "__main__":
     parser.add_argument("exe", type=Path)
     parser.add_argument("out", type=Path)
     args = parser.parse_args()
+    replay_touch(args.exe, args.out / "touch")
     errors = []
     for theme in ("light", "dark"):
         with dark_apps() if theme == "dark" else nullcontext():
@@ -77,4 +78,3 @@ if __name__ == "__main__":
                 traceback.print_exc()
     if errors:
         raise RuntimeError(f"Failed native replays: {errors}")
-    replay_touch(args.exe, args.out / "touch")
