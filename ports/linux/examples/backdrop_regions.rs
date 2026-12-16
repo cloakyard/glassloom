@@ -94,7 +94,7 @@ struct Probe {
 
 impl Probe {
     fn finish(&self, encoder: gpu::CommandEncoder) {
-        let index = self.queue.submit([encoder.finish()]);
+        let index = self.queue.submit([encoder.finish()]).unwrap();
         self.device
             .poll(gpu::PollType::Wait {
                 submission_index: Some(index),
@@ -153,6 +153,7 @@ impl Probe {
                 sample_count: 1,
                 dimension: gpu::TextureDimension::D2,
                 format,
+                texture_binding_view_dimension: None,
                 view_formats: &[],
                 usage: gpu::TextureUsages::RENDER_ATTACHMENT | gpu::TextureUsages::COPY_SRC,
             })
@@ -381,6 +382,7 @@ impl Probe {
             sample_count: 1,
             dimension: gpu::TextureDimension::D2,
             format,
+            texture_binding_view_dimension: None,
             view_formats: &[],
             usage: gpu::TextureUsages::TEXTURE_BINDING | gpu::TextureUsages::COPY_DST,
         });

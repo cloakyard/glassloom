@@ -542,6 +542,7 @@ impl GlassTarget {
                 usage: gpu::TextureUsages::RENDER_ATTACHMENT
                     | gpu::TextureUsages::TEXTURE_BINDING
                     | extra,
+                texture_binding_view_dimension: None,
                 view_formats: &[],
             })
         };

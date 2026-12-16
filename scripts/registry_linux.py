@@ -1,11 +1,7 @@
 """Build a disposable Linux package workspace from the pinned standalone installer."""
 import json
-from pathlib import Path
 import shutil
-import subprocess
 import tomllib
-
-ROOT = Path(__file__).resolve().parents[1]
 
 
 def value(item):
@@ -21,8 +17,7 @@ def manifest(path, tables):
 
 
 def registry_dep(dep):
-    # Preserve upstream's versioned registry fallbacks. wgpu has only a Git
-    # revision in Zed. Its released successor requires the patch applied below.
+    # Preserve upstream's versioned registry fallbacks.
     if not isinstance(dep, dict) or "git" not in dep:
         return dep
     dep = {k: v for k, v in dep.items() if k not in ("git", "rev")}
@@ -85,15 +80,11 @@ def stage_linux(source, work):
                         dep = upstream[key]
                         if key in names:
                             continue
-                        if key == "wgpu":
-                            dep = {"version": "=31.0.1", "default-features": False}
-                        elif isinstance(dep, dict) and "path" in dep:
+                        if isinstance(dep, dict) and "path" in dep:
                             raise ValueError(f"Unpackaged workspace dependency {key}")
                         deps[key] = registry_dep(dep)
                 tables[prefix+kind] = {key: registry_dep(v) for key, v in direct.items()}
         manifest(dst / "Cargo.toml", tables)
-    subprocess.run(["patch", "-f", "-F0", "-p1", "-i", ROOT / "patches/zed-linux-registry-wgpu31.patch"],
-                   cwd=crates / "gpui_wgpu/src", check=True)
     manifest(work / "Cargo.toml", {"workspace": {"resolver": "3", "members": ["crates/*"]},
                                    "workspace.dependencies": deps})
     return version, sorted(names.values())
