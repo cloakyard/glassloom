@@ -218,6 +218,10 @@ name = "rows"
 path = "../../crates/glassloom/examples/rows.rs"
 
 [[example]]
+name = "touch_edit"
+path = "../../crates/glassloom/examples/touch_edit.rs"
+
+[[example]]
 name = "touch_targets"
 path = "../../crates/glassloom/examples/touch_targets.rs"
 

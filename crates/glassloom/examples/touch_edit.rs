@@ -1,0 +1,33 @@
+//! Select and edit text across a field, document and masked input.
+#[path = "touch_edit/scene.rs"]
+mod scene;
+use glassloom::gpui::*;
+
+fn main() {
+    #[cfg(gpui_accesskit)]
+    let app = Application::with_platform(gpui_linux::current_platform(false));
+    #[cfg(not(gpui_accesskit))]
+    let app = Application::new();
+    app.run(|cx| {
+        let size = size(px(396.), px(320.));
+        let bounds = Bounds::centered(None, size, cx);
+        let opened = cx.open_window(
+            WindowOptions {
+                window_bounds: Some(WindowBounds::Windowed(bounds)),
+                window_min_size: Some(size),
+                ..Default::default()
+            },
+            |window, cx| {
+                window.set_window_title("Trail notes");
+                cx.new(|cx| {
+                    scene::Notes::new(window, cx, std::env::args().any(|arg| arg == "--study"))
+                })
+            },
+        );
+        #[cfg(gpui_accesskit)]
+        opened.detach_and_log_err(cx);
+        #[cfg(not(gpui_accesskit))]
+        opened.unwrap();
+        cx.activate(true);
+    });
+}
