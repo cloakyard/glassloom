@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Send simulated direct contacts to the AppKit views of three public examples."""
+import argparse
 import json
 import os
 from pathlib import Path
@@ -111,48 +112,74 @@ SPLITS = [
 ]
 
 
-def verify(name, steps, lines):
+STUDIES = {"ranges": RANGES, "switch": SWITCH, "splits": SPLITS}
+
+
+def parse_log(name, steps, lines):
     frames = []
     events = []
     for line in lines:
         if line.startswith(("sample ", "edit ", "slider ", "stepper ", "column ", "row ", "switch change ")):
             events.append(line)
         elif line.startswith("ax "):
-            nodes = json.loads(line[3:])
             index = len(frames)
-            action, value, *callbacks = steps[index]
-            expected = [f"sample {index - 1}", *callbacks] if index else []
-            if events != expected:
-                raise ValueError((name, index, action, expected, events))
-            if name == "splits":
-                for label, low, high, vertical in [(COLUMN, 88, 287, True), (ROW, 48, 143, False)]:
-                    node = nodes[label]
-                    size = [7, 88] if vertical else [400, 7]
-                    if node["size"] != size:
-                        raise ValueError((action, label, size, node))
-                    if (node["role"], node["min"], node["max"], node["vertical"], node["enabled"]) != (
-                            "AXSplitter", low, high, vertical, True):
-                        raise ValueError((action, label, node))
-                actual = (nodes[COLUMN]["value"], nodes[ROW]["value"])
-                if action[0] == "ax-focus" and not nodes[action[1]]["focused"]:
-                    raise ValueError((action, nodes))
-            elif name == "ranges":
-                actual = [nodes[key]["value"] for key in ("Glass strength", "Fine adjustment", "Current strength")]
-                value = [value] * 3
-            else:
-                actual = nodes["Soundings"]["value"]
-            if actual != value:
-                raise ValueError((name, index, action, value, actual))
-            frames.append(dict(action=action, callbacks=events[1:], accessibility=nodes))
+            if index >= len(steps) or (index and events[:1] != [f"sample {index - 1}"]):
+                raise ValueError((name, "unexpected sample", index, events))
+            frames.append(dict(action=list(steps[index][0]), callbacks=events[1:] if index else events,
+                               accessibility=json.loads(line[3:])))
             events = []
-    if len(frames) != len(steps) or events or "replay complete" not in lines:
+    if events or "replay complete" not in lines:
         raise ValueError((name, "incomplete replay", len(frames), events))
-    print(name, len(frames), "frames,", sum(len(f["callbacks"]) for f in frames), "callbacks")
     return frames
 
 
+def verify(name, frames):
+    steps = STUDIES[name]
+    if len(frames) != len(steps):
+        raise ValueError((name, "expected frames", len(steps), "got", len(frames)))
+    roles = {"ranges": {"Glass strength": "AXSlider", "Fine adjustment": "AXIncrementor",
+                        "Current strength": "AXLevelIndicator"},
+             "switch": {"Soundings": "AXCheckBox"},
+             "splits": {COLUMN: "AXSplitter", ROW: "AXSplitter"}}[name]
+    for index, (frame, step) in enumerate(zip(frames, steps)):
+        action, value, *callbacks = step
+        if frame["action"] != list(action) or frame["callbacks"] != callbacks:
+            raise ValueError((name, index, action, callbacks, frame))
+        nodes = frame["accessibility"]
+        if {label: node["role"] for label, node in nodes.items()} != roles:
+            raise ValueError((name, index, "accessibility roles", nodes))
+        if name == "splits":
+            for label, low, high, vertical in [(COLUMN, 88, 287, True), (ROW, 48, 143, False)]:
+                node = nodes[label]
+                size = [7, 88] if vertical else [400, 7]
+                if node["size"] != size:
+                    raise ValueError((action, label, size, node))
+                if (node["min"], node["max"], node["vertical"], node["enabled"]) != (low, high, vertical, True):
+                    raise ValueError((action, label, node))
+            actual = (nodes[COLUMN]["value"], nodes[ROW]["value"])
+            if action[0] == "ax-focus" and not nodes[action[1]]["focused"]:
+                raise ValueError((action, nodes))
+        elif name == "ranges":
+            actual = [nodes[key]["value"] for key in ("Glass strength", "Fine adjustment", "Current strength")]
+            value = [value] * 3
+        else:
+            actual = nodes["Soundings"]["value"]
+        if actual != value:
+            raise ValueError((name, index, action, value, actual))
+    print(name, len(frames), "frames,", sum(len(f["callbacks"]) for f in frames), "callbacks")
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check-recorded", action="store_true", help="grade saved observations without a Mac")
+    args = parser.parse_args()
     os.chdir(ROOT)
+    if args.check_recorded:
+        archive = ROOT / "evidence/interaction/touch/macos/touch.json"
+        studies = json.loads(archive.read_text())["studies"]
+        for name in STUDIES:
+            verify(name, studies[name])
+        return
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "touch.json").unlink(missing_ok=True)
     subprocess.run(["scripts/prepare"], check=True)
@@ -161,7 +188,7 @@ def main():
         obj = str(Path(scratch) / "DirectTouch.o")
         subprocess.run(["xcrun", "clang", "-fobjc-arc", "-fmodules", "-c",
                         "reference/interaction/DirectTouch.m", "-o", obj], check=True)
-        for name, steps in (("ranges", RANGES), ("switch", SWITCH), ("splits", SPLITS)):
+        for name, steps in STUDIES.items():
             subprocess.run(["cargo", "rustc", "--locked", "-p", "glassloom", "--example",
                             name, "--", "-C", f"link-arg={obj}"], check=True)
             path = OUT / f"{name}.log"
@@ -169,7 +196,8 @@ def main():
             with path.open("w") as log:
                 subprocess.run([f"target/debug/examples/{name}", "--study"], stdout=log, timeout=35,
                                env=dict(os.environ, GLASSLOOM_APPKIT_REPLAY=sequence), check=True)
-            studies[name] = verify(name, steps, path.read_text().splitlines())
+            studies[name] = parse_log(name, steps, path.read_text().splitlines())
+            verify(name, studies[name])
     result = dict(source="Simulated direct contacts sent to GPUIView", macOS=platform.mac_ver()[0],
                   arch=platform.machine(), revision=subprocess.check_output(
                       ["git", "rev-parse", "HEAD"], text=True).strip(),
