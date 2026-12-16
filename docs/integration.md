@@ -54,7 +54,7 @@ In a development checkout, run `./scripts/prepare` before building. The GPUI vie
 
 GPUI tracks the contact by its AppKit identity across events. Positions are logical points in the view, independent of backing scale. A stationary tap activates on release. Holding a list or table row for 500 ms offers its context action. After 8 pt of movement, a slider, switch, divider or table row grip can claim its own axis. A swipe across that axis scrolls the parent. A second contact cancels the edit. Wait for both fingers to lift before starting another drag.
 
-To repeat the [267 recorded states](../evidence/interaction/touch/macos/touch.json) on a Mac with Xcode, Rust and Python 3, run `./scripts/compare-touch-appkit` in a graphical session. Keep the example windows in front. The runner links a test helper into the ranges, switch, split, menu, calendar and rows examples. It feeds simulated samples to the AppKit responder and records accessibility values and callbacks in `target/appkit-touch`. Run `./scripts/compare-touch-appkit --check-recorded` with Python 3 on any desktop to check the saved actions, roles, values and callbacks. Physical delivery, trackpad behavior and VoiceOver announcements require separate checks.
+To repeat the [298 recorded states](../evidence/interaction/touch/macos/touch.json) on a Mac with Xcode, Rust and Python 3, run `./scripts/compare-touch-appkit` in a graphical session. Keep the example windows in front. The runner links a test helper into the ranges, switch, split, menu, calendar and rows examples. It feeds simulated samples to the AppKit responder and records accessibility values and callbacks in `target/appkit-touch`. Run `./scripts/compare-touch-appkit --check-recorded` with Python 3 on any desktop to check the saved actions, roles, values and callbacks. Physical delivery, trackpad behavior and VoiceOver announcements require separate checks.
 
 ## Add the crate to an app
 
@@ -1300,6 +1300,18 @@ Drag horizontally near a column divider to preview new widths. The table accepts
 With `GlassRowSize::Touch` and `on_move`, a 44 pt grip appears on rows that have siblings. It needs at least 88 pt in the last visible column. Drag the grip vertically to move a row. Hold it near the top or bottom of the table to scroll. Release over a valid gap to send one move request. Cancelling restores the starting scroll position. Swipe anywhere else on the row to scroll normally. Sorting hides the grips.
 
 Use Left and Right for disclosure and Up and Down to move through the expanded rows. With multiple selection enabled, Shift extends a range and Command-click toggles a row on Mac. Use Control-click on Linux and Windows. Attach `on_context_menu` to handle a hold or right-click on a row, or Shift-F10 on the current visible row.
+
+On `dev`, use `GlassTableData::select_row` inside the command callback. Pass the current data and the ID captured when the menu opened. The command returns false if that row disappeared or its parent closed. Notify the view after changing the host state.
+
+```rust
+use glassloom::{GlassTableData, GlassTableSelection, GlassTableState};
+
+fn select_range(data: &GlassTableData, state: &mut GlassTableState, target: usize) -> bool {
+    data.select_row(state, target, GlassTableSelection::Range)
+}
+```
+
+`Replace`, `Add`, `Remove` and `Toggle` set the anchor. Use `Range` to replace the selection or `AddRange` to retain other selections. Both follow the current sort and disclosure order, including rows outside the viewport. A hidden anchor starts a fresh range at the target. `current()` tracks the cursor even after removing that row from the selection. Read `selection()` for membership and call `state.select(None)` to clear it. The [Field Recordings example](../crates/glassloom/examples/rows/scene.rs) exposes these actions through a row menu.
 
 With `on_move` installed, drag a row with the mouse above or below a sibling or press Alt-Up or Alt-Down with a single row selected. A folder takes its subtree with it. The callback receives a `GlassTableMove` containing a row ID, its parent ID and the sibling to insert before. A missing parent means the root. A missing destination means append. The host can apply, persist or reject this request. Escape and drops outside the table or across parents leave the order unchanged. Clear the active sort with `state.clear_sort()` to resume manual ordering.
 
