@@ -51,3 +51,49 @@ pub(crate) fn on_drag<T: 'static, const N: usize>(
         cx.stop_propagation();
     });
 }
+
+/// A resolved tap arrives as a synchronous press/release pair. Listen in
+/// front of the visual button so it cannot also activate. Drags and scrolls
+/// never produce this pair, so a parent can still own either gesture.
+pub(crate) fn tap_target(action: Option<crate::button::PressAction>) -> impl gpui::IntoElement {
+    use gpui::{HitboxBehavior, MouseDownEvent, MouseUpEvent, Styled, canvas};
+    use std::{cell::Cell, rc::Rc};
+
+    canvas(
+        |bounds, w, _| w.insert_hitbox(bounds, HitboxBehavior::Normal),
+        move |bounds, hit, w, _| {
+            // Half-open edges assign a shared boundary to just one neighbor.
+            let inside = move |at: gpui::Point<Pixels>, w: &Window| {
+                bounds.contains(&at)
+                    && at.x < bounds.right()
+                    && at.y < bounds.bottom()
+                    && hit.is_hovered_at(at, w)
+            };
+            let armed = Rc::new(Cell::new(false));
+            let down = armed.clone();
+            let start = inside.clone();
+            w.on_mouse_event(move |event: &MouseDownEvent, phase, w, cx| {
+                if phase.bubble() && w.is_touch_tap() && start(event.position, w) {
+                    down.set(true);
+                    w.prevent_default();
+                    cx.stop_propagation();
+                }
+            });
+            w.on_mouse_event(move |event: &MouseUpEvent, phase, w, cx| {
+                if !phase.bubble() || !w.is_touch_tap() || !armed.replace(false) {
+                    return;
+                }
+                if inside(event.position, w)
+                    && w.is_window_active()
+                    && let Some(press) = &action
+                {
+                    press(w, cx);
+                }
+                cx.stop_propagation();
+            });
+        },
+    )
+    .absolute()
+    .inset_0()
+    .size_full()
+}
