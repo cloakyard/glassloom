@@ -6,6 +6,17 @@ edit false
 stepper 55
 slider 60
 stepper 55
+edit true
+slider 80
+edit false
+slider 30
+edit true
+slider 60
+edit false
+slider 55
+edit true
+slider 80
+edit false
 scale 2
 edit true
 slider 20
