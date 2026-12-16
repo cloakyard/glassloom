@@ -556,6 +556,8 @@ The [Folio replay](../../evidence/web/folio.json) compares file names with the [
 
 Place a native `<textarea id="notes" aria-label="Notes"></textarea>` inside a `div.gl-text-editor`. The text area handles keyboard and touch input. An aria-hidden layer paints the styled runs using the same fixed-width grid.
 
+Set `dir="auto"` on the text area to choose a writing direction independently for each paragraph. Use `dir="rtl"` or `dir="ltr"` to set one direction for the entire field. The formatting layer follows changes to this attribute without remounting the editor. The document’s alignment setting controls where the lines sit within the field.
+
 ```js
 import {createDocumentGroup, mountTextEditor} from "./index.mjs";
 

@@ -54,7 +54,7 @@ In a development checkout, run `./scripts/prepare` before building. The GPUI vie
 
 GPUI tracks the contact by its AppKit identity across events. Positions are logical points in the view, independent of backing scale. A stationary tap activates on release. Holding a list or table row for 500 ms offers its context action. After 8 pt of movement, a slider, switch, divider or table row grip can claim its own axis. A swipe across that axis scrolls the parent. A fast swipe can continue after lift. Touch a [moving page](#scroll-with-direct-touch) to stop it. A second contact cancels the edit. Wait for both fingers to lift before starting another drag.
 
-To repeat the [380 recorded states](../evidence/interaction/touch/macos/touch.json) on a Mac with Xcode, Rust and Python 3, run `./scripts/compare-touch-appkit` in a graphical session. Keep the example windows in front. The runner links a test helper into the ranges, switch, split, menu, calendar, rows, `touch_targets` and `touch_edit` examples. It feeds simulated samples to the AppKit responder and records accessibility values and callbacks in `target/appkit-touch`. Run `./scripts/compare-touch-appkit --check-recorded` with Python 3 on any desktop to check the saved actions, roles, values and callbacks. Physical delivery, trackpad behavior and VoiceOver announcements require separate checks.
+To repeat the [406 recorded states](../evidence/interaction/touch/macos/touch.json) on a Mac with Xcode, Rust and Python 3, run `./scripts/compare-touch-appkit` in a graphical session. Keep the example windows in front. The runner links a test helper into the ranges, switch, split, menu, calendar, rows, `touch_targets` and `touch_edit` examples. It feeds simulated samples to the AppKit responder and records accessibility values and callbacks in `target/appkit-touch`. Run `./scripts/compare-touch-appkit --check-recorded` with Python 3 on any desktop to check the saved actions, roles, values and callbacks. Physical delivery, trackpad behavior and VoiceOver announcements require separate checks.
 
 ## Add the crate to an app
 
@@ -369,7 +369,7 @@ cargo run --locked -p glassloom --example touch_edit
 cargo run --locked --manifest-path ports/linux/Cargo.toml --example touch_edit
 ```
 
-Repeat the [Wayland](../evidence/interaction/edit/linux/wayland-touch.json) or [X11](../evidence/interaction/edit/linux/x11-touch.json) study with `scripts/compare-touch-wayland --edit` or `scripts/compare-touch-x11 --edit`. The [AppKit](../evidence/interaction/touch/macos/touch.json) recording covers the initial contacts. The [Windows](../evidence/interaction/touch/windows/touch_edit/ranges.json) recording also covers handle drags and reversal.
+Repeat the [Wayland](../evidence/interaction/edit/linux/wayland-touch.json) or [X11](../evidence/interaction/edit/linux/x11-touch.json) study with `scripts/compare-touch-wayland --edit` or `scripts/compare-touch-x11 --edit`. The [AppKit](../evidence/interaction/touch/macos/touch.json) and [Windows](../evidence/interaction/touch/windows/touch_edit/ranges.json) recordings cover the same 54 samples, including handle drags and reversal.
 
 Pass `--mixed` to Trail notes to start with “A אבג B”. In a note, try a long Hebrew paragraph with an English word at the beginning of the next visual row. Left enters that word at its right edge. Arrow movement follows the painted letters even when a row begins in a different writing direction from the surrounding paragraph. Copying the selection returns the original text in document order.
 
