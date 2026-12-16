@@ -7,6 +7,10 @@ if [[ ${1:-} == --rows ]]; then
     GLASS_TOUCH_ROWS=$(python3 -B scripts/rows_touch.py)
     export GLASS_TOUCH_ROWS
     shift
+elif [[ ${1:-} == --edit ]]; then
+    GLASS_TOUCH_EDIT=$(python3 -B scripts/edit_touch.py)
+    export GLASS_TOUCH_EDIT
+    shift
 elif [[ ${1:-} == --targets ]]; then
     GLASS_TOUCH_TARGETS=$(python3 -B scripts/targets_touch.py)
     export GLASS_TOUCH_TARGETS
@@ -42,7 +46,7 @@ done
 import json, os, sys
 from pathlib import Path
 results = {}
-study = next((name for name in ("rows", "targets", "nested", "menu")
+study = next((name for name in ("rows", "targets", "edit", "nested", "menu")
               if os.environ.get(f"GLASS_TOUCH_{name.upper()}")), "splits")
 reference = json.loads(Path(f"evidence/interaction/{study}/linux/wayland-touch.json").read_text())["scales"]["1"]
 for scale in ("1", "1.25", "1.5", "2"):

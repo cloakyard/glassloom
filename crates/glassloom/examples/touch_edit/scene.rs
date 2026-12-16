@@ -7,7 +7,7 @@ pub struct Notes {
     pub code: Entity<GlassSecureField>,
     #[allow(dead_code)]
     pub board: GlassFieldClipboard,
-    study: bool,
+    pub report: bool,
     last: String,
 }
 
@@ -40,7 +40,7 @@ impl Notes {
             note,
             code,
             board,
-            study,
+            report: study,
             last: String::new(),
         }
     }
@@ -61,7 +61,7 @@ impl Notes {
 
 impl Render for Notes {
     fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        if self.study {
+        if self.report {
             let state = self.selection(w, cx);
             if state != self.last {
                 if !state.is_empty() {

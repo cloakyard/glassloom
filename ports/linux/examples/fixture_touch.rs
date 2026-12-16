@@ -12,6 +12,8 @@ mod nested;
 mod rows;
 #[path = "fixture_touch/targets.rs"]
 mod targets;
+#[path = "fixture_touch/edit.rs"]
+mod edit;
 #[path = "../tests/support/xinput.rs"]
 mod samples;
 #[path = "../renderer/x11_touch.rs"]
@@ -690,6 +692,9 @@ fn main() {
     Application::with_platform(gpui_linux::current_platform(false)).run(|cx| {
         if std::env::var_os("GLASS_TOUCH_NESTED").is_some() {
             return nested::open(cx);
+        }
+        if let Ok(steps) = std::env::var("GLASS_TOUCH_EDIT") {
+            return edit::open(cx, &steps);
         }
         if let Ok(steps) = std::env::var("GLASS_TOUCH_TARGETS") {
             return targets::open(cx, &steps);
