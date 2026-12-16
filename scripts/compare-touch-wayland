@@ -46,8 +46,8 @@ for scale in (1, 2):
     report = json.loads((Path(sys.argv[1])/str(scale)/"report.json").read_text())
     assert report["scale"] == scale, report
     results[str(scale)] = report
-for key in ("commits", "slider", "sizes"):
+for key in ("commits", "slider", "sizes", "taps", "scroll_deltas"):
     assert results["1"][key] == results["2"][key], key
-print(json.dumps({"input": "Simulated surface contacts through GPUI on headless Wayland",
+print(json.dumps({"input": "Simulated surface contacts, mouse and keyboard through GPUI on headless Wayland",
                   "scales": results}, indent=2))
 PY

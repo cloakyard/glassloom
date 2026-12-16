@@ -314,7 +314,7 @@ impl RenderOnce for GlassSplitView {
         let handle = div()
             .id("divider")
             .absolute()
-            .occlude()
+            .block_mouse_except_scroll()
             .track_focus(&focus)
             .tab_stop(true)
             .when_else(
@@ -363,12 +363,16 @@ impl RenderOnce for GlassSplitView {
                                 {
                                     return;
                                 }
+                                if target.read(cx).grab.is_some()
+                                    || !w.claim_touch_drag_along(event, axis)
+                                {
+                                    return;
+                                }
                                 crate::focus::focus(&touch_focus, w, cx);
                                 target.update(cx, |s, cx| {
                                     s.begin(event.start_position.along(axis), limits, true);
                                     cx.notify();
                                 });
-                                w.prevent_default();
                             } else {
                                 if !target.read(cx).grab.is_some_and(|g| g.touch) {
                                     return;
@@ -448,6 +452,9 @@ impl RenderOnce for GlassSplitView {
         let keys = state.clone();
         let handle = handle
             .on_mouse_down(MouseButton::Left, move |e, w, cx| {
+                if pressed.read(cx).grab.is_some_and(|g| g.touch) {
+                    return;
+                }
                 crate::focus::focus(&focus, w, cx);
                 pressed.update(cx, |s, cx| {
                     s.begin(e.position.along(axis), limits, false);

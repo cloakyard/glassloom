@@ -410,10 +410,10 @@ impl RenderOnce for GlassSlider {
                             if e.phase == TouchPhase::Started {
                                 if pressed.read(cx).thumb.is_pressed()
                                     || !_hitbox.is_hovered_at(e.start_position, w)
+                                    || !w.claim_touch_drag_along(e, gpui::Axis::Horizontal)
                                 {
                                     return;
                                 }
-                                w.prevent_default();
                                 focus::focus(&touch_focus, w, cx);
                                 pressed.update(cx, |s, cx| {
                                     s.touch = Some(TouchEdit {

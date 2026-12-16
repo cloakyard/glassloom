@@ -15,6 +15,7 @@ struct Record {
     gain: Rc<Cell<i32>>,
     changes: Rc<RefCell<Vec<i32>>>,
     editing: Rc<RefCell<Vec<bool>>>,
+    pans: Rc<RefCell<Vec<[i32; 2]>>>,
     taps: Rc<Cell<usize>>,
     sizes: Rc<Cell<[i32; 2]>>,
     commits: Rc<RefCell<Vec<(usize, i32)>>>,
@@ -77,11 +78,21 @@ impl Render for Scene {
         .opaque(true)
         .reduce_motion(true)
         .on_editing_change(move |active, _, _| editing.borrow_mut().push(active));
+        let pans = self.0.pans.clone();
         let taps = self.0.taps.clone();
         let button = GlassButton::new("reset", "Reset", move |_, _| taps.set(taps.get() + 1));
         div()
             .relative()
             .size_full()
+            .on_scroll(move |e, _, _| {
+                if e.touch_phase == TouchPhase::Started
+                    && e.source == ScrollSource::Touch
+                    && let ScrollDelta::Pixels(delta) = e.delta
+                {
+                    pans.borrow_mut()
+                        .push([f32::from(delta.x) as i32, f32::from(delta.y) as i32]);
+                }
+            })
             .child(split)
             .child(div().absolute().left(px(0.)).top(px(300.)).child(button))
             .child(
@@ -104,6 +115,12 @@ fn replay(w: &mut Window, record: Record, mut contacts: Contacts<u8>, step: usiz
             w.dispatch_event(PlatformInput::Touch(event), cx);
         };
         let sizes = record.sizes.get();
+        let position = |x| point(px(x), px(104.));
+        let key = |name| PlatformInput::KeyDown(KeyDownEvent {
+            keystroke: Keystroke::parse(name).unwrap(),
+            is_held: false,
+            prefer_character_input: false,
+        });
         eprintln!(
             "step {step} painted {sizes:?} committed {:?}",
             record.commits.borrow()
@@ -189,22 +206,68 @@ fn replay(w: &mut Window, record: Record, mut contacts: Contacts<u8>, step: usiz
                 send(contacts.up(2));
             }
             14 => {
+                // A tap on the track should still make one ordinary edit.
+                send(contacts.down(2, 1, 95., 253.));
+                send(contacts.up(2));
+            }
+            15 => {
+                assert_eq!(record.gain.get(), 40);
+                // Crossing the slider with slight horizontal jitter keeps the
+                // whole vertical movement, including the first four points.
+                send(contacts.down(2, 1, 155., 253.));
+                send(contacts.motion(2, 158., 249.));
+                send(contacts.motion(2, 150., 220.));
+                send(contacts.cancel());
+                assert_eq!(record.gain.get(), 40);
+                send(contacts.down(1, 1, 219., 104.));
+                send(contacts.motion(1, 223., 142.));
+                send(contacts.cancel());
+                // The thin mouse strip should pass through scrolling too.
+                send(contacts.down(1, 1, 200., 104.));
+                send(contacts.motion(1, 202., 80.));
+                send(contacts.cancel());
+                assert_eq!(*record.pans.borrow(), [[0, -33], [0, 38], [0, -24]]);
+            }
+            16 => {
                 // An unclaimed drag can start a fling which consumes the next
                 // contact. Check this outside the grip after the control edits.
                 send(contacts.down(1, 1, 228., 104.));
                 send(contacts.motion(1, 251., 104.));
                 send(contacts.up(1));
             }
-            _ => {
-                assert_eq!(record.taps.get(), 1);
-                assert_eq!(record.gain.get(), 70);
-                assert_eq!(*record.changes.borrow(), [80, 50, 20, 70]);
-                assert_eq!(*record.editing.borrow(), [true, false, true, false, true, false]);
+            17 => {
+                assert_eq!(sizes, [200, 78]);
+                w.dispatch_event(PlatformInput::MouseDown(MouseDownEvent {
+                    position: position(200.), button: MouseButton::Left, click_count: 1, ..Default::default()
+                }), cx);
+                w.dispatch_event(PlatformInput::MouseMove(MouseMoveEvent {
+                    position: position(175.), pressed_button: Some(MouseButton::Left), ..Default::default()
+                }), cx);
+            }
+            18 => {
+                assert_eq!(sizes, [175, 78]);
+                w.dispatch_event(key("escape"), cx);
+                w.dispatch_event(PlatformInput::MouseUp(MouseUpEvent {
+                    position: position(175.), button: MouseButton::Left, click_count: 1, ..Default::default()
+                }), cx);
+            }
+            19 => {
                 assert_eq!(sizes, [200, 78]);
                 assert_eq!(*record.commits.borrow(), [(0, 200), (1, 78)]);
+                w.dispatch_event(key("right"), cx);
+            }
+            _ => {
+                assert_eq!(record.taps.get(), 1);
+                assert_eq!(*record.pans.borrow(), [[0, -33], [0, 38], [0, -24], [23, 0]]);
+                assert_eq!(record.gain.get(), 40);
+                assert_eq!(*record.changes.borrow(), [80, 50, 20, 70, 40]);
+                assert_eq!(*record.editing.borrow(), [true, false, true, false, true, false, true, false]);
+                assert_eq!(sizes, [208, 78]);
+                assert_eq!(*record.commits.borrow(), [(0, 200), (1, 78), (0, 208)]);
                 println!(
                     "{}",
                     serde_json::json!({"scale":w.scale_factor(),"sizes":sizes,"taps":record.taps.get(),
+                    "scroll_deltas":*record.pans.borrow(),
                     "slider":{"changes":*record.changes.borrow(), "editing":*record.editing.borrow(), "value":record.gain.get()},
                     "commits":*record.commits.borrow(),"frames":step+1})
                 );

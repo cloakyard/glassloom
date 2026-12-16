@@ -1,0 +1,102 @@
+--- a/crates/gpui/src/gestures.rs
++++ b/crates/gpui/src/gestures.rs
+@@ -558,6 +558,7 @@
+         deadline: Instant,
+         long_press_offered: bool,
+         touch_drag_offered: bool,
++        axis_drag_requested: bool,
+     },
+     /// The touch exceeded `touch_slop`: it is a pan until it ends, and its
+     /// movement flows out as scroll events.
+@@ -679,6 +680,7 @@
+                             deadline: now + self.tuning.long_press_duration,
+                             long_press_offered: false,
+                             touch_drag_offered: false,
++                            axis_drag_requested: false,
+                         };
+                     }
+                 }
+@@ -689,6 +691,7 @@
+                     deadline,
+                     long_press_offered,
+                     touch_drag_offered,
++                    axis_drag_requested,
+                 } if touch.id == event.id => {
+                     touch.velocity_tracker.push(now, event.position);
+                     touch.last_position = event.position;
+@@ -721,6 +724,7 @@
+                             deadline,
+                             long_press_offered,
+                             touch_drag_offered,
++                            axis_drag_requested,
+                         };
+                     }
+                 }
+@@ -988,6 +992,33 @@
+         };
+     }
+
++    pub(crate) fn axis_drag_matches(&mut self, drag: &TouchDragEvent, axis: Axis) -> bool {
++        let delta = drag.position - drag.start_position;
++        if delta != Point::default() {
++            return dominant_axis(delta) == axis;
++        }
++        if let TouchGestureState::Pending { axis_drag_requested, .. } = &mut self.state {
++            *axis_drag_requested = true;
++        }
++        false
++    }
++
++    pub(crate) fn offer_axis_drag(&self, event: &TouchEvent) -> Option<RecognizedTouchGesture> {
++        let TouchGestureState::Pending { touch, axis_drag_requested: true, .. } = &self.state else {
++            return None;
++        };
++        if touch.id != event.id
++            || (event.position - touch.start_position).magnitude() <= f64::from(self.tuning.touch_slop)
++        {
++            return None;
++        }
++        Some(RecognizedTouchGesture::TouchDrag(TouchDragEvent {
++            phase: TouchPhase::Started,
++            start_position: touch.start_position,
++            position: event.position,
++        }))
++    }
++
+     pub(crate) fn offer_touch_drag(&mut self, id: TouchId) -> Option<RecognizedTouchGesture> {
+         let TouchGestureState::Pending {
+             touch,
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -7006,6 +7006,17 @@
+         self.touch_prediction_enabled = enabled;
+     }
+
++    /// Call during a touch drag's Started phase after hit testing. The first
++    /// offer waits for direction. A matching second offer claims the drag,
++    /// leaving taps and cross-axis gestures to the normal recognizer.
++    pub fn claim_touch_drag_along(&mut self, drag: &crate::TouchDragEvent, axis: crate::Axis) -> bool {
++        if drag.phase == crate::TouchPhase::Started && self.touch_gestures.axis_drag_matches(drag, axis) {
++            self.prevent_default();
++            return true;
++        }
++        false
++    }
++
+     /// Runs the portable gesture recognizer over a raw touch event and
+     /// dispatches whatever it resolves (scroll steps, synthesized taps)
+     /// through the ordinary mouse-event path.
+@@ -7013,6 +7024,13 @@
+         let mut event = event.clone();
+         if !self.touch_prediction_enabled {
+             event.predicted_position = None;
++        }
++        // Resolve an opted-in drag before this movement turns into a pan.
++        // Both paths receive the full delta, including motion inside slop.
++        if event.phase == crate::TouchPhase::Moved
++            && let Some(offer) = self.touch_gestures.offer_axis_drag(&event)
++        {
++            self.dispatch_recognized_touch_gesture(offer, cx);
+         }
+         let recognized_gestures = self.touch_gestures.handle_event(&event);
+         if event.phase == crate::TouchPhase::Started
