@@ -39,6 +39,24 @@ async function exercise(page,name,live) {
     await el("#volume").tap({position:{x:5,y:12}});
     assert.equal(await el("#volume").getAttribute("aria-valuetext"),"0%");
     break;
+  case "splits":
+    await el("#note").fill("Lake light");
+    await tap("#save");
+    await tap("#reset");
+    await tap("#restore");
+    await tap("#next");
+    assert.equal(await el("#note").inputValue(),"");
+    await el(".view").first().tap();
+    assert.equal(await el("#note").inputValue(),"Lake light");
+    break;
+  case "scroll-bars":
+    await tap("#details");
+    await tap("#middle");
+    await page.getByRole("option",{name:"Sample 17",exact:true}).tap();
+    assert.equal(await el("#name").textContent(),"Sample 17");
+    await tap("#done");
+    assert(await el("#panel").isHidden());
+    break;
   case "studio":
     await tap("#new");
     await page.getByRole("textbox",{name:"Title"}).fill("Cedar");
