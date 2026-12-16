@@ -22,7 +22,7 @@ def drift(x, y, dx=0, dy=6):
     return [("down", x, y), ("move", x+dx, y+dy), ("up", x+dx, y+dy)]
 
 
-def gestures(*, holds=True):
+def gestures():
     s = State()
     yield [("initial",)], s
     yield tap(85, 33), s  # A section heading
@@ -41,18 +41,17 @@ def gestures(*, holds=True):
     yield tap(270, 80), s, "rows clip 0 true manual"
     s = replace(s, clip=2)
     yield tap(335, 125), s, "rows clip 2 true manual"
-    if holds:
-        # A stationary hold opens actions without selecting the row. Lifting
-        # over a command is inert until another gesture explicitly chooses it.
-        yield [("down", 115, 167), ("hold", 115, 167), ("up", 115, 167)], replace(
-            s, menu="Station 03"), "rows menu Station 3"
-        yield tap(355, 215), s  # Dismiss over another row, without selecting it.
-        yield [("down", 335, 171), ("hold", 335, 171),
-               ("move", 381, 199), ("up", 381, 199)], replace(s, menu="Clip 03"), "rows menu Clip 3"
-        s = replace(s, clip=3)
-        yield tap(381, 199), s, "rows choose Clip 3"
-        s = replace(s, clip=2)
-        yield tap(335, 125), s, "rows clip 2 true manual"
+    # A stationary hold opens actions without selecting the row. Lifting
+    # over a command is inert until another gesture explicitly chooses it.
+    yield [("down", 115, 167), ("hold", 115, 167), ("up", 115, 167)], replace(
+        s, menu="Station 03"), "rows menu Station 3"
+    yield tap(355, 215), s  # Dismiss over another row, without selecting it.
+    yield [("down", 335, 171), ("hold", 335, 171),
+           ("move", 381, 199), ("up", 381, 199)], replace(s, menu="Clip 03"), "rows menu Clip 3"
+    s = replace(s, clip=3)
+    yield tap(381, 199), s, "rows choose Clip 3"
+    s = replace(s, clip=2)
+    yield tap(335, 125), s, "rows clip 2 true manual"
     # Move the open branch as one unit, keeping its child selected.
     # Cancellation, a second finger and a drop on a child must all be inert.
     yield [("down", 535, 83), ("move", 535, 185), ("cancel", 535, 185)], s
@@ -60,10 +59,8 @@ def gestures(*, holds=True):
            ("up", 535, 185), ("up", 341, 85, 2)], s
     yield drift(535, 171, dy=-44), s
     s = replace(s, moved=True)
-    move = drift(535, 83, dy=102)
-    if holds:
-        move.insert(1, ("hold", 535, 83))
-    yield move, s, "rows move 1"
+    yield [("down", 535, 83), ("hold", 535, 83),
+           ("move", 535, 185), ("up", 535, 185)], s, "rows move 1"
     s = replace(s, moved=False)
     yield drift(535, 83, dy=56), s, "rows move 3"
     yield drift(432, 30, 6, 0), s  # Across a column divider
@@ -93,9 +90,9 @@ def gestures(*, holds=True):
            ("up", 467, 31)], s, "rows clip 4 true seconds-desc"
 
 
-def samples(*, holds=True):
+def samples():
     prior = State()
-    for events, expected, *callbacks in gestures(holds=holds):
+    for events, expected, *callbacks in gestures():
         for event in events[:-1]:
             if event[0] == "hold" and expected.menu:
                 prior = expected
