@@ -1,0 +1,12 @@
+rows station 0 true
+rows station 2 true
+rows clip 0 true manual
+rows clip 2 true manual
+rows clip 2 true seconds-asc
+rows clip 20 true seconds-asc
+rows clip 20 true seconds-desc
+rows spacing false
+rows clip 3 true seconds-desc
+rows spacing true
+rows clip 4 true seconds-desc
+rows clip 4 true seconds-desc

@@ -1,0 +1,61 @@
+{
+  "before": {
+    "run": "https://github.com/cloakyard/glassloom/actions/runs/49794777818",
+    "revision": "8b115fbf0703c8d7d61d334f7b81f5c3df8fa746",
+    "stage": "release-28",
+    "controls": [
+      {
+        "role": "DataItem",
+        "name": "Clip 02",
+        "enabled": true,
+        "rect": [
+          234,
+          105,
+          323,
+          44
+        ]
+      },
+      {
+        "role": "DataItem",
+        "name": "Clip 02",
+        "enabled": true,
+        "rect": [
+          291,
+          119,
+          138,
+          16
+        ]
+      }
+    ]
+  },
+  "after": {
+    "run": "https://github.com/cloakyard/glassloom/actions/runs/49796158466",
+    "revision": "a6cee0970f9a80fc18e1fe2596b3bb5361240eff",
+    "stage": "release-28",
+    "controls": [
+      {
+        "role": "TreeItem",
+        "name": "Clip 02",
+        "enabled": true,
+        "rect": [
+          234,
+          105,
+          323,
+          44
+        ],
+        "selected": true
+      },
+      {
+        "role": "DataItem",
+        "name": "Clip 02",
+        "enabled": true,
+        "rect": [
+          291,
+          119,
+          138,
+          16
+        ]
+      }
+    ]
+  }
+}
