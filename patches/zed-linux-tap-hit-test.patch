@@ -1,0 +1,14 @@
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -7084,7 +7084,10 @@
+             RecognizedTouchGesture::Tap { down, up } => {
+                 let previous = std::mem::replace(&mut self.touch_tap, true);
+-                self.mouse_position = up.position;
++                // Hit testing reads the window position. A small drift may
++                // otherwise arm the button under the release instead.
++                self.mouse_position = down.position;
+                 cx.propagate_event = true;
+                 self.dispatch_mouse_event(&down, cx);
++                self.mouse_position = up.position;
+                 cx.propagate_event = true;
+                 self.dispatch_mouse_event(&up, cx);

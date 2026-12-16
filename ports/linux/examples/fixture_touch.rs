@@ -587,6 +587,11 @@ fn replay(w: &mut Window, record: Record, mut contacts: Stream, step: usize) {
                     GlassDate::new(2024, 1, 3).unwrap(), GlassDate::new(2024, 2, 14).unwrap(),
                     GlassDate::new(2024, 2, 28).unwrap(),
                 ]);
+                // A short drift into the adjacent rectangular button must not toggle it.
+                send(contacts.down(1, 1, 317., 324.));
+                send(contacts.motion(1, 323., 324.));
+                send(contacts.up(1));
+                assert_eq!(record.sessions.borrow().len(), 2);
                 // Compact day cell corner, outside its 16 pt button.
                 send(contacts.down(1, 1, 302., 317.));
                 send(contacts.up(1));
