@@ -1,7 +1,7 @@
 use glassloom::{
     GlassButton, GlassDisclosureTableRow, GlassList, GlassListRow, GlassListSection,
-    GlassListState, GlassRowSize, GlassTable, GlassTableColumn, GlassTableData, GlassTableRow,
-    GlassTableState, gpui::*,
+    GlassListState, GlassMenu, GlassRowSize, GlassTable, GlassTableColumn, GlassTableData,
+    GlassTableRow, GlassTableState, gpui::*,
 };
 
 pub struct Recordings {
@@ -9,6 +9,7 @@ pub struct Recordings {
     pub clips: GlassTableState,
     pub data: GlassTableData,
     pub size: GlassRowSize,
+    pub menu: Option<GlassMenu>,
     study: bool,
 }
 
@@ -32,8 +33,45 @@ impl Recordings {
             clips: GlassTableState::default(),
             data,
             size: GlassRowSize::Touch,
+            menu: None,
             study,
         }
+    }
+
+    fn actions(
+        &mut self,
+        station: bool,
+        id: usize,
+        at: Point<Pixels>,
+        w: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let kind = if station { "Station" } else { "Clip" };
+        if self.study {
+            println!("rows menu {kind} {id}");
+        }
+        let choose = |selection: Option<usize>| {
+            let view = cx.weak_entity();
+            move |_: &mut Window, cx: &mut App| {
+                let _ = view.update(cx, |s, cx| {
+                    s.menu = None;
+                    if station {
+                        s.stations.selection = selection;
+                    } else {
+                        s.clips.select(selection);
+                    }
+                    if s.study {
+                        println!("rows choose {kind} {}", selection.unwrap_or_default());
+                    }
+                    cx.notify();
+                });
+            }
+        };
+        let menu = GlassMenu::new("recording-menu", "Recording actions")
+            .item(format!("Select {kind} {id:02}"), choose(Some(id)))
+            .item("Clear selection", choose(None));
+        self.menu = Some(menu.open_at(at, w, cx));
+        cx.notify();
     }
 }
 
@@ -43,6 +81,7 @@ impl Render for Recordings {
         let locations =
             std::iter::once(station(1).children([station(2)])).chain((3..=20).map(station));
         let view = cx.weak_entity();
+        let station_menu = view.clone();
         let list = GlassList::new("stations", &self.stations, move |next, _, cx| {
             let _ = view.update(cx, |s, cx| {
                 if s.study {
@@ -58,9 +97,13 @@ impl Render for Recordings {
         })
         .section(GlassListSection::new("Stations").rows(locations))
         .size(px(200.), px(264.))
-        .row_size(self.size);
+        .row_size(self.size)
+        .on_context_menu(move |id, at, w, cx| {
+            let _ = station_menu.update(cx, |s, cx| s.actions(true, id, at, w, cx));
+        });
         let view = cx.weak_entity();
         let reorder = view.clone();
+        let clip_menu = view.clone();
         let table = GlassTable::new(
             "clips",
             "Clips",
@@ -88,6 +131,9 @@ impl Render for Recordings {
         )
         .size(px(360.), px(269.))
         .row_size(self.size)
+        .on_context_menu(move |id, at, w, cx| {
+            let _ = clip_menu.update(cx, |s, cx| s.actions(false, id, at, w, cx));
+        })
         .on_move(move |request, _, cx| {
             let _ = reorder.update(cx, |s, cx| {
                 if s.study {
@@ -147,5 +193,6 @@ impl Render for Recordings {
                         label("Clip", self.clips.current())
                     )),
             )
+            .children(self.menu.clone())
     }
 }
