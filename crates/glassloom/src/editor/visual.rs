@@ -1,0 +1,222 @@
+//! A logical byte range can occupy several disconnected parts of a line.
+//! Keep the platform's shaped glyph positions. Resolve direction per cluster
+//! so a caret, a touch handle and an IME query all use the same edges.
+use super::*;
+use unicode_bidi::ParagraphBidiInfo;
+
+pub(crate) struct TextLine {
+    shaped: ShapedLine,
+    cells: Vec<Cell>,
+}
+
+struct Cell {
+    bytes: Range<usize>,
+    span: Range<Pixels>,
+    rtl: bool,
+}
+
+impl std::ops::Deref for TextLine {
+    type Target = ShapedLine;
+    fn deref(&self) -> &ShapedLine {
+        &self.shaped
+    }
+}
+
+impl TextLine {
+    pub(super) fn new(shaped: ShapedLine) -> Self {
+        let cells = cells(
+            &shaped.text,
+            shaped.width,
+            shaped
+                .runs
+                .iter()
+                .flat_map(|r| r.glyphs.iter().map(|g| (g.index, g.position.x))),
+        );
+        Self { shaped, cells }
+    }
+
+    pub(super) fn x_for_index(&self, byte: usize) -> Pixels {
+        self.edge(byte, false)
+    }
+
+    pub(super) fn edge(&self, byte: usize, end: bool) -> Pixels {
+        edge(&self.cells, byte, end || byte == self.shaped.len())
+            .unwrap_or_else(|| self.shaped.x_for_index(byte))
+    }
+
+    pub(super) fn closest_index_for_x(&self, x: Pixels) -> usize {
+        hit(&self.cells, x).unwrap_or_else(|| self.shaped.closest_index_for_x(x))
+    }
+
+    pub(super) fn segments(&self, range: Range<usize>) -> Segments {
+        if !self.cells.is_empty() && !range.is_empty() {
+            let spans = segments(&self.cells, range.clone());
+            if !spans.is_empty() {
+                return Segments::Visual(spans);
+            }
+        }
+        Segments::Single(self.x_for_index(range.start)..self.x_for_index(range.end))
+    }
+}
+
+// No extra allocation for a caret, a masked field or an ordinary LTR line.
+pub(super) enum Segments {
+    Single(Range<Pixels>),
+    Visual(Vec<Range<Pixels>>),
+}
+impl Segments {
+    pub(super) fn spans(&self) -> &[Range<Pixels>] {
+        match self {
+            Self::Single(span) => std::slice::from_ref(span),
+            Self::Visual(spans) => spans,
+        }
+    }
+    pub(super) fn bounds(&self) -> Range<Pixels> {
+        let spans = self.spans();
+        spans[0].start..spans[spans.len() - 1].end
+    }
+}
+
+fn cells(text: &str, width: Pixels, glyphs: impl Iterator<Item = (usize, Pixels)>) -> Vec<Cell> {
+    if text.is_ascii() || width <= px(0.) {
+        return Vec::new();
+    }
+    let bidi = ParagraphBidiInfo::new(text, None);
+    if !bidi.has_rtl() {
+        return Vec::new();
+    }
+    let levels = bidi.reordered_levels(0..text.len());
+    let mut stops: Vec<_> = text
+        .grapheme_indices(true)
+        .map(|(i, _)| (i, None::<Pixels>))
+        .collect();
+    // Some backends deliver runs in logical order, some in paint order.
+    // Multiple glyphs (including combining marks) may own the same stop.
+    for (i, x) in glyphs {
+        if i >= text.len() {
+            continue;
+        }
+        let j = stops.partition_point(|(byte, _)| *byte <= i) - 1;
+        let x = x.clamp(px(0.), width);
+        stops[j].1 = Some(stops[j].1.map_or(x, |old| old.min(x)));
+    }
+    let mut groups: Vec<_> = stops
+        .iter()
+        .enumerate()
+        .filter_map(|(i, &(_, x))| x.map(|x| (i, x, stops.len())))
+        .collect();
+    if groups.is_empty() {
+        return Vec::new();
+    }
+    groups[0].0 = 0;
+    for i in 1..groups.len() {
+        groups[i - 1].2 = groups[i].0;
+    }
+    groups.sort_by_key(|(_, x, _)| *x);
+    let mut result = Vec::with_capacity(stops.len());
+    for (i, &(first, left, end)) in groups.iter().enumerate() {
+        let right = groups.get(i + 1).map_or(width, |g| g.1);
+        let rtl = levels[stops[first].0].is_rtl();
+        // When the shaper gives a ligature one advance, divide it among
+        // graphemes. Never put a stop inside a combining sequence.
+        let step = (right - left) / (end - first) as f32;
+        for n in 0..end - first {
+            let j = if rtl { end - 1 - n } else { first + n };
+            let start = left + step * n as f32;
+            let finish = if n + 1 == end - first {
+                right
+            } else {
+                left + step * (n + 1) as f32
+            };
+            result.push(Cell {
+                bytes: stops[j].0..stops.get(j + 1).map_or(text.len(), |s| s.0),
+                span: start..finish,
+                rtl,
+            });
+        }
+    }
+    result
+}
+
+fn hit(cells: &[Cell], x: Pixels) -> Option<usize> {
+    let i = cells.partition_point(|c| c.span.end <= x);
+    let c = cells.get(i).or_else(|| cells.last())?;
+    let right = x - c.span.start > c.span.end - x;
+    Some(if right == c.rtl {
+        c.bytes.start
+    } else {
+        c.bytes.end
+    })
+}
+
+fn edge(cells: &[Cell], byte: usize, trailing: bool) -> Option<Pixels> {
+    // At a direction boundary the two sides can be far apart. A handle
+    // belongs to the selected grapheme, even at the end of a reversed run.
+    let probe = if trailing {
+        byte.saturating_sub(1)
+    } else {
+        byte
+    };
+    let c = cells.iter().find(|c| c.bytes.contains(&probe))?;
+    Some(if trailing == c.rtl {
+        c.span.start
+    } else {
+        c.span.end
+    })
+}
+
+fn segments(cells: &[Cell], bytes: Range<usize>) -> Vec<Range<Pixels>> {
+    let mut spans: Vec<Range<Pixels>> = Vec::new();
+    for cell in cells {
+        if cell.bytes.start >= bytes.end || cell.bytes.end <= bytes.start {
+            continue;
+        }
+        if let Some(last) = spans.last_mut()
+            && last.end == cell.span.start
+        {
+            last.end = cell.span.end;
+        } else {
+            spans.push(cell.span.clone());
+        }
+    }
+    spans
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn opposite_runs_share_logical_offsets_but_not_painted_edges() {
+        // A, aleph, bet, C in logical order. The two Hebrew glyphs swap
+        // positions. Some renderers also reverse the callback order.
+        let text = "AאבC";
+        for glyphs in [
+            [(0, 0.), (1, 20.), (3, 10.), (5, 30.)],
+            [(0, 0.), (3, 10.), (1, 20.), (5, 30.)],
+        ] {
+            let line = cells(text, px(40.), glyphs.into_iter().map(|(i, x)| (i, px(x))));
+            assert_eq!(segments(&line, 0..3), [px(0.)..px(10.), px(20.)..px(30.)]);
+            assert_eq!(segments(&line, 1..5), [px(10.)..px(30.)]);
+            assert_eq!(edge(&line, 1, true), Some(px(10.)));
+            assert_eq!(edge(&line, 1, false), Some(px(30.)));
+            assert_eq!(edge(&line, 5, true), Some(px(10.)));
+            assert_eq!(edge(&line, 5, false), Some(px(30.)));
+            for (x, byte) in [(11., 5), (19., 3), (21., 3), (29., 1)] {
+                assert_eq!(hit(&line, px(x)), Some(byte));
+            }
+        }
+    }
+
+    #[test]
+    fn rtl_marks_and_ligatures_keep_grapheme_stops() {
+        // One ligature for lam-alef with a combining mark on lam.
+        let line = cells("ل\u{64e}ا", px(24.), [(0, px(0.)), (2, px(2.))].into_iter());
+        assert_eq!(line.len(), 2);
+        assert_eq!(hit(&line, px(-4.)), Some(6));
+        assert_eq!(hit(&line, px(11.)), Some(4));
+        assert_eq!(hit(&line, px(13.)), Some(4));
+        assert_eq!(hit(&line, px(26.)), Some(0));
+        assert_eq!(segments(&line, 0..4), [px(12.)..px(24.)]);
+    }
+}

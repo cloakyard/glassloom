@@ -20,7 +20,9 @@ use format::Formats;
 pub use format::{GlassTextAttributes, GlassTextFormattingCommand, GlassTextSpan};
 mod history;
 mod snapshot;
+mod visual;
 pub use snapshot::{GlassTextDocument, GlassTextDocumentError};
+use visual::{Segments, TextLine};
 #[cfg(any(target_os = "windows", test))]
 mod text_units;
 #[cfg(target_os = "windows")]
@@ -294,7 +296,7 @@ fn linux_size(font: &gpui::Font, resolved: impl FnOnce() -> Option<gpui::Font>) 
 // Never send the secret to shaping, font fallback, or the glyph cache.
 const ADVANCE: f32 = 8.;
 pub(crate) enum Line {
-    Text(ShapedLine),
+    Text(TextLine),
     Mask(usize),
 }
 impl Line {
@@ -332,6 +334,20 @@ impl Line {
             Self::Mask(count) => px(index.min(*count) as f32 * ADVANCE),
         }
     }
+    fn edge(&self, byte: usize, end: bool) -> Pixels {
+        match self {
+            Self::Text(line) => line.edge(byte, end),
+            Self::Mask(_) => self.x_for_index(byte),
+        }
+    }
+    fn segments(&self, range: Range<usize>) -> Segments {
+        match self {
+            Self::Text(line) => line.segments(range),
+            Self::Mask(_) => {
+                Segments::Single(self.x_for_index(range.start)..self.x_for_index(range.end))
+            }
+        }
+    }
     // The shaped line scrolls behind the clip. A candidate panel anchored
     // to a long marked range must stay beside the visible part of the edit.
     pub(crate) fn input_bounds(
@@ -343,8 +359,9 @@ impl Line {
         if viewport.is_empty() {
             return None;
         }
-        let a = origin.x + self.x_for_index(range.start);
-        let b = origin.x + self.x_for_index(range.end);
+        let span = self.segments(range).bounds();
+        let a = origin.x + span.start;
+        let b = origin.x + span.end;
         let caret = px(1.).min(viewport.size.width);
         let left = a.min(b).clamp(viewport.left(), viewport.right() - caret);
         let right = a.max(b).min(viewport.right());
@@ -438,7 +455,12 @@ impl Editor {
                     });
                     #[cfg(not(target_os = "linux"))]
                     let size = px(13.);
-                    Line::Text(system.shape_line(display, size, &[run], None))
+                    Line::Text(TextLine::new(system.shape_line(
+                        display,
+                        size,
+                        &[run],
+                        None,
+                    )))
                 } else {
                     Line::Mask(count)
                 };
@@ -450,18 +472,23 @@ impl Editor {
                 let origin = bounds.origin - point(scroll, px(0.));
                 let adjusted = Bounds::new(origin, bounds.size);
                 w.handle_input(&focus_handle, ElementInputHandler::new(bounds, owner), cx);
-                let quad = |range: Range<usize>, y, h| {
-                    let start = line.x_for_index(range.start);
-                    Bounds::new(
-                        origin + point(start, px(y)),
-                        size((line.x_for_index(range.end) - start).max(px(1.5)), px(h)),
-                    )
+                let draw = |w: &mut gpui::Window, range, y, h, color: gpui::Rgba| {
+                    for span in line.segments(range).spans() {
+                        let quad = Bounds::new(
+                            origin + point(span.start, px(y)),
+                            size((span.end - span.start).max(px(1.5)), px(h)),
+                        );
+                        w.paint_quad(fill(quad, color));
+                    }
                 };
                 if active && !selection.is_empty() {
-                    w.paint_quad(fill(
-                        quad(selection.clone(), 0., 19.),
+                    draw(
+                        w,
+                        selection.clone(),
+                        0.,
+                        19.,
                         rgb(if night { 0x476288 } else { 0xbad6fb }),
-                    ));
+                    );
                 }
                 match &line {
                     Line::Text(line) => {
@@ -483,7 +510,7 @@ impl Editor {
                     }
                 }
                 if active && selection.is_empty() {
-                    w.paint_quad(fill(quad(selection, 2., 15.), rgb(0x007aff)));
+                    draw(w, selection, 2., 15., rgb(0x007aff));
                 }
                 // GPUI on Linux anchors a single-line composition at the start
                 // of its mark. The other pinned backends use the selection head.
@@ -497,7 +524,7 @@ impl Editor {
                     None
                 };
                 if let Some(marked) = marked {
-                    w.paint_quad(fill(quad(marked, 18., 1.), text));
+                    draw(w, marked, 18., 1., text);
                 }
                 let previous = layout.replace(Some(PaintedLine {
                     bounds: adjusted,

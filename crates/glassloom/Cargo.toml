@@ -18,6 +18,7 @@ windows-glass = ["gpui/windows-glass"]
 async-channel = "2.5"
 url = "2.5"
 image = { version = "0.25", default-features = false }
+unicode-bidi = "0.3.18"
 unicode-segmentation = "1.14"
 gpui = { path = "../../.deps/gpui", features = ["runtime_shaders"] }
 

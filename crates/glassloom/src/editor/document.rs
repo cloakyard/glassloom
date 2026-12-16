@@ -77,13 +77,19 @@ pub(super) struct Bookmark {
 
 struct Row {
     range: Range<usize>,
-    line: ShapedLine,
+    line: TextLine,
 }
 
 impl Row {
-    fn x(&self, index: usize) -> Pixels {
+    fn local(&self, index: usize) -> usize {
+        index.clamp(self.range.start, self.range.end) - self.range.start
+    }
+    fn segments(&self, range: &Range<usize>) -> Segments {
         self.line
-            .x_for_index(index.clamp(self.range.start, self.range.end) - self.range.start)
+            .segments(self.local(range.start)..self.local(range.end))
+    }
+    fn x(&self, index: usize) -> Pixels {
+        self.line.x_for_index(self.local(index))
     }
     fn hit(&self, text: &str, x: Pixels) -> usize {
         let i = self.line.closest_index_for_x(x);
@@ -146,8 +152,9 @@ impl View {
         let origin = self.origin(n);
         let h = self.metrics.line_height.min(viewport.size.height);
         let min = px(1.).min(viewport.size.width);
-        let x = (origin.x + row.x(range.start)).clamp(viewport.left(), viewport.right() - min);
-        let end = (origin.x + row.x(range.end)).min(viewport.right());
+        let span = row.segments(&range).bounds();
+        let x = (origin.x + span.start).clamp(viewport.left(), viewport.right() - min);
+        let end = (origin.x + span.end).min(viewport.right());
         let y = origin.y.clamp(viewport.top(), viewport.bottom() - h);
         Some(Bounds::new(point(x, y), size((end - x).max(min), h)))
     }
@@ -196,7 +203,7 @@ impl View {
                 );
                 rows.push(Row {
                     range: offset + pair[0]..offset + pair[1],
-                    line,
+                    line: TextLine::new(line),
                 });
             }
             offset += paragraph.len() + 1;
@@ -230,7 +237,8 @@ impl Document {
         let h = v.metrics.line_height;
         let top = origin.y.max(v.bounds.top());
         let bottom = (origin.y + h).min(v.bounds.bottom());
-        let x = origin.x + v.rows[n].x(byte);
+        let row = &v.rows[n];
+        let x = origin.x + row.line.edge(row.local(byte), end);
         (bottom - top >= h * 0.5 && x >= v.bounds.left() && x <= v.bounds.right())
             .then_some((point(x, top), bottom - top))
     }
@@ -482,15 +490,30 @@ impl Document {
                 for (n, r) in v.rows.iter().enumerate().skip(first).take(count) {
                     let origin = v.origin(n);
                     let height = f32::from(metrics.line_height);
-                    let segment = |range: &Range<usize>, y: f32, h: f32| {
-                        let left = r.x(range.start);
-                        let newline = range.end > r.range.end
-                            && v.text.as_bytes().get(r.range.end) == Some(&b'\n');
-                        let right = r.x(range.end) + px(if newline { 5. } else { 0. });
-                        Bounds::new(
-                            origin + point(left, px(y)),
-                            size((right - left).max(px(1.5)), px(h)),
-                        )
+                    let draw = |w: &mut Window,
+                                range: &Range<usize>,
+                                y: f32,
+                                h: f32,
+                                color: gpui::Rgba| {
+                        let spans = r.segments(range);
+                        for span in spans.spans() {
+                            let quad = Bounds::new(
+                                origin + point(span.start, px(y)),
+                                size((span.end - span.start).max(px(1.5)), px(h)),
+                            );
+                            w.paint_quad(fill(quad, color));
+                        }
+                        if range.end > r.range.end
+                            && v.text.as_bytes().get(r.range.end) == Some(&b'\n')
+                        {
+                            w.paint_quad(fill(
+                                Bounds::new(
+                                    origin + point(r.x(r.range.end), px(y)),
+                                    size(px(5.), px(h)),
+                                ),
+                                color,
+                            ));
+                        }
                     };
                     let intersects = |range: &Range<usize>| {
                         !range.is_empty()
@@ -506,17 +529,14 @@ impl Document {
                             (false, false) => 0xdadce0,
                             (false, true) => 0x4a4d54,
                         };
-                        w.paint_quad(fill(segment(&selection, 0., height), rgb(tint)));
+                        draw(w, &selection, 0., height, rgb(tint));
                     }
                     paint_row(&r.line, origin, metrics.line_height, w, cx);
                     if active && selection.is_empty() && n == row {
-                        w.paint_quad(fill(
-                            segment(&selection, 1., (height - 2.).max(1.)),
-                            rgb(0x007aff),
-                        ));
+                        draw(w, &selection, 1., (height - 2.).max(1.), rgb(0x007aff));
                     }
                     if let Some(mark) = marked.as_ref().filter(|m| intersects(m)) {
-                        w.paint_quad(fill(segment(mark, height - 1., 1.), color));
+                        draw(w, mark, height - 1., 1., color);
                     }
                 }
                 let limit = v.limit();

@@ -41,7 +41,7 @@ impl Handle {
                 } else {
                     let layout = layout.borrow();
                     let line = layout.as_ref()?;
-                    let x = line.bounds.left() + line.line.x_for_index(byte);
+                    let x = line.bounds.left() + line.line.edge(byte, end);
                     if x < line.viewport.left() || x > line.viewport.right() {
                         return None;
                     }

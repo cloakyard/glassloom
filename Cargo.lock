@@ -2060,6 +2060,7 @@ dependencies = [
  "raw-window-handle",
  "serde",
  "serde_json",
+ "unicode-bidi",
  "unicode-segmentation",
  "url",
  "windows 0.101.0",
