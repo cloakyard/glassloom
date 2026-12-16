@@ -116,6 +116,7 @@ impl Panels {
         let mut left = rtl;
         #[cfg(any(target_os = "windows", target_os = "macos", gpui_accesskit))]
         let focus = state.read(cx).input().clone();
+        let row_height = state.read(cx).row_height();
         for depth in 0..=tracking.path.len() {
             let scroll = state.read(cx).scrolls[depth].clone();
             let minimum = if depth == 0 { self.width } else { px(0.) };
@@ -129,7 +130,7 @@ impl Panels {
                     window.request_animation_frame();
                     break;
                 };
-                let top = row.bottom() + parent.offset().y - px(24.);
+                let top = row.bottom() + parent.offset().y - row_height;
                 let (origin, width, opens_left) =
                     child_position(parent.bounds(), top, preferred, viewport.width, left);
                 left = opens_left;
@@ -150,11 +151,9 @@ impl Panels {
             let release = state.clone();
             let drop_outside = state.clone();
             let top = position.map_or(state.read(cx).trigger_y, |point| point.y);
-            let height = px(10.
-                + items
-                    .iter()
-                    .map(|item| if item.divider { 35. } else { 24. })
-                    .sum::<f32>());
+            let height = px(10.)
+                + row_height * items.len() as f32
+                + px(11.) * items.iter().filter(|item| item.divider).count() as f32;
             let below = window.viewport_size().height
                 - top
                 - if position.is_some() {
@@ -269,6 +268,8 @@ impl Panels {
             for (i, item) in items.iter().enumerate() {
                 let selected = tracking.selected(depth) == Some(i);
                 let active = selected && depth == tracking.focus_depth();
+                let held = state.read(cx).held(depth, i);
+                let highlighted = held || (active && state.read(cx).contact.is_none());
                 let enabled = item.enabled();
                 let branch = item.children().is_some();
                 let expanded = tracking.path.get(depth) == Some(&i);
@@ -307,7 +308,7 @@ impl Panels {
                     Command::Disabled => None,
                 };
                 let choose = if branch { None } else { action.clone() };
-                let color = if active {
+                let color = if highlighted {
                     rgba(0xffffffff)
                 } else if enabled {
                     foreground
@@ -338,19 +339,19 @@ impl Panels {
                     .id(("command", i))
                     .relative()
                     .w_full()
-                    .h(px(24.))
+                    .h(row_height)
                     .flex_none()
                     .rounded(px(7.))
                     .pl(start)
                     .pr(end)
                     .when(rtl, |el| el.text_right())
                     .text_size(px(13.))
-                    .line_height(px(24.))
+                    .line_height(row_height)
                     .text_color(color)
-                    .when(selected, |el| {
+                    .when(highlighted || expanded, |el| {
                         // Only the keyboard owner gets the accent. Keep the
                         // path legible without implying several focused rows.
-                        let background = if active {
+                        let background = if highlighted {
                             accent
                         } else {
                             rgba(if dark { 0x4b4b4bff } else { 0xd7d7d7ff }).into()
@@ -372,7 +373,8 @@ impl Panels {
                                                 pointer = event.position;
                                                 if !bounds.contains(&event.position) {
                                                     on_leave.update(cx, |s, cx| {
-                                                        if s.tracking.path.len() == depth
+                                                        if s.contact.is_none()
+                                                            && s.tracking.path.len() == depth
                                                             && s.tracking.active == Some(i)
                                                         {
                                                             s.set(
@@ -442,6 +444,9 @@ impl Panels {
                     })
                     .child(div().overflow_hidden().whitespace_nowrap().child(caption))
                     .on_mouse_move(move |event, w, cx| {
+                        if on_move.read(cx).contact.is_some() {
+                            return;
+                        }
                         on_move.update(cx, |s, cx| {
                             let mut next = s.tracking.clone();
                             next.point(depth, enabled.then_some(i), branch);

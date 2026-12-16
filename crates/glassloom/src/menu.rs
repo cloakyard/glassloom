@@ -1,5 +1,6 @@
 //! Cascading command menus with one focus owner and window-bounded glass panels.
 mod aim;
+mod contact;
 mod model;
 mod panel;
 mod surface;
@@ -40,6 +41,8 @@ struct State {
     // is off. Give the popup temporary focus without focusing its trigger.
     capture: Option<(FocusHandle, gpui::Subscription)>,
     tracking: Tracking,
+    touch_rows: bool,
+    contact: Option<contact::Contact>,
     typeahead: model::Typeahead,
     aim: Option<aim::Aim>,
     pending: Option<gpui::Task<()>>,
@@ -75,6 +78,8 @@ impl State {
             return_focus,
             capture: None,
             tracking: Tracking::default(),
+            touch_rows: false,
+            contact: None,
             typeahead: Default::default(),
             aim: None,
             pending: None,
@@ -95,9 +100,7 @@ impl State {
     }
 
     fn inside(&self, position: &gpui::Point<gpui::Pixels>) -> bool {
-        self.scrolls
-            .iter()
-            .any(|list| list.bounds().contains(position))
+        self.panel_at(*position).is_some()
     }
 
     fn navigate(&mut self, next: Tracking, cx: &mut Context<Self>) {
@@ -140,7 +143,11 @@ impl State {
     }
 
     fn set(&mut self, tracking: Tracking, cx: &mut Context<Self>) {
+        if self.contact.take().is_some() {
+            cx.notify();
+        }
         if !tracking.open {
+            self.touch_rows = false;
             self.snapshot = None;
         }
         if !tracking.open && self.capture.take().is_some() {
@@ -223,7 +230,8 @@ fn open(state: &Entity<State>, pressed: bool, w: &mut Window, cx: &mut App) {
         }
         crate::focus::focus(s.input(), w, cx);
         s.scrolls[0].scroll_to_item(0);
-        let mut tracking = Tracking::opened(pressed);
+        s.touch_rows = w.is_touch_tap();
+        let mut tracking = Tracking::opened(pressed && !s.touch_rows);
         tracking.active = s.first_enabled;
         s.set(tracking, cx)
     });
@@ -410,7 +418,7 @@ impl GlassMenu {
         self
     }
 
-    /// Add a nested panel. Hover, the forward arrow or an accessibility click opens it.
+    /// Add a nested panel. Tap, hover, the forward arrow or an accessibility click opens it.
     /// The parent stays highlighted until the user returns or chooses a sibling.
     pub fn submenu(
         mut self,
@@ -576,7 +584,7 @@ impl RenderOnce for GlassMenu {
             });
         }
         let disabled = self.disabled || empty;
-        let items = commands.items;
+        let items = Rc::new(commands.items);
         let diameter = self.toolbar.as_ref().map(|trigger| {
             let first = items.iter().position(model::Item::enabled);
             if state.read(cx).first_enabled != first {
@@ -855,7 +863,18 @@ impl RenderOnce for GlassMenu {
                     .into()
                 }),
             };
-            trigger = trigger.children(panels.render(self.label, &items, &tracking, window, cx));
+            let listener = state.clone();
+            let commands = items.clone();
+            trigger = trigger
+                .child(
+                    canvas(
+                        |_, _, _| (),
+                        move |_, _, w, _| contact::listen(listener, commands, w),
+                    )
+                    .absolute()
+                    .size_0(),
+                )
+                .children(panels.render(self.label, &items, &tracking, window, cx));
         }
         let down = state.clone();
         let up = state.clone();
