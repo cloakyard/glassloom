@@ -27,6 +27,9 @@ export function mountTextEditor(field, model, {onChange = () => {}} = {}) {
     mirror.scrollLeft = field.scrollLeft;
   }
   function layout() {
+    if (singleLine) return;
+    // An RTL field can have a scrollbar on the left.
+    mirror.style.left = field.offsetLeft + field.clientLeft + "px";
     mirror.style.width = field.clientWidth + "px";
     mirror.style.height = field.clientHeight + "px";
     scroll();
@@ -154,6 +157,23 @@ export function mountTextEditor(field, model, {onChange = () => {}} = {}) {
   listen(field, "scroll", scroll);
   const observer = new document.defaultView.ResizeObserver(layout);
   observer.observe(field);
+  // A textarea with dir="auto" resolves each paragraph independently.
+  // A div with the same attribute needs plaintext bidi layout to match.
+  function syncDirection() {
+    if (field.dir) mirror.dir = field.dir;
+    else mirror.removeAttribute("dir");
+    mirror.style.unicodeBidi = field.dir === "auto" ? "plaintext" : "";
+    // Firefox can reuse the previous paragraph order when the base
+    // direction stays RTL but the bidi mode changes. Reflow only the
+    // decorative layer, preserving native selection and composition.
+    mirror.replaceChildren(...mirror.childNodes);
+    layout();
+  }
+  const direction = singleLine ? null : new document.defaultView.MutationObserver(syncDirection);
+  if (direction) {
+    syncDirection();
+    direction.observe(field, {attributes:true, attributeFilter:["dir"]});
+  }
   render(false);
   return {
     run,
@@ -176,6 +196,7 @@ export function mountTextEditor(field, model, {onChange = () => {}} = {}) {
     destroy() {
       events.abort();
       observer.disconnect();
+      direction?.disconnect();
       mirror.remove();
       host.removeAttribute("data-formatted");
     },

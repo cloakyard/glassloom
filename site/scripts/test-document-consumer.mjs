@@ -97,5 +97,64 @@ export async function checkDocumentConsumer(page, src) {
     assert.deepEqual(actual, ["Old", false, "Green trail", "Blue trail", 0, 4], tag+" blur completion "+synchronous);
   }
   return {rejected:result.rejected, independentHistory:true, restoredFormatting:true,
-    interruptedComposition:result.switched.length};
+    interruptedComposition:result.switched.length, insertionPoints:await checkTextDirection(page, src)};
+}
+
+// Hit the visible text in the formatting layer through the native textarea.
+// Each paragraph starts with a different strong direction. Reuse the field
+// so a change to dir must also work without another edit or a remount.
+async function checkTextDirection(page, src) {
+  const fixture = await page.evaluateHandle(async src => {
+    const {createTextDocument, mountTextEditor} = await import(src);
+    const css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = new URL("documents.css", new URL(src, location.href)).href;
+    await new Promise((resolve, reject) => {
+      css.onload = resolve;
+      css.onerror = reject;
+      document.head.append(css);
+    });
+    const host = document.body.appendChild(document.createElement("div"));
+    host.className = "gl-text-editor";
+    host.style.cssText = "position:fixed;inset:0 0 auto;z-index:10;background:white";
+    const field = host.appendChild(document.createElement("textarea"));
+    const doc = createTextDocument("אבג ABC\nABC אבג");
+    doc.select(0, doc.text.length);
+    doc.format("underline");
+    const editor = mountTextEditor(field, doc);
+    return {host, field, editor, css};
+  }, src);
+  const offsets = [1, 5, 9, 13];
+  const results = {};
+  try {
+    for (const dir of ["rtl", "auto", "ltr"]) {
+      const points = await fixture.evaluate(async ({host, field}, {dir, offsets}) => {
+        field.dir = dir;
+        await new Promise(requestAnimationFrame);
+        const node = host.querySelector(".gl-text-runs span").firstChild;
+        return offsets.map(i => {
+          const range = document.createRange();
+          range.setStart(node, i);
+          range.collapse(true);
+          const {x,y,height} = range.getBoundingClientRect();
+          return [x, y + height / 2];
+        });
+      }, {dir, offsets});
+      const actual = [];
+      for (const [x, y] of points) {
+        await page.mouse.click(x, y);
+        actual.push(await fixture.evaluate(({field}) => field.selectionStart));
+      }
+      assert.deepEqual(actual, offsets, dir + " formatted text and native insertion points");
+      results[dir] = actual;
+    }
+    return results;
+  } finally {
+    await fixture.evaluate(({css, host, editor}) => {
+      editor.destroy();
+      host.remove();
+      css.remove();
+    });
+    await fixture.dispose();
+  }
 }
