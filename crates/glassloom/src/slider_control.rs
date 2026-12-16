@@ -289,6 +289,12 @@ impl RenderOnce for GlassSlider {
                 return;
             };
             let next = target.update(cx, |s, cx| {
+                // Keys and assistive actions take over from the displayed
+                // value. Retire the touch even when the new value snaps to the
+                // same stop, so a late move or cancellation cannot replace it.
+                if matches!(input, Input::Key(_) | Input::Set(_)) && s.touch.take().is_some() {
+                    s.end(w, cx);
+                }
                 let next = input.resolve(scale, s.value, &mut s.last_pointer_value)?;
                 let previous = s.value;
                 s.follow = None;
@@ -563,8 +569,6 @@ impl RenderOnce for GlassSlider {
                     let key = event.keystroke.key.as_str();
                     if key == "escape" && state.read(cx).thumb.is_pressed() {
                         state.update(cx, |s, cx| s.end(w, cx));
-                    } else if state.read(cx).touch.is_some() {
-                        return;
                     } else if let Some(next) = scale.key(state.read(cx).value, key) {
                         adjust(Input::Set(next), w, cx);
                     } else {

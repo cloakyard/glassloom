@@ -659,11 +659,25 @@ impl RenderOnce for GlassSwitch {
         }
         let focused = !disabled && focus.is_focused(window) && window.is_window_active();
         let style = SwitchStyle::new(window, self.accent, self.opaque, disabled, self.strength);
-        let action = self.change;
+        let release = self.change;
         let tracking = state.clone();
-        let release = action.clone();
+        // Keyboard and assistive activation toggle the committed setting.
+        // Retire a touch preview synchronously, before the host redraws.
+        let toggle = {
+            let change = release.clone();
+            let target = state.downgrade();
+            move |w: &mut Window, cx: &mut App| {
+                let Some(target) = target.upgrade() else {
+                    return;
+                };
+                if matches!(target.read(cx).gesture, Gesture::TouchDrag(_)) {
+                    target.update(cx, |s, cx| s.track(Gesture::Idle, cx));
+                }
+                change(!checked, w, cx);
+            }
+        };
         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
-        let peer_spec = (self.label, focus.clone(), action.clone());
+        let peer_spec = (self.label, focus.clone(), toggle.clone());
         let touch_focus = focus.clone();
         let face = canvas(
             |_bounds, _window, _| _window.insert_hitbox(_bounds, gpui::HitboxBehavior::Normal),
@@ -768,9 +782,8 @@ impl RenderOnce for GlassSwitch {
                 });
                 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
                 {
-                    let (label, focus, change) = peer_spec;
-                    let press: crate::button::PressAction =
-                        Rc::new(move |w, cx| change(!checked, w, cx));
+                    let (label, focus, toggle) = peer_spec;
+                    let press: crate::button::PressAction = Rc::new(toggle);
                     let peer = w.use_keyed_state("glass-switch-ax", _cx, |w, cx| {
                         crate::button_access::Peer::new(w, cx, focus.clone(), press.clone())
                     });
@@ -815,7 +828,7 @@ impl RenderOnce for GlassSwitch {
                 node.add_action(Action::Click);
             }
             let handle = focus.clone();
-            let change = action.clone();
+            let toggle = toggle.clone();
             control.child(windows_access::control(
                 None,
                 None,
@@ -823,7 +836,7 @@ impl RenderOnce for GlassSwitch {
                 Some(handle.clone()),
                 move |request, w, cx| match request.action {
                     Action::Focus if !disabled => crate::focus::focus(&handle, w, cx),
-                    Action::Click if !disabled => change(!checked, w, cx),
+                    Action::Click if !disabled => toggle(w, cx),
                     _ => {}
                 },
             ))
@@ -835,10 +848,8 @@ impl RenderOnce for GlassSwitch {
             .aria_toggled(checked.into())
             .aria_disabled(disabled)
             .when(!disabled, |el| {
-                let change = action.clone();
-                el.on_a11y_action(gpui::AccessibleAction::Click, move |_, w, cx| {
-                    change(!checked, w, cx)
-                })
+                let toggle = toggle.clone();
+                el.on_a11y_action(gpui::AccessibleAction::Click, move |_, w, cx| toggle(w, cx))
             });
         let key_state = state.clone();
         control.when(!disabled, |el| {
@@ -856,19 +867,17 @@ impl RenderOnce for GlassSwitch {
                     cx.stop_propagation();
                 })
                 .on_key_down(move |event: &KeyDownEvent, w, cx| {
-                    if matches!(key_state.read(cx).gesture, Gesture::TouchDrag(_)) {
-                        if event.keystroke.key == "escape" {
-                            key_state.update(cx, |s, cx| s.track(Gesture::Idle, cx));
-                            w.prevent_default();
-                            cx.stop_propagation();
-                        }
-                        return;
-                    }
-                    if event.keystroke.key.as_str() == "space"
+                    if event.keystroke.key == "escape"
+                        && matches!(key_state.read(cx).gesture, Gesture::TouchDrag(_))
+                    {
+                        key_state.update(cx, |s, cx| s.track(Gesture::Idle, cx));
+                        w.prevent_default();
+                        cx.stop_propagation();
+                    } else if event.keystroke.key.as_str() == "space"
                         && event.keystroke.modifiers == Default::default()
                     {
                         if !event.is_held {
-                            action(!checked, w, cx);
+                            toggle(w, cx);
                         }
                         cx.stop_propagation();
                     }
