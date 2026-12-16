@@ -589,7 +589,10 @@ where
                     .overflow_hidden()
                     .child(label),
             )
-            .child(self.contact.layer(cx.weak_entity()));
+            .child(
+                self.contact
+                    .layer(cx.weak_entity(), &self.editor, &self.layout, active),
+            );
         let field = if L {
             let scroll = cx.listener(move |field: &mut Self, e: &Wheel, _, cx| {
                 let delta = e.delta.pixel_delta(metrics.line_height);

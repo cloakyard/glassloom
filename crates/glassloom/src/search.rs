@@ -559,7 +559,12 @@ impl GlassSearch {
                     .flex()
                     .items_center()
                     .child(div().w_full().h(px(19.)).overflow_hidden().child(label))
-                    .child(self.contact.layer(cx.weak_entity())),
+                    .child(self.contact.layer(
+                        cx.weak_entity(),
+                        &self.editor,
+                        &self.layout,
+                        active,
+                    )),
             )
             .when(!empty && width >= px(72.), |d| {
                 d.child(

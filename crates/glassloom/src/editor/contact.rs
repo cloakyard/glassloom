@@ -1,5 +1,6 @@
-//! Only a stationary hold takes ownership. Until then an ordinary swipe
-//! remains available to the document and its enclosing scroll views.
+//! A stationary hold selects a word. Only a visible selection handle can
+//! claim a fresh contact immediately, leaving ordinary swipes to scrolling.
+mod handles;
 use super::{Editor, Layout};
 #[cfg(gpui_accesskit)]
 use gpui::ScrollEvent as Wheel;
@@ -10,6 +11,8 @@ use gpui::{
     TouchDragEvent, TouchPhase, WeakEntity, canvas, prelude::*, px,
 };
 use gpui::{Focusable, Window};
+use handles::Handle;
+use std::time::Instant;
 use std::{cell::Cell, rc::Rc};
 
 pub(crate) trait TextTarget: Focusable + Sized + 'static {
@@ -54,33 +57,189 @@ impl Editor {
 }
 
 #[derive(Clone, Copy)]
-struct Hold {
+struct Drag {
     before: (usize, usize),
-    word: (usize, usize),
-    last: Point<Pixels>,
+    bookmark: Option<super::document::Bookmark>,
+    visible_before: bool,
+    // A word stays selected when reversing. For a handle this is the
+    // single fixed byte at the opposite end of the range.
+    fixed: (usize, usize),
+    handle_offset: Option<Point<Pixels>>,
+    last: Option<Point<Pixels>>,
+    clock: Option<Instant>,
+}
+
+impl Drag {
+    fn new(editor: &Editor, visible: bool, handle: Option<Handle>, origin: Point<Pixels>) -> Self {
+        Self {
+            before: (editor.anchor, editor.head),
+            bookmark: editor.document.as_ref().map(|d| d.bookmark()),
+            visible_before: visible,
+            fixed: handle.map_or((0, 0), |h| (h.fixed, h.fixed)),
+            handle_offset: handle.map(|h| h.caret - origin),
+            last: None,
+            clock: None,
+        }
+    }
+
+    fn extend(&mut self, editor: &mut Editor, layout: &Layout, at: Point<Pixels>) {
+        let index = if let Some(doc) = &editor.document {
+            doc.drag_index(&editor.text, at)
+        } else {
+            editor.index(layout, at, false)
+        };
+        let Some(index) = index else { return };
+        let (left, right) = self.fixed;
+        (editor.anchor, editor.head) = if index < left {
+            (right, index)
+        } else {
+            (left, index.max(right))
+        };
+        self.last = Some(at);
+        if let Some(doc) = &editor.document {
+            doc.track_head(editor.head);
+            if doc.edge_speed(at) == 0. {
+                self.clock = None;
+            } else {
+                self.clock.get_or_insert_with(Instant::now);
+            }
+        }
+    }
 }
 
 #[derive(Clone, Copy)]
 struct Contact {
     bounds: Bounds<Pixels>,
     origin: Point<Pixels>,
-    held: Option<Hold>,
+    drag: Option<Drag>,
 }
 
 /// No text is retained here, even when the field is a password input.
 #[derive(Default, Clone)]
-pub(crate) struct Selection(Rc<Cell<Option<Contact>>>);
+pub(crate) struct Selection {
+    current: Rc<Cell<Option<Contact>>>,
+    handles: Rc<Cell<bool>>,
+}
 
 impl Selection {
     pub(crate) fn interrupt(&self) {
-        self.0.set(None);
+        self.current.set(None);
+        self.handles.set(false);
     }
 
-    pub(crate) fn layer<T: TextTarget>(&self, owner: WeakEntity<T>) -> impl IntoElement + use<T> {
+    fn track<T: TextTarget>(
+        &self,
+        field: &mut T,
+        phase: TouchPhase,
+        at: Point<Pixels>,
+        w: &Window,
+        cx: &mut Context<T>,
+    ) {
+        let Some(mut contact) = self.current.get() else {
+            return;
+        };
+        let Some(mut drag) = contact.drag else { return };
+        let focused = field.focus_handle(cx).is_focused(w);
+        let (editor, layout) = field.parts();
+        if !focused || editor.marked.is_some() {
+            self.interrupt();
+            return;
+        }
+        if matches!(phase, TouchPhase::Cancelled) {
+            (editor.anchor, editor.head) = drag.before;
+            if let (Some(doc), Some(saved)) = (&editor.document, drag.bookmark) {
+                doc.restore(saved, editor.head);
+            }
+            self.handles.set(drag.visible_before);
+            self.current.set(None);
+            cx.notify();
+            return;
+        }
+        let delta = at - contact.origin;
+        let slop = if drag.handle_offset.is_some() {
+            px(3.)
+        } else {
+            px(8.)
+        };
+        let target = at + drag.handle_offset.unwrap_or_default();
+        if !T::MASKED
+            && drag.last != Some(target)
+            && (drag.last.is_some() || delta.x.abs().max(delta.y.abs()) >= slop)
+        {
+            drag.extend(editor, layout, target);
+            cx.notify();
+        }
+        if matches!(phase, TouchPhase::Ended) {
+            self.current.set(None);
+            self.handles.set(!T::MASKED && editor.anchor != editor.head);
+        } else {
+            contact.drag = Some(drag);
+            self.current.set(Some(contact));
+        }
+    }
+
+    // Schedule from paint, so removing a field also stops the clock. Re-read
+    // the live drag in the callback. A lift, edit or new contact wins over
+    // any frame the previous gesture already requested.
+    fn schedule<T: TextTarget>(&self, owner: &WeakEntity<T>, bounds: Bounds<Pixels>, w: &Window) {
+        let Some(contact) = self.current.get() else {
+            return;
+        };
+        if contact.bounds != bounds || !w.is_window_active() {
+            self.interrupt();
+            return;
+        }
+        let Some(last) = contact.drag.and_then(|d| d.clock) else {
+            return;
+        };
+        let owner = owner.clone();
         let selection = self.clone();
+        w.on_next_frame(move |w, cx| {
+            let Some(mut contact) = selection.current.get() else {
+                return;
+            };
+            let Some(mut drag) = contact.drag else { return };
+            let Some(at) = drag.last else { return };
+            if drag.clock != Some(last) {
+                return;
+            }
+            let _ = owner.update(cx, |field, cx| {
+                let focused = field.focus_handle(cx).is_focused(w);
+                let (editor, layout) = field.parts();
+                if !w.is_window_active() || !focused || editor.marked.is_some() {
+                    selection.interrupt();
+                    return;
+                }
+                let Some(doc) = &editor.document else { return };
+                let now = Instant::now();
+                let dt = now.saturating_duration_since(last).as_secs_f32().min(0.05);
+                if doc.scroll(px(-doc.edge_speed(at) * dt)) {
+                    drag.clock = Some(now);
+                    drag.extend(editor, layout, at);
+                    cx.notify();
+                } else {
+                    drag.clock = None;
+                }
+                contact.drag = Some(drag);
+                selection.current.set(Some(contact));
+            });
+        });
+    }
+
+    pub(crate) fn layer<T: TextTarget>(
+        &self,
+        owner: WeakEntity<T>,
+        editor: &Editor,
+        layout: &Layout,
+        active: bool,
+    ) -> impl IntoElement + use<T> {
+        let selection = self.clone();
+        let paint = Handle::pair(editor, layout, active && !T::MASKED && self.handles.get());
         canvas(
             |bounds, w, _| w.insert_hitbox(bounds, HitboxBehavior::Normal),
             move |bounds, hit, w, _| {
+                selection.schedule(&owner, bounds, w);
+                let handles = paint(bounds, w);
                 let inside = move |at: Point<Pixels>, w: &Window| {
                     bounds.contains(&at)
                         && at.x < bounds.right()
@@ -89,17 +248,47 @@ impl Selection {
                 };
                 let first = selection.clone();
                 let start = inside.clone();
-                w.on_mouse_event(move |e: &TouchDragEvent, phase, w, _| {
-                    if phase.capture() && matches!(e.phase, TouchPhase::Started) {
-                        first.0.set(
-                            (e.position == e.start_position && start(e.position, w)).then_some(
-                                Contact {
-                                    bounds,
-                                    origin: e.position,
-                                    held: None,
-                                },
-                            ),
-                        );
+                let target = owner.clone();
+                w.on_mouse_event(move |e: &TouchDragEvent, phase, w, cx| {
+                    if !phase.bubble() {
+                        return;
+                    }
+                    if matches!(e.phase, TouchPhase::Started) {
+                        if e.position != e.start_position || !start(e.position, w) {
+                            first.current.set(None);
+                            return;
+                        }
+                        let mut contact = Contact {
+                            bounds,
+                            origin: e.position,
+                            drag: None,
+                        };
+                        if first.handles.get()
+                            && w.is_window_active()
+                            && let Some(handle) = Handle::hit(&handles, e.position)
+                        {
+                            let _ = target.update(cx, |field, cx| {
+                                if !field.focus_handle(cx).is_focused(w) {
+                                    return;
+                                }
+                                let (editor, _) = field.parts();
+                                if editor.marked.is_none() {
+                                    contact.drag =
+                                        Some(Drag::new(editor, true, Some(handle), e.position));
+                                    w.prevent_default();
+                                    cx.stop_propagation();
+                                }
+                            });
+                        }
+                        first.current.set(Some(contact));
+                    } else if first.current.get().is_some_and(|c| {
+                        c.origin == e.start_position
+                            && c.drag.is_some_and(|d| d.handle_offset.is_some())
+                    }) {
+                        let _ = target.update(cx, |field, cx| {
+                            first.track(field, e.phase, e.position, w, cx);
+                        });
+                        cx.stop_propagation();
                     }
                 });
                 let scroll = selection.clone();
@@ -125,14 +314,16 @@ impl Selection {
                 let up = inside.clone();
                 w.on_mouse_event(move |e: &MouseUpEvent, phase, w, cx| {
                     if phase.bubble() && w.is_touch_tap() && up(e.position, w) {
-                        if let Some(contact) = tap.0.take()
+                        if let Some(contact) = tap.current.take()
                             && contact.bounds == bounds
-                            && contact.held.is_none()
+                            && contact.drag.is_none()
                             && w.is_window_active()
                             && up(contact.origin, w)
                         {
                             let _ = target.update(cx, |field, cx| {
-                                field.touch_select(e.position, 1, w, cx);
+                                if field.touch_select(e.position, 1, w, cx) {
+                                    tap.handles.set(false);
+                                }
                             });
                         }
                         cx.stop_propagation();
@@ -142,7 +333,7 @@ impl Selection {
                     if !phase.bubble() {
                         return;
                     }
-                    let Some(mut contact) = selection.0.get() else {
+                    let Some(mut contact) = selection.current.get() else {
                         return;
                     };
                     if contact.origin != e.start_position || contact.bounds != bounds {
@@ -155,58 +346,20 @@ impl Selection {
                         }
                         let _ = owner.update(cx, |field, cx| {
                             let (editor, _) = field.parts();
-                            let before = (editor.anchor, editor.head);
+                            let mut drag =
+                                Drag::new(editor, selection.handles.get(), None, contact.origin);
                             if field.touch_select(contact.origin, 2, w, cx) {
                                 let (editor, _) = field.parts();
-                                contact.held = Some(Hold {
-                                    before,
-                                    word: (editor.anchor, editor.head),
-                                    last: contact.origin,
-                                });
-                                selection.0.set(Some(contact));
+                                drag.fixed = (editor.anchor, editor.head);
+                                contact.drag = Some(drag);
+                                selection.handles.set(!T::MASKED);
+                                selection.current.set(Some(contact));
                             }
                         });
                         w.prevent_default();
-                    } else if let Some(mut hold) = contact.held {
-                        if matches!(e.phase, TouchPhase::Ended | TouchPhase::Cancelled) {
-                            selection.interrupt();
-                        }
+                    } else if contact.drag.is_some() {
                         let _ = owner.update(cx, |field, cx| {
-                            let focused = field.focus_handle(cx).is_focused(w);
-                            let (editor, layout) = field.parts();
-                            if !focused || editor.marked.is_some() {
-                                selection.interrupt();
-                                return;
-                            }
-                            if matches!(e.phase, TouchPhase::Cancelled) {
-                                (editor.anchor, editor.head) = hold.before;
-                                if let Some(doc) = &editor.document {
-                                    doc.reveal();
-                                }
-                                cx.notify();
-                            } else if !T::MASKED && e.position != hold.last {
-                                let delta = e.position - contact.origin;
-                                if hold.last == contact.origin
-                                    && delta.x.abs().max(delta.y.abs()) < px(8.)
-                                {
-                                    return;
-                                }
-                                if let Some(index) = editor.pointer_index(layout, e.position, false)
-                                {
-                                    let (left, right) = hold.word;
-                                    (editor.anchor, editor.head) = if index < left {
-                                        (right, index)
-                                    } else {
-                                        (left, index.max(right))
-                                    };
-                                    hold.last = e.position;
-                                    if matches!(e.phase, TouchPhase::Moved) {
-                                        contact.held = Some(hold);
-                                        selection.0.set(Some(contact));
-                                    }
-                                    cx.notify();
-                                }
-                            }
+                            selection.track(field, e.phase, e.position, w, cx);
                         });
                     } else {
                         return;

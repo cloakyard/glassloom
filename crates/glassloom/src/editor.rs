@@ -258,6 +258,7 @@ impl Editor {
 pub(crate) type Layout = Rc<RefCell<Option<PaintedLine>>>;
 
 pub(crate) struct PaintedLine {
+    viewport: Bounds<Pixels>,
     pub(crate) bounds: Bounds<Pixels>,
     pub(crate) line: Line,
     candidate: Option<Bounds<Pixels>>,
@@ -457,6 +458,7 @@ impl Editor {
                 }
                 let previous = layout.replace(Some(PaintedLine {
                     bounds: adjusted,
+                    viewport: bounds,
                     line,
                     candidate,
                 }));

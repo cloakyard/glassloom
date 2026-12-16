@@ -68,6 +68,13 @@ impl GlassTextEditorMetrics {
 #[derive(Clone, Default)]
 pub(crate) struct Document(Rc<RefCell<View>>);
 
+#[derive(Clone, Copy)]
+pub(super) struct Bookmark {
+    offset: Pixels,
+    upstream: Option<usize>,
+    preferred: Option<(usize, Pixels)>,
+}
+
 struct Row {
     range: Range<usize>,
     line: ShapedLine,
@@ -203,6 +210,91 @@ impl View {
 }
 
 impl Document {
+    /// Return a real painted endpoint. The clamped IME cursor is unsuitable
+    /// here because a selection can extend far past either viewport edge.
+    pub(super) fn endpoint(&self, byte: usize, end: bool) -> Option<(Point<Pixels>, Pixels)> {
+        let v = self.0.borrow();
+        if v.rows.is_empty() || byte > v.text.len() {
+            return None;
+        }
+        // At a soft wrap the selected text is on the preceding row for
+        // the end handle, and on the following row for the start handle.
+        let mut n = v
+            .rows
+            .partition_point(|r| r.range.start <= byte)
+            .saturating_sub(1);
+        if end && n > 0 && v.rows[n - 1].range.end == byte {
+            n -= 1;
+        }
+        let origin = v.origin(n);
+        let h = v.metrics.line_height;
+        let top = origin.y.max(v.bounds.top());
+        let bottom = (origin.y + h).min(v.bounds.bottom());
+        let x = origin.x + v.rows[n].x(byte);
+        (bottom - top >= h * 0.5 && x >= v.bounds.left() && x <= v.bounds.right())
+            .then_some((point(x, top), bottom - top))
+    }
+
+    pub(super) fn bookmark(&self) -> Bookmark {
+        let v = self.0.borrow();
+        Bookmark {
+            offset: v.offset,
+            upstream: v.upstream,
+            preferred: v.preferred,
+        }
+    }
+
+    pub(super) fn restore(&self, bookmark: Bookmark, head: usize) {
+        let mut v = self.0.borrow_mut();
+        v.offset = bookmark.offset.min(v.limit());
+        v.upstream = bookmark.upstream;
+        v.preferred = bookmark.preferred;
+        v.head = head;
+        v.reveal = false;
+    }
+
+    /// Scroll speed in logical points per second. One band per edge, with
+    /// a neutral area even in an editor only one line tall.
+    pub(super) fn edge_speed(&self, at: Point<Pixels>) -> f32 {
+        let v = self.0.borrow();
+        let band = (v.metrics.line_height * 0.75).min(v.bounds.size.height * 0.25);
+        if band <= px(0.) {
+            return 0.;
+        }
+        let distance = if at.y < v.bounds.top() + band && v.offset > px(0.) {
+            at.y - v.bounds.top() - band
+        } else if at.y > v.bounds.bottom() - band && v.offset < v.limit() {
+            at.y - v.bounds.bottom() + band
+        } else {
+            return 0.;
+        };
+        (f32::from(distance) / f32::from(band)).clamp(-1., 1.)
+            * f32::from(v.metrics.line_height)
+            * 14.
+    }
+
+    pub(super) fn drag_index(&self, text: &str, mut at: Point<Pixels>) -> Option<usize> {
+        let bounds = self.0.borrow().bounds;
+        if bounds.is_empty() {
+            return None;
+        }
+        // Project a finger outside the field onto the last visible pixel.
+        // Otherwise a single off-screen motion could skip dozens of rows.
+        at.y = at.y.clamp(
+            bounds.top(),
+            bounds.bottom() - px(1.).min(bounds.size.height),
+        );
+        self.pointer(text, at)
+    }
+
+    pub(super) fn track_head(&self, head: usize) {
+        // A drag already controls the viewport. Automatic caret reveal
+        // would jump by a whole row on crossing a partially visible line.
+        let mut v = self.0.borrow_mut();
+        v.head = head;
+        v.reveal = false;
+    }
+
     pub(crate) fn input_bounds(
         &self,
         r: Range<usize>,
