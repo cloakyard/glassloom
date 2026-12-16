@@ -197,17 +197,65 @@ impl Replay {
                 ("momentum", [64, 88, 120])
             }
             17 => {
+                // After a hard stop the page is visibly still. Its first
+                // tap must click. Now catch a new fling before the next tick.
+                send(c.down(1, 1, 100., 68.));
+                for y in [88., 108.] {
+                    thread::sleep(Duration::from_millis(16));
+                    send(c.motion(1, 100., y));
+                }
+                send(c.up(1));
                 send(c.down(1, 1, 100., 80.));
                 send(c.up(1));
-                ("catch", [64, 88, 120])
+                ("edge tap", [64, 88, 120])
             }
-            18 => ("fresh tap", [64, 88, 120]),
+            18 => {
+                send(c.down(1, 1, 100., 80.));
+                send(c.up(1));
+                ("catch", [64, 48, 120])
+            }
+            19 => {
+                send(c.down(1, 1, 120., 160.));
+                for x in [140., 160.] {
+                    thread::sleep(Duration::from_millis(16));
+                    send(c.motion(1, x, 160.));
+                }
+                send(c.up(1));
+                w.dispatch_event(
+                    PlatformInput::KeyDown(KeyDownEvent {
+                        keystroke: Keystroke::parse("escape").unwrap(),
+                        is_held: false,
+                        prefer_character_input: false,
+                    }),
+                    cx,
+                );
+                ("fresh tap", [64, 48, 120])
+            }
+            20 => {
+                // Try another vertical fling into the already blocked parent.
+                send(c.down(1, 1, 160., 180.));
+                for y in [160., 140.] {
+                    thread::sleep(Duration::from_millis(16));
+                    send(c.motion(1, 160., y));
+                }
+                send(c.up(1));
+                send(c.down(1, 1, 100., 80.));
+                send(c.up(1));
+                ("escape", [64, 48, 80])
+            }
+            21 => ("blocked fling and tap", [64, 48, 80]),
             _ => unreachable!(),
         };
         assert_eq!(observed, expected, "{label}");
-        assert_eq!(clicks, usize::from(self.step == 18), "{label}");
+        let expected_clicks = match self.step {
+            0..=16 => 0,
+            17 | 18 => 1,
+            19 | 20 => 2,
+            _ => 3,
+        };
+        assert_eq!(clicks, expected_clicks, "{label}");
         self.trace.push(json!([label, observed, clicks]));
-        if self.step == 18 {
+        if self.step == 21 {
             println!(
                 "{}",
                 json!({"scale": w.scale_factor(), "fields":["page_y","child_y","child_x"],
