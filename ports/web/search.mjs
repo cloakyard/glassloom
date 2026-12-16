@@ -1,3 +1,5 @@
+import {followEditingViewport} from "./editing-viewport.mjs";
+
 // A native editor owns selection, undo and marked text. The host supplies
 // synchronous {id, name, ...} matches in display order and renders the results.
 export function mountSearch(root, {matches, onChange = () => {}, onHighlight = () => {}, onSubmit = () => {}}) {
@@ -8,6 +10,7 @@ export function mountSearch(root, {matches, onChange = () => {}, onHighlight = (
   const empty = root.querySelector("[data-unavailable]");
   if (!input || !list?.id) throw new TypeError("Expected a combobox and a named listbox with an id");
   const events = new AbortController();
+  followEditingViewport(input, events.signal);
   const listen = (node, type, fn) => node.addEventListener(type, fn, {signal: events.signal});
   const active = () => input.getRootNode().activeElement;
   let query = input.value, scope = Math.max(0, scopes.findIndex(node => node.checked));

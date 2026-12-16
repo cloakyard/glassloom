@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-955505c0b46996e0",
+  "version": "glassloom-93a1552b64023f4d",
   "sha256": "1fe0b87783e752aafb95424567e44716637570735e3f4b80f24b6f9bdfb4225c",
   "reproducible": true,
   "browsers": {
@@ -69,6 +69,20 @@
         "independentHistory": true,
         "restoredFormatting": true,
         "interruptedComposition": 4
+      },
+      "editingViewport": {
+        "hidden": true,
+        "zoom": true,
+        "visible": true,
+        "intact": true,
+        "backward": true,
+        "above": true,
+        "innerScroll": true,
+        "beside": true,
+        "searchVisible": true,
+        "blurred": true,
+        "stopped": true,
+        "pageStayed": true
       },
       "actions": {
         "scoped": [
@@ -284,6 +298,20 @@
         "restoredFormatting": true,
         "interruptedComposition": 4
       },
+      "editingViewport": {
+        "hidden": true,
+        "zoom": true,
+        "visible": true,
+        "intact": true,
+        "backward": true,
+        "above": true,
+        "innerScroll": true,
+        "beside": true,
+        "searchVisible": true,
+        "blurred": true,
+        "stopped": true,
+        "pageStayed": true
+      },
       "actions": {
         "scoped": [
           true,
@@ -415,6 +443,20 @@
         "independentHistory": true,
         "restoredFormatting": true,
         "interruptedComposition": 4
+      },
+      "editingViewport": {
+        "hidden": true,
+        "zoom": true,
+        "visible": true,
+        "intact": true,
+        "backward": true,
+        "above": true,
+        "innerScroll": true,
+        "beside": true,
+        "searchVisible": true,
+        "blurred": true,
+        "stopped": true,
+        "pageStayed": true
       },
       "actions": {
         "scoped": [

@@ -1,3 +1,5 @@
+import {followEditingViewport} from "./editing-viewport.mjs";
+
 // The native text area owns the caret, touch handles, wrapping, selection and
 // input method. A non-interactive mirror paints formatted runs in the same grid.
 export function mountTextEditor(field, model, {onChange = () => {}} = {}) {
@@ -51,21 +53,30 @@ export function mountTextEditor(field, model, {onChange = () => {}} = {}) {
     layout();
     onChange(model);
   }
-  function reveal(offset) {
+  function caretRect(offset) {
     const walker = document.createTreeWalker(mirror, NodeFilter.SHOW_TEXT);
     for (let node; (node = walker.nextNode()); offset -= node.length) {
       if (offset > node.length) continue;
       const range = document.createRange();
       range.setStart(node, offset);
       range.collapse(true);
-      const rect = range.getBoundingClientRect(), bounds = mirror.getBoundingClientRect();
-      if (rect.height && (rect.bottom > bounds.bottom || rect.top < bounds.top)) {
-        field.scrollTop += rect.top - bounds.top - bounds.height/2;
-      }
-      scroll();
-      break;
+      return range.getBoundingClientRect();
     }
   }
+  function reveal(offset) {
+    const rect = caretRect(offset), bounds = mirror.getBoundingClientRect();
+    if (rect?.height && (rect.bottom > bounds.bottom || rect.top < bounds.top)) {
+      field.scrollTop += rect.top - bounds.top - bounds.height/2;
+    }
+    scroll();
+  }
+  followEditingViewport(field, events.signal, singleLine ? undefined : () => {
+    // The mirror excludes marked text. Let the IME position its live preview.
+    if (composing || field.value !== model.text) return;
+    scroll();
+    const {start, end, direction} = selection();
+    return caretRect(direction === "backward" ? start : end);
+  });
   function render(focus = true) {
     const {start,end,direction} = model.selection;
     // WebKit sends a synchronous focus event with a temporary caret at 0.

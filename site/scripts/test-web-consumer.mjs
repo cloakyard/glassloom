@@ -13,6 +13,7 @@ import {checkCollectionConsumer} from "./test-collection-consumer.mjs";
 import {checkTableConsumer} from "./test-table-consumer.mjs";
 import {checkCalendarConsumer} from "./test-calendar-consumer.mjs";
 import {checkAnimationConsumer} from "./test-animation-consumer.mjs";
+import {checkEditingViewport} from "./test-editing-viewport.mjs";
 import {checkDocumentConsumer} from "./test-document-consumer.mjs";
 import {checkActionConsumer} from "./test-action-consumer.mjs";
 import {checkWindowConsumer} from "./test-window-consumer.mjs";
@@ -105,6 +106,7 @@ try {
           results.calendar = await checkCalendarConsumer(page, "/demo/" + version + "/index.mjs");
           results.animation = await checkAnimationConsumer(page, "/demo/" + version + "/index.mjs");
           results.document = await checkDocumentConsumer(page, "/demo/" + version + "/index.mjs");
+          results.editingViewport = await checkEditingViewport(page, "/demo/" + version + "/index.mjs");
           results.actions = await checkActionConsumer(page, "/demo/" + version + "/index.mjs");
           results.windows = await checkWindowConsumer(page, "/demo/" + version + "/index.mjs");
           results.touch = await checkTouchConsumer(page, "/demo/" + version + "/index.mjs");
