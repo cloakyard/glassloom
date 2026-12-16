@@ -1,4 +1,4 @@
-//! One direct-touch gesture per window. Keep Win32 units and pointer promotion
+//! One direct-touch gesture per window. Keep native units and pointer promotion
 //! outside the recognizer so its entire input sequence can run on any host.
 use std::{cell::RefCell, collections::VecDeque};
 

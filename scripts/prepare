@@ -45,15 +45,20 @@ apply_patches() {
         "$PWD/patches/gpui-0.2.2-resize-source.patch" \
         "$PWD/patches/gpui-0.2.2-glass-group-diffusion.patch" \
         "$PWD/patches/gpui-0.2.2-mac-accessibility-focus.patch" \
-        "$PWD/patches/gpui-0.2.2-windows-touch.patch"
+        "$PWD/patches/gpui-0.2.2-windows-touch.patch" \
+        "$PWD/patches/gpui-0.2.2-mac-touch.patch"
     cmp -s patches/glass.rs "$tree/src/glass.rs" || cp patches/glass.rs "$tree/src/glass.rs"
     for platform in mac windows; do
-        for file in glass_region.rs glass_sampling.rs; do
+        target="$tree/src/platform/$platform/touch.rs"
+        cmp -s patches/desktop_touch.rs "$target" || cp patches/desktop_touch.rs "$target"
+        for file in glass_region.rs glass_sampling.rs touch_events.rs; do
             target="$tree/src/platform/$platform/$file"
             cmp -s "patches/$file" "$target" || cp "patches/$file" "$target"
         done
     done
-    for file in accessibility.rs touch.rs touch_input.rs liquid_glass.rs glass_d3d11.rs glass_shader.rs glass.hlsl; do
+    target="$tree/src/platform/mac/touch_input.rs"
+    cmp -s patches/mac_touch.rs "$target" || cp patches/mac_touch.rs "$target"
+    for file in accessibility.rs touch_input.rs liquid_glass.rs glass_d3d11.rs glass_shader.rs glass.hlsl; do
         target="$tree/src/platform/windows/$file"
         cmp -s "ports/windows/renderer/$file" "$target" || cp "ports/windows/renderer/$file" "$target"
     done

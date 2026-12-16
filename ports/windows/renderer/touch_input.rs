@@ -1,13 +1,8 @@
 //! Translate only direct touchscreen contacts. Consuming their WM_POINTER
 //! sequence prevents DefWindowProc from also promoting it to mouse clicks.
 use super::{
-    current_modifiers,
-    touch::{Action, Phase, Position},
+    touch::{Action, Phase},
     window::WindowsWindowInner,
-};
-use crate::{
-    MouseButton, MouseDownEvent, MouseUpEvent, Pixels, PlatformInput, Point, ScrollDelta,
-    ScrollWheelEvent, TouchDragEvent, TouchPhase, point, px,
 };
 use windows::Win32::{
     Foundation::{HWND, WPARAM},
@@ -80,53 +75,8 @@ impl WindowsWindowInner {
         let Some(mut send) = self.state.borrow_mut().callbacks.input.take() else {
             return false;
         };
-        let modifiers = current_modifiers();
-        let result = match action {
-            Action::Tap(origin, at) => {
-                send(PlatformInput::MouseDown(MouseDownEvent {
-                    button: MouseButton::Left,
-                    position: position(origin),
-                    modifiers,
-                    click_count: 1,
-                    first_mouse: false,
-                }));
-                send(PlatformInput::MouseUp(MouseUpEvent {
-                    button: MouseButton::Left,
-                    position: position(at),
-                    modifiers,
-                    click_count: 1,
-                }))
-            }
-            Action::Drag(phase, origin, at) => send(PlatformInput::TouchDrag(TouchDragEvent {
-                phase: phase.into(),
-                start_position: position(origin),
-                position: position(at),
-            })),
-            Action::Scroll(phase, origin, delta) => {
-                send(PlatformInput::ScrollWheel(ScrollWheelEvent {
-                    position: position(origin),
-                    delta: ScrollDelta::Pixels(position(delta)),
-                    modifiers,
-                    touch_phase: phase.into(),
-                }))
-            }
-        };
+        let claimed = super::touch_events::dispatch(action, super::current_modifiers(), &mut send);
         self.state.borrow_mut().callbacks.input = Some(send);
-        result.default_prevented
-    }
-}
-
-fn position([x, y]: Position) -> Point<Pixels> {
-    point(px(x), px(y))
-}
-
-impl From<Phase> for TouchPhase {
-    fn from(phase: Phase) -> Self {
-        match phase {
-            Phase::Started => Self::Started,
-            Phase::Moved => Self::Moved,
-            Phase::Ended => Self::Ended,
-            Phase::Cancelled => Self::Cancelled,
-        }
+        claimed
     }
 }

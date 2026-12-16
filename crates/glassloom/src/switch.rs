@@ -177,7 +177,6 @@ enum Gesture {
     Idle,
     Press(Point<Pixels>),
     Drag(bool),
-    #[cfg(any(gpui_accesskit, target_os = "windows"))]
     TouchDrag(bool),
 }
 
@@ -504,7 +503,6 @@ impl State {
             Gesture::Idle => self.thumb.release_at(checked, start, motion),
             Gesture::Press(_) => self.thumb.press_at(checked, start, motion),
             Gesture::Drag(side) => self.thumb.drag_at(side, start, motion),
-            #[cfg(any(gpui_accesskit, target_os = "windows"))]
             Gesture::TouchDrag(side) => self.thumb.drag_at(side, start, motion),
         }
         self.thumb.sample(now)
@@ -666,13 +664,9 @@ impl RenderOnce for GlassSwitch {
         let release = action.clone();
         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
         let peer_spec = (self.label, focus.clone(), action.clone());
-        #[cfg(any(gpui_accesskit, target_os = "windows"))]
         let touch_focus = focus.clone();
         let face = canvas(
-            |_bounds, _window, _| {
-                #[cfg(any(gpui_accesskit, target_os = "windows"))]
-                _window.insert_hitbox(_bounds, gpui::HitboxBehavior::Normal)
-            },
+            |_bounds, _window, _| _window.insert_hitbox(_bounds, gpui::HitboxBehavior::Normal),
             move |bounds: Bounds<Pixels>, _hitbox, w, _cx| {
                 #[cfg(all(target_os = "linux", gpui_accesskit))]
                 if motion == GlassSwitchMotion::Glass && !self.opaque && frame.lift == 0. {
@@ -696,7 +690,6 @@ impl RenderOnce for GlassSwitch {
                 if preparing && frame.lift > 0. && !animating {
                     w.request_animation_frame();
                 }
-                #[cfg(any(gpui_accesskit, target_os = "windows"))]
                 {
                     use crate::touch::{self, Capture, Drag};
                     let change = release.clone();
@@ -847,7 +840,6 @@ impl RenderOnce for GlassSwitch {
                     change(!checked, w, cx)
                 })
             });
-        #[cfg(any(gpui_accesskit, target_os = "windows"))]
         let key_state = state.clone();
         control.when(!disabled, |el| {
             el.track_focus(&focus)
@@ -864,7 +856,6 @@ impl RenderOnce for GlassSwitch {
                     cx.stop_propagation();
                 })
                 .on_key_down(move |event: &KeyDownEvent, w, cx| {
-                    #[cfg(any(gpui_accesskit, target_os = "windows"))]
                     if matches!(key_state.read(cx).gesture, Gesture::TouchDrag(_)) {
                         if event.keystroke.key == "escape" {
                             key_state.update(cx, |s, cx| s.track(Gesture::Idle, cx));

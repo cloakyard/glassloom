@@ -12,7 +12,9 @@ on:
       - 'ports/windows/ranges.py'
       - 'ports/windows/ranges_touch.py'
       - 'ports/windows/touch_input.py'
-      - 'crates/glassloom/tests/windows_touch.rs'
+      - 'crates/glassloom/tests/desktop_touch.rs'
+      - 'patches/desktop_touch.rs'
+      - 'patches/touch_events.rs'
       - 'ports/windows/desktop.py'
       - 'ports/windows/appearance.py'
       - 'ports/windows/window_pixels.py'
@@ -62,7 +64,7 @@ jobs:
           key: windows-2022-msvc-glass-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'patches/*.rs', 'ports/windows/renderer/*') }}
       - name: Replay contact sequences before building the example
         run: |
-          rustc --edition 2024 --test crates/glassloom/tests/windows_touch.rs -o windows-touch.exe
+          rustc --edition 2024 --test crates/glassloom/tests/desktop_touch.rs -o windows-touch.exe
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           .\windows-touch.exe
       - name: Resolve the standalone Windows app outside the checkout

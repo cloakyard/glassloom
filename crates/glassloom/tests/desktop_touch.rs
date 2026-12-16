@@ -1,5 +1,5 @@
-//! Replay the Windows recognizer without requiring a Windows SDK or touchscreen.
-#[path = "../../../ports/windows/renderer/touch.rs"]
+//! Replay the shared AppKit and Win32 recognizer without a native SDK or touchscreen.
+#[path = "../../../patches/desktop_touch.rs"]
 mod touch;
 
 use touch::{Action::*, Contacts, Phase::*};
