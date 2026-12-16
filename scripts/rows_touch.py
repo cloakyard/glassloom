@@ -91,3 +91,9 @@ def verify(stage, nodes, expected, *, windows=False):
             raise ValueError((stage, key, names, height, selected, rows))
         if not windows and rows["role"] != "AXOutline":
             raise ValueError((stage, key, rows))
+
+
+if __name__ == "__main__":
+    import json
+    print(json.dumps([[event, s.station, s.stations_open, s.clip, s.clips_open,
+                       s.reversed, s.compact] for event, s, *_ in samples()]))

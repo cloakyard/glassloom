@@ -4,6 +4,8 @@
 mod glass_contacts;
 #[path = "fixture_touch/input.rs"]
 mod input;
+#[path = "fixture_touch/rows.rs"]
+mod rows;
 #[path = "fixture_touch/menu.rs"]
 mod menu;
 #[path = "../tests/support/xinput.rs"]
@@ -682,6 +684,9 @@ fn replay(w: &mut Window, record: Record, mut contacts: Stream, step: usize) {
 
 fn main() {
     Application::with_platform(gpui_linux::current_platform(false)).run(|cx| {
+        if let Ok(steps) = std::env::var("GLASS_TOUCH_ROWS") {
+            return rows::open(cx, &steps);
+        }
         if std::env::var_os("GLASS_TOUCH_MENU").is_some() {
             return menu::open(cx);
         }

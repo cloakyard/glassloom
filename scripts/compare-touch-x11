@@ -3,7 +3,11 @@
 # enter the production XInput mapper before the same controls used on Wayland.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-if [[ ${1:-} == --menu ]]; then
+if [[ ${1:-} == --rows ]]; then
+    GLASS_TOUCH_ROWS=$(python3 -B scripts/rows_touch.py)
+    export GLASS_TOUCH_ROWS
+    shift
+elif [[ ${1:-} == --menu ]]; then
     export GLASS_TOUCH_MENU=1
     shift
 fi
@@ -31,7 +35,7 @@ done
 import json, os, sys
 from pathlib import Path
 results = {}
-study = "menu" if os.environ.get("GLASS_TOUCH_MENU") else "splits"
+study = "rows" if os.environ.get("GLASS_TOUCH_ROWS") else "menu" if os.environ.get("GLASS_TOUCH_MENU") else "splits"
 reference = json.loads(Path(f"evidence/interaction/{study}/linux/wayland-touch.json").read_text())["scales"]["1"]
 for scale in ("1", "1.25", "1.5", "2"):
     report = json.loads((Path(sys.argv[1])/scale/"report.json").read_text())
