@@ -5,6 +5,8 @@ mod scene;
 
 use super::Stream;
 use glassloom::{GlassSearch, gpui::*};
+#[path = "edit/geometry.rs"]
+mod geometry;
 use scene::Notes;
 use serde_json::{Value, json};
 use std::time::Duration;
@@ -76,6 +78,47 @@ impl Replay {
             "commit" => title.update(cx, |field, cx| {
                 field.replace_text_in_range(None, "山道", w, cx)
             }),
+            "tap" | "caret" if event[1] == "title" => {
+                geometry::seam(&title, &mut self.contacts, event, w, cx)
+            }
+            "tap" | "caret" => geometry::seam(&note, &mut self.contacts, event, w, cx),
+            "mixed" => {
+                title.update(cx, |field, cx| field.set_text("A אבג B", cx));
+                note.update(cx, |doc, cx| {
+                    doc.set_text("A אבג B\nאבג", cx);
+                    doc.select_utf16(0..0, cx);
+                });
+            }
+            "runs" => {
+                title.update(cx, |field, cx| geometry::check_run(field, 84., w, cx));
+                note.update(cx, |field, cx| geometry::check_run(field, 146., w, cx));
+            }
+            "wrap" => note.update(cx, |doc, cx| {
+                doc.set_text(&format!("North {}", "ridge ".repeat(18)), cx);
+                doc.select_utf16(0..0, cx);
+            }),
+            "side" => note.update(cx, |doc, cx| {
+                geometry::check_wrap(doc, event[1].as_u64().unwrap(), w, cx)
+            }),
+            "wide" => title.update(cx, |field, cx| {
+                field.set_text(&format!("Cafe\u{301} {}shore", "Wi ".repeat(23)), cx);
+            }),
+            "line" => title.update(cx, |field, cx| {
+                let index = event[1].as_u64().unwrap() as usize;
+                let viewport = Bounds::new(point(px(26.), px(74.)), size(px(344.), px(19.)));
+                let bounds = field
+                    .bounds_for_range(index..index, viewport, w, cx)
+                    .unwrap();
+                let probe = if index == 0 { px(27.) } else { px(368.) };
+                assert!(
+                    (bounds.left() - probe).abs() <= px(4.),
+                    "caret {index} at {bounds:?}"
+                );
+                assert_eq!(
+                    field.character_index_for_point(point(probe, px(84.)), w, cx),
+                    Some(index)
+                );
+            }),
             "reset" => title.update(cx, |field, cx| field.set_text("New", cx)),
             "replace" => note.update(cx, |doc, cx| doc.replace_selection("Continue", cx)),
             "undo" => note.update(cx, |doc, cx| doc.undo(cx)),
@@ -106,7 +149,30 @@ impl Replay {
         } else {
             self.notes.read(cx).selection(w, cx)
         };
-        assert_eq!(actual, sample[1].as_str().unwrap(), "step {step} {event}");
+        if sample[1] == "break" || sample[1] == "through" {
+            note.update(cx, |doc, cx| {
+                let cut = geometry::wrap_offset(doc, w, cx);
+                let start = if sample[1] == "break" { cut } else { 0 };
+                assert_eq!(
+                    actual,
+                    format!("route {start} {cut}"),
+                    "step {step} {event}"
+                );
+            });
+        } else if sample[1] == "partial" {
+            // A finger well outside the clip still hits the visible text.
+            // Font advances can vary, so assert the intermediate range rather
+            // than hardcoding the particular character at the clipping edge.
+            let range = title.read(cx).selection_utf16();
+            assert!(title.read(cx).focus_handle(cx).is_focused(w));
+            assert_eq!(range.start, 0);
+            assert!(
+                (6..80).contains(&range.end),
+                "step {step} {event} {range:?}"
+            );
+        } else {
+            assert_eq!(actual, sample[1].as_str().unwrap(), "step {step} {event}");
+        }
         let mark = title.update(cx, |field, cx| field.marked_text_range(w, cx));
         if sample[2] == "marked" {
             assert_eq!(mark, Some(0..1));
@@ -135,10 +201,14 @@ impl Replay {
             // turn, before the editor can run its first pending scroll frame.
             return self.advance(w, cx);
         }
-        if matches!(next, Some("hold" | "edge" | "rest")) {
+        if matches!(next, Some("hold" | "edge" | "rest" | "line")) {
             // Leave the window idle. Polling with refresh() here would mask
             // a missing frame request in the editor's own scroll clock.
-            let delay = if next == Some("edge") { 1200 } else { 650 };
+            let delay = if matches!(next, Some("edge" | "line")) {
+                1200
+            } else {
+                650
+            };
             w.spawn(cx, async move |cx| {
                 cx.background_executor()
                     .timer(Duration::from_millis(delay))
@@ -272,6 +342,39 @@ pub fn open(cx: &mut App, steps: &str) {
         .unwrap()
         .clone(),
     );
+    sequence.extend(
+        json!([
+            [["down", 340, 84], "code 5 5"],
+            [["up", 340, 84], "title 3 3"],
+            [["wide"], "title 80 80"],
+            [["key", "home"], "title 0 0"],
+            [["down", 38, 84], "title 0 0"],
+            [["hold", 38, 84], "title 0 5"],
+            [["up", 38, 84], "title 0 5"],
+            [["down", 60, 92], "title 0 5"],
+            [["move", 780, 92], "partial"],
+            [["line", 80], "title 0 80"],
+            [["move", -50, 92], "partial"],
+            [["line", 0], "title 0 0"],
+            [["move", 780, 92], "partial"],
+            [["line", 80], "title 0 80"],
+            [["down", 200, 84, 2], "title 0 5"],
+            [["up", 200, 84, 2], "title 0 5"],
+            [["up", 780, 92], "title 0 5"],
+            [["line", 0], "title 0 5"],
+            [["down", 60, 92], "title 0 5"],
+            [["move", 780, 92], "partial"],
+            [["line", 80], "title 0 80"],
+            [["up", 780, 92], "title 0 80"],
+            [["line", 80], "title 0 80"],
+            [["key", "left"], "title 0 0"],
+            [["line", 0], "title 0 0"]
+        ])
+        .as_array()
+        .unwrap()
+        .clone(),
+    );
+    geometry::append(&mut sequence);
     cx.open_window(WindowOptions::default(), move |w, cx| {
         let notes = cx.new(|cx| {
             let mut n = Notes::new(w, cx, true);
