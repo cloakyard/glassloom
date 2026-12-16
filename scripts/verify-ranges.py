@@ -90,6 +90,31 @@ def check_nodes(state, nodes, scale, expected, windows):
             assert row["focusable"] == (enabled and name != GAUGE), (state, name, row)
 
 
+def verify_touch(folder):
+    """Regrade the retained providers and the host log independently of injection."""
+    nodes = json.loads((folder / "ranges.json").read_text())
+    stages = {
+        "initial": (50, None), "pending": (50, None), "vertical": (50, None),
+        "preview": (80, SLIDER), "cancelled": (50, SLIDER), "one-tap": (55, SLIDER),
+        "keyboard": (60, SLIDER), "mouse": (55, SLIDER), "double-scale": (20, SLIDER),
+    }
+    assert list(nodes) == list(stages), (folder, list(nodes))
+    for name, (value, focus) in stages.items():
+        scale = 2 if name == "double-scale" else 1
+        check_nodes(name, nodes[name], scale, (value, focus, ()), windows=True)
+
+    # The slider keeps keyboard focus while the stepper handles the tap.
+    # A second click or an edit before the vertical swipe would add an event.
+    log = (folder / "app.log").read_text().splitlines()
+    actual = [s for s in log if s.startswith(("scale ", "edit ", "slider ", "stepper "))]
+    assert actual == [
+        "scale 1", "edit true", "slider 80", "slider 50", "edit false",
+        "stepper 55", "slider 60", "stepper 55",
+        "scale 2", "edit true", "slider 20", "edit false",
+    ], (folder, "callbacks", actual)
+    return len(nodes)
+
+
 def verify(folder, *, x11_scale=None, dark=False):
     windows = x11_scale is None
     nodes = json.loads((folder / "ranges.json").read_text())
@@ -153,7 +178,9 @@ if __name__ == "__main__":
     args = parser.parse_args()
     runs = []
     if args.windows or args.check_recorded:
-        runs.extend(((args.windows or ROOT / "windows") / theme, dict(dark=theme == "dark"))
+        windows = args.windows or ROOT / "windows"
+        print("UI Automation touch", verify_touch(windows / "touch"), "observations")
+        runs.extend((windows / theme, dict(dark=theme == "dark"))
                     for theme in ("light", "dark"))
     if args.x11 or args.check_recorded:
         runs.extend(((args.x11 or ROOT / "x11") / str(scale), dict(x11_scale=scale))

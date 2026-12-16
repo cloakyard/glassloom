@@ -1,0 +1,7 @@
+{
+  "os": "Microsoft Windows Server 2022 Datacenter",
+  "build": "20348",
+  "run": "https://github.com/cloakyard/glassloom/actions/runs/49740480065",
+  "rust": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "revision": "753b56ebcb0dbc1d2a685c74c8169967b37bd27e"
+}

@@ -1,0 +1,26 @@
+{
+  "source": "InjectTouchInput",
+  "stages": [
+    "initial",
+    "pending",
+    "vertical",
+    "preview",
+    "cancelled",
+    "one-tap",
+    "keyboard",
+    "mouse",
+    "double-scale"
+  ],
+  "events": [
+    "edit true",
+    "slider 80",
+    "slider 50",
+    "edit false",
+    "stepper 55",
+    "slider 60",
+    "stepper 55",
+    "edit true",
+    "slider 20",
+    "edit false"
+  ]
+}

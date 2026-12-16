@@ -1,0 +1,12 @@
+scale 1
+edit true
+slider 80
+slider 50
+edit false
+stepper 55
+slider 60
+stepper 55
+scale 2
+edit true
+slider 20
+edit false
