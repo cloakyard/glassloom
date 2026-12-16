@@ -294,6 +294,11 @@ impl Replay {
                 "step {step}: {}",
                 expected[0]
             );
+        } else {
+            assert!(
+                !s.menu.as_ref().is_some_and(|m| m.is_popup_open(cx)),
+                "step {step}: an interrupted hold opened a menu"
+            );
         }
         self.trace.push(actual);
         w.refresh();
@@ -305,6 +310,9 @@ impl Replay {
             return self.hold(Instant::now() + Duration::from_millis(780), w, cx);
         }
         match step.checked_sub(self.sequence.len()) {
+            // Keep the contact down past the timer after replacement or
+            // keyboard navigation. A late hold must not follow the new row.
+            Some(2 | 7 | 12) => self.hold(Instant::now() + Duration::from_millis(780), w, cx),
             Some(45) => self.hold(Instant::now() + Duration::from_millis(400), w, cx),
             Some(49) => self.hold(Instant::now() + Duration::from_secs(2), w, cx),
             _ => w.on_next_frame(move |w, _| w.on_next_frame(move |w, cx| self.advance(w, cx))),
