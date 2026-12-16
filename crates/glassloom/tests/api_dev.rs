@@ -171,6 +171,47 @@ fn table_edits_share_cells_and_keep_moves_scoped_to_their_original_siblings() {
 }
 
 #[test]
+fn delayed_table_commands_respect_sorted_ranges_and_closed_branches() {
+    use glassloom::{
+        GlassDisclosureTableRow, GlassTableColumn, GlassTableData, GlassTableRow,
+        GlassTableSelection::*, GlassTableState, gpui::px,
+    };
+    let row = |id| GlassTableRow::new(id).number("n", id as i64);
+    let group = GlassDisclosureTableRow::new(row(5), [row(10), row(2)]);
+    let data = GlassTableData::new(
+        [GlassTableColumn::new("n", "Number", px(120.))],
+        [row(8), group.into(), row(1), row(7)],
+    );
+    let mut s = GlassTableState::default();
+    s.set_expanded(5, true);
+    assert!(data.select_row(&mut s, 2, Replace));
+    s.sort_by("n", false);
+    assert_eq!(*data.visible_rows(&s), [1, 5, 2, 10, 7, 8]);
+    assert!(data.select_row(&mut s, 7, Range));
+    assert_eq!(*s.selection(), [2, 10, 7].into());
+    // Reverse the range from the same anchor, then close its parent.
+    assert!(data.select_row(&mut s, 5, Range));
+    assert_eq!(*s.selection(), [5, 2].into());
+    s.set_expanded(5, false);
+    let frozen = s.clone();
+    assert!(!data.select_row(&mut s, 2, Remove));
+    assert!(!data.select_row(&mut s, 10, Range));
+    assert!(!data.select_row(&mut s, 99, Replace));
+    assert_eq!(s, frozen);
+    assert!(data.select_row(&mut s, 8, AddRange));
+    assert_eq!(*s.selection(), [5, 2, 8].into());
+    assert!(data.select_row(&mut s, 7, Range));
+    assert_eq!(*s.selection(), [7, 8].into());
+    // Replaying an explicit Add or Remove must never invert its meaning.
+    for _ in 0..2 {
+        assert!(data.select_row(&mut s, 1, Add));
+        assert!(data.select_row(&mut s, 8, Remove));
+    }
+    assert_eq!(*s.selection(), [1, 7].into());
+    assert_eq!(s.current(), Some(8));
+}
+
+#[test]
 fn table_column_limits_survive_hiding_restoring_and_refitting() {
     use glassloom::{GlassTable, GlassTableColumn, GlassTableData, GlassTableState, gpui::px};
     let data = GlassTableData::new(

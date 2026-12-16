@@ -251,6 +251,24 @@ struct Projection {
 #[derive(Clone)]
 pub struct GlassTableData(Rc<Source>);
 
+/// How a host command or input gesture changes a table's selection.
+/// See [`GlassTableData::select_row`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum GlassTableSelection {
+    /// Select only this row.
+    Replace,
+    /// Include this row without clearing other selections.
+    Add,
+    /// Exclude this row without clearing other selections.
+    Remove,
+    /// Switch this row's membership, as with Command-click or Control-click.
+    Toggle,
+    /// Select the range from the anchor to this row, inclusive.
+    Range,
+    /// Include the range without clearing other selections.
+    AddRange,
+}
+
 /// Which adjacent sibling to pass when reordering one table row.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GlassTableMoveDirection {
@@ -484,6 +502,69 @@ impl GlassTableData {
         ids
     }
 
+    /// Apply a selection command by stable ID in the current display order.
+    /// Returns false without changing state for missing or collapsed-away
+    /// targets. Rows scrolled out of the viewport are still valid targets.
+    ///
+    /// A single-row action sets both the cursor and the range anchor. Ranges
+    /// move only the cursor. If the anchor is hidden or missing, the target
+    /// starts a new range. Use [`GlassTableState::select`] to clear selection.
+    pub fn select_row(
+        &self,
+        state: &mut GlassTableState,
+        id: usize,
+        action: GlassTableSelection,
+    ) -> bool {
+        use GlassTableSelection::*;
+
+        // Validate a delayed command against the current hierarchy without
+        // walking a virtualized table for every ordinary click.
+        let Some(item) = self.0.items.get(&id) else {
+            return false;
+        };
+        let mut parent = item.parent;
+        while let Some(branch) = parent {
+            if !state.is_expanded(branch) {
+                return false;
+            }
+            parent = self.item(branch).parent;
+        }
+
+        match action {
+            Replace => state.select(Some(id)),
+            Add | Remove | Toggle => {
+                if action == Remove || (action == Toggle && state.selection.contains(&id)) {
+                    state.selection.remove(&id);
+                } else {
+                    state.selection.insert(id);
+                }
+                state.anchor = Some(id);
+                state.cursor = Some(id);
+            }
+            Range | AddRange => {
+                let ids = self.visible_rows(state);
+                let Some(end) = ids.iter().position(|&row| row == id) else {
+                    return false;
+                };
+                let start = state
+                    .anchor
+                    .and_then(|anchor| ids.iter().position(|&row| row == anchor));
+                if action == Range {
+                    state.selection.clear();
+                }
+                if start.is_none() {
+                    state.anchor = Some(id);
+                }
+                let start = start.unwrap_or(end);
+                state
+                    .selection
+                    .extend(&ids[start.min(end)..=start.max(end)]);
+                state.cursor = Some(id);
+            }
+        }
+        true
+    }
+
     /// Remove stale row identities after replacing a data set. Rows in closed
     /// branches still exist and keep both selection and expansion.
     pub fn reconcile(&self, state: &mut GlassTableState) {
@@ -660,28 +741,6 @@ impl GlassTableState {
         }
     }
 
-    pub(super) fn pick(&mut self, ids: &[usize], id: usize, extend: bool, toggle: bool) {
-        if extend
-            && let Some(anchor) = self.anchor
-            && let Some(start) = ids.iter().position(|&i| i == anchor)
-            && let Some(end) = ids.iter().position(|&i| i == id)
-        {
-            if !toggle {
-                self.selection.clear();
-            }
-            self.selection.extend(&ids[start.min(end)..=start.max(end)]);
-        } else {
-            if !toggle {
-                self.selection.clear();
-            }
-            if !self.selection.insert(id) {
-                self.selection.remove(&id);
-            }
-            self.anchor = Some(id);
-        }
-        self.cursor = Some(id);
-    }
-
     pub(super) fn navigate(
         &mut self,
         data: &GlassTableData,
@@ -731,7 +790,12 @@ impl GlassTableState {
             }
             _ => return None,
         };
-        self.pick(ids, ids[next], shift, false);
+        let action = if shift {
+            GlassTableSelection::Range
+        } else {
+            GlassTableSelection::Replace
+        };
+        data.select_row(self, ids[next], action);
         Some(next)
     }
 }

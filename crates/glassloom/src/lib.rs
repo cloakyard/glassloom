@@ -94,7 +94,7 @@ mod table;
 pub use list::{GlassList, GlassListRow, GlassListSection, GlassListState};
 pub use table::{
     GlassDisclosureTableRow, GlassTable, GlassTableColumn, GlassTableData, GlassTableMove,
-    GlassTableMoveDirection, GlassTableRow, GlassTableState,
+    GlassTableMoveDirection, GlassTableRow, GlassTableSelection, GlassTableState,
 };
 mod material;
 mod menu;

@@ -70,9 +70,9 @@ fn ranges_follow_the_anchor_across_sort_and_toggles_remove_individual_rows() {
     s.navigate(&data, &ids, "pageup", true, 4);
     assert_eq!(*s.selection(), [4, 5, 6, 7, 8].into());
     s.navigate(&data, &ids, "down", true, 4);
-    s.pick(&ids, 6, false, true);
+    assert!(data.select_row(&mut s, 6, GlassTableSelection::Toggle));
     assert_eq!(*s.selection(), [4, 5, 7].into());
-    s.pick(&ids, 10, false, true);
+    assert!(data.select_row(&mut s, 10, GlassTableSelection::Toggle));
     let replacement = GlassTableData::new(
         [column("n")],
         [GlassTableRow::new(5), GlassTableRow::new(7)],

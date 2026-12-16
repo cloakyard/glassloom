@@ -20,7 +20,7 @@ use gpui::{
 use model::Slot;
 pub use model::{
     GlassDisclosureTableRow, GlassTableColumn, GlassTableData, GlassTableMove,
-    GlassTableMoveDirection, GlassTableRow, GlassTableState,
+    GlassTableMoveDirection, GlassTableRow, GlassTableSelection, GlassTableState,
 };
 use std::rc::Rc;
 
@@ -241,13 +241,14 @@ impl View {
             mods.control
         };
         self.edit(w, cx, |live| {
-            let ids = self.data.visible_rows(&live.state);
-            live.state.pick(
-                &ids,
-                id,
-                self.multiple && mods.shift,
-                self.multiple && toggle,
-            );
+            use GlassTableSelection::*;
+            let action = match (self.multiple && mods.shift, self.multiple && toggle) {
+                (false, false) => Replace,
+                (false, true) => Toggle,
+                (true, false) => Range,
+                (true, true) => AddRange,
+            };
+            self.data.select_row(&mut live.state, id, action);
         });
     }
 
