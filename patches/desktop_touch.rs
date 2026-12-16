@@ -84,7 +84,15 @@ impl Contacts {
         let mut next = Some((phase, at));
         while let Some((phase, at)) = next {
             match phase {
-                Phase::Started => *gesture = Some(Gesture::new(at)),
+                Phase::Started => {
+                    // Like Linux GPUI, let a modal surface own this contact
+                    // before motion. Axis-specific controls wait for slop.
+                    let mut next = Gesture::new(at);
+                    if emit(Action::Drag(Phase::Started, at, at)) {
+                        next.mode = Mode::Drag;
+                    }
+                    *gesture = Some(next);
+                }
                 Phase::Moved => {
                     if let Some(gesture) = gesture.as_mut() {
                         gesture.advance(at, &mut emit);

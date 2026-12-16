@@ -33,7 +33,8 @@ apply_patches() {
         "$PWD/patches/zed-linux-xim-position.patch" \
         "$PWD/patches/zed-linux-wayland-touch.patch" \
         "$PWD/patches/zed-linux-axis-drag.patch" \
-        "$PWD/patches/zed-linux-x11-touch.patch"
+        "$PWD/patches/zed-linux-x11-touch.patch" \
+        "$PWD/patches/zed-linux-direct-touch.patch"
     cmp -s patches/glass.rs "$1/crates/gpui/src/glass.rs" || cp patches/glass.rs "$1/crates/gpui/src/glass.rs"
 }
 install_file() {

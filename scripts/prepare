@@ -46,7 +46,8 @@ apply_patches() {
         "$PWD/patches/gpui-0.2.2-glass-group-diffusion.patch" \
         "$PWD/patches/gpui-0.2.2-mac-accessibility-focus.patch" \
         "$PWD/patches/gpui-0.2.2-windows-touch.patch" \
-        "$PWD/patches/gpui-0.2.2-mac-touch.patch"
+        "$PWD/patches/gpui-0.2.2-mac-touch.patch" \
+        "$PWD/patches/gpui-0.2.2-direct-touch.patch"
     cmp -s patches/glass.rs "$tree/src/glass.rs" || cp patches/glass.rs "$tree/src/glass.rs"
     for platform in mac windows; do
         target="$tree/src/platform/$platform/touch.rs"

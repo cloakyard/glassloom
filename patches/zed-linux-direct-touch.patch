@@ -1,0 +1,37 @@
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -1529,4 +1529,5 @@
+     pub(crate) window_profiler: profiler::WindowProfiler,
+     last_input_modality: InputModality,
++    touch_tap: bool,
+     touch_gestures: TouchGestureRecognizer,
+     touch_prediction_enabled: bool,
+@@ -2731,4 +2732,5 @@
+             window_profiler: profiler::WindowProfiler::new(handle.window_id())?,
+             last_input_modality: InputModality::Mouse,
++            touch_tap: false,
+             touch_gestures: TouchGestureRecognizer::new(
+                 cx.platform
+@@ -7007,4 +7009,10 @@
+     }
+
++    /// True while dispatching a mouse event synthesized from a direct tap.
++    /// This describes the current input only, even on a hybrid device.
++    pub fn is_touch_tap(&self) -> bool {
++        self.touch_tap
++    }
++
+     /// Call during a touch drag's Started phase after hit testing. The first
+     /// offer waits for direction. A matching second offer claims the drag,
+@@ -7075,4 +7083,5 @@
+             }
+             RecognizedTouchGesture::Tap { down, up } => {
++                let previous = std::mem::replace(&mut self.touch_tap, true);
+                 self.mouse_position = up.position;
+                 cx.propagate_event = true;
+@@ -7080,4 +7089,5 @@
+                 cx.propagate_event = true;
+                 self.dispatch_mouse_event(&up, cx);
++                self.touch_tap = previous;
+             }
+             RecognizedTouchGesture::TouchDrag(touch_drag) => {

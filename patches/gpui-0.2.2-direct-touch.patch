@@ -1,0 +1,84 @@
+--- a/src/interactive.rs
++++ b/src/interactive.rs
+@@ -585,4 +585,8 @@
+     /// A touchscreen drag was offered, updated, released or cancelled.
+     TouchDrag(TouchDragEvent),
++    /// The press half of a resolved direct tap.
++    TouchMouseDown(MouseDownEvent),
++    /// The release half of a resolved direct tap.
++    TouchMouseUp(MouseUpEvent),
+     /// Files were dragged and dropped onto the window.
+     FileDrop(FileDropEvent),
+@@ -595,6 +599,6 @@
+             PlatformInput::KeyUp { .. } => None,
+             PlatformInput::ModifiersChanged { .. } => None,
+-            PlatformInput::MouseDown(event) => Some(event),
+-            PlatformInput::MouseUp(event) => Some(event),
++            PlatformInput::MouseDown(event) | PlatformInput::TouchMouseDown(event) => Some(event),
++            PlatformInput::MouseUp(event) | PlatformInput::TouchMouseUp(event) => Some(event),
+             PlatformInput::MouseMove(event) => Some(event),
+             PlatformInput::MouseExited(event) => Some(event),
+@@ -615,5 +619,5 @@
+             PlatformInput::MouseExited(_) => None,
+             PlatformInput::ScrollWheel(_) => None,
+-            PlatformInput::TouchDrag(_) => None,
++            PlatformInput::TouchDrag(_) | PlatformInput::TouchMouseDown(_) | PlatformInput::TouchMouseUp(_) => None,
+             PlatformInput::FileDrop(_) => None,
+         }
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -882,4 +882,5 @@
+     pub(crate) focus_lost_listeners: SubscriberSet<(), AnyObserver>,
+     default_prevented: bool,
++    touch_tap: bool,
+     mouse_position: Point<Pixels>,
+     mouse_hit_test: HitTest,
+@@ -1286,4 +1287,5 @@
+             focus_lost_listeners: SubscriberSet::new(),
+             default_prevented: true,
++            touch_tap: false,
+             mouse_position,
+             mouse_hit_test: HitTest::default(),
+@@ -1951,4 +1953,10 @@
+     }
+
++    /// True while dispatching a mouse event synthesized from a direct tap.
++    /// This describes the current input only, even on a hybrid device.
++    pub fn is_touch_tap(&self) -> bool {
++        self.touch_tap
++    }
++
+     /// Claim the first movement along the control's axis before a scroll starts.
+     pub fn claim_touch_drag_along(&mut self, drag: &crate::TouchDragEvent, axis: crate::Axis) -> bool {
+@@ -1956,4 +1964,5 @@
+         let horizontal = delta.x.abs() > delta.y.abs();
+         if matches!(drag.phase, crate::TouchPhase::Started)
++            && delta != Point::default()
+             && horizontal == (axis == crate::Axis::Horizontal)
+         {
+@@ -4060,4 +4069,6 @@
+         self.default_prevented = false;
+
++        let tap = matches!(event, PlatformInput::TouchMouseDown(_) | PlatformInput::TouchMouseUp(_));
++        let previous = std::mem::replace(&mut self.touch_tap, tap);
+         let event = match event {
+             // Track the mouse position with our own state, since accessing the platform
+@@ -4068,10 +4079,10 @@
+                 PlatformInput::MouseMove(mouse_move)
+             }
+-            PlatformInput::MouseDown(mouse_down) => {
++            PlatformInput::MouseDown(mouse_down) | PlatformInput::TouchMouseDown(mouse_down) => {
+                 self.mouse_position = mouse_down.position;
+                 self.modifiers = mouse_down.modifiers;
+                 PlatformInput::MouseDown(mouse_down)
+             }
+-            PlatformInput::MouseUp(mouse_up) => {
++            PlatformInput::MouseUp(mouse_up) | PlatformInput::TouchMouseUp(mouse_up) => {
+                 self.mouse_position = mouse_up.position;
+                 self.modifiers = mouse_up.modifiers;
+@@ -4144,4 +4155,5 @@
+         }
+
++        self.touch_tap = previous;
+         DispatchEventResult {
+             propagate: cx.propagate_event,

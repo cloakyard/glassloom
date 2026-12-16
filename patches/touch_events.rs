@@ -12,14 +12,14 @@ pub(super) fn dispatch(
 ) -> bool {
     let result = match action {
         Action::Tap(origin, at) => {
-            send(PlatformInput::MouseDown(MouseDownEvent {
+            send(PlatformInput::TouchMouseDown(MouseDownEvent {
                 button: MouseButton::Left,
                 position: position(origin),
                 modifiers,
                 click_count: 1,
                 first_mouse: false,
             }));
-            send(PlatformInput::MouseUp(MouseUpEvent {
+            send(PlatformInput::TouchMouseUp(MouseUpEvent {
                 button: MouseButton::Left,
                 position: position(at),
                 modifiers,

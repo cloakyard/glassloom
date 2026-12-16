@@ -21,13 +21,18 @@ fn jitter_taps_once_and_reused_ids_start_fresh() {
     ] {
         input.input(id, phase, [x, 10.], |a| {
             actions.push(a);
-            true
+            false
         });
     }
     assert!(!input.contains(9));
     assert_eq!(
         actions,
-        [Tap([12., 10.], [15., 10.]), Tap([30., 10.], [30., 10.])]
+        [
+            Drag(Started, [12., 10.], [12., 10.]),
+            Tap([12., 10.], [15., 10.]),
+            Drag(Started, [30., 10.], [30., 10.]),
+            Tap([30., 10.], [30., 10.])
+        ]
     );
 }
 
@@ -37,7 +42,7 @@ fn drag_includes_motion_coalesced_into_up_even_outside_the_client() {
     let outside = [-19., 7.];
     let input = Contacts::default();
     let mut actions = vec![];
-    input.input(1, Started, origin, |_| panic!());
+    input.input(1, Started, origin, |_| false);
     input.input(1, Ended, outside, |a| {
         actions.push(a);
         true
@@ -73,6 +78,7 @@ fn declined_drag_scrolls_from_original_hitbox_with_no_lost_distance_or_axis_swit
     assert_eq!(
         actions,
         [
+            Drag(Started, origin, origin),
             Drag(Started, origin, [51., 48.]),
             Scroll(Started, origin, [0., -12.]),
             Scroll(Moved, origin, [0., 4.]),
@@ -101,15 +107,17 @@ fn second_finger_cancels_once_and_neither_lift_can_commit() {
         ] {
             input.input(id, phase, at, |a| {
                 actions.push(a);
-                true
+                phase != Started
             });
         }
         assert_eq!(
             actions,
             [
+                Drag(Started, origin, origin),
                 Drag(Started, origin, preview),
                 Drag(Moved, origin, preview),
                 Drag(Cancelled, origin, preview),
+                Drag(Started, origin, origin),
                 Tap(origin, origin),
             ]
         );
@@ -120,7 +128,7 @@ fn second_finger_cancels_once_and_neither_lift_can_commit() {
 fn capture_loss_aborts_the_matching_contact_and_ignores_stale_releases() {
     let input = Contacts::default();
     let origin = [7., 6.];
-    input.input(1, Started, origin, |_| panic!());
+    input.input(1, Started, origin, |_| false);
     input.input(2, Cancelled, origin, |_| panic!());
     assert!(input.contains(1));
     input.input(1, Cancelled, origin, |_| panic!());
@@ -140,6 +148,7 @@ fn capture_loss_aborts_the_matching_contact_and_ignores_stale_releases() {
     assert_eq!(
         actions,
         [
+            Drag(Started, origin, origin),
             Drag(Started, origin, [17., 8.]),
             Scroll(Started, origin, [10., 0.]),
             Scroll(Cancelled, origin, [0., 0.]),
@@ -153,7 +162,7 @@ fn focus_loss_inside_a_listener_cannot_leave_an_edit_alive() {
     let origin = [0., 7.];
     let preview = [20., 7.];
     let mut actions = vec![];
-    input.input(1, Started, origin, |_| panic!());
+    input.input(1, Started, origin, |_| false);
     input.input(1, Moved, preview, |action| {
         if matches!(action, Drag(Moved, ..)) {
             input.cancel(|_| panic!("callback already borrowed"));
@@ -170,4 +179,25 @@ fn focus_loss_inside_a_listener_cannot_leave_an_edit_alive() {
             Drag(Cancelled, origin, preview),
         ]
     );
+}
+
+#[test]
+fn a_claimed_contact_never_converts_to_a_click_or_scroll() {
+    let start = [50., 80.];
+    for end in [start, [49., 82.], [52., 8.]] {
+        let input = Contacts::default();
+        let mut actions = vec![];
+        for (phase, at) in [(Started, start), (Ended, end)] {
+            input.input(7, phase, at, |a| {
+                actions.push(a);
+                true
+            });
+        }
+        let mut expected = vec![Drag(Started, start, start)];
+        if start != end {
+            expected.push(Drag(Moved, start, end));
+        }
+        expected.push(Drag(Ended, start, end));
+        assert_eq!(actions, expected);
+    }
 }
