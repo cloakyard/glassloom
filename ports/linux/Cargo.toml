@@ -214,6 +214,10 @@ name = "daybreak"
 path = "../../crates/glassloom/examples/daybreak.rs"
 
 [[example]]
+name = "rows"
+path = "../../crates/glassloom/examples/rows.rs"
+
+[[example]]
 name = "calendar"
 path = "../../crates/glassloom/examples/calendar.rs"
 
