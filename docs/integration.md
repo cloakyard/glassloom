@@ -54,7 +54,7 @@ In a development checkout, run `./scripts/prepare` before building. The GPUI vie
 
 GPUI tracks the contact by its AppKit identity across events. Positions are logical points in the view, independent of backing scale. A stationary tap activates on release. After 8 pt of movement, a slider, switch or divider can claim its own axis. A swipe across that axis scrolls the parent. A second contact cancels the edit. Wait for both fingers to lift before starting another drag.
 
-To repeat the [170 recorded states](../evidence/interaction/touch/macos/touch.json) on a Mac with Xcode, Rust and Python 3, run `./scripts/compare-touch-appkit` in a graphical session. Keep the example windows in front. The runner links a test helper into the ranges, switch, split, menu and calendar examples. It feeds simulated samples to the AppKit responder and records accessibility values and callbacks in `target/appkit-touch`. Run `./scripts/compare-touch-appkit --check-recorded` with Python 3 on any desktop to check the saved actions, roles, values and callbacks. Physical delivery, trackpad behavior and VoiceOver announcements require separate checks.
+To repeat the [170 recorded states](../evidence/interaction/touch/macos/touch.json) on a Mac with Xcode, Rust and Python 3, run `./scripts/compare-touch-appkit` in a graphical session. Keep the example windows in front. The runner links a test helper into the ranges, switch, split, menu, calendar and rows examples. It feeds simulated samples to the AppKit responder and records accessibility values and callbacks in `target/appkit-touch`. Run `./scripts/compare-touch-appkit --check-recorded` with Python 3 on any desktop to check the saved actions, roles, values and callbacks. Physical delivery, trackpad behavior and VoiceOver announcements require separate checks.
 
 ## Add the crate to an app
 
@@ -234,10 +234,10 @@ An [open menu](#add-a-glass-menu) takes the contact immediately. Elsewhere a sta
 
 Pen and mouse events keep their existing handling. A mouse press, lost pointer capture, window deactivation or a DPI change interrupts the touch edit. Long presses, pinch gestures and momentum scrolling remain open. See [the linked range replay](#replay-linked-range-input) for the Windows test procedure.
 
-To exercise the [switch](../evidence/interaction/touch/windows/switch/toggle.json), [split panes](../evidence/interaction/touch/windows/splits/ranges.json), [menu](../evidence/interaction/touch/windows/menu/observations.json) and [calendar](../evidence/interaction/touch/windows/calendar/calendar.json), use the same [Windows test desktop](#replay-windows-layout-and-range-controls). Leave it idle while the driver injects touch, pointer and keyboard input and reads UI Automation.
+To exercise the [switch](../evidence/interaction/touch/windows/switch/toggle.json), [split panes](../evidence/interaction/touch/windows/splits/ranges.json), [menu](../evidence/interaction/touch/windows/menu/observations.json), [calendar](../evidence/interaction/touch/windows/calendar/calendar.json) and Field Recordings example, use the same [Windows test desktop](#replay-windows-layout-and-range-controls). Leave it idle while the driver injects touch, pointer and keyboard input and reads UI Automation.
 
 ```sh
-cargo build --locked -p glassloom --features windows-glass --example splits --example switch --example menu --example calendar
+cargo build --locked -p glassloom --features windows-glass --example splits --example switch --example menu --example calendar --example rows
 python ports/windows/control_touch.py target/debug/examples target/components/touch
 ```
 
@@ -1215,7 +1215,11 @@ impl Render for Library {
 
 Initialize with `GlassListState::new(Some(1))` to preselect Inbox. Call `set_expanded(2, true)` to open Projects. A count of zero hides the badge. An empty section title omits its heading. You can pass an iterator of rows to `.rows()` or `.children()`. Use model IDs instead of positions in that iterator. When deleting the selected row, choose its replacement or clear `selection` in your host.
 
-Click a row to focus the list. Up and Down skip headings. Right opens a branch and Left closes it or moves to the parent. The chevron toggles a branch independently of selection. The list flattens open branches and renders fixed 32 pt rows through a virtualized viewport. It currently supports single selection. The Linux disclosure button announces its next action by name. The expanded flag and Mac assistive navigation remain open.
+Click a row to focus the list. Up and Down skip headings. Right opens a branch and Left closes it or moves to the parent. The chevron toggles a branch independently of selection. The list flattens open branches and renders a virtualized viewport with 32 pt rows by default. It currently supports single selection. The Linux disclosure button announces its next action by name. The expanded flag and Mac assistive navigation remain open.
+
+On `dev`, import `glassloom::GlassRowSize` and call `.row_size(GlassRowSize::Touch)` on a `GlassList` or `GlassTable`. Touch spacing reserves 44 pt for each row and widens the disclosure control. List headings have the same height as rows. Use `GlassRowSize::Desktop` to restore 32 pt list rows and 24 pt table rows. The host chooses when to change spacing. Switching from touch to a mouse or keyboard keeps the layout in place.
+
+A tap must start and finish on the same row or disclosure control. If a filter puts a different row under a held finger, lifting it leaves selection unchanged. Drag vertically to scroll. Try both layouts in the [Field Recordings example](../crates/glassloom/examples/rows.rs) and its [list and table view](../crates/glassloom/examples/rows/scene.rs).
 
 Run the [sidebar example](../crates/glassloom/examples/sidebar.rs) with `cargo run --locked -p glassloom --example sidebar` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example sidebar` on Linux. Select Saved, reverse the favorites and add Shared. Saved stays selected as its row moves. The [scene](../crates/glassloom/examples/sidebar/scene.rs) also shows how to handle removal.
 
@@ -1287,9 +1291,13 @@ Give every row a permanent integer ID, including children of collapsed rows. Use
 
 Click a header to sort siblings. Numbers sort numerically and missing values stay last. A custom cell’s label supplies its accessible name and text sort key. Drag a divider to resize, or press Escape during a drag to cancel. Use `min_width` and `max_width` to bound each column. To toggle a column in a running table use `data.toggle_column(&mut state, "tracks", px(480.))` with the full table width. The remaining columns share the difference until each reaches its limit. Read the fitted widths with `table.column_widths()`. Use `state.set_column_visible` for initial preferences and `state.reset_widths()` to discard saved sizes. Keep enough room for the visible column minimums plus 37 points of horizontal insets. Narrower tables clip the trailing content.
 
+To try touch input, run `cargo run --locked -p glassloom --example rows` on macOS or Windows. On Linux, use `cargo run --locked --manifest-path ports/linux/Cargo.toml --example rows`. Open Clip 01, select Clip 02 and tap Seconds to sort. Scroll the rows and toggle Touch spacing. The visible area stays anchored to the first row until it reaches an edge.
+
+Drag horizontally near a column divider to preview new widths. The table accepts a touch up to 12 pt on either side, limited to half the adjacent column. The host gets one change on release if the fitted widths changed. Escape, a second finger or a replacement snapshot discards the preview. A vertical swipe over a row scrolls even with `on_move` installed. Use a mouse or the keyboard to reorder rows.
+
 Use Left and Right for disclosure and Up and Down to move through the expanded rows. With multiple selection enabled, Shift extends a range and Command-click toggles a row on Mac. Use Control-click on Linux and Windows. Attach `on_context_menu` to handle right-click or Shift-F10 on the current visible row.
 
-With `on_move` installed, drag a row above or below a sibling or press Alt-Up or Alt-Down with a single row selected. A folder takes its subtree with it. The callback receives a `GlassTableMove` containing a row ID, its parent ID and the sibling to insert before. A missing parent means the root. A missing destination means append. The host can apply, persist or reject this request. Escape and drops outside the table or across parents leave the order unchanged. Clear the active sort with `state.clear_sort()` to resume manual ordering.
+With `on_move` installed, drag a row with the mouse above or below a sibling or press Alt-Up or Alt-Down with a single row selected. A folder takes its subtree with it. The callback receives a `GlassTableMove` containing a row ID, its parent ID and the sibling to insert before. A missing parent means the root. A missing destination means append. The host can apply, persist or reject this request. Escape and drops outside the table or across parents leave the order unchanged. Clear the active sort with `state.clear_sort()` to resume manual ordering.
 
 Hold a dragged row near the top or bottom of the body to scroll. The insertion line follows the rows under the pointer. Release to send a single request, or press Escape to return to the starting scroll position. Losing focus or replacing the data during the drag also cancels the move and restores the scroll position. The header and scrollbar stay outside the drop area.
 

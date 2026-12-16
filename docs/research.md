@@ -873,6 +873,14 @@ The [outline comparison](https://github.com/cloakyard/glassloom/blob/dev/scripts
 
 Run `python3 scripts/verify-table.py --check-recorded` to regrade the saved captures. For new Linux measurements run `./scripts/compare-table-linux` with Xvfb, xdotool, ImageMagick and AT-SPI available. For Wayland use `./scripts/compare-table-wayland` with Sway, grim, wtype, jq, Vulkan tools, GTK desktop portal, D-Bus and AT-SPI installed. Both runners start isolated sessions. The [desktop comparison workflow](https://github.com/cloakyard/glassloom/actions/workflows/table.yml) records both macOS implementations and the Windows example.
 
+#### Direct contact in lists and tables
+
+The [Field Recordings view](../crates/glassloom/examples/rows/scene.rs) pairs a list of stations with a table of clips. Each has a branch and a scrollable viewport. The [Wayland](../evidence/interaction/rows/linux/wayland-touch.json) and [X11](../evidence/interaction/rows/linux/x11-touch.json) recordings agree on 108 steps across six scale settings. The first 66 samples also drive the AppKit and Win32 tests. A small motion across a row edge or from a disclosure into its label produced no selection. Panning 88 pt moved two rows. The next tap selected Clip 04.
+
+In the Linux replay, moving Clip 09 to the beginning during a held touch left Clip 04 selected. A fresh tap selected Clip 05 at the same coordinates. Page Down then advanced five visible rows to Clip 11 and a late release preserved that choice. A mouse drag moved Clip 09 after Clip 03 in the 44 pt layout.
+
+Dragging 24 pt changed the first column from 201 to 225 pt and the second from 122 to 98 pt. Escape discarded a later edit. Changing the preferred width to 235 pt from the host during another drag kept that value after release. The next drag stopped at 275 pt, leaving the second column its 48 pt minimum.
+
 #### AppKit navigation outside the viewport
 
 A [shorter viewport](https://github.com/cloakyard/glassloom/actions/runs/49154521536) puts the last row of each control out of reach of a pointer. The in-app client reads the expanded order three rows at a time. It asks AppKit to reveal a row without selecting it, then uses the original reference to press it. The probe also tries to press Icons after collapse and Shared after deletion. Neither stale action changes the selection.
