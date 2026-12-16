@@ -1,7 +1,7 @@
 use glassloom::{
     GlassButton, GlassDisclosureTableRow, GlassList, GlassListRow, GlassListSection,
     GlassListState, GlassMenu, GlassRowSize, GlassTable, GlassTableColumn, GlassTableData,
-    GlassTableRow, GlassTableState, gpui::*,
+    GlassTableRow, GlassTableSelection, GlassTableState, gpui::*,
 };
 
 pub struct Recordings {
@@ -50,26 +50,45 @@ impl Recordings {
         if self.study {
             println!("rows menu {kind} {id}");
         }
-        let choose = |selection: Option<usize>| {
+        use GlassTableSelection::*;
+        let choose = |action: Option<GlassTableSelection>| {
             let view = cx.weak_entity();
             move |_: &mut Window, cx: &mut App| {
                 let _ = view.update(cx, |s, cx| {
                     s.menu = None;
                     if station {
-                        s.stations.selection = selection;
+                        s.stations.selection = action.map(|_| id);
+                    } else if let Some(action) = action {
+                        s.data.select_row(&mut s.clips, id, action);
                     } else {
-                        s.clips.select(selection);
+                        s.clips.select(None);
                     }
                     if s.study {
-                        println!("rows choose {kind} {}", selection.unwrap_or_default());
+                        match action {
+                            Some(Replace) => println!("rows choose {kind} {id}"),
+                            None => println!("rows choose {kind} 0"),
+                            Some(action) => {
+                                println!("rows {action:?} Clip {id} {:?}", s.clips.selection())
+                            }
+                        }
                     }
                     cx.notify();
                 });
             }
         };
-        let menu = GlassMenu::new("recording-menu", "Recording actions")
-            .item(format!("Select {kind} {id:02}"), choose(Some(id)))
-            .item("Clear selection", choose(None));
+        let mut menu = GlassMenu::new("recording-menu", "Recording actions")
+            .item(format!("Select {kind} {id:02}"), choose(Some(Replace)));
+        if !station {
+            menu = if self.clips.selection().contains(&id) {
+                menu.item("Remove from selection", choose(Some(Remove)))
+            } else {
+                menu.item("Add to selection", choose(Some(Add)))
+            };
+            if self.clips.current().is_some() {
+                menu = menu.item("Select range", choose(Some(Range)));
+            }
+        }
+        let menu = menu.item("Clear selection", choose(None));
         self.menu = Some(menu.open_at(at, w, cx));
         cx.notify();
     }
@@ -130,6 +149,7 @@ impl Render for Recordings {
             },
         )
         .size(px(360.), px(269.))
+        .multiple_selection(true)
         .row_size(self.size)
         .on_context_menu(move |id, at, w, cx| {
             let _ = clip_menu.update(cx, |s, cx| s.actions(false, id, at, w, cx));
@@ -190,7 +210,10 @@ impl Render for Recordings {
                     .child(format!(
                         "{}    ·    {}",
                         label("Station", self.stations.selection),
-                        label("Clip", self.clips.current())
+                        match self.clips.selection().len() {
+                            0 | 1 => label("Clip", self.clips.selection().first().copied()),
+                            count => format!("{count} clips selected"),
+                        }
                     )),
             )
             .children(self.menu.clone())

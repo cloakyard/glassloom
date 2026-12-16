@@ -1,6 +1,6 @@
 use glassloom::{
     GlassDisclosureTableRow, GlassMenu, GlassSurface, GlassTable, GlassTableColumn, GlassTableData,
-    GlassTableMove, GlassTableMoveDirection, GlassTableRow, GlassTableState,
+    GlassTableMove, GlassTableMoveDirection, GlassTableRow, GlassTableSelection, GlassTableState,
     gpui::{Context, FontWeight, Pixels, Point, Render, Window, div, prelude::*, px, rgb},
 };
 
@@ -123,6 +123,27 @@ impl Library {
         } else {
             menu.disabled_item("Move to top")
         };
+        if w.is_touch_hold() {
+            use GlassTableSelection::*;
+            let select = |action| {
+                let view = cx.weak_entity();
+                move |_: &mut Window, cx: &mut glassloom::gpui::App| {
+                    let _ = view.update(cx, |s, cx| {
+                        s.menu = None;
+                        s.data.select_row(&mut s.state, row, action);
+                        cx.notify();
+                    });
+                }
+            };
+            menu = if self.state.selection().contains(&row) {
+                menu.item("Remove from selection", select(Remove))
+            } else {
+                menu.item("Add to selection", select(Add))
+            };
+            if self.state.current().is_some() {
+                menu = menu.item("Select range", select(Range));
+            }
+        }
         if self.state.sort().is_none() {
             for (label, direction) in [
                 ("Move up", GlassTableMoveDirection::Up),

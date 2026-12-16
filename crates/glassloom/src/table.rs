@@ -464,6 +464,9 @@ impl RenderOnce for GlassTable {
             let mut node = Node::new(Role::TreeGrid);
             node.set_label(self.label.to_string());
             node.set_row_count(count);
+            if self.multiple {
+                node.set_multiselectable();
+            }
             node.set_column_count(view.slots.len());
             node.add_action(Action::Focus);
             table.child(control(
