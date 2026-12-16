@@ -42,7 +42,7 @@ wayland-protocols-misc = { version = "0.3", features = ["client"] }
 wayland-protocols-wlr = { version = "0.3", features = ["client"] }
 xkbcommon = "0.9"
 raw-window-handle = "0.6"
-x11rb = { version = "0.13", features = ["xinput"] }
+x11rb = { version = "0.14", features = ["xinput"] }
 
 [profile.dev]
 debug = 0
