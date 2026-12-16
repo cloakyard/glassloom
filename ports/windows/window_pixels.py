@@ -63,3 +63,23 @@ def missing_client_band(image):
     return any(pixels[w // 2, y] == (0, 0, 0)
                and image.crop((inset, y, w - inset, y + 1)).getbbox() is None
                for y in range(h))
+
+
+def frame_ready(image, backgrounds, witnesses=(), *, multicolor=False):
+    """Validate the whole client before accepting colors or point samples."""
+    # A partial PrintWindow can still pass every background or witness test.
+    # None of the study windows deliberately paints a black band across a row.
+    if missing_client_band(image):
+        return False
+
+    def matches(color, expected):
+        return max(abs(a-b) for a, b in zip(color, expected)) <= 2
+
+    if witnesses:
+        return all(matches(image.getpixel(pos), rgb) for pos, rgb in witnesses)
+    area = image.width * image.height
+    colors = image.getcolors(area)
+    if multicolor:
+        return sum(count for count, rgb in colors if rgb in backgrounds) > area * .80
+    count, rgb = max(colors)
+    return count > area * .35 and any(matches(rgb, color) for color in backgrounds)
