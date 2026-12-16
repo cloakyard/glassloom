@@ -109,9 +109,11 @@ Route each contact through the shared input layer with a stable identity, positi
 | Platform | Input and device coverage |
 | --- | --- |
 | macOS | Verify direct screen taps, drags and multiple contacts where the device and AppKit expose them. Trackpad taps, gestures and momentum require a separate recording. |
-| Windows | Add direct pointer handling to the desktop GPUI port. Check capture loss, touch-to-mouse promotion and switching between touch, pen and mouse on a tablet and a convertible. |
+| Windows | Check capture loss, touch-to-mouse promotion and switching between touch, pen and mouse on a tablet and a convertible. Test long presses and mixed-DPI displays. |
 | Linux | Verify direct device delivery on Wayland and X11 hardware, including hotplug, seat removal and moving between displays. Check long presses, mixed input and accessible feedback. |
 | Web | Exercise Pointer Events in iOS and iPadOS Safari, Android Chrome and desktop browsers with touchscreens. Preserve native page scrolling, pinch zoom and text selection. |
+
+The Windows GPUI port handles direct touchscreen contacts in both renderer configurations. Sliders, switches and splitters use the same directional drag handlers as Linux. The [contact tests](../crates/glassloom/tests/windows_touch.rs) exercise interrupted edits, a second finger, reused IDs, motion on release and axis-locked scrolling. The [linked range replay](integration.md#replay-linked-range-input) uses Win32 touch injection and reads the slider, stepper and gauge through UI Automation. Physical device testing remains open.
 
 The Linux preview now handles touchscreen contacts on Wayland and XInput 2.2 or newer. Sliders, switches and splitters share directional drag recognition. The [Wayland replay](../evidence/interaction/splits/linux/wayland-touch.json) runs at 1× and 2×. The [X11 replay](../evidence/interaction/splits/linux/x11-touch.json) also runs at 1.25× and 1.5×. All six runs agree on 30 steps covering button taps, switch reversals and interruptions, slider rollback and app updates, both splitter axes, parent scrolling, mouse cancellation and keyboard resizing.
 

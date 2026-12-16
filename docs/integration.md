@@ -208,6 +208,14 @@ Use `python3 scripts/verify-windows-components.py --check-recorded` on any deskt
 
 The stepper, slider and both dividers expose numeric values, limits, orientation and small changes through UI Automation. Use `RangeValue.SetValue` for an absolute change. Read the value back after the redraw because the control can snap or clamp it. The Windows dividers expose a writable slider with the role description `splitter`. Its orientation is the direction of travel. For example, the divider between columns moves horizontally.
 
+### Use a Windows touchscreen
+
+Run `./scripts/prepare` again when upgrading an existing checkout. The default Windows build and `windows-glass` use the same input path. Leave `WM_POINTER` delivery to GPUI. Translating those contacts into extra mouse messages in the host can activate a control twice.
+
+A stationary contact becomes a left-button press and release when the finger lifts. Once movement exceeds 8 logical pixels, the slider, switch or divider under the starting point can claim a drag along its axis. Otherwise, the enclosing view receives pixel scrolling along the dominant axis. The first scroll includes the distance already travelled. A second finger cancels the gesture until all contacts lift.
+
+Pen and mouse events keep their existing handling. A mouse press, lost pointer capture, window deactivation or a DPI change interrupts the touch edit. Long presses, pinch gestures and momentum scrolling remain open. See [the linked range replay](#replay-linked-range-input) for the Windows test procedure.
+
 ## Put glass behind content
 
 Add the surface as the first child of a sized, positioned container. Paint something with visible detail behind the container. Later children stay sharp and receive input according to the host control’s normal GPUI behavior.
@@ -914,7 +922,7 @@ A stable ID keeps the leading size while the split stays mounted. Without an ini
 
 During a drag the view previews the new size. In the 0.1 development API, `.on_resize` fires once on release if the displayed size changed. It previously fired during movement. Escape, focus loss, a change in the parent span or a cancelled contact discards the preview. The previous preference survives, including equal sharing. Keyboard and accessibility changes still commit immediately.
 
-The Linux preview adds a 44 × 44 pt touch target at the center of the 1 pt rule. The 7 pt mouse target stays narrow. Drag along the resize axis to adjust the split. Swipe parallel to the rule to scroll the enclosing view. A second contact cancels the drag.
+On Windows and in the Linux preview, the divider has a 44 × 44 pt touch target at the center of the 1 pt rule. The 7 pt mouse target stays narrow. Drag along the resize axis to adjust the split. Swipe parallel to the rule to scroll the enclosing view. A second contact cancels the drag.
 
 Drag the divider or use the arrow keys along its axis in 8 pt steps. Home and End go to the limits. Attach `GlassButton::handle_tab` to the enclosing focus scope for Tab traversal, as in the [nested example](../crates/glassloom/examples/splits.rs). Run `cargo run --locked -p glassloom --example splits`. The [comparison](research.md#resizable-split-views) covers pointer input on Mac and Linux and extra keyboard and accessibility checks on Linux.
 
@@ -2092,7 +2100,7 @@ Click or press Space while focused to toggle. During a drag, crossing the midpoi
 
 For a drag, the pointer’s position at release decides which side wins, even if the last movement event pointed the other way. Escape leaves a held mouse drag active. Removing the switch cancels it, even when you put it back with the same ID before release.
 
-On Linux, tap the switch to toggle it or drag horizontally to preview a side. Reversing the drag back to its starting side leaves the value alone. Escape, a second contact or an interrupted touch cancels the preview. A vertical swipe goes to the scrolling parent. X11 selects enabled direct-touch devices individually and retains pointer input when a subscription fails. Trackpads keep their existing gesture handling.
+On Windows and Linux, tap the switch to toggle it or drag horizontally to preview a side. Reversing the drag back to its starting side leaves the value alone. Escape, a second contact or an interrupted touch cancels the preview. A vertical swipe goes to the scrolling parent. X11 selects enabled direct-touch devices individually and retains pointer input when a subscription fails. Trackpads keep their existing gesture handling.
 
 Disabling the switch cancels a pending gesture by default. To follow the [Mac switch during a temporary interruption](research.md#switch-release-and-interruption), use `.finish_drag_when_disabled(true)`. A drag that already began can then request a change on release **even while disabled**. The thumb turns white on the preview side while disabled and lifts again if you re-enable it before release. New presses, Space and accessibility clicks stay blocked. Keep the default when disabling must prevent any further callback.
 
@@ -2562,13 +2570,15 @@ python3 scripts/verify-ranges.py --check-recorded
 
 For a live X11 run, use `./scripts/compare-ranges-linux` with the Linux port prerequisites, Xvfb, xauth, xdotool, ImageMagick, D-Bus, AT-SPI and Python GObject bindings for Atspi 2.0. Set `ATSPI_PYTHON` if the bindings need a different interpreter. Each scale starts a fresh virtual display.
 
-On an isolated Windows test desktop at 100% scaling, use the [Windows replay prerequisites](#replay-windows-layout-and-range-controls). The driver changes the application appearance temporarily and takes over the pointer. The example accepts synthetic DPI changes only with `--study`, which the driver supplies.
+On an isolated Windows test desktop at 100% scaling, use the [Windows replay prerequisites](#replay-windows-layout-and-range-controls). The driver changes the application appearance temporarily, takes over the pointer and injects touch contacts with `InjectTouchInput`. The example accepts synthetic DPI changes only with `--study`, which the driver supplies.
 
 ```sh
 cargo build --locked -p glassloom --features windows-glass --example ranges
 python ports/windows/ranges.py target/debug/examples/ranges.exe target/ranges
 python scripts/verify-ranges.py --windows target/ranges
 ```
+
+The touch pass opens a new window and compares the values of all three UI Automation controls during a vertical swipe, a cancelled preview, a stepper tap, keyboard and mouse edits and a drag at simulated 192 DPI. It checks the callback sequence for extra edits. Inspect `target/ranges/touch/ranges.json`, `app.log` and `touch.json` together. The runner uses injected contacts, so check physical touch and pen transitions separately.
 
 ## Add a stepper
 
@@ -2639,7 +2649,7 @@ Smooth tracking requires an active three-buffer Mac window. Reduce Motion, two-b
 
 Arrow keys change the value by one step, or 1% of a continuous range. Page Up and Page Down move ten increments. Home and End select the limits. The example routes Tab at the window root. Use `.track_focus(&self.focus)` to supply a focus handle. Use `.on_editing_change(...)` to observe the start and end of tracking. Escape ends a mouse drag and keeps the last published value. Dragging past either end clamps the value.
 
-With the Linux preview on Wayland or XInput 2.2 and newer, tap the track or drag horizontally. Vertical swipes pass through to a scrolling parent. A drag sends each new value to the host. Escape, focus loss or contact cancellation sends the starting value back if the gesture still owns the preview. Rendering a different value or range ends the gesture and preserves the app's update. See the [Wayland input replay](../evidence/interaction/splits/linux/wayland-touch.json) and [X11 input replay](../evidence/interaction/splits/linux/x11-touch.json).
+On Windows or in the Linux preview with Wayland or XInput 2.2 and newer, tap the track or drag horizontally. Vertical swipes pass through to a scrolling parent. A drag sends each new value to the host. Escape, focus loss or contact cancellation sends the starting value back if the gesture still owns the preview. Rendering a different value or range ends the gesture and preserves the app's update. See the [Wayland input replay](../evidence/interaction/splits/linux/wayland-touch.json) and [X11 input replay](../evidence/interaction/splits/linux/x11-touch.json).
 
 Pass `.opaque(true)` for reduced transparency and `.reduce_motion(true)` to suppress stretch while retaining the held lens. Use `.disabled(true)` to disable input.
 

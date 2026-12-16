@@ -130,6 +130,8 @@ export function readingLinks(html) {
     .replaceAll('href="../evidence/installation/0.1/registry-macos.txt"', 'href="/source/registry-macos.txt"')
     .replace(/href="integration\.md#(calibrate-a-shared-glass-profile|replay-slider-motion|replay-switch-motion|measure-group-refraction|compare-overlapping-toolbars|tune-glass-by-appearance|capture-a-native-layer-sweep)"/g,
       'href="/docs/give-users-an-appearance-setting/#$1"')
+    .replaceAll('href="integration.md#replay-linked-range-input"', 'href="/docs/link-a-slider-stepper-and-gauge/#replay-linked-range-input"')
+    .replaceAll('href="integration.md#anchor-a-popover-and-edit-a-color"', 'href="/docs/scroll-through-a-collection/#anchor-a-popover-and-edit-a-color"')
     .replaceAll('href="integration.md#build-a-table"', 'href="/docs/build-a-table/"')
     .replaceAll('href="integration.md#install-from-cratesio"', 'href="/guide/#install-from-cratesio"')
     .replaceAll('href="roadmap.md#cratesio-release"', 'href="/roadmap/#cratesio-release"')
@@ -316,5 +318,9 @@ export function readingLinks(html) {
     .replaceAll('href="../crates/glassloom/examples/button/grid.rs"', 'href="/source/button-grid.rs.txt"')
     .replaceAll('href="research.md#press-drag-and-release"', 'href="/showcase/studies/#press-and-drag"')
     .replaceAll('href="research.md#liquid-glass-behavior-coverage"', 'href="/source/research.md.txt"')
+    // Keep the dedicated site routes above. Other Markdown links are relative
+    // to docs/ in the checkout, a directory that does not exist on the site.
+    .replaceAll('href="integration.md#', 'href="/guide/#')
+    .replaceAll('href="../', 'href="https://github.com/cloakyard/glassloom/blob/dev/')
     .replaceAll('href="research.md#', 'href="https://github.com/cloakyard/glassloom/blob/main/docs/research.md#');
 }

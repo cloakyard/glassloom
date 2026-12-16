@@ -45,7 +45,19 @@ for (const engine of [chromium, webkit, firefox]) {
     assert.equal(await staticPage.locator("h1").innerText(), "Start a standalone app");
     await staticPage.locator('a[href="/docs/use-the-linux-wgpu-port/"]').filter({ hasText: "Vulkan" }).click();
     assert.equal(await staticPage.locator("h1").innerText(), "Use the Linux wgpu port");
-    await staticPage.goto("/roadmap/#after-01");
+    // Repository-relative paths would resolve on the documentation host.
+    for (const route of ["/guide/", "/roadmap/#after-01"]) {
+      await staticPage.goto(route);
+      const unresolved = staticPage.locator('a[href^="../"], a[href^="integration.md"]');
+      assert.deepEqual(await unresolved.evaluateAll(links => links.map(a => a.getAttribute("href"))), [], route);
+    }
+    for (const anchor of ["replay-linked-range-input", "anchor-a-popover-and-edit-a-color"]) {
+      const link = staticPage.locator(`a[href^="/docs/"][href$="#${anchor}"]`);
+      await link.click();
+      await staticPage.locator(`#${anchor}`).waitFor();
+      assert.equal(new URL(staticPage.url()).hash, "#" + anchor);
+      await staticPage.goBack();
+    }
     assert.equal(await staticPage.locator("#after-01").innerText(), "After 0.1");
     for (const anchor of ["replay-slider-motion", "replay-switch-motion", "measure-group-refraction", "compare-overlapping-toolbars", "tune-glass-by-appearance", "capture-a-native-layer-sweep"]) {
       const link = staticPage.locator(`a[href="/docs/give-users-an-appearance-setting/#${anchor}"]`);
