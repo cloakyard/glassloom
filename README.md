@@ -90,7 +90,27 @@ Build a [first app](docs/integration.md#start-a-standalone-app) with the [standa
 
 ## Development
 
-For renderer development, run `./scripts/prepare` in the repository (`./scripts/prepare-linux` for the Linux lab). Run `cargo run --locked -p glassloom-probe` for the interactive lab. On macOS 26 or later, compare both styles against real SwiftUI. [Measurement instructions](docs/integration.md#compare-a-change-against-swiftui)
+After cloning or updating the repository, run `scripts/prepare` for macOS or Windows and `scripts/prepare-linux` for Linux before building with `--locked`. Both commands also update an existing prepared tree. The [standalone GPUI 0.3 probe](docs/research.md#standalone-gpui-03) explains why Glassloom still supplies patched GPUI sources.
+
+Run `cargo run --locked -p glassloom-probe` for the interactive lab. On macOS 26 or later, compare both styles against real SwiftUI. [Measurement instructions](docs/integration.md#compare-a-change-against-swiftui)
+
+The development port, standalone installer and package now share [one wgpu 31.0.1 patch](patches/zed-linux-wgpu31.patch). Shader validation uses the matching Naga release. To compare bounded and full backdrop copies on a Vulkan device, run `cargo run --locked --manifest-path ports/linux/Cargo.toml --example backdrop_regions`. Check that every entry in `checks` and `ordinary_checks` reports zero `different_channels` and a positive `changed_images` count.
+
+On macOS and Windows, `glassloom::gpui::http_client` now exposes `gpui_http_client` 0.3.0. If your app implements `HttpClient`, remove the old `type_name` method. Import `anyhow::Result` directly if you previously used the HTTP module’s `Result` re-export. Applications that use the default client need no changes.
+
+### Windows touchscreen example
+
+To try direct touch in a standalone slider, open Git Bash at the root of a development checkout with Python 3, the MSVC Rust toolchain and the Windows SDK installed. Choose a new output directory.
+
+```sh
+python scripts/install --platform windows "../Glassloom Starter"
+cd "../Glassloom Starter"
+cargo run
+```
+
+Close the window and run `cargo run --features windows-glass` to try D3D11 refraction. Both builds use the same input path. The app carries its own copy of Glassloom and the pinned GPUI renderer. To install just the path dependency, use `python scripts/install --platform windows --library-only ../glassloom-local` from the checkout.
+
+### Showcase
 
 Run the showcase from this checkout with Node.js 22.23.4 or newer and npm. The site uses the same capture files as the native verifier.
 

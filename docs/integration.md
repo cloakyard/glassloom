@@ -44,17 +44,13 @@ The 0.1.x series preserves the public Rust calls in the [external consumer test]
 
 New APIs under development have their own [consumer test](../crates/glassloom/tests/api_dev.rs). The standalone installer runs both suites. The published package runs the original 0.1.0 suite. To rehearse packaging after a dependency change, run `python3 scripts/check-registry prepare-dev target/development` with a new output directory. Cargo generates a fresh lockfile for the combined development workspace and uses it for packaging and the publish dry run. Reproducing a release with `prepare` still uses the reviewed lockfile under `release/<version>/`. The [release workflow](../.github/workflows/release-candidate.yml) separately rebuilds the tagged sources and checks the reviewed archive hashes.
 
-When updating a development checkout, rerun `scripts/prepare` for macOS or Windows and `scripts/prepare-linux` for Linux before building with `--locked`. Both commands also update an existing prepared tree. The [standalone GPUI 0.3 probe](research.md#standalone-gpui-03) explains why Glassloom still supplies patched GPUI sources.
-
-On macOS and Windows, `glassloom::gpui::http_client` now exposes `gpui_http_client` 0.3.0. If your app implements `HttpClient`, remove the old `type_name` method. Import `anyhow::Result` directly if you previously used the HTTP module’s `Result` re-export. Applications that use the default client need no changes.
-
 ## Prepare the macOS Metal preview
 
 Install Xcode and a stable Rust toolchain. The macOS preview was built with Rust 1.100.1 and Xcode 27.2. In the [first app](#start-a-standalone-app), `glassloom::gpui::Application::new()` selects the Metal renderer. The separate [native SwiftUI comparisons](#compare-a-change-against-swiftui) require macOS 26 or newer and its SDK.
 
 ### Handle direct touches in AppKit
 
-In a development checkout, run `./scripts/prepare` before building. The GPUI view opts into direct contacts. It keeps the existing handling for indirect trackpad gestures. Leave touch delivery to the view so the host does not turn a tap into an extra click.
+Touch support requires the [development checkout](../README.md#development). The GPUI view opts into direct contacts. It keeps the existing handling for indirect trackpad gestures. Leave touch delivery to the view so the host does not turn a tap into an extra click.
 
 GPUI tracks the contact by its AppKit identity across events. Positions are logical points in the view, independent of backing scale. A stationary tap activates on release. Holding a list or table row for 500 ms offers its context action. After 8 pt of movement, a slider, switch, divider or table row grip can claim its own axis. A swipe across that axis scrolls the parent. A fast swipe can continue after lift. Touch a [moving page](#scroll-with-direct-touch) to stop it. A second contact cancels the edit. Wait for both fingers to lift before starting another drag.
 
@@ -72,8 +68,6 @@ glassloom = "0.1.0"
 Import GPUI using `glassloom::gpui` throughout code that exchanges elements, entities or window handles with Glassloom. Cargo selects the compatible renderer for the build target.
 
 ## Use the Linux wgpu port
-
-The development port, standalone installer and package now share [one wgpu 31.0.1 patch](../patches/zed-linux-wgpu31.patch). Shader validation uses the matching Naga release. To compare bounded and full backdrop copies on a Vulkan device, run `cargo run --locked --manifest-path ports/linux/Cargo.toml --example backdrop_regions`. Check that every entry in `checks` and `ordinary_checks` reports zero `different_channels` and a positive `changed_images` count.
 
 The crates.io package selects wgpu on Linux. Install the Rust toolchain, a C/C++ compiler and the development libraries for X11/XCB, Wayland, xkbcommon, Fontconfig, FreeType, ALSA, OpenSSL, udev and Vulkan. The [Linux build environment](https://github.com/cloakyard/glassloom/blob/main/ports/linux/Dockerfile) lists the Debian package names. Run the [first app](#start-a-standalone-app) in an X11 or Wayland session with a working Vulkan driver.
 
@@ -224,17 +218,9 @@ The stepper, slider and both dividers expose numeric values, limits, orientation
 
 ### Use a Windows touchscreen
 
-Touch support is available on `dev`. The published 0.1.0 package predates this work. To try it in a standalone slider, open Git Bash at the root of a development checkout with Python 3, the MSVC Rust toolchain and the Windows SDK installed. Choose a new output directory.
+Touch support is available on `dev`. The published 0.1.0 package predates this work. Follow the [Windows touchscreen setup](../README.md#windows-touchscreen-example) to try the standalone slider with or without D3D11 refraction.
 
-```sh
-python scripts/install --platform windows "../Glassloom Starter"
-cd "../Glassloom Starter"
-cargo run
-```
-
-Close the window and run `cargo run --features windows-glass` to try D3D11 refraction. Both builds use the same input path. The app carries its own copy of Glassloom and the pinned GPUI renderer. To install just the path dependency, use `python scripts/install --platform windows --library-only ../glassloom-local` from the checkout.
-
-When working in the repository itself, rerun `./scripts/prepare` after updating. Leave `WM_POINTER` delivery to GPUI. Translating those contacts into extra mouse messages in the host can activate a control twice.
+Leave `WM_POINTER` delivery to GPUI. Translating those contacts into extra mouse messages in the host can activate a control twice.
 
 An [open menu](#add-a-glass-menu) takes the contact immediately. Elsewhere a stationary contact becomes a left-button press and release when the finger lifts. Once movement exceeds 8 logical pixels, the slider, switch or divider under the starting point can claim a drag along its axis. Otherwise, the enclosing view receives pixel scrolling along the dominant axis. The first scroll includes the distance already travelled. A second finger cancels the gesture until all contacts lift.
 
@@ -379,7 +365,7 @@ Repeat the [Wayland](../evidence/interaction/edit/linux/wayland-touch.json) or [
 
 Pass `--mixed` to Trail notes to start with “A אבג B”. In a note, try a long Hebrew paragraph with an English word at the beginning of the next visual row. Left enters that word at its right edge. Arrow movement follows the painted letters even when a row begins in a different writing direction from the surrounding paragraph. Copying the selection returns the original text in document order.
 
-For a [repeatable check](research.md#wrapping-and-accessibility-in-mixed-text), run `scripts/compare-touch-wayland --direction` or `scripts/compare-touch-x11 --direction` on Linux. Each runs in an isolated session and writes JSON to standard output. Point `ATSPI_PYTHON` at a Python interpreter with PyGObject and the AT-SPI bindings if your default interpreter lacks them. On macOS and Windows, run `./scripts/prepare` after updating, then `cargo run --locked -p glassloom --example touch_edit -- --check-text` to exercise the platform text layout in a window.
+For a [repeatable check](research.md#wrapping-and-accessibility-in-mixed-text), run `scripts/compare-touch-wayland --direction` or `scripts/compare-touch-x11 --direction` on Linux. Each runs in an isolated session and writes JSON to standard output. Point `ATSPI_PYTHON` at a Python interpreter with PyGObject and the AT-SPI bindings if your default interpreter lacks them. On macOS and Windows, [prepare the desktop renderer](../README.md#development), then run `cargo run --locked -p glassloom --example touch_edit -- --check-text` to exercise the platform text layout in a window.
 
 Run `python3 ports/windows/direction_access.py --check-recorded evidence/interaction/edit/windows/mixed-text` with NumPy and Pillow to compare [six saved selections](../evidence/interaction/edit/windows/mixed-text/selections.json) with the screenshots on any platform. To capture fresh selections on Windows, install `ports/windows/requirements.txt`, build the example and run `python ports/windows/direction_access.py target/debug/examples/touch_edit.exe target/mixed-text`. Leave the example window in front.
 
