@@ -7,7 +7,7 @@ import {build} from "esbuild";
 import {parse,render} from "ultrahtml";
 import {querySelector,querySelectorAll} from "ultrahtml/selector";
 
-const demos = {shapes:750, almanac:730, web:1060, notebook:860, studio:790, table:980, palette:1050,
+const demos = {shapes:750, almanac:730, web:1060, quill:730, search:1060, notebook:860, studio:790, table:980, palette:1050,
   library:1060, folders:980, splits:920, "scroll-bars":800};
 const read = path => readFile(path,"utf8");
 
@@ -23,7 +23,10 @@ async function bundle(name,width,base,logo,license) {
   for (const selector of [".air-page-actions",".study-links","noscript a"]) {
     for (const item of querySelectorAll(main,selector)) {
       const parent = item.parent;
+      // Place search reports its renderer alongside the study links.
+      const status = querySelector(item,"#renderer");
       parent.children = parent.children.filter(child => child !== item);
+      if (status) parent.children.push(status);
     }
   }
   // In a download the new tab must reopen this document even after a rename.

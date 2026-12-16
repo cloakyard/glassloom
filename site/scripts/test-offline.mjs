@@ -63,6 +63,31 @@ async function exercise(page,name,live) {
     await page.getByRole("button",{name:"Save",exact:true}).tap();
     assert.match(await el("#saved1").innerText(),/Cedar/);
     break;
+  case "quill": {
+    const initial = await el("#editor").inputValue();
+    await tap("#next");
+    await tap('[data-style="bold"]');
+    assert.equal(await el(".gl-text-runs span").innerText(),"Blue");
+    await tap("#new");
+    await el("#editor").fill("Café by the lake");
+    await el("#draft").selectOption("North pier");
+    assert.equal(await el("#editor").inputValue(),initial);
+    await tap("#undo");
+    assert.equal(await el(".gl-text-runs span").count(),0);
+    await el("#draft").selectOption("Draft 1");
+    assert.equal(await el("#editor").inputValue(),"Café by the lake");
+    break;
+  }
+  case "search":
+    await tap("#query");
+    await page.keyboard.insertText("la");
+    await page.getByText("Water",{exact:true}).tap();
+    await page.getByRole("option",{name:"Lagoon"}).tap();
+    assert.equal(await el("#query").inputValue(),"Lagoon");
+    await tap("#clear");
+    assert.deepEqual(await el("#results strong").allTextContents(),["Lake","Lagoon"]);
+    assert(await el("#query").evaluate(input => input === document.activeElement));
+    break;
   case "notebook":
     await el("#commands button").first().tap();
     await page.getByRole("menu").waitFor();
