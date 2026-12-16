@@ -67,6 +67,15 @@ async function exercise(page,name,live) {
     await el("#commands button").first().tap();
     await page.getByRole("menu").waitFor();
     break;
+  case "folders": {
+    const saved = el('#tree [data-key="2"]');
+    await saved.tap();
+    assert.equal(await el("#selection").innerText(),"Saved selected");
+    await saved.press("Shift+F10");
+    await page.getByRole("menuitem",{name:"Move to top"}).tap();
+    assert.equal(await page.getByRole("treeitem").first().getAttribute("data-key"),"2");
+    break;
+  }
   case "table":
     await tap("#genre");
     assert.equal(await el("#genre").innerText(),"Show Genre");

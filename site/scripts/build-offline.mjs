@@ -8,7 +8,7 @@ import {parse,render} from "ultrahtml";
 import {querySelector,querySelectorAll} from "ultrahtml/selector";
 
 const demos = {shapes:750, almanac:730, web:1060, notebook:860, studio:790, table:980, palette:1050,
-  splits:920, "scroll-bars":800};
+  folders:980, splits:920, "scroll-bars":800};
 const read = path => readFile(path,"utf8");
 
 function asset(path) {
