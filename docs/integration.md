@@ -42,7 +42,11 @@ Use `glassloom::gpui` for the window, entities and elements passed to Glassloom.
 
 The 0.1.x series preserves the public Rust calls in the [external consumer test](../crates/glassloom/tests/api_0_1.rs), the GPUI re-export and the material stops at 0, 0.5 and 1. Breaking changes to these calls require a new minor version and a migration guide. Pixel calibration, motion timing and the measured support of each backend can evolve. Use `cargo update -p glassloom` to take available updates within your app’s version requirement. The [release verification](../release/0.1.0/verification.md) records platform coverage.
 
-New APIs under development have their own [consumer test](../crates/glassloom/tests/api_dev.rs). The standalone installer runs both suites. The published package runs the original 0.1.0 suite. To rehearse packaging after a dependency change, run `python3 scripts/check-registry prepare-dev target/development` with a new output directory. Cargo resolves changes in a temporary workspace before the locked packaging and publish dry run. The [release workflow](../.github/workflows/release-candidate.yml) separately rebuilds the tagged sources and checks the reviewed archive hashes.
+New APIs under development have their own [consumer test](../crates/glassloom/tests/api_dev.rs). The standalone installer runs both suites. The published package runs the original 0.1.0 suite. To rehearse packaging after a dependency change, run `python3 scripts/check-registry prepare-dev target/development` with a new output directory. Cargo generates a fresh lockfile for the combined development workspace and uses it for packaging and the publish dry run. Reproducing a release with `prepare` still uses the reviewed lockfile under `release/<version>/`. The [release workflow](../.github/workflows/release-candidate.yml) separately rebuilds the tagged sources and checks the reviewed archive hashes.
+
+When updating a development checkout, rerun `scripts/prepare` for macOS or Windows and `scripts/prepare-linux` for Linux before building with `--locked`. Both commands also update an existing prepared tree. The [standalone GPUI 0.3 probe](research.md#standalone-gpui-03) explains why Glassloom still supplies patched GPUI sources.
+
+On macOS and Windows, `glassloom::gpui::http_client` now exposes `gpui_http_client` 0.3.0. If your app implements `HttpClient`, remove the old `type_name` method. Import `anyhow::Result` directly if you previously used the HTTP module’s `Result` re-export. Applications that use the default client need no changes.
 
 ## Prepare the macOS Metal preview
 
@@ -68,6 +72,8 @@ glassloom = "0.1.0"
 Import GPUI using `glassloom::gpui` throughout code that exchanges elements, entities or window handles with Glassloom. Cargo selects the compatible renderer for the build target.
 
 ## Use the Linux wgpu port
+
+The development port, standalone installer and package now share [one wgpu 31.0.1 patch](../patches/zed-linux-wgpu31.patch). Shader validation uses the matching Naga release. To compare bounded and full backdrop copies on a Vulkan device, run `cargo run --locked --manifest-path ports/linux/Cargo.toml --example backdrop_regions`. Check that every entry in `checks` and `ordinary_checks` reports zero `different_channels` and a positive `changed_images` count.
 
 The crates.io package selects wgpu on Linux. Install the Rust toolchain, a C/C++ compiler and the development libraries for X11/XCB, Wayland, xkbcommon, Fontconfig, FreeType, ALSA, OpenSSL, udev and Vulkan. The [Linux build environment](https://github.com/cloakyard/glassloom/blob/main/ports/linux/Dockerfile) lists the Debian package names. Run the [first app](#start-a-standalone-app) in an X11 or Wayland session with a working Vulkan driver.
 
