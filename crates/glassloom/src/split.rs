@@ -1,4 +1,5 @@
 //! Two ordinary GPUI children separated by a draggable, one-point rule.
+use crate::GlassLayoutDirection;
 use gpui::{
     Along, AnyElement, App, Axis, Bounds, Context, CursorStyle, ElementId, FocusHandle,
     KeyDownEvent, MouseButton, MouseMoveEvent, MouseUpEvent, Pixels, SharedString, Window,
@@ -11,7 +12,7 @@ pub use inspector::GlassInspector;
 
 type Resize = Rc<dyn Fn(Pixels, &mut Window, &mut App)>;
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
 struct Limits {
     first: Pixels,
     second: Pixels,
@@ -25,8 +26,18 @@ impl Limits {
     }
 }
 
+// A drag starts in one coordinate system. A host can mirror or reconfigure
+// a mounted split while a pointer is still down, even without resizing it.
+#[derive(Clone, Copy, PartialEq)]
+struct DragLayout {
+    axis: Axis,
+    reverse: bool,
+    limits: Limits,
+}
+
 #[derive(Clone, Copy)]
 struct Grab {
+    layout: DragLayout,
     origin: Pixels,
     start: Pixels,
     preview: Option<Pixels>,
@@ -37,6 +48,7 @@ struct State {
     focus: FocusHandle,
     preferred: Option<Pixels>,
     span: Pixels,
+    offset: Pixels,
     // Keep the preference intact while previewing. Cancelling a drag must
     // restore even an equal split or a temporarily constrained preference.
     grab: Option<Grab>,
@@ -48,11 +60,12 @@ impl State {
         self.grab.and_then(|grab| grab.preview).or(self.preferred)
     }
 
-    fn begin(&mut self, origin: Pixels, limits: Limits, touch: bool) {
+    fn begin(&mut self, origin: Pixels, layout: DragLayout, touch: bool) {
         self.grab = None;
         self.grab = Some(Grab {
+            layout,
             origin,
-            start: self.position(limits),
+            start: self.position(layout.limits),
             preview: None,
             touch,
         });
@@ -108,17 +121,17 @@ pub struct GlassSplitView {
 }
 
 impl GlassSplitView {
-    /// Arrange left and right panes with a vertical divider.
+    /// Arrange leading and trailing panes with a vertical divider.
     pub fn horizontal(
         id: impl Into<ElementId>,
-        left: impl IntoElement,
-        right: impl IntoElement,
+        leading: impl IntoElement,
+        trailing: impl IntoElement,
     ) -> Self {
         Self {
             id: id.into(),
             axis: Axis::Horizontal,
-            first: left.into_any_element(),
-            second: right.into_any_element(),
+            first: leading.into_any_element(),
+            second: trailing.into_any_element(),
             limits: Limits {
                 first: px(0.),
                 second: px(0.),
@@ -141,6 +154,14 @@ impl GlassSplitView {
             axis: Axis::Vertical,
             ..Self::horizontal(id, top, bottom)
         }
+    }
+
+    /// Place the leading pane on the right for right-to-left layouts.
+    /// Vertical splits keep their top-to-bottom order. Changing direction
+    /// preserves the committed size and discards an unfinished drag.
+    pub fn layout_direction(mut self, direction: GlassLayoutDirection) -> Self {
+        self.reverse = self.axis == Axis::Horizontal && direction.is_rtl();
+        self
     }
 
     /// Reserve minimum sizes along the split axis. A parent smaller than
@@ -209,10 +230,23 @@ impl RenderOnce for GlassSplitView {
                 focus,
                 preferred: initial,
                 span: px(0.),
+                offset: px(0.),
                 grab: None,
                 keyboard: true,
             }
         });
+        let layout = DragLayout {
+            axis,
+            reverse,
+            limits,
+        };
+        if state
+            .read(cx)
+            .grab
+            .is_some_and(|grab| grab.layout != layout)
+        {
+            state.update(cx, |s, cx| s.end(cx));
+        }
         let s = state.read(cx);
         let focus = s.focus.clone();
         let focused = s.keyboard && focus.is_focused(w) && w.is_window_active();
@@ -278,11 +312,16 @@ impl RenderOnce for GlassSplitView {
             |_, _, _| (),
             move |bounds: Bounds<Pixels>, _, w, cx| {
                 let span = bounds.size.along(axis);
-                if tracking.read(cx).span != span {
+                let offset = bounds.origin.along(axis);
+                let current = tracking.read(cx);
+                if current.span != span || current.offset != offset {
                     tracking.update(cx, |s, cx| {
-                        s.grab = None;
-                        s.span = span;
-                        cx.notify();
+                        s.offset = offset;
+                        // Scrolling an idle divider needs no extra frame.
+                        if s.span != span || s.grab.is_some() {
+                            s.span = span;
+                            s.end(cx);
+                        }
                     });
                 }
                 w.on_mouse_event(move |e: &MouseMoveEvent, phase, w, cx| {
@@ -416,7 +455,7 @@ impl RenderOnce for GlassSplitView {
                                 Drag::Start { origin, .. } => {
                                     crate::focus::focus(&touch_focus, w, cx);
                                     target.update(cx, |s, cx| {
-                                        s.begin(origin, limits, true);
+                                        s.begin(origin, layout, true);
                                         cx.notify();
                                     });
                                 }
@@ -495,7 +534,7 @@ impl RenderOnce for GlassSplitView {
                 }
                 crate::focus::focus(&focus, w, cx);
                 pressed.update(cx, |s, cx| {
-                    s.begin(e.position.along(axis), limits, false);
+                    s.begin(e.position.along(axis), layout, false);
                     cx.notify();
                 });
                 cx.stop_propagation();

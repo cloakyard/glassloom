@@ -1,10 +1,10 @@
-//! A resizable sidebar and a preview with a second divider.
+//! A resizable sidebar and a preview with a second divider. Press R to mirror the sidebar.
 #[path = "splits/scene.rs"]
 mod scene;
 use glassloom::{
-    GlassButton, GlassLayers, GlassMaterial, GlassSplitView, GlassSurface,
+    GlassButton, GlassLayers, GlassLayoutDirection, GlassMaterial, GlassSplitView, GlassSurface,
     gpui::{
-        App, Application, Bounds, Context, FocusHandle, Render, Window, WindowBounds,
+        App, Application, Bounds, Context, FocusHandle, KeyDownEvent, Render, Window, WindowBounds,
         WindowOptions, div, prelude::*, px, rgb, size,
     },
 };
@@ -12,9 +12,10 @@ use glassloom::{
 struct Example {
     root: FocusHandle,
     study: bool,
+    rtl: bool,
 }
 impl Render for Example {
-    fn render(&mut self, w: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let content = if self.study {
             scene::study(w)
         } else {
@@ -48,6 +49,11 @@ impl Render for Example {
                 .label("Preview height");
             div().size_full().child(
                 GlassSplitView::horizontal("workspace", pane("Library", 0x182940), detail)
+                    .layout_direction(if self.rtl {
+                        GlassLayoutDirection::RightToLeft
+                    } else {
+                        GlassLayoutDirection::LeftToRight
+                    })
                     .initial_size(px(170.))
                     .minimums(px(100.), px(180.))
                     .label("Library width"),
@@ -56,6 +62,13 @@ impl Render for Example {
         content
             .track_focus(&self.root)
             .on_key_down(GlassButton::handle_tab)
+            .on_key_down(cx.listener(|s, e: &KeyDownEvent, _, cx| {
+                if !s.study && e.keystroke.key == "r" && e.keystroke.modifiers == Default::default()
+                {
+                    s.rtl = !s.rtl;
+                    cx.notify();
+                }
+            }))
     }
 }
 fn main() {
@@ -86,7 +99,11 @@ fn main() {
                 window.focus(&root, cx);
                 #[cfg(not(gpui_accesskit))]
                 window.focus(&root);
-                cx.new(|_| Example { root, study })
+                cx.new(|_| Example {
+                    root,
+                    study,
+                    rtl: false,
+                })
             },
         );
         #[cfg(gpui_accesskit)]
