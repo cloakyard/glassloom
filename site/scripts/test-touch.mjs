@@ -6,11 +6,11 @@ const url = name => new URL("/showcase/"+name+"/",process.env.SITE_URL || "http:
 
 // Deliver the same contact IDs and interruptions on all three engines, then
 // compare with a separate Chromium touchscreen run through browser input.
-async function gesture(target, from, to, finish = "release") {
-  await target.evaluate((el,{from,to,finish}) => {
+async function gesture(target, from, to, finish = "release", pointerType = "touch") {
+  await target.evaluate((el,{from,to,finish,pointerType}) => {
     const r = el.getBoundingClientRect();
     const point = (type, fraction, extra = {}) => el.dispatchEvent(new PointerEvent(type,{
-      bubbles:true,cancelable:true,pointerType:"touch",pointerId:41,isPrimary:true,
+      bubbles:true,cancelable:true,pointerType,pointerId:41,isPrimary:true,
       clientX:r.left+fraction*r.width,clientY:r.top+r.height*.5,...extra,
     }));
     if (finish === "late") {
@@ -28,7 +28,7 @@ async function gesture(target, from, to, finish = "release") {
     if (finish === "resize") window.dispatchEvent(new Event("resize"));
     if (finish === "reverse") point("pointermove",from);
     point("pointerup",finish === "reverse" ? from : to);
-  },{from,to,finish});
+  },{from,to,finish,pointerType});
 }
 
 async function slider(page) {
@@ -75,7 +75,11 @@ async function slider(page) {
   await gesture(volume,1,.2,"late");
   assert.deepEqual(await events(),["input 1","change 1"]);
   assert.equal(await volume.inputValue(),"1");
-  return {tap:80,cancelled,ends:[0,100],mirroredKey:90,mouse:50,handedToKey:70,confirmedLimit:100};
+  await gesture(volume,1,.2,"lost","pen");
+  assert.deepEqual(await events(),["input 0.2","input 1"]);
+  await gesture(volume,1,.4,"release","pen");
+  assert.deepEqual(await events(),["input 0.4","change 0.4"]);
+  return {tap:80,cancelled,ends:[0,100],mirroredKey:90,mouse:50,handedToKey:70,confirmedLimit:100,pen:40};
 }
 
 async function calendar(page) {
@@ -201,13 +205,38 @@ async function touchscreen(browser, errors) {
     assert.equal(await volume.inputValue(),"0.3");
     assert.deepEqual(await page.evaluate(() => window.commits),["0.8","0.3"]);
 
+    // Use browser pen input, including a new primary pointer while a
+    // finger is still down. The old touch must not move the native thumb.
+    const pen = (type,fraction) => {
+      const {x,y} = point(fraction);
+      const move = type === "mouseMoved", up = type === "mouseReleased";
+      return session.send("Input.dispatchMouseEvent",{type,x,y,pointerType:"pen",force:up ? 0 : .5,
+        button:move ? "none" : "left",buttons:up ? 0 : 1,clickCount:move ? 0 : 1});
+    };
+    await pen("mousePressed",.3);
+    await pen("mouseMoved",.8);
+    assert.equal(await volume.inputValue(),"0.8");
+    await pen("mouseReleased",.8);
+    await send("touchStart",point(.8));
+    await send("touchMove",point(.2));
+    await page.waitForFunction(() => document.querySelector("#volume").value === "0.2");
+    await pen("mousePressed",.8);
+    await pen("mouseMoved",.4);
+    await pen("mouseReleased",.4);
+    assert.equal(await volume.inputValue(),"0.4");
+    await send("touchMove",point(.95));
+    await send("touchEnd");
+    assert.equal(await volume.inputValue(),"0.4");
+    await page.mouse.click(point(.5).x,point(.5).y);
+    assert.equal(await volume.inputValue(),"0.5");
     const top = await page.evaluate(() => scrollY);
     await send("touchStart",point(.15));
     for (const dy of [-18,-56,-106,-155]) await send("touchMove",point(.15,dy));
     await send("touchEnd");
     await page.waitForFunction(y => scrollY > y+20,top);
-    assert.equal(await volume.inputValue(),"0.3");
-    assert.deepEqual(await page.evaluate(() => window.commits),["0.8","0.3"]);
+    assert.equal(await volume.inputValue(),"0.5");
+    const sliderCommits = await page.evaluate(() => window.commits.map(value => Math.round(value*100)));
+    assert.deepEqual(sliderCommits,[80,30,80,40,50]);
 
     await page.goto(url("almanac"));
     const panel = page.locator("#arrival");
@@ -230,7 +259,7 @@ async function touchscreen(browser, errors) {
     await page.waitForFunction(y => scrollY > y+20,initial);
     assert.equal(await page.locator("#arrival-date").innerText(),"2024-02-29");
     assert.equal(await panel.locator('[tabindex="0"]').getAttribute("data-date"),"2024-02-29");
-    return {sliderCommits:[80,30],scrollPreserved:true,month:"2024-02",selected:"2024-02-29",
+    return {sliderCommits,penTookOver:true,scrollPreserved:true,month:"2024-02",selected:"2024-02-29",
       interruptions:["second","cancel"]};
   } finally { await page.close(); }
 }

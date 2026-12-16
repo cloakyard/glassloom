@@ -1,14 +1,14 @@
 import {bindContact} from "./contact.mjs";
 
-// The native range retains labels, focus, keyboard, mouse and pen handling.
-// Touch previews use its own range/step sanitization, including decimal steps.
+// The native range retains labels, focus, keyboard and ordinary mouse handling.
+// Finger and pen previews use its own range/step sanitization, including decimal steps.
 export function mountTouchSlider(field, {inset = 8} = {}) {
   if (field.tagName !== "INPUT" || field.type !== "range") throw new TypeError("Expected a range input");
   if (!Number.isFinite(inset) || inset < 0) throw new RangeError("Invalid thumb inset");
   const events = new AbortController(), {signal} = events;
   const original = field.style.touchAction, win = field.ownerDocument.defaultView;
   field.style.touchAction = "pan-y pinch-zoom";
-  let start, preview, low, high, left, span, rtl, offset;
+  let start, preview, low, high, left, span, rtl, offset, finger;
   const notify = name => field.dispatchEvent(new win.Event(name, {bubbles:true}));
   function write(value) {
     const previous = field.value;
@@ -60,13 +60,15 @@ export function mountTouchSlider(field, {inset = 8} = {}) {
     event.stopImmediatePropagation();
     field.value = preview;
   },{signal,capture:true});
-  field.addEventListener("pointerdown",event => {
-    if (event.pointerType !== "touch") reset();
-  },{signal});
   const cancel = bindContact(field, {
-    signal, capture:false,
+    signal,
     begin(event) {
-      if (event.pointerType !== "touch" || field.matches(":disabled")) return false;
+      // On hybrid devices native pen dragging can stop at the down point.
+      // Keep filtering compatibility events from a displaced finger until
+      // it actually lifts, even if the new pointer has already finished.
+      finger = event.pointerType === "touch";
+      if (!finger && event.pointerType !== "pen" && !(touching && event.pointerType === "mouse")) return false;
+      if (field.matches(":disabled")) return false;
       const box = field.getBoundingClientRect();
       low = field.min === "" ? 0 : Number(field.min);
       high = field.max === "" ? 100 : Number(field.max);
@@ -85,14 +87,14 @@ export function mountTouchSlider(field, {inset = 8} = {}) {
     },
     move({axis},event) {
       if (field.matches(":disabled") || field.value !== preview) return cancel();
-      if (axis === "x") write(position(event.clientX)-offset);
+      if (!finger || axis === "x") write(position(event.clientX)-offset);
     },
     end({axis},event) {
-      if (field.matches(":disabled") || field.value !== preview || axis === "y") {
+      if (field.matches(":disabled") || field.value !== preview || (finger && axis === "y")) {
         restore();
         return false;
       }
-      if (!axis) write(position(event.clientX));
+      if (finger && !axis) write(position(event.clientX));
       const changed = field.value !== start;
       start = undefined;
       if (changed) notify("change");

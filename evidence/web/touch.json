@@ -17,7 +17,8 @@
       "mirroredKey": 90,
       "mouse": 50,
       "handedToKey": 70,
-      "confirmedLimit": 100
+      "confirmedLimit": 100,
+      "pen": 40
     },
     "calendar": {
       "cell": [
@@ -65,8 +66,12 @@
     "emulated": {
       "sliderCommits": [
         80,
-        30
+        30,
+        80,
+        40,
+        50
       ],
+      "penTookOver": true,
       "scrollPreserved": true,
       "month": "2024-02",
       "selected": "2024-02-29",
@@ -94,7 +99,8 @@
       "mirroredKey": 90,
       "mouse": 50,
       "handedToKey": 70,
-      "confirmedLimit": 100
+      "confirmedLimit": 100,
+      "pen": 40
     },
     "calendar": {
       "cell": [
@@ -152,7 +158,8 @@
       "mirroredKey": 90,
       "mouse": 50,
       "handedToKey": 70,
-      "confirmedLimit": 100
+      "confirmedLimit": 100,
+      "pen": 40
     },
     "calendar": {
       "cell": [
