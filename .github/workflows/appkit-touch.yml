@@ -8,6 +8,10 @@ on:
       - '.github/workflows/appkit-touch.yml'
       - 'crates/glassloom/examples/ranges.rs'
       - 'crates/glassloom/examples/switch.rs'
+      - 'crates/glassloom/examples/scroll_bars.rs'
+      - 'crates/glassloom/examples/scroll_bars/**'
+      - 'scripts/compare-split-access'
+      - 'reference/interaction/SplitAX.swift'
       - 'crates/glassloom/examples/splits.rs'
       - 'crates/glassloom/examples/splits/**'
       - 'crates/glassloom/src/**'
@@ -46,6 +50,14 @@ jobs:
           key: macos-26-menu-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'patches/*.rs') }}
       - name: Replay direct contact samples in the AppKit control windows
         run: scripts/compare-touch-appkit
+      - name: Drive nested dividers and the inspector from a separate accessibility client
+        run: scripts/compare-split-access
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: split-access
+          path: target/split-access/
+          if-no-files-found: warn
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""Use the system Accessibility API to drive nested and mirrored dividers."""
+import argparse
+import json
+import os
+from pathlib import Path
+import platform
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+ARCHIVE = ROOT / "evidence/interaction/splits/macos/accessibility"
+COLUMN, ROW, PANEL = "Library width", "Preview height", "Resize inspector"
+
+
+def step(name, action, values, focus=None, target="", value=None):
+    return dict(step=name, action=action, target=target, value=value), values, focus
+
+
+NESTED = [
+    step("initial", "initial", (170, 239.5)),
+    step("outer-focus", "focus", (170, 239.5), COLUMN, COLUMN),
+    step("grow", "inc", (178, 239.5), COLUMN, COLUMN),
+    step("shrink", "dec", (170, 239.5), COLUMN, COLUMN),
+    step("outer-key", "right", (178, 239.5), COLUMN),
+    step("outer-max", "set", (539, 239.5), COLUMN, COLUMN, 800),
+    step("outer-min", "set", (100, 239.5), COLUMN, COLUMN, -10),
+    step("inner-focus", "focus", (100, 239.5), ROW, ROW),
+    step("inner-grow", "inc", (100, 247.5), ROW, ROW),
+    step("inner-key", "up", (100, 239.5), ROW),
+    step("wrong-axis", "right", (100, 239.5), ROW),
+    step("inner-max", "set", (100, 419), ROW, ROW, 500),
+    step("inner-min", "set", (100, 100), ROW, ROW, 20),
+    step("outer-unfocused", "set", (201, 100), ROW, COLUMN, 201),
+    step("restore-inner", "set", (201, 239.5), ROW, ROW, 239.5),
+    step("return-focus", "focus", (201, 239.5), COLUMN, COLUMN),
+]
+INSPECTOR = [
+    step("closed", "initial", ()),
+    step("open", "open", (200,), target="Details"),
+    step("focus", "focus", (200,), PANEL, PANEL),
+    step("grow-right-panel", "inc", (208,), PANEL, PANEL),
+    step("move-right", "right", (200,), PANEL),
+    step("max", "set", (280,), PANEL, PANEL, 350),
+    step("constrained", "resize", (199,), PANEL, value=360),
+    step("restored", "resize", (280,), PANEL, value=720),
+    step("mirror", "r", (280,), PANEL),
+    step("move-left", "left", (272,), PANEL),
+    step("grow-left-panel", "inc", (280,), PANEL, PANEL),
+    step("min", "set", (164,), PANEL, PANEL, 30),
+    step("saved", "set", (219,), PANEL, PANEL, 219),
+    step("dismiss", "escape", ()),
+    step("reopen", "open", (219,), target="Details"),
+    step("refocus", "focus", (219,), PANEL, PANEL),
+    step("unmirror", "r", (219,), PANEL),
+    step("move-again", "left", (227,), PANEL),
+]
+CASES = {"splits": NESTED, "scroll_bars": INSPECTOR}
+
+
+def verify(example, rows):
+    cases = CASES[example]
+    if [r["step"] for r in rows] != [s["step"] for s, _, _ in cases]:
+        raise ValueError((example, "unexpected sequence"))
+    previous = {}
+    mirrored = False
+    for (operation, expected, focus), row in zip(cases, rows):
+        if operation["action"] == "r":
+            mirrored = not mirrored
+        controls = row["controls"]
+        labels = (COLUMN, ROW) if example == "splits" else ((PANEL,) if expected else ())
+        if set(controls) != set(labels):
+            raise ValueError(("splitter names", row))
+        if focus and (row["focused"] != focus or
+                      [k for k in labels if controls[k]["AXFocused"]] != [focus]):
+            raise ValueError(("focus", row))
+        width = 360 if row["step"] == "constrained" else 720
+        if row["windowWidth"] != width:
+            raise ValueError(("window width", row))
+        changes = [(event["target"], event["event"]) for event in row["events"]]
+        if operation["action"] == "focus" and (focus, "AXFocusedUIElementChanged") not in changes:
+            raise ValueError(("focus notification", row))
+        for label, value in zip(labels, expected):
+            item = controls[label]
+            low, high = {COLUMN: (100, 539), ROW: (100, 419), PANEL: (164, min(280, width-161))}[label]
+            if (item["AXValue"], item["AXMinValue"], item["AXMaxValue"]) != (value, low, high):
+                raise ValueError(("range", label, value, row))
+            if not (item["AXEnabled"] and item["writable"] and
+                    {"AXIncrement", "AXDecrement"}.issubset(item["actions"])):
+                raise ValueError(("adjustment actions", row))
+            if label in previous:
+                notified = (label, "AXValueChanged") in changes
+                if notified != (previous[label]["AXValue"] != value):
+                    raise ValueError(("value notification", row))
+            x, y, w, h = item["rect"]
+            if label == ROW:
+                outer = controls[COLUMN]["rect"]
+                desired = (expected[0]+1, outer[1]+value-4, width-expected[0]-1, 7)
+            else:
+                offset = width-value-4 if label == PANEL and not mirrored else value-4
+                desired = (offset, y, 7, 400 if label == PANEL else 480)
+            orientation = "AXHorizontalOrientation" if label == ROW else "AXVerticalOrientation"
+            if item["AXOrientation"] != orientation or any(abs(a-b) > 1 for a, b in zip((x, y, w, h), desired)):
+                raise ValueError(("divider frame", desired, row))
+        previous = controls
+    print(example, len(rows), "external AX states matched")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check-recorded", action="store_true")
+    args = parser.parse_args()
+    os.chdir(ROOT)
+    if args.check_recorded:
+        for name in CASES:
+            verify(name, json.loads((ARCHIVE / f"{name}.json").read_text()))
+        return
+    out = ROOT / "target/split-access"
+    out.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["scripts/prepare"], check=True)
+    subprocess.run(["cargo", "build", "--locked", "-p", "glassloom", "--example", "splits",
+                    "--example", "scroll_bars"], check=True)
+    with tempfile.TemporaryDirectory() as scratch:
+        client = Path(scratch) / "split-ax"
+        subprocess.run(["xcrun", "swiftc", "reference/interaction/SplitAX.swift", "-o", client], check=True)
+        plan = Path(scratch) / "input.json"
+        for name, cases in CASES.items():
+            plan.write_text(json.dumps([item for item, _, _ in cases]))
+            subprocess.run([client, f"target/debug/examples/{name}", plan, out / f"{name}.json"],
+                           check=True, timeout=60)
+    for name in CASES:
+        verify(name, json.loads((out / f"{name}.json").read_text()))
+    metadata = dict(macOS=platform.mac_ver()[0], arch=platform.machine(), run=os.getenv("GITHUB_RUN_ID"),
+                    revision=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip())
+    (out / "environment.json").write_text(json.dumps(metadata, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    main()
