@@ -1,7 +1,7 @@
 //! A single-line platform input handler and a keyboard-driven search toolbar.
 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
 mod mac;
-use crate::editor::{EditCommand, Editor, Layout, impl_input};
+use crate::editor::{EditCommand, Editor, Layout, contact, impl_input};
 use crate::{GlassMaterial, GlassSurface, focus::focus};
 use gpui::{
     App, Context, EventEmitter, FocusHandle, Focusable, FontWeight, KeyDownEvent, MouseButton,
@@ -31,6 +31,7 @@ pub struct GlassSearch {
     editor: Editor,
     layout: Layout,
     dragging: bool,
+    contact: contact::Selection,
     presented: bool,
     scopes: Vec<SharedString>,
     scope: usize,
@@ -58,6 +59,7 @@ impl GlassSearch {
         .detach();
         cx.on_blur(&focus, w, |s, w, cx| {
             s.presented = false;
+            s.contact.interrupt();
             s.dragging = false;
             s.editor.break_group();
             s.close_options();
@@ -71,6 +73,7 @@ impl GlassSearch {
             editor: Editor::new(false),
             layout: Default::default(),
             dragging: false,
+            contact: Default::default(),
             presented: false,
             scopes: Vec::new(),
             scope: 0,
@@ -106,6 +109,7 @@ impl GlassSearch {
         self.presented
     }
     pub fn set_query(&mut self, text: &str, cx: &mut Context<Self>) {
+        self.contact.interrupt();
         self.editor.reset(text);
         self.close_options();
         cx.notify();
@@ -123,6 +127,7 @@ impl GlassSearch {
     }
     /// Recompute suggestions after a change in the host's data.
     pub fn refresh(&mut self, cx: &mut Context<Self>) {
+        self.contact.interrupt();
         self.close_options();
         if self.presented
             && !self.query().is_empty()
@@ -346,6 +351,18 @@ impl GlassSearch {
     }
 }
 
+impl contact::TextTarget for GlassSearch {
+    const MASKED: bool = false;
+    fn parts(&mut self) -> (&mut Editor, &Layout) {
+        (&mut self.editor, &self.layout)
+    }
+    fn begin_selection(&mut self, w: &mut Window, cx: &mut Context<Self>) {
+        self.present(w, cx);
+        self.dragging = false;
+        self.cursor = None;
+    }
+}
+
 impl_input!(GlassSearch, false);
 
 fn magnifier(diameter: f32, color: gpui::Hsla) -> impl IntoElement {
@@ -535,9 +552,12 @@ impl GlassSearch {
                 div()
                     .flex_1()
                     .min_w(px(0.))
-                    .h(px(19.))
-                    .overflow_hidden()
-                    .child(label),
+                    .relative()
+                    .h(height)
+                    .flex()
+                    .items_center()
+                    .child(div().w_full().h(px(19.)).overflow_hidden().child(label))
+                    .child(self.contact.layer(cx.weak_entity())),
             )
             .when(!empty && width >= px(72.), |d| {
                 d.child(
@@ -584,6 +604,7 @@ impl GlassSearch {
                     (Action::SetTextSelection, Some(ActionData::SetTextSelection(range))) => {
                         let _ = owner.update(cx, |search, cx| {
                             if search.editor.select_windows_text(range) {
+                                search.contact.interrupt();
                                 cx.notify();
                             }
                         });
@@ -608,6 +629,7 @@ impl GlassSearch {
                     .accessible(field, move |text, anchor, head, cx| {
                         let _ = owner.update(cx, |search, cx| {
                             if search.editor.apply_selection(text, anchor, head) {
+                                search.contact.interrupt();
                                 cx.notify();
                             }
                         });

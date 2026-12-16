@@ -10,6 +10,7 @@ use unicode_segmentation::UnicodeSegmentation;
 #[cfg(gpui_accesskit)]
 mod accessibility;
 mod commands;
+pub(crate) mod contact;
 mod document;
 mod format;
 pub(crate) use commands::EditCommand;
@@ -578,8 +579,10 @@ macro_rules! impl_input {
                 _: &mut Window,
                 cx: &mut Context<Self>,
             ) {
-                self.editor.select(self.editor.bytes(range));
-                cx.notify();
+                if self.editor.marked.is_none() {
+                    self.editor.select(self.editor.bytes(range));
+                    self.refresh(cx);
+                }
             }
         }
     };

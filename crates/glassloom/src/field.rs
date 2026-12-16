@@ -1,5 +1,7 @@
 //! Styled documents and single-line fields. Masking limits disclosure in rendering and editing.
 //! It does not provide OS secure keyboard entry or protected memory.
+use crate::editor::contact;
+
 use crate::{
     GlassSurface, GlassTextEditorMetrics, GlassTextFormattingCommand,
     editor::{Document, EditCommand, Editor, Layout, impl_input},
@@ -105,6 +107,7 @@ pub struct GlassField<const MASKED: bool, const MULTILINE: bool = false> {
     pointer_focus: bool,
     was_focused: bool,
     dragging: bool,
+    contact: contact::Selection,
 }
 
 impl<const L: bool> GlassField<false, L> {
@@ -122,6 +125,7 @@ impl GlassTextEditor {
     /// Reflow without replacing the note, selection or undo history.
     /// Pass None to restore automatic padding for the current shape.
     pub fn set_metrics(&mut self, metrics: Option<GlassTextEditorMetrics>, cx: &mut Context<Self>) {
+        self.contact.interrupt();
         self.metrics = metrics;
         cx.notify();
     }
@@ -224,6 +228,7 @@ impl<const M: bool, const L: bool> GlassField<M, L> {
     pub fn new(prompt: impl Into<SharedString>, w: &mut Window, cx: &mut Context<Self>) -> Self {
         let focus = cx.focus_handle().tab_stop(true);
         cx.on_blur(&focus, w, |field, _, cx| {
+            field.contact.interrupt();
             field.was_focused = false;
             field.pointer_focus = false;
             field.dragging = false;
@@ -250,6 +255,7 @@ impl<const M: bool, const L: bool> GlassField<M, L> {
             pointer_focus: false,
             was_focused: false,
             dragging: false,
+            contact: Default::default(),
         }
     }
     pub fn border_shape(mut self, shape: GlassTextInputBorderShape) -> Self {
@@ -279,6 +285,7 @@ impl<const M: bool, const L: bool> GlassField<M, L> {
         self
     }
     pub fn set_text(&mut self, text: &str, cx: &mut Context<Self>) {
+        self.contact.interrupt();
         self.editor.reset(text);
         cx.notify();
     }
@@ -296,6 +303,7 @@ impl<const M: bool, const L: bool> GlassField<M, L> {
         self.refresh(cx);
     }
     fn refresh(&mut self, cx: &mut Context<Self>) {
+        self.contact.interrupt();
         if let Some(d) = &self.editor.document {
             d.reveal();
         }
@@ -307,11 +315,7 @@ impl<const M: bool, const L: bool> GlassField<M, L> {
     }
 
     fn pointer_index(&self, p: gpui::Point<Pixels>) -> Option<usize> {
-        if let Some(doc) = &self.editor.document {
-            doc.pointer(&self.editor.text, p)
-        } else {
-            self.editor.index(&self.layout, p, M)
-        }
+        self.editor.pointer_index(&self.layout, p, M)
     }
     fn key(&mut self, event: &KeyDownEvent, w: &mut Window, cx: &mut Context<Self>) {
         let key = event.keystroke.key.as_str();
@@ -439,6 +443,18 @@ impl<const M: bool, const L: bool> GlassField<M, L> {
     }
 }
 
+impl<const M: bool, const L: bool> contact::TextTarget for GlassField<M, L> {
+    const MASKED: bool = M;
+    fn parts(&mut self) -> (&mut Editor, &Layout) {
+        (&mut self.editor, &self.layout)
+    }
+    fn begin_selection(&mut self, w: &mut Window, cx: &mut Context<Self>) {
+        self.pointer_focus = !self.focus.is_focused(w);
+        self.dragging = false;
+        focus(&self.focus, w, cx);
+    }
+}
+
 impl_input!(GlassTextField, false);
 impl_input!(GlassTextEditor, false);
 impl_input!(GlassSecureField, true);
@@ -531,6 +547,9 @@ where
             .on_mouse_down(
                 MouseButton::Left,
                 cx.listener(|field, e: &MouseDownEvent, w, cx| {
+                    if w.is_touch_tap() {
+                        return;
+                    }
                     field.pointer_focus = !field.focus.is_focused(w);
                     focus(&field.focus, w, cx);
                     field.dragging = e.click_count == 1;
@@ -567,7 +586,8 @@ where
                     })
                     .overflow_hidden()
                     .child(label),
-            );
+            )
+            .child(self.contact.layer(cx.weak_entity()));
         let field = if L {
             let scroll = cx.listener(move |field: &mut Self, e: &Wheel, _, cx| {
                 let delta = e.delta.pixel_delta(metrics.line_height);
@@ -623,12 +643,14 @@ where
                     (Action::SetTextSelection, Some(ActionData::SetTextSelection(range))) if !M => {
                         let _ = owner.update(cx, |field, cx| {
                             if field.editor.select_windows_text(range) {
+                                field.contact.interrupt();
                                 cx.notify();
                             }
                         });
                     }
                     (Action::SetValue, Some(ActionData::Value(text))) if !M => {
                         let _ = owner.update(cx, |field, cx| {
+                            field.contact.interrupt();
                             field.editor.replace_windows_value(&text);
                             cx.notify();
                         });
