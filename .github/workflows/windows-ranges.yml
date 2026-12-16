@@ -11,6 +11,7 @@ on:
       - 'ports/windows/components.py'
       - 'ports/windows/ranges.py'
       - 'ports/windows/ranges_touch.py'
+      - 'ports/windows/touch_input.py'
       - 'crates/glassloom/tests/windows_touch.rs'
       - 'ports/windows/desktop.py'
       - 'ports/windows/appearance.py'
