@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import runpy
+import shutil
 import tempfile
 import tomllib
 import unittest
@@ -47,21 +48,40 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(linux_deps["ashpd"], tomllib.loads(port)["dependencies"]["ashpd"])
         self.assertEqual(linux_deps["gpui_modern"]["package"], core)
 
-    def test_only_development_can_update_the_copied_release_lock(self):
+    @unittest.skipUnless(shutil.which("cargo"), "requires Cargo")
+    def test_development_resolves_new_compatible_crates_without_changing_release(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            lock = root / "original.lock"
-            lock.write_text("reviewed")
-            for development in (False, True):
-                with patch("subprocess.run") as run:
-                    check["prepare_lock"](root, lock, development)
-                    if development:
-                        run.assert_called_once_with(("cargo", "update", "--workspace"), cwd=root, check=True)
-                    else:
-                        run.assert_not_called()
-                self.assertEqual((root / "Cargo.lock").read_text(), "reviewed")
-                (root / "Cargo.lock").write_text("development")
-                self.assertEqual(lock.read_text(), "reviewed")
+            (root / "src").mkdir()
+            (root / "src/lib.rs").touch()
+            (root / "Cargo.toml").write_text(
+                '[package]\nname = "consumer"\nversion = "0.1.0"\nedition = "2021"\n'
+                '[dependencies]\nlens = "1"\n')
+            # Use a local directory registry so real Cargo resolution runs offline.
+            (root / ".cargo").mkdir()
+            (root / ".cargo/config.toml").write_text(
+                '[source.crates-io]\nreplace-with = "local"\n[source.local]\ndirectory = "vendor"\n')
+
+            def add_version(version):
+                crate = root / "vendor" / ("lens-" + version)
+                (crate / "src").mkdir(parents=True)
+                (crate / "src/lib.rs").touch()
+                (crate / "Cargo.toml").write_text(f'[package]\nname = "lens"\nversion = "{version}"\n')
+                (crate / ".cargo-checksum.json").write_text('{"files": {}, "package": null}')
+
+            lock = root / "Cargo.lock"
+            reviewed = root / "reviewed.lock"
+            add_version("1.0.0")
+            check["prepare_lock"](root, reviewed, False)
+            lock.rename(reviewed)
+            original = reviewed.read_bytes()
+            add_version("1.1.0")
+            add_version("2.0.0")
+            for development, expected in [(True, "1.1.0"), (False, "1.0.0")]:
+                check["prepare_lock"](root, reviewed, development)
+                packages = tomllib.loads(lock.read_text())["package"]
+                self.assertEqual([p["version"] for p in packages if p["name"] == "lens"], [expected])
+                self.assertEqual(reviewed.read_bytes(), original)
 
     def test_each_target_gets_one_gpui_revision(self):
         self.assertEqual(self.graph(package(desktop)), 2)

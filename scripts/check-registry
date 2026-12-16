@@ -260,14 +260,12 @@ def consumer(work, index, version, names, linux):
 
 
 def prepare_lock(work, lock, development):
-    if not lock.exists():
+    # A development rehearsal should exercise the newest compatible crates.
+    # Only reproducing a release should inherit the reviewed versions.
+    if development or not lock.exists():
         run(work, "cargo", "generate-lockfile")
-        return
-    shutil.copy(lock, work / "Cargo.lock")
-    if development:
-        # Keep the reviewed pins wherever the development manifests allow.
-        # Only the disposable workspace may resolve changed dependencies.
-        run(work, "cargo", "update", "--workspace")
+    else:
+        shutil.copy(lock, work / "Cargo.lock")
 
 
 def package(inputs, archives, candidate=None, development=False):
@@ -275,10 +273,7 @@ def package(inputs, archives, candidate=None, development=False):
         work = Path(folder).resolve()
         version, names = stage(work, inputs)
         lock = ROOT / "release" / version / "Cargo.lock"
-        if candidate:
-            prepare_lock(work, lock, development)
-        else:
-            run(work, "cargo", "generate-lockfile")
+        prepare_lock(work, lock, development or candidate is None)
         run(work, "cargo", "package", "--registry", "crates-io", "--locked", "--workspace", "--no-verify")
         shutil.copytree(work / "target/package/tmp-registry", archives, dirs_exist_ok=True)
         (archives / "packages.json").write_text(json.dumps({"version": version, "names": names}))
@@ -386,7 +381,10 @@ def main(mode, existing_archives=None):
 
 
 if __name__ == "__main__":
+    # Cargo puts the temporary registry in the build directory. Keep it
+    # beside each package or publish target, even with a shared build cache.
     os.environ.pop("CARGO_TARGET_DIR", None)
+    os.environ.pop("CARGO_BUILD_BUILD_DIR", None)
     if platform.system() == "Darwin" and (sys.argv[1:2] in ([], ["macos"], ["prepare"], ["public"])) and sys.version_info < (3, 11):
         # System Python on macOS may predate tomllib. Docker supplies its own
         # interpreter for the linux and both modes.
