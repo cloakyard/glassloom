@@ -36,6 +36,7 @@ on:
       - 'patches/gpui-0.2.2-touch-momentum.patch'
       - 'patches/touch_momentum.rs'
       - 'patches/touch_scroll.rs'
+      - 'patches/touch_route.rs'
       - 'crates/glassloom/examples/menu.rs'
       - 'crates/glassloom/examples/calendar.rs'
       - 'scripts/calendar_touch.py'

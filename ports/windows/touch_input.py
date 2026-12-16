@@ -1,7 +1,10 @@
 """Win32 direct touch injection for an unobscured example window."""
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 import ctypes
 from ctypes import wintypes as w
 from functools import cache
+from threading import Event
 import time
 
 
@@ -95,6 +98,31 @@ class Finger:
         if slot in self.active:
             # An UP must repeat the last screen position exactly.
             self.send(slot, UP | (CANCELLED if cancel else 0), self.active[slot], delay=delay)
+
+    @contextmanager
+    def stationary(self):
+        """Hold live contacts in place during a blocking UIA or DWM read."""
+        if not self.active:
+            yield
+            return
+        stop = Event()
+
+        def update():
+            # Win32 expires an injected contact if its frames stop arriving.
+            # Reuse the last screen points and recheck foreground ownership.
+            slot, position = next(iter(self.active.items()))
+            while not stop.wait(.12):
+                self.send(slot, UPDATE | IN_RANGE | IN_CONTACT, position, delay=0)
+
+        # Only the worker injects during this scope. Join it before the
+        # caller can lift, cancel, or add a second finger.
+        with ThreadPoolExecutor(max_workers=1) as worker:
+            held = worker.submit(update)
+            try:
+                yield
+            finally:
+                stop.set()
+                held.result()
 
     def cancel_all(self):
         if self.active:

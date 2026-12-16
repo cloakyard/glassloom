@@ -14,8 +14,12 @@ from touch_input import Finger
 from window_pixels import client_image
 
 
-def observe(hwnd, out, size, read, check):
+def observe(hwnd, out, size, read, check, finger):
     def frame(stage):
+        with finger.stationary():
+            capture(stage)
+
+    def capture(stage):
         # The compositor and retained UIA providers may publish independently.
         deadline = time.monotonic() + 3
         while True:
@@ -46,7 +50,7 @@ def splits(exe, out):
             ranges.record(stage)
             return ranges.history[stage]
 
-        frame = observe(hwnd, out, (448, 352), read, check_split)
+        frame = observe(hwnd, out, (448, 352), read, check_split, finger)
         try:
             frame("initial")
             finger.move(250, 60)  # 26 px from the rule, beyond the extended grip
@@ -126,7 +130,7 @@ def switch(exe, out):
             finger.move(168, 100)
             finger.move(192, 100)
 
-        frame = observe(hwnd, out, (360, 200), read, check_switch)
+        frame = observe(hwnd, out, (360, 200), read, check_switch, finger)
         try:
             key(hwnd, ord("S"))  # reduced motion isolates preview position from spring timing
             frame("initial")
