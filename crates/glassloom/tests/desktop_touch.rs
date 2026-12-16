@@ -274,3 +274,73 @@ fn every_exit_from_pending_revokes_the_timer_before_a_reused_id() {
         contacts.cancel(|_| false);
     }
 }
+
+#[path = "../../../patches/touch_momentum.rs"]
+mod momentum;
+use momentum::Tracker;
+use std::time::{Duration, Instant};
+
+fn ms(t: u64) -> Duration {
+    Duration::from_millis(t)
+}
+
+#[test]
+fn coast_integrates_to_the_same_distance_at_60_and_120_hz_on_either_axis() {
+    for (axis, speed) in [(0, -1200.), (1, 1200.), (1, 18000.)] {
+        for hz in [60, 120] {
+            let mut tracker = Tracker::default();
+            let now = Instant::now();
+            tracker.begin(now);
+            let mut delta = [0.; 2];
+            delta[axis] = speed * 0.016;
+            for n in 1..=4 {
+                tracker.advance(now + ms(16 * n), delta);
+            }
+            let up = now + ms(72);
+            let mut fling = tracker.release(up).unwrap();
+            assert!(tracker.release(up).is_none());
+            let mut total = 0.;
+            let mut previous = f32::INFINITY;
+            for frame in 1..=4 * hz {
+                let (step, done) =
+                    fling.step(up + Duration::from_secs_f64(frame as f64 / hz as f64));
+                assert_eq!(step[1 - axis], 0.);
+                assert!(step[axis] * speed >= 0.);
+                assert!(step[axis].abs() <= previous);
+                previous = step[axis].abs();
+                total += step[axis];
+                if done {
+                    break;
+                }
+            }
+            let expected = (speed.abs().min(8000.) - 10.) / (-1000. * 0.998_f32.ln());
+            assert!((total.abs() - expected).abs() < 0.01);
+            assert_eq!(fling.step(up + ms(4001)), ([0.; 2], true));
+        }
+    }
+}
+
+#[test]
+fn a_pause_or_a_batch_with_no_measurable_time_cannot_start_a_fling() {
+    let mut tracker = Tracker::default();
+    let now = Instant::now();
+    for (move_at, distance, up) in [(16, 100., 57), (20, 0.9, 20), (0, 90., 0), (80, 90., 81)] {
+        tracker.begin(now);
+        tracker.advance(now + ms(move_at), [distance, 0.]);
+        assert!(tracker.release(now + ms(up)).is_none());
+    }
+}
+
+#[test]
+fn only_the_final_direction_coasts_and_a_suspended_window_never_jumps() {
+    let mut tracker = Tracker::default();
+    let now = Instant::now();
+    tracker.begin(now);
+    tracker.advance(now + ms(10), [0., -65.]);
+    tracker.advance(now + ms(20), [0., -30.]);
+    tracker.advance(now + ms(30), [0., 4.]);
+    let mut fling = tracker.release(now + ms(32)).unwrap();
+    let (step, done) = fling.step(now + ms(42));
+    assert!(!done && step[1] > 3.9 && step[1] < 4.);
+    assert_eq!(fling.step(now + ms(600)), ([0.; 2], true));
+}
