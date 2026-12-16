@@ -1,3 +1,4 @@
+import {bindContact} from "./contact.mjs";
 import {shapeLayer} from "./surface.mjs";
 
 // Compare civil days as canonical ISO strings. All arithmetic uses UTC,
@@ -108,6 +109,7 @@ function mountCalendar(host, options, multiple) {
     const desktop = state.size === "desktop", rtl = state.dir === "rtl";
     const disabled = blocked();
     const labels = state.labels ?? {};
+    grid.style.touchAction = state.swipe === false ? "" : "pan-y pinch-zoom";
     element.dir = state.dir;
     element.lang = state.locale;
     element.dataset.size = state.size;
@@ -151,7 +153,9 @@ function mountCalendar(host, options, multiple) {
         const button = make("button", "day");
         button.dataset.date = iso;
         button.setAttribute("aria-label", format.label.format(asDate(iso)));
-        button.textContent = format.number.format(asDate(iso));
+        const marker = make("span", "marker");
+        marker.textContent = format.number.format(asDate(iso));
+        button.append(marker);
         buttons.set(iso, button);
         return button;
       });
@@ -186,6 +190,7 @@ function mountCalendar(host, options, multiple) {
     const nextRange = availability(next);
     const wanted = reanchor ? seed : cursor;
     const date = nextRange.initial(wanted) ?? wanted;
+    cancelSwipe();
     const focused = element.contains(active());
     if (reanchor || cursor !== date) preferred = dayOf(date);
     cursor = date;
@@ -218,7 +223,7 @@ function mountCalendar(host, options, multiple) {
     if (event.target.closest("button:disabled")) event.preventDefault();
   }, {signal});
   grid.addEventListener("click", event => {
-    const iso = event.target.dataset.date;
+    const iso = event.target.closest("button")?.dataset.date;
     if (iso) choose(iso);
   }, {signal});
   grid.addEventListener("keydown", event => {
@@ -241,6 +246,36 @@ function mountCalendar(host, options, multiple) {
     event.preventDefault();
     if (target) navigate(target, paging);
   }, {signal});
+  // Paging never commits a day. Share the keyboard paging path, including
+  // preferred dates, skipped months, limits and mirrored navigation.
+  let pressedDay;
+  const cancelSwipe = bindContact(grid, {
+    signal, capture:false,
+    begin(event) {
+      if (event.pointerType !== "touch" || blocked()) return false;
+      pressedDay = event.target.closest("button:enabled");
+    },
+    move() {},
+    end({axis,dx,dy},event) {
+      // A browser can omit the compatibility click on the first tap after
+      // a swipe. Accept release in the original cell and consume that click.
+      if (!axis) {
+        const day = pressedDay;
+        pressedDay = null;
+        if (day && day.getRootNode().elementFromPoint(event.clientX,event.clientY)?.closest("button") === day) {
+          choose(day.dataset.date);
+        }
+        return false;
+      }
+      pressedDay = null;
+      if (state.swipe === false || axis !== "x" || Math.abs(dx) < Math.max(32, grid.clientWidth*.18) ||
+          Math.abs(dx) <= Math.abs(dy)) return;
+      const direction = (dx < 0) !== (state.dir === "rtl") ? 1 : -1;
+      const target = range.page(cursor, preferred, direction);
+      if (target) navigate(target,true);
+    },
+    cancel() { pressedDay = null; },
+  });
   update(options);
   host.append(element);
   return {element, update, get value() { return value(); }, get cursor() { return cursor; },

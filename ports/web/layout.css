@@ -338,6 +338,8 @@
   padding: .5em .75em; border: none; border-radius: 9px; background: transparent;
   color: inherit; font: inherit; cursor: pointer;
 }
+.gl-overflow[data-gl-touch] button[role^=menuitem] { min-height: 44px; }
+.gl-color-picker[data-gl-touch] :is(input,button) { min-height: 44px; }
 .gl-overflow [role^=menuitem]:disabled { color: GrayText; cursor: default; }
 .gl-overflow [role^=menuitem]:enabled:is(:hover, :focus) { background: Highlight; color: HighlightText; }
 .gl-overflow [aria-checked=true]::after { content: "✓"; margin-inline-start: auto; }
@@ -681,13 +683,38 @@
 .gl-calendar-picker[data-size="desktop"] .gl-calendar-weekdays { font-size: 10px; }
 .gl-calendar-picker[data-size="desktop"] .gl-calendar-header button { font-size: 12px; }
 .gl-calendar-picker button:disabled { opacity: .4; cursor: default; }
-.gl-calendar-picker button:enabled:hover:not([aria-pressed="true"]) { background: light-dark(#0001, #fff2); }
-.gl-calendar-picker button[aria-current="date"] { box-shadow: inset 0 0 0 1px currentColor; }
-.gl-calendar-picker button[aria-pressed="true"] { color: white; background: var(--gl-calendar-accent); font-weight: 600; }
-.gl-calendar-picker button:focus-visible { outline: 2px solid light-dark(#314459, #eee); outline-offset: 1px; }
+.gl-calendar-picker .gl-calendar-day {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+.gl-calendar-marker {
+  display: grid;
+  place-items: center;
+  width: var(--gl-day-size);
+  height: var(--gl-day-size);
+  border-radius: var(--gl-day-radius);
+  pointer-events: none;
+}
+.gl-calendar-header button:enabled:hover,
+.gl-calendar-day:enabled:hover:not([aria-pressed="true"]) .gl-calendar-marker { background: light-dark(#0001, #fff2); }
+.gl-calendar-picker button[aria-current="date"] .gl-calendar-marker { box-shadow: inset 0 0 0 1px currentColor; }
+.gl-calendar-picker button[aria-pressed="true"] .gl-calendar-marker { color: white; background: var(--gl-calendar-accent); font-weight: 600; }
+.gl-calendar-picker button:focus-visible { outline: 2px solid light-dark(#314459, #eee); outline-offset: -1px; }
+@media (any-pointer: coarse) {
+  .gl-calendar-picker[data-size="large"] {
+    --gl-day-pitch: 44px;
+    --gl-nav-size: 44px;
+    width: min(100%, 336px);
+    height: 366px;
+  }
+  .gl-calendar-picker[data-size="large"] .gl-calendar-header { height: 44px; }
+}
 .gl-calendar-picker[data-size="desktop"] button:focus-visible { outline-width: 1px; outline-offset: 0; }
 @media (forced-colors: active) {
-  .gl-calendar-picker button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .gl-calendar-picker button[aria-pressed="true"] .gl-calendar-marker { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   .gl-calendar-picker button[aria-current="date"] { text-decoration: underline; }
 }
 .gl-help-link, .gl-title-button {
