@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-55346dbcde72617b",
+  "version": "glassloom-955505c0b46996e0",
   "sha256": "1fe0b87783e752aafb95424567e44716637570735e3f4b80f24b6f9bdfb4225c",
   "reproducible": true,
   "browsers": {
@@ -67,7 +67,8 @@
           "move collision"
         ],
         "independentHistory": true,
-        "restoredFormatting": true
+        "restoredFormatting": true,
+        "interruptedComposition": 4
       },
       "actions": {
         "scoped": [
@@ -280,7 +281,8 @@
           "move collision"
         ],
         "independentHistory": true,
-        "restoredFormatting": true
+        "restoredFormatting": true,
+        "interruptedComposition": 4
       },
       "actions": {
         "scoped": [
@@ -411,7 +413,8 @@
           "move collision"
         ],
         "independentHistory": true,
-        "restoredFormatting": true
+        "restoredFormatting": true,
+        "interruptedComposition": 4
       },
       "actions": {
         "scoped": [

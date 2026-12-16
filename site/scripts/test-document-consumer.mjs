@@ -56,7 +56,34 @@ export async function checkDocumentConsumer(page, src) {
     const caret = [input.selectionStart, input.selectionEnd];
     editor.destroy();
     host.remove();
-    return {rejected, files:library.files.map(file => [file.path, file.text]), refused, clean, same, replaced, redo, restored, caret};
+    // Retarget the same DOM control while an IME owns the selection.
+    // Some engines end composition inside blur, others can deliver it later.
+    const switched = [];
+    for (const tag of ["input","textarea"]) {
+      for (const synchronous of [false,true]) {
+        const node = document.body.appendChild(document.createElement("div"));
+        const field = node.appendChild(document.createElement(tag));
+        const a = group.open(tag+synchronous+"A","Old");
+        const b = group.open(tag+synchronous+"B","Blue trail");
+        b.select(0,4);
+        const control = mountTextEditor(field,a);
+        field.focus();
+        field.dispatchEvent(new CompositionEvent("compositionstart"));
+        field.setRangeText("に",0,3,"end");
+        field.dispatchEvent(new InputEvent("input",{isComposing:true,inputType:"insertCompositionText"}));
+        const finish = () => field.dispatchEvent(new CompositionEvent("compositionend",{data:"に"}));
+        if (synchronous) field.addEventListener("blur",finish,{once:true});
+        control.setDocument(b);
+        control.run(doc => doc.replace("Green"));
+        const first = field.value;
+        if (!synchronous) finish();
+        control.run(doc => doc.undo());
+        switched.push([tag,synchronous,a.text,a.dirty,first,b.text,field.selectionStart,field.selectionEnd]);
+        control.destroy();
+        node.remove();
+      }
+    }
+    return {rejected, files:library.files.map(file => [file.path, file.text]), refused, clean, same, replaced, redo, restored, caret, switched};
   }, src);
   assert.deepEqual(result.rejected, ["normalized conflict","traversal","batch collision","size","cancel","move collision"]);
   assert.deepEqual(result.files, [["Shelf/Café.txt","North"],["Archive/Lake.txt","South"],["Shelf/Lake.txt","North"]]);
@@ -66,5 +93,9 @@ export async function checkDocumentConsumer(page, src) {
   assert.deepEqual(result.replaced.spans, [{start:0,end:9,bold:true,italic:false,underline:false}]);
   assert.deepEqual(result.restored, ["Blue 🌊 Blue",false,4,false]);
   assert.deepEqual(result.caret, [0, 0]);
-  return {rejected:result.rejected, independentHistory:true, restoredFormatting:true};
+  for (const [tag, synchronous, ...actual] of result.switched) {
+    assert.deepEqual(actual, ["Old", false, "Green trail", "Blue trail", 0, 4], tag+" blur completion "+synchronous);
+  }
+  return {rejected:result.rejected, independentHistory:true, restoredFormatting:true,
+    interruptedComposition:result.switched.length};
 }

@@ -118,7 +118,13 @@ export function mountTextEditor(field, model, {onChange = () => {}} = {}) {
     composing = true;
     host.removeAttribute("data-formatted");
   });
-  listen(field, "compositionend", event => { composing = false; input(event); });
+  listen(field, "compositionend", event => {
+    // A document swap can end composition synchronously in blur, later,
+    // or without a final event. Only the original live edit can commit.
+    if (!composing || restoring) return;
+    composing = false;
+    input(event);
+  });
   listen(field, "input", input);
   listen(field, "keydown", event => {
     if (composing || event.isComposing || event.altKey || !(event.ctrlKey || event.metaKey)) return;
@@ -141,7 +147,14 @@ export function mountTextEditor(field, model, {onChange = () => {}} = {}) {
   return {
     run,
     setDocument(next) {
-      if (composing) field.blur();
+      if (composing) {
+        restoring = true;
+        try { field.blur(); }
+        finally {
+          composing = false;
+          restoring = false;
+        }
+      }
       // The previous model may already have been closed and reset. Don't
       // write the field's stale selection back into a saved revision.
       before = null;
