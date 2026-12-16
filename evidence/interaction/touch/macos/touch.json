@@ -2,8 +2,8 @@
   "source": "Simulated direct contacts sent to GPUIView",
   "macOS": "26.7.3",
   "arch": "arm64",
-  "revision": "6b8eb7240787a68df66ca129c3cf2483b31093c9",
-  "run": "49821471519",
+  "revision": "3c4ef076334657f61f8c899126f01bdd478fb3cc",
+  "run": "49829096502",
   "studies": {
     "ranges": [
       {
@@ -3305,6 +3305,2908 @@
           "Layers": {
             "focused": false,
             "role": "AXMenuButton",
+            "value": null
+          }
+        }
+      }
+    ],
+    "touch_targets": [
+      {
+        "action": [
+          "initial"
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 2
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          36,
+          68
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 2
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          36,
+          68
+        ],
+        "callbacks": [
+          "playback normalize On false 0 1"
+        ],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          280,
+          85
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          280,
+          85
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          199,
+          68
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          205,
+          68
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          205,
+          68
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          110,
+          86
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          110,
+          86
+        ],
+        "callbacks": [
+          "playback normalize Off false 0 1"
+        ],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          296,
+          112
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          296,
+          112
+        ],
+        "callbacks": [
+          "playback autoplay Off true 0 1"
+        ],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          366,
+          112
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          296,
+          112
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 1
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          296,
+          112
+        ],
+        "callbacks": [
+          "playback autoplay Off false 0 1"
+        ],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          296,
+          112
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          366,
+          112
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "cancel",
+          366,
+          112
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          296,
+          112
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          296,
+          166
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          296,
+          166
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          250,
+          156
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          250,
+          156
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          296,
+          156
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          290,
+          156
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          290,
+          156
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          292,
+          156
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          292,
+          156
+        ],
+        "callbacks": [
+          "playback quality Off false 2 1"
+        ],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                0
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                1
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          320,
+          174
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                0
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                1
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          320,
+          174
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                0
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                1
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          140,
+          191
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                0
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                1
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          140,
+          191
+        ],
+        "callbacks": [
+          "playback quality Off false 0 1"
+        ],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          332,
+          200
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "hold",
+          332,
+          200
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          332,
+          200
+        ],
+        "callbacks": [
+          "playback repeat Off false 0 2"
+        ],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 2
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          368,
+          236
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 2
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          368,
+          242
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 2
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          368,
+          242
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 2
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          368,
+          200
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 2
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          368,
+          200
+        ],
+        "callbacks": [
+          "playback repeat Off false 0 3"
+        ],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 3
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          368,
+          200
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 3
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          368,
+          200
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 3
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          368,
+          240
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 3
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          368,
+          240
+        ],
+        "callbacks": [
+          "playback repeat Off false 0 2"
+        ],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 2
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          350,
+          236
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 2
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          350,
+          236
+        ],
+        "callbacks": [
+          "playback repeat Off false 0 3"
+        ],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 3
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          260,
+          330
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 3
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          260,
+          330
+        ],
+        "callbacks": [
+          "playback reset Mixed false 0 1"
+        ],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 2
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
             "value": null
           }
         }
