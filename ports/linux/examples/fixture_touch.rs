@@ -26,6 +26,7 @@ struct Record {
     dates: Rc<RefCell<Vec<GlassDate>>>,
     sessions: Rc<RefCell<Vec<Vec<GlassDate>>>>,
     no_swipe: Rc<Cell<bool>>,
+    roomy: Rc<Cell<bool>>,
     gain: Rc<Cell<i32>>,
     changes: Rc<RefCell<Vec<i32>>>,
     editing: Rc<RefCell<Vec<bool>>>,
@@ -126,6 +127,11 @@ impl Render for Scene {
         })
         .range(GlassDateRange::new(date(1, 1)..=date(4, 30)))
         .layout_direction(self.0.direction.get())
+        .size(if self.0.roomy.get() {
+            GlassCalendarSize::Touch
+        } else {
+            GlassCalendarSize::Large
+        })
         .swipe_to_page(!self.0.no_swipe.get())
         .opaque(true);
         let sessions = self.0.sessions.clone();
@@ -581,6 +587,53 @@ fn replay(w: &mut Window, record: Record, mut contacts: Stream, step: usize) {
                     GlassDate::new(2024, 1, 3).unwrap(), GlassDate::new(2024, 2, 14).unwrap(),
                     GlassDate::new(2024, 2, 28).unwrap(),
                 ]);
+                // Compact day cell corner, outside its 16 pt button.
+                send(contacts.down(1, 1, 302., 317.));
+                send(contacts.up(1));
+            }
+            59 => {
+                assert_eq!(record.sessions.borrow()[2][1], GlassDate::new(2024, 2, 13).unwrap());
+                // The old 30 pt face leaves an untappable margin in this 40 by 38 pt cell.
+                send(contacts.down(1, 1, 526., 164.));
+                send(contacts.up(1));
+                record.roomy.set(true);
+            }
+            60 => {
+                assert_eq!(record.dates.borrow()[2], GlassDate::new(2024, 2, 13).unwrap());
+                // Direct touches use the whole slot. Mouse clicks keep the small circular face.
+                let position = point(px(578.), px(178.));
+                w.dispatch_event(PlatformInput::MouseDown(MouseDownEvent {
+                    position, button: MouseButton::Left, click_count: 1, ..Default::default()
+                }), cx);
+                w.dispatch_event(PlatformInput::MouseUp(MouseUpEvent {
+                    position, button: MouseButton::Left, click_count: 1, ..Default::default()
+                }), cx);
+            }
+            61 => {
+                assert_eq!(record.dates.borrow().len(), 3);
+                // Drift four points across a cell boundary without arming either day.
+                send(contacts.down(1, 1, 574., 178.));
+                send(contacts.motion(1, 578., 178.));
+                send(contacts.up(1));
+            }
+            62 => {
+                assert_eq!(record.dates.borrow().len(), 3);
+                send(contacts.down(1, 1, 578., 178.));
+                send(contacts.up(1));
+            }
+            63 => {
+                assert_eq!(record.dates.borrow()[3], GlassDate::new(2024, 2, 14).unwrap());
+                // Next month also has a 44 pt slot. Paging must not select.
+                send(contacts.down(1, 1, 750., 16.));
+                send(contacts.up(1));
+            }
+            64 => {
+                assert_eq!(record.dates.borrow().len(), 4);
+                w.dispatch_event(key("enter"), cx);
+            }
+            65 => {
+                assert_eq!(record.dates.borrow()[4], GlassDate::new(2024, 3, 14).unwrap());
+                assert_eq!(record.dates.borrow().len(), 5);
                 // Finish with the unclaimed drag. A fling can consume the next contact.
                 send(contacts.down(1, 1, 510., 140.));
                 send(contacts.motion(1, 573., 140.));
@@ -588,7 +641,7 @@ fn replay(w: &mut Window, record: Record, mut contacts: Stream, step: usize) {
             }
             _ => {
                 assert_eq!(record.taps.get(), 1);
-                assert_eq!(record.sessions.borrow().len(), 2);
+                assert_eq!(record.sessions.borrow().len(), 3);
                 let sessions: Vec<Vec<_>> = record.sessions.borrow().iter().map(|set| {
                     set.iter().map(ToString::to_string).collect()
                 }).collect();
