@@ -43,7 +43,7 @@ NESTED = [
 ]
 INSPECTOR = [
     step("closed", "initial", ()),
-    step("open", "open", (200,), target="Details"),
+    step("open", "open", (200,), "Done", "Details"),
     step("focus", "focus", (200,), PANEL, PANEL),
     step("grow-right-panel", "inc", (208,), PANEL, PANEL),
     step("move-right", "right", (200,), PANEL),
@@ -55,8 +55,8 @@ INSPECTOR = [
     step("grow-left-panel", "inc", (280,), PANEL, PANEL),
     step("min", "set", (164,), PANEL, PANEL, 30),
     step("saved", "set", (219,), PANEL, PANEL, 219),
-    step("dismiss", "escape", ()),
-    step("reopen", "open", (219,), target="Details"),
+    step("dismiss", "escape", (), "Details"),
+    step("reopen", "open", (219,), "Done", "Details"),
     step("refocus", "focus", (219,), PANEL, PANEL),
     step("unmirror", "r", (219,), PANEL),
     step("move-again", "left", (227,), PANEL),
@@ -77,8 +77,8 @@ def verify(example, rows):
         labels = (COLUMN, ROW) if example == "splits" else ((PANEL,) if expected else ())
         if set(controls) != set(labels):
             raise ValueError(("splitter names", row))
-        if focus and (row["focused"] != focus or
-                      [k for k in labels if controls[k]["AXFocused"]] != [focus]):
+        focused = [k for k in labels if controls[k]["AXFocused"]]
+        if focused != ([focus] if focus in labels else []) or (focus and row["focused"] != focus):
             raise ValueError(("focus", row))
         width = 360 if row["step"] == "constrained" else 720
         if row["windowWidth"] != width:
@@ -99,15 +99,17 @@ def verify(example, rows):
                 if notified != (previous[label]["AXValue"] != value):
                     raise ValueError(("value notification", row))
             x, y, w, h = item["rect"]
+            # The seven-point strip starts four points before the next
+            # pane, which follows a one-point rule. AX snaps to pixels.
             if label == ROW:
                 outer = controls[COLUMN]["rect"]
-                desired = (0 if mirrored else expected[0]+1, outer[1]+value-4, width-expected[0]-1, 7)
+                desired = (0 if mirrored else expected[0]+1, outer[1]+value-3, width-expected[0]-1, 7)
             else:
                 on_right = (label == PANEL) != mirrored
-                offset = width-value-4 if on_right else value-4
+                offset = width-value-4 if on_right else value-3
                 desired = (offset, y, 7, 400 if label == PANEL else 480)
             orientation = "AXHorizontalOrientation" if label == ROW else "AXVerticalOrientation"
-            if item["AXOrientation"] != orientation or any(abs(a-b) > 1 for a, b in zip((x, y, w, h), desired)):
+            if item["AXOrientation"] != orientation or any(abs(a-b) > 0.5 for a, b in zip((x, y, w, h), desired)):
                 raise ValueError(("divider frame", desired, row))
         previous = controls
     print(example, len(rows), "external AX states matched")
@@ -135,11 +137,11 @@ def main():
             plan.write_text(json.dumps([item for item, _, _ in cases]))
             subprocess.run([client, f"target/debug/examples/{name}", plan, out / f"{name}.json"],
                            check=True, timeout=60)
-    for name in CASES:
-        verify(name, json.loads((out / f"{name}.json").read_text()))
     metadata = dict(macOS=platform.mac_ver()[0], arch=platform.machine(), run=os.getenv("GITHUB_RUN_ID"),
                     revision=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip())
     (out / "environment.json").write_text(json.dumps(metadata, indent=2) + "\n")
+    for name in CASES:
+        verify(name, json.loads((out / f"{name}.json").read_text()))
 
 
 if __name__ == "__main__":
