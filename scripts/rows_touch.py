@@ -16,6 +16,16 @@ class State:
     scrolled: bool = False
     width: int = 201
     menu: str = ""
+    # The cursor can be on a deselected row. Ordinary taps select just the cursor.
+    members: tuple[int, ...] | None = None
+
+    @property
+    def selection(self):
+        return self.members if self.members is not None else ((self.clip,) if self.clip else ())
+
+
+def hold(y):
+    return [("down", 335, y), ("hold", 335, y), ("up", 335, y)]
 
 
 def drift(x, y, dx=0, dy=6):
@@ -46,10 +56,31 @@ def gestures():
     yield [("down", 115, 167), ("hold", 115, 167), ("up", 115, 167)], replace(
         s, menu="Station 03"), "rows menu Station 3"
     yield tap(355, 215), s  # Dismiss over another row, without selecting it.
-    yield [("down", 335, 171), ("hold", 335, 171),
-           ("move", 381, 199), ("up", 381, 199)], replace(s, menu="Clip 03"), "rows menu Clip 3"
+    yield [("down", 335, 154), ("hold", 335, 154),
+           ("move", 381, 181), ("up", 381, 181)], replace(s, menu="Clip 03"), "rows menu Clip 3"
     s = replace(s, clip=3)
-    yield tap(381, 199), s, "rows choose Clip 3"
+    yield tap(381, 181), s, "rows choose Clip 3"
+    s = replace(s, clip=2)
+    yield tap(335, 125), s, "rows clip 2 true manual"
+
+    # Hold the same row twice. The second menu must offer removal. Cancel
+    # a contact between them and verify both rows stay selected.
+    yield hold(154), replace(s, menu="Clip 03"), "rows menu Clip 3"
+    s = replace(s, clip=3, members=(2, 3))
+    yield tap(381, 225), s, "rows Add Clip 3 {2, 3}"
+    yield [("down", 335, 83), ("cancel", 335, 83)], s
+    yield hold(154), replace(s, menu="Clip 03"), "rows menu Clip 3"
+    s = replace(s, members=(2,))
+    yield tap(381, 225), s, "rows Remove Clip 3 {2}"
+
+    # The removed row is still the anchor. A backwards range includes
+    # the child of the expanded folder, then Clear removes every member.
+    yield hold(83), replace(s, menu="Clip 01"), "rows menu Clip 1"
+    s = replace(s, clip=1, members=(1, 2, 3))
+    yield tap(381, 198), s, "rows Range Clip 1 {1, 2, 3}"
+    yield hold(83), replace(s, menu="Clip 01"), "rows menu Clip 1"
+    s = replace(s, clip=0, members=None)
+    yield tap(381, 242), s, "rows choose Clip 0"
     s = replace(s, clip=2)
     yield tap(335, 125), s, "rows clip 2 true manual"
     # Move the open branch as one unit, keeping its child selected.
@@ -68,6 +99,11 @@ def gestures():
     s = replace(s, reversed=True)
     yield tap(477, 42), s, "rows clip 2 true seconds-asc"
     s = replace(s, clip=20)
+    yield tap(333, 83), s, "rows clip 20 true seconds-asc"
+    yield hold(154), replace(s, menu="Clip 18"), "rows menu Clip 18"
+    s = replace(s, clip=18, members=(18, 19, 20))
+    yield tap(381, 269), s, "rows Range Clip 18 {18, 19, 20}"
+    s = replace(s, clip=20, members=None)
     yield tap(333, 83), s, "rows clip 20 true seconds-asc"
     s = replace(s, reversed=False)
     yield tap(477, 42), s, "rows clip 20 true seconds-desc"
@@ -114,6 +150,11 @@ def verify(stage, nodes, expected, *, windows=False):
     items = {label: (node["height"], node["enabled"]) for label, node in nodes.items()
              if node.get("role") == ("MenuItem" if windows else "AXMenuItem")}
     commands = ["Select " + expected.menu, "Clear selection"] if expected.menu else []
+    if expected.menu.startswith("Clip "):
+        target = int(expected.menu.split()[1])
+        commands.append("Remove from selection" if target in expected.selection else "Add to selection")
+        if expected.clip:
+            commands.append("Select range")
     if items != dict.fromkeys(commands, (44, True)):
         raise ValueError((stage, "menu items", commands, items))
     if expected.menu:
@@ -137,8 +178,9 @@ def verify(stage, nodes, expected, *, windows=False):
             elif expected.scrolled:
                 ids = [3, 4, 5, 6]
         names = [f"{prefix} {i:02}" for i in ids]
-        label = f"{prefix} {chosen:02}"
-        selected = [label] if label in visible else []
+        members = expected.selection if key == "Clips" else (chosen,)
+        labels = {f"{prefix} {i:02}" for i in members}
+        selected = [name for name in visible if name in labels]
         height = (32 if key == "Stations" else 24) if expected.compact else 44
         if (visible[:4] != names or rows["height"] != height
                 or rows["selected"] != selected or len(set(visible)) != len(visible)):
@@ -150,4 +192,5 @@ def verify(stage, nodes, expected, *, windows=False):
 if __name__ == "__main__":
     import json
     print(json.dumps([[event, s.station, s.stations_open, s.clip, s.clips_open,
-                       s.reversed, s.compact, 3 if s.moved else (20 if s.reversed else 1), bool(s.menu)] for event, s, *_ in samples()]))
+                       s.reversed, s.compact, 3 if s.moved else (20 if s.reversed else 1), bool(s.menu),
+                       s.selection] for event, s, *_ in samples()]))
