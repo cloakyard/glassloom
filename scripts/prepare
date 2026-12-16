@@ -48,7 +48,12 @@ apply_patches() {
         "$PWD/patches/gpui-0.2.2-windows-touch.patch" \
         "$PWD/patches/gpui-0.2.2-mac-touch.patch" \
         "$PWD/patches/gpui-0.2.2-direct-touch.patch" \
-        "$PWD/patches/gpui-0.2.2-touch-hold.patch"
+        "$PWD/patches/gpui-0.2.2-touch-hold.patch" \
+        "$PWD/patches/gpui-0.2.2-touch-momentum.patch"
+    for file in touch_momentum.rs touch_scroll.rs; do
+        target="$tree/src/window/$file"
+        cmp -s "patches/$file" "$target" || cp "patches/$file" "$target"
+    done
     cmp -s patches/glass.rs "$tree/src/glass.rs" || cp patches/glass.rs "$tree/src/glass.rs"
     for platform in mac windows; do
         target="$tree/src/platform/$platform/touch.rs"

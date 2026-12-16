@@ -284,7 +284,7 @@ impl GlassScrollView {
         .w(px(0.))
         .h(px(0.));
 
-        let scroll = move |event: &Wheel, _: &mut Window, cx: &mut App| {
+        let scroll = move |event: &Wheel, _window: &mut Window, cx: &mut App| {
             let Some((view, line_height, handoffs, start)) = route.get() else {
                 return;
             };
@@ -312,6 +312,8 @@ impl GlassScrollView {
             let next = old.apply_along(axis, |p| (p + step).clamp(-limit, px(0.)));
             if next != old {
                 handle.set_offset(next);
+                #[cfg(not(gpui_accesskit))]
+                _window.accept_touch_scroll();
                 cx.notify(*view);
                 // A partial step belongs to this viewport. At the edge the next
                 // wheel event can bubble to an enclosing view.

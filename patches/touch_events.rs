@@ -39,7 +39,7 @@ pub(super) fn dispatch(
             position: position(at),
         })),
         Action::Scroll(phase, origin, delta) => {
-            send(PlatformInput::ScrollWheel(ScrollWheelEvent {
+            send(PlatformInput::TouchScroll(ScrollWheelEvent {
                 position: position(origin),
                 delta: ScrollDelta::Pixels(position(delta)),
                 modifiers,
