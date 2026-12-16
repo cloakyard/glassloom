@@ -28,7 +28,7 @@ elif [[ ${1:-} == --menu ]]; then
     shift
 fi
 if [[ $# == 0 ]]; then
-    ./scripts/prepare-linux
+    ./scripts/prepare-linux >&2
     cargo build --locked --manifest-path ports/linux/Cargo.toml --example "$example"
 fi
 binary=$(realpath "${1:-${CARGO_TARGET_DIR:-ports/linux/target}/debug/examples/$example}")

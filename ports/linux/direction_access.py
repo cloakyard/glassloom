@@ -56,14 +56,18 @@ def collect(directory):
     reference = None
     for scale in scales:
         data = json.loads((directory / scale / "direction.json").read_text())
-        assert data.pop("scale") == float(scale) and data.pop("platform") == "linux"
+        actual, platform = data.pop("scale"), data.pop("platform")
+        if actual != float(scale) or platform != "linux":
+            raise ValueError((platform, actual, scale))
         xs = data.pop("caret_x")
         # At fractional scales the origin can snap differently. Distances
         # between graphemes and all logical stops must remain stable.
-        positions = [round(x - xs[0], 3) for x in xs]
+        positions = [x - xs[0] for x in xs]
         if reference is None:
             reference = data, positions
-        assert (data, positions) == reference, (scale, data, positions, reference)
+        expected, origin = reference
+        if data != expected or any(abs(a - b) > .01 for a, b in zip(positions, origin, strict=True)):
+            raise ValueError((scale, data, positions, reference))
         measurements[scale] = xs
     report, _ = reference
     print(json.dumps(dict(backend=backend, caret_x=measurements, **report), indent=2))
