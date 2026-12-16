@@ -226,6 +226,15 @@ A stationary contact becomes a left-button press and release when the finger lif
 
 Pen and mouse events keep their existing handling. A mouse press, lost pointer capture, window deactivation or a DPI change interrupts the touch edit. Long presses, pinch gestures and momentum scrolling remain open. See [the linked range replay](#replay-linked-range-input) for the Windows test procedure.
 
+To exercise the [switch](../evidence/interaction/touch/windows/switch/toggle.json) and [split panes](../evidence/interaction/touch/windows/splits/ranges.json), use the same [Windows test desktop](#replay-windows-layout-and-range-controls). Leave it idle while the driver injects touch, pointer and keyboard input and reads UI Automation.
+
+```sh
+cargo build --locked -p glassloom --features windows-glass --example splits --example switch
+python ports/windows/control_touch.py target/debug/examples target/components/touch
+```
+
+On any platform with Pillow, run `python3 ports/windows/touch_checks.py` to compare the archived thumb and divider positions with accessible state and committed callbacks. Pass a directory such as `target/components/touch` to check a fresh run.
+
 ## Put glass behind content
 
 Add the surface as the first child of a sized, positioned container. Paint something with visible detail behind the container. Later children stay sharp and receive input according to the host control’s normal GPUI behavior.
