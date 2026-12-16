@@ -52,9 +52,9 @@ Install Xcode and a stable Rust toolchain. The macOS preview was built with Rust
 
 In a development checkout, run `./scripts/prepare` before building. The GPUI view opts into direct contacts. It keeps the existing handling for indirect trackpad gestures. Leave touch delivery to the view so the host does not turn a tap into an extra click.
 
-GPUI tracks the contact by its AppKit identity across events. Positions are logical points in the view, independent of backing scale. A stationary tap activates on release. Holding a list or table row for 500 ms offers its context action. After 8 pt of movement, a slider, switch, divider or table row grip can claim its own axis. A swipe across that axis scrolls the parent. A second contact cancels the edit. Wait for both fingers to lift before starting another drag.
+GPUI tracks the contact by its AppKit identity across events. Positions are logical points in the view, independent of backing scale. A stationary tap activates on release. Holding a list or table row for 500 ms offers its context action. After 8 pt of movement, a slider, switch, divider or table row grip can claim its own axis. A swipe across that axis scrolls the parent. A fast swipe can continue after lift. Touch a [moving page](#scroll-with-direct-touch) to stop it. A second contact cancels the edit. Wait for both fingers to lift before starting another drag.
 
-To repeat the [298 recorded states](../evidence/interaction/touch/macos/touch.json) on a Mac with Xcode, Rust and Python 3, run `./scripts/compare-touch-appkit` in a graphical session. Keep the example windows in front. The runner links a test helper into the ranges, switch, split, menu, calendar and rows examples. It feeds simulated samples to the AppKit responder and records accessibility values and callbacks in `target/appkit-touch`. Run `./scripts/compare-touch-appkit --check-recorded` with Python 3 on any desktop to check the saved actions, roles, values and callbacks. Physical delivery, trackpad behavior and VoiceOver announcements require separate checks.
+To repeat the [304 recorded states](../evidence/interaction/touch/macos/touch.json) on a Mac with Xcode, Rust and Python 3, run `./scripts/compare-touch-appkit` in a graphical session. Keep the example windows in front. The runner links a test helper into the ranges, switch, split, menu, calendar and rows examples. It feeds simulated samples to the AppKit responder and records accessibility values and callbacks in `target/appkit-touch`. Run `./scripts/compare-touch-appkit --check-recorded` with Python 3 on any desktop to check the saved actions, roles, values and callbacks. Physical delivery, trackpad behavior and VoiceOver announcements require separate checks.
 
 ## Add the crate to an app
 
@@ -1453,7 +1453,7 @@ Keep the reader alive across renders and use a different reader for each child. 
 
 A fast swipe can coast after lift. A touch during motion stops the page without activating the control under the finger. A new tap after the page stops activates it normally. Pause briefly before lifting for a precise stop. Using the wheel, pressing a key or resizing the window interrupts momentum. Leave the operating system in charge of trackpad momentum.
 
-Run `scripts/compare-touch-wayland --nested` and `scripts/compare-touch-x11 --nested` to check the [painted positions](research.md#touch-momentum-and-nested-scrolling). The replays need Sway or Xvfb respectively and a working Vulkan device. The Windows procedure uses the [Field Recordings example](../crates/glassloom/examples/rows.rs) to compare the scrollbar with UI Automation.
+Run `scripts/compare-touch-wayland --nested` and `scripts/compare-touch-x11 --nested` to check the [painted positions](research.md#touch-momentum-and-nested-scrolling). The replays need Sway or Xvfb respectively and a working Vulkan device. The AppKit and Windows procedures use the [Field Recordings example](../crates/glassloom/examples/rows.rs) to check which rows remain visible after a fling. Windows also compares the scrollbar with UI Automation.
 
 ## Add a glass button
 
