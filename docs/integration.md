@@ -375,6 +375,8 @@ Pass `--mixed` to Trail notes to start with “A אבג B”. In a note, try a l
 
 For a [repeatable check](research.md#wrapping-and-accessibility-in-mixed-text), run `scripts/compare-touch-wayland --direction` or `scripts/compare-touch-x11 --direction` on Linux. Each runs in an isolated session and writes JSON to standard output. Point `ATSPI_PYTHON` at a Python interpreter with PyGObject and the AT-SPI bindings if your default interpreter lacks them. On macOS and Windows, run `./scripts/prepare` after updating, then `cargo run --locked -p glassloom --example touch_edit -- --check-text` to exercise the platform text layout in a window.
 
+Run `python3 ports/windows/direction_access.py --check-recorded evidence/interaction/edit/windows/mixed-text` with NumPy and Pillow to compare [six saved selections](../evidence/interaction/edit/windows/mixed-text/selections.json) with the screenshots on any platform. To capture fresh selections on Windows, install `ports/windows/requirements.txt`, build the example and run `python ports/windows/direction_access.py target/debug/examples/touch_edit.exe target/mixed-text`. Leave the example window in front.
+
 In plain fields and search, drag inside the field to select text, Shift-click to extend the selection, double-click for a word or triple-click for the line. Double-clicking masked text selects the whole value.
 
 Use Command–Z on Mac or Ctrl–Z elsewhere to undo. Add Shift to redo. Ctrl–Y also redoes on Linux and Windows. Consecutive typing and repeated deletions form groups. Undo restores replaced or deleted text and selects it. Editing after Undo discards the redo branch. See the [pointer and undo study](research.md#pointer-selection-and-undo).
