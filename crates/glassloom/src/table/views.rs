@@ -374,7 +374,11 @@ impl View {
                 .flex()
                 .items_center()
                 .overflow_hidden()
-                .pr(px(6.))
+                .pr(px(if self.grips && i + 1 == self.slots.len() {
+                    self.layout.row + 6.
+                } else {
+                    6.
+                }))
                 .pl(px(if i == 0 { item.depth as f32 * 13. } else { 8. }));
             if i == 0 {
                 el = if branch {
@@ -431,6 +435,9 @@ impl View {
                 cell.map(|c| c.label.clone()).unwrap_or_default(),
             ));
             row = row.child(el.child(content));
+        }
+        if self.grips && self.data.has_siblings(id) {
+            row = row.child(self.grip(id, index, active));
         }
         if let Some(menu) = &self.menu {
             let open_menu = menu.clone();
@@ -514,20 +521,7 @@ impl View {
             cx.stop_propagation();
             view.select(id, e.modifiers, w, cx);
             if view.on_move.is_some() && e.modifiers == Modifiers::default() {
-                view.live.update(cx, |live, _| {
-                    let ids = view.data.visible_rows(&live.state);
-                    if ids.get(index) != Some(&id) || live.state.sort().is_some() {
-                        return;
-                    }
-                    live.drag = Some(Drag::Row(RowDrag::new(
-                        view.data.clone(),
-                        ids,
-                        index,
-                        view.layout,
-                        e.position.y,
-                        live.reader.vertical_offset(),
-                    )));
-                });
+                view.begin_move(id, index, e.position.y, false, cx);
             }
         })
     }

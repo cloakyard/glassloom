@@ -417,6 +417,10 @@ impl GlassTableData {
         Rc::ptr_eq(&self.0, &other.0)
     }
 
+    pub(super) fn has_siblings(&self, id: usize) -> bool {
+        self.0.groups[&self.item(id).parent].len() > 1
+    }
+
     pub(super) fn item(&self, id: usize) -> &Item {
         &self.0.items[&id]
     }

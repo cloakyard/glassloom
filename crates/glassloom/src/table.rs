@@ -1,7 +1,9 @@
 //! A virtualized desktop table with a fixed header and hierarchical rows.
 mod gesture;
 mod model;
-use gesture::{Drag, Resize, RowDrag, ThumbDrag};
+#[cfg(test)]
+use gesture::RowDrag;
+use gesture::{Drag, Resize, ThumbDrag};
 #[cfg(test)]
 mod tests;
 mod views;
@@ -144,7 +146,8 @@ impl GlassTable {
     }
 
     /// Enable single-row reordering within one sibling group. Drag a row
-    /// or use Alt-Up/Down with one selected row. Reordering is suspended
+    /// with the mouse, use the trailing grip in touch spacing, or press
+    /// Alt-Up/Down with one selected row. Reordering is suspended
     /// while sorted. Apply the request to the host data and notify the view.
     pub fn on_move(
         mut self,
@@ -202,6 +205,7 @@ struct View {
     menu: Option<RowMenu>,
     on_move: Option<MoveRow>,
     body: Pixels,
+    grips: bool,
     slots: Rc<Vec<Slot>>,
     dark: bool,
     active: bool,
@@ -392,7 +396,13 @@ impl RenderOnce for GlassTable {
             w.appearance(),
             WindowAppearance::Dark | WindowAppearance::VibrantDark
         );
+        // Keep at least one target's width for the last cell. The grip
+        // never changes column fitting or divider positions.
+        let grips = self.row_size == GlassRowSize::Touch
+            && on_move.is_some()
+            && slots.last().is_some_and(|s| s.width >= px(2. * layout.row));
         let view = Rc::new(View {
+            grips,
             taps,
             layout,
             live,

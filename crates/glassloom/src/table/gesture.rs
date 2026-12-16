@@ -46,6 +46,7 @@ impl ThumbDrag {
 }
 
 pub(super) struct RowDrag {
+    touch: bool,
     layout: Layout,
     pub(super) data: GlassTableData,
     pub(super) ids: Rc<Vec<usize>>,
@@ -64,6 +65,13 @@ pub(super) enum Drag {
 }
 
 impl Drag {
+    fn is_touch(&self) -> bool {
+        matches!(
+            self,
+            Self::TouchColumn(_) | Self::Row(RowDrag { touch: true, .. })
+        )
+    }
+
     pub(super) fn valid(
         &self,
         data: &GlassTableData,
@@ -97,6 +105,7 @@ impl RowDrag {
     ) -> Self {
         let end = Self::after_subtree(&data, &ids, index);
         Self {
+            touch: false,
             layout,
             data,
             ids,
@@ -232,6 +241,76 @@ impl RowDrag {
 }
 
 impl View {
+    pub(super) fn begin_move(&self, id: usize, index: usize, y: Pixels, touch: bool, cx: &mut App) {
+        self.live.update(cx, |live, _| {
+            let ids = self.data.visible_rows(&live.state);
+            if ids.get(index) != Some(&id) || live.state.sort().is_some() {
+                return;
+            }
+            let mut grab = RowDrag::new(
+                self.data.clone(),
+                ids,
+                index,
+                self.layout,
+                y,
+                live.reader.vertical_offset(),
+            );
+            grab.touch = touch;
+            live.drag = Some(Drag::Row(grab));
+        });
+    }
+
+    pub(super) fn grip(
+        self: &Rc<Self>,
+        id: usize,
+        index: usize,
+        selected: bool,
+    ) -> impl IntoElement + use<> {
+        let view = self.clone();
+        canvas(
+            move |bounds, w, _| {
+                let side = bounds.size.height;
+                let area =
+                    Bounds::new(point(bounds.right() - side, bounds.top()), size(side, side));
+                w.insert_hitbox(area, gpui::HitboxBehavior::Normal)
+            },
+            move |bounds, hit, w, _| {
+                let center = hit.bounds.center();
+                let color = rgb(if selected {
+                    0xffffff
+                } else if view.dark {
+                    0xababab
+                } else {
+                    0x767676
+                });
+                for y in [-5., -1., 3.] {
+                    w.paint_quad(fill(
+                        Bounds::new(center + point(px(-8.), px(y)), size(px(16.), px(2.))),
+                        color,
+                    ));
+                }
+                w.on_mouse_event(move |e: &gpui::TouchDragEvent, phase, w, cx| {
+                    if phase.bubble()
+                        && e.phase == gpui::TouchPhase::Started
+                        && view.live.read(cx).drag.is_none()
+                        && hit.is_hovered_at(e.start_position, w)
+                        && view
+                            .taps
+                            .began_on(Target::Row(id), bounds, e.start_position)
+                        && w.claim_touch_drag_along(e, gpui::Axis::Vertical)
+                    {
+                        view.focus(w, cx);
+                        view.begin_move(id, index, e.start_position.y, true, cx);
+                        cx.stop_propagation();
+                    }
+                });
+            },
+        )
+        .absolute()
+        .inset_0()
+        .size_full()
+    }
+
     pub(super) fn touch_separator(self: &Rc<Self>, index: usize) -> impl IntoElement + use<> {
         use crate::touch::{self, Capture, Drag as Motion};
         let view = self.clone();
@@ -383,18 +462,49 @@ impl View {
                         rgb(0x007aff),
                     ));
                 }
+                // The original grip may leave the virtual viewport during
+                // edge scrolling. Only the table owns motion and release.
+                let touch = tracking.clone();
+                w.on_mouse_event(move |e: &gpui::TouchDragEvent, phase, w, cx| {
+                    use gpui::TouchPhase;
+                    if !phase.bubble()
+                        || !matches!(&touch.live.read(cx).drag, Some(Drag::Row(g)) if g.touch)
+                    {
+                        return;
+                    }
+                    match e.phase {
+                        TouchPhase::Started => return,
+                        TouchPhase::Moved | TouchPhase::Ended => {
+                            touch.drag(e.position, bounds, e.phase == TouchPhase::Ended, w, cx);
+                        }
+                        TouchPhase::Cancelled => touch.cancel_drag(w, cx),
+                    }
+                    cx.stop_propagation();
+                });
                 let pointer = tracking.clone();
                 w.on_mouse_event(move |_: &gpui::MouseDownEvent, phase, w, cx| {
                     if phase.capture()
                         && !w.is_touch_tap()
-                        && matches!(pointer.live.read(cx).drag, Some(Drag::TouchColumn(_)))
+                        && pointer
+                            .live
+                            .read(cx)
+                            .drag
+                            .as_ref()
+                            .is_some_and(Drag::is_touch)
                     {
                         pointer.cancel_drag(w, cx);
                     }
                 });
                 let moving = tracking.clone();
                 w.on_mouse_event(move |e: &MouseMoveEvent, phase, w, cx| {
-                    if phase.capture() && moving.live.read(cx).drag.is_some() {
+                    if phase.capture()
+                        && moving
+                            .live
+                            .read(cx)
+                            .drag
+                            .as_ref()
+                            .is_some_and(|d| !d.is_touch())
+                    {
                         if e.pressed_button == Some(MouseButton::Left) {
                             moving.drag(e.position, bounds, false, w, cx);
                         } else {
@@ -403,7 +513,16 @@ impl View {
                     }
                 });
                 w.on_mouse_event(move |e: &MouseUpEvent, phase, w, cx| {
-                    if phase.capture() && e.button == MouseButton::Left && !w.is_touch_tap() {
+                    if phase.capture()
+                        && e.button == MouseButton::Left
+                        && !w.is_touch_tap()
+                        && !tracking
+                            .live
+                            .read(cx)
+                            .drag
+                            .as_ref()
+                            .is_some_and(Drag::is_touch)
+                    {
                         tracking.drag(e.position, bounds, true, w, cx);
                     }
                 });

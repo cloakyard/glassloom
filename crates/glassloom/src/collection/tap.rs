@@ -30,6 +30,19 @@ impl Taps {
         self.0.borrow_mut().take();
     }
 
+    /// An axis offer must still belong to the initial slot after a redraw.
+    pub(crate) fn began_on(
+        &self,
+        target: Target,
+        bounds: Bounds<Pixels>,
+        origin: Point<Pixels>,
+    ) -> bool {
+        self.0
+            .borrow()
+            .as_ref()
+            .is_some_and(|c| c.target == target && c.bounds == bounds && c.origin == origin)
+    }
+
     /// Paint before the targets. A contact in padding or an empty slot also
     /// supersedes the last candidate, even if that gesture became a scroll.
     pub(crate) fn reset_on_input(&self) -> impl IntoElement + use<> {
@@ -39,7 +52,10 @@ impl Taps {
             move |_, _, w, _| {
                 let touch = taps.clone();
                 w.on_mouse_event(move |e: &TouchDragEvent, phase, _, _| {
-                    if phase.capture() && matches!(e.phase, TouchPhase::Started) {
+                    if phase.capture()
+                        && matches!(e.phase, TouchPhase::Started)
+                        && e.position == e.start_position
+                    {
                         touch.cancel();
                     }
                 });
