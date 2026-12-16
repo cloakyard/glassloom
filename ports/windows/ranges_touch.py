@@ -28,6 +28,7 @@ class Touch(ctypes.Structure):
 
 DOWN, UPDATE, UP, CANCELLED = 0x10000, 0x20000, 0x40000, 0x8000
 IN_RANGE, IN_CONTACT = 2, 4
+CONTACT_AREA, ORIENTATION, PRESSURE = 1, 2, 4
 
 
 class Finger:
@@ -54,10 +55,15 @@ class Finger:
 
     def send(self, flags, point):
         x, y = point.x, point.y
-        event = Touch(pointer=Pointer(kind=2, id=1, flags=flags, pixel=point),
-                      mask=1, contact=w.RECT(x-2, y-2, x+2, y+2))
+        # InitializeTouchInjection reserves one zero-based contact slot.
+        # Windows chooses the pointer ID that the application receives.
+        event = Touch(pointer=Pointer(kind=2, id=0, flags=flags, pixel=point),
+                      mask=CONTACT_AREA | ORIENTATION | PRESSURE,
+                      contact=w.RECT(x-2, y-2, x+2, y+2), orientation=90, pressure=512)
         if not self.user.InjectTouchInput(1, ctypes.byref(event)):
-            raise ctypes.WinError(ctypes.get_last_error())
+            error = ctypes.WinError(ctypes.get_last_error())
+            raise RuntimeError(f"InjectTouchInput at {(x, y)}, flags={flags:#x}, "
+                               f"contact bytes={ctypes.sizeof(event)}") from error
         self.last = None if flags & UP else point
         time.sleep(.12)
 
