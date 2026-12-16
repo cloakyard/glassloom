@@ -79,7 +79,6 @@ enum Change {
     Step(f32),
     Start,
     End,
-    #[cfg(any(gpui_accesskit, target_os = "windows"))]
     Set(Pixels),
 }
 
@@ -255,7 +254,6 @@ impl RenderOnce for GlassSplitView {
                             Change::Step(delta) => old + px(delta),
                             Change::Start => px(0.),
                             Change::End => s.span,
-                            #[cfg(any(gpui_accesskit, target_os = "windows"))]
                             Change::Set(value) => value,
                             _ => unreachable!(),
                         };
@@ -378,6 +376,57 @@ impl RenderOnce for GlassSplitView {
                         );
                     },
                 )
+                .size_full(),
+            )
+        };
+        #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+        let handle = {
+            use crate::slider_access::{Peer, Scale};
+            use crate::value_range::{Adjust, Input};
+            let update = change.clone();
+            let adjust: Adjust = Rc::new(move |input, w, cx| {
+                let action = match input {
+                    Input::Key("up") => Change::Step(8.),
+                    Input::Key("down") => Change::Step(-8.),
+                    Input::Set(n) if (n as f32).is_finite() => Change::Set(px(n as f32)),
+                    _ => return,
+                };
+                update(action, w, cx);
+            });
+            let current = state.clone();
+            let peer_focus = focus.clone();
+            handle.child(
+                canvas(
+                    |_, _, _| (),
+                    move |bounds, _, w, cx| {
+                        let peer = w.use_keyed_state("glass-split-ax", cx, |w, cx| {
+                            Peer::new(w, cx, peer_focus.clone(), adjust.clone())
+                        });
+                        let s = current.read(cx);
+                        let max = limits.constrain(s.span, s.span);
+                        let value = f64::from(f32::from(s.position(limits)));
+                        let visible = bounds.intersect(&w.content_mask().bounds);
+                        let active = peer_focus.is_focused(w) && w.is_window_active();
+                        peer.update(cx, |peer, _| {
+                            if let Some(peer) = peer {
+                                peer.update(
+                                    &_label,
+                                    visible,
+                                    Scale::Splitter {
+                                        min: limits.first,
+                                        max,
+                                        travel: axis,
+                                    },
+                                    value,
+                                    max > limits.first,
+                                    active,
+                                    adjust,
+                                );
+                            }
+                        });
+                    },
+                )
+                .absolute()
                 .size_full(),
             )
         };

@@ -6,7 +6,7 @@ typedef void (*SliderAction)(void *, int, double);
 @interface GPGGlassSliderPeer : GPGFocusPeer <NSAccessibilitySlider>
 @property(nonatomic) void *context;
 @property(nonatomic) SliderAction bridge;
-@property(nonatomic) BOOL available, incrementor;
+@property(nonatomic) BOOL available, incrementor, splitter, vertical;
 @property(nonatomic) double minimum, maximum, current;
 @property(nonatomic, copy) NSString *name;
 @property(nonatomic, strong) GPGStepperArrow *up, *down;
@@ -43,7 +43,10 @@ typedef void (*SliderAction)(void *, int, double);
 
 @implementation GPGGlassSliderPeer
 - (BOOL)isAccessibilityElement { return !self.hidden; }
-- (NSString *)accessibilityRole { return self.incrementor ? NSAccessibilityIncrementorRole : NSAccessibilitySliderRole; }
+- (NSString *)accessibilityRole {
+    if (self.splitter) return NSAccessibilitySplitterRole;
+    return self.incrementor ? NSAccessibilityIncrementorRole : NSAccessibilitySliderRole;
+}
 - (NSArray *)accessibilityChildren {
     return self.incrementor ? @[self.up, self.down] : [super accessibilityChildren];
 }
@@ -54,7 +57,9 @@ typedef void (*SliderAction)(void *, int, double);
 - (id)accessibilityMinValue { return @(self.minimum); }
 - (id)accessibilityMaxValue { return @(self.maximum); }
 - (id)accessibilityValue { return @(self.current); }
-- (NSAccessibilityOrientation)accessibilityOrientation { return self.incrementor ? NSAccessibilityOrientationVertical : NSAccessibilityOrientationHorizontal; }
+- (NSAccessibilityOrientation)accessibilityOrientation {
+    return (self.incrementor || self.vertical) ? NSAccessibilityOrientationVertical : NSAccessibilityOrientationHorizontal;
+}
 - (BOOL)send:(int)operation value:(double)value {
     if (!self.available || self.hidden || !self.bridge) return NO;
     self.bridge(self.context, operation, value);
@@ -87,10 +92,12 @@ void *gpg_slider_new(void *host, bool incrementor, void *context, SliderAction a
 
 void gpg_slider_update(void *ptr, const uint8_t *label, size_t length,
                        double x, double y, double w, double h, double min, double max, double value,
-                       bool enabled, bool focused) {
+                       bool enabled, bool focused, bool splitter, bool vertical) {
     GPGGlassSliderPeer *peer = (__bridge GPGGlassSliderPeer *)ptr;
     BOOL changed = peer.name && peer.current != value;
     peer.name = [[NSString alloc] initWithBytes:label length:length encoding:NSUTF8StringEncoding];
+    peer.splitter = splitter;
+    peer.vertical = vertical;
     peer.available = enabled;
     peer.minimum = min;
     peer.maximum = max;

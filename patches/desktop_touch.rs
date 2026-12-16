@@ -28,6 +28,7 @@ pub(super) struct Contacts {
 }
 
 impl Contacts {
+    #[cfg(any(target_os = "windows", test))]
     pub(super) fn contains(&self, id: u32) -> bool {
         self.ids.borrow().contains(&id)
     }
