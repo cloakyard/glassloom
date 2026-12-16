@@ -65,13 +65,20 @@ static void record(NSView *view) {
         if ([node.accessibilityRole isEqual:NSAccessibilityOutlineRole]) {
             NSArray *rows = node.accessibilityVisibleRows;
             NSMutableArray *visible = [NSMutableArray array], *selected = [NSMutableArray array];
+            CGFloat height = 0;
+            for (id row in rows) height = MAX(height, NSHeight([row accessibilityFrame]));
             for (id row in rows) {
-                [visible addObject:[row accessibilityLabel]];
+                if (NSHeight([row accessibilityFrame]) == height)
+                    [visible addObject:[row accessibilityLabel]];
                 if ([row isAccessibilitySelected]) [selected addObject:[row accessibilityLabel]];
             }
             item[@"visible"] = visible;
             item[@"selected"] = selected;
-            item[@"height"] = @(NSHeight([rows.firstObject accessibilityFrame]));
+            item[@"height"] = @(height);
+            for (id column in node.accessibilityColumns) {
+                if ([[column accessibilityLabel] isEqual:@"Recording"])
+                    item[@"width"] = @(NSWidth([column accessibilityFrame]));
+            }
         }
         if ([node.accessibilityRole isEqual:NSAccessibilityCheckBoxRole]) {
             item[@"enabled"] = @(node.isAccessibilityEnabled);

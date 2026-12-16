@@ -54,7 +54,9 @@ impl Replay {
         } else {
             match step - self.sequence.len() {
                 0 => {
+                    assert_eq!(width, Some(px(225.)));
                     self.view.update(cx, |s, cx| {
+                        s.clips.reset_widths();
                         s.clips.clear_sort();
                         cx.notify();
                     });

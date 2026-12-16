@@ -219,13 +219,16 @@ def rows(exe, out):
         controls = frame["automation"]["controls"]
         result = {}
         for key, prefix in (("Stations", "Station "), ("Clips", "Clip ")):
-            # A table cell can repeat the row label. Use the full row bounds.
-            items = sorted((n for n in controls if n["name"].startswith(prefix)
-                            and "rect" in n and n["rect"][2] >= (170 if key == "Stations" else 300)),
-                           key=lambda n: n["rect"][1])
-            result[key] = dict(visible=[n["name"] for n in items],
-                               selected=[n["name"] for n in items if n.get("selected")],
-                               height=items[0]["rect"][3] if items else None)
+            # A cell can repeat a row's label. Only row providers expose
+            # SelectionItem. A sliver above the first complete row can remain
+            # visible through the table's five-point top inset after a pan.
+            items = sorted((n for n in controls if n["role"] == "TreeItem"
+                            and n["name"].startswith(prefix)), key=lambda n: n["rect"][1])
+            height = max(n["rect"][3] for n in items)
+            result[key] = dict(visible=[n["name"] for n in items if n["rect"][3] == height],
+                               selected=[n["name"] for n in items if n["selected"]],
+                               height=height)
+        result["Clips"]["width"] = next(n["rect"][2] for n in controls if n["name"] == "Recording")
         history[frame["state"]] = result
     (out/"rows.json").write_text(json.dumps(history, indent=2) + "\n")
 

@@ -13,6 +13,7 @@ class State:
     reversed: bool = False
     compact: bool = False
     scrolled: bool = False
+    width: int = 201
 
 
 def drift(x, y, dx=0, dy=6):
@@ -57,20 +58,33 @@ def gestures():
     yield drift(342, 240, 0, -88), s
     s = replace(s, clip=4)
     yield tap(342, 123), s, "rows clip 4 true seconds-desc"
+    yield [("down", 443, 31), ("move", 481, 31), ("cancel", 481, 31)], s
+    yield [("down", 435, 31), ("move", 400, 31), ("down", 360, 125, 2),
+           ("up", 435, 31), ("up", 360, 125, 2)], s
+    s = replace(s, width=225)
+    yield [("down", 443, 31), ("move", 491, 31), ("move", 467, 31),
+           ("up", 467, 31)], s, "rows clip 4 true seconds-desc"
 
 
 def samples():
     prior = State()
     for events, expected, *callbacks in gestures():
         for event in events[:-1]:
-            yield event, (expected if event[0] == 'move' and expected.scrolled else prior)
+            sample = prior
+            if event[0] == "move":
+                if events[0][2] == 31:
+                    sample = replace(prior, width=prior.width + event[1] - events[0][1])
+                elif expected.scrolled:
+                    sample = expected
+            yield event, sample
         yield events[-1], expected, *callbacks
         prior = expected
 
 
 def verify(stage, nodes, expected, *, windows=False):
-    # The platform may also expose a partially clipped last row. Check the
-    # leading four complete rows and the selection among all visible rows.
+    # Check the first four complete rows and the selected row IDs.
+    if nodes["Clips"]["width"] != expected.width:
+        raise ValueError((stage, "first column", expected.width, nodes["Clips"]))
     for key, prefix, chosen, opened in (
             ("Stations", "Station", expected.station, expected.stations_open),
             ("Clips", "Clip", expected.clip, expected.clips_open)):

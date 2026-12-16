@@ -472,7 +472,10 @@ impl View {
         #[cfg(target_os = "windows")]
         let row = {
             use crate::windows_access::*;
-            let mut node = Node::new(Role::Row);
+            // AccessKit Windows 0.29 exposes SelectionItem for TreeItem,
+            // but not Row. Preserve the grid owner, cells and row index.
+            let mut node = Node::new(Role::TreeItem);
+            node.set_role_description("row");
             node.set_label(title.to_string());
             node.set_row_index(index);
             node.set_selected(selected);
