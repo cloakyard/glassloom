@@ -4,6 +4,8 @@
 mod glass_contacts;
 #[path = "fixture_touch/input.rs"]
 mod input;
+#[path = "fixture_touch/menu.rs"]
+mod menu;
 #[path = "../tests/support/xinput.rs"]
 mod samples;
 #[path = "../renderer/x11_touch.rs"]
@@ -622,6 +624,9 @@ fn replay(w: &mut Window, record: Record, mut contacts: Stream, step: usize) {
 
 fn main() {
     Application::with_platform(gpui_linux::current_platform(false)).run(|cx| {
+        if std::env::var_os("GLASS_TOUCH_MENU").is_some() {
+            return menu::open(cx);
+        }
         cx.open_window(WindowOptions::default(), |w, cx| {
             w.set_window_title("Glassloom contact replay");
             let record = Record::default();

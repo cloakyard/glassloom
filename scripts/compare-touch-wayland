@@ -3,6 +3,10 @@
 # events from the same contact mapper that handles wl_touch in the port.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+if [[ ${1:-} == --menu ]]; then
+    export GLASS_TOUCH_MENU=1
+    shift
+fi
 if [[ $# == 0 ]]; then
     ./scripts/prepare-linux
     cargo build --locked --manifest-path ports/linux/Cargo.toml --example fixture_touch --example fixture_keyboard
@@ -52,8 +56,7 @@ for scale in (1, 2):
     report = json.loads((Path(sys.argv[1])/str(scale)/"report.json").read_text())
     assert report["scale"] == scale, report
     results[str(scale)] = report
-for key in ("commits", "slider", "sizes", "layout_change_widths", "taps", "scroll_deltas", "switch_changes", "dates", "sessions"):
-    assert results["1"][key] == results["2"][key], key
+assert results["2"] == dict(results["1"], scale=2), results
 print(json.dumps({"input": "Simulated surface contacts, mouse and keyboard through GPUI on headless Wayland",
                   "scales": results}, indent=2))
 PY
