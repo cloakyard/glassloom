@@ -82,10 +82,18 @@ impl Replay {
                 geometry::seam(&title, &mut self.contacts, event, w, cx)
             }
             "tap" | "caret" => geometry::seam(&note, &mut self.contacts, event, w, cx),
+            "deleted" => {
+                assert_eq!(title.read(cx).text(), "A בג B");
+            }
+            "restored" => {
+                assert_eq!(title.read(cx).text(), "A אבג B");
+            }
             "mixed" => {
+                self.search
+                    .update(cx, |search, cx| search.set_query("אבג", cx));
                 title.update(cx, |field, cx| field.set_text("A אבג B", cx));
                 note.update(cx, |doc, cx| {
-                    doc.set_text("A אבג B\nאבג", cx);
+                    doc.set_text("A אבג B\nאבג\nA אבג B", cx);
                     doc.select_utf16(0..0, cx);
                 });
             }

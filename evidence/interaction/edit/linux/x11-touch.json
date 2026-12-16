@@ -3,7 +3,7 @@
   "scales": {
     "1": {
       "scale": 1.0,
-      "frames": 219,
+      "frames": 256,
       "shared_samples": 54,
       "samples": [
         [
@@ -1764,6 +1764,212 @@
         ],
         [
           [
+            "key",
+            "left"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 4 4",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 5 5",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            5,
+            "left"
+          ],
+          "title 5 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 4 4",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            2,
+            "right"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 6 6",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 5 5",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            5,
+            "right"
+          ],
+          "title 5 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "backspace"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "deleted"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "ctrl-z"
+          ],
+          "title 2 3",
+          false
+        ],
+        [
+          [
+            "restored"
+          ],
+          "title 2 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "down",
+            208,
+            338
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "up",
+            208,
+            338
+          ],
+          "search 0 0",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "search 1 1",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "search 2 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "search 1 1",
+          false
+        ],
+        [
+          [
+            "key",
+            "shift-right"
+          ],
+          "search 1 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "search 1 1",
+          false
+        ],
+        [
+          [
             "tap",
             "route",
             5,
@@ -1800,6 +2006,104 @@
             "right"
           ],
           "route 5 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "down"
+          ],
+          "route 8 8",
+          false
+        ],
+        [
+          [
+            "key",
+            "down"
+          ],
+          "route 17 17",
+          false
+        ],
+        [
+          [
+            "key",
+            "up"
+          ],
+          "route 8 8",
+          false
+        ],
+        [
+          [
+            "key",
+            "up"
+          ],
+          "route 5 5",
+          false
+        ],
+        [
+          [
+            "caret",
+            "route",
+            5,
+            "right"
+          ],
+          "route 5 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "down"
+          ],
+          "route 8 8",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 9 9",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 10 10",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 12 12",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "route 10 10",
           false
         ],
         [
@@ -1941,7 +2245,7 @@
     },
     "1.25": {
       "scale": 1.25,
-      "frames": 219,
+      "frames": 256,
       "shared_samples": 54,
       "samples": [
         [
@@ -3702,6 +4006,212 @@
         ],
         [
           [
+            "key",
+            "left"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 4 4",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 5 5",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            5,
+            "left"
+          ],
+          "title 5 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 4 4",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            2,
+            "right"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 6 6",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 5 5",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            5,
+            "right"
+          ],
+          "title 5 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "backspace"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "deleted"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "ctrl-z"
+          ],
+          "title 2 3",
+          false
+        ],
+        [
+          [
+            "restored"
+          ],
+          "title 2 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "down",
+            208,
+            338
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "up",
+            208,
+            338
+          ],
+          "search 0 0",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "search 1 1",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "search 2 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "search 1 1",
+          false
+        ],
+        [
+          [
+            "key",
+            "shift-right"
+          ],
+          "search 1 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "search 1 1",
+          false
+        ],
+        [
+          [
             "tap",
             "route",
             5,
@@ -3738,6 +4248,104 @@
             "right"
           ],
           "route 5 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "down"
+          ],
+          "route 8 8",
+          false
+        ],
+        [
+          [
+            "key",
+            "down"
+          ],
+          "route 17 17",
+          false
+        ],
+        [
+          [
+            "key",
+            "up"
+          ],
+          "route 8 8",
+          false
+        ],
+        [
+          [
+            "key",
+            "up"
+          ],
+          "route 5 5",
+          false
+        ],
+        [
+          [
+            "caret",
+            "route",
+            5,
+            "right"
+          ],
+          "route 5 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "down"
+          ],
+          "route 8 8",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 9 9",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 10 10",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 12 12",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "route 10 10",
           false
         ],
         [
@@ -3879,7 +4487,7 @@
     },
     "1.5": {
       "scale": 1.5,
-      "frames": 219,
+      "frames": 256,
       "shared_samples": 54,
       "samples": [
         [
@@ -5640,6 +6248,212 @@
         ],
         [
           [
+            "key",
+            "left"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 4 4",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 5 5",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            5,
+            "left"
+          ],
+          "title 5 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 4 4",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            2,
+            "right"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 6 6",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 5 5",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            5,
+            "right"
+          ],
+          "title 5 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "backspace"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "deleted"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "ctrl-z"
+          ],
+          "title 2 3",
+          false
+        ],
+        [
+          [
+            "restored"
+          ],
+          "title 2 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "down",
+            208,
+            338
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "up",
+            208,
+            338
+          ],
+          "search 0 0",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "search 1 1",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "search 2 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "search 1 1",
+          false
+        ],
+        [
+          [
+            "key",
+            "shift-right"
+          ],
+          "search 1 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "search 1 1",
+          false
+        ],
+        [
+          [
             "tap",
             "route",
             5,
@@ -5676,6 +6490,104 @@
             "right"
           ],
           "route 5 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "down"
+          ],
+          "route 8 8",
+          false
+        ],
+        [
+          [
+            "key",
+            "down"
+          ],
+          "route 17 17",
+          false
+        ],
+        [
+          [
+            "key",
+            "up"
+          ],
+          "route 8 8",
+          false
+        ],
+        [
+          [
+            "key",
+            "up"
+          ],
+          "route 5 5",
+          false
+        ],
+        [
+          [
+            "caret",
+            "route",
+            5,
+            "right"
+          ],
+          "route 5 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "down"
+          ],
+          "route 8 8",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 9 9",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 10 10",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 12 12",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "route 10 10",
           false
         ],
         [
@@ -5817,7 +6729,7 @@
     },
     "2": {
       "scale": 2.0,
-      "frames": 219,
+      "frames": 256,
       "shared_samples": 54,
       "samples": [
         [
@@ -7578,6 +8490,212 @@
         ],
         [
           [
+            "key",
+            "left"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 4 4",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 5 5",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            5,
+            "left"
+          ],
+          "title 5 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 4 4",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            2,
+            "right"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 6 6",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 5 5",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            5,
+            "right"
+          ],
+          "title 5 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "backspace"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "deleted"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "ctrl-z"
+          ],
+          "title 2 3",
+          false
+        ],
+        [
+          [
+            "restored"
+          ],
+          "title 2 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "down",
+            208,
+            338
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "up",
+            208,
+            338
+          ],
+          "search 0 0",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "search 1 1",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "search 2 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "search 1 1",
+          false
+        ],
+        [
+          [
+            "key",
+            "shift-right"
+          ],
+          "search 1 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "search 1 1",
+          false
+        ],
+        [
+          [
             "tap",
             "route",
             5,
@@ -7614,6 +8732,104 @@
             "right"
           ],
           "route 5 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "down"
+          ],
+          "route 8 8",
+          false
+        ],
+        [
+          [
+            "key",
+            "down"
+          ],
+          "route 17 17",
+          false
+        ],
+        [
+          [
+            "key",
+            "up"
+          ],
+          "route 8 8",
+          false
+        ],
+        [
+          [
+            "key",
+            "up"
+          ],
+          "route 5 5",
+          false
+        ],
+        [
+          [
+            "caret",
+            "route",
+            5,
+            "right"
+          ],
+          "route 5 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "down"
+          ],
+          "route 8 8",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 9 9",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 10 10",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 12 12",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "route 10 10",
           false
         ],
         [
