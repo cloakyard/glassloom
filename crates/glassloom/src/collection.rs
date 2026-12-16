@@ -246,31 +246,12 @@ impl GlassScrollView {
             .track_scroll(&self.reader.handle)
     }
 
-    /// Scroll an ordinary GPUI subtree. Children can have different sizes.
-    /// The cross-axis extent is fixed and the content determines the scroll range.
-    /// Grid lanes, cell gaps and index jumps apply only to `items`.
-    pub fn content(self, cross_extent: Pixels, content: impl IntoElement) -> impl IntoElement {
-        let cross = px(dimension(cross_extent, 0.));
-        let length = px(self.length);
-        self.reader.pending.take();
+    // Use the same clamped, single-consumer route for a lazy canvas and an
+    // ordinary subtree. GPUI's automatic overflow scrolling would additionally
+    // move the parent and can translate an off-axis swipe into a row scroll.
+    fn route_scroll(&self, viewport: Stateful<Div>) -> Stateful<Div> {
         let axis = self.axis;
         let handle = self.reader.handle.clone();
-        let (width, height) = match axis {
-            Axis::Horizontal => (length, cross),
-            Axis::Vertical => (cross, length),
-        };
-        let (start, end) = self.bars.insets(self.length);
-        let child = div().flex_none().overflow_hidden().flex();
-        let (viewport, child) = match axis {
-            Axis::Horizontal => (
-                self.viewport(width, height).flex_row(),
-                child.h(cross).flex_row().pl(px(start)).pr(px(end)),
-            ),
-            Axis::Vertical => (
-                self.viewport(width, height).flex_col(),
-                child.w(cross).flex_col().pt(px(start)).pb(px(end)),
-            ),
-        };
         let route = Rc::new(OnceCell::new());
         let measured = route.clone();
         // Mouse listeners bubble in reverse paint order. The last child samples
@@ -337,11 +318,39 @@ impl GlassScrollView {
                 cx.stop_propagation();
             }
         };
-        let viewport = viewport.flex().child(child.child(content)).child(end);
+        let viewport = viewport.child(end);
         #[cfg(gpui_accesskit)]
         let viewport = viewport.on_scroll(scroll);
         #[cfg(not(gpui_accesskit))]
         let viewport = viewport.on_scroll_wheel(scroll);
+        viewport
+    }
+
+    /// Scroll an ordinary GPUI subtree. Children can have different sizes.
+    /// The cross-axis extent is fixed and the content determines the scroll range.
+    /// Grid lanes, cell gaps and index jumps apply only to `items`.
+    pub fn content(self, cross_extent: Pixels, content: impl IntoElement) -> impl IntoElement {
+        let cross = px(dimension(cross_extent, 0.));
+        let length = px(self.length);
+        self.reader.pending.take();
+        let axis = self.axis;
+        let (width, height) = match axis {
+            Axis::Horizontal => (length, cross),
+            Axis::Vertical => (cross, length),
+        };
+        let (start, end) = self.bars.insets(self.length);
+        let child = div().flex_none().overflow_hidden().flex();
+        let (viewport, child) = match axis {
+            Axis::Horizontal => (
+                self.viewport(width, height).flex_row(),
+                child.h(cross).flex_row().pl(px(start)).pr(px(end)),
+            ),
+            Axis::Vertical => (
+                self.viewport(width, height).flex_col(),
+                child.w(cross).flex_col().pt(px(start)).pb(px(end)),
+            ),
+        };
+        let viewport = self.route_scroll(viewport.flex().child(child.child(content)));
         self.bars
             .wrap(viewport, axis, width, height, &self.reader.handle)
     }
@@ -426,11 +435,6 @@ impl GlassScrollView {
         handle.set_offset(point(x, y));
 
         let viewport = self.viewport(w, h);
-        let viewport = if horizontal {
-            viewport.overflow_x_scroll()
-        } else {
-            viewport.overflow_y_scroll()
-        };
         // Use the live content mask during prepaint. Wheel motion and parent clips
         // can both change the range after the host view has rendered.
         let viewport = viewport.child(
@@ -497,6 +501,7 @@ impl GlassScrollView {
             .w(full_w)
             .h(full_h),
         );
+        let viewport = self.route_scroll(viewport);
         self.bars.wrap(viewport, self.axis, w, h, handle)
     }
 }
