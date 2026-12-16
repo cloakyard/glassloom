@@ -39,6 +39,9 @@ pub(crate) struct Editor {
     pub(crate) text: String,
     pub(crate) anchor: usize,
     pub(crate) head: usize,
+    // A logical offset where the writing direction changes can have two
+    // visual positions. Keep the side chosen by the most recent pointer.
+    pub(crate) caret_end: Option<usize>,
     pub(crate) marked: Option<Range<usize>>,
 }
 
@@ -75,7 +78,12 @@ impl Editor {
         let start = self.text[..range.start].encode_utf16().count();
         start..start + self.text[range].encode_utf16().count()
     }
+    pub(crate) fn trailing_edge(&self) -> Option<usize> {
+        (self.head > self.anchor || (self.head == self.anchor && self.caret_end == Some(self.head)))
+            .then_some(self.head)
+    }
     pub(crate) fn select(&mut self, range: Range<usize>) {
+        self.caret_end = None;
         self.break_group();
         self.anchor = range.start;
         self.head = range.end;
@@ -308,8 +316,14 @@ impl Line {
         (extent - width + px(2.)).max(px(0.))
     }
 
-    fn scroll_offset(&self, previous: &Layout, head: usize, width: Pixels) -> Pixels {
-        let caret = self.x_for_index(head);
+    fn scroll_offset(
+        &self,
+        previous: &Layout,
+        head: usize,
+        width: Pixels,
+        trailing: bool,
+    ) -> Pixels {
+        let caret = self.edge(head, trailing);
         let trailing = (caret - width + px(2.)).max(px(0.));
         let old = previous.borrow();
         if let Some(old) = old.as_ref()
@@ -340,9 +354,12 @@ impl Line {
             Self::Mask(_) => self.x_for_index(byte),
         }
     }
-    fn segments(&self, range: Range<usize>) -> Segments {
+    fn segments(&self, range: Range<usize>, trailing: Option<usize>) -> Segments {
         match self {
-            Self::Text(line) => line.segments(range),
+            Self::Text(line) => {
+                let end = trailing == Some(range.start);
+                line.segments(range, end)
+            }
             Self::Mask(_) => {
                 Segments::Single(self.x_for_index(range.start)..self.x_for_index(range.end))
             }
@@ -355,11 +372,12 @@ impl Line {
         origin: Point<Pixels>,
         viewport: Bounds<Pixels>,
         range: Range<usize>,
+        trailing: Option<usize>,
     ) -> Option<Bounds<Pixels>> {
         if viewport.is_empty() {
             return None;
         }
-        let span = self.segments(range).bounds();
+        let span = self.segments(range, trailing).bounds();
         let a = origin.x + span.start;
         let b = origin.x + span.end;
         let caret = px(1.).min(viewport.size.width);
@@ -435,6 +453,7 @@ impl Editor {
         let count = self.display_index(self.text.len(), masked);
         let selection = self.display_range(self.selection(), masked);
         let head = self.display_index(self.head, masked);
+        let trailing = self.trailing_edge();
         let marked = self.marked.clone().map(|r| self.display_range(r, masked));
         canvas(
             |_, _, _| (),
@@ -467,13 +486,13 @@ impl Editor {
                 let scroll = if empty {
                     px(0.)
                 } else {
-                    line.scroll_offset(&layout, head, bounds.size.width)
+                    line.scroll_offset(&layout, head, bounds.size.width, trailing == Some(head))
                 };
                 let origin = bounds.origin - point(scroll, px(0.));
                 let adjusted = Bounds::new(origin, bounds.size);
                 w.handle_input(&focus_handle, ElementInputHandler::new(bounds, owner), cx);
                 let draw = |w: &mut gpui::Window, range, y, h, color: gpui::Rgba| {
-                    for span in line.segments(range).spans() {
+                    for span in line.segments(range, trailing).spans() {
                         let quad = Bounds::new(
                             origin + point(span.start, px(y)),
                             size((span.end - span.start).max(px(1.5)), px(h)),
@@ -519,7 +538,7 @@ impl Editor {
                 #[cfg(not(gpui_accesskit))]
                 let index = head;
                 let candidate = if active {
-                    line.input_bounds(origin, bounds, index..index)
+                    line.input_bounds(origin, bounds, index..index, trailing)
                 } else {
                     None
                 };
@@ -618,13 +637,16 @@ macro_rules! impl_input {
                 let r = self.editor.bytes(range);
                 let r = self.editor.display_range(r, $masked);
                 if let Some(doc) = &self.editor.document {
-                    return doc.input_bounds(r, viewport);
+                    return doc.input_bounds(r, viewport, self.editor.trailing_edge());
                 }
                 let layout = self.layout.borrow();
                 let painted = layout.as_ref()?;
-                painted
-                    .line
-                    .input_bounds(painted.bounds.origin, viewport, r)
+                painted.line.input_bounds(
+                    painted.bounds.origin,
+                    viewport,
+                    r,
+                    self.editor.trailing_edge(),
+                )
             }
             fn character_index_for_point(
                 &mut self,
@@ -712,16 +734,19 @@ mod tests {
         let line = Line::Mask(16);
         let viewport = Bounds::new(point(px(40.), px(9.)), size(px(34.), px(19.)));
         let origin = point(px(-56.), px(9.)); // first twelve cells have scrolled out
-        let rect = |range| line.input_bounds(origin, viewport, range).unwrap();
+        let rect = |range| line.input_bounds(origin, viewport, range, None).unwrap();
         assert_eq!(rect(0..16).origin, viewport.origin);
         assert_eq!(rect(0..16).size.width, px(32.));
         assert_eq!(rect(2..2).left(), px(40.));
         assert_eq!(rect(16..16).left(), px(72.));
         let start = viewport.origin;
-        let clipped = line.input_bounds(start, viewport, 12..16).unwrap();
+        let clipped = line.input_bounds(start, viewport, 12..16, None).unwrap();
         assert_eq!(clipped.right(), viewport.right());
         assert_eq!(clipped.size.width, px(1.));
-        assert!(line.input_bounds(start, Bounds::default(), 0..0).is_none());
+        assert!(
+            line.input_bounds(start, Bounds::default(), 0..0, None)
+                .is_none()
+        );
     }
 
     #[test]

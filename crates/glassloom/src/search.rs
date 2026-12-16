@@ -127,6 +127,7 @@ impl GlassSearch {
     }
     /// Recompute suggestions after a change in the host's data.
     pub fn refresh(&mut self, cx: &mut Context<Self>) {
+        self.editor.caret_end = None;
         self.contact.interrupt();
         self.close_options();
         if self.presented
@@ -269,6 +270,7 @@ impl GlassSearch {
     }
 
     fn key(&mut self, event: &KeyDownEvent, w: &mut Window, cx: &mut Context<Self>) {
+        self.editor.caret_end = None;
         self.contact.interrupt();
         if self.editor.marked.is_some() {
             return;
@@ -515,7 +517,7 @@ impl GlassSearch {
                     s.present(w, cx);
                     s.cursor = None;
                     s.dragging = e.click_count == 1;
-                    if let Some(i) = s.editor.index(&s.layout, e.position, false) {
+                    if let Some(i) = s.editor.pointer_index(&s.layout, e.position, false) {
                         s.editor.pointer(i, e.click_count, e.modifiers.shift, false);
                     }
                     cx.notify();
@@ -524,7 +526,7 @@ impl GlassSearch {
             .on_mouse_move(cx.listener(|s, e: &MouseMoveEvent, _, cx| {
                 if s.dragging
                     && e.pressed_button == Some(MouseButton::Left)
-                    && let Some(i) = s.editor.index(&s.layout, e.position, false)
+                    && let Some(i) = s.editor.pointer_index(&s.layout, e.position, false)
                 {
                     s.editor.head = i;
                     cx.notify();

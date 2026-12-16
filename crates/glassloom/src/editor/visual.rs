@@ -40,16 +40,29 @@ impl TextLine {
     }
 
     pub(super) fn edge(&self, byte: usize, end: bool) -> Pixels {
-        edge(&self.cells, byte, end || byte == self.shaped.len())
-            .unwrap_or_else(|| self.shaped.x_for_index(byte))
+        edge(
+            &self.cells,
+            byte,
+            (end && byte > 0) || byte == self.shaped.len(),
+        )
+        .unwrap_or_else(|| self.shaped.x_for_index(byte))
+    }
+
+    pub(super) fn nearer_trailing(&self, byte: usize, x: Pixels) -> bool {
+        !self.cells.is_empty()
+            && (x - self.edge(byte, true)).abs() < (x - self.edge(byte, false)).abs()
     }
 
     pub(super) fn closest_index_for_x(&self, x: Pixels) -> usize {
         hit(&self.cells, x).unwrap_or_else(|| self.shaped.closest_index_for_x(x))
     }
 
-    pub(super) fn segments(&self, range: Range<usize>) -> Segments {
-        if !self.cells.is_empty() && !range.is_empty() {
+    pub(super) fn segments(&self, range: Range<usize>, trailing: bool) -> Segments {
+        if range.is_empty() {
+            let x = self.edge(range.start, trailing);
+            return Segments::Single(x..x);
+        }
+        if !self.cells.is_empty() {
             let spans = segments(&self.cells, range.clone());
             if !spans.is_empty() {
                 return Segments::Visual(spans);

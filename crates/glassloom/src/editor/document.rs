@@ -84,9 +84,11 @@ impl Row {
     fn local(&self, index: usize) -> usize {
         index.clamp(self.range.start, self.range.end) - self.range.start
     }
-    fn segments(&self, range: &Range<usize>) -> Segments {
-        self.line
-            .segments(self.local(range.start)..self.local(range.end))
+    fn segments(&self, range: &Range<usize>, trailing: Option<usize>) -> Segments {
+        self.line.segments(
+            self.local(range.start)..self.local(range.end),
+            trailing == Some(range.start),
+        )
     }
     fn x(&self, index: usize) -> Pixels {
         self.line.x_for_index(self.local(index))
@@ -143,16 +145,29 @@ impl View {
         };
         self.bounds.origin + point(x, self.metrics.line_height * n as f32 - self.offset)
     }
-    fn cursor(&self, range: Range<usize>, viewport: Bounds<Pixels>) -> Option<Bounds<Pixels>> {
+    fn cursor(
+        &self,
+        range: Range<usize>,
+        viewport: Bounds<Pixels>,
+        trailing: Option<usize>,
+    ) -> Option<Bounds<Pixels>> {
         if self.rows.is_empty() || viewport.is_empty() {
             return None;
         }
-        let n = self.row_at(range.start);
+        // Only a caret can sit on the previous side of a soft break.
+        // A nonempty range starting there belongs to the following row.
+        let n = if range.is_empty() {
+            self.row_at(range.start)
+        } else {
+            self.rows
+                .partition_point(|row| row.range.start <= range.start)
+                .saturating_sub(1)
+        };
         let row = &self.rows[n];
         let origin = self.origin(n);
         let h = self.metrics.line_height.min(viewport.size.height);
         let min = px(1.).min(viewport.size.width);
-        let span = row.segments(&range).bounds();
+        let span = row.segments(&range, trailing).bounds();
         let x = (origin.x + span.start).clamp(viewport.left(), viewport.right() - min);
         let end = (origin.x + span.end).min(viewport.right());
         let y = origin.y.clamp(viewport.top(), viewport.bottom() - h);
@@ -297,12 +312,20 @@ impl Document {
         v.reveal = false;
     }
 
+    pub(super) fn nearer_trailing(&self, index: usize, x: Pixels) -> bool {
+        let v = self.0.borrow();
+        let n = v.row_at(index);
+        let row = &v.rows[n];
+        row.line
+            .nearer_trailing(row.local(index), x - v.origin(n).x)
+    }
     pub(crate) fn input_bounds(
         &self,
         r: Range<usize>,
         viewport: Bounds<Pixels>,
+        trailing: Option<usize>,
     ) -> Option<Bounds<Pixels>> {
-        self.0.borrow().cursor(r, viewport)
+        self.0.borrow().cursor(r, viewport, trailing)
     }
     pub(crate) fn index(&self, text: &str, p: Point<Pixels>) -> Option<usize> {
         let v = self.0.borrow();
@@ -424,6 +447,7 @@ impl Document {
         let selection = editor.selection();
         let marked = editor.marked.clone();
         let head = editor.head;
+        let trailing = editor.trailing_edge();
         let ink = editor.ink;
         let formats = editor.formats.clone();
         canvas(
@@ -495,7 +519,7 @@ impl Document {
                                 y: f32,
                                 h: f32,
                                 color: gpui::Rgba| {
-                        let spans = r.segments(range);
+                        let spans = r.segments(range, trailing);
                         for span in spans.spans() {
                             let quad = Bounds::new(
                                 origin + point(span.start, px(y)),
@@ -563,7 +587,7 @@ impl Document {
                 #[cfg(not(gpui_accesskit))]
                 let index = head;
                 let new = if active {
-                    v.cursor(index..index, bounds)
+                    v.cursor(index..index, bounds, trailing)
                 } else {
                     None
                 };

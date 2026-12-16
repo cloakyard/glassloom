@@ -303,6 +303,7 @@ impl<const M: bool, const L: bool> GlassField<M, L> {
         self.refresh(cx);
     }
     fn refresh(&mut self, cx: &mut Context<Self>) {
+        self.editor.caret_end = None;
         self.contact.interrupt();
         if let Some(d) = &self.editor.document {
             d.reveal();
@@ -315,10 +316,11 @@ impl<const M: bool, const L: bool> GlassField<M, L> {
         self.refresh(cx);
     }
 
-    fn pointer_index(&self, p: gpui::Point<Pixels>) -> Option<usize> {
+    fn pointer_index(&mut self, p: gpui::Point<Pixels>) -> Option<usize> {
         self.editor.pointer_index(&self.layout, p, M)
     }
     fn key(&mut self, event: &KeyDownEvent, w: &mut Window, cx: &mut Context<Self>) {
+        self.editor.caret_end = None;
         self.contact.interrupt();
         let key = event.keystroke.key.as_str();
         let mods = event.keystroke.modifiers;

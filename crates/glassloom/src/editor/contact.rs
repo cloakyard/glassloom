@@ -43,16 +43,30 @@ pub(crate) trait TextTarget: Focusable + Sized + 'static {
 
 impl Editor {
     pub(crate) fn pointer_index(
-        &self,
+        &mut self,
         layout: &Layout,
         at: Point<Pixels>,
         masked: bool,
     ) -> Option<usize> {
-        if let Some(doc) = &self.document {
-            doc.pointer(&self.text, at)
+        let index = if let Some(doc) = &self.document {
+            doc.pointer(&self.text, at)?
         } else {
-            self.index(layout, at, masked)
-        }
+            self.index(layout, at, masked)?
+        };
+        self.remember_edge(layout, index, at.x);
+        Some(index)
+    }
+
+    fn remember_edge(&mut self, layout: &Layout, index: usize, x: Pixels) {
+        let trailing = if let Some(doc) = &self.document {
+            doc.nearer_trailing(index, x)
+        } else {
+            layout.borrow().as_ref().is_some_and(|painted| {
+                matches!(&painted.line,super::Line::Text(line)
+                    if line.nearer_trailing(index,x-painted.bounds.left()))
+            })
+        };
+        self.caret_end = trailing.then_some(index);
     }
 }
 
@@ -123,7 +137,7 @@ impl Editor {
 
 #[derive(Clone, Copy)]
 struct Drag {
-    before: (usize, usize),
+    before: (usize, usize, Option<usize>),
     bookmark: Bookmark,
     visible_before: bool,
     // A word stays selected when reversing. For a handle this is the
@@ -143,7 +157,7 @@ impl Drag {
         origin: Point<Pixels>,
     ) -> Self {
         Self {
-            before: (editor.anchor, editor.head),
+            before: (editor.anchor, editor.head, editor.caret_end),
             bookmark: match &editor.document {
                 Some(doc) => Bookmark::Document(doc.bookmark()),
                 None => Bookmark::Field(
@@ -174,6 +188,7 @@ impl Drag {
             editor.index(layout, local, false)
         };
         let Some(index) = index else { return };
+        editor.remember_edge(layout, index, at.x);
         let (left, right) = self.fixed;
         (editor.anchor, editor.head) = if index < left {
             (right, index)
@@ -233,7 +248,7 @@ impl Selection {
             return;
         }
         if matches!(phase, TouchPhase::Cancelled) {
-            (editor.anchor, editor.head) = drag.before;
+            (editor.anchor, editor.head, editor.caret_end) = drag.before;
             match (&editor.document, drag.bookmark) {
                 (Some(doc), Bookmark::Document(saved)) => doc.restore(saved, editor.head),
                 (None, Bookmark::Field(offset)) => {
