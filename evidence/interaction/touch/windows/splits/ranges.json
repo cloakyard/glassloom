@@ -1,0 +1,610 @@
+{
+  "initial": {
+    "Column width": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "splitter",
+      "size": [
+        7,
+        88
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 199.5,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ]
+    },
+    "Row height": {
+      "control_type": 50015,
+      "orientation": 2,
+      "role": "splitter",
+      "size": [
+        400,
+        7
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 103.5,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ]
+    }
+  },
+  "outside": {
+    "Column width": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "splitter",
+      "size": [
+        7,
+        88
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 199.5,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ]
+    },
+    "Row height": {
+      "control_type": 50015,
+      "orientation": 2,
+      "role": "splitter",
+      "size": [
+        400,
+        7
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 103.5,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ]
+    }
+  },
+  "parallel": {
+    "Column width": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "splitter",
+      "size": [
+        7,
+        88
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 199.5,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ]
+    },
+    "Row height": {
+      "control_type": 50015,
+      "orientation": 2,
+      "role": "splitter",
+      "size": [
+        400,
+        7
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 103.5,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ]
+    }
+  },
+  "column-preview": {
+    "Column width": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "splitter",
+      "size": [
+        7,
+        88
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 231.5,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ]
+    },
+    "Row height": {
+      "control_type": 50015,
+      "orientation": 2,
+      "role": "splitter",
+      "size": [
+        400,
+        7
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 103.5,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ]
+    }
+  },
+  "column-cancel": {
+    "Column width": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "splitter",
+      "size": [
+        7,
+        88
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 199.5,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ]
+    },
+    "Row height": {
+      "control_type": 50015,
+      "orientation": 2,
+      "role": "splitter",
+      "size": [
+        400,
+        7
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 103.5,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ]
+    }
+  },
+  "column-limit": {
+    "Column width": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "splitter",
+      "size": [
+        7,
+        88
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 287.0,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ]
+    },
+    "Row height": {
+      "control_type": 50015,
+      "orientation": 2,
+      "role": "splitter",
+      "size": [
+        400,
+        7
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 103.5,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ]
+    }
+  },
+  "column-reverse": {
+    "Column width": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "splitter",
+      "size": [
+        7,
+        88
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 231.5,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ]
+    },
+    "Row height": {
+      "control_type": 50015,
+      "orientation": 2,
+      "role": "splitter",
+      "size": [
+        400,
+        7
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 103.5,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ]
+    }
+  },
+  "column-release": {
+    "Column width": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "splitter",
+      "size": [
+        7,
+        88
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 231.5,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ]
+    },
+    "Row height": {
+      "control_type": 50015,
+      "orientation": 2,
+      "role": "splitter",
+      "size": [
+        400,
+        7
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 103.5,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ]
+    }
+  },
+  "row-preview": {
+    "Column width": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "splitter",
+      "size": [
+        7,
+        88
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 231.5,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ]
+    },
+    "Row height": {
+      "control_type": 50015,
+      "orientation": 2,
+      "role": "splitter",
+      "size": [
+        400,
+        7
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 68.5,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ]
+    }
+  },
+  "row-escape": {
+    "Column width": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "splitter",
+      "size": [
+        7,
+        88
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 231.5,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ]
+    },
+    "Row height": {
+      "control_type": 50015,
+      "orientation": 2,
+      "role": "splitter",
+      "size": [
+        400,
+        7
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 103.5,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ]
+    }
+  },
+  "row-limit": {
+    "Column width": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "splitter",
+      "size": [
+        7,
+        88
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 231.5,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ]
+    },
+    "Row height": {
+      "control_type": 50015,
+      "orientation": 2,
+      "role": "splitter",
+      "size": [
+        400,
+        7
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 48.0,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ]
+    }
+  },
+  "row-release": {
+    "Column width": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "splitter",
+      "size": [
+        7,
+        88
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 231.5,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ]
+    },
+    "Row height": {
+      "control_type": 50015,
+      "orientation": 2,
+      "role": "splitter",
+      "size": [
+        400,
+        7
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 68.5,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ]
+    }
+  },
+  "second-preview": {
+    "Column width": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "splitter",
+      "size": [
+        7,
+        88
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 191.5,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ]
+    },
+    "Row height": {
+      "control_type": 50015,
+      "orientation": 2,
+      "role": "splitter",
+      "size": [
+        400,
+        7
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 68.5,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ]
+    }
+  },
+  "second-cancel": {
+    "Column width": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "splitter",
+      "size": [
+        7,
+        88
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 231.5,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ]
+    },
+    "Row height": {
+      "control_type": 50015,
+      "orientation": 2,
+      "role": "splitter",
+      "size": [
+        400,
+        7
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 68.5,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ]
+    }
+  },
+  "late-release": {
+    "Column width": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "splitter",
+      "size": [
+        7,
+        88
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 231.5,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ]
+    },
+    "Row height": {
+      "control_type": 50015,
+      "orientation": 2,
+      "role": "splitter",
+      "size": [
+        400,
+        7
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 68.5,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ]
+    }
+  },
+  "keyboard": {
+    "Column width": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "splitter",
+      "size": [
+        7,
+        88
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 239.5,
+      "limits": [
+        88.0,
+        287.0,
+        8.0
+      ]
+    },
+    "Row height": {
+      "control_type": 50015,
+      "orientation": 2,
+      "role": "splitter",
+      "size": [
+        400,
+        7
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 68.5,
+      "limits": [
+        48.0,
+        143.0,
+        8.0
+      ]
+    }
+  }
+}

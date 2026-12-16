@@ -1,0 +1,191 @@
+{
+  "initial": {
+    "toggle": 0,
+    "enabled": true,
+    "focused": false,
+    "size": [
+      54,
+      24
+    ]
+  },
+  "vertical": {
+    "toggle": 0,
+    "enabled": true,
+    "focused": false,
+    "size": [
+      54,
+      24
+    ]
+  },
+  "preview": {
+    "toggle": 0,
+    "enabled": true,
+    "focused": true,
+    "size": [
+      54,
+      24
+    ]
+  },
+  "reversed": {
+    "toggle": 0,
+    "enabled": true,
+    "focused": true,
+    "size": [
+      54,
+      24
+    ]
+  },
+  "unchanged": {
+    "toggle": 0,
+    "enabled": true,
+    "focused": true,
+    "size": [
+      54,
+      24
+    ]
+  },
+  "before-escape": {
+    "toggle": 0,
+    "enabled": true,
+    "focused": true,
+    "size": [
+      54,
+      24
+    ]
+  },
+  "escape": {
+    "toggle": 0,
+    "enabled": true,
+    "focused": true,
+    "size": [
+      54,
+      24
+    ]
+  },
+  "before-second": {
+    "toggle": 0,
+    "enabled": true,
+    "focused": true,
+    "size": [
+      54,
+      24
+    ]
+  },
+  "second-finger": {
+    "toggle": 0,
+    "enabled": true,
+    "focused": true,
+    "size": [
+      54,
+      24
+    ]
+  },
+  "drag-on": {
+    "toggle": 1,
+    "enabled": true,
+    "focused": true,
+    "size": [
+      54,
+      24
+    ]
+  },
+  "space-off": {
+    "toggle": 0,
+    "enabled": true,
+    "focused": true,
+    "size": [
+      54,
+      24
+    ]
+  },
+  "space-on": {
+    "toggle": 1,
+    "enabled": true,
+    "focused": true,
+    "size": [
+      54,
+      24
+    ]
+  },
+  "tap-off": {
+    "toggle": 0,
+    "enabled": true,
+    "focused": true,
+    "size": [
+      54,
+      24
+    ]
+  },
+  "before-disable": {
+    "toggle": 0,
+    "enabled": true,
+    "focused": true,
+    "size": [
+      54,
+      24
+    ]
+  },
+  "disabled": {
+    "toggle": 0,
+    "enabled": false,
+    "focused": false,
+    "size": [
+      54,
+      24
+    ]
+  },
+  "blocked": {
+    "toggle": 0,
+    "enabled": false,
+    "focused": false,
+    "size": [
+      54,
+      24
+    ]
+  },
+  "finish-preview": {
+    "toggle": 0,
+    "enabled": false,
+    "focused": false,
+    "size": [
+      54,
+      24
+    ]
+  },
+  "finish-on": {
+    "toggle": 1,
+    "enabled": false,
+    "focused": false,
+    "size": [
+      54,
+      24
+    ]
+  },
+  "mouse-off": {
+    "toggle": 0,
+    "enabled": true,
+    "focused": false,
+    "size": [
+      54,
+      24
+    ]
+  },
+  "ax-focus": {
+    "toggle": 0,
+    "enabled": true,
+    "focused": true,
+    "size": [
+      54,
+      24
+    ]
+  },
+  "keyboard-on": {
+    "toggle": 1,
+    "enabled": true,
+    "focused": true,
+    "size": [
+      54,
+      24
+    ]
+  }
+}
