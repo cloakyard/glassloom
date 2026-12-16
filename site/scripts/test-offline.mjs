@@ -69,11 +69,23 @@ async function exercise(page,name,live) {
     break;
   case "folders": {
     const saved = el('#tree [data-key="2"]');
-    await saved.tap();
-    assert.equal(await el("#selection").innerText(),"Saved selected");
-    await saved.press("Shift+F10");
+    if (live) {
+      const session = await page.context().newCDPSession(page);
+      const {x,y,width,height} = await saved.boundingBox();
+      const contact = {x:x + width - 16,y:y + height / 2};
+      const menu = page.getByRole("menu");
+      await session.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[contact]});
+      await menu.waitFor();
+      await session.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+      const box = await menu.boundingBox();
+      assert(box.x + box.width <= page.viewportSize().width - 12);
+    } else {
+      await saved.tap();
+      await saved.press("Shift+F10");
+    }
     await page.getByRole("menuitem",{name:"Move to top"}).tap();
     assert.equal(await page.getByRole("treeitem").first().getAttribute("data-key"),"2");
+    assert.equal(await el("#selection").innerText(),live ? "Inbox selected" : "Saved selected");
     break;
   }
   case "table":

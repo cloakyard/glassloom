@@ -681,8 +681,10 @@
   margin: 0;
   padding: 5px 2px;
   width: 170px;
-  max-width: calc(100vw - 12px);
-  max-height: calc(100vh - 18px);
+  box-sizing: border-box;
+  max-width: calc(100vw - 2 * var(--gl-menu-inset));
+  max-height: calc(100dvh - 2 * var(--gl-menu-inset));
+  overflow-wrap: anywhere;
   border: 0;
   border-radius: 10px;
   box-shadow: 0 4px 20px #0003, 0 0 0 1px #8886;
@@ -691,7 +693,7 @@
   outline: none;
 }
 .gl-row-menu button { padding-inline: 10px; width: 100%; border-radius: 5px; }
-.gl-row-menu[data-touch] button { min-height: 44px; }
+.gl-row-menu[data-touch] button { min-height: 44px; font-size: 14px; }
 .gl-row-menu button:disabled { opacity: .45; }
 .gl-row-menu button:enabled:is(:focus, :hover) { background: #007aff; color: white; outline: none; }
 

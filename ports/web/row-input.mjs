@@ -86,13 +86,16 @@ export function rowMenu(host, {body, selector, itemFor, actions, signal, exclude
       button.onclick = () => { close(); run(); };
       menu.append(button);
     }
+    // Leave room on small touchscreens for the focus ring and shadow.
+    const inset = touch ? 12 : 4;
+    menu.style.setProperty("--gl-menu-inset", inset + "px");
     menu.toggleAttribute("data-touch",touch);
     menu.setAttribute("aria-label", item.label ?? item.name ?? key);
     host.dataset.popup = "";
     anchor = {node, box: node.getBoundingClientRect()};
     menu.showPopover();
-    menu.style.left = clamp(4, x, doc.documentElement.clientWidth - menu.offsetWidth - 4) + "px";
-    menu.style.top = clamp(4, y, doc.documentElement.clientHeight - menu.offsetHeight - 4) + "px";
+    menu.style.left = clamp(inset, x, doc.documentElement.clientWidth - menu.offsetWidth - inset) + "px";
+    menu.style.top = clamp(inset, y, doc.documentElement.clientHeight - menu.offsetHeight - inset) + "px";
     menu.focus({preventScroll: true});
     return true;
   }
