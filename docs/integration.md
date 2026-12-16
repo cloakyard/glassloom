@@ -2572,7 +2572,7 @@ cargo run --locked --manifest-path ports/linux/Cargo.toml --example ranges
 
 ### Replay linked range input
 
-Use the [recorded comparison](https://github.com/cloakyard/glassloom/blob/dev/docs/research.md#linked-range-controls) on any desktop with NumPy and Pillow.
+Use the [recorded comparison](https://github.com/cloakyard/glassloom/blob/dev/docs/research.md#linked-range-controls) on any desktop with NumPy and Pillow. This checks the [Windows touch sequence](../evidence/interaction/ranges/windows/touch/touch.json) alongside the Windows and X11 mouse and keyboard runs.
 
 ```sh
 python3 scripts/verify-ranges.py --check-recorded

@@ -158,6 +158,8 @@ export const sources = [
   { path: "evidence/web/splits-access.json", file: "web-splits-access", label: "Orca divider announcements and WebKitGTK numeric ranges" },
   { path: "evidence/web/splits.json", file: "web-splits", label: "Web split pane positions, divider grips and keyboard focus" },
   { path: "evidence/web/atlas.json", file: "web-atlas", label: "Atlas tab centers, chart bounds and glass changes on the Web" },
+  { path: "evidence/interaction/ranges/windows/touch/touch.json", file: "windows-touch", label: "Windows touch, mouse and keyboard callback sequence" },
+  { path: "evidence/interaction/ranges/windows/touch/ranges.json", file: "windows-touch-controls", label: "Windows UI Automation during touch input and simulated DPI changes" },
   { path: "evidence/interaction/splits/linux/x11-touch.json", file: "x11-touch", label: "X11 touchscreen, mouse and keyboard replay at four scales" },
   { path: "evidence/interaction/splits/linux/wayland-touch.json", file: "wayland-touch", label: "Wayland touch, mouse and keyboard replay at two scales" },
   { path: "evidence/web/touch.json", file: "web-touch", label: "Touch, keyboard and mouse transitions in sliders, calendars, menus and dividers" },
