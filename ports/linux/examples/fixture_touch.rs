@@ -1,5 +1,7 @@
 //! Simulated contacts through the platform mapper, GPUI recognizer and controls
 //! in a real X11 or Wayland window.
+#[path = "fixture_touch/edit.rs"]
+mod edit;
 #[path = "../renderer/contacts.rs"]
 mod glass_contacts;
 #[path = "fixture_touch/input.rs"]
@@ -10,12 +12,10 @@ mod menu;
 mod nested;
 #[path = "fixture_touch/rows.rs"]
 mod rows;
-#[path = "fixture_touch/targets.rs"]
-mod targets;
-#[path = "fixture_touch/edit.rs"]
-mod edit;
 #[path = "../tests/support/xinput.rs"]
 mod samples;
+#[path = "fixture_touch/targets.rs"]
+mod targets;
 #[path = "../renderer/x11_touch.rs"]
 mod x11_touch;
 
