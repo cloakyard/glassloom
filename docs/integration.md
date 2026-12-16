@@ -947,13 +947,15 @@ fn workspace() -> impl IntoElement {
 
 A stable ID keeps the leading size while the split stays mounted. Without an initial size, both panes share the available space equally until one reaches its minimum. Allow room for both minimums and a 1 pt divider. A smaller parent clips the trailing pane. To remember a size across launches, save the logical width or height from `.on_resize(|size, window, cx| { /* update your view */ })` and pass it back to `.initial_size(...)` on the next mount.
 
-During a drag the view previews the new size. In the 0.1 development API, `.on_resize` fires once on release if the displayed size changed. It previously fired during movement. Escape, focus loss, a change in the parent span or a cancelled contact discards the preview. The previous preference survives, including equal sharing. Keyboard and accessibility changes still commit immediately.
+On `dev`, pass `.layout_direction(GlassLayoutDirection::RightToLeft)` to place the leading pane on the right. Its saved width moves with it. A physical Left arrow moves the rule left, so the right pane grows. An accessibility increment always grows the leading pane. A vertical split keeps the preview above the notes in either direction. Press **R** in the [nested example](../crates/glassloom/examples/splits.rs) to try it.
+
+During a drag the view previews the new size. In the 0.1 development API, `.on_resize` fires once on release if the displayed size changed. It previously fired during movement. Escape, focus loss or contact cancellation discards the preview. Moving or resizing the parent along the split axis also cancels the drag, as does changing the axis, layout direction or limits. The previous preference survives, including equal sharing. Keyboard and accessibility changes still commit immediately.
 
 On macOS, Windows and the Linux preview, the divider has a 44 × 44 pt touch target at the center of the 1 pt rule. The 7 pt mouse target stays narrow. Drag along the resize axis to adjust the split. Swipe parallel to the rule to scroll the enclosing view. A second contact cancels the drag.
 
 On macOS, the divider exposes the size of the leading pane and its limits through `AXSplitter`. Its orientation describes the rule. A vertical rule between columns adjusts width. Accessible increment and decrement change the size by 8 pt. Setting a value outside the range selects the nearest limit.
 
-Drag the divider or use the arrow keys along its axis in 8 pt steps. Home and End go to the limits. Attach `GlassButton::handle_tab` to the enclosing focus scope for Tab traversal, as in the [nested example](../crates/glassloom/examples/splits.rs). Run `cargo run --locked -p glassloom --example splits`. The [comparison](research.md#resizable-split-views) covers pointer input on Mac and Linux and extra keyboard and accessibility checks on Linux. The [AppKit study](#handle-direct-touches-in-appkit) checks both divider frames, values and actions.
+Drag the divider or use the arrow keys along its axis in 8 pt steps. Home and End go to the limits. Attach `GlassButton::handle_tab` to the enclosing focus scope for Tab traversal. Run `cargo run --locked -p glassloom --example splits`. The [comparison](research.md#resizable-split-views) covers pointer input on Mac and Linux and extra keyboard and accessibility checks on Linux. The [AppKit study](#handle-direct-touches-in-appkit) checks both divider frames, values and actions.
 
 ## Adapt to available space
 
@@ -2129,7 +2131,7 @@ Click or press Space while focused to toggle. During a drag, crossing the midpoi
 
 For a drag, the pointer’s position at release decides which side wins, even if the last movement event pointed the other way. Escape leaves a held mouse drag active. Removing the switch cancels it, even when you put it back with the same ID before release.
 
-On macOS, Windows and Linux, tap the switch to toggle it or drag horizontally to preview a side. Reversing the drag back to its starting side leaves the value alone. Escape, a second contact or an interrupted touch cancels the preview. A vertical swipe goes to the scrolling parent. X11 selects enabled direct-touch devices individually and retains pointer input when a subscription fails. Trackpads keep their existing gesture handling.
+On macOS, Windows and Linux, tap the switch to toggle it or drag horizontally to preview a side. Reversing the drag back to its starting side leaves the value alone. Escape, a second contact or an interrupted touch cancels the preview. Space or an accessibility activation during a touch drag toggles the committed setting once. Lifting the finger afterward has no effect. A vertical swipe goes to the scrolling parent. X11 selects enabled direct-touch devices individually and retains pointer input when a subscription fails. Trackpads keep their existing gesture handling.
 
 Disabling the switch cancels a pending gesture by default. To follow the [Mac switch during a temporary interruption](research.md#switch-release-and-interruption), use `.finish_drag_when_disabled(true)`. A drag that already began can then request a change on release **even while disabled**. The thumb turns white on the preview side while disabled and lifts again if you re-enable it before release. New presses, Space and accessibility clicks stay blocked. Keep the default when disabling must prevent any further callback.
 
@@ -2607,7 +2609,7 @@ python ports/windows/ranges.py target/debug/examples/ranges.exe target/ranges
 python scripts/verify-ranges.py --windows target/ranges
 ```
 
-The touch pass opens a new window and compares the values of all three UI Automation controls during a vertical swipe, a cancelled preview, a stepper tap, keyboard and mouse edits and a drag at simulated 192 DPI. It checks the callback sequence for extra edits. Inspect `target/ranges/touch/ranges.json`, `app.log` and `touch.json` together. The runner uses injected contacts, so check physical touch and pen transitions separately.
+The touch pass compares all three UI Automation values during a vertical swipe, a cancelled preview, a stepper tap, keyboard and mouse edits and a drag at simulated 192 DPI. It also sends an arrow key and UI Automation writes during live drags. The log must contain one end callback per edit, even when an assistive write confirms the preview. Inspect `target/ranges/touch/ranges.json`, `app.log` and `touch.json` together. The runner uses injected contacts, so check physical touch and pen transitions separately.
 
 ## Add a stepper
 
@@ -2678,7 +2680,7 @@ Smooth tracking requires an active three-buffer Mac window. Reduce Motion, two-b
 
 Arrow keys change the value by one step, or 1% of a continuous range. Page Up and Page Down move ten increments. Home and End select the limits. The example routes Tab at the window root. Use `.track_focus(&self.focus)` to supply a focus handle. Use `.on_editing_change(...)` to observe the start and end of tracking. Escape ends a mouse drag and keeps the last published value. Dragging past either end clamps the value.
 
-On macOS, Windows or Linux with Wayland or XInput 2.2 and newer, tap the track or drag horizontally. Vertical swipes pass through to a scrolling parent. A drag sends each new value to the host. Escape, focus loss or contact cancellation sends the starting value back if the gesture still owns the preview. Rendering a different value or range ends the gesture and preserves the app's update. See the [Wayland input replay](../evidence/interaction/splits/linux/wayland-touch.json) and [X11 input replay](../evidence/interaction/splits/linux/x11-touch.json).
+On macOS, Windows or Linux with Wayland or XInput 2.2 and newer, tap the track or drag horizontally. Vertical swipes pass through to a scrolling parent. A drag sends each new value to the host. Escape, focus loss or contact cancellation sends the starting value back if the gesture still owns the preview. Rendering a different value or range ends the gesture and preserves the app’s update. A keyboard or accessibility adjustment ends the touch edit before applying the new value. An arrow key starts from the displayed value. Later movement and release from the old contact have no effect. See the [Wayland input replay](../evidence/interaction/splits/linux/wayland-touch.json) and [X11 input replay](../evidence/interaction/splits/linux/x11-touch.json).
 
 Pass `.opaque(true)` for reduced transparency and `.reduce_motion(true)` to suppress stretch while retaining the held lens. Use `.disabled(true)` to disable input.
 
