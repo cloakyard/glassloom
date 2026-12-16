@@ -297,9 +297,84 @@ async function settings(page, theme, gpu) {
   return trace;
 }
 
+async function mobileControls(page) {
+  const title = () => page.locator("[data-title]").innerText();
+  await button(page, "Next").tap();
+  assert.equal(await title(), "Lagoon");
+  await button(page, "Previous").tap();
+  assert.equal(await title(), "Lake");
+  await row(page, "Lagoon").tap();
+
+  // Open actions on another place. The original release, compatibility
+  // click and cancellation must all leave Lagoon selected.
+  const pine = row(page, "Pine");
+  await pine.scrollIntoViewIfNeeded();
+  const box = await pine.boundingBox();
+  const x = box.x + box.width / 2, y = box.y + box.height / 2;
+  const chromium = page.context().browser().browserType().name() === "chromium";
+  const menu = page.getByRole("menu", {name: "Pine"});
+  if (chromium) {
+    const session = await page.context().newCDPSession(page);
+    await session.send("Input.dispatchTouchEvent", {type: "touchStart", touchPoints: [{x, y}]});
+    await menu.waitFor();
+    await session.send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []});
+    await session.detach();
+  } else {
+    const contact = {pointerType: "touch", pointerId: 42, isPrimary: true, clientX: x, clientY: y};
+    await pine.dispatchEvent("pointerdown", contact);
+    await menu.waitFor();
+    await pine.dispatchEvent("pointerup", contact);
+    await pine.dispatchEvent("click");
+  }
+  assert.equal(await title(), "Lagoon");
+  await menu.getByRole("menuitem", {name: "Remove place…"}).tap();
+  assert(await page.getByRole("dialog", {name: "Remove Pine?"}).isVisible());
+  await button(page, "Cancel").tap();
+  assert(await focused(list(page)));
+  assert.equal(await title(), "Lagoon");
+  assert.equal(await page.getByRole("option").count(), 4);
+
+  const opener = button(page, "Open Settings");
+  const settings = page.getByRole("dialog", {name: "Library Settings"});
+  const preview = settings.getByRole("switch");
+  const large = settings.getByRole("radio", {name: "Large"});
+  const slider = settings.getByRole("slider");
+  await opener.tap();
+  await preview.tap();
+  await large.tap();
+  const rollback = await slider.evaluate(el => {
+    const b = el.getBoundingClientRect();
+    const send = (type, x) => {
+      el.dispatchEvent(new PointerEvent(type, {pointerType: "touch", pointerId: 61,
+        isPrimary: true, bubbles: true, cancelable: true, clientX: x, clientY: b.y + b.height / 2}));
+      return el.getAttribute("aria-valuetext");
+    };
+    const middle = b.x + b.width / 2;
+    return [send("pointerdown", middle), send("pointermove", b.right - 2), send("pointercancel", middle)];
+  });
+  assert.deepEqual(rollback, ["50%", "100%", "50%"]);
+  assert.match(await settings.locator("[data-summary]").innerText(), /50%$/);
+  const track = await slider.boundingBox();
+  await slider.tap({position: {x: track.width - 3, y: track.height / 2}});
+  await button(page, "Done").tap();
+  await settings.waitFor({state: "hidden"});
+  assert(await focused(opener));
+  const summary = await page.locator(".settings-bar [data-summary]").innerText();
+  assert.equal(summary, "Home · Previews off · Large · 100%");
+  assert.equal(await title(), "Lagoon");
+  assert(await page.locator(".place-preview").isHidden());
+  await opener.tap();
+  assert.equal(await preview.isChecked(), false);
+  assert.equal(await large.getAttribute("aria-checked"), "true");
+  assert.equal(await slider.getAttribute("aria-valuetext"), "100%");
+  await button(page, "Done").tap();
+  return {hold: chromium ? "CDP touch" : "pointer events", cancelledRemoval: "Pine",
+    selection: await title(), rollback, reopened: summary};
+}
+
 async function mobile(page) {
   await page.setViewportSize({width: 375, height: 812});
-  await row(page, "Lagoon").tap();
+  const controls = await mobileControls(page);
   await button(page, "Place actions").tap();
   await page.getByRole("menuitem", {name: "Remove place…"}).tap();
   await button(page, "Cancel").tap();
@@ -336,6 +411,16 @@ async function mobile(page) {
   assert(await focused(list(page)));
   await page.keyboard.press("Tab");
   assert(await focused(page.getByRole("link", {name: "New library tab"})));
+  await button(page, "Place actions").tap();
+  await page.getByRole("menuitem", {name: "Remove place…"}).tap();
+  const removal = page.getByRole("dialog", {name: "Remove Lagoon?"});
+  await removal.getByRole("button", {name: "Remove", exact: true}).tap();
+  assert(await focused(list(page)));
+  assert.equal(await page.getByRole("option").count(), 2);
+  assert.equal(await page.locator("[data-title]").innerText(), "No selection");
+  const totals = await page.locator("[data-totals]").innerText();
+  assert.equal(totals, "Reviews: 1 · Removed: 1");
+  return {...controls, totals};
 }
 
 export async function checkLibrary(browser, gpu) {
@@ -364,7 +449,7 @@ export async function checkLibrary(browser, gpu) {
       await page.reload();
       const rows = await actions(page, colorScheme);
       await page.reload();
-      await mobile(page);
+      const controls = await mobile(page);
       await page.goto(url.href);
       await page.setViewportSize({width: 1180, height: 960});
       if (gpu) await page.locator("#lens").waitFor();
@@ -376,7 +461,7 @@ export async function checkLibrary(browser, gpu) {
         assert.deepEqual(rows, result.actions);
         assert.deepEqual(edits, result.settings);
       }
-      result[colorScheme] = {deviceScaleFactor, touchEmulation: true, syntheticComposition: true, enlargedTextWidth: 320};
+      result[colorScheme] = {deviceScaleFactor, touchEmulation: true, controls, syntheticComposition: true, enlargedTextWidth: 320};
       console.log(browser.browserType().name(), colorScheme, "13 Library states, 16 row actions, 13 Settings states and mobile checks passed");
     } finally {
       await context.close();

@@ -266,12 +266,36 @@
     "light": {
       "deviceScaleFactor": 1.5,
       "touchEmulation": true,
+      "controls": {
+        "hold": "CDP touch",
+        "cancelledRemoval": "Pine",
+        "selection": "Lagoon",
+        "rollback": [
+          "50%",
+          "100%",
+          "50%"
+        ],
+        "reopened": "Home · Previews off · Large · 100%",
+        "totals": "Reviews: 1 · Removed: 1"
+      },
       "syntheticComposition": true,
       "enlargedTextWidth": 320
     },
     "dark": {
       "deviceScaleFactor": 2,
       "touchEmulation": true,
+      "controls": {
+        "hold": "CDP touch",
+        "cancelledRemoval": "Pine",
+        "selection": "Lagoon",
+        "rollback": [
+          "50%",
+          "100%",
+          "50%"
+        ],
+        "reopened": "Home · Previews off · Large · 100%",
+        "totals": "Reviews: 1 · Removed: 1"
+      },
       "syntheticComposition": true,
       "enlargedTextWidth": 320
     }
@@ -543,12 +567,36 @@
     "light": {
       "deviceScaleFactor": 1.5,
       "touchEmulation": true,
+      "controls": {
+        "hold": "pointer events",
+        "cancelledRemoval": "Pine",
+        "selection": "Lagoon",
+        "rollback": [
+          "50%",
+          "100%",
+          "50%"
+        ],
+        "reopened": "Home · Previews off · Large · 100%",
+        "totals": "Reviews: 1 · Removed: 1"
+      },
       "syntheticComposition": true,
       "enlargedTextWidth": 320
     },
     "dark": {
       "deviceScaleFactor": 2,
       "touchEmulation": true,
+      "controls": {
+        "hold": "pointer events",
+        "cancelledRemoval": "Pine",
+        "selection": "Lagoon",
+        "rollback": [
+          "50%",
+          "100%",
+          "50%"
+        ],
+        "reopened": "Home · Previews off · Large · 100%",
+        "totals": "Reviews: 1 · Removed: 1"
+      },
       "syntheticComposition": true,
       "enlargedTextWidth": 320
     }
@@ -820,12 +868,36 @@
     "light": {
       "deviceScaleFactor": 1.5,
       "touchEmulation": true,
+      "controls": {
+        "hold": "pointer events",
+        "cancelledRemoval": "Pine",
+        "selection": "Lagoon",
+        "rollback": [
+          "50%",
+          "100%",
+          "50%"
+        ],
+        "reopened": "Home · Previews off · Large · 100%",
+        "totals": "Reviews: 1 · Removed: 1"
+      },
       "syntheticComposition": true,
       "enlargedTextWidth": 320
     },
     "dark": {
       "deviceScaleFactor": 2,
       "touchEmulation": true,
+      "controls": {
+        "hold": "pointer events",
+        "cancelledRemoval": "Pine",
+        "selection": "Lagoon",
+        "rollback": [
+          "50%",
+          "100%",
+          "50%"
+        ],
+        "reopened": "Home · Previews off · Large · 100%",
+        "totals": "Reviews: 1 · Removed: 1"
+      },
       "syntheticComposition": true,
       "enlargedTextWidth": 320
     }
