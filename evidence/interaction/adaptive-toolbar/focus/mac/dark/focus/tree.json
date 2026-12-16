@@ -2,6 +2,12 @@
   {
     "controls" : [
       {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
+      {
         "enabled" : true,
         "focused" : false,
         "label" : "Previous",
@@ -52,6 +58,12 @@
   {
     "controls" : [
       {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
+      {
         "enabled" : true,
         "focused" : false,
         "label" : "Library",
@@ -71,6 +83,12 @@
   },
   {
     "controls" : [
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
       {
         "enabled" : true,
         "focused" : false,
@@ -109,6 +127,12 @@
   },
   {
     "controls" : [
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
       {
         "enabled" : true,
         "focused" : false,
@@ -160,6 +184,12 @@
   {
     "controls" : [
       {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
+      {
         "enabled" : true,
         "focused" : false,
         "label" : "Library",
@@ -210,6 +240,12 @@
   {
     "controls" : [
       {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
+      {
         "enabled" : true,
         "focused" : false,
         "label" : "Library",
@@ -242,6 +278,12 @@
   {
     "controls" : [
       {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
+      {
         "enabled" : true,
         "focused" : false,
         "label" : "Library",
@@ -273,6 +315,12 @@
   },
   {
     "controls" : [
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
       {
         "enabled" : true,
         "focused" : false,
@@ -324,6 +372,12 @@
   {
     "controls" : [
       {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
+      {
         "enabled" : true,
         "focused" : false,
         "label" : "Library",
@@ -374,6 +428,12 @@
   {
     "controls" : [
       {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
+      {
         "enabled" : true,
         "focused" : false,
         "label" : "Library",
@@ -405,6 +465,12 @@
   },
   {
     "controls" : [
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
       {
         "enabled" : true,
         "focused" : false,
@@ -449,6 +515,12 @@
   },
   {
     "controls" : [
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
       {
         "enabled" : true,
         "focused" : false,
@@ -512,6 +584,12 @@
   {
     "controls" : [
       {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
+      {
         "enabled" : true,
         "focused" : false,
         "label" : "Library",
@@ -573,6 +651,12 @@
   },
   {
     "controls" : [
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
       {
         "enabled" : true,
         "focused" : false,
@@ -636,6 +720,12 @@
   {
     "controls" : [
       {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
+      {
         "enabled" : true,
         "focused" : false,
         "label" : "Library",
@@ -655,6 +745,12 @@
   },
   {
     "controls" : [
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
       {
         "enabled" : true,
         "focused" : false,
@@ -706,6 +802,12 @@
   {
     "controls" : [
       {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
+      {
         "enabled" : true,
         "focused" : false,
         "label" : "Library",
@@ -756,6 +858,12 @@
   {
     "controls" : [
       {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
+      {
         "enabled" : true,
         "focused" : false,
         "label" : "Library",
@@ -787,6 +895,12 @@
   },
   {
     "controls" : [
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
       {
         "enabled" : true,
         "focused" : false,
@@ -832,6 +946,12 @@
   {
     "controls" : [
       {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
+      {
         "enabled" : true,
         "focused" : false,
         "label" : "Library",
@@ -863,6 +983,12 @@
   },
   {
     "controls" : [
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
       {
         "enabled" : true,
         "focused" : false,
@@ -896,6 +1022,12 @@
   {
     "controls" : [
       {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
+      {
         "enabled" : true,
         "focused" : true,
         "label" : "Library",
@@ -927,6 +1059,12 @@
   },
   {
     "controls" : [
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
       {
         "enabled" : true,
         "focused" : true,
@@ -978,6 +1116,12 @@
   {
     "controls" : [
       {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
+      {
         "enabled" : true,
         "focused" : false,
         "label" : "Library",
@@ -1028,6 +1172,12 @@
   {
     "controls" : [
       {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
+      {
         "enabled" : true,
         "focused" : false,
         "label" : "Library",
@@ -1071,6 +1221,12 @@
   },
   {
     "controls" : [
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
       {
         "enabled" : true,
         "focused" : false,
@@ -1122,6 +1278,12 @@
   {
     "controls" : [
       {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
+      {
         "enabled" : true,
         "focused" : false,
         "label" : "Library",
@@ -1172,6 +1334,12 @@
   {
     "controls" : [
       {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
+      {
         "enabled" : true,
         "focused" : false,
         "label" : "Library",
@@ -1191,6 +1359,12 @@
   },
   {
     "controls" : [
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
       {
         "enabled" : true,
         "focused" : false,
@@ -1229,6 +1403,12 @@
   },
   {
     "controls" : [
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
       {
         "enabled" : true,
         "focused" : false,
@@ -1286,6 +1466,12 @@
   {
     "controls" : [
       {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
+      {
         "enabled" : true,
         "focused" : false,
         "label" : "Library",
@@ -1341,6 +1527,12 @@
   },
   {
     "controls" : [
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
       {
         "enabled" : true,
         "focused" : false,
@@ -1398,6 +1590,12 @@
   {
     "controls" : [
       {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
+      {
         "enabled" : true,
         "focused" : false,
         "label" : "Library",
@@ -1447,6 +1645,12 @@
   },
   {
     "controls" : [
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
       {
         "enabled" : true,
         "focused" : false,
