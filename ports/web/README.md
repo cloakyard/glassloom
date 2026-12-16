@@ -15,6 +15,19 @@ Open [the volume slider](http://127.0.0.1:4321/). To integrate it, copy the gene
 
 [The host](surface.mjs) accepts separate background and output canvases, a DOM target, a drawing function and a material function. Pass `shader: loadShader` to load the file only after acquiring a rendering context. A material supplies at least a radius in CSS pixels. Call `invalidate()` after a backdrop, position or finish change and `destroy()` when removing the view. Size and appearance changes update automatically. The host keeps the output hidden on failure. Give the foreground an opaque default fill.
 
+### Take the demos offline
+
+After installing the pinned site tools, build a fresh copy of the showcase. Choose an output directory that does not exist yet.
+
+```sh
+cd site
+npm run build
+npm run build:offline -- ../touch-demos
+npm run test:offline
+```
+
+Each HTML file includes the controls, styles, shaders and license. Open a single file directly to try Settings (`web.html`), Glass shapes, Almanac, Music library (`table.html`), Writing Desk, Field Notes or Palette. A file previewer may block scripts. Open the file in a browser that permits local JavaScript. The [offline test](../../site/scripts/test-offline.mjs) runs with the network disabled at a 390-pixel viewport. Chromium simulates two declined WebGPU requests and checks WebGL 2. Firefox and WebKit use the opaque fallback. Device policies for local downloads can differ from these tests.
+
 ### Browser support
 
 | Recorded engine | Tested behaviour |
@@ -140,6 +153,8 @@ Use `defaultGlassLayer(button, () => ({strength: .5}))` in the surface’s `laye
 
 [Glass shapes](../../site/src/pages/showcase/shapes.astro) switches one lens between 128 × 64, 64 × 88 and 76 × 72 CSS pixels. In the [measurements](../../evidence/web/shapes.json), `iou` is silhouette intersection divided by union against the SwiftUI tile. For live glass, `interior` and `rim` are mean absolute RGB differences on a 0–255 scale. The `shift` and circular `control` runs move a blue and cream boundary through six positions. The `change` score measures error in the frame-to-frame response inside the lens. Both runs must return to the original pixels. Opaque mode measures the outline only.
 
+Choose **All nine** for the 520 × 352 board. Move the three boundaries together and watch the stationary bottom row. The `board` scores use the desktop verifier. The compact lens in the middle right should match its isolated crop. Expand **Rim and lighting** to vary `rim`, `highlight` and `halo` independently. At the center position, the `lighting` scores compare 50%, 100% and 150% of each default with SwiftUI. They report the mean rim error across all nine lenses and separately for the compact blue and cream sample. **Reset lighting** restores the three defaults and leaves glass strength and position alone.
+
 ## Match CSS and glass corners
 
 Give a `.gl-shape-frame` a width and height. Inside it, use `.gl-shape` and set `data-shape` to `rectangle`, `rounded`, `uneven`, `circle`, `ellipse` or `capsule`. A circle fits the shorter dimension. For an inside stroke, set a CSS border and a transparent background. Set `--gl-radius` for rounded corners. Uneven corners use `--gl-top-leading`, `--gl-top-trailing`, `--gl-bottom-leading` and `--gl-bottom-trailing` and follow text direction.
@@ -249,7 +264,9 @@ Supply Gregorian days as `YYYY-MM-DD` in years 1 through 9999. The host decides 
 
 Tab visits one day per month grid. Arrows move by day or week. Home and End find the first and last available days of the month. Page Up and Page Down remember the preferred day across short months. Hold Shift to move by year. Return or Space commits. Read `cursor` for the focused day or call `reveal(date)` to focus an available day without selecting it. Pass `update(patch, {resetPage: true})` to return to the selection or multi-date anchor even if its value is unchanged. Call `destroy()` on unmount.
 
-Set `size` to `"large"` (308 × 328 CSS pixels) or `"desktop"` (138 × 148 with a jump to today). Set `locale` for Intl formatting, `labels` for translated `previous`, `next` and `today` actions, `firstWeekday` from 0 (Sunday) to 6 and `dir: "rtl"` to mirror columns and horizontal keys. Pass `layers: [arrival.layer(profile), sessions.layer(profile)]` to `mountSurface` with a shared function such as `const profile = () => ({strength: 0.6})`. Each calendar draws one lens behind its buttons and keeps a solid face when the renderer is unavailable. Invalidate the surface after changing the profile.
+On a touchscreen, tap anywhere in the day cell. With a coarse pointer and enough room the large grid uses 44 × 44 CSS pixel cells around 30-pixel date markers. Swipe horizontally to page through available months without committing a date. Swipes mirror in right-to-left layouts. Vertical movement and pinch zoom stay with the browser. Pass `swipe: false` to leave horizontal gestures to an enclosing view. A second contact, capture loss or a calendar update cancels a pending swipe.
+
+Set `size` to `"large"` (308 × 328 CSS pixels, up to 336 × 366 with a coarse pointer) or `"desktop"` (138 × 148 with a jump to today). Set `locale` for Intl formatting, `labels` for translated `previous`, `next` and `today` actions, `firstWeekday` from 0 (Sunday) to 6 and `dir: "rtl"` to mirror columns and horizontal keys. Pass `layers: [arrival.layer(profile), sessions.layer(profile)]` to `mountSurface` with a shared function such as `const profile = () => ({strength: 0.6})`. Each calendar draws one lens behind its buttons and keeps a solid face when the renderer is unavailable. Invalidate the surface after changing the profile.
 
 `mountToolbarTitleMenu(button, {label, items, value, onChange})` takes a list of unique `{id, label, disabled?}` entries and an enabled ID. Type to find an entry or navigate with arrows. Escape cancels. `mountHelpLink({opener, dialog, label, done})` uses a named button and a caller-owned dialog containing the dismissal button. Both support the popover's optional `boundary` and return focus to the opener. Allow space above and below it so the panel can flip near a viewport edge.
 
@@ -285,7 +302,9 @@ const table = mountTable(document.querySelector("#music"), {
 
 Use permanent nonempty string IDs, unique across the whole tree. Give each row a readable `label` or supply it through the first column. Columns read the property named by their ID unless you pass `value(item)`. Click a header to sort siblings, or call `table.update(items, {sort: {id: "tracks", descending: true}})`. Missing values stay last. Pass `{sort: null}` to restore the source order. Set `sortable: false` to omit a sort action. Use `min` and `max` to constrain pointer and keyboard resizing. `table.toggleColumn("tracks")` redistributes the width and keeps at least one column visible.
 
-`table.ids` returns every expanded ID in display order. `table.value` reports selection, cursor, expanded IDs, sort and fitted columns. Use `onChange(state)` for user changes. Shift extends a range and Control or Command toggles a row in multiple selection mode. A collapsed child remains selected. Replacing the data drops deleted IDs. `create(item)` builds a custom cell element and `patch(element, item)` updates it. A mounted cell keeps its element across moves. Store drafts in the app if they must survive scrolling out of view. The table uses 24 CSS pixel rows and mounts only rows that intersect the viewport.
+`table.ids` returns every expanded ID in display order. `table.value` reports selection, cursor, expanded IDs, sort and fitted columns. Use `onChange(state)` for user changes. Shift extends a range and Control or Command toggles a row in multiple selection mode. A collapsed child remains selected. Replacing the data drops deleted IDs. `create(item)` builds a custom cell element and `patch(element, item)` updates it. A mounted cell keeps its element across moves. Store drafts in the app if they must survive scrolling out of view. The table mounts only rows that intersect the viewport.
+
+The default `density: "auto"` uses 44-pixel rows, headers and disclosure buttons when any pointer is coarse, including on a hybrid laptop. Otherwise it uses 24-pixel rows. Call `table.setDensity("comfortable")`, `table.setDensity("compact")` or `table.setDensity("auto")` to change this without replacing the table. Keyboard paging and drop positions use the current height. The underlying collection’s `setCellSize(pixels)` changes the dimension along the scrolling axis. It keeps the leading row and fraction scrolled, giving priority to a focused editor.
 
 Touch a row and lift to select it. With row actions enabled, a half-second hold opens the menu without changing selection. A native context menu request can open it sooner. Touch actions have a minimum height of 44 CSS pixels. Moving off the row, scrolling, a second contact, capture loss or a data update cancels a pending tap. Ordinary touch movement remains available to the browser for panning and zooming. Supply Move up and Move down actions for touchscreen reordering.
 
@@ -675,6 +694,10 @@ For DOM layout pass `layers: [{target, material}, …]` to `mountSurface` in pla
 ## Navigate Settings
 
 [The picker](picker.mjs) uses one tab stop. Its owner provides the selected index, updates disabled indices and accepts selection changes. Arrows preview, Space commits and Escape cancels. The host keeps a disabled selection visible. [Preferences](preferences.mjs) coordinates the switch, number input, sound picker and volume range. Tab can leave the form.
+
+For a native horizontal `<input type="range">`, import `mountTouchSlider` from the package and call `const slider = mountTouchSlider(input)`. Set `{inset: 8}` as the second argument to specify the distance in CSS pixels from the track edge to the center of the thumb at each limit. Eight is the default. The browser applies the range step. Horizontal movement previews with `input` and lifting commits a changed value with one `change`. Use `slider.cancel()` to roll back a preview or `slider.destroy()` on teardown. A second contact, lost capture, Escape, blur or a resize cancels the gesture. Mouse, pen and keyboard behavior stays native, including each browser’s arrow keys in right-to-left layouts.
+
+The [touch replay](../../evidence/web/touch.json) checks switching from touch to keyboard and mouse, rollback and scrolling. Touch-opened menus use larger rows even when the browser sends a mouse click after the tap.
 
 The [42-step recording](../../evidence/web/preferences.json) compares values and availability with [macOS AX](../../evidence/interaction/preferences-availability/mac/observations.json). Three desktop shortcuts focus the corresponding browser controls directly. Four window-wrap steps first check that Tab exits the form, then the test focuses the opposite endpoint. Browser focus at page load is outside the form. The test also changes the switch, repeat count and volume. Chromium used WebGPU. Firefox and WebKit exercised the forced opaque fallback. The replay checks DOM state and role queries. It does not measure speech or physical input.
 
