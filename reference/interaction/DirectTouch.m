@@ -103,6 +103,7 @@ static void record(NSView *view) {
 
 static void perform(NSView *view, NSArray *step) {
     NSString *action = step[0];
+    if ([action isEqual:@"hold"]) return;
     if ([action isEqual:@"resize"]) {
         [view.window setContentSize:NSMakeSize([step[1] doubleValue], [step[2] doubleValue])];
         return;
@@ -160,7 +161,8 @@ static void advance(size_t index) {
     printf("sample %zu\n", index);
     fflush(stdout);
     perform(view, steps[index]);
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 5),
+    int64_t delay = [steps[index][0] isEqual:@"hold"] ? 600 : 200;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, delay * NSEC_PER_MSEC),
                    dispatch_get_main_queue(), ^{ advance(index + 1); });
 }
 

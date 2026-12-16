@@ -15,6 +15,7 @@ class State:
     compact: bool = False
     scrolled: bool = False
     width: int = 201
+    menu: str = ""
 
 
 def drift(x, y, dx=0, dy=6):
@@ -40,6 +41,17 @@ def gestures():
     yield tap(270, 80), s, "rows clip 0 true manual"
     s = replace(s, clip=2)
     yield tap(335, 125), s, "rows clip 2 true manual"
+    # A stationary hold opens actions without selecting the row. Lifting
+    # over a command is inert until another gesture explicitly chooses it.
+    yield [("down", 115, 167), ("hold", 115, 167), ("up", 115, 167)], replace(
+        s, menu="Station 03"), "rows menu Station 3"
+    yield tap(355, 215), s  # Dismiss over another row, without selecting it.
+    yield [("down", 335, 171), ("hold", 335, 171),
+           ("move", 381, 199), ("up", 381, 199)], replace(s, menu="Clip 03"), "rows menu Clip 3"
+    s = replace(s, clip=3)
+    yield tap(381, 199), s, "rows choose Clip 3"
+    s = replace(s, clip=2)
+    yield tap(335, 125), s, "rows clip 2 true manual"
     # Move the open branch as one unit, keeping its child selected.
     # Cancellation, a second finger and a drop on a child must all be inert.
     yield [("down", 535, 83), ("move", 535, 185), ("cancel", 535, 185)], s
@@ -47,7 +59,8 @@ def gestures():
            ("up", 535, 185), ("up", 341, 85, 2)], s
     yield drift(535, 171, dy=-44), s
     s = replace(s, moved=True)
-    yield drift(535, 83, dy=102), s, "rows move 1"
+    yield [("down", 535, 83), ("hold", 535, 83),
+           ("move", 535, 185), ("up", 535, 185)], s, "rows move 1"
     s = replace(s, moved=False)
     yield drift(535, 83, dy=56), s, "rows move 3"
     yield drift(432, 30, 6, 0), s  # Across a column divider
@@ -81,6 +94,11 @@ def samples():
     prior = State()
     for events, expected, *callbacks in gestures():
         for event in events[:-1]:
+            if event[0] == "hold" and expected.menu:
+                prior = expected
+                yield event, prior, *callbacks
+                callbacks = []
+                continue
             sample = prior
             if event[0] == "move":
                 if events[0][2] == 31:
@@ -93,6 +111,15 @@ def samples():
 
 
 def verify(stage, nodes, expected, *, windows=False):
+    items = {label: (node["height"], node["enabled"]) for label, node in nodes.items()
+             if node.get("role") == ("MenuItem" if windows else "AXMenuItem")}
+    commands = ["Select " + expected.menu, "Clear selection"] if expected.menu else []
+    if items != dict.fromkeys(commands, (44, True)):
+        raise ValueError((stage, "menu items", commands, items))
+    if expected.menu:
+        # UI Automation exposes only the active modal subtree. The first
+        # sample after dismissal checks the selection underneath it.
+        return
     # Check the first four complete rows and the selected row IDs.
     if nodes["Clips"]["width"] != expected.width:
         raise ValueError((stage, "first column", expected.width, nodes["Clips"]))
@@ -123,4 +150,4 @@ def verify(stage, nodes, expected, *, windows=False):
 if __name__ == "__main__":
     import json
     print(json.dumps([[event, s.station, s.stations_open, s.clip, s.clips_open,
-                       s.reversed, s.compact, 3 if s.moved else (20 if s.reversed else 1)] for event, s, *_ in samples()]))
+                       s.reversed, s.compact, 3 if s.moved else (20 if s.reversed else 1), bool(s.menu)] for event, s, *_ in samples()]))

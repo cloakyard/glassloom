@@ -50,7 +50,7 @@ impl Replay {
             let slot = event[3].as_i64().unwrap_or(1) as i32;
             let xy = || (event[1].as_f64().unwrap(), event[2].as_f64().unwrap());
             match event[0].as_str().unwrap() {
-                "initial" => None,
+                "initial" | "hold" => None,
                 "down" => Some(self.contacts.down(slot, 1, xy().0, xy().1).unwrap()),
                 "move" => Some(self.contacts.motion(slot, xy().0, xy().1).unwrap()),
                 "cancel" => Some(self.contacts.cancel().unwrap()),
@@ -254,7 +254,7 @@ impl Replay {
                         json!({"scale": w.scale_factor(), "frames":step,
                       "shared_samples": self.sequence.len(), "after_mouse_move":self.after_mouse_move,
                       "after_touch_hold":&order[17..],
-                      "fields":["station","station_open","clip","clip_open","seconds_ascending","compact","first_clip","first_column_width"],
+                      "fields":["station","station_open","clip","clip_open","seconds_ascending","compact","first_clip","menu","first_column_width"],
                       "changes": self.trace.iter().enumerate()
                       .filter(|(i,state)| *i == 0 || self.trace[*i-1] != **state)
                       .map(|(i,state)| json!([i,state])).collect::<Vec<_>>() })
@@ -277,6 +277,7 @@ impl Replay {
             s.clips.sort() == Some(("seconds", false)),
             s.size == GlassRowSize::Desktop,
             s.data.visible_rows(&s.clips)[0],
+            s.menu.as_ref().is_some_and(|m| m.is_popup_open(cx)),
             s.clips.width("name").map(f32::from)
         ]);
         if let Some(expected) = self.sequence.get(step) {
@@ -289,13 +290,20 @@ impl Replay {
             }
             assert_eq!(
                 &expected.as_array().unwrap()[1..],
-                &actual.as_array().unwrap()[..7],
+                &actual.as_array().unwrap()[..8],
                 "step {step}: {}",
                 expected[0]
             );
         }
         self.trace.push(actual);
         w.refresh();
+        if self
+            .sequence
+            .get(step + 1)
+            .is_some_and(|next| next[0][0] == "hold")
+        {
+            return self.hold(Instant::now() + Duration::from_millis(780), w, cx);
+        }
         match step.checked_sub(self.sequence.len()) {
             Some(45) => self.hold(Instant::now() + Duration::from_millis(400), w, cx),
             Some(49) => self.hold(Instant::now() + Duration::from_secs(2), w, cx),

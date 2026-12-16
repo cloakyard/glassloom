@@ -195,7 +195,11 @@ def sequence(exe, out, events, title, witnesses=()):
             for index, (event, *_) in enumerate(events[1:], 1):
                 action, x, y, *contact = event
                 slot = contact[0] - 1 if contact else 0
-                if action in ("down", "move"):
+                if action == "hold":
+                    # Keep the contact stationary across the 500 ms deadline.
+                    for _ in range(5):
+                        finger.move(x, y, slot=slot)
+                elif action in ("down", "move"):
                     finger.move(x, y, slot=slot)
                 else:
                     assert action in ("up", "cancel")
@@ -217,6 +221,11 @@ def rows(exe, out):
     history = {}
     for frame in frames:
         controls = frame["automation"]["controls"]
+        commands = [n for n in controls if n["role"] == "MenuItem"]
+        if commands:
+            history[frame["state"]] = {n["name"]: dict(role=n["role"], height=n["rect"][3],
+                                                         enabled=n["enabled"]) for n in commands}
+            continue
         result = {}
         for key, prefix in (("Stations", "Station "), ("Clips", "Clip ")):
             # A cell can repeat a row's label. Only row providers expose
