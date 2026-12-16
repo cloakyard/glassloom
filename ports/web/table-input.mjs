@@ -1,6 +1,6 @@
 import {destination} from "./table-model.mjs";
 
-export const topInset = 5, bottomInset = 10, rowHeight = 24;
+export const topInset = 5, bottomInset = 10;
 const clamp = (min, value, max) => Math.max(min, Math.min(max, value));
 
 // Defer touch selection until release. Leave native scrolling and pinch zoom
@@ -77,6 +77,7 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, mo
     return start >= 10 && start < box.width - 27 && y >= box.top && y < box.bottom;
   }
   function mark() {
+    const rowHeight = reader.cellSize;
     const {x, y, source} = drag;
     const box = body.getBoundingClientRect();
     const local = y - box.top;

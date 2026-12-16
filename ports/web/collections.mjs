@@ -45,7 +45,7 @@ export function mountForEach(root, create, patch = () => {}) {
 export function mountLazyCollection(root, {items, create, patch = () => {}, axis = "vertical",
   cellWidth, cellHeight, gap = 8, lanes = 1, startBar, endBar, paddingStart = 0, paddingEnd = 0, onRangeChange = () => {}}) {
   const horizontal = axis === "horizontal";
-  const size = horizontal ? cellWidth : cellHeight;
+  let size = horizontal ? cellWidth : cellHeight;
   const cross = horizontal ? cellHeight : cellWidth;
   const valid = n => Number.isFinite(n) && n > 0;
   if ((!horizontal && axis !== "vertical") || !valid(size) || !(valid(cross) || (cross === "fill" && lanes === 1))
@@ -53,7 +53,7 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
     throw new RangeError("Invalid collection axis, cell dimensions, spacing or lane count");
   }
   if (root.childElementCount || typeof create !== "function") throw new TypeError("Expected an empty viewport and a cell factory");
-  const stride = size + gap;
+  let stride = size + gap;
   const content = root.ownerDocument.createElement("div");
   const events = new AbortController();
   let data = [], byId = new Map(), range = {start: 0, end: 0, lanes: 1};
@@ -140,6 +140,23 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
     }
     render(true, origin);
   }
+  // Resize tracks in place so retained rows keep their DOM, including
+  // editors and selection. Preserve the leading key and fraction scrolled.
+  function setCellSize(next) {
+    if (!valid(next)) throw new RangeError("Invalid collection cell size");
+    if (events.signal.aborted || next === size) return;
+    const origin = leading();
+    const active = root.getRootNode().activeElement;
+    let focused = content.contains(active) ? active : null;
+    while (focused && focused.parentElement !== content) focused = focused.parentElement;
+    if (origin.inset > 0) origin.inset *= (next + gap) / stride;
+    size = next;
+    stride = size + gap;
+    content.style.setProperty(horizontal ? "--gl-cell-width" : "--gl-cell-height",size+"px");
+    // A focused embedded control takes precedence over a scroll anchor.
+    if (focused) pending = {id:data[focused.dataset.glIndex]?.id,anchor:"nearest"};
+    render(true, origin);
+  }
   function scrollTo(id, anchor = "nearest") {
     if (!["start", "center", "end", "nearest"].includes(anchor)) throw new RangeError("Unknown scroll anchor");
     if (events.signal.aborted || !byId.has(id)) return false;
@@ -157,7 +174,7 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
   if (startBar) observer.observe(startBar, {box: "border-box"});
   if (endBar) observer.observe(endBar, {box: "border-box"});
   root.addEventListener("scroll", refresh, {signal: events.signal, passive: true});
-  return {update, scrollTo, refresh, get: cells.get, get visibleRange() { return {...range}; },
+  return {update, scrollTo, refresh, setCellSize, get cellSize() { return size; }, get: cells.get, get visibleRange() { return {...range}; },
     itemAt: index => data[index], indexOf: id => byId.get(id) ?? -1, get count() { return data.length; },
     destroy() {
       events.abort();
@@ -224,7 +241,7 @@ export function mountLazyPicker(root, {selection, onChange = () => {}, onRangeCh
     const rtl = root.matches(":dir(rtl)");
     const across = rtl ? -1 : 1;
     const page = horizontal ? root.clientWidth : root.clientHeight;
-    const stride = (horizontal ? options.cellWidth : options.cellHeight) + (options.gap ?? 8);
+    const stride = reader.cellSize + (options.gap ?? 8);
     const step = Math.max(1, Math.floor(page / stride)) * lanes;
     let target;
     switch (event.key) {

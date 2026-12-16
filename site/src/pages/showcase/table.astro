@@ -147,9 +147,14 @@ import "../../../../ports/web/layout.css";
 </script>
 <style>
   .bench { display: flex; flex-wrap: wrap; align-items: center; gap: 1.6rem; margin-block: 2rem; }
-  .viewport { max-width: 100%; overflow: auto; border-radius: 14px 14px 7px 7px; box-shadow: 0 0 0 1px #8885, 0 10px 28px #0001; }
-  #specimen { width: 560px; color-scheme: light dark; }
-  #releases { height: 264px; }
+  .viewport { flex: 0 1 560px; max-width: 100%; overflow: auto; border-radius: 14px 14px 7px 7px; box-shadow: 0 0 0 1px #8885, 0 10px 28px #0001; }
+  #specimen { width: 100%; color-scheme: light dark; }
+  #releases { height: 264px; overflow-x: auto; }
+  @media (any-pointer: coarse) {
+    #releases { height: 360px; }
+    .tools button, .controls label { min-height: 44px; }
+    .controls label { align-content: center; }
+  }
   .backdrop { position: relative; height: 64px; }
   canvas { position: absolute; width: 100%; height: 100%; inset: 0; }
   #lens { position: absolute; inset: 12px 20px; display: flex; align-items: center; justify-content: space-between;

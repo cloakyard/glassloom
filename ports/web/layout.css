@@ -493,14 +493,26 @@
 /* Fixed-height, virtualized tree grid. The host owns the available height. */
 .gl-table-grid {
   --gl-table-accent: #007aff;
+  --gl-disclosure-width: 15px;
+  --gl-table-header-height: 28px;
   position: relative;
   display: grid;
-  grid-template-rows: 28px minmax(0, 1fr);
+  grid-template-rows: var(--gl-table-header-height) minmax(0, 1fr);
   height: 100%;
   font: 13px/1.2 system-ui, sans-serif;
   color: light-dark(#252525, #f5f5f5);
   background: light-dark(white, #1e1e1e);
   user-select: none;
+}
+.gl-table-grid[data-comfortable] {
+  --gl-disclosure-width: 44px;
+  --gl-table-header-height: 44px;
+  font-size: 14px;
+}
+.gl-table-grid[data-comfortable] .gl-table-grip {
+  inset-inline-end: -12px;
+  width: 24px;
+  touch-action: pan-y pinch-zoom;
 }
 .gl-table-grid:focus-visible { outline: none; }
 .gl-table-grid:focus-visible .gl-table-header { outline: 2px solid var(--gl-table-accent); outline-offset: -2px; }
@@ -540,13 +552,13 @@
   display: block;
   padding-inline: 8px;
   height: 100%;
-  line-height: 28px;
+  line-height: var(--gl-table-header-height);
   width: 100%;
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
 }
-.gl-table-heading:first-child .gl-table-title { padding-inline-start: 17px; }
+.gl-table-heading:first-child .gl-table-title { padding-inline-start: calc(var(--gl-disclosure-width) + 2px); }
 .gl-table-heading[aria-sort] .gl-table-title { padding-inline-end: 19px; }
 .gl-table-heading[aria-sort] .gl-table-title::after {
   content: "⌃";
@@ -590,7 +602,7 @@
   justify-content: end;
   font-variant-numeric: tabular-nums;
 }
-.gl-table-cell .gl-table-disclosure { flex: 0 0 15px; height: 100%; font-size: 18px; text-align: center; }
+.gl-table-cell .gl-table-disclosure { flex: 0 0 var(--gl-disclosure-width); height: 100%; font-size: 18px; text-align: center; }
 .gl-table-disclosure::before { content: "›"; }
 .gl-table-disclosure[aria-expanded="true"]::before { content: "⌄"; }
 .gl-table-disclosure:dir(rtl) { transform: scaleX(-1); }

@@ -20,6 +20,20 @@ export async function checkTableTouch(browser) {
       const bounds = await row(id).boundingBox();
       return {x:Math.round(bounds.x+102),y:Math.round(bounds.y+bounds.height/2)};
     };
+    const disclosure = row(1).getByRole("button");
+    const sizes = await host.evaluate(el => [".gl-table-title",".gl-table-row",".gl-table-disclosure",".gl-table-grip"]
+      .map(selector => {
+        const node = el.querySelector(selector);
+        return [node.offsetWidth,node.offsetHeight];
+      }));
+    assert.deepEqual(sizes.map(pair => pair[1]),[44,44,44,44]);
+    assert.equal(sizes[2][0],44);
+    assert(sizes[3][0] >= 24);
+    await disclosure.tap({position:{x:41,y:40}});
+    assert.match(await row(14).innerText(),/Blue Hour/);
+    assert.equal(await selection(),"");
+    await disclosure.tap({position:{x:3,y:3}});
+    assert.equal(await row(14).count(),0);
     await page.locator("#manual").tap();
     await row(2).tap({position:{x:106,y:12}});
     assert.equal(await selection(),"2");
@@ -61,15 +75,16 @@ export async function checkTableTouch(browser) {
     await move.tap();
     assert.equal(await order(),"1,2,4,3,5,6,7,8,9,10,11,12,13");
     assert(await menu.isHidden());
-    const result = {tap:await selection(),cancellations,held:"Fields",moved:await order()};
+    const result = {tap:await selection(),cancellations,held:"Fields",moved:await order(),
+      rowHeight:sizes[1][1],disclosure:sizes[2],grip:sizes[3]};
     // Real browser input routing for scrolling and release, in addition to
     // deterministic DOM pointer cancellation on all engines.
     if (browser.browserType().name() === "chromium") {
       const cdp = await page.context().newCDPSession(page);
       const send = (type,point) => cdp.send("Input.dispatchTouchEvent",{type,touchPoints:point?[point]:[]});
-      const start = await position(8);
+      const start = await position(7);
       await send("touchStart",start);
-      for (const dy of [15,35,65,96,128,160]) await send("touchMove",{...start,y:start.y-dy});
+      for (const dy of [15,35,65,96,128,160,202,247,294,337]) await send("touchMove",{...start,y:start.y-dy});
       await send("touchEnd");
       await page.waitForFunction(() => document.querySelector(".gl-table-body").scrollTop > 20);
       assert.equal(await selection(),"2");
@@ -86,6 +101,26 @@ export async function checkTableTouch(browser) {
       await menu.getByRole("menuitem",{name:"Move down"}).tap();
       assert.equal(await order(),"1,2,4,3,5,6,7,8,10,9,11,12,13");
       result.emulated = {scrolled:true,hold:"Orbit",moved:await order()};
+      // Simulate attaching and removing a touchscreen while navigating with
+      // the keyboard. A new density must not drop the active descendant.
+      const grid = page.getByRole("treegrid");
+      await grid.press("Home");
+      await grid.press("PageDown");
+      assert.equal(await selection(),"8");
+      const sizes = [];
+      for (const enabled of [false,true]) {
+        await cdp.send("Emulation.setTouchEmulationEnabled",{enabled,maxTouchPoints:5});
+        const height = enabled ? 44 : 24;
+        await page.waitForFunction(h => document.querySelector(".gl-table-row").offsetHeight === h,height);
+        const state = await grid.evaluate(el => {
+          const active = document.getElementById(el.getAttribute("aria-activedescendant"));
+          return [document.activeElement === el,active?.dataset.key,active?.offsetHeight];
+        });
+        assert.deepEqual(state,[true,"8",height]);
+        assert.equal(await selection(),"8");
+        sizes.push(state[2]);
+      }
+      result.emulated.keyboardRowHeights = sizes;
     }
     assert.deepEqual(errors,[]);
     return result;

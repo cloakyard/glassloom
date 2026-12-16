@@ -55,6 +55,10 @@ async function replay(page, folder, theme, scale, live) {
   const lens = board.locator("canvas").last();
   assert.equal(await lens.isVisible(), live);
   await board.evaluate(el => {
+    // Measure the whole rectangular table, including the scroll gutter.
+    // The page's rounded clip blends its outermost pixels with the shadow
+    // differently when Chromium switches scroll compositing layers.
+    el.closest(".viewport").style.borderRadius = "0";
     const {x, y} = el.getBoundingClientRect();
     el.style.position = "relative";
     el.style.left = Math.round(x) - x + "px";

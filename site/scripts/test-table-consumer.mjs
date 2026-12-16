@@ -25,6 +25,30 @@ export async function checkTableConsumer(page, src) {
     key("End");
     const jump = [table.value.cursor, built, mounted().length, mounted().at(-1).id === grid.getAttribute("aria-activedescendant")];
     key("Home");
+    // Changing density must keep the live editor even when the last
+    // compact row would be outside the new virtualized viewport.
+    const editing = mounted().at(-1).querySelector("input");
+    editing.value = "Draft";
+    editing.focus();
+    editing.setSelectionRange(1,4);
+    table.setDensity("comfortable");
+    const density = [editing.closest('[role="row"]')?.offsetHeight,
+      document.activeElement === editing,editing.selectionStart,editing.selectionEnd];
+    grid.focus();
+    key("PageDown");
+    density.push(table.value.cursor);
+    table.setDensity("auto");
+    density.push(mounted()[0].offsetHeight,grid.getAttribute("aria-activedescendant") ===
+      mounted().find(el => el.dataset.key === table.value.cursor)?.id);
+    // An unselected viewport keeps its leading row and partial offset.
+    const body = host.querySelector('[role="rowgroup"]');
+    body.scrollTop = 5+20*24+12;
+    body.dispatchEvent(new Event("scroll"));
+    table.setDensity("comfortable");
+    density.push(mounted()[0].dataset.key,body.scrollTop);
+    table.setDensity("compact");
+    density.push(body.scrollTop);
+    key("Home");
     const editor = host.querySelector("input");
     editor.value = "unfinished";
     editor.focus();
@@ -51,9 +75,10 @@ export async function checkTableConsumer(page, src) {
     table.update(group, {sort: null});
     changes.length = 0;
     window.inventory = {table, changes, host, moves};
-    return {start, jump, retained, unchanged, removed, asc, desc, immutable};
+    return {start, jump, density, retained, unchanged, removed, asc, desc, immutable};
   }, src);
   assert.deepEqual(result, {start: 5, jump: ["row/9999", 10, 5, true],
+    density: [44,true,1,4,"row/2",24,true,"row/20",907,497],
     retained: [true, "unfinished", 3, 6, "row/0"], unchanged: [true, 10001, true, true],
     removed: [[], true, false], asc: ["a", "b", "z", "g"], desc: ["z", "a", "b", "g"],
     immutable: ["c", "d", true, true]});
@@ -94,5 +119,5 @@ export async function checkTableConsumer(page, src) {
     delete window.inventory;
     return [hidden, last, clean];
   }), [true, false, true]);
-  return {rows: 10000, builtThroughJump: result.jump[1], editorSelection: result.retained.slice(2, 4)};
+  return {rows: 10000, builtThroughJump: result.jump[1], rowHeights: [result.density[0],result.density[5]], editorSelection: result.retained.slice(2, 4)};
 }

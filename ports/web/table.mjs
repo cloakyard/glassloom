@@ -1,19 +1,27 @@
 import {mountLazyCollection, mountForEach} from "./collections.mjs";
 import {bindDivider} from "./panes.mjs";
-import {bindTableBody, rowMenu, rowHeight, topInset, bottomInset} from "./table-input.mjs";
+import {bindTableBody, rowMenu, topInset, bottomInset} from "./table-input.mjs";
 import {columnsFor, fit, limits, project, remember, resize, toggle} from "./table-model.mjs";
 export {moveTableRow} from "./table-model.mjs";
 
 let serial = 0;
 
 export function mountTable(root, {label, columns: specs, items, selection = [], multiple = false,
-  expanded = [], sort = null, branchLabel, actions, onMove, onChange = () => {}}) {
+  expanded = [], sort = null, density = "auto", branchLabel, actions, onMove, onChange = () => {}}) {
   if (root.childElementCount || !label) throw new TypeError("Expected an empty table host and a label");
   const columns = columnsFor(specs);
   if (!columns.some(c => !c.hidden)) throw new RangeError("Expected a visible column");
   const events = new AbortController();
   const {signal} = events;
   const doc = root.ownerDocument;
+  const coarse = doc.defaultView.matchMedia("(any-pointer: coarse)");
+  function cellSize(value) {
+    if (value === "auto") return coarse.matches ? 44 : 24;
+    if (value === "comfortable") return 44;
+    if (value === "compact") return 24;
+    throw new RangeError("Expected auto, comfortable or compact table density");
+  }
+  const initialSize = cellSize(density);
   const element = (name, role, tag = "div") => {
     const node = doc.createElement(tag);
     node.className = "gl-table-" + name;
@@ -26,6 +34,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
   grid.setAttribute("aria-label", label);
   grid.setAttribute("aria-multiselectable", String(multiple));
   grid.tabIndex = 0;
+  grid.toggleAttribute("data-comfortable",initialSize === 44);
   header.setAttribute("aria-rowindex", "1");
   thumb.hidden = line.hidden = true;
   grid.append(header, body, line, thumb);
@@ -80,6 +89,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
   function reveal(id) {
     const i = reader.indexOf(id);
     if (i < 0) return;
+    const rowHeight = reader.cellSize;
     const top = topInset + i * rowHeight;
     if (!i || top < body.scrollTop) input.scroll(i ? top : 0);
     else if (i === reader.count - 1) input.scroll(body.scrollHeight);
@@ -165,7 +175,8 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
         button.setAttribute("aria-expanded", String(expanded));
         button.setAttribute("aria-label", (expanded ? "Collapse " : "Expand ") + labelFor(item));
       } else button?.remove();
-      cell.style.paddingInlineStart = first ? (depth * 13 + (branch ? 0 : 15)) + "px" : "";
+      cell.style.paddingInlineStart = first
+        ? (branch ? depth*13+"px" : "calc("+depth*13+"px + var(--gl-disclosure-width))") : "";
     });
     renderers.set(row, cells);
     return row;
@@ -266,7 +277,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
       return;
     }
     if (event.metaKey || event.ctrlKey) return;
-    const page = Math.max(1, Math.floor(body.clientHeight / rowHeight));
+    const page = Math.max(1, Math.floor(body.clientHeight / reader.cellSize));
     const rtl = grid.matches(":dir(rtl)");
     const last = reader.count - 1;
     let index;
@@ -307,11 +318,25 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
     pick(id, event);
   }
 
+  function setDensity(next) {
+    if (signal.aborted) return;
+    const size = cellSize(next);
+    density = next;
+    if (size === reader.cellSize) return;
+    input.cancel();
+    menu?.close();
+    const keepCursor = grid.getRootNode().activeElement === grid && reader.get(cursor);
+    grid.toggleAttribute("data-comfortable",size === 44);
+    reader.setCellSize(size);
+    if (keepCursor) reveal(cursor);
+    input.sync();
+  }
+
   sort = sort && {...sort};
   model = snapshot(items, sort);
   root.append(grid);
   buildHeader();
-  reader = mountLazyCollection(body, {items: [], cellHeight: rowHeight, cellWidth: "fill", gap: 0,
+  reader = mountLazyCollection(body, {items: [], cellHeight: initialSize, cellWidth: "fill", gap: 0,
     paddingStart: topInset, paddingEnd: bottomInset, create: createRow, patch: patchRow, onRangeChange: syncSelection});
   if (actions) {
     menu = rowMenu(grid, actions, signal);
@@ -346,9 +371,10 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
     layout();
   });
   observer.observe(grid);
+  coarse.addEventListener("change",() => setDensity(density),{signal});
   display();
   return {
-    update, toggleColumn, adjacentMove, moveBy,
+    update, toggleColumn, adjacentMove, moveBy, setDensity,
     get value() { return value(); },
     get ids() { return model.rows.map(row => row.id); },
     destroy() {
