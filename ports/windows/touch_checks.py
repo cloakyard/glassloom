@@ -15,6 +15,7 @@ sys.path.insert(0, str(REPO / "scripts"))
 import calendar_touch
 import rows_touch
 import targets_touch
+import edit_touch
 
 ROOT = REPO / "evidence/interaction/touch/windows"
 MENU = json.loads((REPO / "reference/interaction/menu-touch.json").read_text())
@@ -189,7 +190,37 @@ def verify_collection(folder, gestures, check):
     print(name, len(states), "UIA states,", len(actual), "callbacks")
 
 
+def verify_edit(folder):
+    frames = json.loads((folder/"ranges.json").read_text())
+    changes = []
+    focus = {"title": "Trail name", "route": "Route", "code": "Gate code"}
+    contacts = set()
+    for index, (event, state, *updates) in enumerate(edit_touch.samples()):
+        changes.extend(updates)
+        slot = event[3] if len(event) == 4 else 1
+        if event[0] == "down":
+            contacts.add(slot)
+        if event[0] not in ("up", "cancel"):
+            continue
+        contacts.remove(slot)
+        if contacts:
+            continue
+        frame = frames.pop(str(index))
+        field, start, end = state.split()
+        assert frame["focus"] == focus[field], (index, frame)
+        assert frame["password"] == dict(protected=True, has_text_pattern=False,
+                                         has_value_pattern=False, children=0), (index, frame)
+        if field == "title":
+            data = "Cafe\u0301 trail".encode("utf-16-le")
+            selected = data[2*int(start):2*int(end)].decode("utf-16-le")
+            assert (frame["start_utf16"], frame["selected"]) == (int(start), selected), (index, frame)
+    actual = [line for line in (folder/"app.log").read_text().splitlines() if line.startswith("selection ")]
+    assert not frames and actual == changes, (frames, actual, changes)
+    print("touch_edit", len(changes), "selection changes and protected password")
+
+
 def verify(root):
+    verify_edit(root/"touch_edit")
     verify_collection(root/"calendar", calendar_touch.GESTURES, calendar_touch.verify)
     verify_collection(root/"rows", list(rows_touch.gestures(desktop=True)),
                       lambda stage, state, expected: rows_touch.verify(stage, state, expected, windows=True))

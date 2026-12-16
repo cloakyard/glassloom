@@ -11,6 +11,7 @@ on:
       - 'ports/windows/control_touch.py'
       - 'ports/windows/touch_checks.py'
       - 'ports/windows/touch_input.py'
+      - 'ports/windows/field_provider.py'
       - 'ports/windows/desktop.py'
       - 'ports/windows/appearance.py'
       - 'ports/windows/window_pixels.py'
@@ -41,6 +42,9 @@ on:
       - 'scripts/calendar_touch.py'
       - 'scripts/rows_touch.py'
       - 'scripts/targets_touch.py'
+      - 'scripts/edit_touch.py'
+      - 'crates/glassloom/examples/touch_edit.rs'
+      - 'crates/glassloom/examples/touch_edit/**'
       - 'crates/glassloom/examples/touch_targets.rs'
       - 'crates/glassloom/examples/touch_targets/**'
       - 'crates/glassloom/examples/rows.rs'
@@ -101,7 +105,7 @@ jobs:
         shell: bash
         run: |
           ./scripts/prepare
-          cargo build --locked -p glassloom --features windows-glass --example collections --example adaptive --example paths --example splits --example switch --example menu --example calendar --example rows --example touch_targets --example stepper --example slider
+          cargo build --locked -p glassloom --features windows-glass --example collections --example adaptive --example paths --example splits --example switch --example menu --example calendar --example rows --example touch_targets --example touch_edit --example stepper --example slider
       - name: Prepare the Windows recording
         shell: pwsh
         run: |

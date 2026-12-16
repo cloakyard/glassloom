@@ -8,8 +8,9 @@ import traceback
 import comtypes.client
 
 from components import Ranges
+from field_provider import FieldProvider
 from desktop import desktop
-from touch_checks import COLUMN, MENU, ROW, calendar_touch, rows_touch, targets_touch, check_split, check_switch, verify
+from touch_checks import COLUMN, MENU, ROW, calendar_touch, rows_touch, targets_touch, edit_touch, check_split, check_switch, verify
 from touch_input import Finger
 from window_pixels import client_image
 
@@ -191,7 +192,7 @@ def switch(exe, out):
             finger.cancel_all()
 
 
-def sequence(exe, out, events, title, witnesses=()):
+def sequence(exe, out, events, title, witnesses=(), on_release=None):
     with desktop(exe, out, inspect_controls=True, arguments=["--study"]) as (capture, *_):
         hwnd = capture("initial", title, 1, witness_pixels=witnesses)
         finger = Finger(hwnd)
@@ -225,12 +226,24 @@ def sequence(exe, out, events, title, witnesses=()):
                     if not finger.active:
                         if capture(f"release-{index}", title, 1, witness_pixels=witnesses) != hwnd:
                             raise RuntimeError("Touch target changed during replay")
+                        if on_release:
+                            on_release(hwnd, index)
         finally:
             finger.cancel_all()
 
 
 def menu(exe, out):
     sequence(exe, out, MENU, "Glass menu")
+
+
+def touch_edit(exe, out):
+    history = {}
+
+    def inspect(hwnd, index):
+        history[index] = FieldProvider(hwnd, "Trail name", "Gate code").read()
+        (out/"ranges.json").write_text(json.dumps(history, indent=2) + "\n")
+
+    sequence(exe, out, list(edit_touch.samples()), "Trail notes", [((4, 4), (242, 244, 245))], inspect)
 
 
 def touch_targets(exe, out):
@@ -296,7 +309,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     errors = []
     for name, replay in [("splits", splits), ("switch", switch), ("menu", menu), ("calendar", calendar),
-                         ("rows", rows), ("touch_targets", touch_targets)]:
+                         ("rows", rows), ("touch_targets", touch_targets), ("touch_edit", touch_edit)]:
         try:
             replay(args.examples / (name + ".exe"), args.out / name)
         except Exception:
