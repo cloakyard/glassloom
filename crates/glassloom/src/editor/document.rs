@@ -189,15 +189,16 @@ impl View {
                         .formats
                         .runs(offset + range.start..offset + range.end, &style);
                     let part = &body[range];
-                    let mark = wrap::direction_mark(part, level);
+                    let (mark, end) = wrap::direction_marks(part, level);
                     runs[0].len += mark.len();
+                    runs.last_mut().unwrap().len += end.len();
                     let line = system.shape_line(
-                        format!("{mark}{part}").into(),
+                        format!("{mark}{part}{end}").into(),
                         self.metrics.font_size,
                         &runs,
                         None,
                     );
-                    TextLine::row(line, mark.len(), level)
+                    TextLine::row(line, mark.len()..mark.len() + part.len(), level)
                 };
                 let full = shape(0..body.len(), None);
                 wrap::paragraph(

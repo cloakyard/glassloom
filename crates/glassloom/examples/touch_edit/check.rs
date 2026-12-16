@@ -120,9 +120,15 @@ impl Check {
                 };
                 let (right, left) = (hit(370.), hit(25.));
                 assert_eq!(right, start, "row {n} right edge");
+                // At a soft break the space itself must remain selectable,
+                // even when the platform hangs trailing whitespace.
+                let space = doc
+                    .bounds_for_range(left.saturating_sub(1)..left, viewport(), w, cx)
+                    .unwrap();
                 assert!(
-                    left > start && left % 4 == 0,
-                    "row {n} split a word at {left}"
+                    left > start && left % 4 == 0 && space.size.width > px(1.),
+                    "row {n} ends at {left}, last character {space:?}, next {:?}",
+                    doc.bounds_for_range(left..left + 1, viewport(), w, cx)
                 );
                 let rect = doc
                     .bounds_for_range(start..left, viewport(), w, cx)

@@ -11,13 +11,22 @@ pub(super) fn needs_logical_breaks(text: &str) -> bool {
             .any(|c| matches!(bidi_class(c), R | AL | RLE | RLO | RLI | AN))
 }
 
-pub(super) fn direction_mark(text: &str, base: Option<Level>) -> &'static str {
-    let Some(base) = base else { return "" };
-    match (base.is_rtl(), get_base_direction(text)) {
+pub(super) fn direction_marks(text: &str, base: Option<Level>) -> (&'static str, &'static str) {
+    let direction = get_base_direction(text);
+    let rtl = base.map_or(direction == Direction::Rtl, |level| level.is_rtl());
+    let start = match (rtl, direction) {
         (true, Direction::Ltr | Direction::Mixed) => "\u{200f}",
         (false, Direction::Rtl) => "\u{200e}",
         _ => "",
-    }
+    };
+    // Keep a final space inside the RTL run. Some shapers position
+    // trailing whitespace outside the left edge of a line.
+    let end = if rtl && text.ends_with(char::is_whitespace) {
+        "\u{200f}"
+    } else {
+        ""
+    };
+    (start, end)
 }
 
 // End byte, estimated advance and legal line break after each grapheme.
