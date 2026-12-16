@@ -257,20 +257,14 @@ impl Document {
     /// a neutral area even in an editor only one line tall.
     pub(super) fn edge_speed(&self, at: Point<Pixels>) -> f32 {
         let v = self.0.borrow();
-        let band = (v.metrics.line_height * 0.75).min(v.bounds.size.height * 0.25);
-        if band <= px(0.) {
-            return 0.;
-        }
-        let distance = if at.y < v.bounds.top() + band && v.offset > px(0.) {
-            at.y - v.bounds.top() - band
-        } else if at.y > v.bounds.bottom() - band && v.offset < v.limit() {
-            at.y - v.bounds.bottom() + band
-        } else {
-            return 0.;
-        };
-        (f32::from(distance) / f32::from(band)).clamp(-1., 1.)
-            * f32::from(v.metrics.line_height)
-            * 14.
+        contact::edge_speed(
+            at.y - v.bounds.top(),
+            v.bounds.size.height,
+            v.offset,
+            v.limit(),
+            v.metrics.line_height * 0.75,
+            f32::from(v.metrics.line_height) * 14.,
+        )
     }
 
     pub(super) fn drag_index(&self, text: &str, mut at: Point<Pixels>) -> Option<usize> {

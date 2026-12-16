@@ -259,9 +259,21 @@ pub(crate) type Layout = Rc<RefCell<Option<PaintedLine>>>;
 
 pub(crate) struct PaintedLine {
     viewport: Bounds<Pixels>,
+    head: usize,
     pub(crate) bounds: Bounds<Pixels>,
     pub(crate) line: Line,
     candidate: Option<Bounds<Pixels>>,
+}
+
+impl PaintedLine {
+    fn offset(&self) -> Pixels {
+        self.viewport.left() - self.bounds.left()
+    }
+
+    fn position(&mut self, offset: Pixels, head: usize) {
+        self.bounds.origin.x = self.viewport.left() - offset;
+        self.head = head;
+    }
 }
 
 // Match the regular SwiftUI field only when GPUI fell back to DejaVu Sans.
@@ -286,6 +298,34 @@ pub(crate) enum Line {
     Mask(usize),
 }
 impl Line {
+    fn scroll_limit(&self, width: Pixels) -> Pixels {
+        let extent = match self {
+            Self::Text(line) => line.width,
+            Self::Mask(count) => px(*count as f32 * ADVANCE),
+        };
+        (extent - width + px(2.)).max(px(0.))
+    }
+
+    fn scroll_offset(&self, previous: &Layout, head: usize, width: Pixels) -> Pixels {
+        let caret = self.x_for_index(head);
+        let trailing = (caret - width + px(2.)).max(px(0.));
+        let old = previous.borrow();
+        if let Some(old) = old.as_ref()
+            && let (Self::Text(before), Self::Text(now)) = (&old.line, self)
+            && before.text == now.text
+            && before.width == now.width
+        {
+            let offset = old.offset().clamp(px(0.), self.scroll_limit(width));
+            // The drag clock owns sub-character motion. Re-aligning with
+            // every snapped byte would accelerate scrolling through wide glyphs.
+            if old.head == head && old.viewport.size.width == width {
+                return offset;
+            }
+            return offset.max(trailing).min(caret);
+        }
+        trailing
+    }
+
     pub(crate) fn x_for_index(&self, index: usize) -> Pixels {
         match self {
             Self::Text(line) => line.x_for_index(index),
@@ -402,8 +442,11 @@ impl Editor {
                 } else {
                     Line::Mask(count)
                 };
-                let caret = line.x_for_index(head);
-                let scroll = (caret - bounds.size.width + px(2.)).max(px(0.));
+                let scroll = if empty {
+                    px(0.)
+                } else {
+                    line.scroll_offset(&layout, head, bounds.size.width)
+                };
                 let origin = bounds.origin - point(scroll, px(0.));
                 let adjusted = Bounds::new(origin, bounds.size);
                 w.handle_input(&focus_handle, ElementInputHandler::new(bounds, owner), cx);
@@ -459,6 +502,7 @@ impl Editor {
                 let previous = layout.replace(Some(PaintedLine {
                     bounds: adjusted,
                     viewport: bounds,
+                    head,
                     line,
                     candidate,
                 }));

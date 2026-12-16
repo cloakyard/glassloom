@@ -56,10 +56,75 @@ impl Editor {
     }
 }
 
+/// Speed in logical points per second. A short viewport always keeps its
+/// middle half neutral. At a scroll limit the frame loop can go idle.
+pub(super) fn edge_speed(
+    position: Pixels,
+    extent: Pixels,
+    offset: Pixels,
+    limit: Pixels,
+    band: Pixels,
+    maximum: f32,
+) -> f32 {
+    let band = band.min(extent * 0.25);
+    if band <= px(0.) {
+        return 0.;
+    }
+    let distance = if position < band && offset > px(0.) {
+        position - band
+    } else if position > extent - band && offset < limit {
+        position - extent + band
+    } else {
+        return 0.;
+    };
+    (f32::from(distance) / f32::from(band)).clamp(-1., 1.) * maximum
+}
+
+#[derive(Clone, Copy)]
+enum Bookmark {
+    Document(super::document::Bookmark),
+    Field(Pixels),
+}
+
+impl Editor {
+    fn edge_speed(&self, layout: &Layout, at: Point<Pixels>) -> f32 {
+        if let Some(doc) = &self.document {
+            return doc.edge_speed(at);
+        }
+        let layout = layout.borrow();
+        let Some(line) = layout.as_ref() else {
+            return 0.;
+        };
+        let width = line.viewport.size.width;
+        edge_speed(
+            at.x - line.viewport.left(),
+            width,
+            line.offset(),
+            line.line.scroll_limit(width),
+            px(22.),
+            360.,
+        )
+    }
+
+    fn scroll_drag(&self, layout: &Layout, delta: Pixels) -> bool {
+        if let Some(doc) = &self.document {
+            return doc.scroll(-delta);
+        }
+        let mut layout = layout.borrow_mut();
+        let Some(line) = layout.as_mut() else {
+            return false;
+        };
+        let limit = line.line.scroll_limit(line.viewport.size.width);
+        let before = line.offset();
+        line.position((before + delta).clamp(px(0.), limit), self.head);
+        line.offset() != before
+    }
+}
+
 #[derive(Clone, Copy)]
 struct Drag {
     before: (usize, usize),
-    bookmark: Option<super::document::Bookmark>,
+    bookmark: Bookmark,
     visible_before: bool,
     // A word stays selected when reversing. For a handle this is the
     // single fixed byte at the opposite end of the range.
@@ -70,10 +135,24 @@ struct Drag {
 }
 
 impl Drag {
-    fn new(editor: &Editor, visible: bool, handle: Option<Handle>, origin: Point<Pixels>) -> Self {
+    fn new(
+        editor: &Editor,
+        layout: &Layout,
+        visible: bool,
+        handle: Option<Handle>,
+        origin: Point<Pixels>,
+    ) -> Self {
         Self {
             before: (editor.anchor, editor.head),
-            bookmark: editor.document.as_ref().map(|d| d.bookmark()),
+            bookmark: match &editor.document {
+                Some(doc) => Bookmark::Document(doc.bookmark()),
+                None => Bookmark::Field(
+                    layout
+                        .borrow()
+                        .as_ref()
+                        .map_or(px(0.), |line| line.offset()),
+                ),
+            },
             visible_before: visible,
             fixed: handle.map_or((0, 0), |h| (h.fixed, h.fixed)),
             handle_offset: handle.map(|h| h.caret - origin),
@@ -86,7 +165,13 @@ impl Drag {
         let index = if let Some(doc) = &editor.document {
             doc.drag_index(&editor.text, at)
         } else {
-            editor.index(layout, at, false)
+            let viewport = layout.borrow().as_ref().map(|line| line.viewport);
+            let Some(viewport) = viewport.filter(|v| !v.is_empty()) else {
+                return;
+            };
+            let mut local = at;
+            local.x = local.x.clamp(viewport.left(), viewport.right());
+            editor.index(layout, local, false)
         };
         let Some(index) = index else { return };
         let (left, right) = self.fixed;
@@ -98,11 +183,13 @@ impl Drag {
         self.last = Some(at);
         if let Some(doc) = &editor.document {
             doc.track_head(editor.head);
-            if doc.edge_speed(at) == 0. {
-                self.clock = None;
-            } else {
-                self.clock.get_or_insert_with(Instant::now);
-            }
+        } else if let Some(line) = layout.borrow_mut().as_mut() {
+            line.head = editor.head;
+        }
+        if editor.edge_speed(layout, at) == 0. {
+            self.clock = None;
+        } else {
+            self.clock.get_or_insert_with(Instant::now);
         }
     }
 }
@@ -147,8 +234,14 @@ impl Selection {
         }
         if matches!(phase, TouchPhase::Cancelled) {
             (editor.anchor, editor.head) = drag.before;
-            if let (Some(doc), Some(saved)) = (&editor.document, drag.bookmark) {
-                doc.restore(saved, editor.head);
+            match (&editor.document, drag.bookmark) {
+                (Some(doc), Bookmark::Document(saved)) => doc.restore(saved, editor.head),
+                (None, Bookmark::Field(offset)) => {
+                    if let Some(line) = layout.borrow_mut().as_mut() {
+                        line.position(offset, editor.head);
+                    }
+                }
+                _ => {}
             }
             self.handles.set(drag.visible_before);
             self.current.set(None);
@@ -210,10 +303,9 @@ impl Selection {
                     selection.interrupt();
                     return;
                 }
-                let Some(doc) = &editor.document else { return };
                 let now = Instant::now();
                 let dt = now.saturating_duration_since(last).as_secs_f32().min(0.05);
-                if doc.scroll(px(-doc.edge_speed(at) * dt)) {
+                if editor.scroll_drag(layout, px(editor.edge_speed(layout, at) * dt)) {
                     drag.clock = Some(now);
                     drag.extend(editor, layout, at);
                     cx.notify();
@@ -271,10 +363,15 @@ impl Selection {
                                 if !field.focus_handle(cx).is_focused(w) {
                                     return;
                                 }
-                                let (editor, _) = field.parts();
+                                let (editor, layout) = field.parts();
                                 if editor.marked.is_none() {
-                                    contact.drag =
-                                        Some(Drag::new(editor, true, Some(handle), e.position));
+                                    contact.drag = Some(Drag::new(
+                                        editor,
+                                        layout,
+                                        true,
+                                        Some(handle),
+                                        e.position,
+                                    ));
                                     w.prevent_default();
                                     cx.stop_propagation();
                                 }
@@ -345,9 +442,14 @@ impl Selection {
                             return;
                         }
                         let _ = owner.update(cx, |field, cx| {
-                            let (editor, _) = field.parts();
-                            let mut drag =
-                                Drag::new(editor, selection.handles.get(), None, contact.origin);
+                            let (editor, layout) = field.parts();
+                            let mut drag = Drag::new(
+                                editor,
+                                layout,
+                                selection.handles.get(),
+                                None,
+                                contact.origin,
+                            );
                             if field.touch_select(contact.origin, 2, w, cx) {
                                 let (editor, _) = field.parts();
                                 drag.fixed = (editor.anchor, editor.head);
