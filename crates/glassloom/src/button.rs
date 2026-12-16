@@ -1158,12 +1158,7 @@ impl RenderOnce for GlassButton {
                 node.set_read_only();
             }
             if let Some(value) = toggle {
-                use gpui::windows_accesskit::Toggled;
-                node.set_toggled(match value {
-                    CheckState::Off => Toggled::False,
-                    CheckState::On => Toggled::True,
-                    CheckState::Mixed => Toggled::Mixed,
-                });
+                node.set_toggled(value.into());
             }
             if disabled {
                 node.set_disabled();

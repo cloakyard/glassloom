@@ -23,7 +23,12 @@ impl From<bool> for CheckState {
 }
 
 #[cfg(gpui_accesskit)]
-impl From<CheckState> for gpui::Toggled {
+use gpui::Toggled;
+#[cfg(target_os = "windows")]
+use gpui::windows_accesskit::Toggled;
+
+#[cfg(any(gpui_accesskit, target_os = "windows"))]
+impl From<CheckState> for Toggled {
     fn from(state: CheckState) -> Self {
         match state {
             CheckState::Mixed => Self::Mixed,
@@ -299,6 +304,18 @@ impl RenderOnce for GlassCheckbox {
                 )
             })
             .child(face);
+        #[cfg(target_os = "windows")]
+        let control = {
+            let press = self.press.clone();
+            control.child(crate::windows_access::toggle_control(
+                crate::windows_access::Role::CheckBox,
+                self.label,
+                value.into(),
+                disabled,
+                focus.clone(),
+                move |w, cx| press(w, cx),
+            ))
+        };
         #[cfg(gpui_accesskit)]
         let control = control
             .role(gpui::Role::CheckBox)

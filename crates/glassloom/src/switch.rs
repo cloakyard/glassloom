@@ -840,31 +840,14 @@ impl RenderOnce for GlassSwitch {
                 el.on_mouse_down(MouseButton::Left, |_, w, _| w.prevent_default())
             });
         #[cfg(target_os = "windows")]
-        let control = {
-            use crate::windows_access::{self, Action, Node, Role};
-            let mut node = Node::new(Role::Switch);
-            node.set_label(self.label.to_string());
-            node.set_toggled(checked.into());
-            if disabled {
-                node.set_disabled();
-            } else {
-                node.add_action(Action::Focus);
-                node.add_action(Action::Click);
-            }
-            let handle = focus.clone();
-            let toggle = toggle.clone();
-            control.child(windows_access::control(
-                None,
-                None,
-                node,
-                Some(handle.clone()),
-                move |request, w, cx| match request.action {
-                    Action::Focus if !disabled => crate::focus::focus(&handle, w, cx),
-                    Action::Click if !disabled => toggle(w, cx),
-                    _ => {}
-                },
-            ))
-        };
+        let control = control.child(crate::windows_access::toggle_control(
+            crate::windows_access::Role::Switch,
+            self.label,
+            checked.into(),
+            disabled,
+            focus.clone(),
+            toggle.clone(),
+        ));
         #[cfg(gpui_accesskit)]
         let control = control
             .role(gpui::Role::Switch)

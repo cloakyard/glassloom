@@ -56,6 +56,38 @@ pub(crate) fn control(
     .size_full()
 }
 
+/// Use the control's own committed state and action for both toggle styles.
+/// The overlay follows the visible control, including its clipping mask.
+pub(crate) fn toggle_control(
+    role: Role,
+    label: gpui::SharedString,
+    value: gpui::windows_accesskit::Toggled,
+    disabled: bool,
+    focus: FocusHandle,
+    activate: impl Fn(&mut Window, &mut App) + 'static,
+) -> impl IntoElement {
+    let mut node = Node::new(role);
+    node.set_label(label.to_string());
+    node.set_toggled(value);
+    if disabled {
+        node.set_disabled();
+    } else {
+        node.add_action(Action::Focus);
+        node.add_action(Action::Click);
+    }
+    control(
+        None,
+        None,
+        node,
+        Some(focus.clone()),
+        move |request, w, cx| match request.action {
+            Action::Focus if !disabled => crate::focus::focus(&focus, w, cx),
+            Action::Click if !disabled => activate(w, cx),
+            _ => {}
+        },
+    )
+}
+
 /// Expose a single adjustable value. The owning control keeps its own
 /// snapping, clamping, edit callbacks and paint state.
 pub(crate) struct NumericRange {
