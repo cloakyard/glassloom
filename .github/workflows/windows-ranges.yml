@@ -18,6 +18,7 @@ on:
       - 'ports/windows/renderer/**'
       - 'scripts/verify-ranges.py'
       - 'scripts/prepare'
+      - 'scripts/install'
       - 'patches/gpui-0.2.2-windows-*.patch'
       - 'crates/glassloom/Cargo.toml'
       - 'crates/glassloom/src/**'
@@ -44,6 +45,7 @@ jobs:
             /*
             !/*/
             /crates/glassloom/
+            /licenses/
             /patches/
             /ports/windows/
             /ports/linked_ranges.py
@@ -62,6 +64,29 @@ jobs:
           rustc --edition 2024 --test crates/glassloom/tests/windows_touch.rs -o windows-touch.exe
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           .\windows-touch.exe
+      - name: Resolve the standalone Windows app outside the checkout
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import subprocess, sys, tempfile
+          with tempfile.TemporaryDirectory() as temp:
+              starter = Path(temp) / "starter"
+              subprocess.run([sys.executable, "scripts/install", starter], check=True)
+              app = starter.rename(Path(temp) / "Glassloom Starter")
+              vendor = app / "vendor/glassloom"
+              for glass in (False, True):
+                  flags = ["--locked", "--features", "windows-glass"] if glass else []
+                  rows = subprocess.check_output(
+                      ["cargo", "tree", "--depth", "2", "--no-dedupe", "--prefix", "none",
+                       "--format", "{p}|{f}", *flags], cwd=app, text=True)
+                  for name, source in [("glassloom", vendor), ("gpui", vendor / "gpui")]:
+                      row, = [r for r in rows.splitlines() if r.startswith(name + " v")]
+                      package, features = row.split("|")
+                      assert source.samefile(package.split(" (", 1)[1][:-1]), row
+                      assert ("windows-glass" in features.split(",")) == glass, row
+                      print(row)
+          PY
       - name: Build linked range example
         shell: bash
         run: |

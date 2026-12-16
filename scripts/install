@@ -33,12 +33,22 @@ def keep_linux_runtime(tree):
             prefix + 'members = ["crates/*"]\n\n[workspace.package]' + rest.split("[workspace.package]", 1)[1])
 
 
-def install_library(dest, linux):
+def install_library(dest, target):
+    linux = target == "linux"
     # Always start with verified upstream bytes. A developer's .deps can have local edits.
     dest.mkdir()
     port = ROOT / "ports/linux" if linux else LIB
-    subprocess.run([ROOT / ("scripts/prepare-linux" if linux else "scripts/prepare")],
-                   env=dict(os.environ, GLASS_DEPS_DIR=str(dest)), check=True)
+    # Windows Python does not launch scripts by their #! line. Use the shell
+    # on Git Bash's PATH and pass a path that MSYS and Python both understand.
+    prepare = "scripts/prepare-linux" if linux else "scripts/prepare"
+    deps = str(dest)
+    if os.name == "nt":
+        if not shutil.which("sh") or not shutil.which("cygpath"):
+            raise SystemExit("Run the installer from Git Bash with sh and cygpath on PATH.")
+        # A drive-letter colon would make tar treat the archive as remote.
+        deps = subprocess.check_output(["cygpath", "-u", deps], text=True).strip()
+    subprocess.run(["sh", prepare], cwd=ROOT,
+                   env=dict(os.environ, GLASS_DEPS_DIR=deps), check=True)
     if linux:
         keep_linux_runtime(dest / "zed-linux")
     shutil.copytree(LIB / "src", dest / "src")
@@ -64,10 +74,11 @@ def install_library(dest, linux):
     (dest / "Cargo.toml").write_text(manifest.replace("../../.deps/", ""))
 
 
-def install_app(dest, linux):
+def install_app(dest, target):
+    linux = target == "linux"
     dest.mkdir()
     (dest / "vendor").mkdir()
-    install_library(dest / "vendor/glassloom", linux)
+    install_library(dest / "vendor/glassloom", target)
     (dest / "src").mkdir()
     example = (LIB / "examples/slider.rs").read_text()
     (dest / "src/main.rs").write_text(example.replace('gpui_accesskit', 'target_os = "linux"'))
@@ -89,6 +100,8 @@ glassloom = { path = "vendor/glassloom" }
 """
     if linux:
         manifest += 'gpui_linux = { path = "vendor/glassloom/zed-linux/crates/gpui_linux" }\n'
+    if target == "windows":
+        manifest += '\n[features]\nwindows-glass = ["glassloom/windows-glass"]\n'
     (dest / "Cargo.toml").write_text(manifest)
     # Seed the graph with tested versions. Cargo prunes probe and example dependencies.
     shutil.copy(ROOT / ("ports/linux/Cargo.lock" if linux else "Cargo.lock"), dest)
@@ -97,13 +110,13 @@ glassloom = { path = "vendor/glassloom" }
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path, help="new directory, e.g. ../my-app")
-    parser.add_argument("--platform", choices=["macos", "linux"],
-                        default={"Darwin": "macos", "Linux": "linux"}.get(platform.system()))
+    parser.add_argument("--platform", choices=["macos", "linux", "windows"],
+                        default={"Darwin": "macos", "Linux": "linux", "Windows": "windows"}.get(platform.system()))
     parser.add_argument("--library-only", action="store_true",
                         help="install a Cargo path dependency for an existing application")
     args = parser.parse_args()
     if not args.platform:
-        parser.error("choose --platform macos or linux to prepare sources on this host")
+        parser.error("choose --platform macos, linux or windows to prepare sources on this host")
     path = args.destination.absolute()
     if os.path.lexists(path):
         parser.error(f"destination already exists: {path}")
@@ -112,7 +125,7 @@ def main():
         stage = Path(work) / "install"
         install = install_library if args.library_only else install_app
         try:
-            install(stage, args.platform == "linux")
+            install(stage, args.platform)
         except subprocess.CalledProcessError as error:
             sys.exit(f"Renderer preparation failed (exit {error.returncode}).")
         if os.path.lexists(path):
