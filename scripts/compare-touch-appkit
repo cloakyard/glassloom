@@ -8,6 +8,8 @@ import platform
 import subprocess
 import tempfile
 
+import calendar_touch
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "target/appkit-touch"
 COLUMN, ROW = "Column width", "Row height"
@@ -113,21 +115,27 @@ SPLITS = [
 
 
 MENU = json.loads((ROOT / "reference/interaction/menu-touch.json").read_text())
-STUDIES = {"ranges": RANGES, "switch": SWITCH, "splits": SPLITS, "menu": MENU}
+STUDIES = {"ranges": RANGES, "switch": SWITCH, "splits": SPLITS, "menu": MENU,
+           "calendar": list(calendar_touch.samples())}
 
 
 def parse_log(name, steps, lines):
     frames = []
     events = []
     for line in lines:
-        if line.startswith(("sample ", "edit ", "slider ", "stepper ", "column ", "row ", "switch change ", "menu choose ")):
+        if line.startswith(("sample ", "edit ", "slider ", "stepper ", "column ", "row ", "switch change ", "menu choose ", "calendar ")):
             events.append(line)
         elif line.startswith("ax "):
             index = len(frames)
             if index >= len(steps) or (index and events[:1] != [f"sample {index - 1}"]):
                 raise ValueError((name, "unexpected sample", index, events))
+            nodes = json.loads(line[3:])
+            if name == "calendar":
+                nodes = calendar_touch.snapshot(
+                    (label, item["enabled"], item["value"], item["focused"])
+                    for label, item in nodes.items() if item["role"] == "AXCheckBox")
             frames.append(dict(action=list(steps[index][0]), callbacks=events[1:] if index else events,
-                               accessibility=json.loads(line[3:])))
+                               accessibility=nodes))
             events = []
     if events or "replay complete" not in lines:
         raise ValueError((name, "incomplete replay", len(frames), events))
@@ -142,12 +150,15 @@ def verify(name, frames):
                         "Current strength": "AXLevelIndicator"},
              "switch": {"Soundings": "AXCheckBox"},
              "splits": {COLUMN: "AXSplitter", ROW: "AXSplitter"},
-             "menu": {"Layers": "AXMenuButton"}}[name]
+             "menu": {"Layers": "AXMenuButton"}, "calendar": {}}[name]
     for index, (frame, step) in enumerate(zip(frames, steps)):
         action, value, *callbacks = step
         if frame["action"] != list(action) or frame["callbacks"] != callbacks:
             raise ValueError((name, index, action, callbacks, frame))
         nodes = frame["accessibility"]
+        if name == "calendar":
+            calendar_touch.verify(index, nodes, value)
+            continue
         expected = roles.copy()
         if name == "menu" and value:
             expected.update(dict.fromkeys(("Depth contours", "Currents", "Soundings", "Reset view"), "AXMenuItem"))

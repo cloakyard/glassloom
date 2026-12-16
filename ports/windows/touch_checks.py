@@ -5,11 +5,15 @@ archived frames on any platform with Pillow.
 """
 import argparse
 import json
+import sys
 from pathlib import Path
 
 from PIL import Image
 
 REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "scripts"))
+import calendar_touch
+
 ROOT = REPO / "evidence/interaction/touch/windows"
 MENU = json.loads((REPO / "reference/interaction/menu-touch.json").read_text())
 COLUMN, ROW = "Column width", "Row height"
@@ -133,7 +137,23 @@ def verify_menu(folder):
     print("menu", len(frames), "UIA states,", len(actual), "callbacks")
 
 
+def verify_calendar(folder):
+    states = json.loads((folder/"calendar.json").read_text())
+    index = 0
+    commands = []
+    for events, expected, *callbacks in calendar_touch.GESTURES:
+        index += len(events)
+        stage = "initial" if index == 1 else f"release-{index - 1}"
+        calendar_touch.verify(stage, states[stage], expected)
+        commands.extend(callbacks)
+    log = (folder/"app.log").read_text().splitlines()
+    actual = [line for line in log if line.startswith("calendar ")]
+    assert actual == commands and len(states) == len(calendar_touch.GESTURES), (actual, commands)
+    print("calendar", len(states), "UIA states,", len(actual), "callbacks")
+
+
 def verify(root):
+    verify_calendar(root/"calendar")
     verify_menu(root/"menu")
     for name, stages, check, data, prefix, events in (
         ("splits", SPLITS, check_split, "ranges.json", ("column ", "row "),

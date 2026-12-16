@@ -33,6 +33,8 @@ on:
       - 'reference/interaction/menu-touch.json'
       - 'patches/gpui-0.2.2-direct-touch.patch'
       - 'crates/glassloom/examples/menu.rs'
+      - 'crates/glassloom/examples/calendar.rs'
+      - 'scripts/calendar_touch.py'
       - 'crates/glassloom/src/**'
       - 'crates/glassloom/examples/collections*'
       - 'crates/glassloom/examples/collections/**'
@@ -89,7 +91,7 @@ jobs:
         shell: bash
         run: |
           ./scripts/prepare
-          cargo build --locked -p glassloom --features windows-glass --example collections --example adaptive --example paths --example splits --example switch --example menu --example stepper --example slider
+          cargo build --locked -p glassloom --features windows-glass --example collections --example adaptive --example paths --example splits --example switch --example menu --example calendar --example stepper --example slider
       - name: Prepare the Windows recording
         shell: pwsh
         run: |

@@ -1,4 +1,4 @@
-"""Drive menus, the switch and both split axes through real Win32 touch injection."""
+"""Drive calendars, menus, switches and both split axes through real Win32 touch injection."""
 import argparse
 import json
 from pathlib import Path
@@ -9,7 +9,7 @@ import comtypes.client
 
 from components import Ranges
 from desktop import desktop
-from touch_checks import COLUMN, MENU, ROW, check_split, check_switch, verify
+from touch_checks import COLUMN, MENU, ROW, calendar_touch, check_split, check_switch, verify
 from touch_input import Finger
 from window_pixels import client_image
 
@@ -187,12 +187,12 @@ def switch(exe, out):
             finger.cancel_all()
 
 
-def menu(exe, out):
+def sequence(exe, out, events, title, witnesses=()):
     with desktop(exe, out, inspect_controls=True, arguments=["--study"]) as (capture, *_):
-        hwnd = capture("initial", "Glass menu", 1)
+        hwnd = capture("initial", title, 1, witness_pixels=witnesses)
         finger = Finger(hwnd)
         try:
-            for index, (event, *_) in enumerate(MENU[1:], 1):
+            for index, (event, *_) in enumerate(events[1:], 1):
                 action, x, y, *contact = event
                 slot = contact[0] - 1 if contact else 0
                 if action in ("down", "move"):
@@ -201,9 +201,27 @@ def menu(exe, out):
                     assert action in ("up", "cancel")
                     finger.release(cancel=action == "cancel", slot=slot)
                     if not finger.active:
-                        assert capture(f"release-{index}", "Glass menu", 1) == hwnd
+                        if capture(f"release-{index}", title, 1, witness_pixels=witnesses) != hwnd:
+                            raise RuntimeError("Touch target changed during replay")
         finally:
             finger.cancel_all()
+
+
+def menu(exe, out):
+    sequence(exe, out, MENU, "Glass menu")
+
+
+def calendar(exe, out):
+    sequence(exe, out, list(calendar_touch.samples()), "Glass calendar", [((4, 4), (242, 244, 245))])
+    frames = json.loads((out/"observations.json").read_text())["states"]
+    history = {}
+    for frame in frames:
+        nodes = frame["automation"]
+        focus = (nodes["focused"] or {}).get("name")
+        history[frame["state"]] = calendar_touch.snapshot(
+            (n["name"], n["enabled"], {"On": True, "Off": False}.get(n.get("toggle")), n["name"] == focus)
+            for n in nodes["controls"])
+    (out/"calendar.json").write_text(json.dumps(history, indent=2) + "\n")
 
 
 if __name__ == "__main__":
@@ -212,7 +230,7 @@ if __name__ == "__main__":
     parser.add_argument("out", type=Path)
     args = parser.parse_args()
     errors = []
-    for name, replay in [("splits", splits), ("switch", switch), ("menu", menu)]:
+    for name, replay in [("splits", splits), ("switch", switch), ("menu", menu), ("calendar", calendar)]:
         try:
             replay(args.examples / (name + ".exe"), args.out / name)
         except Exception:

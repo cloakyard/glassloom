@@ -62,6 +62,9 @@ static void record(NSView *view) {
         NSMutableDictionary *item = [@{@"value": node.accessibilityValue ?: [NSNull null],
                                        @"role": node.accessibilityRole,
                                        @"focused": @(node.isAccessibilityFocused)} mutableCopy];
+        if ([node.accessibilityRole isEqual:NSAccessibilityCheckBoxRole]) {
+            item[@"enabled"] = @(node.isAccessibilityEnabled);
+        }
         if ([node.accessibilityRole isEqual:NSAccessibilityMenuItemRole]) {
             item[@"height"] = @(NSHeight(node.frame));
             item[@"enabled"] = @(node.isAccessibilityEnabled);
