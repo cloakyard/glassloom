@@ -3019,7 +3019,7 @@ The [shared replay](../reference/interaction/MenuReplay.swift) posts local event
 - Down selected Depth contours and skipped the disabled Currents row on the next press. It crossed the divider to Reset view and stopped there. Up returned to Soundings. Return and a subsequent pointer click each invoked Soundings once.
 - Hovering or clicking Currents left the menu open with no highlight or action. Escape and an outside click dismissed it. Space reopened it and the next keyboard selection invoked Depth contours once.
 - Pressing Depth contours in the open menu, dragging to Reset view and releasing invoked only Reset view. Dragging out cleared the highlight. Releasing outside left the menu open until Escape. The command count stayed at four.
-- A separate exploratory drag starting on the trigger highlighted a command in SwiftUI but the synthetic release did not reliably invoke it. The recorded row-to-row result applies to an already open menu. Physical pointer tracking from the trigger, touch, animated presentation, submenus, VoiceOver and Windows remain unverified.
+- A separate exploratory drag starting on the trigger highlighted a command in SwiftUI but the synthetic release did not reliably invoke it. The recorded row-to-row result applies to an already open menu. This study leaves physical pointer tracking from the trigger, direct touch, animated presentation and VoiceOver open. Separate studies below cover submenus and Windows.
 
 [Light comparison](../evidence/interaction/menu/light.png) · [Dark comparison](../evidence/interaction/menu/dark.png) · [Measurements](../evidence/interaction/menu/results.json)
 
@@ -3032,6 +3032,16 @@ The [shared replay](../reference/interaction/MenuReplay.swift) posts local event
 The [verifier](../scripts/verify-menu.py) checks the focus receipt and a ring pixel, measures the highlight at each stop and compares the same 126 × 117 pt panel crop at the native origin. It includes glyphs, dividers and the rim. The three enabled rows had matching centers at 122, 170 and 205 pt from the window top. The light panel is less saturated than SwiftUI’s, and the rim and shadow still differ. These measurements cover Regular on a single backdrop.
 
 Linux runs used the [example](../crates/glassloom/examples/menu.rs) with software Vulkan. X11 and Wayland produced identical pixels at each scale in [light](../evidence/interaction/menu/linux/light/results.json) and [dark](../evidence/interaction/menu/linux/dark/results.json) at 1× and 2×. AT-SPI exposed all four menu items, opened the popup and invoked Soundings once. Currents had no click action. The original adapter exported Currents as enabled. The [new Linux replay](#linux-accessibility-cache-and-disabled-controls) confirmed that the adapter now clears both availability flags. These checks cover accessible actions and settled pixels. They leave keyboard and pointer replay on Linux open.
+
+#### Touch in desktop menus
+
+The [AppKit run](../evidence/interaction/touch/macos/touch.json) sent simulated direct contacts to the public Layers example and inspected its accessibility peers after each of 26 steps. The [Windows driver](https://github.com/cloakyard/glassloom/actions/runs/49786464803) injected the same sequence with Win32 and inspected UI Automation after each completed gesture. The [12 observations](../evidence/interaction/touch/windows/menu/observations.json) produced five distinct images. The disabled row, separator, cancellation and drag all left the open menu pixel-identical to the first opening. Both reported 44 pt command rows and a disabled Currents item. Pressing the separator, dragging from Depth contours to Soundings, cancelling a press and adding a second finger left the menu open. Only the two deliberate taps invoked callbacks, first Soundings and then Depth contours.
+
+The [Wayland](../evidence/interaction/menu/linux/wayland-touch.json) and [X11](../evidence/interaction/menu/linux/x11-touch.json) runs used simulated contacts in focused GPUI windows. A 40-row root panel included a disabled command, a branch and a separator. The test checked commands after each interaction and compared the final callback order at 1× and 2× on both backends and at 1.25× and 1.5× on X11.
+
+All six runs reported `[0, 1, 3, 99, 2, 39]`. The first three callbacks came from the first touch-sized row, a submenu and the fourth row after a 132 pt scroll. The enclosing view received no scroll events. One outside tap dismissed the menu and only the next reached the outside button. After Escape during a held contact, a fresh tap reached the button underneath (99). Reopening by mouse restored the compact submenu (2). End during a held touch followed by Return chose the last command (39) once.
+
+The test also interrupted a press with another finger, replaced a label during a hold, crossed a row boundary within the movement threshold and reversed a horizontal drag. None invoked a command. These observations cover event routing and layout in the preview. Physical touch accuracy and comparison with a native touch menu remain open.
 
 #### Nested menu commands
 

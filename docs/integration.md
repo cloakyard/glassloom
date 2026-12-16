@@ -54,7 +54,7 @@ In a development checkout, run `./scripts/prepare` before building. The GPUI vie
 
 GPUI tracks the contact by its AppKit identity across events. Positions are logical points in the view, independent of backing scale. A stationary tap activates on release. After 8 pt of movement, a slider, switch or divider can claim its own axis. A swipe across that axis scrolls the parent. A second contact cancels the edit. Wait for both fingers to lift before starting another drag.
 
-To repeat the [88 recorded states](../evidence/interaction/touch/macos/touch.json) on a Mac with Xcode, Rust and Python 3, run `./scripts/compare-touch-appkit` in a graphical session. Keep the example windows in front. The runner links a test helper into the ranges, switch and split examples. It feeds simulated samples to the AppKit responder and records accessibility values and callbacks in `target/appkit-touch`. Run `./scripts/compare-touch-appkit --check-recorded` with Python 3 on any desktop to check the saved actions, roles, values and callbacks. Physical delivery, trackpad behavior and VoiceOver announcements require separate checks.
+To repeat the [114 recorded states](../evidence/interaction/touch/macos/touch.json) on a Mac with Xcode, Rust and Python 3, run `./scripts/compare-touch-appkit` in a graphical session. Keep the example windows in front. The runner links a test helper into the ranges, switch, split and menu examples. It feeds simulated samples to the AppKit responder and records accessibility values and callbacks in `target/appkit-touch`. Run `./scripts/compare-touch-appkit --check-recorded` with Python 3 on any desktop to check the saved actions, roles, values and callbacks. Physical delivery, trackpad behavior and VoiceOver announcements require separate checks.
 
 ## Add the crate to an app
 
@@ -230,18 +230,18 @@ Close the window and run `cargo run --features windows-glass` to try D3D11 refra
 
 When working in the repository itself, rerun `./scripts/prepare` after updating. Leave `WM_POINTER` delivery to GPUI. Translating those contacts into extra mouse messages in the host can activate a control twice.
 
-A stationary contact becomes a left-button press and release when the finger lifts. Once movement exceeds 8 logical pixels, the slider, switch or divider under the starting point can claim a drag along its axis. Otherwise, the enclosing view receives pixel scrolling along the dominant axis. The first scroll includes the distance already travelled. A second finger cancels the gesture until all contacts lift.
+An [open menu](#add-a-glass-menu) takes the contact immediately. Elsewhere a stationary contact becomes a left-button press and release when the finger lifts. Once movement exceeds 8 logical pixels, the slider, switch or divider under the starting point can claim a drag along its axis. Otherwise, the enclosing view receives pixel scrolling along the dominant axis. The first scroll includes the distance already travelled. A second finger cancels the gesture until all contacts lift.
 
 Pen and mouse events keep their existing handling. A mouse press, lost pointer capture, window deactivation or a DPI change interrupts the touch edit. Long presses, pinch gestures and momentum scrolling remain open. See [the linked range replay](#replay-linked-range-input) for the Windows test procedure.
 
-To exercise the [switch](../evidence/interaction/touch/windows/switch/toggle.json) and [split panes](../evidence/interaction/touch/windows/splits/ranges.json), use the same [Windows test desktop](#replay-windows-layout-and-range-controls). Leave it idle while the driver injects touch, pointer and keyboard input and reads UI Automation.
+To exercise the [switch](../evidence/interaction/touch/windows/switch/toggle.json), [split panes](../evidence/interaction/touch/windows/splits/ranges.json) and [menu](../evidence/interaction/touch/windows/menu/observations.json), use the same [Windows test desktop](#replay-windows-layout-and-range-controls). Leave it idle while the driver injects touch, pointer and keyboard input and reads UI Automation.
 
 ```sh
-cargo build --locked -p glassloom --features windows-glass --example splits --example switch
+cargo build --locked -p glassloom --features windows-glass --example splits --example switch --example menu
 python ports/windows/control_touch.py target/debug/examples target/components/touch
 ```
 
-On any platform with Pillow, run `python3 ports/windows/touch_checks.py` to compare the archived thumb and divider positions with accessible state and committed callbacks. Pass a directory such as `target/components/touch` to check a fresh run.
+On any platform with Pillow, run `python3 ports/windows/touch_checks.py` to check the recorded menu items, thumb and divider positions against accessible state and committed callbacks. Pass a directory such as `target/components/touch` to check a fresh run.
 
 ## Put glass behind content
 
@@ -2235,6 +2235,10 @@ Each panel inherits the same glass strength, window calibration, accent and opaq
 Pause on a submenu with the arrow keys or type its prefix to preview the child. The default delay is 200 ms. Use `.submenu_delay(Some(std::time::Duration::from_millis(150)))` to change it, or `.submenu_delay(None)` to require explicit keyboard entry. While previewing, Down moves to the next available sibling. In left-to-right layouts, Right enters the child and Left returns one level. With `.layout_direction(GlassLayoutDirection::RightToLeft)`, Left enters and Right returns. The keys follow reading direction even when the panel must open on the opposite side to fit the window. Return enters the child and selects the first available command. Escape returns one level without immediately previewing the branch again. Selecting a command closes every panel before the action runs.
 
 Hover opens a branch immediately. You can hold the trigger, move through the open panels and release over a command. When moving diagonally toward an open panel, you can cross adjacent rows without closing the panel. Pause over another row to select it.
+
+On the desktop previews, tap the trigger to open 44 pt command rows. Open with the mouse or keyboard for compact 24 pt rows. The row height stays fixed until dismissal, so switching input does not move a command under your finger. Tap a branch to enter it. Lift on the original enabled row to run its command. Tapping outside dismisses the menu and consumes the tap.
+
+Drag vertically to scroll a long panel. Moving more than 8 logical pixels cancels the tap even if you return to the starting point. A second finger, a change in keyboard selection or a renamed row also prevents a stale release from choosing a command. In the [Linux menu replay](research.md#touch-in-desktop-menus), try these sequences with `./scripts/compare-touch-wayland --menu` under Sway or `./scripts/compare-touch-x11 --menu` with Xvfb.
 
 Type a prefix in the active panel to highlight a command. Repeating the initial cycles through matches. A pause longer than 750 ms starts a new prefix. Home and End select the first and last available commands. Try the [three-level example](research.md#nested-menu-commands) by appending `-- --submenus` to a command below.
 
