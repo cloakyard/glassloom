@@ -10,7 +10,8 @@ mod samples;
 mod x11_touch;
 
 use glassloom::{
-    GlassButton, GlassLayoutDirection, GlassSlider, GlassSplitView, GlassSwitch, gpui::*,
+    GlassButton, GlassCalendarSize, GlassDate, GlassDatePicker, GlassDateRange,
+    GlassLayoutDirection, GlassMultiDatePicker, GlassSlider, GlassSplitView, GlassSwitch, gpui::*,
 };
 use input::Stream;
 use std::{
@@ -20,6 +21,9 @@ use std::{
 
 #[derive(Clone, Default)]
 struct Record {
+    dates: Rc<RefCell<Vec<GlassDate>>>,
+    sessions: Rc<RefCell<Vec<Vec<GlassDate>>>>,
+    no_swipe: Rc<Cell<bool>>,
     gain: Rc<Cell<i32>>,
     changes: Rc<RefCell<Vec<i32>>>,
     editing: Rc<RefCell<Vec<bool>>>,
@@ -111,6 +115,35 @@ impl Render for Scene {
         .disabled(self.0.disabled.get())
         .finish_drag_when_disabled(self.0.finish_drag.get());
         let taps = self.0.taps.clone();
+        let dates = self.0.dates.clone();
+        let date = |month, day| GlassDate::new(2024, month, day).unwrap();
+        let selection = dates.borrow().last().copied().unwrap_or(date(1, 31));
+        let calendar = GlassDatePicker::new("date", selection, move |value, w, _| {
+            dates.borrow_mut().push(value);
+            w.refresh();
+        })
+        .range(GlassDateRange::new(date(1, 1)..=date(4, 30)))
+        .layout_direction(self.0.direction.get())
+        .swipe_to_page(!self.0.no_swipe.get())
+        .opaque(true);
+        let sessions = self.0.sessions.clone();
+        let selected = sessions
+            .borrow()
+            .last()
+            .cloned()
+            .unwrap_or_else(|| vec![date(1, 3)]);
+        let compact = GlassMultiDatePicker::new(
+            "sessions",
+            date(1, 31),
+            selected.into_iter().collect(),
+            move |value, w, _| {
+                sessions.borrow_mut().push(value.into_iter().collect());
+                w.refresh();
+            },
+        )
+        .range(GlassDateRange::new(date(1, 1)..=date(2, 29)).excluding([date(2, 29)]))
+        .size(GlassCalendarSize::Desktop)
+        .opaque(true);
         let button = GlassButton::new("reset", "Reset", move |_, _| taps.set(taps.get() + 1));
         div()
             .relative()
@@ -125,6 +158,8 @@ impl Render for Scene {
                 }
             })
             .child(split)
+            .child(div().absolute().left(px(260.)).top(px(240.)).child(compact))
+            .child(div().absolute().left(px(430.)).top(px(0.)).child(calendar))
             .child(
                 div()
                     .absolute()
@@ -163,7 +198,7 @@ fn replay(w: &mut Window, record: Record, mut contacts: Stream, step: usize) {
             w.dispatch_event(PlatformInput::Touch(event), cx);
         };
         let sizes = record.sizes.get();
-        if step >= 29 {
+        if (29..=44).contains(&step) {
             record.widths.borrow_mut().push(sizes[0]);
         }
         let position = |x| point(px(x), px(104.));
@@ -445,15 +480,117 @@ fn replay(w: &mut Window, record: Record, mut contacts: Stream, step: usize) {
                 assert_eq!(*record.switches.borrow(), [true, false, true, false]);
                 send(contacts.motion(1, 162., 312.));
                 send(contacts.up(1));
-                // An unclaimed drag can start a fling which consumes the next
-                // contact. Check this outside the grip after the control edits.
-                send(contacts.down(1, 1, 260., 104.));
-                send(contacts.motion(1, 283., 104.));
+                // Page twice from January 31 through leap February. Keep
+                // the host untouched until Enter confirms the focused day.
+                send(contacts.down(1, 1, 660., 140.));
+                send(contacts.motion(1, 510., 140.));
+                send(contacts.up(1));
+            }
+            44 => {
+                assert!(record.dates.borrow().is_empty());
+                send(contacts.down(1, 1, 660., 140.));
+                send(contacts.motion(1, 510., 140.));
+                send(contacts.up(1));
+            }
+            45 => {
+                assert!(record.dates.borrow().is_empty());
+                w.dispatch_event(key("enter"), cx);
+                assert_eq!(*record.dates.borrow(), [GlassDate::new(2024, 3, 31).unwrap()]);
+            }
+            46 => {
+                // A reversed swipe and a second contact both abandon paging.
+                send(contacts.down(1, 1, 660., 140.));
+                send(contacts.motion(1, 510., 140.));
+                send(contacts.motion(1, 649., 140.));
+                send(contacts.up(1));
+                send(contacts.down(1, 1, 660., 140.));
+                send(contacts.motion(1, 510., 140.));
+                send(contacts.down(2, 1, 575., 140.));
+                assert!(contacts.up(1).is_none());
+                assert!(contacts.up(2).is_none());
+            }
+            47 => {
+                send(contacts.down(1, 1, 660., 140.));
+                send(contacts.motion(1, 510., 140.));
+                record.direction.set(GlassLayoutDirection::RightToLeft);
+            }
+            48 => {
+                send(contacts.up(1));
+                // Now a leftward swipe goes back to February.
+                send(contacts.down(1, 1, 660., 140.));
+                send(contacts.motion(1, 510., 140.));
+                send(contacts.up(1));
+            }
+            49 => {
+                assert_eq!(record.dates.borrow().len(), 1);
+                w.dispatch_event(key("enter"), cx);
+                assert_eq!(record.dates.borrow()[1], GlassDate::new(2024, 2, 29).unwrap());
+            }
+            50 => {
+                // Interrupt a horizontal swipe before asking the parent
+                // to handle vertical movement over the same cell.
+                send(contacts.down(1, 1, 510., 140.));
+                send(contacts.motion(1, 620., 140.));
+                w.dispatch_event(key("escape"), cx);
+            }
+            51 => {
+                send(contacts.up(1));
+                send(contacts.down(1, 1, 510., 140.));
+                send(contacts.motion(1, 511., 178.));
+                send(contacts.cancel());
+                record.no_swipe.set(true);
+                record.direction.set(GlassLayoutDirection::LeftToRight);
+            }
+            52 => {
+                w.dispatch_event(key("enter"), cx);
+                assert_eq!(record.dates.borrow().len(), 2);
+            }
+            53 => {
+                // The compact picker uses a smaller threshold. Its last
+                // February day is excluded, so the cursor should land on 28.
+                send(contacts.down(1, 1, 360., 320.));
+                send(contacts.motion(1, 320., 320.));
+                send(contacts.up(1));
+            }
+            54 => {
+                assert!(record.sessions.borrow().is_empty());
+                w.dispatch_event(key("enter"), cx);
+                assert_eq!(record.sessions.borrow()[0], [
+                    GlassDate::new(2024, 1, 3).unwrap(), GlassDate::new(2024, 2, 28).unwrap(),
+                ]);
+            }
+            55 => {
+                // A late lift after focus leaves cannot claim it back.
+                send(contacts.down(1, 1, 320., 320.));
+                send(contacts.motion(1, 365., 320.));
+                w.blur(cx);
+            }
+            56 => {
+                send(contacts.up(1));
+                assert!(w.focused(cx).is_none());
+            }
+            57 => {
+                // The day button under the swipe region still receives taps.
+                send(contacts.down(1, 1, 329., 322.));
+                send(contacts.up(1));
+            }
+            58 => {
+                assert_eq!(record.sessions.borrow()[1], [
+                    GlassDate::new(2024, 1, 3).unwrap(), GlassDate::new(2024, 2, 14).unwrap(),
+                    GlassDate::new(2024, 2, 28).unwrap(),
+                ]);
+                // Finish with the unclaimed drag. A fling can consume the next contact.
+                send(contacts.down(1, 1, 510., 140.));
+                send(contacts.motion(1, 573., 140.));
                 send(contacts.up(1));
             }
             _ => {
                 assert_eq!(record.taps.get(), 1);
-                assert_eq!(*record.pans.borrow(), [[0, -33], [0, 38], [0, -24], [0, -21], [23, 0]]);
+                assert_eq!(record.sessions.borrow().len(), 2);
+                let sessions: Vec<Vec<_>> = record.sessions.borrow().iter().map(|set| {
+                    set.iter().map(ToString::to_string).collect()
+                }).collect();
+                assert_eq!(*record.pans.borrow(), [[0, -33], [0, 38], [0, -24], [0, -21], [0, 38], [63, 0]]);
                 assert_eq!(record.gain.get(), 85);
                 assert_eq!(*record.switches.borrow(), [true, false, true, false]);
                 assert_eq!(*record.changes.borrow(), [80, 50, 20, 70, 40, 80, 85]);
@@ -467,6 +604,8 @@ fn replay(w: &mut Window, record: Record, mut contacts: Stream, step: usize) {
                     serde_json::json!({"scale":w.scale_factor(),"sizes":sizes,"taps":record.taps.get(),
                     "layout_change_widths":*record.widths.borrow(),
                     "scroll_deltas":*record.pans.borrow(),
+                    "sessions":sessions,
+                    "dates":record.dates.borrow().iter().map(ToString::to_string).collect::<Vec<_>>(),
                     "switch_changes":*record.switches.borrow(),
                     "slider":{"changes":*record.changes.borrow(), "editing":*record.editing.borrow(), "value":record.gain.get()},
                     "commits":*record.commits.borrow(),"frames":step+1})
