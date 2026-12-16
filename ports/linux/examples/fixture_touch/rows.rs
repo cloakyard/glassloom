@@ -7,15 +7,28 @@ use super::Stream;
 use glassloom::{GlassRowSize, gpui::*};
 use scene::Recordings;
 use serde_json::{Value, json};
+use std::time::{Duration, Instant};
 
 struct Replay {
     view: Entity<Recordings>,
     contacts: Stream,
     sequence: Vec<Value>,
     trace: Vec<Value>,
+    after_mouse_move: Vec<usize>,
 }
 
 impl Replay {
+    // Keep painting without sending any more pointer motion. At 44 pt
+    // per row, a hold 4 pt inside the edge travels over 600 pt per second.
+    fn hold(self, until: Instant, w: &mut Window, cx: &mut App) {
+        if Instant::now() >= until {
+            self.advance(w, cx);
+        } else {
+            w.refresh();
+            w.on_next_frame(move |w, cx| self.hold(until, w, cx));
+        }
+    }
+
     fn advance(mut self, w: &mut Window, cx: &mut App) {
         let step = self.trace.len();
         let station = self.view.read(cx).stations.selection;
@@ -200,16 +213,47 @@ impl Replay {
                 }
                 40 => self.contacts.motion(1, 580., 31.),
                 41 => self.contacts.up(1),
-                _ => {
+                42 => {
                     assert_eq!(width, Some(px(275.)));
                     assert_eq!(self.view.read(cx).clips.width("seconds"), Some(px(48.)));
                     let s = self.view.read(cx);
                     let order = s.data.visible_rows(&s.clips);
                     assert_eq!(&order[..5], &[1, 2, 3, 9, 4]);
+                    self.after_mouse_move = order[..5].to_vec();
+                    // Restore enough width for the grip.
+                    self.view.update(cx, |s, cx| {
+                        s.clips.reset_widths();
+                        cx.notify();
+                    });
+                    None
+                }
+                43 => {
+                    key("home");
+                    None
+                }
+                44 | 48 => {
+                    assert_eq!(clip, Some(1));
+                    // The second drag must find the original folder at the
+                    // very same coordinates after cancelling the first.
+                    self.contacts.down(1, 1, 535., 83.)
+                }
+                45 | 49 => self.contacts.motion(1, 535., 277.),
+                46 => {
+                    key("escape");
+                    None
+                }
+                47 | 50 => self.contacts.up(1),
+                _ => {
+                    let s = self.view.read(cx);
+                    let order = s.data.visible_rows(&s.clips);
+                    assert_eq!(clip, Some(1));
+                    assert_eq!(&order[..3], &[3, 9, 4]);
+                    assert_eq!(&order[17..], &[20, 1, 2]);
                     println!(
                         "{}",
                         json!({"scale": w.scale_factor(), "frames":step,
-                      "shared_samples": self.sequence.len(), "after_mouse_move":&order[..5],
+                      "shared_samples": self.sequence.len(), "after_mouse_move":self.after_mouse_move,
+                      "after_touch_hold":&order[17..],
                       "fields":["station","station_open","clip","clip_open","seconds_ascending","compact","first_clip","first_column_width"],
                       "changes": self.trace.iter().enumerate()
                       .filter(|(i,state)| *i == 0 || self.trace[*i-1] != **state)
@@ -252,7 +296,11 @@ impl Replay {
         }
         self.trace.push(actual);
         w.refresh();
-        w.on_next_frame(move |w, _| w.on_next_frame(move |w, cx| self.advance(w, cx)));
+        match step.checked_sub(self.sequence.len()) {
+            Some(45) => self.hold(Instant::now() + Duration::from_millis(400), w, cx),
+            Some(49) => self.hold(Instant::now() + Duration::from_secs(2), w, cx),
+            _ => w.on_next_frame(move |w, _| w.on_next_frame(move |w, cx| self.advance(w, cx))),
+        }
     }
 }
 
@@ -265,6 +313,7 @@ pub fn open(cx: &mut App, steps: &str) {
             contacts: Stream::new(w),
             sequence,
             trace: Vec::new(),
+            after_mouse_move: Vec::new(),
         };
         w.on_next_frame(move |w, _| w.on_next_frame(move |w, cx| replay.advance(w, cx)));
         view

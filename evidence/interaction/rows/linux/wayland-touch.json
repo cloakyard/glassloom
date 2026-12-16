@@ -3,7 +3,7 @@
   "scales": {
     "1": {
       "scale": 1.0,
-      "frames": 125,
+      "frames": 134,
       "shared_samples": 83,
       "after_mouse_move": [
         1,
@@ -11,6 +11,11 @@
         3,
         9,
         4
+      ],
+      "after_touch_hold": [
+        20,
+        1,
+        2
       ],
       "fields": [
         "station",
@@ -398,13 +403,52 @@
             false,
             1,
             275.0
+          ]
+        ],
+        [
+          125,
+          [
+            3,
+            true,
+            9,
+            true,
+            false,
+            false,
+            1,
+            null
+          ]
+        ],
+        [
+          126,
+          [
+            3,
+            true,
+            1,
+            true,
+            false,
+            false,
+            1,
+            null
+          ]
+        ],
+        [
+          133,
+          [
+            3,
+            true,
+            1,
+            true,
+            false,
+            false,
+            3,
+            null
           ]
         ]
       ]
     },
     "2": {
       "scale": 2.0,
-      "frames": 125,
+      "frames": 134,
       "shared_samples": 83,
       "after_mouse_move": [
         1,
@@ -412,6 +456,11 @@
         3,
         9,
         4
+      ],
+      "after_touch_hold": [
+        20,
+        1,
+        2
       ],
       "fields": [
         "station",
@@ -799,6 +848,45 @@
             false,
             1,
             275.0
+          ]
+        ],
+        [
+          125,
+          [
+            3,
+            true,
+            9,
+            true,
+            false,
+            false,
+            1,
+            null
+          ]
+        ],
+        [
+          126,
+          [
+            3,
+            true,
+            1,
+            true,
+            false,
+            false,
+            1,
+            null
+          ]
+        ],
+        [
+          133,
+          [
+            3,
+            true,
+            1,
+            true,
+            false,
+            false,
+            3,
+            null
           ]
         ]
       ]
