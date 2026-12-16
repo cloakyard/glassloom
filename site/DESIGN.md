@@ -1,6 +1,6 @@
 # Glassloom showcase
 
-The showcase adopts Cloakyard Air 1.8.13 for its public pages. The complete family contract and the unmodified production stylesheet live in this checkout. The asset manifest records the source paths, revision and SHA-256 digests. The build checks the family assets and shared social-card template before compiling Astro. [Family contract](design/contract.md) · [Asset manifest](design/bundle.json) · [Upstream revision](https://github.com/cloakyard/cloakyard/tree/bf99d8e5f3b8dfd72c61abe72327926348cf5ae3/design/air)
+The showcase adopts Cloakyard Air 1.11.4 for its public pages. The complete family contract and the unmodified production stylesheet live in this checkout. The asset manifest records the source paths, revision and SHA-256 digests. The build checks the family assets and shared social-card template before compiling Astro. [Family contract](design/contract.md) · [Asset manifest](design/bundle.json) · [Upstream revision](https://github.com/cloakyard/cloakyard/tree/5e11b15243e332696faa7cc5f0e900ab2bea05da/design/air)
 
 ## Product mark and link previews
 

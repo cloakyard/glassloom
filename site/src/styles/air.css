@@ -1,4 +1,4 @@
-/* Cloakyard Air 1.2.0 — portable family foundations and opt-in component shells.
+/* Cloakyard Air 1.11.4 — portable family foundations and opt-in component shells.
  * Source: cloakyard/design/air/air.css. Never override --air-* in product styles.
  * Document templates, image pixels and PDF content keep their own styles. */
 :root {
@@ -48,7 +48,7 @@
   --air-control: 40px;
   --air-control-compact: 32px;
   --air-page-max: 1200px;
-  --air-gutter: 16px;
+  --air-gutter: var(--air-space-32);
   --air-header: 64px;
   --air-editor-header: 64px;
   --air-rail: 72px;
@@ -143,12 +143,11 @@
   border-color: var(--air-accent);
   color: var(--air-accent);
 }
-.air-button:disabled,
-.air-icon-button:disabled {
+:is(.air-button, .air-icon-button):disabled:not([aria-busy="true"]) {
   opacity: 0.5;
   cursor: not-allowed;
 }
-.air-button[aria-busy="true"] {
+:is(.air-button, .air-icon-button)[aria-busy="true"] {
   cursor: progress;
 }
 /* Reserve every translated label's intrinsic size; change only its visibility. */
@@ -168,16 +167,23 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
-/* Focus keeps its full-strength contour even on an unavailable icon action. */
-.air-icon-button[aria-disabled="true"]:focus-visible {
+/* The focus contour must stay legible even on a guarded, unavailable action. */
+:is(.air-button, .air-icon-button)[aria-disabled="true"]:focus-visible {
   opacity: 1;
+}
+.air-icon-button[aria-disabled="true"]:not([aria-busy="true"], .air-button--primary):focus-visible {
   color: var(--air-ink-muted);
 }
 /* Pointer press is deliberate; release, keyboard feedback and colours are immediate. */
-.air-button:active:not(:disabled):not([aria-disabled="true"]):not(:focus-visible),
-.air-icon-button:active:not(:disabled):not([aria-disabled="true"]):not(:focus-visible) {
-  transform: scale(0.98);
-  transition: transform var(--air-motion-press) var(--air-ease-out);
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :is(.air-button, .air-icon-button, .air-press):active:not(:disabled):not(
+      [aria-disabled="true"],
+      [aria-busy="true"],
+      :focus-visible
+    ) {
+    transform: scale(0.98);
+    transition: transform var(--air-motion-press) var(--air-ease-out);
+  }
 }
 .air-field {
   box-sizing: border-box;
@@ -327,6 +333,7 @@ textarea.air-field {
   background: var(--air-surface);
 }
 .air-field-group > .air-field {
+  align-self: stretch;
   flex: 1 1 0%;
   min-inline-size: 0;
   min-height: calc(var(--air-control) - 2px);
@@ -362,10 +369,37 @@ textarea.air-field {
   color: var(--air-ink-secondary);
   font: 400 var(--air-text-body)/1.5 var(--air-font);
 }
+/* Precision controls reserve their unit beside the field, outside its contour. */
+.air-precision-value {
+  margin-inline-start: auto;
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  gap: 8px;
+  font: 400 var(--air-text-body)/1.5 var(--air-font);
+  color: var(--air-ink-secondary);
+}
+.air-precision-value .air-field {
+  appearance: textfield;
+  inline-size: 5rem;
+  min-inline-size: 0;
+  min-height: var(--air-control-compact);
+  padding: 4px 8px;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.air-precision-value > span {
+  min-inline-size: 20px;
+  max-inline-size: 50%;
+  overflow-wrap: anywhere;
+}
 .air-field-group > input[type="number"] {
   appearance: textfield;
   font-variant-numeric: tabular-nums;
 }
+.air-precision-value > input::-webkit-inner-spin-button,
+.air-precision-value > input::-webkit-outer-spin-button,
 .air-field-group > input[type="number"]::-webkit-inner-spin-button,
 .air-field-group > input[type="number"]::-webkit-outer-spin-button,
 .air-field-group > input[type="search"]::-webkit-search-cancel-button,
@@ -429,7 +463,7 @@ textarea.air-field {
   background: currentColor;
 }
 .air-check:checked,
-.air-check:indeterminate {
+.air-check[type="checkbox"]:indeterminate {
   border-color: var(--air-accent);
   background: var(--air-accent);
 }
@@ -437,7 +471,7 @@ textarea.air-field {
   display: block;
   clip-path: polygon(10% 45%, 23% 32%, 42% 53%, 78% 14%, 92% 27%, 42% 81%);
 }
-.air-check:indeterminate::after {
+.air-check[type="checkbox"]:indeterminate::after {
   display: block;
   width: 8px;
   height: 2px;
@@ -525,6 +559,7 @@ textarea.air-field {
 }
 .air-switch:focus-visible::before {
   border-color: transparent;
+  background-clip: padding-box;
   outline: 2px solid var(--air-accent);
   outline-offset: 0;
 }
@@ -862,19 +897,22 @@ textarea.air-field {
   background: var(--air-scrim);
 }
 .air-modal-viewport {
+  box-sizing: border-box;
   position: fixed;
-  inset: 0;
+  inset: var(--air-visible-top, 0px) 0 auto;
+  block-size: var(--air-visible-height, 100dvh);
   z-index: calc(var(--air-z-dialog) + 1);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: max(16px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) 16px
+    max(24px, env(safe-area-inset-left));
 }
 .air-modal {
   box-sizing: border-box;
   inline-size: 576px;
   max-inline-size: 100%;
-  max-block-size: calc(100dvh - 32px);
+  max-block-size: 100%;
   padding: 24px;
   overflow: auto;
   overscroll-behavior: contain;
@@ -1222,7 +1260,7 @@ textarea.air-field {
   box-shadow: none;
 }
 @media (hover: hover) and (pointer: fine) {
-  .air-check:hover:not(:disabled):not(:checked):not(:indeterminate),
+  .air-check:hover:not(:disabled):not(:checked):not([type="checkbox"]:indeterminate),
   .air-segments > button:hover:not(:disabled),
   .air-segment:hover:not(:has(input:disabled)) {
     background: var(--air-surface-hover);
@@ -1240,13 +1278,17 @@ textarea.air-field {
 }
 @media (min-width: 640px) {
   :root {
-    --air-gutter: 24px;
     --air-header: 72px;
   }
 }
-@media (min-width: 1024px) {
+@media (max-width: 60rem) {
   :root {
-    --air-gutter: 32px;
+    --air-gutter: var(--air-space-24);
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --air-gutter: var(--air-space-16);
   }
 }
 @media (pointer: coarse) {
@@ -1262,12 +1304,12 @@ textarea.air-field {
 }
 @media (max-width: 640px) {
   .air-modal-viewport {
-    padding: 0;
+    padding: max(16px, env(safe-area-inset-top)) env(safe-area-inset-right) 0
+      env(safe-area-inset-left);
     align-items: flex-end;
   }
   .air-modal {
     inline-size: 100%;
-    max-block-size: calc(100dvh - 16px);
     border-radius: 20px 20px 0 0;
     padding-bottom: max(24px, env(safe-area-inset-bottom));
   }
@@ -1287,7 +1329,7 @@ textarea.air-field {
     padding-bottom: max(24px, env(safe-area-inset-bottom));
   }
 }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
   :is(.air-modal, .air-motion-dialog):not([data-air-motion="immediate"]) {
     transition: none;
   }
@@ -1298,11 +1340,6 @@ textarea.air-field {
   }
   .air-button,
   .air-icon-button {
-    transition: none;
-  }
-  .air-button:active:not(:disabled):not(:focus-visible),
-  .air-icon-button:active:not(:disabled):not([aria-disabled="true"]):not(:focus-visible) {
-    transform: none;
     transition: none;
   }
 }
@@ -1329,26 +1366,53 @@ textarea.air-field {
     content: none;
     display: none;
   }
+  .air-segments > button:is([aria-pressed="true"], [aria-selected="true"]),
   .air-segment:has(input:checked) {
     border-color: Highlight;
   }
+  .air-segments > button:is([aria-pressed="true"], [aria-selected="true"])::after,
   .air-segment:has(input:checked)::after {
     background: Highlight;
   }
+  :is(.air-button, .air-icon-button)[aria-pressed="true"] {
+    border-color: Highlight;
+    border-style: dashed;
+  }
   .air-switch::before {
-    background: Canvas;
+    background-color: Canvas;
     border-color: ButtonText;
   }
   .air-switch::after {
     background: ButtonText;
   }
   .air-switch:checked::before {
-    background: Highlight;
+    background-color: Highlight;
     forced-color-adjust: none;
+  }
+  .air-switch:focus-visible::before {
+    outline-color: Highlight;
   }
   .air-switch:checked::after {
     background: HighlightText;
     forced-color-adjust: none;
+  }
+}
+
+/* Opt into viewport-fit=cover once per public page or editor. Keep the
+   bottom inset with the surface that actually reaches the home indicator. */
+@media screen {
+  .air-safe-frame {
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
+  }
+  .air-safe-frame .air-page-footer {
+    padding-bottom: max(32px, env(safe-area-inset-bottom, 0px));
+  }
+  .air-safe-frame .air-page-skip:focus {
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    left: calc(12px + env(safe-area-inset-left, 0px));
   }
 }
 
@@ -1373,7 +1437,7 @@ textarea.air-field {
   inline-size: 100%;
   max-inline-size: calc(var(--air-page-max) + 64px);
   margin-inline: auto;
-  padding-inline: 32px;
+  padding-inline: var(--air-gutter);
 }
 .air-page :where(a:not(.air-button)) {
   color: inherit;
@@ -1457,7 +1521,37 @@ textarea.air-field {
   flex: none;
   stroke-width: 1.6;
 }
-.air-page-header details[open] summary svg {
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  html[data-air-section-scroll] {
+    scroll-behavior: smooth;
+  }
+}
+/* Only the directional cue moves. Leave the text, hit area and focus ring still. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :where(.air-page-nav a, .air-page-footer nav a, .text-link, [data-air-arrow]):not(:focus-visible)
+    > svg:last-child {
+    transition: transform var(--air-motion-hover) var(--air-ease-out);
+  }
+  :where(.air-page-nav a, .air-page-footer nav a, .text-link, [data-air-arrow]):hover:not(
+      :focus-visible,
+      :disabled,
+      [aria-disabled="true"],
+      [aria-busy="true"]
+    )
+    > svg:last-child {
+    transform: var(--air-arrow-offset, translate(2px, -2px));
+  }
+  [data-air-arrow="right"] {
+    --air-arrow-offset: translateX(2px);
+  }
+  [data-air-arrow="down"] {
+    --air-arrow-offset: translateY(2px);
+  }
+  [data-air-arrow="up"] {
+    --air-arrow-offset: translateY(-2px);
+  }
+}
+:is(.air-page-header details, details.air-contents)[open] > summary svg {
   rotate: 180deg;
 }
 .air-page-header details nav {
@@ -1470,6 +1564,20 @@ textarea.air-field {
 .air-page-header details nav a {
   justify-content: flex-start;
   padding: var(--air-space-8) var(--air-space-12);
+}
+/* Give touch navigation immediate feedback, then ease the fill away.
+   Keep text and targets still throughout the press. */
+:is(.air-page-header details, details.air-contents) nav a {
+  border-radius: var(--air-radius-control);
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :is(.air-page-header details, details.air-contents) nav a {
+    transition: background-color var(--air-motion-press) var(--air-ease-out);
+  }
+}
+:is(.air-page-header details, details.air-contents) nav a:active {
+  background-color: var(--air-surface-hover);
+  transition: none;
 }
 .air-page-nav [aria-current="page"] {
   color: var(--air-ink);
@@ -1528,6 +1636,43 @@ textarea.air-field {
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
+/* The shared introduction follows the product title. A preceding platform
+   label and the choice of artwork or file intake remain product-specific. */
+.air-hero {
+  --air-hero-gap: var(--air-space-24);
+  --air-hero-prose: 1.125rem;
+}
+.air-hero h1 {
+  text-wrap: balance;
+}
+.air-hero .air-hero-lead {
+  margin: var(--air-hero-gap) 0 0;
+  color: var(--air-ink-secondary);
+  font-size: var(--air-hero-prose);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.air-hero .air-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--air-space-8);
+  margin-top: var(--air-hero-gap);
+}
+@container (max-width: 40rem) {
+  .air-hero {
+    --air-hero-gap: var(--air-space-16);
+    --air-hero-prose: 1rem;
+  }
+  .air-hero-actions .air-button--quiet {
+    padding-inline: var(--air-space-12);
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .air-hero {
+    --air-hero-gap: var(--air-space-16);
+    --air-hero-prose: 1rem;
+  }
+}
 .air-page-lede,
 .air-policy .air-page-lede {
   max-inline-size: 58ch;
@@ -1569,11 +1714,10 @@ textarea.air-field {
   block-size: 18px;
   flex-shrink: 0;
 }
-.air-contents[open] summary svg {
-  transform: rotate(180deg);
-}
 .air-contents nav {
   display: grid;
+  /* Recalculate wrapped rows when WebKit switches the number of columns. */
+  grid-auto-rows: max-content;
   gap: 4px;
   padding-block-start: 8px;
 }
@@ -1709,8 +1853,6 @@ textarea.air-field {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 16px 32px;
-}
-.air-page-footer {
   container: air-footer / inline-size;
   padding-block: 32px;
   border-block-start: 1px solid var(--air-line);
@@ -1766,9 +1908,6 @@ textarea.air-field {
   }
 }
 @media (max-width: 60rem) {
-  .air-page-width {
-    padding-inline: 24px;
-  }
   .air-reading-layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 32px;
@@ -1788,9 +1927,6 @@ textarea.air-field {
   }
 }
 @media (max-width: 40rem) {
-  .air-page-width {
-    padding-inline: 16px;
-  }
   .air-page-intro {
     padding-block: 40px;
   }
@@ -2245,6 +2381,39 @@ input.air-colour-brightness {
   position: relative;
   isolation: isolate;
 }
+/* The still and the sheet share one window, including at fractional widths. */
+.air-composer {
+  aspect-ratio: 4 / 3;
+  max-inline-size: 30rem;
+  inline-size: 100%;
+  margin-inline: auto;
+  align-self: center;
+  forced-color-adjust: none;
+}
+.air-composer > picture,
+.air-composer > picture img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+.air-composer > picture img,
+.air-composer-frames {
+  filter: drop-shadow(0 3px 4px color-mix(in srgb, var(--air-paper-ink) 14%, transparent));
+}
+.air-composer-frames {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+.air-composer-frames img {
+  display: block;
+  max-width: none;
+  max-height: none;
+}
+.air-composer-frames + picture img {
+  mix-blend-mode: plus-lighter;
+}
 .air-artwork-replay {
   position: absolute;
   inset: 0;
@@ -2282,10 +2451,119 @@ header.air-editor-header--compact {
   border: 0;
   background: var(--air-surface-soft);
 }
+/* The keyboard covers the bottom inset. Keep the header at its 64px
+   minimum even with enlarged labels and a short visual viewport. */
+[data-air-short-viewport] header.air-editor-header--compact {
+  padding-block: 2px;
+}
+/* Leave room for a focused field's ring when scrolling it above the keyboard. */
+[data-air-short-viewport] .air-scroll :where(input, textarea, [contenteditable="true"]):focus {
+  scroll-margin-block: 4px;
+}
+/* Four commands get an equal share of the bottom edge. Keep words intact
+   when the user's text size makes a single row too tight. */
+.air-editor-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 1px minmax(0, 1fr);
+  align-items: stretch;
+  flex: none;
+  min-height: calc(var(--mobile-dock-height, 64px) + env(safe-area-inset-bottom));
+  padding: 3px 6px calc(3px + env(safe-area-inset-bottom));
+  background: var(--air-surface);
+}
+.air-editor-shortcuts > [role="group"] {
+  display: contents;
+}
+.air-editor-shortcuts .air-button {
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 2px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: var(--air-ink-secondary);
+  font: 500 var(--air-text-meta)/1.25 var(--air-font);
+}
+.air-editor-shortcuts > [role="separator"] {
+  width: 1px;
+  height: 24px;
+  align-self: center;
+  background: var(--air-line);
+}
+@container editor-work (width < 19.5rem) {
+  .air-editor-shortcuts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .air-editor-shortcuts .air-button {
+    flex-direction: row;
+    min-height: 44px;
+    gap: 4px;
+  }
+  .air-editor-shortcuts > [role="separator"] {
+    display: none;
+  }
+}
+/* The incoming controls remain available while the previous surface exits. */
+.air-editor-dock[data-overlay] {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+}
+.air-editor-dock[inert] {
+  pointer-events: none;
+  z-index: 0;
+}
+@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .air-editor-switch {
+    animation: air-inspector-in var(--air-motion-popover) var(--air-ease-out);
+  }
+  /* The panel already carries its contents in. Only fade changes made
+     inside a settled panel, without replaying them on focus or blur. */
+  [data-air-presence="entering"] .air-editor-switch,
+  .air-editor-switch:focus-within {
+    opacity: 1 !important;
+  }
+  @keyframes air-inspector-in {
+    from {
+      opacity: 0.7;
+    }
+  }
+}
+/* Actions menus keep the heading fixed and scroll only the list. */
+.air-editor-menu-heading {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--air-line);
+}
+.air-editor-menu-heading h2 {
+  margin: 0;
+  font: 500 1.5rem/1.25 var(--air-font);
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
 .air-editor-menu {
   display: grid;
   gap: 4px;
-  padding: 16px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 8px;
+  padding: 16px 16px max(16px, env(safe-area-inset-bottom));
+}
+@media (max-height: 500px) {
+  .air-editor-menu-heading {
+    padding: 8px 16px;
+  }
+  .air-editor-menu-heading h2 {
+    font-size: 1.125rem;
+  }
+  .air-editor-menu {
+    padding-top: 8px;
+  }
 }
 .air-editor-menu__item {
   inline-size: 100%;
@@ -2399,22 +2677,63 @@ header.air-editor-header--compact {
 :is(.air-menu, .air-popover, .air-tooltip)[data-ending-style] {
   transition-duration: var(--air-motion-exit);
 }
-/* Native disclosure semantics and no-script operation remain intact. No height tween. */
-@supports selector(details::details-content) {
-  details::details-content {
-    opacity: 0;
-    transition:
-      opacity var(--air-motion-exit) var(--air-ease-out),
-      content-visibility var(--air-motion-exit) allow-discrete;
-  }
-  details[open]::details-content {
-    opacity: 1;
-    /* Make newly revealed controls focusable in the opening event turn. */
-    transition-property: opacity;
-    transition-duration: var(--air-motion-popover);
+/* Native disclosure semantics and no-script operation remain intact. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  @supports selector(details::details-content) {
+    details::details-content {
+      opacity: 0;
+      transition:
+        opacity var(--air-motion-exit) var(--air-ease-out),
+        content-visibility var(--air-motion-exit) allow-discrete;
+    }
+    details[open]::details-content {
+      opacity: 1;
+      /* Make newly revealed controls focusable in the opening event turn. */
+      transition-property: opacity;
+      transition-duration: var(--air-motion-popover);
+    }
   }
 }
-@media (prefers-reduced-motion: reduce) {
+/* Only navigation displaces the page gradually. Keep the link grid at its
+   natural size inside a single clipping track, including at enlarged text. */
+@supports selector(details::details-content) and (transition-behavior: allow-discrete) {
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    :is(.air-page-header details, details.air-contents)::details-content {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 0fr);
+      align-items: start;
+      overflow: clip;
+      transition:
+        grid-template-rows var(--air-motion-exit) var(--air-ease-out),
+        opacity var(--air-motion-exit) var(--air-ease-out),
+        content-visibility var(--air-motion-exit) allow-discrete;
+    }
+    :is(.air-page-header details, details.air-contents)[open]::details-content {
+      grid-template-rows: minmax(0, 1fr);
+      transition-property: grid-template-rows, opacity;
+      transition-duration: var(--air-motion-popover);
+    }
+    /* Tab can reach a link before the reveal ends. Show its entire focus ring. */
+    :is(.air-page-header details, details.air-contents)[open]:has(
+        > nav :focus-visible
+      )::details-content {
+      overflow: visible;
+      transition: none;
+    }
+    :is(.air-page-header details, details.air-contents):not([open]) > nav {
+      pointer-events: none;
+      interactivity: inert;
+    }
+    :is(.air-page-header details, details.air-contents) > summary svg {
+      transition: rotate var(--air-motion-exit) var(--air-ease-out);
+    }
+    :is(.air-page-header details, details.air-contents)[open] > summary svg {
+      transition-duration: var(--air-motion-popover);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
   :is(
     .air-modal,
     .air-motion-dialog,
@@ -2423,9 +2742,7 @@ header.air-editor-header--compact {
     .air-menu,
     .air-popover,
     .air-tooltip
-  ),
-  details::details-content,
-  details[open]::details-content {
+  ) {
     transition: none;
   }
   :is(.air-motion-dialog, .air-menu, .air-popover, .air-tooltip):is(
@@ -2447,7 +2764,8 @@ header.air-editor-header--compact {
   background: var(--air-scrim);
   pointer-events: none;
 }
-[data-air-motion="immediate"] {
+[data-air-motion="immediate"],
+.air-page-header details[data-air-motion="immediate"]:not([open])::details-content {
   transition: none !important;
 }
 
@@ -2477,7 +2795,7 @@ header.air-editor-header--compact {
     }
   }
 }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
   @starting-style {
     .air-motion-dialog:not([data-air-motion="immediate"]) {
       opacity: 1;
