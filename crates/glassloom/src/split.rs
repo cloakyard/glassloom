@@ -337,7 +337,8 @@ impl RenderOnce for GlassSplitView {
             .when(focused, |el| el.bg(rgba(0x007aff66)));
         #[cfg(gpui_accesskit)]
         let handle = {
-            use gpui::{HitboxBehavior, TouchDragEvent, TouchPhase, size};
+            use crate::touch::{self, Capture, Drag};
+            use gpui::{HitboxBehavior, size};
             let target = state.clone();
             let touch_focus = focus.clone();
             let update = change.clone();
@@ -353,40 +354,29 @@ impl RenderOnce for GlassSplitView {
                         )
                     },
                     move |_, (strip, grip), w, _| {
-                        w.on_mouse_event(move |event: &TouchDragEvent, phase, w, cx| {
-                            if !phase.bubble() {
-                                return;
-                            }
-                            if event.phase == TouchPhase::Started {
-                                if !grip.is_hovered_at(event.start_position, w)
-                                    && !strip.is_hovered_at(event.start_position, w)
-                                {
-                                    return;
+                        touch::on_drag(
+                            w,
+                            axis,
+                            [strip, grip],
+                            target,
+                            |s| match s.grab {
+                                None => Capture::Available,
+                                Some(g) if g.touch => Capture::Tracking,
+                                Some(_) => Capture::Blocked,
+                            },
+                            move |target, drag, w, cx| match drag {
+                                Drag::Start { origin, .. } => {
+                                    crate::focus::focus(&touch_focus, w, cx);
+                                    target.update(cx, |s, cx| {
+                                        s.begin(origin, limits, true);
+                                        cx.notify();
+                                    });
                                 }
-                                if target.read(cx).grab.is_some()
-                                    || !w.claim_touch_drag_along(event, axis)
-                                {
-                                    return;
-                                }
-                                crate::focus::focus(&touch_focus, w, cx);
-                                target.update(cx, |s, cx| {
-                                    s.begin(event.start_position.along(axis), limits, true);
-                                    cx.notify();
-                                });
-                            } else {
-                                if !target.read(cx).grab.is_some_and(|g| g.touch) {
-                                    return;
-                                }
-                                let position = event.position.along(axis);
-                                match event.phase {
-                                    TouchPhase::Moved => update(Change::Preview(position), w, cx),
-                                    TouchPhase::Ended => update(Change::Release(position), w, cx),
-                                    TouchPhase::Cancelled => target.update(cx, |s, cx| s.end(cx)),
-                                    TouchPhase::Started => unreachable!(),
-                                }
-                            }
-                            cx.stop_propagation();
-                        });
+                                Drag::Move(position) => update(Change::Preview(position), w, cx),
+                                Drag::End(position) => update(Change::Release(position), w, cx),
+                                Drag::Cancel => target.update(cx, |s, cx| s.end(cx)),
+                            },
+                        );
                     },
                 )
                 .size_full(),

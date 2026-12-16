@@ -22,11 +22,12 @@ pub enum Stream {
 }
 
 impl Stream {
-    pub fn new(scale: f32) -> Self {
+    pub fn new(w: &gpui::Window) -> Self {
+        let scale = w.scale_factor();
         if !std::env::args().any(|a| a == "--x11") {
             return Self::Wayland(Contacts::new());
         }
-        let (mut router, source) = check_subscription();
+        let (mut router, source) = check_subscription(w);
         for window in [1, 2] {
             router.select(
                 window,
@@ -115,8 +116,21 @@ impl Stream {
 
 // Xvfb has no physical touchscreen. Exercise the actual XI2 mask round trip
 // on a private window with a test pointer, then simulate direct-touch samples.
-fn check_subscription() -> (Touchscreens, u16) {
+fn check_subscription(w: &gpui::Window) -> (Touchscreens, u16) {
+    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
     let (conn, screen) = x11rb::connect(None).unwrap();
+    // The private Xvfb display has no window manager to grant keyboard focus.
+    let RawWindowHandle::Xcb(handle) = HasWindowHandle::window_handle(w).unwrap().as_raw() else {
+        panic!("expected a GPUI X11 window");
+    };
+    conn.set_input_focus(
+        x11rb::protocol::xproto::InputFocus::PARENT,
+        handle.window.get(),
+        x11rb::CURRENT_TIME,
+    )
+    .unwrap()
+    .check()
+    .unwrap();
     let version = conn.xinput_xi_query_version(2, 4).unwrap().reply().unwrap();
     let mut router = Touchscreens::new(version.major_version, version.minor_version).unwrap();
     let devices = conn.xinput_xi_query_device(0u16).unwrap().reply().unwrap();

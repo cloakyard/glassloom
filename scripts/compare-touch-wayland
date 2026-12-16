@@ -5,9 +5,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 if [[ $# == 0 ]]; then
     ./scripts/prepare-linux
-    cargo build --locked --manifest-path ports/linux/Cargo.toml --example fixture_touch
+    cargo build --locked --manifest-path ports/linux/Cargo.toml --example fixture_touch --example fixture_keyboard
 fi
 binary=$(realpath "${1:-${CARGO_TARGET_DIR:-ports/linux/target}/debug/examples/fixture_touch}")
+keyboard=$(realpath "${2:-$(dirname "$binary")/fixture_keyboard}")
 run=$(mktemp -d)
 trap 'rm -rf "$run"' EXIT
 unset DISPLAY WAYLAND_DISPLAY SWAYSOCK
@@ -32,8 +33,13 @@ SWAY
             sleep .05
         done
         [[ -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" ]]
+        # Keep a keyboard attached for the entire replay. A headless seat
+        # without a keyboard never activates the GPUI window.
+        coproc KEYS { exec "$2"; }
+        read -r -t 8 ready <&"${KEYS[0]}"
+        [[ "$ready" == ready ]]
         timeout 30s "$1"
-    ' replay "$binary" > "$dir/report.json" 2>"$dir/events.log" || {
+    ' replay "$binary" "$keyboard" > "$dir/report.json" 2>"$dir/events.log" || {
         tail -n 25 "$dir/events.log" "$dir/sway.log" >&2
         exit 1
     }
@@ -46,7 +52,7 @@ for scale in (1, 2):
     report = json.loads((Path(sys.argv[1])/str(scale)/"report.json").read_text())
     assert report["scale"] == scale, report
     results[str(scale)] = report
-for key in ("commits", "slider", "sizes", "taps", "scroll_deltas"):
+for key in ("commits", "slider", "sizes", "taps", "scroll_deltas", "switch_changes"):
     assert results["1"][key] == results["2"][key], key
 print(json.dumps({"input": "Simulated surface contacts, mouse and keyboard through GPUI on headless Wayland",
                   "scales": results}, indent=2))

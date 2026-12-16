@@ -143,6 +143,8 @@ mod switch;
 mod toolbar;
 mod toolbar_group;
 mod toolbar_highlight;
+#[cfg(gpui_accesskit)]
+mod touch;
 mod window_group;
 #[cfg(target_os = "windows")]
 mod windows_access;

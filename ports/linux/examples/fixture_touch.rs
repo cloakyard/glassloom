@@ -9,7 +9,7 @@ mod samples;
 #[path = "../renderer/x11_touch.rs"]
 mod x11_touch;
 
-use glassloom::{GlassButton, GlassSlider, GlassSplitView, gpui::*};
+use glassloom::{GlassButton, GlassSlider, GlassSplitView, GlassSwitch, gpui::*};
 use input::Stream;
 use std::{
     cell::{Cell, RefCell},
@@ -22,6 +22,9 @@ struct Record {
     changes: Rc<RefCell<Vec<i32>>>,
     editing: Rc<RefCell<Vec<bool>>>,
     pans: Rc<RefCell<Vec<[i32; 2]>>>,
+    switches: Rc<RefCell<Vec<bool>>>,
+    disabled: Rc<Cell<bool>>,
+    finish_drag: Rc<Cell<bool>>,
     taps: Rc<Cell<usize>>,
     sizes: Rc<Cell<[i32; 2]>>,
     commits: Rc<RefCell<Vec<(usize, i32)>>>,
@@ -85,6 +88,16 @@ impl Render for Scene {
         .reduce_motion(true)
         .on_editing_change(move |active, _, _| editing.borrow_mut().push(active));
         let pans = self.0.pans.clone();
+        let switches = self.0.switches.clone();
+        let checked = switches.borrow().last().copied().unwrap_or(false);
+        let switch = GlassSwitch::new("play", "Play", checked, move |value, w, _| {
+            switches.borrow_mut().push(value);
+            w.refresh();
+        })
+        .opaque(true)
+        .reduce_motion(true)
+        .disabled(self.0.disabled.get())
+        .finish_drag_when_disabled(self.0.finish_drag.get());
         let taps = self.0.taps.clone();
         let button = GlassButton::new("reset", "Reset", move |_, _| taps.set(taps.get() + 1));
         div()
@@ -100,7 +113,23 @@ impl Render for Scene {
                 }
             })
             .child(split)
-            .child(div().absolute().left(px(0.)).top(px(300.)).child(button))
+            .child(
+                div()
+                    .absolute()
+                    .left(px(120.))
+                    .top(px(300.))
+                    .w(px(54.))
+                    .h(px(24.))
+                    .child(switch),
+            )
+            .child(
+                div()
+                    .absolute()
+                    .left(px(0.))
+                    .top(px(300.))
+                    .w(px(90.))
+                    .child(button),
+            )
             .child(
                 div()
                     .absolute()
@@ -115,6 +144,7 @@ impl Render for Scene {
 
 fn replay(w: &mut Window, record: Record, mut contacts: Stream, step: usize) {
     w.on_next_frame(move |w, cx| {
+        let active = w.is_window_active();
         let mut send = |input: Option<(u32, TouchEvent)>| {
             let (surface, event) = input.expect("missing contact");
             assert_eq!(surface, 1);
@@ -128,7 +158,7 @@ fn replay(w: &mut Window, record: Record, mut contacts: Stream, step: usize) {
             prefer_character_input: false,
         });
         eprintln!(
-            "step {step} painted {sizes:?} committed {:?}",
+            "step {step} painted {sizes:?} active {active} committed {:?}",
             record.commits.borrow()
         );
         match step {
@@ -235,13 +265,75 @@ fn replay(w: &mut Window, record: Record, mut contacts: Stream, step: usize) {
                 assert_eq!(*record.pans.borrow(), [[0, -33], [0, 38], [0, -24]]);
             }
             16 => {
+                assert!(active, "switch replay requires an active window");
+                // A tap toggles once. A vertical swipe on the same switch scrolls.
+                send(contacts.down(1, 1, 130., 312.));
+                send(contacts.up(1));
+                assert_eq!(*record.switches.borrow(), [true]);
+                send(contacts.down(1, 1, 130., 312.));
+                send(contacts.motion(1, 133., 291.));
+                send(contacts.cancel());
+            }
+            17 => {
+                // Drag to off and reverse to the starting side.
+                send(contacts.down(1, 1, 162., 312.));
+                send(contacts.motion(1, 126., 312.));
+            }
+            18 => {
+                assert_eq!(*record.switches.borrow(), [true]);
+                send(contacts.motion(1, 163., 312.));
+                send(contacts.up(1));
+                send(contacts.down(1, 1, 162., 312.));
+                send(contacts.motion(1, 125., 312.));
+                send(contacts.cancel());
+                assert_eq!(*record.switches.borrow(), [true]);
+            }
+            19 => {
+                send(contacts.down(1, 1, 162., 312.));
+                send(contacts.motion(1, 125., 312.));
+                record.disabled.set(true);
+            }
+            20 => {
+                send(contacts.up(1));
+                assert_eq!(*record.switches.borrow(), [true]);
+                record.disabled.set(false);
+                record.finish_drag.set(true);
+            }
+            21 => {
+                // Repeat with the opt-in policy. Only the original drag may finish.
+                send(contacts.down(1, 1, 162., 312.));
+                send(contacts.motion(1, 125., 312.));
+                record.disabled.set(true);
+            }
+            22 => {
+                send(contacts.up(1));
+                assert_eq!(*record.switches.borrow(), [true, false]);
+                send(contacts.down(1, 1, 135., 312.));
+                send(contacts.up(1));
+                record.disabled.set(false);
+            }
+            23 => {
+                assert_eq!(*record.switches.borrow(), [true, false]);
+                send(contacts.down(1, 1, 126., 312.));
+                send(contacts.motion(1, 162., 312.));
+                send(contacts.up(1));
+            }
+            24 => {
+                assert_eq!(*record.switches.borrow(), [true, false, true]);
+                send(contacts.down(1, 1, 162., 312.));
+                send(contacts.motion(1, 125., 312.));
+                w.dispatch_event(key("escape"), cx);
+            }
+            25 => {
+                send(contacts.up(1));
+                assert_eq!(*record.switches.borrow(), [true, false, true]);
                 // An unclaimed drag can start a fling which consumes the next
                 // contact. Check this outside the grip after the control edits.
                 send(contacts.down(1, 1, 228., 104.));
                 send(contacts.motion(1, 251., 104.));
                 send(contacts.up(1));
             }
-            17 => {
+            26 => {
                 assert_eq!(sizes, [200, 78]);
                 w.dispatch_event(PlatformInput::MouseDown(MouseDownEvent {
                     position: position(200.), button: MouseButton::Left, click_count: 1, ..Default::default()
@@ -250,21 +342,21 @@ fn replay(w: &mut Window, record: Record, mut contacts: Stream, step: usize) {
                     position: position(175.), pressed_button: Some(MouseButton::Left), ..Default::default()
                 }), cx);
             }
-            18 => {
+            27 => {
                 assert_eq!(sizes, [175, 78]);
                 w.dispatch_event(key("escape"), cx);
                 w.dispatch_event(PlatformInput::MouseUp(MouseUpEvent {
                     position: position(175.), button: MouseButton::Left, click_count: 1, ..Default::default()
                 }), cx);
             }
-            19 => {
+            28 => {
                 assert_eq!(sizes, [200, 78]);
                 assert_eq!(*record.commits.borrow(), [(0, 200), (1, 78)]);
                 w.dispatch_event(key("right"), cx);
             }
             _ => {
                 assert_eq!(record.taps.get(), 1);
-                assert_eq!(*record.pans.borrow(), [[0, -33], [0, 38], [0, -24], [23, 0]]);
+                assert_eq!(*record.pans.borrow(), [[0, -33], [0, 38], [0, -24], [0, -21], [23, 0]]);
                 assert_eq!(record.gain.get(), 40);
                 assert_eq!(*record.changes.borrow(), [80, 50, 20, 70, 40]);
                 assert_eq!(*record.editing.borrow(), [true, false, true, false, true, false, true, false]);
@@ -274,6 +366,7 @@ fn replay(w: &mut Window, record: Record, mut contacts: Stream, step: usize) {
                     "{}",
                     serde_json::json!({"scale":w.scale_factor(),"sizes":sizes,"taps":record.taps.get(),
                     "scroll_deltas":*record.pans.borrow(),
+                    "switch_changes":*record.switches.borrow(),
                     "slider":{"changes":*record.changes.borrow(), "editing":*record.editing.borrow(), "value":record.gain.get()},
                     "commits":*record.commits.borrow(),"frames":step+1})
                 );
@@ -294,7 +387,7 @@ fn main() {
             let record = Record::default();
             record.gain.set(50);
             let observations = record.clone();
-            w.on_next_frame(move |w, _| replay(w, observations, Stream::new(w.scale_factor()), 0));
+            w.on_next_frame(move |w, _| replay(w, observations, Stream::new(w), 0));
             cx.new(|_| Scene(record))
         })
         .detach_and_log_err(cx);

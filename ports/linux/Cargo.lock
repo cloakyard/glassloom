@@ -1650,6 +1650,7 @@ dependencies = [
  "gpui_wgpu",
  "image",
  "pollster 1.0.3",
+ "raw-window-handle",
  "rustix",
  "serde",
  "serde_json",

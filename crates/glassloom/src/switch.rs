@@ -177,6 +177,8 @@ enum Gesture {
     Idle,
     Press(Point<Pixels>),
     Drag(bool),
+    #[cfg(gpui_accesskit)]
+    TouchDrag(bool),
 }
 
 impl Gesture {
@@ -188,8 +190,12 @@ impl Gesture {
         }
     }
 
+    fn mouse_tracking(self) -> bool {
+        matches!(self, Self::Press(_) | Self::Drag(_))
+    }
+
     fn survives_disable(self, finish_drag: bool) -> bool {
-        finish_drag && matches!(self, Self::Drag(_))
+        finish_drag && !matches!(self, Self::Idle | Self::Press(_))
     }
 
     fn release(self, checked: bool, right: bool) -> Option<bool> {
@@ -198,7 +204,7 @@ impl Gesture {
             Self::Press(_) => Some(!checked),
             // A final move may be coalesced with mouse-up. Only a real drag
             // uses the release coordinate. An ordinary click always toggles.
-            Self::Drag(_) => (right != checked).then_some(right),
+            _ => (right != checked).then_some(right),
         }
     }
 }
@@ -498,6 +504,8 @@ impl State {
             Gesture::Idle => self.thumb.release_at(checked, start, motion),
             Gesture::Press(_) => self.thumb.press_at(checked, start, motion),
             Gesture::Drag(side) => self.thumb.drag_at(side, start, motion),
+            #[cfg(gpui_accesskit)]
+            Gesture::TouchDrag(side) => self.thumb.drag_at(side, start, motion),
         }
         self.thumb.sample(now)
     }
@@ -658,9 +666,14 @@ impl RenderOnce for GlassSwitch {
         let release = action.clone();
         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
         let peer_spec = (self.label, focus.clone(), action.clone());
+        #[cfg(gpui_accesskit)]
+        let touch_focus = focus.clone();
         let face = canvas(
-            |_, _, _| (),
-            move |bounds: Bounds<Pixels>, _, w, _cx| {
+            |_bounds, _window, _| {
+                #[cfg(gpui_accesskit)]
+                _window.insert_hitbox(_bounds, gpui::HitboxBehavior::Normal)
+            },
+            move |bounds: Bounds<Pixels>, _hitbox, w, _cx| {
                 #[cfg(all(target_os = "linux", gpui_accesskit))]
                 if motion == GlassSwitchMotion::Glass && !self.opaque && frame.lift == 0. {
                     w.prepare_interactive_glass(bounds);
@@ -683,11 +696,50 @@ impl RenderOnce for GlassSwitch {
                 if preparing && frame.lift > 0. && !animating {
                     w.request_animation_frame();
                 }
+                #[cfg(gpui_accesskit)]
+                {
+                    use crate::touch::{self, Capture, Drag};
+                    let change = release.clone();
+                    touch::on_drag(
+                        w,
+                        gpui::Axis::Horizontal,
+                        [_hitbox],
+                        tracking.clone(),
+                        move |s| match s.gesture {
+                            Gesture::Idle if !disabled => Capture::Available,
+                            Gesture::TouchDrag(_) => Capture::Tracking,
+                            _ => Capture::Blocked,
+                        },
+                        move |target, drag, w, cx| match drag {
+                            Drag::Start { at, .. } => {
+                                crate::focus::focus(&touch_focus, w, cx);
+                                target.update(cx, |s, cx| {
+                                    s.track(Gesture::TouchDrag(at >= center.x), cx)
+                                });
+                            }
+                            Drag::Move(x) => target
+                                .update(cx, |s, cx| s.track(Gesture::TouchDrag(x >= center.x), cx)),
+                            Drag::End(x) => {
+                                let value = target.update(cx, |s, cx| {
+                                    let value = s.gesture.release(checked, x >= center.x);
+                                    s.track(Gesture::Idle, cx);
+                                    value
+                                });
+                                if w.is_window_active()
+                                    && let Some(value) = value
+                                {
+                                    change(value, w, cx);
+                                }
+                            }
+                            Drag::Cancel => target.update(cx, |s, cx| s.track(Gesture::Idle, cx)),
+                        },
+                    );
+                }
                 let up = tracking.clone();
                 w.on_mouse_event(move |e: &MouseUpEvent, phase, w, cx| {
                     if !phase.capture()
                         || e.button != MouseButton::Left
-                        || up.read(cx).gesture == Gesture::Idle
+                        || !up.read(cx).gesture.mouse_tracking()
                     {
                         return;
                     }
@@ -706,13 +758,13 @@ impl RenderOnce for GlassSwitch {
                 w.on_mouse_event(move |e: &MouseDownEvent, phase, _, cx| {
                     if phase.capture()
                         && e.button == MouseButton::Left
-                        && previous.read(cx).gesture != Gesture::Idle
+                        && previous.read(cx).gesture.mouse_tracking()
                     {
                         previous.update(cx, |s, cx| s.track(Gesture::Idle, cx));
                     }
                 });
                 w.on_mouse_event(move |e: &MouseMoveEvent, phase, _, cx| {
-                    if phase.capture() && tracking.read(cx).gesture != Gesture::Idle {
+                    if phase.capture() && tracking.read(cx).gesture.mouse_tracking() {
                         let next = if e.pressed_button == Some(MouseButton::Left) {
                             tracking.read(cx).gesture.moved(e.position, center.x)
                         } else {
@@ -795,6 +847,8 @@ impl RenderOnce for GlassSwitch {
                     change(!checked, w, cx)
                 })
             });
+        #[cfg(gpui_accesskit)]
+        let key_state = state.clone();
         control.when(!disabled, |el| {
             el.track_focus(&focus)
                 .tab_stop(true)
@@ -803,10 +857,22 @@ impl RenderOnce for GlassSwitch {
                     if !crate::picker_access::pointer_takes_focus() {
                         _w.prevent_default();
                     }
+                    if state.read(cx).gesture != Gesture::Idle {
+                        return;
+                    }
                     state.update(cx, |s, cx| s.track(Gesture::Press(event.position), cx));
                     cx.stop_propagation();
                 })
                 .on_key_down(move |event: &KeyDownEvent, w, cx| {
+                    #[cfg(gpui_accesskit)]
+                    if matches!(key_state.read(cx).gesture, Gesture::TouchDrag(_)) {
+                        if event.keystroke.key == "escape" {
+                            key_state.update(cx, |s, cx| s.track(Gesture::Idle, cx));
+                            w.prevent_default();
+                            cx.stop_propagation();
+                        }
+                        return;
+                    }
                     if event.keystroke.key.as_str() == "space"
                         && event.keystroke.modifiers == Default::default()
                     {

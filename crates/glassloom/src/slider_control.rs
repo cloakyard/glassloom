@@ -399,58 +399,52 @@ impl RenderOnce for GlassSlider {
                 if !disabled {
                     #[cfg(gpui_accesskit)]
                     {
-                        use gpui::{TouchDragEvent, TouchPhase};
-                        let pressed = tracking.clone();
+                        use crate::touch::{self, Capture, Drag};
                         let update = drag.clone();
-                        w.on_mouse_event(move |e: &TouchDragEvent, phase, w, cx| {
-                            if !phase.bubble() {
-                                return;
-                            }
-                            let x = e.position.x;
-                            if e.phase == TouchPhase::Started {
-                                if pressed.read(cx).thumb.is_pressed()
-                                    || !_hitbox.is_hovered_at(e.start_position, w)
-                                    || !w.claim_touch_drag_along(e, gpui::Axis::Horizontal)
-                                {
-                                    return;
+                        touch::on_drag(
+                            w,
+                            gpui::Axis::Horizontal,
+                            [_hitbox],
+                            tracking.clone(),
+                            |s| {
+                                if s.touch.is_some() {
+                                    Capture::Tracking
+                                } else if s.thumb.is_pressed() {
+                                    Capture::Blocked
+                                } else {
+                                    Capture::Available
                                 }
-                                focus::focus(&touch_focus, w, cx);
-                                pressed.update(cx, |s, cx| {
-                                    s.touch = Some(TouchEdit {
-                                        original: s.value,
-                                        scale,
-                                        restore: touch_change.clone(),
+                            },
+                            move |pressed, drag, w, cx| match drag {
+                                Drag::Start { at: x, .. } => {
+                                    focus::focus(&touch_focus, w, cx);
+                                    pressed.update(cx, |s, cx| {
+                                        s.touch = Some(TouchEdit {
+                                            original: s.value,
+                                            scale,
+                                            restore: touch_change.clone(),
+                                        });
+                                        s.begin(x, w, cx);
                                     });
-                                    s.begin(x, w, cx);
-                                });
-                                update(Input::Pointer(scale.at(bounds, x)), w, cx);
-                            } else {
-                                if pressed.read(cx).touch.is_none() {
-                                    return;
+                                    update(Input::Pointer(scale.at(bounds, x)), w, cx);
                                 }
-                                match e.phase {
-                                    TouchPhase::Moved => {
-                                        pressed.update(cx, |s, cx| {
-                                            s.thumb.move_to(x);
-                                            cx.notify();
-                                        });
-                                        update(Input::Drag(scale.at(bounds, x)), w, cx);
-                                    }
-                                    TouchPhase::Ended => {
-                                        update(Input::Pointer(scale.at(bounds, x)), w, cx);
-                                        pressed.update(cx, |s, cx| {
-                                            s.touch = None;
-                                            s.end(w, cx);
-                                        });
-                                    }
-                                    TouchPhase::Cancelled => {
-                                        pressed.update(cx, |s, cx| s.end(w, cx))
-                                    }
-                                    TouchPhase::Started => unreachable!(),
+                                Drag::Move(x) => {
+                                    pressed.update(cx, |s, cx| {
+                                        s.thumb.move_to(x);
+                                        cx.notify();
+                                    });
+                                    update(Input::Drag(scale.at(bounds, x)), w, cx);
                                 }
-                            }
-                            cx.stop_propagation();
-                        });
+                                Drag::End(x) => {
+                                    update(Input::Pointer(scale.at(bounds, x)), w, cx);
+                                    pressed.update(cx, |s, cx| {
+                                        s.touch = None;
+                                        s.end(w, cx);
+                                    });
+                                }
+                                Drag::Cancel => pressed.update(cx, |s, cx| s.end(w, cx)),
+                            },
+                        );
                     }
                     w.on_mouse_event(move |e: &MouseMoveEvent, phase, w, cx| {
                         if !phase.capture()
