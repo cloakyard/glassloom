@@ -7,6 +7,8 @@ on:
     paths:
       - '.github/workflows/appkit-touch.yml'
       - 'crates/glassloom/examples/ranges.rs'
+      - 'crates/glassloom/examples/menu.rs'
+      - 'reference/interaction/menu-touch.json'
       - 'crates/glassloom/examples/switch.rs'
       - 'crates/glassloom/examples/scroll_bars.rs'
       - 'crates/glassloom/examples/scroll_bars/**'

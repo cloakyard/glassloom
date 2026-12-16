@@ -30,6 +30,9 @@ on:
       - 'evidence/interaction/*/*/swiftui/**'
       - 'reference/interaction/adaptive.steps'
       - 'reference/interaction/splits.steps'
+      - 'reference/interaction/menu-touch.json'
+      - 'patches/gpui-0.2.2-direct-touch.patch'
+      - 'crates/glassloom/examples/menu.rs'
       - 'crates/glassloom/src/**'
       - 'crates/glassloom/examples/collections*'
       - 'crates/glassloom/examples/collections/**'
@@ -69,6 +72,7 @@ jobs:
             /src/
             /reference/interaction/adaptive.steps
             /reference/interaction/splits.steps
+            /reference/interaction/menu-touch.json
             /evidence/interaction/collections/*/swiftui/
             /evidence/interaction/adaptive/*/swiftui/
             /evidence/interaction/splits/*/swiftui/
@@ -85,7 +89,7 @@ jobs:
         shell: bash
         run: |
           ./scripts/prepare
-          cargo build --locked -p glassloom --features windows-glass --example collections --example adaptive --example paths --example splits --example switch --example stepper --example slider
+          cargo build --locked -p glassloom --features windows-glass --example collections --example adaptive --example paths --example splits --example switch --example menu --example stepper --example slider
       - name: Prepare the Windows recording
         shell: pwsh
         run: |

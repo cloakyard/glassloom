@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Send simulated direct contacts to the AppKit views of three public examples."""
+"""Send simulated direct contacts to the AppKit views of the public examples."""
 import argparse
 import json
 import os
@@ -112,14 +112,15 @@ SPLITS = [
 ]
 
 
-STUDIES = {"ranges": RANGES, "switch": SWITCH, "splits": SPLITS}
+MENU = json.loads((ROOT / "reference/interaction/menu-touch.json").read_text())
+STUDIES = {"ranges": RANGES, "switch": SWITCH, "splits": SPLITS, "menu": MENU}
 
 
 def parse_log(name, steps, lines):
     frames = []
     events = []
     for line in lines:
-        if line.startswith(("sample ", "edit ", "slider ", "stepper ", "column ", "row ", "switch change ")):
+        if line.startswith(("sample ", "edit ", "slider ", "stepper ", "column ", "row ", "switch change ", "menu choose ")):
             events.append(line)
         elif line.startswith("ax "):
             index = len(frames)
@@ -140,14 +141,24 @@ def verify(name, frames):
     roles = {"ranges": {"Glass strength": "AXSlider", "Fine adjustment": "AXIncrementor",
                         "Current strength": "AXLevelIndicator"},
              "switch": {"Soundings": "AXCheckBox"},
-             "splits": {COLUMN: "AXSplitter", ROW: "AXSplitter"}}[name]
+             "splits": {COLUMN: "AXSplitter", ROW: "AXSplitter"},
+             "menu": {"Layers": "AXMenuButton"}}[name]
     for index, (frame, step) in enumerate(zip(frames, steps)):
         action, value, *callbacks = step
         if frame["action"] != list(action) or frame["callbacks"] != callbacks:
             raise ValueError((name, index, action, callbacks, frame))
         nodes = frame["accessibility"]
-        if {label: node["role"] for label, node in nodes.items()} != roles:
+        expected = roles.copy()
+        if name == "menu" and value:
+            expected.update(dict.fromkeys(("Depth contours", "Currents", "Soundings", "Reset view"), "AXMenuItem"))
+        if {label: node["role"] for label, node in nodes.items()} != expected:
             raise ValueError((name, index, "accessibility roles", nodes))
+        if name == "menu":
+            for label, node in nodes.items():
+                if node["role"] == "AXMenuItem" and (
+                        node["height"] != 44 or node["enabled"] != (label != "Currents")):
+                    raise ValueError((action, label, node))
+            continue
         if name == "splits":
             for label, low, high, vertical in [(COLUMN, 88, 287, True), (ROW, 48, 143, False)]:
                 node = nodes[label]

@@ -59,9 +59,13 @@ static void record(NSView *view) {
     NSMutableDictionary *frame = [NSMutableDictionary dictionary];
     for (NSString *name in nodes) {
         NSView *node = nodes[name];
-        NSMutableDictionary *item = [@{@"value": node.accessibilityValue,
+        NSMutableDictionary *item = [@{@"value": node.accessibilityValue ?: [NSNull null],
                                        @"role": node.accessibilityRole,
                                        @"focused": @(node.isAccessibilityFocused)} mutableCopy];
+        if ([node.accessibilityRole isEqual:NSAccessibilityMenuItemRole]) {
+            item[@"height"] = @(NSHeight(node.frame));
+            item[@"enabled"] = @(node.isAccessibilityEnabled);
+        }
         if ([node.accessibilityRole isEqual:NSAccessibilitySplitterRole]) {
             item[@"size"] = @[@(NSWidth(node.frame)), @(NSHeight(node.frame))];
             item[@"min"] = node.accessibilityMinValue;

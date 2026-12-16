@@ -1,4 +1,4 @@
-"""Drive the public switch and both split axes through real Win32 touch injection."""
+"""Drive menus, the switch and both split axes through real Win32 touch injection."""
 import argparse
 import json
 from pathlib import Path
@@ -9,7 +9,7 @@ import comtypes.client
 
 from components import Ranges
 from desktop import desktop
-from touch_checks import COLUMN, ROW, check_split, check_switch, verify
+from touch_checks import COLUMN, MENU, ROW, check_split, check_switch, verify
 from touch_input import Finger
 from window_pixels import client_image
 
@@ -187,13 +187,32 @@ def switch(exe, out):
             finger.cancel_all()
 
 
+def menu(exe, out):
+    with desktop(exe, out, inspect_controls=True, arguments=["--study"]) as (capture, *_):
+        hwnd = capture("initial", "Glass menu", 1)
+        finger = Finger(hwnd)
+        try:
+            for index, (event, *_) in enumerate(MENU[1:], 1):
+                action, x, y, *contact = event
+                slot = contact[0] - 1 if contact else 0
+                if action in ("down", "move"):
+                    finger.move(x, y, slot=slot)
+                else:
+                    assert action in ("up", "cancel")
+                    finger.release(cancel=action == "cancel", slot=slot)
+                    if not finger.active:
+                        assert capture(f"release-{index}", "Glass menu", 1) == hwnd
+        finally:
+            finger.cancel_all()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("examples", type=Path)
     parser.add_argument("out", type=Path)
     args = parser.parse_args()
     errors = []
-    for name, replay in [("splits", splits), ("switch", switch)]:
+    for name, replay in [("splits", splits), ("switch", switch), ("menu", menu)]:
         try:
             replay(args.examples / (name + ".exe"), args.out / name)
         except Exception:

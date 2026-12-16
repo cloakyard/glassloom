@@ -10,6 +10,7 @@ use glassloom::{
 struct Example {
     selection: &'static str,
     actions: u32,
+    study: bool,
     tree: Option<String>,
     opaque: bool,
 }
@@ -23,6 +24,9 @@ impl Render for Example {
                 let _ = view.update(cx, |view, cx| {
                     view.selection = name;
                     view.actions += 1;
+                    if view.study {
+                        println!("menu choose {name}");
+                    }
                     cx.notify();
                 });
             }
@@ -107,6 +111,7 @@ fn main() {
                 cx.new(|_| Example {
                     selection: "None",
                     actions: 0,
+                    study: std::env::args().any(|arg| arg == "--study"),
                     tree,
                     opaque: std::env::args().any(|arg| arg == "--opaque"),
                 })

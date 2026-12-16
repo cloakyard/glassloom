@@ -9,7 +9,9 @@ from pathlib import Path
 
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parents[2] / "evidence/interaction/touch/windows"
+REPO = Path(__file__).resolve().parents[2]
+ROOT = REPO / "evidence/interaction/touch/windows"
+MENU = json.loads((REPO / "reference/interaction/menu-touch.json").read_text())
 COLUMN, ROW = "Column width", "Row height"
 # Expected leading sizes in logical pixels, with the focused resize axis.
 SPLITS = {
@@ -102,7 +104,37 @@ def check_switch(stage, image, node):
     return center
 
 
+def verify_menu(folder):
+    frames = json.loads((folder/"observations.json").read_text())["states"]
+    expected = {"initial": False}
+    commands = []
+    down = set()
+    for index, (event, opened, *actions) in enumerate(MENU[1:], 1):
+        phase, _, _, *contact = event
+        finger = contact[0] if contact else 1
+        if phase == "down":
+            down.add(finger)
+        elif phase in ("up", "cancel"):
+            down.remove(finger)
+            if not down:
+                expected[f"release-{index}"] = opened
+        commands.extend(actions)
+    assert not down and [f["state"] for f in frames] == list(expected)
+    for frame in frames:
+        stage = frame["state"]
+        rows = [n for n in frame["automation"]["controls"] if n["role"] == "MenuItem"]
+        labels = ["Depth contours", "Currents", "Soundings", "Reset view"] if expected[stage] else []
+        assert sorted(n["name"] for n in rows) == sorted(labels), (stage, rows)
+        for node in rows:
+            assert node["enabled"] == node["invoke"] == (node["name"] != "Currents"), (stage, node)
+            assert node["rect"][3] == 44, (stage, node)
+    actual = [line for line in (folder/"app.log").read_text().splitlines() if line.startswith("menu choose ")]
+    assert actual == commands, ("menu callbacks", actual)
+    print("menu", len(frames), "UIA states,", len(actual), "callbacks")
+
+
 def verify(root):
+    verify_menu(root/"menu")
     for name, stages, check, data, prefix, events in (
         ("splits", SPLITS, check_split, "ranges.json", ("column ", "row "),
          ["column 231.5", "row 68.5", "column 239.5"]),
