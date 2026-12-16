@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""Send simulated direct contacts to the ranges example's AppKit responder."""
+import json
+import os
+from pathlib import Path
+import platform
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+os.chdir(ROOT)
+out = ROOT / "target/appkit-touch"
+out.mkdir(parents=True, exist_ok=True)
+subprocess.run(["scripts/prepare"], check=True)
+with tempfile.TemporaryDirectory() as scratch:
+    obj = str(Path(scratch) / "DirectTouch.o")
+    subprocess.run(["xcrun", "clang", "-fobjc-arc", "-fmodules", "-c",
+                    "reference/interaction/DirectTouch.m", "-o", obj], check=True)
+    subprocess.run(["cargo", "rustc", "--locked", "-p", "glassloom", "--example",
+                    "ranges", "--", "-C", f"link-arg={obj}"], check=True)
+    with (out / "app.log").open("w") as log:
+        subprocess.run(["target/debug/examples/ranges", "--study"], stdout=log, timeout=35,
+                       env=dict(os.environ, GLASSLOOM_APPKIT_REPLAY="1"), check=True)
+
+lines = (out / "app.log").read_text().splitlines()
+print(*lines, sep="\n")
+events = [line for line in lines if line.startswith(("sample ", "edit ", "slider ", "stepper ", "replay "))]
+expected = {
+    6: ["edit true", "slider 80"], 7: ["slider 50", "edit false"],
+    9: ["edit true", "slider 20"], 10: ["slider 50", "edit false"],
+    14: ["edit true", "slider 20"], 15: ["edit false"], 17: ["stepper 25"],
+}
+trace = [line for i in range(18) for line in [f"sample {i}", *expected.get(i, [])]]
+if events != trace + ["replay complete"]:
+    raise SystemExit(f"Unexpected AppKit contact callbacks: {events}")
+result = dict(source="Simulated direct contacts sent to GPUIView", macOS=platform.mac_ver()[0],
+              arch=platform.machine(), revision=subprocess.check_output(
+                  ["git", "rev-parse", "HEAD"], text=True).strip(),
+              run=os.getenv("GITHUB_RUN_ID"), events=events)
+(out / "touch.json").write_text(json.dumps(result, indent=2) + "\n")
