@@ -2,8 +2,8 @@
   "source": "Simulated direct contacts sent to GPUIView",
   "macOS": "26.7.3",
   "arch": "arm64",
-  "revision": "7c7d9438b0cc27e204e3c9c0f7707d2d264a44b9",
-  "run": "49836747126",
+  "revision": "a681c41ac8bb104639bd9399014df6e778600a3b",
+  "run": "49862878488",
   "studies": {
     "ranges": [
       {
@@ -3567,6 +3567,264 @@
           "up",
           340,
           276
+        ],
+        "callbacks": [],
+        "accessibility": {}
+      },
+      {
+        "action": [
+          "down",
+          340,
+          146
+        ],
+        "callbacks": [],
+        "accessibility": {}
+      },
+      {
+        "action": [
+          "up",
+          340,
+          146
+        ],
+        "callbacks": [
+          "selection route 11 11"
+        ],
+        "accessibility": {}
+      },
+      {
+        "action": [
+          "down",
+          38,
+          84
+        ],
+        "callbacks": [],
+        "accessibility": {}
+      },
+      {
+        "action": [
+          "hold",
+          38,
+          84
+        ],
+        "callbacks": [
+          "selection title 0 5"
+        ],
+        "accessibility": {}
+      },
+      {
+        "action": [
+          "up",
+          38,
+          84
+        ],
+        "callbacks": [],
+        "accessibility": {}
+      },
+      {
+        "action": [
+          "down",
+          60,
+          92
+        ],
+        "callbacks": [],
+        "accessibility": {}
+      },
+      {
+        "action": [
+          "move",
+          340,
+          92
+        ],
+        "callbacks": [
+          "selection title 0 11"
+        ],
+        "accessibility": {}
+      },
+      {
+        "action": [
+          "cancel",
+          340,
+          92
+        ],
+        "callbacks": [
+          "selection title 0 5"
+        ],
+        "accessibility": {}
+      },
+      {
+        "action": [
+          "down",
+          29,
+          76
+        ],
+        "callbacks": [],
+        "accessibility": {}
+      },
+      {
+        "action": [
+          "move",
+          340,
+          76
+        ],
+        "callbacks": [
+          "selection title 5 11"
+        ],
+        "accessibility": {}
+      },
+      {
+        "action": [
+          "move",
+          22,
+          76
+        ],
+        "callbacks": [
+          "selection title 0 5"
+        ],
+        "accessibility": {}
+      },
+      {
+        "action": [
+          "up",
+          22,
+          76
+        ],
+        "callbacks": [],
+        "accessibility": {}
+      },
+      {
+        "action": [
+          "down",
+          60,
+          92
+        ],
+        "callbacks": [],
+        "accessibility": {}
+      },
+      {
+        "action": [
+          "move",
+          340,
+          92
+        ],
+        "callbacks": [
+          "selection title 0 11"
+        ],
+        "accessibility": {}
+      },
+      {
+        "action": [
+          "up",
+          340,
+          92
+        ],
+        "callbacks": [],
+        "accessibility": {}
+      },
+      {
+        "action": [
+          "down",
+          42,
+          166
+        ],
+        "callbacks": [],
+        "accessibility": {}
+      },
+      {
+        "action": [
+          "hold",
+          42,
+          166
+        ],
+        "callbacks": [
+          "selection route 12 19"
+        ],
+        "accessibility": {}
+      },
+      {
+        "action": [
+          "up",
+          42,
+          166
+        ],
+        "callbacks": [],
+        "accessibility": {}
+      },
+      {
+        "action": [
+          "down",
+          76,
+          178
+        ],
+        "callbacks": [],
+        "accessibility": {}
+      },
+      {
+        "action": [
+          "move",
+          340,
+          198
+        ],
+        "callbacks": [
+          "selection route 12 42"
+        ],
+        "accessibility": {}
+      },
+      {
+        "action": [
+          "up",
+          340,
+          198
+        ],
+        "callbacks": [],
+        "accessibility": {}
+      },
+      {
+        "action": [
+          "down",
+          32,
+          156
+        ],
+        "callbacks": [],
+        "accessibility": {}
+      },
+      {
+        "action": [
+          "move",
+          22,
+          136
+        ],
+        "callbacks": [
+          "selection route 0 42"
+        ],
+        "accessibility": {}
+      },
+      {
+        "action": [
+          "down",
+          160,
+          146,
+          2
+        ],
+        "callbacks": [
+          "selection route 12 42"
+        ],
+        "accessibility": {}
+      },
+      {
+        "action": [
+          "up",
+          160,
+          146,
+          2
+        ],
+        "callbacks": [],
+        "accessibility": {}
+      },
+      {
+        "action": [
+          "up",
+          22,
+          136
         ],
         "callbacks": [],
         "accessibility": {}

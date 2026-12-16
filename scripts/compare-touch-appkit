@@ -146,13 +146,8 @@ def parse_log(name, steps, lines):
     return frames
 
 
-def verify(name, frames, *, recorded_run=None):
+def verify(name, frames):
     steps = STUDIES[name]
-    # This recording predates draggable handles. Validate its exact sequence
-    # without accepting a partial capture from a live or newer replay.
-    if name == "touch_edit" and recorded_run == "49836747126":
-        steps = steps[:28]
-        print("Archived Trail notes covers word selection only. Handle replay pending.")
     if len(frames) != len(steps):
         raise ValueError((name, "expected frames", len(steps), "got", len(frames)))
     roles = {"ranges": {"Glass strength": "AXSlider", "Fine adjustment": "AXIncrementor",
@@ -221,7 +216,7 @@ def main():
         archive = ROOT / "evidence/interaction/touch/macos/touch.json"
         recording = json.loads(archive.read_text())
         for name in STUDIES:
-            verify(name, recording["studies"][name], recorded_run=recording["run"])
+            verify(name, recording["studies"][name])
         return
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "touch.json").unlink(missing_ok=True)
