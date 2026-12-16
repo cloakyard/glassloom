@@ -330,7 +330,7 @@ impl RenderOnce for GlassTable {
         let width = self.width - px(LEFT + RIGHT);
         let layout = Layout::new(self.row_size, self.height);
         let body = self.height - px(layout.header + TOP);
-        let slots = Rc::new(self.data.fit(&self.state, width));
+        let mut slots = Rc::new(self.data.fit(&self.state, width));
         let ids = self.data.visible_rows(&self.state);
         let count = ids.len();
         let live = w.use_keyed_state(self.id.clone(), cx, |w, cx| {
@@ -382,6 +382,9 @@ impl RenderOnce for GlassTable {
                 && grab.advance(&live.reader, body, std::time::Instant::now())
             {
                 w.request_animation_frame();
+            }
+            if let Some(Drag::TouchColumn(grab)) = &live.drag {
+                slots = grab.preview();
             }
             (live.focus.clone(), live.reader.clone(), live.taps.clone())
         });

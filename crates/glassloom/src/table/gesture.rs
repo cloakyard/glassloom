@@ -11,6 +11,26 @@ pub(super) struct Resize {
     pub(super) slots: Rc<Vec<Slot>>,
 }
 
+/// Only the rendered widths change during a direct drag. Original slots
+/// stay in host state until release. Dropping this grab discards the preview.
+pub(super) struct TouchResize {
+    data: GlassTableData,
+    slots: Rc<Vec<Slot>>,
+    index: usize,
+    origin: Pixels,
+    at: Pixels,
+}
+
+impl TouchResize {
+    pub(super) fn preview(&self) -> Rc<Vec<Slot>> {
+        Rc::new(Slot::resized(
+            &self.slots,
+            self.index,
+            self.at - self.origin,
+        ))
+    }
+}
+
 pub(super) struct ThumbDrag {
     pub(super) y: Pixels,
     pub(super) offset: Pixels,
@@ -38,6 +58,7 @@ pub(super) struct RowDrag {
 
 pub(super) enum Drag {
     Column(Resize),
+    TouchColumn(TouchResize),
     Scroll(ThumbDrag),
     Row(RowDrag),
 }
@@ -55,6 +76,7 @@ impl Drag {
                 g.slots.len() == slots.len()
                     && g.slots.iter().zip(slots).all(|(a, b)| a.index == b.index)
             }
+            Self::TouchColumn(g) => g.data.same_snapshot(data) && g.slots.as_slice() == slots,
             Self::Scroll(_) => true,
             // Another view can replace the cached projection between frames.
             // Rc equality keeps the fast path for an unchanged allocation and
@@ -210,6 +232,71 @@ impl RowDrag {
 }
 
 impl View {
+    pub(super) fn touch_separator(self: &Rc<Self>, index: usize) -> impl IntoElement + use<> {
+        use crate::touch::{self, Capture, Drag as Motion};
+        let view = self.clone();
+        // Allow a little more room to find the separator by touch while
+        // leaving the mouse cursor and ordinary header taps unchanged.
+        let left = (self.slots[index].width / 2.).min(px(12.));
+        let right = (self.slots[index + 1].width / 2.).min(px(12.));
+        canvas(
+            move |bounds, w, _| {
+                let area = Bounds::new(
+                    point(bounds.center().x - left, bounds.top()),
+                    size(left + right, bounds.size.height),
+                );
+                w.insert_hitbox(area, gpui::HitboxBehavior::Normal)
+            },
+            move |_, hit, w, _| {
+                touch::on_drag(
+                    w,
+                    gpui::Axis::Horizontal,
+                    [hit],
+                    view.live.clone(),
+                    move |live| match &live.drag {
+                        None => Capture::Available,
+                        Some(Drag::TouchColumn(g)) if g.index == index => Capture::Tracking,
+                        _ => Capture::Blocked,
+                    },
+                    move |target, event, w, cx| {
+                        match event {
+                            Motion::Start { origin, at } => {
+                                view.focus(w, cx);
+                                target.update(cx, |live, _| {
+                                    live.drag = Some(Drag::TouchColumn(TouchResize {
+                                        data: view.data.clone(),
+                                        slots: view.slots.clone(),
+                                        index,
+                                        origin,
+                                        at,
+                                    }));
+                                });
+                            }
+                            Motion::Move(at) => target.update(cx, |live, _| {
+                                if let Some(Drag::TouchColumn(g)) = &mut live.drag {
+                                    g.at = at;
+                                }
+                            }),
+                            Motion::End(at) => view.edit(w, cx, |live| {
+                                if let Some(Drag::TouchColumn(mut g)) = live.drag.take() {
+                                    g.at = at;
+                                    if g.preview() != g.slots {
+                                        live.state.resize(&g.data, &g.slots, index, at - g.origin);
+                                    }
+                                }
+                            }),
+                            Motion::Cancel => target.update(cx, |live, _| live.drag = None),
+                        }
+                        w.refresh();
+                    },
+                );
+            },
+        )
+        .absolute()
+        .inset_0()
+        .size_full()
+    }
+
     pub(super) fn cancel_drag(&self, w: &mut Window, cx: &mut App) {
         self.edit(w, cx, |live| {
             if let Some(grab) = live.interrupt_drag() {
@@ -230,6 +317,9 @@ impl View {
         let Some(drag) = &self.live.read(cx).drag else {
             return;
         };
+        if matches!(drag, Drag::TouchColumn(_)) {
+            return;
+        }
         if matches!(drag, Drag::Column(_)) {
             self.edit(w, cx, |live| {
                 if let Some(Drag::Column(grab)) = &live.drag {
@@ -293,6 +383,15 @@ impl View {
                         rgb(0x007aff),
                     ));
                 }
+                let pointer = tracking.clone();
+                w.on_mouse_event(move |_: &gpui::MouseDownEvent, phase, w, cx| {
+                    if phase.capture()
+                        && !w.is_touch_tap()
+                        && matches!(pointer.live.read(cx).drag, Some(Drag::TouchColumn(_)))
+                    {
+                        pointer.cancel_drag(w, cx);
+                    }
+                });
                 let moving = tracking.clone();
                 w.on_mouse_event(move |e: &MouseMoveEvent, phase, w, cx| {
                     if phase.capture() && moving.live.read(cx).drag.is_some() {

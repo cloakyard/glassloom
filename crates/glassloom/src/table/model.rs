@@ -573,6 +573,18 @@ pub(super) struct Slot {
 }
 
 impl Slot {
+    // Pointer edits, touch previews and touch commits share the same limits.
+    pub(super) fn resized(start: &[Self], index: usize, delta: Pixels) -> Vec<Self> {
+        let mut slots = start.to_vec();
+        let delta = delta.clamp(
+            slots[index].min - slots[index].width,
+            slots[index].max - slots[index].width,
+        );
+        let remaining = absorb(&mut slots[index + 1..], -delta);
+        slots[index].width += delta + remaining;
+        slots
+    }
+
     fn adjust(&mut self, requested: Pixels) -> Pixels {
         let applied = requested.clamp(self.min - self.width, self.max - self.width);
         self.width += applied;
@@ -638,13 +650,7 @@ impl GlassTableState {
         if index + 1 >= start.len() {
             return;
         }
-        let mut slots = start.to_vec();
-        let delta = delta.clamp(
-            slots[index].min - slots[index].width,
-            slots[index].max - slots[index].width,
-        );
-        let remaining = absorb(&mut slots[index + 1..], -delta);
-        slots[index].width += delta + remaining;
+        let slots = Slot::resized(start, index, delta);
         for slot in slots {
             self.set_width(data.columns()[slot.index].key.clone(), slot.width);
         }

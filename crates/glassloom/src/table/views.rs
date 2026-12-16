@@ -160,6 +160,7 @@ impl View {
                     .w(px(8.))
                     .occlude()
                     .cursor(CursorStyle::ResizeColumn)
+                    .child(self.touch_separator(index))
                     .on_mouse_down(MouseButton::Left, move |event, w, cx| {
                         w.prevent_default();
                         cx.stop_propagation();

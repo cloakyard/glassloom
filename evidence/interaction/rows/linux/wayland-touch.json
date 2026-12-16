@@ -3,7 +3,7 @@
   "scales": {
     "1": {
       "scale": 1.0,
-      "frames": 85,
+      "frames": 106,
       "shared_samples": 54,
       "after_mouse_move": [
         1,
@@ -18,7 +18,8 @@
         "clip",
         "clip_open",
         "seconds_ascending",
-        "compact"
+        "compact",
+        "first_column_width"
       ],
       "changes": [
         [
@@ -29,7 +30,8 @@
             0,
             false,
             false,
-            false
+            false,
+            null
           ]
         ],
         [
@@ -40,7 +42,8 @@
             0,
             false,
             false,
-            false
+            false,
+            null
           ]
         ],
         [
@@ -51,7 +54,8 @@
             0,
             false,
             false,
-            false
+            false,
+            null
           ]
         ],
         [
@@ -62,7 +66,8 @@
             0,
             true,
             false,
-            false
+            false,
+            null
           ]
         ],
         [
@@ -73,7 +78,8 @@
             2,
             true,
             false,
-            false
+            false,
+            null
           ]
         ],
         [
@@ -84,7 +90,8 @@
             2,
             true,
             true,
-            false
+            false,
+            null
           ]
         ],
         [
@@ -95,7 +102,8 @@
             20,
             true,
             true,
-            false
+            false,
+            null
           ]
         ],
         [
@@ -106,7 +114,8 @@
             20,
             true,
             false,
-            false
+            false,
+            null
           ]
         ],
         [
@@ -117,7 +126,8 @@
             20,
             true,
             false,
-            true
+            true,
+            null
           ]
         ],
         [
@@ -128,7 +138,8 @@
             3,
             true,
             false,
-            true
+            true,
+            null
           ]
         ],
         [
@@ -139,7 +150,8 @@
             3,
             true,
             false,
-            false
+            false,
+            null
           ]
         ],
         [
@@ -150,7 +162,8 @@
             4,
             true,
             false,
-            false
+            false,
+            null
           ]
         ],
         [
@@ -161,7 +174,8 @@
             5,
             true,
             false,
-            false
+            false,
+            null
           ]
         ],
         [
@@ -172,7 +186,8 @@
             11,
             true,
             false,
-            false
+            false,
+            null
           ]
         ],
         [
@@ -183,7 +198,8 @@
             11,
             true,
             false,
-            false
+            false,
+            null
           ]
         ],
         [
@@ -194,7 +210,8 @@
             11,
             true,
             false,
-            false
+            false,
+            null
           ]
         ],
         [
@@ -205,7 +222,8 @@
             11,
             true,
             false,
-            false
+            false,
+            null
           ]
         ],
         [
@@ -216,7 +234,8 @@
             11,
             true,
             false,
-            true
+            true,
+            null
           ]
         ],
         [
@@ -227,7 +246,8 @@
             11,
             true,
             false,
-            true
+            true,
+            null
           ]
         ],
         [
@@ -238,7 +258,8 @@
             11,
             true,
             false,
-            false
+            false,
+            null
           ]
         ],
         [
@@ -249,7 +270,8 @@
             8,
             true,
             false,
-            false
+            false,
+            null
           ]
         ],
         [
@@ -260,14 +282,51 @@
             9,
             true,
             false,
-            false
+            false,
+            null
+          ]
+        ],
+        [
+          98,
+          [
+            3,
+            true,
+            9,
+            true,
+            false,
+            false,
+            225.0
+          ]
+        ],
+        [
+          101,
+          [
+            3,
+            true,
+            9,
+            true,
+            false,
+            false,
+            235.0
+          ]
+        ],
+        [
+          105,
+          [
+            3,
+            true,
+            9,
+            true,
+            false,
+            false,
+            275.0
           ]
         ]
       ]
     },
     "2": {
       "scale": 2.0,
-      "frames": 85,
+      "frames": 106,
       "shared_samples": 54,
       "after_mouse_move": [
         1,
@@ -282,7 +341,8 @@
         "clip",
         "clip_open",
         "seconds_ascending",
-        "compact"
+        "compact",
+        "first_column_width"
       ],
       "changes": [
         [
@@ -293,7 +353,8 @@
             0,
             false,
             false,
-            false
+            false,
+            null
           ]
         ],
         [
@@ -304,7 +365,8 @@
             0,
             false,
             false,
-            false
+            false,
+            null
           ]
         ],
         [
@@ -315,7 +377,8 @@
             0,
             false,
             false,
-            false
+            false,
+            null
           ]
         ],
         [
@@ -326,7 +389,8 @@
             0,
             true,
             false,
-            false
+            false,
+            null
           ]
         ],
         [
@@ -337,7 +401,8 @@
             2,
             true,
             false,
-            false
+            false,
+            null
           ]
         ],
         [
@@ -348,7 +413,8 @@
             2,
             true,
             true,
-            false
+            false,
+            null
           ]
         ],
         [
@@ -359,7 +425,8 @@
             20,
             true,
             true,
-            false
+            false,
+            null
           ]
         ],
         [
@@ -370,7 +437,8 @@
             20,
             true,
             false,
-            false
+            false,
+            null
           ]
         ],
         [
@@ -381,7 +449,8 @@
             20,
             true,
             false,
-            true
+            true,
+            null
           ]
         ],
         [
@@ -392,7 +461,8 @@
             3,
             true,
             false,
-            true
+            true,
+            null
           ]
         ],
         [
@@ -403,7 +473,8 @@
             3,
             true,
             false,
-            false
+            false,
+            null
           ]
         ],
         [
@@ -414,7 +485,8 @@
             4,
             true,
             false,
-            false
+            false,
+            null
           ]
         ],
         [
@@ -425,7 +497,8 @@
             5,
             true,
             false,
-            false
+            false,
+            null
           ]
         ],
         [
@@ -436,7 +509,8 @@
             11,
             true,
             false,
-            false
+            false,
+            null
           ]
         ],
         [
@@ -447,7 +521,8 @@
             11,
             true,
             false,
-            false
+            false,
+            null
           ]
         ],
         [
@@ -458,7 +533,8 @@
             11,
             true,
             false,
-            false
+            false,
+            null
           ]
         ],
         [
@@ -469,7 +545,8 @@
             11,
             true,
             false,
-            false
+            false,
+            null
           ]
         ],
         [
@@ -480,7 +557,8 @@
             11,
             true,
             false,
-            true
+            true,
+            null
           ]
         ],
         [
@@ -491,7 +569,8 @@
             11,
             true,
             false,
-            true
+            true,
+            null
           ]
         ],
         [
@@ -502,7 +581,8 @@
             11,
             true,
             false,
-            false
+            false,
+            null
           ]
         ],
         [
@@ -513,7 +593,8 @@
             8,
             true,
             false,
-            false
+            false,
+            null
           ]
         ],
         [
@@ -524,7 +605,44 @@
             9,
             true,
             false,
-            false
+            false,
+            null
+          ]
+        ],
+        [
+          98,
+          [
+            3,
+            true,
+            9,
+            true,
+            false,
+            false,
+            225.0
+          ]
+        ],
+        [
+          101,
+          [
+            3,
+            true,
+            9,
+            true,
+            false,
+            false,
+            235.0
+          ]
+        ],
+        [
+          105,
+          [
+            3,
+            true,
+            9,
+            true,
+            false,
+            false,
+            275.0
           ]
         ]
       ]
