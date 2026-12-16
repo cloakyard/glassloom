@@ -31,6 +31,59 @@ async function gesture(target, from, to, finish = "release", pointerType = "touc
   },{from,to,finish,pointerType});
 }
 
+async function picker(page) {
+  const group = page.getByRole("radiogroup",{name:"Notification sound"});
+  const option = name => group.getByRole("radio",{name});
+  const bell = option("Bell"), drop = option("Drop"), ping = option("Ping");
+  const sound = page.locator("output[name=sound]");
+  await group.evaluate(el => el.scrollIntoView({block:"center",behavior:"instant"}));
+  const sizes = await group.evaluate(el => {
+    if (!matchMedia("(any-pointer: coarse)").matches) return null;
+    return [...el.children,el.closest("form").elements.repeats].map(button => {
+      const box = button.getBoundingClientRect();
+      return [Math.floor(box.width), Math.floor(box.height)];
+    });
+  });
+  if (sizes) assert(sizes.every(([w,h]) => Math.min(w,h) >= 44),JSON.stringify(sizes));
+  async function check(name) {
+    assert.equal(await sound.innerText(),name);
+    assert.equal(await group.locator('[aria-checked=true]').innerText(),name);
+    assert.equal(await group.locator('[tabindex="0"]').innerText(),name);
+    assert.equal(await group.locator("[data-pressed]").count(),0);
+  }
+  await ping.tap({position:{x:4,y:4}});
+  await check("Ping");
+  const interrupted = ["second","lost","escape","resize","cancel"];
+  for (const finish of interrupted) {
+    await gesture(bell,.5,.5,finish);
+    await check("Ping");
+  }
+  // A small drift across a shared boundary and a larger return trip both cancel.
+  await gesture(bell,.97,1.03);
+  await check("Ping");
+  await gesture(bell,.5,1.5,"reverse");
+  await check("Ping");
+  await gesture(drop,.5,.5,"hold");
+  assert.equal(await group.locator("[data-pressed]").innerText(),"Drop");
+  await page.keyboard.press("d");
+  await gesture(drop,.5,.5,"late");
+  await check("Ping");
+  await page.keyboard.press("d");
+  await gesture(bell,.5,.5,"hold");
+  await page.keyboard.press("ArrowLeft");
+  await gesture(bell,.5,.5,"late");
+  await page.keyboard.press("Space");
+  await check("Drop");
+  await gesture(drop,.5,.5,"hold");
+  await gesture(drop,.5,.5,"cancel");
+  await bell.evaluate(el => el.click());
+  await check("Bell");
+  await gesture(bell,.5,1.5,"release","pen");
+  await check("Drop");
+  return {minimumTarget:sizes ? Math.min(...sizes.flat()) : null,interrupted,
+    boundaryCancelled:true,disabledDuringPress:true,keyboard:"Drop",assistiveClick:"Bell",penDrag:"Drop"};
+}
+
 async function slider(page) {
   await page.goto(url("web"));
   const volume = page.locator("#volume");
@@ -181,6 +234,19 @@ async function touchscreen(browser, errors) {
     await page.goto(url("web"));
     const volume = page.locator("#volume");
     await volume.waitFor();
+    const sound = page.locator("output[name=sound]");
+    const strip = await points(page.getByRole("radiogroup",{name:"Notification sound"}));
+    await send("touchStart",strip(.85));
+    await send("touchStart",strip(.85),strip(.15,0,2));
+    await send("touchEnd");
+    assert.equal(await sound.innerText(),"Bell");
+    await send("touchStart",strip(.85));
+    await send("touchMove",strip(.5));
+    await send("touchEnd");
+    assert.equal(await sound.innerText(),"Bell");
+    await send("touchStart",strip(.85));
+    await send("touchEnd");
+    await page.waitForFunction(() => document.querySelector("output[name=sound]").value === "Ping");
     const point = await points(volume);
     await volume.evaluate(el => {
       window.commits = [];
@@ -259,7 +325,7 @@ async function touchscreen(browser, errors) {
     await page.waitForFunction(y => scrollY > y+20,initial);
     assert.equal(await page.locator("#arrival-date").innerText(),"2024-02-29");
     assert.equal(await panel.locator('[tabindex="0"]').getAttribute("data-date"),"2024-02-29");
-    return {sliderCommits,penTookOver:true,scrollPreserved:true,month:"2024-02",selected:"2024-02-29",
+    return {pickerAfterInterruptions:"Ping",sliderCommits,penTookOver:true,scrollPreserved:true,month:"2024-02",selected:"2024-02-29",
       interruptions:["second","cancel"]};
   } finally { await page.close(); }
 }
@@ -273,6 +339,7 @@ export async function checkTouch(browser) {
     page.on("pageerror",error => errors.push(error.message));
     await page.addInitScript(disableGlassAPIs);
     result.slider = await slider(page);
+    result.picker = await picker(page);
     result.calendar = await calendar(page);
     result.menus = await menus(page);
     result.dividers = await checkDividers(page,chromium);

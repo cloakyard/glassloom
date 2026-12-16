@@ -20,6 +20,21 @@
       "confirmedLimit": 100,
       "pen": 40
     },
+    "picker": {
+      "minimumTarget": 44,
+      "interrupted": [
+        "second",
+        "lost",
+        "escape",
+        "resize",
+        "cancel"
+      ],
+      "boundaryCancelled": true,
+      "disabledDuringPress": true,
+      "keyboard": "Drop",
+      "assistiveClick": "Bell",
+      "penDrag": "Drop"
+    },
     "calendar": {
       "cell": [
         44,
@@ -64,6 +79,7 @@
       }
     },
     "emulated": {
+      "pickerAfterInterruptions": "Ping",
       "sliderCommits": [
         80,
         30,
@@ -101,6 +117,21 @@
       "handedToKey": 70,
       "confirmedLimit": 100,
       "pen": 40
+    },
+    "picker": {
+      "minimumTarget": 44,
+      "interrupted": [
+        "second",
+        "lost",
+        "escape",
+        "resize",
+        "cancel"
+      ],
+      "boundaryCancelled": true,
+      "disabledDuringPress": true,
+      "keyboard": "Drop",
+      "assistiveClick": "Bell",
+      "penDrag": "Drop"
     },
     "calendar": {
       "cell": [
@@ -160,6 +191,21 @@
       "handedToKey": 70,
       "confirmedLimit": 100,
       "pen": 40
+    },
+    "picker": {
+      "minimumTarget": 44,
+      "interrupted": [
+        "second",
+        "lost",
+        "escape",
+        "resize",
+        "cancel"
+      ],
+      "boundaryCancelled": true,
+      "disabledDuringPress": true,
+      "keyboard": "Drop",
+      "assistiveClick": "Bell",
+      "penDrag": "Drop"
     },
     "calendar": {
       "cell": [

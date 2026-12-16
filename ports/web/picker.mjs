@@ -1,3 +1,5 @@
+import {bindContact} from "./contact.mjs";
+
 // Controlled selection. The host supplies the committed index and availability on each update.
 export function mountPicker(group, onChange) {
   const choices = Array.from(group.querySelectorAll('button[role="radio"]'));
@@ -22,10 +24,9 @@ export function mountPicker(group, onChange) {
     if (focus) choices[position]?.focus();
   }
   function cancel() {
-    const held = drag;
+    cancelContact();
     drag = null;
     preview = null;
-    if (held && group.hasPointerCapture(held.id)) group.releasePointerCapture(held.id);
   }
   function select(i) {
     cancel();
@@ -58,32 +59,37 @@ export function mountPicker(group, onChange) {
     e.stopPropagation();
   }, options);
 
-  group.addEventListener("pointerdown", e => {
-    if (e.button !== 0 || !e.isPrimary || drag) return;
-    e.preventDefault();
-    const origin = hit(e);
-    if (origin < 0) return;
-    group.setPointerCapture(e.pointerId);
-    drag = {origin, over: origin, id: e.pointerId};
-    preview = null;
-    paint(true);
-  }, options);
-  group.addEventListener("pointermove", e => {
-    if (drag?.id !== e.pointerId) return;
-    const over = hit(e);
-    if (over === drag.over) return;
-    drag.over = over;
-    paint();
-  }, options);
-  group.addEventListener("pointerup", e => {
-    if (drag?.id === e.pointerId) select(hit(e));
-  }, options);
+  const cancelContact = bindContact(group, {
+    signal: controller.signal,
+    begin(e) {
+      // A disabled option must leave keyboard focus on the current choice.
+      e.preventDefault();
+      const origin = hit(e);
+      if (origin < 0) return false;
+      drag = {origin, over: origin, touch: e.pointerType === "touch"};
+      preview = null;
+      paint(true);
+    },
+    move({axis}, e) {
+      const i = hit(e);
+      // A finger taps one option. Mouse and pen can track across the strip.
+      const over = drag.touch && (axis || i !== drag.origin) ? -1 : i;
+      if (over === drag.over) return;
+      drag.over = over;
+      paint();
+    },
+    end() {
+      select(drag.over);
+      return false;
+    },
+    cancel() {
+      drag = null;
+      paint();
+    },
+  });
   function reset() {
     cancel();
     paint();
-  }
-  for (const type of ["lostpointercapture", "pointercancel"]) {
-    group.addEventListener(type, e => { if (drag?.id === e.pointerId) reset(); }, options);
   }
   // Assistive activation has no pointer sequence. A pointer-generated click
   // following a cancelled press must never commit a second time.
