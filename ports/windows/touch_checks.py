@@ -190,6 +190,35 @@ def verify_collection(folder, gestures, check):
     print(name, len(states), "UIA states,", len(actual), "callbacks")
 
 
+def verify_handles(image, field, start, end):
+    # The focus ring uses a different blue. A caret is at most two pixels
+    # wide while a selection knob spans most of its eight-pixel diameter.
+    width, height = image.size
+    pixels = image.convert("RGB").load()
+
+    def accent(r, g, b):
+        return r < 24 and abs(g - 122) < 16 and b > 237
+
+    knobs = []
+    for y in range(height):
+        xs = [x for x in range(width) if accent(*pixels[x, y])]
+        if len(xs) < 6:
+            continue
+        if not knobs or knobs[-1][-1][0] < y - 1:
+            knobs.append([])
+        knobs[-1].append((y, sum(xs) / len(xs)))
+    if field == "code" or start == end:
+        assert not knobs, (field, start, end, knobs)
+        return
+    # Use the 96 DPI study's line grid. The selection must start above
+    # the first selected line and end below the last, including after rollback.
+    top, bottom = (77, 91) if field == "title" else (154, 178 if end == 19 else 198)
+    assert len(knobs) == 2, (field, start, end, knobs)
+    for rows, expected in zip(knobs, (top, bottom)):
+        assert len(rows) >= 3 and abs(sum(y for y, _ in rows)/len(rows) - expected) <= 2, rows
+    assert knobs[0][0][1] < knobs[1][0][1], knobs
+
+
 def verify_edit(folder):
     frames = json.loads((folder/"ranges.json").read_text())
     changes = []
@@ -208,6 +237,8 @@ def verify_edit(folder):
         frame = frames.pop(str(index))
         field, start, end = state.split()
         assert frame["focus"] == focus[field], (index, frame)
+        with Image.open(folder / f"release-{index}.png") as image:
+            verify_handles(image, field, int(start), int(end))
         assert frame["password"] == dict(protected=True, has_text_pattern=False,
                                          has_value_pattern=False, children=0), (index, frame)
         if field == "title":
