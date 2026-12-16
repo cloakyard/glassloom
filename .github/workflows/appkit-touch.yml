@@ -13,6 +13,7 @@ on:
       - 'scripts/rows_touch.py'
       - 'scripts/targets_touch.py'
       - 'scripts/edit_touch.py'
+      - 'scripts/compare-edit-direction'
       - 'crates/glassloom/examples/touch_edit.rs'
       - 'crates/glassloom/examples/touch_edit/**'
       - 'crates/glassloom/examples/touch_targets.rs'
@@ -66,6 +67,9 @@ jobs:
       - name: Drive nested dividers and the inspector from a separate accessibility client
         if: ${{ !cancelled() }}
         run: scripts/compare-split-access
+      - name: Check mixed text, arrow movement and right-to-left wrapping
+        if: ${{ !cancelled() }}
+        run: python3 scripts/compare-edit-direction target/debug/examples/touch_edit target/appkit-touch/direction.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

@@ -43,6 +43,7 @@ on:
       - 'scripts/rows_touch.py'
       - 'scripts/targets_touch.py'
       - 'scripts/edit_touch.py'
+      - 'scripts/compare-edit-direction'
       - 'crates/glassloom/examples/touch_edit.rs'
       - 'crates/glassloom/examples/touch_edit/**'
       - 'crates/glassloom/examples/touch_targets.rs'
@@ -125,6 +126,9 @@ jobs:
         run: python ports/windows/components.py target/debug/examples target/components
       - name: Compare live UI Automation values and pixels with recorded SwiftUI studies
         run: python scripts/verify-windows-components.py --capture target/components
+      - name: Check mixed text, arrow movement and right-to-left wrapping
+        if: ${{ !cancelled() }}
+        run: python scripts/compare-edit-direction target/debug/examples/touch_edit.exe target/components/direction.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:

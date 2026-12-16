@@ -1,4 +1,6 @@
 //! Select and edit text across a field, document and masked input.
+#[path = "touch_edit/check.rs"]
+mod check;
 #[path = "touch_edit/scene.rs"]
 mod scene;
 use glassloom::gpui::*;
@@ -19,9 +21,13 @@ fn main() {
             },
             |window, cx| {
                 window.set_window_title("Trail notes");
-                cx.new(|cx| {
+                let view = cx.new(|cx| {
                     scene::Notes::new(window, cx, std::env::args().any(|arg| arg == "--study"))
-                })
+                });
+                if std::env::args().any(|arg| arg == "--check-text") {
+                    check::start(view.clone(), window, cx);
+                }
+                view
             },
         );
         #[cfg(gpui_accesskit)]
