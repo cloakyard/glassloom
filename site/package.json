@@ -24,7 +24,7 @@
   },
   "dependencies": {
     "@astrojs/starlight": "0.43.3",
-    "astro": "7.5.1"
+    "astro": "7.5.2"
   },
   "devDependencies": {
     "esbuild": "0.28.2",
@@ -33,7 +33,7 @@
     "mdast-util-to-string": "4.0.0",
     "playwright": "1.66.0",
     "ultrahtml": "1.7.0",
-    "wrangler": "4.173.1"
+    "wrangler": "4.175.0"
   },
   "overrides": {
     "css-what": "8.1.0"
