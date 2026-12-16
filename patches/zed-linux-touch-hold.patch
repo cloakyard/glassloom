@@ -1,0 +1,32 @@
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -1530,4 +1530,5 @@
+     last_input_modality: InputModality,
+     touch_tap: bool,
++    touch_hold: bool,
+     touch_gestures: TouchGestureRecognizer,
+     touch_prediction_enabled: bool,
+@@ -2733,4 +2734,5 @@
+             last_input_modality: InputModality::Mouse,
+             touch_tap: false,
++            touch_hold: false,
+             touch_gestures: TouchGestureRecognizer::new(
+                 cx.platform
+@@ -7015,4 +7017,9 @@
+     }
+
++    /// True during dispatch of a direct long press.
++    pub fn is_touch_hold(&self) -> bool {
++        self.touch_hold
++    }
++
+     /// Call during a touch drag's Started phase after hit testing. The first
+     /// offer waits for direction. A matching second offer claims the drag,
+@@ -7118,5 +7125,7 @@
+                     crate::TouchPhase::Ended | crate::TouchPhase::Cancelled
+                 );
++                let previous = std::mem::replace(&mut self.touch_hold, started);
+                 self.dispatch_mouse_event(&long_press, cx);
++                self.touch_hold = previous;
+                 if started {
+                     let claimed = self.default_prevented;

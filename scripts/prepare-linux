@@ -36,7 +36,8 @@ apply_patches() {
         "$PWD/patches/zed-linux-x11-touch.patch" \
         "$PWD/patches/zed-linux-direct-touch.patch" \
         "$PWD/patches/zed-linux-tap-origin.patch" \
-        "$PWD/patches/zed-linux-tap-hit-test.patch"
+        "$PWD/patches/zed-linux-tap-hit-test.patch" \
+        "$PWD/patches/zed-linux-touch-hold.patch"
     cmp -s patches/glass.rs "$1/crates/gpui/src/glass.rs" || cp patches/glass.rs "$1/crates/gpui/src/glass.rs"
 }
 install_file() {

@@ -1,6 +1,13 @@
 //! One direct-touch gesture per window. Keep native units and pointer promotion
 //! outside the recognizer so its entire input sequence can run on any host.
-use std::{cell::RefCell, collections::VecDeque};
+use std::{
+    cell::RefCell,
+    collections::VecDeque,
+    sync::{
+        Arc, Weak,
+        atomic::{AtomicBool, Ordering},
+    },
+};
 
 pub(super) type Position = [f32; 2];
 
@@ -12,8 +19,20 @@ pub(super) enum Phase {
     Cancelled,
 }
 
+/// The window timer only has a weak reference. Leaving Pending revokes
+/// the offer, even if a later contact reuses the same ID and coordinates.
+#[derive(Debug)]
+pub(super) struct Press(pub(super) Weak<AtomicBool>);
+
+impl PartialEq for Press {
+    fn eq(&self, other: &Self) -> bool {
+        self.0.ptr_eq(&other.0)
+    }
+}
+
 #[derive(Debug, PartialEq)]
 pub(super) enum Action {
+    Begin(Position, Press),
     Tap(Position, Position),
     Drag(Phase, Position, Position),
     Scroll(Phase, Position, Position),
@@ -87,11 +106,17 @@ impl Contacts {
                 Phase::Started => {
                     // Like Linux GPUI, let a modal surface own this contact
                     // before motion. Axis-specific controls wait for slop.
-                    let mut next = Gesture::new(at);
-                    if emit(Action::Drag(Phase::Started, at, at)) {
-                        next.mode = Mode::Drag;
-                    }
-                    *gesture = Some(next);
+                    let claimed = Arc::new(AtomicBool::new(false));
+                    let mode = if emit(Action::Begin(at, Press(Arc::downgrade(&claimed)))) {
+                        Mode::Drag
+                    } else {
+                        Mode::Pending(claimed)
+                    };
+                    *gesture = Some(Gesture {
+                        origin: at,
+                        last: at,
+                        mode,
+                    });
                 }
                 Phase::Moved => {
                     if let Some(gesture) = gesture.as_mut() {
@@ -105,8 +130,10 @@ impl Contacts {
                             gesture.advance(at, &mut emit);
                         }
                         match gesture.mode {
-                            Mode::Pending if phase == Phase::Cancelled => {}
-                            Mode::Pending => {
+                            Mode::Pending(claimed)
+                                if phase == Phase::Cancelled || claimed.load(Ordering::Relaxed) => {
+                            }
+                            Mode::Pending(_) => {
                                 emit(Action::Tap(gesture.origin, at));
                             }
                             Mode::Drag => {
@@ -125,7 +152,7 @@ impl Contacts {
 }
 
 enum Mode {
-    Pending,
+    Pending(Arc<AtomicBool>),
     Drag,
     Pan(usize),
 }
@@ -137,23 +164,15 @@ struct Gesture {
 }
 
 impl Gesture {
-    fn new(origin: Position) -> Self {
-        Self {
-            origin,
-            last: origin,
-            mode: Mode::Pending,
-        }
-    }
-
     fn advance(&mut self, at: Position, emit: &mut impl FnMut(Action) -> bool) {
         if at == self.last {
             return;
         }
         let [dx, dy] = [at[0] - self.last[0], at[1] - self.last[1]];
-        let starting = matches!(self.mode, Mode::Pending);
-        if starting {
+        let starting = matches!(self.mode, Mode::Pending(_));
+        if let Mode::Pending(claimed) = &self.mode {
             // Match GPUI's logical-pixel slop and vertical tie break on Linux.
-            if dx.hypot(dy) <= 8. {
+            if claimed.load(Ordering::Relaxed) || dx.hypot(dy) <= 8. {
                 return;
             }
             self.mode = if emit(Action::Drag(Phase::Started, self.origin, at)) {
@@ -163,7 +182,7 @@ impl Gesture {
             };
         }
         match self.mode {
-            Mode::Pending => unreachable!(),
+            Mode::Pending(_) => unreachable!(),
             Mode::Drag => {
                 emit(Action::Drag(Phase::Moved, self.origin, at));
             }

@@ -11,6 +11,12 @@ pub(super) fn dispatch(
     send: &mut dyn FnMut(PlatformInput) -> DispatchEventResult,
 ) -> bool {
     let result = match action {
+        Action::Begin(at, press) => send(PlatformInput::TouchDrag(TouchDragEvent {
+            pending_press: press.0,
+            phase: TouchPhase::Started,
+            start_position: position(at),
+            position: position(at),
+        })),
         Action::Tap(origin, at) => {
             send(PlatformInput::TouchMouseDown(MouseDownEvent {
                 button: MouseButton::Left,
@@ -27,6 +33,7 @@ pub(super) fn dispatch(
             }))
         }
         Action::Drag(phase, origin, at) => send(PlatformInput::TouchDrag(TouchDragEvent {
+            pending_press: Default::default(),
             phase: phase.into(),
             start_position: position(origin),
             position: position(at),

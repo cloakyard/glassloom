@@ -32,6 +32,7 @@ on:
       - 'reference/interaction/splits.steps'
       - 'reference/interaction/menu-touch.json'
       - 'patches/gpui-0.2.2-direct-touch.patch'
+      - 'patches/gpui-0.2.2-touch-hold.patch'
       - 'crates/glassloom/examples/menu.rs'
       - 'crates/glassloom/examples/calendar.rs'
       - 'scripts/calendar_touch.py'

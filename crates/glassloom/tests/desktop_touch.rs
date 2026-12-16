@@ -4,6 +4,17 @@ mod touch;
 
 use touch::{Action::*, Contacts, Phase::*};
 
+// Both backends deliver Begin as the first, stationary drag offer.
+fn event(action: touch::Action) -> touch::Action {
+    match action {
+        Begin(at, pending) => {
+            assert!(pending.0.upgrade().is_some());
+            Drag(Started, at, at)
+        }
+        other => other,
+    }
+}
+
 #[test]
 fn jitter_taps_once_and_reused_ids_start_fresh() {
     let input = Contacts::default();
@@ -20,7 +31,7 @@ fn jitter_taps_once_and_reused_ids_start_fresh() {
         (9, Ended, 30.),
     ] {
         input.input(id, phase, [x, 10.], |a| {
-            actions.push(a);
+            actions.push(event(a));
             false
         });
     }
@@ -44,7 +55,7 @@ fn drag_includes_motion_coalesced_into_up_even_outside_the_client() {
     let mut actions = vec![];
     input.input(1, Started, origin, |_| false);
     input.input(1, Ended, outside, |a| {
-        actions.push(a);
+        actions.push(event(a));
         true
     });
     assert_eq!(
@@ -71,7 +82,7 @@ fn declined_drag_scrolls_from_original_hitbox_with_no_lost_distance_or_axis_swit
         (Ended, [440., 53.]),
     ] {
         input.input(4, phase, at, |a| {
-            actions.push(a);
+            actions.push(event(a));
             false
         });
     }
@@ -106,7 +117,7 @@ fn second_finger_cancels_once_and_neither_lift_can_commit() {
             (last, Ended, origin),
         ] {
             input.input(id, phase, at, |a| {
-                actions.push(a);
+                actions.push(event(a));
                 phase != Started
             });
         }
@@ -141,7 +152,7 @@ fn capture_loss_aborts_the_matching_contact_and_ignores_stale_releases() {
         (Ended, origin),
     ] {
         input.input(2, phase, at, |a| {
-            actions.push(a);
+            actions.push(event(a));
             false
         });
     }
@@ -189,7 +200,7 @@ fn a_claimed_contact_never_converts_to_a_click_or_scroll() {
         let mut actions = vec![];
         for (phase, at) in [(Started, start), (Ended, end)] {
             input.input(7, phase, at, |a| {
-                actions.push(a);
+                actions.push(event(a));
                 true
             });
         }
@@ -199,5 +210,67 @@ fn a_claimed_contact_never_converts_to_a_click_or_scroll() {
         }
         expected.push(Drag(Ended, start, end));
         assert_eq!(actions, expected);
+    }
+}
+
+fn press(contacts: &Contacts, claim_drag: bool) -> touch::Press {
+    let mut pending = None;
+    contacts.input(1, Started, [18., 25.], |a| {
+        let Begin(_, token) = a else { panic!() };
+        pending = Some(token);
+        claim_drag
+    });
+    pending.unwrap()
+}
+
+#[test]
+fn a_claimed_hold_consumes_motion_and_up_but_a_declined_hold_still_taps() {
+    let contacts = Contacts::default();
+    for claimed in [true, false] {
+        let pending = press(&contacts, false);
+        contacts.input(1, Moved, [21., 26.], |_| panic!());
+        let mut events = vec![];
+        if claimed {
+            pending
+                .0
+                .upgrade()
+                .unwrap()
+                .store(true, std::sync::atomic::Ordering::Relaxed);
+            contacts.input(1, Moved, [52., 94.], |_| panic!("hold turned into a drag"));
+        }
+        contacts.input(1, Ended, [18., 25.], |a| {
+            events.push(a);
+            false
+        });
+        assert!(pending.0.upgrade().is_none());
+        assert_eq!(
+            events,
+            if claimed {
+                vec![]
+            } else {
+                vec![Tap([18., 25.], [18., 25.])]
+            }
+        );
+    }
+}
+
+#[test]
+fn every_exit_from_pending_revokes_the_timer_before_a_reused_id() {
+    let contacts = Contacts::default();
+    assert!(press(&contacts, true).0.upgrade().is_none());
+    contacts.cancel(|_| false);
+    for (id, phase, claimed) in [
+        (1, Moved, false),
+        (1, Moved, true),
+        (1, Cancelled, false),
+        (2, Started, false),
+    ] {
+        let pending = press(&contacts, false);
+        contacts.input(id, phase, [4., 31.], |_| claimed);
+        assert!(pending.0.upgrade().is_none());
+        contacts.cancel(|_| false);
+        let fresh = press(&contacts, false);
+        assert!(fresh.0.upgrade().is_some() && pending.0.upgrade().is_none());
+        contacts.cancel(|_| false);
     }
 }
