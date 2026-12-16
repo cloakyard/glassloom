@@ -371,6 +371,10 @@ cargo run --locked --manifest-path ports/linux/Cargo.toml --example touch_edit
 
 Repeat the [Wayland](../evidence/interaction/edit/linux/wayland-touch.json) or [X11](../evidence/interaction/edit/linux/x11-touch.json) study with `scripts/compare-touch-wayland --edit` or `scripts/compare-touch-x11 --edit`. The [AppKit](../evidence/interaction/touch/macos/touch.json) recording covers the initial contacts. The [Windows](../evidence/interaction/touch/windows/touch_edit/ranges.json) recording also covers handle drags and reversal.
 
+Pass `--mixed` to Trail notes to start with “A אבג B”. In a note, try a long Hebrew paragraph with an English word at the beginning of the next visual row. Left enters that word at its right edge. Arrow movement follows the painted letters even when a row begins in a different writing direction from the surrounding paragraph. Copying the selection returns the original text in document order.
+
+For a [repeatable check](research.md#wrapping-and-accessibility-in-mixed-text), run `scripts/compare-touch-wayland --direction` or `scripts/compare-touch-x11 --direction` on Linux. Each runs in an isolated session and writes JSON to standard output. Point `ATSPI_PYTHON` at a Python interpreter with PyGObject and the AT-SPI bindings if your default interpreter lacks them. On macOS and Windows, run `./scripts/prepare` after updating, then `cargo run --locked -p glassloom --example touch_edit -- --check-text` to exercise the platform text layout in a window.
+
 In plain fields and search, drag inside the field to select text, Shift-click to extend the selection, double-click for a word or triple-click for the line. Double-clicking masked text selects the whole value.
 
 Use Command–Z on Mac or Ctrl–Z elsewhere to undo. Add Shift to redo. Ctrl–Y also redoes on Linux and Windows. Consecutive typing and repeated deletions form groups. Undo restores replaced or deleted text and selects it. Editing after Undo discards the redo branch. See the [pointer and undo study](research.md#pointer-selection-and-undo).
@@ -379,9 +383,9 @@ Plain editors keep up to 100 groups and 1 MiB of inserted and removed text combi
 
 Linux fields and search shape text at 12 pt when GPUI resolves the default regular system font to DejaVu Sans. An explicit font family keeps the usual 13 pt size. Selection, caret placement and clicks all use the resulting glyph positions. The [width comparison](research.md#linux-field-typography) includes samples where the difference grew.
 
-On Linux, `GlassTextField` exposes plain text, caret and selection over AT-SPI. A client can change the caret or select a range. AT-SPI counts Unicode code points, while `selection_utf16()` counts UTF-16 units. The password field exposes its role and label without a readable text value.
+On Linux, `GlassTextField` exposes plain text, caret and selection over AT-SPI. A client can change the caret or select a range across changes in writing direction. AT-SPI counts Unicode code points, while `selection_utf16()` counts UTF-16 units. The password field exposes its role and label without a readable text value.
 
-On Windows, `GlassTextField` exposes the document, caret, selection and range rectangles through UI Automation’s Text pattern. A client can select a word or move by character. An ordinary typed key replaces the selected range and Ctrl–Z restores it. `GlassSecureField` exposes a named password control. Keep the prompts meaningful for both fields. [Windows text ranges](research.md#windows-text-ranges)
+On Windows, `GlassTextField` exposes the document, caret, selection and range rectangles through UI Automation’s Text pattern. A client can select a word or move by character. In mixed text, a single selection can return multiple rectangles. Read all of them when placing a highlight. An ordinary typed key replaces the selected range and Ctrl–Z restores it. `GlassSecureField` exposes a named password control. Keep the prompts meaningful for both fields. [Windows text ranges](research.md#windows-text-ranges)
 
 **Masked input is experimental.** Use synthetic values while evaluating it. The secure field paints one dot per grapheme, blocks Copy and Cut and declines platform text-range reads. It accepts Paste. The host can read the original with `expose_secret()`. Values live in ordinary memory without guaranteed erasure. OS secure keyboard entry, password manager support, input methods and screen reader disclosure still need work and testing.
 

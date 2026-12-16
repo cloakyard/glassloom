@@ -907,9 +907,21 @@ In “A אבג B” the first Hebrew letter sits to the right of the other two. 
 
 The first soft break in the long note fell at offset 48. A tap on the end of the first row and a tap at the start of the second row both returned 48. A Right or Left press crossed the break without consuming a letter. A query for the next character always returned the second row, even with the caret on the first. Cancelling a drag restored the original row.
 
-These checks use simulated Linux contacts and the platform’s shaped glyphs. For mixed text, Glassloom uses Unicode bidirectional levels to find each grapheme’s leading and trailing edges. It divides a shared ligature advance evenly among its graphemes. Check font-specific caret positions, direction changes within wrapped paragraphs and native input method windows on each desktop.
+These checks use simulated Linux contacts and the platform’s shaped glyphs. For mixed text, Glassloom uses Unicode bidirectional levels to find each grapheme’s leading and trailing edges. It divides a shared ligature advance evenly among its graphemes. Check font-specific caret positions and native input method windows on each desktop.
 
 The [Web consumer](../evidence/web/consumer.json) switches a text input and a text area to another document while composition is active. Simulated completion during blur and delayed completion both preserved the old document. The first replacement and undo in the new document restored its original selection. The same consumer simulates a smaller visual viewport, a shifted top edge and a keyboard rectangle over Search. In Chromium, Firefox and WebKit, the active end of a backward selection stayed visible. A long note scrolled inside the field and kept the formatting layer aligned. A keyboard beside the field, pinch zoom, blur and destruction left the surrounding panel in place. These checks do not measure hardware or candidate-window behavior.
+
+### Wrapping and accessibility in mixed text
+
+The [Trail notes check](../crates/glassloom/examples/touch_edit/check.rs) drives a real editor window with simulated pointer and keyboard events. It measures letter bounds through the input handler. In “A אבג B” three Left presses moved from offset 2 to 5 through the Hebrew letters. Three Right presses retraced the same screen positions.
+
+Before the fix, the first line of a repeated Hebrew phrase ended after one letter. The shaper returned glyphs in display order, so the suggested break offsets could decrease. The [wrapping code](../crates/glassloom/src/editor/document/wrap.rs) now fits graphemes in document order, prefers Unicode line breaks and reshapes the result to check the width. An oversized word can break between graphemes. The editor retains the paragraph direction across soft breaks without adding characters to the document.
+
+The [Wayland](../evidence/interaction/edit/linux/wayland-direction.json) and [X11](../evidence/interaction/edit/linux/x11-direction.json) runs agreed at all six scale settings. The 120-unit sample wrapped at UTF-16 offsets 48 and 96. A continuous sequence of 89 Hebrew letters with vowel marks wrapped at 74 and 148. Each mark stayed with its letter. The fractional scales moved the line origin by up to 0.67 pt. Relative caret distances agreed within 0.01 pt.
+
+In a [second paragraph](../crates/glassloom/examples/touch_edit/continuation.rs), the next row started with “ABCDEFG”. Left initially jumped over all seven letters. Entering the row at its first visible edge now lands beside G. The next Left passes G. Two Right presses return to the previous row. In the Arabic field, one arrow crossed lam and its vowel mark together. Backspace removed both and Undo restored them as one selection.
+
+The [AT-SPI client](../ports/linux/direction_access.py) set three selections and three carets in each configuration. Two selections crossed the change in writing direction. The full field stayed in logical order and the password remained protected. The [Windows client](../ports/windows/direction_access.py) requests six selections through UI Automation and compares the reported rectangles with each painted fragment. These checks cover text geometry and selection. Physical touch accuracy, spoken output and native editor comparisons remain open.
 
 ### Touch targets in playback settings
 
