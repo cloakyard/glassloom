@@ -108,7 +108,7 @@ impl fmt::Display for GlassDate {
 
 /// An inclusive interval with optional unavailable days. A reversed
 /// interval is empty. Changing availability never edits the host's value.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct GlassDateRange {
     range: RangeInclusive<GlassDate>,
     excluded: BTreeSet<GlassDate>,
