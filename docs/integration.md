@@ -2011,11 +2011,13 @@ Both sizes use the same selection and focus state. The default `Large` layout me
 
 Tab visits one day in the grid. Arrow keys move by day or week, skipping unavailable dates. Home and End go to the first and last available dates in the month. Page Up and Page Down change months. Hold Shift to change years. Space or Return commits the focused day. January 31 can page through February and back to a 31-day month without losing the preferred day.
 
+On `dev`, swipe horizontally across the day grid to page one month on release. Swipe left to advance in a left-to-right calendar and right to advance in a right-to-left calendar. This moves focus without changing the selection. Return to the starting point or add a second finger to cancel. Vertical motion scrolls the parent. Use `.swipe_to_page(false)` on either picker to leave both axes to the enclosing view.
+
 Pass `GlassCalendarLabels` to `.labels(...)` for translated month names, abbreviated headings, weekday labels and navigation actions. Supply weekdays in Sunday-first order, even with `.first_weekday(1)` for Monday. Use `.layout_direction(GlassLayoutDirection::RightToLeft)` to reverse the columns, arrows and horizontal keys together.
 
 The [Almanac example](../crates/glassloom/examples/almanac/scene.rs) uses `GlassMenu::toolbar_title` to change terms and `GlassHelpLink::new` to open a popover. Give Help a descriptive name such as “Calendar help” and track the opener’s focus so dismissal can return to it. [Compare calendar selections](research.md#calendar-selection-in-almanac) across the two sizes and SwiftUI.
 
-In a browser, try [Almanac](../site/src/pages/showcase/almanac.astro). Import `mountDatePicker` and `mountMultiDatePicker` from the Web package and load its `layout.css`. Supply civil dates as `YYYY-MM-DD` strings. Pass one `value` for arrival, or an `anchor` and an array of dates for sessions. Both expose `cursor` separately from `value`. Use `picker.layer(profile)` for each calendar in one shared surface. The [browser measurements](../evidence/web/almanac.json) compare the selected days with the desktop recordings.
+In a browser, try [Almanac](../site/src/pages/showcase/almanac.astro). Import `mountDatePicker` and `mountMultiDatePicker` from the Web package and load its `layout.css`. Supply civil dates as `YYYY-MM-DD` strings. Pass one `value` for arrival, or an `anchor` and an array of dates for sessions. Both expose `cursor` separately from `value`. Set `swipe: false` to leave horizontal gestures to the browser. Use `picker.layer(profile)` for each calendar in one shared surface. The [browser measurements](../evidence/web/almanac.json) compare the selected days with the desktop recordings.
 
 ## Add a segmented picker
 
