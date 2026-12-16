@@ -57,7 +57,7 @@ class Finger:
             raise ctypes.WinError(ctypes.get_last_error())
         return pid.value
 
-    def send(self, slot, flags, point=None):
+    def send(self, slot, flags, point=None, *, delay=.12):
         # Each frame includes the other contact at its last screen position.
         # The injection slots are zero-based. Windows assigns its own pointer IDs.
         positions = self.active.copy()
@@ -81,20 +81,20 @@ class Finger:
         elif flags & UP:
             del positions[slot]
         self.active = positions
-        time.sleep(.12)
+        time.sleep(delay)
 
-    def move(self, x, y, slot=0):
+    def move(self, x, y, slot=0, *, delay=.12):
         # GPUI's simulated DPI changes leave the desktop at 96 DPI.
         point = w.POINT(x, y)
         if not self.user.ClientToScreen(self.hwnd, ctypes.byref(point)):
             raise ctypes.WinError(ctypes.get_last_error())
         phase = UPDATE if slot in self.active else DOWN
-        self.send(slot, phase | IN_RANGE | IN_CONTACT, point)
+        self.send(slot, phase | IN_RANGE | IN_CONTACT, point, delay=delay)
 
-    def release(self, cancel=False, slot=0):
+    def release(self, cancel=False, slot=0, *, delay=.12):
         if slot in self.active:
             # An UP must repeat the last screen position exactly.
-            self.send(slot, UP | (CANCELLED if cancel else 0), self.active[slot])
+            self.send(slot, UP | (CANCELLED if cancel else 0), self.active[slot], delay=delay)
 
     def cancel_all(self):
         if self.active:

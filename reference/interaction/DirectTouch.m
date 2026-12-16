@@ -103,7 +103,22 @@ static void record(NSView *view) {
 
 static void perform(NSView *view, NSArray *step) {
     NSString *action = step[0];
-    if ([action isEqual:@"hold"]) return;
+    if ([action isEqual:@"hold"] || [action isEqual:@"still"]) return;
+    if ([action isEqual:@"fling"] || [action isEqual:@"catch"]) {
+        // Group both moves and the lift before the next AX snapshot.
+        NSInteger y = [step[2] integerValue], dy = [step[3] integerValue];
+        perform(view, @[@"down", step[1], @(y)]);
+        for (int i = 1; i <= 2; i++) {
+            [NSThread sleepForTimeInterval:0.016];
+            perform(view, @[@"move", step[1], @(y + i*dy)]);
+        }
+        perform(view, @[@"up", step[1], @(y + 2*dy)]);
+        if ([action isEqual:@"catch"]) {
+            perform(view, @[@"down", @115, @167]);
+            perform(view, @[@"up", @115, @167]);
+        }
+        return;
+    }
     if ([action isEqual:@"resize"]) {
         [view.window setContentSize:NSMakeSize([step[1] doubleValue], [step[2] doubleValue])];
         return;
@@ -161,7 +176,9 @@ static void advance(size_t index) {
     printf("sample %zu\n", index);
     fflush(stdout);
     perform(view, steps[index]);
-    int64_t delay = [steps[index][0] isEqual:@"hold"] ? 600 : 200;
+    NSString *action = steps[index][0];
+    int64_t delay = [action isEqual:@"hold"] || [action isEqual:@"still"] ? 600 : 200;
+    if ([action isEqual:@"fling"]) delay = 1400;
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, delay * NSEC_PER_MSEC),
                    dispatch_get_main_queue(), ^{ advance(index + 1); });
 }

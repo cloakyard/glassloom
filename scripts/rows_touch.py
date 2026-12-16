@@ -14,6 +14,7 @@ class State:
     reversed: bool = False
     compact: bool = False
     scrolled: bool = False
+    coast: str = ""
     width: int = 201
     menu: str = ""
     # The cursor can be on a deselected row. Ordinary taps select just the cursor.
@@ -32,7 +33,7 @@ def drift(x, y, dx=0, dy=6):
     return [("down", x, y), ("move", x+dx, y+dy), ("up", x+dx, y+dy)]
 
 
-def gestures():
+def gestures(*, desktop=False):
     s = State()
     yield [("initial",)], s
     yield tap(85, 33), s  # A section heading
@@ -126,9 +127,23 @@ def gestures():
            ("up", 467, 31)], s, "rows clip 4 true seconds-desc"
 
 
-def samples():
+    if desktop:
+        # Each short burst travels only 160 pt under the finger. Reaching
+        # either end requires movement after release. Catch the second fling
+        # over Station 03, then make sure a later deliberate tap still works.
+        s = replace(s, scrolled=False, coast="bottom")
+        yield [("fling", 340, 240, -80)], s
+        s = replace(s, coast="caught")
+        yield [("catch", 340, 80, 80)], s
+        yield [("still", 0, 0)], s
+        s = replace(s, coast="")
+        yield [("fling", 340, 80, 80)], s
+        yield tap(115, 167), replace(s, station=3), "rows station 3 true"
+
+
+def samples(*, desktop=False):
     prior = State()
-    for events, expected, *callbacks in gestures():
+    for events, expected, *callbacks in gestures(desktop=desktop):
         for event in events[:-1]:
             if event[0] == "hold" and expected.menu:
                 prior = expected
@@ -175,6 +190,14 @@ def verify(stage, nodes, expected, *, windows=False):
                 ids = [3, 1, 2, 4]
             elif expected.reversed:
                 ids = [20, 19, 18, 17]
+            elif expected.coast == "bottom":
+                ids = [17, 18, 19, 20]
+            elif expected.coast == "caught":
+                # The exact number of frames before the catch is variable.
+                first = int(visible[0].split()[1])
+                if not 6 <= first <= 13:
+                    raise ValueError((stage, "catch missed the moving table", visible))
+                ids = range(first, first + 4)
             elif expected.scrolled:
                 ids = [3, 4, 5, 6]
         names = [f"{prefix} {i:02}" for i in ids]

@@ -195,7 +195,21 @@ def sequence(exe, out, events, title, witnesses=()):
             for index, (event, *_) in enumerate(events[1:], 1):
                 action, x, y, *contact = event
                 slot = contact[0] - 1 if contact else 0
-                if action == "hold":
+                if action in ("fling", "catch", "still"):
+                    if action == "still":
+                        time.sleep(.6)
+                    else:
+                        for i in range(3):
+                            finger.move(x, y + i*contact[0], delay=.016)
+                        finger.release(delay=.016)
+                        if action == "catch":
+                            finger.move(115, 167)
+                            finger.release()
+                        else:
+                            time.sleep(1.4)
+                    if capture(f"release-{index}", title, 1, witness_pixels=witnesses) != hwnd:
+                        raise RuntimeError("Touch target changed during replay")
+                elif action == "hold":
                     # Keep the contact stationary across the 500 ms deadline.
                     for _ in range(5):
                         finger.move(x, y, slot=slot)
@@ -216,7 +230,7 @@ def menu(exe, out):
 
 
 def rows(exe, out):
-    sequence(exe, out, list(rows_touch.samples()), "Field recordings", [((4, 4), (242, 244, 245))])
+    sequence(exe, out, list(rows_touch.samples(desktop=True)), "Field recordings", [((4, 4), (242, 244, 245))])
     frames = json.loads((out/"observations.json").read_text())["states"]
     history = {}
     for frame in frames:

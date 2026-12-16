@@ -117,7 +117,7 @@ SPLITS = [
 
 MENU = json.loads((ROOT / "reference/interaction/menu-touch.json").read_text())
 STUDIES = {"ranges": RANGES, "switch": SWITCH, "splits": SPLITS, "menu": MENU,
-           "calendar": list(calendar_touch.samples()), "rows": list(rows_touch.samples())}
+           "calendar": list(calendar_touch.samples()), "rows": list(rows_touch.samples(desktop=True))}
 
 
 def parse_log(name, steps, lines):
@@ -159,6 +159,8 @@ def verify(name, frames):
         nodes = frame["accessibility"]
         if name == "rows":
             rows_touch.verify(index, nodes, value)
+            if action[0] == "still" and nodes != frames[index-1]["accessibility"]:
+                raise ValueError((name, index, "scroll continued after catch", nodes))
             continue
         if name == "calendar":
             calendar_touch.verify(index, nodes, value)
@@ -220,9 +222,10 @@ def main():
             path = OUT / f"{name}.log"
             actions = [step[0] for step in steps[1:]]
             sequence = json.dumps(actions)
-            # DirectTouch.m waits 200 ms per event and 600 ms per hold.
+            # Allow the extra travel time in the fast scrolling study.
             # Budget separately for startup, rendering and AX snapshots.
-            delay = sum(0.6 if action[0] == "hold" else 0.2 for action in actions)
+            delay = sum({"hold": 0.6, "still": 0.6, "fling": 1.4}.get(action[0], 0.2)
+                        for action in actions)
             timeout = max(35, 20 + delay)
             with path.open("w") as log:
                 subprocess.run([f"target/debug/examples/{name}", "--study"], stdout=log, timeout=timeout,

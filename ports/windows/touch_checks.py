@@ -147,6 +147,8 @@ def verify_collection(folder, gestures, check):
         index += len(events)
         stage = "initial" if index == 1 else f"release-{index - 1}"
         check(stage, states[stage], expected)
+        if events[0][0] == "still" and states[stage] != states[f"release-{index-2}"]:
+            raise ValueError((stage, "scroll continued after catch", states[stage]))
         commands.extend(callbacks)
     log = (folder/"app.log").read_text().splitlines()
     actual = [line for line in log if line.startswith(name + " ")]
@@ -156,7 +158,7 @@ def verify_collection(folder, gestures, check):
 
 def verify(root):
     verify_collection(root/"calendar", calendar_touch.GESTURES, calendar_touch.verify)
-    verify_collection(root/"rows", list(rows_touch.gestures()),
+    verify_collection(root/"rows", list(rows_touch.gestures(desktop=True)),
                       lambda stage, state, expected: rows_touch.verify(stage, state, expected, windows=True))
     verify_menu(root/"menu")
     for name, stages, check, data, prefix, events in (
