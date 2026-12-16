@@ -1,6 +1,7 @@
 // Public routes for the evidence and examples linked from repository Markdown.
 export function readingLinks(html) {
   return html
+    .replaceAll('href="../evidence/interaction/splits/linux/x11-touch.json"', 'href="/source/x11-touch.txt"')
     .replaceAll('href="../evidence/interaction/splits/linux/wayland-touch.json"', 'href="/source/wayland-touch.txt"')
     .replaceAll('href="../evidence/web/touch.json"', 'href="/source/web-touch.txt"')
     .replaceAll('href="../site/src/pages/showcase/studio.astro"', 'href="/showcase/studio/"')

@@ -102,18 +102,20 @@ Run `python3 scripts/progress.py --remaining Web --tier must` to review the high
 
 ## Touch support across platforms
 
-**Direct touchscreen support is planned for all interactive components on every platform.** Start with buttons, sliders, menus, calendars and the Music library. Use the input source of each event so people can switch between touch, pen, mouse and keyboard without losing focus or selection. Avoid choosing an input mode by device model, screen width or operating system.
+**Direct touchscreen support is planned for all interactive components on every platform.** Start with buttons, sliders, switches, menus, calendars and the Music library. Use the input source of each event so people can switch between touch, pen, mouse and keyboard without losing focus or selection. Avoid choosing an input mode by device model, screen width or operating system.
 
 Route each contact through the shared input layer with a stable identity, position, phase and cancellation path. Keep the visual shape and the touch target independently adjustable. A touch followed by a synthesized mouse event must trigger only one action.
 
 | Platform | Input and device coverage |
 | --- | --- |
 | macOS | Verify direct screen taps, drags and multiple contacts where the device and AppKit expose them. Trackpad taps, gestures and momentum require a separate recording. |
-| Windows | Exercise touchscreen input on a tablet and a convertible, including switching between touch, pen and mouse. |
-| Linux | Verify contact delivery from a Wayland compositor on hardware, including seat removal and moving between displays. Add the X11 input path and repeat the same checks. |
+| Windows | Add direct pointer handling to the desktop GPUI port. Check capture loss, touch-to-mouse promotion and switching between touch, pen and mouse on a tablet and a convertible. |
+| Linux | Verify direct device delivery on Wayland and X11 hardware, including hotplug, seat removal and moving between displays. Check long presses, mixed input and accessible feedback. |
 | Web | Exercise Pointer Events in iOS and iPadOS Safari, Android Chrome and desktop browsers with touchscreens. Preserve native page scrolling, pinch zoom and text selection. |
 
-The Linux preview now listens for Wayland touchscreen contacts. The [Wayland replay](../evidence/interaction/splits/linux/wayland-touch.json) feeds simulated contacts through the same mapper into a GPUI window at 1× and 2×. It checks a button tap, slider rollback, an app replacing a live value, both splitter axes, parent scrolling, mouse cancellation and keyboard resizing. Run `scripts/compare-touch-wayland` with Sway and a working Vulkan device. The replay starts after the compositor boundary. Test real device delivery, long presses and mixed input on hardware before marking this path verified.
+The Linux preview now handles touchscreen contacts on Wayland and XInput 2.2 or newer. Sliders, switches and splitters share directional drag recognition. The [Wayland replay](../evidence/interaction/splits/linux/wayland-touch.json) runs at 1× and 2×. The [X11 replay](../evidence/interaction/splits/linux/x11-touch.json) also runs at 1.25× and 1.5×. All six runs agree on 30 steps covering button taps, switch reversals and interruptions, slider rollback and app updates, both splitter axes, parent scrolling, mouse cancellation and keyboard resizing.
+
+Run `scripts/compare-touch-wayland` with Sway or `scripts/compare-touch-x11` with Xvfb. Both need a working Vulkan device. The tests use focused GPUI windows and simulated contacts. Xvfb also checks that the server accepts the touch event mask alongside the existing pointer subscription. Delivery from a physical touchscreen remains open.
 
 The [browser touch replay](../evidence/web/touch.json) covers range previews and cancellation, month swipes, taps outside the visible date marker and switching menu input between touch, keyboard and mouse. It also checks touch resizing in split panes, an inspector and a table, including mirrored columns and interrupted drags. Chromium also checks native page scrolling, a second contact and a tap immediately after a swipe. These checks use browser emulation. Direct screen input and assistive announcements on hardware remain open.
 
