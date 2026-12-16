@@ -335,7 +335,7 @@ impl RenderOnce for GlassSplitView {
                 },
             )
             .when(focused, |el| el.bg(rgba(0x007aff66)));
-        #[cfg(gpui_accesskit)]
+        #[cfg(any(gpui_accesskit, target_os = "windows"))]
         let handle = {
             use crate::touch::{self, Capture, Drag};
             use gpui::{HitboxBehavior, size};

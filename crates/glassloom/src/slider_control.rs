@@ -277,7 +277,7 @@ impl RenderOnce for GlassSlider {
         let track = self
             .track
             .unwrap_or_else(|| rgba(if dark { 0xffffff38 } else { 0x00000024 }).into());
-        #[cfg(gpui_accesskit)]
+        #[cfg(any(gpui_accesskit, target_os = "windows"))]
         let touch_change = self.change.clone();
         let change = self.change;
         let target = state.downgrade();
@@ -316,11 +316,11 @@ impl RenderOnce for GlassSlider {
         let drag = adjust.clone();
         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
         let peer_spec = (self.label, focus.clone(), adjust.clone());
-        #[cfg(gpui_accesskit)]
+        #[cfg(any(gpui_accesskit, target_os = "windows"))]
         let touch_focus = focus.clone();
         let face = canvas(
             |_bounds, _window, _| {
-                #[cfg(gpui_accesskit)]
+                #[cfg(any(gpui_accesskit, target_os = "windows"))]
                 _window.insert_hitbox(_bounds, gpui::HitboxBehavior::Normal)
             },
             move |bounds: Bounds<Pixels>, _hitbox, w, _cx| {
@@ -397,7 +397,7 @@ impl RenderOnce for GlassSlider {
                     });
                 }
                 if !disabled {
-                    #[cfg(gpui_accesskit)]
+                    #[cfg(any(gpui_accesskit, target_os = "windows"))]
                     {
                         use crate::touch::{self, Capture, Drag};
                         let update = drag.clone();
