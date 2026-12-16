@@ -218,9 +218,14 @@ def main():
             subprocess.run(["cargo", "rustc", "--locked", "-p", "glassloom", "--example",
                             name, "--", "-C", f"link-arg={obj}"], check=True)
             path = OUT / f"{name}.log"
-            sequence = json.dumps([step[0] for step in steps[1:]])
+            actions = [step[0] for step in steps[1:]]
+            sequence = json.dumps(actions)
+            # DirectTouch.m waits 200 ms per event and 600 ms per hold.
+            # Budget separately for startup, rendering and AX snapshots.
+            delay = sum(0.6 if action[0] == "hold" else 0.2 for action in actions)
+            timeout = max(35, 20 + delay)
             with path.open("w") as log:
-                subprocess.run([f"target/debug/examples/{name}", "--study"], stdout=log, timeout=35,
+                subprocess.run([f"target/debug/examples/{name}", "--study"], stdout=log, timeout=timeout,
                                env=dict(os.environ, GLASSLOOM_APPKIT_REPLAY=sequence), check=True)
             studies[name] = parse_log(name, steps, path.read_text().splitlines())
             verify(name, studies[name])
