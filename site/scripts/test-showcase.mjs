@@ -3646,7 +3646,7 @@ async function checkShowcase(page) {
 for (const engine of [chromium, webkit, firefox]) {
   const browser = await engine.launch({ timeout: 25000 });
   try {
-    const page = await browser.newPage({ reducedMotion: "reduce" });
+    const page = await browser.newPage({ baseURL: origin, reducedMotion: "reduce" });
     page.setDefaultTimeout(10000);
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
