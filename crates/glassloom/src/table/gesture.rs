@@ -291,7 +291,7 @@ impl View {
                 }
                 w.on_mouse_event(move |e: &gpui::TouchDragEvent, phase, w, cx| {
                     if phase.bubble()
-                        && e.phase == gpui::TouchPhase::Started
+                        && matches!(e.phase, gpui::TouchPhase::Started)
                         && view.live.read(cx).drag.is_none()
                         && hit.is_hovered_at(e.start_position, w)
                         && view
@@ -475,7 +475,13 @@ impl View {
                     match e.phase {
                         TouchPhase::Started => return,
                         TouchPhase::Moved | TouchPhase::Ended => {
-                            touch.drag(e.position, bounds, e.phase == TouchPhase::Ended, w, cx);
+                            touch.drag(
+                                e.position,
+                                bounds,
+                                matches!(e.phase, TouchPhase::Ended),
+                                w,
+                                cx,
+                            );
                         }
                         TouchPhase::Cancelled => touch.cancel_drag(w, cx),
                     }
