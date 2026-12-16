@@ -77,15 +77,112 @@
         "compact": {
           "iou": 0.97416
         },
+        "board": {
+          "offsets_pt": [
+            -40,
+            -20,
+            0,
+            20,
+            40,
+            -40
+          ],
+          "restored": true,
+          "continuous": {
+            "positions": {
+              "interior": 4.886,
+              "rim": 12.006
+            },
+            "changes": {
+              "interior": 5.367,
+              "rim": 10.03
+            },
+            "stationary": {
+              "48": {
+                "interior": 1.198,
+                "rim": 5.892
+              },
+              "153": {
+                "interior": 3.076,
+                "rim": 7.341
+              },
+              "229": {
+                "interior": 7.405,
+                "rim": 9.131
+              }
+            }
+          },
+          "circular": {
+            "positions": {
+              "interior": 5.008,
+              "rim": 13.129
+            },
+            "changes": {
+              "interior": 5.362,
+              "rim": 10.623
+            },
+            "stationary": {
+              "48": {
+                "interior": 1.527,
+                "rim": 6.765
+              },
+              "153": {
+                "interior": 5.382,
+                "rim": 10.644
+              },
+              "229": {
+                "interior": 9.988,
+                "rim": 10.106
+              }
+            }
+          }
+        },
+        "lighting": {
+          "default": {
+            "all": 9.04,
+            "compactBlue": 11.544
+          },
+          "rim-50": {
+            "all": 12.217,
+            "compactBlue": 9.484
+          },
+          "rim-150": {
+            "all": 11.055,
+            "compactBlue": 16.051
+          },
+          "highlight-50": {
+            "all": 8.793,
+            "compactBlue": 9.06
+          },
+          "highlight-150": {
+            "all": 13.822,
+            "compactBlue": 16.699
+          },
+          "halo-50": {
+            "all": 9.853,
+            "compactBlue": 11.36
+          },
+          "halo-150": {
+            "all": 10.065,
+            "compactBlue": 12.416
+          }
+        },
         "shift": {
           "interior": 4.844,
           "rim": 12.441,
-          "change": 5.793
+          "change": 5.793,
+          "onBoard": {
+            "interior": 4.844,
+            "rim": 12.441
+          }
         },
         "control": {
           "interior": 4.911,
           "rim": 10.472,
-          "change": 5.631
+          "change": 5.631,
+          "onBoard": {
+            "interior": 4.911,
+            "rim": 10.472
+          }
         }
       },
       "webgl-dark-2": {
@@ -107,15 +204,112 @@
         "compact": {
           "iou": 0.97947
         },
+        "board": {
+          "offsets_pt": [
+            -40,
+            -20,
+            0,
+            20,
+            40,
+            -40
+          ],
+          "restored": true,
+          "continuous": {
+            "positions": {
+              "interior": 4.86,
+              "rim": 10.706
+            },
+            "changes": {
+              "interior": 5.331,
+              "rim": 10.169
+            },
+            "stationary": {
+              "48": {
+                "interior": 1.16,
+                "rim": 5.583
+              },
+              "153": {
+                "interior": 3.063,
+                "rim": 7.537
+              },
+              "229": {
+                "interior": 7.415,
+                "rim": 8.986
+              }
+            }
+          },
+          "circular": {
+            "positions": {
+              "interior": 4.988,
+              "rim": 12.732
+            },
+            "changes": {
+              "interior": 5.33,
+              "rim": 10.543
+            },
+            "stationary": {
+              "48": {
+                "interior": 1.513,
+                "rim": 6.393
+              },
+              "153": {
+                "interior": 5.359,
+                "rim": 10.642
+              },
+              "229": {
+                "interior": 9.988,
+                "rim": 8.82
+              }
+            }
+          }
+        },
+        "lighting": {
+          "default": {
+            "all": 8.041,
+            "compactBlue": 11.495
+          },
+          "rim-50": {
+            "all": 10.033,
+            "compactBlue": 9.783
+          },
+          "rim-150": {
+            "all": 13.664,
+            "compactBlue": 17.197
+          },
+          "highlight-50": {
+            "all": 8.25,
+            "compactBlue": 8.852
+          },
+          "highlight-150": {
+            "all": 12.629,
+            "compactBlue": 17.568
+          },
+          "halo-50": {
+            "all": 8.835,
+            "compactBlue": 11.201
+          },
+          "halo-150": {
+            "all": 9.275,
+            "compactBlue": 12.503
+          }
+        },
         "shift": {
           "interior": 4.826,
           "rim": 11.807,
-          "change": 5.771
+          "change": 5.771,
+          "onBoard": {
+            "interior": 4.826,
+            "rim": 11.807
+          }
         },
         "control": {
           "interior": 4.894,
           "rim": 9.195,
-          "change": 5.61
+          "change": 5.61,
+          "onBoard": {
+            "interior": 4.894,
+            "rim": 9.195
+          }
         }
       },
       "webgl-light-1": {
@@ -137,15 +331,112 @@
         "compact": {
           "iou": 0.98747
         },
+        "board": {
+          "offsets_pt": [
+            -40,
+            -20,
+            0,
+            20,
+            40,
+            -40
+          ],
+          "restored": true,
+          "continuous": {
+            "positions": {
+              "interior": 5.539,
+              "rim": 13.037
+            },
+            "changes": {
+              "interior": 5.178,
+              "rim": 9.379
+            },
+            "stationary": {
+              "48": {
+                "interior": 0.958,
+                "rim": 7.81
+              },
+              "153": {
+                "interior": 1.175,
+                "rim": 9.219
+              },
+              "229": {
+                "interior": 2.868,
+                "rim": 6.01
+              }
+            }
+          },
+          "circular": {
+            "positions": {
+              "interior": 6.009,
+              "rim": 14.549
+            },
+            "changes": {
+              "interior": 5.02,
+              "rim": 10.844
+            },
+            "stationary": {
+              "48": {
+                "interior": 5.376,
+                "rim": 18.287
+              },
+              "153": {
+                "interior": 5.114,
+                "rim": 8.616
+              },
+              "229": {
+                "interior": 7.49,
+                "rim": 5.654
+              }
+            }
+          }
+        },
+        "lighting": {
+          "default": {
+            "all": 9.373,
+            "compactBlue": 11.951
+          },
+          "rim-50": {
+            "all": 12.499,
+            "compactBlue": 12.013
+          },
+          "rim-150": {
+            "all": 10.645,
+            "compactBlue": 14.756
+          },
+          "highlight-50": {
+            "all": 10.099,
+            "compactBlue": 11.854
+          },
+          "highlight-150": {
+            "all": 10.621,
+            "compactBlue": 13.28
+          },
+          "halo-50": {
+            "all": 9.767,
+            "compactBlue": 12.344
+          },
+          "halo-150": {
+            "all": 9.52,
+            "compactBlue": 11.875
+          }
+        },
         "shift": {
           "interior": 6.458,
           "rim": 15.053,
-          "change": 7.008
+          "change": 7.008,
+          "onBoard": {
+            "interior": 6.458,
+            "rim": 15.053
+          }
         },
         "control": {
           "interior": 6.234,
           "rim": 12.954,
-          "change": 6.51
+          "change": 6.51,
+          "onBoard": {
+            "interior": 6.234,
+            "rim": 12.954
+          }
         }
       },
       "webgl-light-2": {
@@ -167,15 +458,112 @@
         "compact": {
           "iou": 0.9936
         },
+        "board": {
+          "offsets_pt": [
+            -40,
+            -20,
+            0,
+            20,
+            40,
+            -40
+          ],
+          "restored": true,
+          "continuous": {
+            "positions": {
+              "interior": 5.526,
+              "rim": 10.782
+            },
+            "changes": {
+              "interior": 5.153,
+              "rim": 9.47
+            },
+            "stationary": {
+              "48": {
+                "interior": 0.958,
+                "rim": 5.68
+              },
+              "153": {
+                "interior": 1.152,
+                "rim": 6.916
+              },
+              "229": {
+                "interior": 2.871,
+                "rim": 4.035
+              }
+            }
+          },
+          "circular": {
+            "positions": {
+              "interior": 5.995,
+              "rim": 14.112
+            },
+            "changes": {
+              "interior": 4.999,
+              "rim": 10.7
+            },
+            "stationary": {
+              "48": {
+                "interior": 5.367,
+                "rim": 18.833
+              },
+              "153": {
+                "interior": 5.119,
+                "rim": 8.45
+              },
+              "229": {
+                "interior": 7.483,
+                "rim": 5.599
+              }
+            }
+          }
+        },
+        "lighting": {
+          "default": {
+            "all": 7.048,
+            "compactBlue": 9.438
+          },
+          "rim-50": {
+            "all": 8.862,
+            "compactBlue": 9.75
+          },
+          "rim-150": {
+            "all": 10.27,
+            "compactBlue": 12.873
+          },
+          "highlight-50": {
+            "all": 7.969,
+            "compactBlue": 8.371
+          },
+          "highlight-150": {
+            "all": 9.135,
+            "compactBlue": 11.656
+          },
+          "halo-50": {
+            "all": 7.409,
+            "compactBlue": 9.782
+          },
+          "halo-150": {
+            "all": 7.229,
+            "compactBlue": 9.424
+          }
+        },
         "shift": {
           "interior": 6.462,
           "rim": 12.592,
-          "change": 7.012
+          "change": 7.012,
+          "onBoard": {
+            "interior": 6.462,
+            "rim": 12.592
+          }
         },
         "control": {
           "interior": 6.237,
           "rim": 12.106,
-          "change": 6.516
+          "change": 6.516,
+          "onBoard": {
+            "interior": 6.236,
+            "rim": 12.106
+          }
         }
       },
       "webgpu-dark-1": {
@@ -197,15 +585,112 @@
         "compact": {
           "iou": 0.97416
         },
+        "board": {
+          "offsets_pt": [
+            -40,
+            -20,
+            0,
+            20,
+            40,
+            -40
+          ],
+          "restored": true,
+          "continuous": {
+            "positions": {
+              "interior": 4.886,
+              "rim": 12.006
+            },
+            "changes": {
+              "interior": 5.367,
+              "rim": 10.03
+            },
+            "stationary": {
+              "48": {
+                "interior": 1.198,
+                "rim": 5.892
+              },
+              "153": {
+                "interior": 3.076,
+                "rim": 7.341
+              },
+              "229": {
+                "interior": 7.405,
+                "rim": 9.131
+              }
+            }
+          },
+          "circular": {
+            "positions": {
+              "interior": 5.008,
+              "rim": 13.129
+            },
+            "changes": {
+              "interior": 5.362,
+              "rim": 10.623
+            },
+            "stationary": {
+              "48": {
+                "interior": 1.527,
+                "rim": 6.765
+              },
+              "153": {
+                "interior": 5.382,
+                "rim": 10.644
+              },
+              "229": {
+                "interior": 9.988,
+                "rim": 10.106
+              }
+            }
+          }
+        },
+        "lighting": {
+          "default": {
+            "all": 9.04,
+            "compactBlue": 11.544
+          },
+          "rim-50": {
+            "all": 12.217,
+            "compactBlue": 9.484
+          },
+          "rim-150": {
+            "all": 11.055,
+            "compactBlue": 16.051
+          },
+          "highlight-50": {
+            "all": 8.793,
+            "compactBlue": 9.06
+          },
+          "highlight-150": {
+            "all": 13.822,
+            "compactBlue": 16.699
+          },
+          "halo-50": {
+            "all": 9.853,
+            "compactBlue": 11.36
+          },
+          "halo-150": {
+            "all": 10.065,
+            "compactBlue": 12.416
+          }
+        },
         "shift": {
           "interior": 4.844,
           "rim": 12.441,
-          "change": 5.793
+          "change": 5.793,
+          "onBoard": {
+            "interior": 4.844,
+            "rim": 12.441
+          }
         },
         "control": {
           "interior": 4.911,
           "rim": 10.472,
-          "change": 5.631
+          "change": 5.631,
+          "onBoard": {
+            "interior": 4.911,
+            "rim": 10.472
+          }
         }
       },
       "webgpu-dark-2": {
@@ -227,15 +712,112 @@
         "compact": {
           "iou": 0.97947
         },
+        "board": {
+          "offsets_pt": [
+            -40,
+            -20,
+            0,
+            20,
+            40,
+            -40
+          ],
+          "restored": true,
+          "continuous": {
+            "positions": {
+              "interior": 4.86,
+              "rim": 10.706
+            },
+            "changes": {
+              "interior": 5.331,
+              "rim": 10.169
+            },
+            "stationary": {
+              "48": {
+                "interior": 1.16,
+                "rim": 5.583
+              },
+              "153": {
+                "interior": 3.063,
+                "rim": 7.537
+              },
+              "229": {
+                "interior": 7.415,
+                "rim": 8.986
+              }
+            }
+          },
+          "circular": {
+            "positions": {
+              "interior": 4.988,
+              "rim": 12.732
+            },
+            "changes": {
+              "interior": 5.33,
+              "rim": 10.543
+            },
+            "stationary": {
+              "48": {
+                "interior": 1.513,
+                "rim": 6.393
+              },
+              "153": {
+                "interior": 5.359,
+                "rim": 10.642
+              },
+              "229": {
+                "interior": 9.988,
+                "rim": 8.82
+              }
+            }
+          }
+        },
+        "lighting": {
+          "default": {
+            "all": 8.041,
+            "compactBlue": 11.495
+          },
+          "rim-50": {
+            "all": 10.033,
+            "compactBlue": 9.783
+          },
+          "rim-150": {
+            "all": 13.664,
+            "compactBlue": 17.197
+          },
+          "highlight-50": {
+            "all": 8.25,
+            "compactBlue": 8.852
+          },
+          "highlight-150": {
+            "all": 12.629,
+            "compactBlue": 17.568
+          },
+          "halo-50": {
+            "all": 8.835,
+            "compactBlue": 11.201
+          },
+          "halo-150": {
+            "all": 9.275,
+            "compactBlue": 12.503
+          }
+        },
         "shift": {
           "interior": 4.826,
           "rim": 11.807,
-          "change": 5.771
+          "change": 5.771,
+          "onBoard": {
+            "interior": 4.826,
+            "rim": 11.807
+          }
         },
         "control": {
           "interior": 4.894,
           "rim": 9.195,
-          "change": 5.61
+          "change": 5.61,
+          "onBoard": {
+            "interior": 4.894,
+            "rim": 9.195
+          }
         }
       },
       "webgpu-light-1": {
@@ -257,15 +839,112 @@
         "compact": {
           "iou": 0.98747
         },
+        "board": {
+          "offsets_pt": [
+            -40,
+            -20,
+            0,
+            20,
+            40,
+            -40
+          ],
+          "restored": true,
+          "continuous": {
+            "positions": {
+              "interior": 5.539,
+              "rim": 13.037
+            },
+            "changes": {
+              "interior": 5.178,
+              "rim": 9.379
+            },
+            "stationary": {
+              "48": {
+                "interior": 0.958,
+                "rim": 7.81
+              },
+              "153": {
+                "interior": 1.175,
+                "rim": 9.219
+              },
+              "229": {
+                "interior": 2.868,
+                "rim": 6.01
+              }
+            }
+          },
+          "circular": {
+            "positions": {
+              "interior": 6.009,
+              "rim": 14.549
+            },
+            "changes": {
+              "interior": 5.02,
+              "rim": 10.844
+            },
+            "stationary": {
+              "48": {
+                "interior": 5.376,
+                "rim": 18.287
+              },
+              "153": {
+                "interior": 5.114,
+                "rim": 8.616
+              },
+              "229": {
+                "interior": 7.49,
+                "rim": 5.654
+              }
+            }
+          }
+        },
+        "lighting": {
+          "default": {
+            "all": 9.373,
+            "compactBlue": 11.951
+          },
+          "rim-50": {
+            "all": 12.499,
+            "compactBlue": 12.013
+          },
+          "rim-150": {
+            "all": 10.645,
+            "compactBlue": 14.756
+          },
+          "highlight-50": {
+            "all": 10.099,
+            "compactBlue": 11.854
+          },
+          "highlight-150": {
+            "all": 10.621,
+            "compactBlue": 13.28
+          },
+          "halo-50": {
+            "all": 9.767,
+            "compactBlue": 12.344
+          },
+          "halo-150": {
+            "all": 9.52,
+            "compactBlue": 11.875
+          }
+        },
         "shift": {
           "interior": 6.458,
           "rim": 15.053,
-          "change": 7.008
+          "change": 7.008,
+          "onBoard": {
+            "interior": 6.458,
+            "rim": 15.053
+          }
         },
         "control": {
           "interior": 6.234,
           "rim": 12.954,
-          "change": 6.51
+          "change": 6.51,
+          "onBoard": {
+            "interior": 6.234,
+            "rim": 12.954
+          }
         }
       },
       "webgpu-light-2": {
@@ -287,15 +966,112 @@
         "compact": {
           "iou": 0.9936
         },
+        "board": {
+          "offsets_pt": [
+            -40,
+            -20,
+            0,
+            20,
+            40,
+            -40
+          ],
+          "restored": true,
+          "continuous": {
+            "positions": {
+              "interior": 5.526,
+              "rim": 10.782
+            },
+            "changes": {
+              "interior": 5.153,
+              "rim": 9.47
+            },
+            "stationary": {
+              "48": {
+                "interior": 0.958,
+                "rim": 5.68
+              },
+              "153": {
+                "interior": 1.152,
+                "rim": 6.916
+              },
+              "229": {
+                "interior": 2.871,
+                "rim": 4.035
+              }
+            }
+          },
+          "circular": {
+            "positions": {
+              "interior": 5.995,
+              "rim": 14.112
+            },
+            "changes": {
+              "interior": 4.999,
+              "rim": 10.7
+            },
+            "stationary": {
+              "48": {
+                "interior": 5.367,
+                "rim": 18.833
+              },
+              "153": {
+                "interior": 5.119,
+                "rim": 8.45
+              },
+              "229": {
+                "interior": 7.483,
+                "rim": 5.599
+              }
+            }
+          }
+        },
+        "lighting": {
+          "default": {
+            "all": 7.048,
+            "compactBlue": 9.438
+          },
+          "rim-50": {
+            "all": 8.862,
+            "compactBlue": 9.75
+          },
+          "rim-150": {
+            "all": 10.27,
+            "compactBlue": 12.873
+          },
+          "highlight-50": {
+            "all": 7.969,
+            "compactBlue": 8.371
+          },
+          "highlight-150": {
+            "all": 9.135,
+            "compactBlue": 11.656
+          },
+          "halo-50": {
+            "all": 7.409,
+            "compactBlue": 9.782
+          },
+          "halo-150": {
+            "all": 7.229,
+            "compactBlue": 9.424
+          }
+        },
         "shift": {
           "interior": 6.462,
           "rim": 12.592,
-          "change": 7.012
+          "change": 7.012,
+          "onBoard": {
+            "interior": 6.462,
+            "rim": 12.592
+          }
         },
         "control": {
           "interior": 6.237,
           "rim": 12.106,
-          "change": 6.516
+          "change": 6.516,
+          "onBoard": {
+            "interior": 6.236,
+            "rim": 12.106
+          }
         }
       }
     }
