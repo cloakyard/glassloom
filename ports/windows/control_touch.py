@@ -154,6 +154,10 @@ def switch(exe, out):
             drag_right()
             finger.release()
             frame("drag-on")
+            key(hwnd, 0x20)
+            frame("space-off")
+            key(hwnd, 0x20)
+            frame("space-on")
             finger.move(180, 100)
             finger.release()
             frame("tap-off")
@@ -173,6 +177,10 @@ def switch(exe, out):
             key(hwnd, ord("E"))
             click(hwnd, 180, 100)
             frame("mouse-off")
+            # Disabling removed the keyboard target. A plain click leaves
+            # existing focus alone, so restore it through the retained peer.
+            node.SetFocus()
+            frame("ax-focus")
             key(hwnd, 0x20)
             frame("keyboard-on")
         finally:

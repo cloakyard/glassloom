@@ -44,6 +44,8 @@ SWITCH = {
     "before-second": (True, False, True),
     "second-finger": (False, False, True),
     "drag-on": (True, True, True),
+    "space-off": (False, False, True),
+    "space-on": (True, True, True),
     "tap-off": (False, False, True),
     "before-disable": (True, False, True),
     "disabled": (False, False, False),
@@ -51,6 +53,7 @@ SWITCH = {
     "finish-preview": (True, False, False),
     "finish-on": (True, True, False),
     "mouse-off": (False, False, True),
+    "ax-focus": (False, False, True),
     "keyboard-on": (True, True, True),
 }
 
@@ -94,6 +97,8 @@ def check_switch(stage, image, node):
     assert abs(center - (189 if right else 171)) <= 1, (stage, center)
     assert node["toggle"] == int(checked) and node["enabled"] == enabled, (stage, node)
     assert node["size"] == [54, 24], (stage, node)
+    focused = enabled and stage not in ("initial", "vertical", "mouse-off")
+    assert node["focused"] == focused, (stage, node)
     return center
 
 
@@ -102,7 +107,7 @@ def verify(root):
         ("splits", SPLITS, check_split, "ranges.json", ("column ", "row "),
          ["column 231.5", "row 68.5", "column 239.5"]),
         ("switch", SWITCH, check_switch, "toggle.json", ("switch change ",),
-         ["switch change " + value for value in ("true", "false", "true", "false", "true")]),
+         ["switch change " + value for value in ("true", "false", "true", "false", "true", "false", "true")]),
     ):
         folder = root / name
         readings = json.loads((folder/data).read_text())
