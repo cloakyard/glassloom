@@ -1,4 +1,4 @@
-"""Run the same direct contacts over virtualized list and table rows on both desktops."""
+"""Run the same direct contacts over virtualized list and table rows on each desktop."""
 from dataclasses import dataclass, replace
 
 from calendar_touch import tap
@@ -10,6 +10,7 @@ class State:
     stations_open: bool = False
     clip: int = 0
     clips_open: bool = False
+    moved: bool = False
     reversed: bool = False
     compact: bool = False
     scrolled: bool = False
@@ -39,6 +40,16 @@ def gestures():
     yield tap(270, 80), s, "rows clip 0 true manual"
     s = replace(s, clip=2)
     yield tap(335, 125), s, "rows clip 2 true manual"
+    # Move the open branch as one unit, keeping its child selected.
+    # Cancellation, a second finger and a drop on a child must all be inert.
+    yield [("down", 535, 83), ("move", 535, 185), ("cancel", 535, 185)], s
+    yield [("down", 535, 83), ("move", 535, 185), ("down", 341, 85, 2),
+           ("up", 535, 185), ("up", 341, 85, 2)], s
+    yield drift(535, 171, dy=-44), s
+    s = replace(s, moved=True)
+    yield drift(535, 83, dy=102), s, "rows move 1"
+    s = replace(s, moved=False)
+    yield drift(535, 83, dy=56), s, "rows move 3"
     yield drift(432, 30, 6, 0), s  # Across a column divider
     yield tap(435, 30), s
     s = replace(s, reversed=True)
@@ -92,7 +103,9 @@ def verify(stage, nodes, expected, *, windows=False):
         visible = rows["visible"]
         ids = [1, 2, 3, 4] if opened else [1, 3, 4, 5]
         if key == "Clips":
-            if expected.reversed:
+            if expected.moved:
+                ids = [3, 1, 2, 4]
+            elif expected.reversed:
                 ids = [20, 19, 18, 17]
             elif expected.scrolled:
                 ids = [3, 4, 5, 6]
@@ -110,4 +123,4 @@ def verify(stage, nodes, expected, *, windows=False):
 if __name__ == "__main__":
     import json
     print(json.dumps([[event, s.station, s.stations_open, s.clip, s.clips_open,
-                       s.reversed, s.compact] for event, s, *_ in samples()]))
+                       s.reversed, s.compact, 3 if s.moved else (20 if s.reversed else 1)] for event, s, *_ in samples()]))

@@ -210,7 +210,7 @@ impl Replay {
                         "{}",
                         json!({"scale": w.scale_factor(), "frames":step,
                       "shared_samples": self.sequence.len(), "after_mouse_move":&order[..5],
-                      "fields":["station","station_open","clip","clip_open","seconds_ascending","compact","first_column_width"],
+                      "fields":["station","station_open","clip","clip_open","seconds_ascending","compact","first_clip","first_column_width"],
                       "changes": self.trace.iter().enumerate()
                       .filter(|(i,state)| *i == 0 || self.trace[*i-1] != **state)
                       .map(|(i,state)| json!([i,state])).collect::<Vec<_>>() })
@@ -232,6 +232,7 @@ impl Replay {
             s.clips.is_expanded(1),
             s.clips.sort() == Some(("seconds", false)),
             s.size == GlassRowSize::Desktop,
+            s.data.visible_rows(&s.clips)[0],
             s.clips.width("name").map(f32::from)
         ]);
         if let Some(expected) = self.sequence.get(step) {
@@ -244,7 +245,7 @@ impl Replay {
             }
             assert_eq!(
                 &expected.as_array().unwrap()[1..],
-                &actual.as_array().unwrap()[..6],
+                &actual.as_array().unwrap()[..7],
                 "step {step}: {}",
                 expected[0]
             );
