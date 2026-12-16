@@ -110,6 +110,24 @@ impl GlassStepper {
             change: Rc::new(on_change),
         }
     }
+    /// Reserve a touch area split into equal upper and lower halves around
+    /// the original 20 × 24 face. A 44 × 88 area gives each action 44 × 44.
+    /// Crossing the seam cancels the tap. Holding never starts mouse repeat.
+    pub fn in_touch_target(self, size: gpui::Size<Pixels>) -> impl IntoElement {
+        let scale = self.scale;
+        let value = scale.snap(self.value);
+        let change = self.change.clone();
+        let disabled = self.disabled;
+        let size = gpui::size(size.width.max(px(20.)), size.height.max(px(24.)));
+        crate::touch::tap_regions(self, size, gpui::Axis::Vertical, 2, move |index, w, cx| {
+            let half = if index == 0 { Half::Up } else { Half::Down };
+            if !disabled && let Some(next) = Input::Key(half.key()).resolve(scale, value, &mut None)
+            {
+                change(next, w, cx);
+            }
+        })
+    }
+
     /// Use positive increments from the lower bound. The last step can be shorter.
     pub fn step(mut self, step: f64) -> Self {
         self.scale = self.scale.step(step);

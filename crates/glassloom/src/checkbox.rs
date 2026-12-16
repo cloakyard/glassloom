@@ -99,6 +99,14 @@ impl GlassCheckbox {
             accent: None,
         }
     }
+    /// Center the box and its optional label in a reserved touch area.
+    /// Give the area at least the width of the labeled control. Only direct
+    /// taps use the padding. A mixed value resolves to checked as usual.
+    pub fn in_touch_target(self, size: gpui::Size<Pixels>) -> impl IntoElement {
+        let press = (!self.disabled).then(|| self.press.clone());
+        crate::touch::single_target(self, size, press)
+    }
+
     /// Keep the accessible name even when only the box is visible.
     pub fn labels_hidden(mut self, hidden: bool) -> Self {
         self.hidden_label = hidden;

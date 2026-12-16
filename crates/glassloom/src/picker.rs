@@ -86,6 +86,7 @@ pub struct GlassSegmentedPicker {
     strength: Option<f32>,
     accent: Option<Hsla>,
     focus: Option<FocusHandle>,
+    touch_size: Option<gpui::Size<Pixels>>,
 }
 
 impl GlassSegmentedPicker {
@@ -114,7 +115,16 @@ impl GlassSegmentedPicker {
             strength: None,
             accent: None,
             focus: None,
+            touch_size: None,
         }
+    }
+
+    /// Give every option a minimum tap size. Segments widen together to
+    /// keep the dividers aligned with their touch boundaries. Only taps
+    /// use the extra height around the 24 pt face.
+    pub fn touch_targets(mut self, minimum: gpui::Size<Pixels>) -> Self {
+        self.touch_size = Some(minimum);
+        self
     }
 
     /// Disable all options, keeping the selected face visible.
@@ -223,6 +233,9 @@ impl RenderOnce for GlassSegmentedPicker {
             .max()
             .unwrap_or_default()
             + px(24.);
+        let width = self
+            .touch_size
+            .map_or(width, |minimum| width.max(minimum.width));
         let accent = self.accent.unwrap_or_else(|| {
             #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
             {
@@ -518,7 +531,11 @@ impl RenderOnce for GlassSegmentedPicker {
                     .border_color(rgba(ring)),
             );
         }
-        group.when(!disabled, |el| {
+        let tap = self.touch_size.filter(|_| count != 0).map(|minimum| {
+            let size = gpui::size(width * count as f32, minimum.height.max(px(24.)));
+            (size, enabled.clone(), self.select.clone(), state.clone())
+        });
+        let group = group.when(!disabled, |el| {
             let outside = state.clone();
             let action = self.select;
             el.track_focus(&focus)
@@ -570,7 +587,26 @@ impl RenderOnce for GlassSegmentedPicker {
                     });
                     cx.stop_propagation();
                 })
-        })
+        });
+        if let Some((size, enabled, action, state)) = tap {
+            crate::touch::tap_regions(
+                group,
+                size,
+                gpui::Axis::Horizontal,
+                count,
+                move |index, w, cx| {
+                    if enabled[index] {
+                        state.update(cx, |s, cx| s.set(Interaction::default(), cx));
+                        if selected != index {
+                            action(index, w, cx);
+                        }
+                    }
+                },
+            )
+            .into_any_element()
+        } else {
+            group.into_any_element()
+        }
     }
 }
 

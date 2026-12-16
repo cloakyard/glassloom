@@ -52,48 +52,91 @@ pub(crate) fn on_drag<T: 'static, const N: usize>(
     });
 }
 
-/// A resolved tap arrives as a synchronous press/release pair. Listen in
-/// front of the visual button so it cannot also activate. Drags and scrolls
-/// never produce this pair, so a parent can still own either gesture.
-pub(crate) fn tap_target(action: Option<crate::button::PressAction>) -> impl gpui::IntoElement {
-    use gpui::{HitboxBehavior, MouseDownEvent, MouseUpEvent, Styled, canvas};
+/// Reserve layout space outside a control without expanding its mouse,
+/// keyboard or accessibility geometry.
+pub(crate) fn single_target(
+    control: impl gpui::IntoElement,
+    size: gpui::Size<Pixels>,
+    action: Option<crate::button::PressAction>,
+) -> impl gpui::IntoElement {
+    tap_regions(control, size, Axis::Horizontal, 1, move |_, w, cx| {
+        if let Some(press) = &action {
+            press(w, cx);
+        }
+    })
+}
+
+/// Direct taps arrive as a synchronous press/release pair. Listen in front
+/// of the visual control so it cannot also activate. A canceled gesture or
+/// a swipe is never promoted to this pair. Each region owns both endpoints.
+pub(crate) fn tap_regions(
+    control: impl gpui::IntoElement,
+    size: gpui::Size<Pixels>,
+    axis: Axis,
+    count: usize,
+    activate: impl Fn(usize, &mut Window, &mut App) + 'static,
+) -> impl gpui::IntoElement {
+    use gpui::{HitboxBehavior, MouseDownEvent, MouseUpEvent, canvas, div, prelude::*};
     use std::{cell::Cell, rc::Rc};
 
-    canvas(
+    let taps = canvas(
         |bounds, w, _| w.insert_hitbox(bounds, HitboxBehavior::Normal),
         move |bounds, hit, w, _| {
-            // Half-open edges assign a shared boundary to just one neighbor.
-            let inside = move |at: gpui::Point<Pixels>, w: &Window| {
-                bounds.contains(&at)
-                    && at.x < bounds.right()
-                    && at.y < bounds.bottom()
-                    && hit.is_hovered_at(at, w)
+            let region = move |at: gpui::Point<Pixels>, w: &Window| {
+                // Half-open edges belong to only one neighboring target.
+                if count == 0
+                    || !bounds.contains(&at)
+                    || at.x >= bounds.right()
+                    || at.y >= bounds.bottom()
+                    || !hit.is_hovered_at(at, w)
+                {
+                    return None;
+                }
+                let offset = (at - bounds.origin).along(axis);
+                let length = bounds.size.along(axis);
+                Some(
+                    ((f32::from(offset) * count as f32 / f32::from(length)) as usize)
+                        .min(count - 1),
+                )
             };
-            let armed = Rc::new(Cell::new(false));
+            let armed = Rc::new(Cell::new(None));
             let down = armed.clone();
-            let start = inside.clone();
+            let start = region.clone();
             w.on_mouse_event(move |event: &MouseDownEvent, phase, w, cx| {
-                if phase.bubble() && w.is_touch_tap() && start(event.position, w) {
-                    down.set(true);
+                if phase.bubble()
+                    && w.is_touch_tap()
+                    && let Some(index) = start(event.position, w)
+                {
+                    down.set(Some(index));
                     w.prevent_default();
                     cx.stop_propagation();
                 }
             });
             w.on_mouse_event(move |event: &MouseUpEvent, phase, w, cx| {
-                if !phase.bubble() || !w.is_touch_tap() || !armed.replace(false) {
-                    return;
-                }
-                if inside(event.position, w)
-                    && w.is_window_active()
-                    && let Some(press) = &action
+                if phase.bubble()
+                    && w.is_touch_tap()
+                    && let Some(index) = armed.take()
                 {
-                    press(w, cx);
+                    if w.is_window_active() && region(event.position, w) == Some(index) {
+                        activate(index, w, cx);
+                    }
+                    cx.stop_propagation();
                 }
-                cx.stop_propagation();
             });
         },
     )
     .absolute()
     .inset_0()
-    .size_full()
+    .size_full();
+
+    div()
+        .relative()
+        .flex_none()
+        .flex()
+        .items_center()
+        .justify_center()
+        .w(size.width)
+        .h(size.height)
+        .child(control)
+        .child(taps)
 }

@@ -520,6 +520,7 @@ pub struct GlassSwitch {
     focus: Option<FocusHandle>,
     disabled: bool,
     finish_drag_when_disabled: bool,
+    touch_size: Option<Size<Pixels>>,
     opaque: bool,
     strength: f32,
     accent: Option<Hsla>,
@@ -546,12 +547,27 @@ impl GlassSwitch {
             focus: None,
             disabled: false,
             finish_drag_when_disabled: false,
+            touch_size: None,
             opaque: false,
             strength: 0.,
             accent: None,
             reduce_motion: false,
         }
     }
+    /// Reserve a larger area for direct taps and horizontal drags. The
+    /// 54 × 24 face stays centered. A vertical swipe can scroll the parent.
+    pub fn in_touch_target(mut self, target: Size<Pixels>) -> impl IntoElement {
+        let area = size(target.width.max(px(54.)), target.height.max(px(24.)));
+        self.touch_size = Some(area);
+        let action = (!self.disabled).then(|| {
+            let change = self.change.clone();
+            let checked = self.checked;
+            Rc::new(move |w: &mut Window, cx: &mut App| change(!checked, w, cx))
+                as crate::button::PressAction
+        });
+        crate::touch::single_target(self, area, action)
+    }
+
     pub fn track_focus(mut self, focus: &FocusHandle) -> Self {
         self.focus = Some(focus.clone());
         self
@@ -680,7 +696,15 @@ impl RenderOnce for GlassSwitch {
         let peer_spec = (self.label, focus.clone(), toggle.clone());
         let touch_focus = focus.clone();
         let face = canvas(
-            |_bounds, _window, _| _window.insert_hitbox(_bounds, gpui::HitboxBehavior::Normal),
+            move |bounds, w, _| {
+                let hit = self.touch_size.map_or(bounds, |area| {
+                    Bounds::new(
+                        bounds.center() - point(area.width / 2., area.height / 2.),
+                        area,
+                    )
+                });
+                w.insert_hitbox(hit, gpui::HitboxBehavior::Normal)
+            },
             move |bounds: Bounds<Pixels>, _hitbox, w, _cx| {
                 #[cfg(all(target_os = "linux", gpui_accesskit))]
                 if motion == GlassSwitchMotion::Glass && !self.opaque && frame.lift == 0. {

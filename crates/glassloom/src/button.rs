@@ -554,16 +554,7 @@ impl GlassButton {
     /// Mouse, keyboard and accessibility keep the geometry of the button.
     pub fn in_touch_target(self, size: gpui::Size<gpui::Pixels>) -> impl IntoElement {
         let action = (!self.disabled && self.presenting.is_none()).then(|| self.press.clone());
-        div()
-            .relative()
-            .flex_none()
-            .flex()
-            .items_center()
-            .justify_center()
-            .w(size.width)
-            .h(size.height)
-            .child(self)
-            .child(crate::touch::tap_target(action))
+        crate::touch::single_target(self, size, action)
     }
 
     /// Use an existing glass backplate. The button owns only its hit area, feedback and content.
