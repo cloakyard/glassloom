@@ -1,3 +1,4 @@
+import {mountTouchSlider} from "./slider.mjs";
 import {mountPicker} from "./picker.mjs";
 
 const initial = {profile: "Home", previews: true, size: "Medium", strength: 50};
@@ -67,6 +68,7 @@ export function mountLibrarySettings(root, {channelName, onChange} = {}) {
   const state = {...initial};
   let composing = false;
   const change = share(channelName, apply, signal);
+  const slider = mountTouchSlider(strength);
   const picker = mountPicker(dialog.querySelector('[role="radiogroup"]'), i => change("size", sizes[i]));
   function apply(key, value) {
     state[key] = value;
@@ -90,7 +92,13 @@ export function mountLibrarySettings(root, {channelName, onChange} = {}) {
     profile.focus();
     profile.select();
   }
-  trigger.addEventListener("click", open, {signal});
+  trigger.addEventListener("click", () => {
+    // Tapping a button does not focus it in every browser. Give the modal
+    // a consistent return target without changing keyboard shortcut focus.
+    trigger.focus({preventScroll: true});
+    open();
+  }, {signal});
+  dialog.addEventListener("close", slider.cancel, {signal});
   root.addEventListener("keydown", event => {
     if (event.key !== "," || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey ||
         event.isComposing || event.defaultPrevented) return;
@@ -111,6 +119,7 @@ export function mountLibrarySettings(root, {channelName, onChange} = {}) {
   return {open, destroy() {
     events.abort();
     if (dialog.open) dialog.close();
+    slider.destroy();
     picker.destroy();
   }};
 }

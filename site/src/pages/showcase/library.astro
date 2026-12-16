@@ -86,7 +86,7 @@ import {places} from "../../places";
   </section>
   <section class="instructions">
     <h2>Row actions</h2>
-    <p id="commands">Right-click any row or select a place and use the three dots. With the list focused, press Shift+F10 to open the menu. Use the arrows to move, Enter to choose and Escape to cancel.</p>
+    <p id="commands">Touch and hold or right-click any row, or select a place and use the three dots. With the list focused, press Shift+F10 to open the menu. Use the arrows to move, Enter to choose and Escape to cancel.</p>
     <p>Removing a place takes an explicit choice. Pressing Enter when the confirmation opens leaves the place in your library. Reload this page to restore removed places.</p>
     <p>With focus in the library, use Control+comma or Command+comma to open Settings where the browser allows it. Escape returns to the control you used.</p>
     <div class="air-page-actions">
@@ -196,6 +196,11 @@ import {places} from "../../places";
   [role=radio][aria-checked=true] { background: var(--air-surface); box-shadow: 0 1px 4px #07173526; font-weight: 600; }
   [role=radio][data-pressed] { background: var(--air-accent-soft); }
   [role=radio]:focus { outline: 2px solid var(--air-accent); }
+  @media (any-pointer: coarse) {
+    [role=option], [role=menuitem], [data-settings] :is(label:has(input), input[type=range], button),
+    .choices button, [data-open-settings] { min-height: 44px; }
+    [role=option] { user-select: none; -webkit-touch-callout: none; }
+  }
   .instructions { margin-block: 40px; max-width: 75ch; }
   .instructions p { margin-block: 10px; }
   @media (max-width: 44rem) {

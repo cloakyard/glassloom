@@ -2,7 +2,7 @@ const clamp = (min, value, max) => Math.max(min, Math.min(max, value));
 
 // Defer touch selection until release. Leave native scrolling and pinch zoom
 // alone, even in manual order. A press belongs to one mounted row and key.
-export function rowTouch(body, get, select, open, signal) {
+export function rowTouch(body, get, select, open, signal, keyOf = row => row.dataset.key) {
   const doc = body.ownerDocument, win = doc.defaultView;
   let press;
   function cancel() {
@@ -13,13 +13,13 @@ export function rowTouch(body, get, select, open, signal) {
   }
   function valid(event) {
     const {x,y,key,row} = press;
-    return row.isConnected && get(key) === row && row.dataset.key === key &&
+    return row.isConnected && get(key) === row && keyOf(row) === key &&
       Math.hypot(event.clientX-x,event.clientY-y) <= 10 &&
       row.contains(row.getRootNode().elementFromPoint(event.clientX,event.clientY));
   }
   function start(event, row) {
     const {pointerId,clientX:x,clientY:y} = event;
-    const key = row.dataset.key;
+    const key = keyOf(row);
     const events = new AbortController();
     const options = {capture:true,passive:true,signal:events.signal};
     press = {key,row,x,y,events};

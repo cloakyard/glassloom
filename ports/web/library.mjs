@@ -1,3 +1,5 @@
+import {rowTouch} from "./row-input.mjs";
+
 // A selected row and the target of an open context menu may be different.
 // Keep both as element references so filtering never retargets a pending action.
 export function mountLibrary(root, onSelection = () => {}) {
@@ -29,6 +31,8 @@ export function mountLibrary(root, onSelection = () => {}) {
   }
 
   function refresh() {
+    touch.cancel();
+    if (anchor) dismiss(false);
     const query = search.value.toLowerCase();
     matches = rows.filter(row => !removed.has(row) && name(row).toLowerCase().includes(query));
     const selected = visible();
@@ -64,7 +68,12 @@ export function mountLibrary(root, onSelection = () => {}) {
   const move = step => select(matches[matches.indexOf(visible()) + step]);
   listen(previous, "click", () => move(-1));
   listen(next, "click", () => move(1));
-  listen(list, "click", event => select(event.target.closest('[role="option"]')));
+  // Browsers can synthesize a mouse press and click after a held touch.
+  // An actual new contact outside the menu dismisses it on pointerdown.
+  listen(list, "mousedown", event => { if (anchor) event.preventDefault(); });
+  listen(list, "click", event => {
+    if (!anchor) select(event.target.closest('[role="option"]'));
+  });
   listen(search, "input", event => { if (!event.isComposing) refresh(); });
   listen(search, "compositionend", refresh);
 
@@ -106,12 +115,22 @@ export function mountLibrary(root, onSelection = () => {}) {
     menu.scrollTop = 0;
     commands[0].focus({preventScroll: true});
   }
+  function openAt(row, x, y) {
+    if (anchor) return true;
+    const box = row.getBoundingClientRect();
+    open(row, row, x - box.left, y - box.top);
+    return !!anchor;
+  }
+  const touch = rowTouch(list, id => matches.find(row => row.id === id),
+    null, openAt, events.signal, row => row.id);
+  listen(list, "pointerdown", event => {
+    if (event.pointerType !== "touch" || !event.isPrimary || event.button) return;
+    const row = event.target.closest('[role="option"]');
+    if (matches.includes(row)) touch.start(event, row);
+  });
   listen(list, "contextmenu", event => {
     const row = event.target.closest('[role="option"]');
-    if (!row) return;
-    event.preventDefault();
-    const box = row.getBoundingClientRect();
-    open(row, row, event.clientX - box.left, event.clientY - box.top);
+    if (row && openAt(row, event.clientX, event.clientY)) event.preventDefault();
   });
   listen(list, "keydown", event => {
     if (event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
