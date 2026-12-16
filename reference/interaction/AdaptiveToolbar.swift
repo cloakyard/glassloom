@@ -76,6 +76,18 @@ struct AdaptiveToolbar: App {
         .restorationBehavior(.disabled)
     }
 
+    // The trailing Escapes must drain before the next menu opens. SwiftUI
+    // may deliver the command later still, especially for a submenu. Never
+    // attribute a late command to the opposite arrow or replay the input.
+    @MainActor
+    private func waitForMenuAction(since previous: Int, delay: Duration) async throws {
+        try await Task.sleep(for: delay)
+        for _ in 0..<30 {
+            if actions.count > previous { return }
+            try await Task.sleep(for: .milliseconds(80))
+        }
+    }
+
     @MainActor
     func run() async throws {
         NSLog("Preparing measurement")
@@ -169,8 +181,11 @@ struct AdaptiveToolbar: App {
                         }
                         capture.mouse(.leftMouseDown, rtl ? 26 : CGFloat(width - 26), 26)
                         capture.mouse(.leftMouseUp, rtl ? 26 : CGFloat(width - 26), 26)
-                        try await Task.sleep(for: .milliseconds(1800))
+                        try await waitForMenuAction(since: previous, delay: .milliseconds(1800))
                         try save(key, previous)
+                        guard actions.count == previous + 1 else {
+                            throw ReplayError(message: "Expected one action for \(key) at \(width) pt, rtl=\(rtl)")
+                        }
                     }
                 } else if width == 640 && step > 0 {
                     for offset in [264, 219, 167, 122, 78, 26] {
@@ -196,13 +211,7 @@ struct AdaptiveToolbar: App {
                 }
                 capture.mouse(.leftMouseDown, CGFloat(width - 26), 26)
                 capture.mouse(.leftMouseUp, CGFloat(width - 26), 26)
-                // Let the trailing Escape arrive even when the action is fast.
-                // A menu's callback may run later than the key delivery.
-                try await Task.sleep(for: .milliseconds(1400))
-                for _ in 0..<30 {
-                    if actions.count > previousCount { break }
-                    try await Task.sleep(for: .milliseconds(80))
-                }
+                try await waitForMenuAction(since: previousCount, delay: .milliseconds(1400))
                 guard actions.count == previousCount + 1 else {
                     throw ReplayError(message: "Expected one menu action at \(width) pt")
                 }
