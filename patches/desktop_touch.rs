@@ -34,6 +34,7 @@ impl PartialEq for Press {
 pub(super) enum Action {
     Begin(Position, Press),
     Tap(Position, Position),
+    Hold(Phase, Position, Position),
     Drag(Phase, Position, Position),
     Scroll(Phase, Position, Position),
 }
@@ -130,9 +131,10 @@ impl Contacts {
                             gesture.advance(at, &mut emit);
                         }
                         match gesture.mode {
-                            Mode::Pending(claimed)
-                                if phase == Phase::Cancelled || claimed.load(Ordering::Relaxed) => {
+                            Mode::Pending(claimed) if claimed.load(Ordering::Relaxed) => {
+                                emit(Action::Hold(phase, gesture.origin, gesture.last));
                             }
+                            Mode::Pending(_) if phase == Phase::Cancelled => {}
                             Mode::Pending(_) => {
                                 emit(Action::Tap(gesture.origin, at));
                             }
@@ -172,7 +174,12 @@ impl Gesture {
         let starting = matches!(self.mode, Mode::Pending(_));
         if let Mode::Pending(claimed) = &self.mode {
             // Match GPUI's logical-pixel slop and vertical tie break on Linux.
-            if claimed.load(Ordering::Relaxed) || dx.hypot(dy) <= 8. {
+            if claimed.load(Ordering::Relaxed) {
+                self.last = at;
+                emit(Action::Hold(Phase::Moved, self.origin, at));
+                return;
+            }
+            if dx.hypot(dy) <= 8. {
                 return;
             }
             self.mode = if emit(Action::Drag(Phase::Started, self.origin, at)) {

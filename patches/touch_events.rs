@@ -34,6 +34,11 @@ pub(super) fn dispatch(
                 click_count: 1,
             }))
         }
+        Action::Hold(phase, origin, at) => send(PlatformInput::LongPress(crate::LongPressEvent {
+            phase: phase.into(),
+            start_position: position(origin),
+            position: position(at),
+        })),
         Action::Drag(phase, origin, at) => send(PlatformInput::TouchDrag(TouchDragEvent {
             sample_time,
             pending_press: Default::default(),

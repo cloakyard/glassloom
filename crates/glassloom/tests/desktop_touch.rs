@@ -224,33 +224,48 @@ fn press(contacts: &Contacts, claim_drag: bool) -> touch::Press {
 }
 
 #[test]
-fn a_claimed_hold_consumes_motion_and_up_but_a_declined_hold_still_taps() {
+fn a_claimed_hold_tracks_through_release_or_interruption_and_never_taps() {
     let contacts = Contacts::default();
-    for claimed in [true, false] {
+    let start = [18., 25.];
+    for cancel in [false, true] {
         let pending = press(&contacts, false);
         contacts.input(1, Moved, [21., 26.], |_| panic!());
+        pending
+            .0
+            .upgrade()
+            .unwrap()
+            .store(true, std::sync::atomic::Ordering::Relaxed);
         let mut events = vec![];
-        if claimed {
-            pending
-                .0
-                .upgrade()
-                .unwrap()
-                .store(true, std::sync::atomic::Ordering::Relaxed);
-            contacts.input(1, Moved, [52., 94.], |_| panic!("hold turned into a drag"));
-        }
-        contacts.input(1, Ended, [18., 25.], |a| {
+        let mut record = |a| {
             events.push(a);
             false
-        });
+        };
+        let at = [52., 94.];
+        contacts.input(1, Moved, at, &mut record);
+        if cancel {
+            contacts.input(2, Started, [88., 90.], &mut record);
+            contacts.input(2, Ended, [88., 90.], &mut record);
+        }
+        // Include a final position only reported at lift on Windows.
+        contacts.input(1, Ended, start, record);
         assert!(pending.0.upgrade().is_none());
-        assert_eq!(
-            events,
-            if claimed {
-                vec![]
-            } else {
-                vec![Tap([18., 25.], [18., 25.])]
-            }
-        );
+        let mut expected = vec![Hold(Moved, start, at)];
+        if cancel {
+            expected.push(Hold(Cancelled, start, at));
+        } else {
+            expected.extend([Hold(Moved, start, start), Hold(Ended, start, start)]);
+        }
+        assert_eq!(events, expected);
+
+        // Decline the next long press using the same contact ID.
+        let unclaimed = press(&contacts, false);
+        let mut follow_up = vec![];
+        contacts.input(1, Ended, start, |a| {
+            follow_up.push(a);
+            false
+        });
+        assert!(unclaimed.0.upgrade().is_none());
+        assert_eq!(follow_up, [Tap(start, start)]);
     }
 }
 

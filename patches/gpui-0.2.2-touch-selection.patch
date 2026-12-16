@@ -1,0 +1,29 @@
+--- a/src/interactive.rs
++++ b/src/interactive.rs
+@@ -116,8 +116,10 @@
+ #[derive(Clone, Debug)]
+ pub struct LongPressEvent {
+-    /// Only the initial offer is dispatched by this backend.
++    /// After a claimed offer, movement, release and cancellation follow the same contact.
+     pub phase: TouchPhase,
+     /// Window coordinates of the initial contact.
+     pub start_position: Point<Pixels>,
++    /// Current contact position in logical points.
++    pub position: Point<Pixels>,
+ }
+ impl Sealed for LongPressEvent {}
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -4106,5 +4106,5 @@
+         let tap = matches!(event, PlatformInput::TouchMouseDown(_) | PlatformInput::TouchMouseUp(_));
+         let previous = std::mem::replace(&mut self.touch_tap, tap);
+-        let hold = matches!(event, PlatformInput::LongPress(_));
++        let hold = matches!(&event, PlatformInput::LongPress(press) if matches!(press.phase, crate::TouchPhase::Started));
+         let previous_hold = std::mem::replace(&mut self.touch_hold, hold);
+         let event = match event {
+@@ -4222,4 +4222,5 @@
+                     phase: crate::TouchPhase::Started,
+                     start_position: drag.start_position,
++                    position: drag.start_position,
+                 });
+                 if window.dispatch_event(event, cx).default_prevented {
