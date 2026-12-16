@@ -353,7 +353,9 @@ To move by word in Name or search, use Option–Left or Option–Right on Mac an
 
 On the development branch, `GlassTextField`, `GlassTextEditor` and `GlassSearch` handle direct touches automatically. Tap to position the caret on lift. Hold for half a second to select a word, then drag to extend the selection. Reverse across the word to extend the other end. Swipe before the hold to scroll a long note.
 
-A second finger cancels an active selection drag and restores the prior range. A keyboard command or an input method can take over before lift. A late release cannot move the new caret. A hold on `GlassSecureField` selects the entire value so dragging cannot reveal word boundaries.
+After lifting, drag either blue handle to adjust the selection. Moving one handle past the other reverses the selection. In a multiline editor, hold a drag near the top or bottom edge to keep selecting through the document. Moving farther into the edge speeds up scrolling. Bring the finger back into the middle or lift to stop.
+
+A second finger cancels an active selection drag and restores the prior range and scroll position. A keyboard command or an input method can take over before lift. A late release cannot move the new caret. A hold on `GlassSecureField` selects the entire value. It has no handles that might disclose word boundaries.
 
 Try the [Trail notes example](../crates/glassloom/examples/touch_edit/scene.rs) in a prepared checkout. Hold “Visible” and drag to the end of the next line. Start another hold, then touch the screen with a second finger. The original two-line selection should return.
 
@@ -365,7 +367,7 @@ cargo run --locked -p glassloom --example touch_edit
 cargo run --locked --manifest-path ports/linux/Cargo.toml --example touch_edit
 ```
 
-Repeat the [Wayland](../evidence/interaction/edit/linux/wayland-touch.json) or [X11](../evidence/interaction/edit/linux/x11-touch.json) study with `scripts/compare-touch-wayland --edit` or `scripts/compare-touch-x11 --edit`. The [AppKit](../evidence/interaction/touch/macos/touch.json) and [Windows](../evidence/interaction/touch/windows/touch_edit/ranges.json) recordings cover the same initial contacts.
+Repeat the [Wayland](../evidence/interaction/edit/linux/wayland-touch.json) or [X11](../evidence/interaction/edit/linux/x11-touch.json) study with `scripts/compare-touch-wayland --edit` or `scripts/compare-touch-x11 --edit`. The [AppKit](../evidence/interaction/touch/macos/touch.json) recording covers the initial contacts. The [Windows](../evidence/interaction/touch/windows/touch_edit/ranges.json) recording also covers handle drags and reversal.
 
 In plain fields and search, drag inside the field to select text, Shift-click to extend the selection, double-click for a word or triple-click for the line. Double-clicking masked text selects the whole value.
 
