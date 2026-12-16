@@ -49,7 +49,8 @@ apply_patches() {
         "$PWD/patches/gpui-0.2.2-mac-touch.patch" \
         "$PWD/patches/gpui-0.2.2-direct-touch.patch" \
         "$PWD/patches/gpui-0.2.2-touch-hold.patch" \
-        "$PWD/patches/gpui-0.2.2-touch-momentum.patch"
+        "$PWD/patches/gpui-0.2.2-touch-momentum.patch" \
+        "$PWD/patches/gpui-0.2.2-touch-clock.patch"
     for file in touch_momentum.rs touch_scroll.rs; do
         target="$tree/src/window/$file"
         cmp -s "patches/$file" "$target" || cp "patches/$file" "$target"

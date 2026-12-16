@@ -1,0 +1,38 @@
+--- a/src/interactive.rs
++++ b/src/interactive.rs
+@@ -94,4 +94,5 @@
+ #[derive(Clone, Debug)]
+ pub struct TouchDragEvent {
++    pub(crate) sample_time: std::time::Duration,
+     pub(crate) pending_press: std::sync::Weak<std::sync::atomic::AtomicBool>,
+     /// The current stage of this gesture.
+@@ -602,5 +603,5 @@
+     ScrollWheel(ScrollWheelEvent),
+     /// A direct pan, distinct from trackpad and wheel input until dispatch.
+-    TouchScroll(ScrollWheelEvent),
++    TouchScroll(ScrollWheelEvent, std::time::Duration),
+     /// A touchscreen drag was offered, updated, released or cancelled.
+     TouchDrag(TouchDragEvent),
+@@ -625,5 +626,5 @@
+             PlatformInput::MouseMove(event) => Some(event),
+             PlatformInput::MouseExited(event) => Some(event),
+-            PlatformInput::ScrollWheel(event) | PlatformInput::TouchScroll(event) => Some(event),
++            PlatformInput::ScrollWheel(event) | PlatformInput::TouchScroll(event, _) => Some(event),
+             PlatformInput::TouchDrag(event) => Some(event),
+             PlatformInput::LongPress(event) => Some(event),
+@@ -641,5 +642,5 @@
+             PlatformInput::MouseMove(_) => None,
+             PlatformInput::MouseExited(_) => None,
+-            PlatformInput::ScrollWheel(_) | PlatformInput::TouchScroll(_) => None,
++            PlatformInput::ScrollWheel(_) | PlatformInput::TouchScroll(..) => None,
+             PlatformInput::LongPress(_) => None,
+             PlatformInput::TouchDrag(_) | PlatformInput::TouchMouseDown(_) | PlatformInput::TouchMouseUp(_) => None,
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -4121,5 +4121,5 @@
+                 PlatformInput::ModifiersChanged(modifiers_changed)
+             }
+-            PlatformInput::ScrollWheel(scroll_wheel) | PlatformInput::TouchScroll(scroll_wheel) => {
++            PlatformInput::ScrollWheel(scroll_wheel) | PlatformInput::TouchScroll(scroll_wheel, _) => {
+                 self.mouse_position = scroll_wheel.position;
+                 self.modifiers = scroll_wheel.modifiers;

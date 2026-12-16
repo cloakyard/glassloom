@@ -290,15 +290,15 @@ fn coast_integrates_to_the_same_distance_at_60_and_120_hz_on_either_axis() {
         for hz in [60, 120] {
             let mut tracker = Tracker::default();
             let now = Instant::now();
-            tracker.begin(now);
+            tracker.begin(Duration::ZERO);
             let mut delta = [0.; 2];
             delta[axis] = speed * 0.016;
             for n in 1..=4 {
-                tracker.advance(now + ms(16 * n), delta);
+                tracker.advance(ms(16 * n), delta);
             }
             let up = now + ms(72);
-            let mut fling = tracker.release(up).unwrap();
-            assert!(tracker.release(up).is_none());
+            let mut fling = tracker.release(ms(72), up).unwrap();
+            assert!(tracker.release(ms(72), up).is_none());
             let mut total = 0.;
             let mut previous = f32::INFINITY;
             for frame in 1..=4 * hz {
@@ -325,9 +325,9 @@ fn a_pause_or_a_batch_with_no_measurable_time_cannot_start_a_fling() {
     let mut tracker = Tracker::default();
     let now = Instant::now();
     for (move_at, distance, up) in [(16, 100., 57), (20, 0.9, 20), (0, 90., 0), (80, 90., 81)] {
-        tracker.begin(now);
-        tracker.advance(now + ms(move_at), [distance, 0.]);
-        assert!(tracker.release(now + ms(up)).is_none());
+        tracker.begin(Duration::ZERO);
+        tracker.advance(ms(move_at), [distance, 0.]);
+        assert!(tracker.release(ms(up), now).is_none());
     }
 }
 
@@ -335,12 +335,34 @@ fn a_pause_or_a_batch_with_no_measurable_time_cannot_start_a_fling() {
 fn only_the_final_direction_coasts_and_a_suspended_window_never_jumps() {
     let mut tracker = Tracker::default();
     let now = Instant::now();
-    tracker.begin(now);
-    tracker.advance(now + ms(10), [0., -65.]);
-    tracker.advance(now + ms(20), [0., -30.]);
-    tracker.advance(now + ms(30), [0., 4.]);
-    let mut fling = tracker.release(now + ms(32)).unwrap();
+    tracker.begin(Duration::ZERO);
+    tracker.advance(ms(10), [0., -65.]);
+    tracker.advance(ms(20), [0., -30.]);
+    tracker.advance(ms(30), [0., 4.]);
+    let mut fling = tracker.release(ms(32), now + ms(32)).unwrap();
     let (step, done) = fling.step(now + ms(42));
     assert!(!done && step[1] > 3.9 && step[1] < 4.);
     assert_eq!(fling.step(now + ms(600)), ([0.; 2], true));
+}
+
+#[test]
+fn native_sample_time_survives_delayed_dispatch_and_tick_rollover() {
+    let mut tracker = Tracker::default();
+    let frame = Instant::now();
+    // A whole batch can reach the UI in one call. Its recorded sample
+    // spacing, not the delay until this frame, determines the velocity.
+    let epoch = ms(u32::MAX.into());
+    tracker.begin(epoch - ms(20));
+    tracker.advance(epoch - ms(10), [10., 0.]);
+    tracker.advance(epoch, [10., 0.]);
+    let mut fling = tracker.release(epoch, frame).unwrap();
+    let (step, _) = fling.step(frame + ms(10));
+    assert!(step[0] > 9.8 && step[0] < 10.);
+
+    tracker.begin(epoch - ms(20));
+    tracker.advance(epoch, [100., 0.]);
+    assert!(tracker.release(ms(1), frame).is_none());
+    tracker.begin(epoch);
+    tracker.advance(ms(1), [100., 0.]);
+    assert!(tracker.release(ms(2), frame).is_none());
 }

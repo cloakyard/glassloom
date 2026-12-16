@@ -16,24 +16,26 @@ const DECAY_PER_MS: f32 = 0.998;
 
 #[derive(Default)]
 pub(super) struct Tracker {
-    samples: VecDeque<(Instant, f32)>,
+    samples: VecDeque<(Duration, f32)>,
     axis: usize,
     forward: bool,
 }
 
 impl Tracker {
-    pub(super) fn begin(&mut self, now: Instant) {
+    pub(super) fn begin(&mut self, now: Duration) {
         self.samples.clear();
         self.samples.push_back((now, 0.));
     }
 
-    pub(super) fn advance(&mut self, now: Instant, delta: [f32; 2]) {
+    pub(super) fn advance(&mut self, now: Duration, delta: [f32; 2]) {
         let Some(&(last, position)) = self.samples.back() else {
             return;
         };
         let axis = usize::from(delta[0] == 0.);
         let step = delta[axis];
-        if !step.is_finite() || step == 0. || now.duration_since(last) > PAUSE {
+        // A backward timestamp (including Win32 tick rollover) breaks the
+        // sample run. Never infer speed from time spent processing the UI.
+        if !step.is_finite() || step == 0. || now < last || now - last > PAUSE {
             self.begin(now);
             return;
         }
@@ -49,20 +51,20 @@ impl Tracker {
         while self
             .samples
             .front()
-            .is_some_and(|&(t, _)| now.duration_since(t) > HISTORY)
+            .is_some_and(|&(t, _)| now - t > HISTORY)
         {
             self.samples.pop_front();
         }
     }
 
-    pub(super) fn release(&mut self, now: Instant) -> Option<Fling> {
+    pub(super) fn release(&mut self, sample_time: Duration, now: Instant) -> Option<Fling> {
         let &(start, first) = self.samples.front()?;
         let &(last, end) = self.samples.back()?;
         self.samples.clear();
-        let duration = last.duration_since(start);
-        // A coalesced down/move/up dispatched in a single batch supplies no
+        let duration = last - start;
+        // A coalesced down/move/up with a single device timestamp supplies no
         // reliable velocity. Its actual movement has already been delivered.
-        if now.duration_since(last) > PAUSE || duration < Duration::from_millis(4) {
+        if sample_time.checked_sub(last)? > PAUSE || duration < Duration::from_millis(4) {
             return None;
         }
         let velocity = ((end - first) / duration.as_secs_f32()).clamp(-MAX_SPEED, MAX_SPEED);

@@ -50,7 +50,7 @@ impl Window {
                     self.interrupt_pan(cx);
                     self.pan.trace = cfg!(debug_assertions)
                         && std::env::var_os("GLASS_TRACE_TOUCH_SCROLL").is_some();
-                    self.pan.tracker.begin(Instant::now());
+                    self.pan.tracker.begin(drag.sample_time);
                 }
                 // Like the Linux recognizer, a finger catching a moving page
                 // can immediately pan but cannot click, hold or grab a control.
@@ -66,9 +66,9 @@ impl Window {
                 }
                 return skip();
             }
-            PlatformInput::TouchScroll(event) => {
+            PlatformInput::TouchScroll(event, sample_time) => {
                 self.pan.caught = false;
-                let now = Instant::now();
+                let now = *sample_time;
                 match event.touch_phase {
                     TouchPhase::Started | TouchPhase::Moved => {
                         self.pan.moved = false;
@@ -92,7 +92,7 @@ impl Window {
                         return Some(result);
                     }
                     TouchPhase::Ended => {
-                        let release = self.pan.tracker.release(now);
+                        let release = self.pan.tracker.release(now, Instant::now());
                         if self.pan.trace {
                             eprintln!(
                                 "pan release {now:?} fling={} active={}",

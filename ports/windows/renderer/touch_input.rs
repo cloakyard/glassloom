@@ -4,6 +4,7 @@ use super::{
     touch::{Action, Phase},
     window::WindowsWindowInner,
 };
+use std::time::Duration;
 use windows::Win32::{
     Foundation::{HWND, WPARAM},
     Graphics::Gdi::ScreenToClient,
@@ -19,7 +20,7 @@ use windows::Win32::{
 impl WindowsWindowInner {
     pub(super) fn handle_touch_message(&self, hwnd: HWND, msg: u32, wparam: WPARAM) -> bool {
         let id = (wparam.0 & 0xffff) as u32;
-        let emit = |action| self.emit_touch(action);
+        let emit = |action| self.emit_touch(action, Duration::ZERO);
         let cancel = || self.touch.input(id, Phase::Cancelled, [0.; 2], emit);
         let phase = match msg {
             WM_POINTERDOWN => Phase::Started,
@@ -67,15 +68,22 @@ impl WindowsWindowInner {
         }
         let scale = self.state.borrow().scale_factor;
         let at = [client.x as f32 / scale, client.y as f32 / scale];
-        self.touch.input(id, phase, at, emit);
+        let sample_time = Duration::from_millis(info.dwTime.into());
+        self.touch
+            .input(id, phase, at, |action| self.emit_touch(action, sample_time));
         true
     }
 
-    fn emit_touch(&self, action: Action) -> bool {
+    fn emit_touch(&self, action: Action, sample_time: Duration) -> bool {
         let Some(mut send) = self.state.borrow_mut().callbacks.input.take() else {
             return false;
         };
-        let claimed = super::touch_events::dispatch(action, super::current_modifiers(), &mut send);
+        let claimed = super::touch_events::dispatch(
+            action,
+            sample_time,
+            super::current_modifiers(),
+            &mut send,
+        );
         self.state.borrow_mut().callbacks.input = Some(send);
         claimed
     }

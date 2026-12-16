@@ -20,6 +20,7 @@
 @property(nonatomic, strong) GLContact *sample;
 @property(nonatomic, strong) NSView *view;
 @property(nonatomic) NSTouchPhase phase;
+@property(nonatomic) NSTimeInterval timestamp;
 @end
 
 @implementation GLFrame
@@ -101,21 +102,20 @@ static void record(NSView *view) {
     fflush(stdout);
 }
 
-static void perform(NSView *view, NSArray *step) {
+static void perform(NSView *view, NSArray *step, NSTimeInterval time) {
     NSString *action = step[0];
     if ([action isEqual:@"hold"] || [action isEqual:@"still"]) return;
     if ([action isEqual:@"fling"] || [action isEqual:@"catch"]) {
         // Group both moves and the lift before the next AX snapshot.
         NSInteger y = [step[2] integerValue], dy = [step[3] integerValue];
-        perform(view, @[@"down", step[1], @(y)]);
+        perform(view, @[@"down", step[1], @(y)], time - 0.032);
         for (int i = 1; i <= 2; i++) {
-            [NSThread sleepForTimeInterval:0.016];
-            perform(view, @[@"move", step[1], @(y + i*dy)]);
+            perform(view, @[@"move", step[1], @(y + i*dy)], time - (2-i)*0.016);
         }
-        perform(view, @[@"up", step[1], @(y + 2*dy)]);
+        perform(view, @[@"up", step[1], @(y + 2*dy)], time);
         if ([action isEqual:@"catch"]) {
-            perform(view, @[@"down", @115, @167]);
-            perform(view, @[@"up", @115, @167]);
+            perform(view, @[@"down", @115, @167], time);
+            perform(view, @[@"up", @115, @167], time);
         }
         return;
     }
@@ -138,6 +138,7 @@ static void perform(NSView *view, NSArray *step) {
         return;
     }
     GLFrame *frame = [GLFrame new];
+    frame.timestamp = time;
     frame.view = view;
     frame.sample = [GLContact new];
     // Equal identities in distinct objects exercise the native lifetime rules.
@@ -175,7 +176,7 @@ static void advance(size_t index) {
     }
     printf("sample %zu\n", index);
     fflush(stdout);
-    perform(view, steps[index]);
+    perform(view, steps[index], NSProcessInfo.processInfo.systemUptime);
     NSString *action = steps[index][0];
     int64_t delay = [action isEqual:@"hold"] || [action isEqual:@"still"] ? 600 : 200;
     if ([action isEqual:@"fling"]) delay = 1400;

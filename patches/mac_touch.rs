@@ -7,7 +7,7 @@ use super::super::{
 };
 use super::*;
 use objc::rc::StrongPtr;
-use std::cell::RefCell;
+use std::{cell::RefCell, time::Duration};
 
 #[derive(Default)]
 pub(super) struct DirectTouch {
@@ -49,11 +49,16 @@ impl DirectTouch {
     }
 }
 
-fn emit(window: &Mutex<MacWindowState>, action: Action, modifiers: Modifiers) -> bool {
+fn emit(
+    window: &Mutex<MacWindowState>,
+    action: Action,
+    sample_time: Duration,
+    modifiers: Modifiers,
+) -> bool {
     let Some(mut callback) = window.lock().event_callback.take() else {
         return false;
     };
-    let claimed = touch_events::dispatch(action, modifiers, &mut callback);
+    let claimed = touch_events::dispatch(action, sample_time, modifiers, &mut callback);
     window.lock().event_callback = Some(callback);
     claimed
 }
@@ -63,7 +68,7 @@ pub(super) fn cancel(window: &Mutex<MacWindowState>) {
     touch.identities.borrow_mut().clear();
     touch
         .contacts
-        .cancel(|action| emit(window, action, Modifiers::default()));
+        .cancel(|action| emit(window, action, Duration::ZERO, Modifiers::default()));
 }
 
 pub(super) extern "C" fn handle(this: &Object, selector: Sel, event: id) {
@@ -111,10 +116,12 @@ pub(super) extern "C" fn handle(this: &Object, selector: Sel, event: id) {
                     (bounds.size.height + bounds.origin.y - p.y) as f32,
                 ]
             };
+            let seconds: f64 = msg_send![event, timestamp];
+            let sample_time = Duration::try_from_secs_f64(seconds).unwrap_or_default();
             let modifiers = read_modifiers(event);
-            touch
-                .contacts
-                .input(slot, phase, at, |action| emit(&window, action, modifiers));
+            touch.contacts.input(slot, phase, at, |action| {
+                emit(&window, action, sample_time, modifiers)
+            });
         }
         if !direct {
             if phase == Phase::Started {

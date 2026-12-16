@@ -7,11 +7,13 @@ use crate::{
 
 pub(super) fn dispatch(
     action: Action,
+    sample_time: std::time::Duration,
     modifiers: Modifiers,
     send: &mut dyn FnMut(PlatformInput) -> DispatchEventResult,
 ) -> bool {
     let result = match action {
         Action::Begin(at, press) => send(PlatformInput::TouchDrag(TouchDragEvent {
+            sample_time,
             pending_press: press.0,
             phase: TouchPhase::Started,
             start_position: position(at),
@@ -33,19 +35,21 @@ pub(super) fn dispatch(
             }))
         }
         Action::Drag(phase, origin, at) => send(PlatformInput::TouchDrag(TouchDragEvent {
+            sample_time,
             pending_press: Default::default(),
             phase: phase.into(),
             start_position: position(origin),
             position: position(at),
         })),
-        Action::Scroll(phase, origin, delta) => {
-            send(PlatformInput::TouchScroll(ScrollWheelEvent {
+        Action::Scroll(phase, origin, delta) => send(PlatformInput::TouchScroll(
+            ScrollWheelEvent {
                 position: position(origin),
                 delta: ScrollDelta::Pixels(position(delta)),
                 modifiers,
                 touch_phase: phase.into(),
-            }))
-        }
+            },
+            sample_time,
+        )),
     };
     result.default_prevented
 }
