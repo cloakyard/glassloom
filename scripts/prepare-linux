@@ -32,7 +32,8 @@ apply_patches() {
         "$PWD/patches/zed-linux-xim.patch" \
         "$PWD/patches/zed-linux-xim-position.patch" \
         "$PWD/patches/zed-linux-wayland-touch.patch" \
-        "$PWD/patches/zed-linux-axis-drag.patch"
+        "$PWD/patches/zed-linux-axis-drag.patch" \
+        "$PWD/patches/zed-linux-x11-touch.patch"
     cmp -s patches/glass.rs "$1/crates/gpui/src/glass.rs" || cp patches/glass.rs "$1/crates/gpui/src/glass.rs"
 }
 install_file() {
@@ -44,7 +45,8 @@ install_file() {
 install_payload() {
     python3 scripts/ordinary_shader.py shaders/glass.wgsl "$stage/ordinary.wgsl"
     install_file "$stage/ordinary.wgsl" "$1/crates/gpui_wgpu/src/ordinary.wgsl"
-    install_file ports/linux/renderer/wayland_touch.rs "$1/crates/gpui_linux/src/linux/wayland/glass_touch.rs"
+    install_file ports/linux/renderer/contacts.rs "$1/crates/gpui_linux/src/linux/glass_contacts.rs"
+    install_file ports/linux/renderer/x11_touch.rs "$1/crates/gpui_linux/src/linux/x11_touch.rs"
     install_file ports/linux/renderer/glass_presentation.rs "$1/crates/gpui_linux/src/glass_presentation.rs"
     for src in patches/glass_sampling.rs ports/linux/renderer/copy.wgsl ports/linux/renderer/lifted.wgsl ports/linux/renderer/liquid_glass.rs shaders/glass.wgsl; do
         install_file "$src" "$1/crates/gpui_wgpu/src/$(basename "$src")"

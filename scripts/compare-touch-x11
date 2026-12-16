@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Xvfb exercises XI2 selection and scale negotiation. Simulated touch samples
+# enter the production XInput mapper before the same controls used on Wayland.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+if [[ $# == 0 ]]; then
+    ./scripts/prepare-linux
+    cargo build --locked --manifest-path ports/linux/Cargo.toml --example fixture_touch
+fi
+binary=$(realpath "${1:-${CARGO_TARGET_DIR:-ports/linux/target}/debug/examples/fixture_touch}")
+run=$(mktemp -d)
+trap 'rm -rf "$run"' EXIT
+unset DISPLAY WAYLAND_DISPLAY SWAYSOCK
+export XDG_SESSION_TYPE=x11
+for scale in 1 1.25 1.5 2; do
+    dir="$run/$scale"
+    mkdir -m700 "$dir"
+    HOME="$dir" XDG_RUNTIME_DIR="$dir" GPUI_X11_SCALE_FACTOR=$scale \
+        xvfb-run -a -s '-screen 0 1920x1280x24 -nolisten tcp' dbus-run-session -- \
+        bash -ec 'timeout 30s "$1" --x11 > "$HOME/report.json"' replay "$binary" \
+        > "$dir/events.log" 2>&1 || {
+            tail -n 28 "$dir/events.log" >&2
+            exit 1
+        }
+done
+"${PYTHON:-python3}" - "$run" <<'PY'
+import json, sys
+from pathlib import Path
+results = {}
+reference = json.loads(Path("evidence/interaction/splits/linux/wayland-touch.json").read_text())["scales"]["1"]
+for scale in ("1", "1.25", "1.5", "2"):
+    report = json.loads((Path(sys.argv[1])/scale/"report.json").read_text())
+    expected = dict(reference, scale=float(scale))
+    if report != expected:
+        raise SystemExit(f"X11 scale {scale} differs from Wayland\n{report}\nexpected {expected}")
+    results[scale] = report
+print(json.dumps({"input": "XI2 subscription on Xvfb with simulated direct contacts, mouse and keyboard through GPUI",
+                  "scales": results}, indent=2))
+PY

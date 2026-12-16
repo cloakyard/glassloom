@@ -1,14 +1,20 @@
-//! Drive the actual GPUI recognizer and Glassloom controls in a Wayland window.
-//! Only the compositor's contact stream is simulated.
-#[path = "../renderer/wayland_touch.rs"]
-mod wayland_touch;
+//! Simulated contacts through the platform mapper, GPUI recognizer and controls
+//! in a real X11 or Wayland window.
+#[path = "../renderer/contacts.rs"]
+mod glass_contacts;
+#[path = "fixture_touch/input.rs"]
+mod input;
+#[path = "../tests/support/xinput.rs"]
+mod samples;
+#[path = "../renderer/x11_touch.rs"]
+mod x11_touch;
 
 use glassloom::{GlassButton, GlassSlider, GlassSplitView, gpui::*};
+use input::Stream;
 use std::{
     cell::{Cell, RefCell},
     rc::Rc,
 };
-use wayland_touch::Contacts;
 
 #[derive(Clone, Default)]
 struct Record {
@@ -107,9 +113,9 @@ impl Render for Scene {
     }
 }
 
-fn replay(w: &mut Window, record: Record, mut contacts: Contacts<u8>, step: usize) {
+fn replay(w: &mut Window, record: Record, mut contacts: Stream, step: usize) {
     w.on_next_frame(move |w, cx| {
-        let mut send = |input: Option<(u8, TouchEvent)>| {
+        let mut send = |input: Option<(u32, TouchEvent)>| {
             let (surface, event) = input.expect("missing contact");
             assert_eq!(surface, 1);
             w.dispatch_event(PlatformInput::Touch(event), cx);
@@ -288,7 +294,7 @@ fn main() {
             let record = Record::default();
             record.gain.set(50);
             let observations = record.clone();
-            w.on_next_frame(move |w, _| replay(w, observations, Contacts::new(), 0));
+            w.on_next_frame(move |w, _| replay(w, observations, Stream::new(w.scale_factor()), 0));
             cx.new(|_| Scene(record))
         })
         .detach_and_log_err(cx);

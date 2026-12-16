@@ -1,14 +1,14 @@
 use gpui::{TouchEvent, TouchId, TouchPhase, point, px};
 
-/// Wayland can reuse a slot immediately after up. GPUI needs a fresh id for
+/// A platform can reuse a slot immediately after up. GPUI needs a fresh id for
 /// every gesture and all phases must go to the original surface.
-pub(crate) struct Contacts<Surface> {
+pub(crate) struct Contacts<Surface, Slot = i32> {
     next: u64,
-    slots: Vec<i32>,
+    slots: Vec<Slot>,
     active: Option<(Surface, TouchEvent)>,
 }
 
-impl<Surface: Clone> Contacts<Surface> {
+impl<Surface: Clone, Slot: Copy + Eq> Contacts<Surface, Slot> {
     pub(crate) fn new() -> Self {
         Self {
             next: 0,
@@ -19,7 +19,7 @@ impl<Surface: Clone> Contacts<Surface> {
 
     pub(crate) fn down(
         &mut self,
-        slot: i32,
+        slot: Slot,
         surface: Surface,
         x: f64,
         y: f64,
@@ -44,7 +44,7 @@ impl<Surface: Clone> Contacts<Surface> {
         Some((surface, event))
     }
 
-    pub(crate) fn motion(&mut self, slot: i32, x: f64, y: f64) -> Option<(Surface, TouchEvent)> {
+    pub(crate) fn motion(&mut self, slot: Slot, x: f64, y: f64) -> Option<(Surface, TouchEvent)> {
         if self.slots.as_slice() != [slot] {
             return None;
         }
@@ -54,15 +54,29 @@ impl<Surface: Clone> Contacts<Surface> {
         Some((surface.clone(), event.clone()))
     }
 
-    pub(crate) fn up(&mut self, slot: i32) -> Option<(Surface, TouchEvent)> {
+    pub(crate) fn up(&mut self, slot: Slot) -> Option<(Surface, TouchEvent)> {
         let index = self.slots.iter().position(|id| *id == slot)?;
         self.slots.swap_remove(index);
         self.finish(TouchPhase::Ended)
     }
 
     pub(crate) fn cancel(&mut self) -> Option<(Surface, TouchEvent)> {
-        self.slots.clear();
-        self.finish(TouchPhase::Cancelled)
+        self.cancel_where(|_| true)
+    }
+
+    /// Remove only the slots owned by a disappearing device or window.
+    /// After a second finger, the remaining slots still suppress new taps.
+    pub(crate) fn cancel_where(
+        &mut self,
+        remove: impl Fn(Slot) -> bool,
+    ) -> Option<(Surface, TouchEvent)> {
+        let previous = self.slots.len();
+        self.slots.retain(|slot| !remove(*slot));
+        if previous != self.slots.len() {
+            self.finish(TouchPhase::Cancelled)
+        } else {
+            None
+        }
     }
 
     fn finish(&mut self, phase: TouchPhase) -> Option<(Surface, TouchEvent)> {

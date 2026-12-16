@@ -1,8 +1,8 @@
-#[path = "../renderer/wayland_touch.rs"]
-mod wayland_touch;
+#[path = "../renderer/contacts.rs"]
+mod glass_contacts;
 
+use glass_contacts::Contacts;
 use gpui::{TouchPhase, point, px};
-use wayland_touch::Contacts;
 
 #[test]
 fn motion_and_release_stay_on_the_original_surface_until_slot_reuse() {
