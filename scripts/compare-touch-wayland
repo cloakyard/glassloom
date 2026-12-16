@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Use a private seat at both scales. The fixture sends raw GPUI touch
+# events from the same contact mapper that handles wl_touch in the port.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+if [[ $# == 0 ]]; then
+    ./scripts/prepare-linux
+    cargo build --locked --manifest-path ports/linux/Cargo.toml --example fixture_touch
+fi
+binary=$(realpath "${1:-${CARGO_TARGET_DIR:-ports/linux/target}/debug/examples/fixture_touch}")
+run=$(mktemp -d)
+trap 'rm -rf "$run"' EXIT
+unset DISPLAY WAYLAND_DISPLAY SWAYSOCK
+export WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1 XDG_SESSION_TYPE=wayland
+for scale in 1 2; do
+    dir="$run/$scale"
+    mkdir -m700 "$dir"
+    cat >"$dir/sway.conf" <<SWAY
+output * resolution $((800*scale))x$((600*scale)) scale $scale
+xwayland disable
+seat seat0 fallback true
+default_border none
+SWAY
+    XDG_RUNTIME_DIR="$dir" HOME="$dir" dbus-run-session -- bash -euc '
+        sway --unsupported-gpu -c "$XDG_RUNTIME_DIR/sway.conf" > "$XDG_RUNTIME_DIR/sway.log" 2>&1 &
+        pid=$!
+        trap "kill $pid 2>/dev/null || true; wait $pid || true" EXIT
+        export WAYLAND_DISPLAY=wayland-1
+        for _ in {1..100}; do
+            [[ -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" ]] && break
+            kill -0 "$pid"
+            sleep .05
+        done
+        [[ -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" ]]
+        timeout 30s "$1"
+    ' replay "$binary" > "$dir/report.json" 2>"$dir/events.log" || {
+        tail -25 "$dir/events.log" "$dir/sway.log" >&2
+        exit 1
+    }
+done
+"${PYTHON:-python3}" - "$run" <<'PY'
+import json, sys
+from pathlib import Path
+results = {}
+for scale in (1, 2):
+    report = json.loads((Path(sys.argv[1])/str(scale)/"report.json").read_text())
+    assert report["scale"] == scale, report
+    results[str(scale)] = report
+assert results["1"]["commits"] == results["2"]["commits"]
+print(json.dumps({"input": "Simulated surface contacts through GPUI on headless Wayland",
+                  "scales": results}, indent=2))
+PY

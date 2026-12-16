@@ -1,0 +1,41 @@
+{
+  "input": "Simulated surface contacts through GPUI on headless Wayland",
+  "scales": {
+    "1": {
+      "scale": 1.0,
+      "sizes": [
+        200,
+        78
+      ],
+      "commits": [
+        [
+          0,
+          200
+        ],
+        [
+          1,
+          78
+        ]
+      ],
+      "frames": 9
+    },
+    "2": {
+      "scale": 2.0,
+      "sizes": [
+        200,
+        78
+      ],
+      "commits": [
+        [
+          0,
+          200
+        ],
+        [
+          1,
+          78
+        ]
+      ],
+      "frames": 9
+    }
+  }
+}

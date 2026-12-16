@@ -25,20 +25,43 @@ impl Limits {
     }
 }
 
+#[derive(Clone, Copy)]
+struct Grab {
+    origin: Pixels,
+    start: Pixels,
+    preview: Option<Pixels>,
+    touch: bool,
+}
+
 struct State {
     focus: FocusHandle,
     preferred: Option<Pixels>,
     span: Pixels,
-    // Pointer coordinate and leading pane size at mouse-down. Keep this
-    // origin when clamped, including when the pointer reverses direction.
-    grab: Option<(Pixels, Pixels)>,
+    // Keep the preference intact while previewing. Cancelling a drag must
+    // restore even an equal split or a temporarily constrained preference.
+    grab: Option<Grab>,
     keyboard: bool,
 }
 
 impl State {
+    fn requested(&self) -> Option<Pixels> {
+        self.grab.and_then(|grab| grab.preview).or(self.preferred)
+    }
+
+    fn begin(&mut self, origin: Pixels, limits: Limits, touch: bool) {
+        self.grab = None;
+        self.grab = Some(Grab {
+            origin,
+            start: self.position(limits),
+            preview: None,
+            touch,
+        });
+        self.keyboard = false;
+    }
+
     fn position(&self, limits: Limits) -> Pixels {
         limits.constrain(
-            self.preferred.unwrap_or((self.span - px(1.)) * 0.5),
+            self.requested().unwrap_or((self.span - px(1.)) * 0.5),
             self.span,
         )
     }
@@ -51,7 +74,8 @@ impl State {
 
 #[derive(Clone, Copy)]
 enum Change {
-    Pointer(Pixels),
+    Preview(Pixels),
+    Release(Pixels),
     Step(f32),
     Start,
     End,
@@ -143,7 +167,8 @@ impl GlassSplitView {
         self
     }
 
-    /// Observe user changes in logical pixels, excluding the divider.
+    /// Observe committed sizes in logical pixels, excluding the divider.
+    /// Each completed drag reports at most once. Cancelled drags report nothing.
     pub fn on_resize(mut self, callback: impl Fn(Pixels, &mut Window, &mut App) + 'static) -> Self {
         self.resize = Some(Rc::new(callback));
         self
@@ -192,7 +217,7 @@ impl RenderOnce for GlassSplitView {
         let s = state.read(cx);
         let focus = s.focus.clone();
         let focused = s.keyboard && focus.is_focused(w) && w.is_window_active();
-        let preferred = s.preferred;
+        let preferred = s.requested();
         let horizontal = axis == Axis::Horizontal;
         // A physical arrow or pointer delta moves the rule. An accessible
         // increment always grows the sized pane, including on the right.
@@ -201,26 +226,46 @@ impl RenderOnce for GlassSplitView {
         let change = Rc::new(move |action: Change, w: &mut Window, cx: &mut App| {
             let changed = target.update(cx, |s, cx| {
                 let old = s.position(limits);
-                let requested = match action {
-                    Change::Pointer(pointer) => {
-                        let (down, start) = s.grab?;
-                        start + (pointer - down) * direction
+                let next = match action {
+                    Change::Preview(pointer) | Change::Release(pointer) => {
+                        let grab = s.grab.as_mut()?;
+                        let value = limits
+                            .constrain(grab.start + (pointer - grab.origin) * direction, s.span);
+                        if matches!(action, Change::Preview(_)) {
+                            if value != old {
+                                grab.preview = (value != grab.start).then_some(value);
+                                cx.notify();
+                            }
+                            return None;
+                        }
+                        let start = grab.start;
+                        s.grab = None;
+                        cx.notify();
+                        if value == start {
+                            return None;
+                        }
+                        value
                     }
-                    Change::Step(delta) => old + px(delta),
-                    Change::Start => px(0.),
-                    Change::End => s.span,
-                    #[cfg(any(gpui_accesskit, target_os = "windows"))]
-                    Change::Set(value) => value,
+                    action => {
+                        s.keyboard = true;
+                        s.grab = None;
+                        cx.notify();
+                        let old = s.position(limits);
+                        let requested = match action {
+                            Change::Step(delta) => old + px(delta),
+                            Change::Start => px(0.),
+                            Change::End => s.span,
+                            #[cfg(any(gpui_accesskit, target_os = "windows"))]
+                            Change::Set(value) => value,
+                            _ => unreachable!(),
+                        };
+                        let next = limits.constrain(requested, s.span);
+                        if next == old {
+                            return None;
+                        }
+                        next
+                    }
                 };
-                let next = limits.constrain(requested, s.span);
-                if !matches!(action, Change::Pointer(_)) {
-                    s.keyboard = true;
-                    s.grab = None;
-                    cx.notify();
-                }
-                if next == old {
-                    return None;
-                }
                 s.preferred = Some(next);
                 cx.notify();
                 Some(next)
@@ -237,18 +282,19 @@ impl RenderOnce for GlassSplitView {
                 let span = bounds.size.along(axis);
                 if tracking.read(cx).span != span {
                     tracking.update(cx, |s, cx| {
+                        s.grab = None;
                         s.span = span;
                         cx.notify();
                     });
                 }
                 w.on_mouse_event(move |e: &MouseMoveEvent, phase, w, cx| {
-                    if !phase.capture() || tracking.read(cx).grab.is_none() {
+                    if !phase.capture() || tracking.read(cx).grab.is_none_or(|g| g.touch) {
                         return;
                     }
                     if e.pressed_button == Some(MouseButton::Left) {
-                        drag(Change::Pointer(e.position.along(axis)), w, cx);
+                        drag(Change::Preview(e.position.along(axis)), w, cx);
                     } else {
-                        tracking.update(cx, |s, _| s.grab = None);
+                        tracking.update(cx, |s, cx| s.end(cx));
                     }
                 });
             },
@@ -259,9 +305,8 @@ impl RenderOnce for GlassSplitView {
         let up = change.clone();
         let released = state.clone();
         let release = move |e: &MouseUpEvent, w: &mut Window, cx: &mut App| {
-            if released.read(cx).grab.is_some() {
-                up(Change::Pointer(e.position.along(axis)), w, cx);
-                released.update(cx, |s, _| s.grab = None);
+            if released.read(cx).grab.is_some_and(|g| !g.touch) {
+                up(Change::Release(e.position.along(axis)), w, cx);
                 cx.stop_propagation();
             }
         };
@@ -290,6 +335,59 @@ impl RenderOnce for GlassSplitView {
                 },
             )
             .when(focused, |el| el.bg(rgba(0x007aff66)));
+        #[cfg(gpui_accesskit)]
+        let handle = {
+            use gpui::{HitboxBehavior, TouchDragEvent, TouchPhase, size};
+            let target = state.clone();
+            let touch_focus = focus.clone();
+            let update = change.clone();
+            handle.child(
+                canvas(
+                    |bounds, w, _| {
+                        // The extended target is transparent to mouse hit testing.
+                        // Keep the seven-point mouse strip alongside a touch grip.
+                        let grip = Bounds::centered_at(bounds.center(), size(px(44.), px(44.)));
+                        (
+                            w.insert_hitbox(bounds, HitboxBehavior::Normal),
+                            w.insert_hitbox(grip, HitboxBehavior::Normal),
+                        )
+                    },
+                    move |_, (strip, grip), w, _| {
+                        w.on_mouse_event(move |event: &TouchDragEvent, phase, w, cx| {
+                            if !phase.bubble() {
+                                return;
+                            }
+                            if event.phase == TouchPhase::Started {
+                                if !grip.is_hovered_at(event.start_position, w)
+                                    && !strip.is_hovered_at(event.start_position, w)
+                                {
+                                    return;
+                                }
+                                crate::focus::focus(&touch_focus, w, cx);
+                                target.update(cx, |s, cx| {
+                                    s.begin(event.start_position.along(axis), limits, true);
+                                    cx.notify();
+                                });
+                                w.prevent_default();
+                            } else {
+                                if !target.read(cx).grab.is_some_and(|g| g.touch) {
+                                    return;
+                                }
+                                let position = event.position.along(axis);
+                                match event.phase {
+                                    TouchPhase::Moved => update(Change::Preview(position), w, cx),
+                                    TouchPhase::Ended => update(Change::Release(position), w, cx),
+                                    TouchPhase::Cancelled => target.update(cx, |s, cx| s.end(cx)),
+                                    TouchPhase::Started => unreachable!(),
+                                }
+                            }
+                            cx.stop_propagation();
+                        });
+                    },
+                )
+                .size_full(),
+            )
+        };
         #[cfg(target_os = "windows")]
         let handle = {
             use crate::windows_access::{NumericRange, Role};
@@ -347,12 +445,12 @@ impl RenderOnce for GlassSplitView {
                     }
                 })
         };
+        let keys = state.clone();
         let handle = handle
             .on_mouse_down(MouseButton::Left, move |e, w, cx| {
                 crate::focus::focus(&focus, w, cx);
                 pressed.update(cx, |s, cx| {
-                    s.grab = Some((e.position.along(axis), s.position(limits)));
-                    s.keyboard = false;
+                    s.begin(e.position.along(axis), limits, false);
                     cx.notify();
                 });
                 cx.stop_propagation();
@@ -360,7 +458,11 @@ impl RenderOnce for GlassSplitView {
             .on_mouse_up(MouseButton::Left, release.clone())
             .on_mouse_up_out(MouseButton::Left, release)
             .on_key_down(move |event: &KeyDownEvent, w, cx| {
-                if event.keystroke.modifiers == Default::default()
+                if event.keystroke.key == "escape" && keys.read(cx).grab.is_some() {
+                    keys.update(cx, |s, cx| s.end(cx));
+                    w.prevent_default();
+                    cx.stop_propagation();
+                } else if event.keystroke.modifiers == Default::default()
                     && let Some(action) = key(axis, &event.keystroke.key)
                 {
                     let action = match action {
