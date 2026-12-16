@@ -27,7 +27,16 @@ pub fn run(dir: PathBuf, dark: bool, mode: &str) {
     let bidi = mode == "--capture-toolbar-bidi";
     let captions = mode == "--capture-toolbar-captions";
     let direction = mode == "--capture-toolbar-direction";
-    let focus = search || bidi || direction || captions || mode == "--capture-toolbar-focus";
+    let focus_study = mode == "--capture-toolbar-focus";
+    let focus = search || bidi || direction || captions || focus_study;
+    let early_dir = dir.join("early");
+    if focus_study {
+        std::fs::create_dir_all(&early_dir).unwrap();
+        let old = early_dir.join("tree.json");
+        if old.exists() {
+            std::fs::remove_file(old).unwrap();
+        }
+    }
     let steps = if focus {
         let old = dir.join("tree.json");
         if old.exists() {
@@ -148,7 +157,19 @@ ax-replace:g"
                     .timer(Duration::from_millis(300))
                     .await;
                 let name = parts[0];
-                if name == "cancel" || name.starts_with("press-") {
+                // A width change can update the AX tree a frame before the
+                // compositor presents it. Keep both observations, including
+                // the first pixels, without sending the keystroke again.
+                let reflow = focus_study && matches!(&parts[..], [_, "f5" | "f6" | "f7" | "f8"]);
+                if reflow {
+                    let path = CString::new(early_dir.as_os_str().as_encoded_bytes()).unwrap();
+                    let step = CString::new(name).unwrap();
+                    let host = handle.update(cx, |_, w, _| crate::mac::host(w)).unwrap();
+                    assert!(unsafe {
+                        probe_toolbar_record(host, path.as_ptr(), step.as_ptr(), false)
+                    });
+                }
+                if reflow || name == "cancel" || name.starts_with("press-") {
                     // Keep the first presentation as well as the settled
                     // frame. Do not repeat the input or force a redraw.
                     let early = handle

@@ -73,6 +73,17 @@ def ring(path, scale, expected, popup):
 def replay(folder, platform, scale):
     states = read(folder / "tree.json")
     assert [s["step"] for s in states] == list(EXPECTED), folder
+    # Existing Linux and Windows captures inline any early controls. AppKit
+    # writes a separate tree so a missing settled frame still fails the replay.
+    before = folder / "early/tree.json"
+    if platform == "mac" and before.is_file():
+        frames = read(before)
+        reflows = ["collapsed", "partial", "wide", "moved", "same-items", "more-items",
+                   "restored", "hide", "outside", "everything", "promoted"]
+        assert [s["step"] for s in frames] == reflows, before
+        by_name = {s["step"]: s for s in states}
+        for frame in frames:
+            by_name[frame["step"]]["early"] = frame["controls"]
     actions = [line for line in (folder / "app.log").read_text(errors="replace").splitlines()
                if line.startswith("action ")]
     assert actions == ["action 520 Next", "action 640 Share", "action 640 Share"], (folder, actions)
@@ -122,6 +133,8 @@ def replay(folder, platform, scale):
             except AssertionError:
                 painted = False
             early[step] = dict(focus=labels, paint_matches=painted)
+            if labels != [EXPECTED[step]] or not painted:
+                print(folder, step, "early focus", labels, "early paint matches", painted)
         trace.append(dict(step=step, focus=focused[0]["label"], role=focused[0]["role"], toolbar_ring_x_pt=x))
     return dict(scale=scale, actions=actions, early=early, transitions=trace)
 
