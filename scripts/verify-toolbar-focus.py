@@ -70,6 +70,19 @@ def ring(path, scale, expected, popup):
     return round(float(x.min() + x.max() + 1) / (2*scale) + 140, 2)
 
 
+def check_frame(path, scale, step):
+    # Library has a focus ring below the toolbar. ring() checks its pixels
+    # and returns no horizontal toolbar coordinate in that case.
+    x = ring(path, scale, EXPECTED[step], POPUPS.get(step))
+    if x is not None:
+        width = 360 if step in SMALL else 520 if step in MIDDLE else 400 if step == "same-items" else 640
+        target = width - 26 if step in POPUPS or EXPECTED[step] == "More" else {
+            "Next": 319 if width == 520 else 420, "Share": 562, "Add": 614,
+        }[EXPECTED[step]]
+        assert abs(x-target) <= 2, (path, x, target)
+    return x
+
+
 def replay(folder, platform, scale):
     states = read(folder / "tree.json")
     assert [s["step"] for s in states] == list(EXPECTED), folder
@@ -117,19 +130,13 @@ def replay(folder, platform, scale):
             elif step == "remove":
                 labels.remove("Share")
             assert sorted(visible) == sorted(labels + ["Library"]), (folder, step, visible)
-        x = ring(folder / f"{step}.png", scale, EXPECTED[step], POPUPS.get(step))
-        if x is not None:
-            width = 360 if step in SMALL else 520 if step in MIDDLE else 400 if step == "same-items" else 640
-            target = width - 26 if popup or EXPECTED[step] == "More" else {
-                "Next": 319 if width == 520 else 420, "Share": 562, "Add": 614,
-            }[EXPECTED[step]]
-            assert abs(x-target) <= 2, (folder, step, x, target)
+        x = check_frame(folder / f"{step}.png", scale, step)
         if "early" in state:
             labels = [n["label"] for n in state["early"] if n["focused"]]
             sample = folder / f"{step}-early.png"
             try:
-                ring_x = ring(sample, scale, EXPECTED[step], POPUPS.get(step))
-                painted = abs(ring_x - target) <= 2
+                check_frame(sample, scale, step)
+                painted = True
             except AssertionError:
                 painted = False
             early[step] = dict(focus=labels, paint_matches=painted)
