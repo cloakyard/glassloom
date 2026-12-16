@@ -241,6 +241,11 @@
       ],
       "held": "Fields",
       "moved": "1,2,4,3,5,6,7,8,9,10,11,12,13",
+      "moveGrip": [
+        44,
+        44,
+        "none"
+      ],
       "rowHeight": 44,
       "disclosure": [
         44,
@@ -250,6 +255,27 @@
         24,
         44
       ],
+      "drag": {
+        "branch": "2,1,14,15,4,3,5,6,7,8,9,10,11,12,13",
+        "moves": [
+          {
+            "row": "1",
+            "parent": null,
+            "before": "4"
+          },
+          {
+            "row": "2",
+            "parent": null,
+            "before": "4"
+          }
+        ],
+        "cancelled": [
+          "touchCancel",
+          "second",
+          "Escape",
+          "afterUnmount"
+        ]
+      },
       "emulated": {
         "scrolled": true,
         "hold": "Orbit",
@@ -503,6 +529,11 @@
       ],
       "held": "Fields",
       "moved": "1,2,4,3,5,6,7,8,9,10,11,12,13",
+      "moveGrip": [
+        44,
+        44,
+        "none"
+      ],
       "rowHeight": 44,
       "disclosure": [
         44,
@@ -756,6 +787,11 @@
       ],
       "held": "Fields",
       "moved": "1,2,4,3,5,6,7,8,9,10,11,12,13",
+      "moveGrip": [
+        44,
+        44,
+        "none"
+      ],
       "rowHeight": 44,
       "disclosure": [
         44,
