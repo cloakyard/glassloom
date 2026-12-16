@@ -1,0 +1,224 @@
+import assert from "node:assert/strict";
+import {disableGlassAPIs} from "./opaque-rendering.mjs";
+
+const url = name => new URL("/showcase/"+name+"/",process.env.SITE_URL || "http://localhost:4321").href;
+
+// Deliver the same contact IDs and interruptions on all three engines, then
+// compare with a separate Chromium touchscreen run through browser input.
+async function gesture(target, from, to, finish = "release") {
+  await target.evaluate((el,{from,to,finish}) => {
+    const r = el.getBoundingClientRect();
+    const point = (type, fraction, extra = {}) => el.dispatchEvent(new PointerEvent(type,{
+      bubbles:true,cancelable:true,pointerType:"touch",pointerId:41,isPrimary:true,
+      clientX:r.left+fraction*r.width,clientY:r.top+r.height*.5,...extra,
+    }));
+    point("pointerdown",from);
+    point("pointermove",to);
+    if (finish === "second") point("pointerdown",.5,{pointerId:42,isPrimary:false});
+    if (finish === "escape") el.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}));
+    if (finish === "cancel") point("pointercancel",to);
+    if (finish === "lost") point("lostpointercapture",to);
+    if (finish === "resize") window.dispatchEvent(new Event("resize"));
+    if (finish === "reverse") point("pointermove",from);
+    point("pointerup",finish === "reverse" ? from : to);
+  },{from,to,finish});
+}
+
+async function slider(page) {
+  await page.goto(url("web"));
+  const volume = page.locator("#volume");
+  await volume.waitFor();
+  await volume.evaluate(el => {
+    window.log = [];
+    for (const type of ["input","change"]) el.addEventListener(type,() => window.log.push(type+" "+el.value));
+  });
+  const events = () => page.evaluate(() => window.log.splice(0));
+  const bounds = await volume.boundingBox();
+  await volume.tap({position:{x:bounds.width*.8,y:12}});
+  assert.equal(await volume.getAttribute("aria-valuetext"),"80%");
+  assert.deepEqual(await events(),["input 0.8","change 0.8"]);
+  const cancelled = ["cancel","lost","second","escape","resize"];
+  for (const finish of cancelled) {
+    await gesture(volume,.8,.2,finish);
+    assert.deepEqual(await events(),["input 0.2","input 0.8"],finish);
+    assert.equal(await volume.getAttribute("aria-valuetext"),"80%");
+  }
+  await gesture(volume,.8,-.2);
+  assert.deepEqual(await events(),["input 0","change 0"]);
+  await volume.evaluate(el => { el.dir = "rtl"; });
+  await gesture(volume,1,-.1);
+  assert.equal(await volume.inputValue(),"1");
+  assert.deepEqual(await events(),["input 1","change 1"]);
+  // Leave horizontal RTL key conventions to the native range. ArrowDown
+  // decreases the value in all engines after a mirrored touch drag.
+  await volume.press("ArrowDown");
+  assert.equal(await volume.getAttribute("aria-valuetext"),"90%");
+  await volume.evaluate(el => { el.dir = "ltr"; });
+  await volume.click({position:{x:bounds.width*.5,y:10}});
+  assert.equal(await volume.getAttribute("aria-valuetext"),"50%");
+  return {tap:80,cancelled,ends:[0,100],mirroredKey:90,mouse:50};
+}
+
+async function calendar(page) {
+  await page.goto(url("almanac"));
+  const arrival = page.locator("#arrival"), grid = arrival.locator(".gl-calendar-days");
+  const cursor = () => arrival.locator('[tabindex="0"]').getAttribute("data-date");
+  const chosen = () => page.locator("#arrival-date").innerText();
+  const dates = page.locator("#sessions"), picks = () => dates.getAttribute("data-selection");
+  await grid.waitFor();
+  const before = await picks();
+  await gesture(grid,.82,.22);
+  assert.equal(await cursor(),"2024-02-29");
+  assert.equal(await chosen(),"2024-01-31");
+  for (const finish of ["cancel","second","lost","reverse"]) {
+    await gesture(grid,.2,.82,finish);
+    assert.equal(await cursor(),"2024-02-29",finish);
+  }
+  await gesture(grid,.38,.48);
+  assert.equal(await cursor(),"2024-02-29");
+  const leap = arrival.locator('[data-date="2024-02-29"]');
+  const dimensions = await leap.evaluate(el => [el.offsetWidth,el.offsetHeight,el.firstChild.offsetWidth]);
+  assert.deepEqual(dimensions,[44,44,30]);
+  await leap.tap({position:{x:2,y:2}});
+  assert.equal(await chosen(),"2024-02-29");
+  await page.locator("#mirror").tap();
+  await gesture(grid,.2,.82);
+  assert.equal(await cursor(),"2024-03-15");
+  await gesture(grid,.2,.82);
+  assert.equal(await cursor(),"2024-03-15");
+  await gesture(grid,.82,.2);
+  assert.equal(await cursor(),"2024-02-29");
+  assert.equal(await chosen(),"2024-02-29");
+  assert.equal(await picks(),before);
+  const session = dates.locator('[data-date="2024-02-07"]');
+  await session.tap({position:{x:41,y:41}});
+  assert.equal(await page.locator("#count").innerText(),"3 selected");
+  await session.tap();
+  assert.equal(await picks(),before);
+  await page.locator("#limit").tap();
+  assert.equal(await chosen(),"2024-02-05");
+  await gesture(grid,.8,.1);
+  assert.equal(await cursor(),"2024-02-05");
+  assert(await arrival.locator('[data-date="2024-02-14"]').isDisabled());
+  return {cell:dimensions.slice(0,2),marker:dimensions[2],edgeTap:true,mirrored:true,bounded:true};
+}
+
+async function menus(page) {
+  const term = page.locator("#term"), menu = page.locator(".gl-title-menu");
+  const row = menu.getByRole("menuitemradio",{name:"Spring studio"});
+  const height = el => el.evaluate(button => button.offsetHeight);
+  await term.tap();
+  const first = await height(row);
+  assert(first >= 44);
+  await row.tap();
+  assert.equal(await term.innerText(),"Spring studio");
+  await term.press("ArrowDown");
+  const keyboard = await height(row);
+  assert(keyboard < first);
+  await page.keyboard.press("Escape");
+  assert(await term.evaluate(el => document.activeElement === el));
+  await term.tap();
+  assert.equal(await height(row),first);
+  await page.touchscreen.tap(3,5);
+  assert(!await menu.isVisible());
+  await term.click();
+  assert.equal(await height(row),keyboard);
+  await page.keyboard.press("Escape");
+  await page.goto(url("notebook"));
+  const trigger = page.locator("#commands button").first();
+  await trigger.tap();
+  const popup = page.getByRole("menu");
+  assert(await popup.evaluate(el => [...el.querySelectorAll("button")].every(b => b.offsetHeight >= 44)));
+  await page.keyboard.press("Escape");
+  await trigger.press("ArrowDown");
+  assert(!await popup.evaluate(el => el.hasAttribute("data-touch")));
+  await page.keyboard.press("Escape");
+  return {titleRows:[first,keyboard],outside:true,commandSwitch:true};
+}
+
+// Feed touches through browser hit testing, native range defaults, capture,
+// scrolling and compatibility clicks. A DOM event alone skips those paths.
+async function touchscreen(browser, errors) {
+  const page = await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,
+    hasTouch:true,isMobile:true,colorScheme:"dark"});
+  try {
+    page.setDefaultTimeout(9000);
+    page.on("pageerror",error => errors.push(error.message));
+    await page.addInitScript(disableGlassAPIs);
+    const session = await page.context().newCDPSession(page);
+    async function send(type,...touchPoints) {
+      await session.send("Input.dispatchTouchEvent",{type,touchPoints});
+    }
+    async function points(target) {
+      await target.evaluate(el => el.scrollIntoView({block:"center",behavior:"instant"}));
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const b = await target.boundingBox();
+      return (x,dy = 0,id = 1) => ({id,x:b.x+x*b.width,y:b.y+b.height/2+dy});
+    }
+    await page.goto(url("web"));
+    const volume = page.locator("#volume");
+    await volume.waitFor();
+    const point = await points(volume);
+    await volume.evaluate(el => {
+      window.commits = [];
+      el.addEventListener("change",() => window.commits.push(el.value));
+    });
+    for (const mode of ["cancel","second","release"]) {
+      await send("touchStart",point(.5));
+      await send("touchMove",point(.8));
+      await page.waitForFunction(() => document.querySelector("#volume").value === "0.8");
+      if (mode === "second") await send("touchStart",point(.8),point(.1,0,2));
+      await send(mode === "cancel" ? "touchCancel":"touchEnd");
+      assert.equal(await volume.inputValue(),mode === "release" ? "0.8":"0.5",mode);
+      assert.deepEqual(await page.evaluate(() => window.commits),mode === "release" ? ["0.8"] : []);
+    }
+    const top = await page.evaluate(() => scrollY);
+    await send("touchStart",point(.15));
+    for (const dy of [-18,-56,-106,-155]) await send("touchMove",point(.15,dy));
+    await send("touchEnd");
+    await page.waitForFunction(y => scrollY > y+20,top);
+    assert.equal(await volume.inputValue(),"0.8");
+    assert.deepEqual(await page.evaluate(() => window.commits),["0.8"]);
+
+    await page.goto(url("almanac"));
+    const panel = page.locator("#arrival");
+    const day = await points(panel.locator(".gl-calendar-days"));
+    for (const mode of ["second","cancel","release"]) {
+      await send("touchStart",day(.81));
+      await send("touchMove",day(.23));
+      if (mode === "second") await send("touchStart",day(.23),day(.76,0,2));
+      await send(mode === "cancel" ? "touchCancel":"touchEnd");
+      assert.equal(await panel.locator('[tabindex="0"]').getAttribute("data-date"),
+        mode === "release" ? "2024-02-29":"2024-01-31",mode);
+      assert.equal(await page.locator("#arrival-date").innerText(),"2024-01-31");
+    }
+    await panel.locator('[data-date="2024-02-29"]').tap();
+    assert.equal(await page.locator("#arrival-date").innerText(),"2024-02-29");
+    const initial = await page.evaluate(() => scrollY);
+    await send("touchStart",day(.52));
+    for (const dy of [-22,-64,-112]) await send("touchMove",day(.5,dy));
+    await send("touchEnd");
+    await page.waitForFunction(y => scrollY > y+20,initial);
+    assert.equal(await page.locator("#arrival-date").innerText(),"2024-02-29");
+    assert.equal(await panel.locator('[tabindex="0"]').getAttribute("data-date"),"2024-02-29");
+    return {sliderCommits:[80],scrollPreserved:true,month:"2024-02",selected:"2024-02-29",
+      interruptions:["second","cancel"]};
+  } finally { await page.close(); }
+}
+
+export async function checkTouch(browser) {
+  const chromium = browser.browserType().name() === "chromium";
+  const page = await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true});
+  const result = {version:browser.version()}, errors = [];
+  try {
+    page.setDefaultTimeout(6500);
+    page.on("pageerror",error => errors.push(error.message));
+    await page.addInitScript(disableGlassAPIs);
+    result.slider = await slider(page);
+    result.calendar = await calendar(page);
+    result.menus = await menus(page);
+    if (chromium) result.emulated = await touchscreen(browser,errors);
+    assert.deepEqual(errors,[]);
+  } finally { await page.close(); }
+  return result;
+}

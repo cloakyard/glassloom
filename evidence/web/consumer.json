@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-f29972797ce806a5",
+  "version": "glassloom-f511d7c774d86fa7",
   "sha256": "1fe0b87783e752aafb95424567e44716637570735e3f4b80f24b6f9bdfb4225c",
   "reproducible": true,
   "browsers": {
@@ -124,6 +124,16 @@
           ]
         ],
         "radius": "7px"
+      },
+      "touch": {
+        "changes": [
+          100,
+          50
+        ],
+        "action": "manipulation",
+        "refreshed": "2024-05-22",
+        "locked": "2024-05-22",
+        "resumed": "2024-06-22"
       },
       "opaque": {
         "status": "Opaque · WebGPU unavailable",
@@ -324,6 +334,16 @@
         ],
         "radius": "7px"
       },
+      "touch": {
+        "changes": [
+          100,
+          50
+        ],
+        "action": "manipulation",
+        "refreshed": "2024-05-22",
+        "locked": "2024-05-22",
+        "resumed": "2024-06-22"
+      },
       "opaque": {
         "status": "Opaque · WebGPU unavailable",
         "detail": "This page is secure, but the browser did not expose WebGPU. WebGL 2 is also unavailable.",
@@ -440,6 +460,16 @@
           ]
         ],
         "radius": "7px"
+      },
+      "touch": {
+        "changes": [
+          100,
+          50
+        ],
+        "action": "manipulation",
+        "refreshed": "2024-05-22",
+        "locked": "2024-05-22",
+        "resumed": "2024-06-22"
       },
       "opaque": {
         "status": "Opaque · WebGPU unavailable",
