@@ -210,7 +210,17 @@ The stepper, slider and both dividers expose numeric values, limits, orientation
 
 ### Use a Windows touchscreen
 
-Run `./scripts/prepare` again when upgrading an existing checkout. The default Windows build and `windows-glass` use the same input path. Leave `WM_POINTER` delivery to GPUI. Translating those contacts into extra mouse messages in the host can activate a control twice.
+Touch support is available on `dev`. The published 0.1.0 package predates this work. To try it in a standalone slider, open Git Bash at the root of a development checkout with Python 3, the MSVC Rust toolchain and the Windows SDK installed. Choose a new output directory.
+
+```sh
+python scripts/install --platform windows "../Glassloom Starter"
+cd "../Glassloom Starter"
+cargo run
+```
+
+Close the window and run `cargo run --features windows-glass` to try D3D11 refraction. Both builds use the same input path. The app carries its own copy of Glassloom and the pinned GPUI renderer. To install just the path dependency, use `python scripts/install --platform windows --library-only ../glassloom-local` from the checkout.
+
+When working in the repository itself, rerun `./scripts/prepare` after updating. Leave `WM_POINTER` delivery to GPUI. Translating those contacts into extra mouse messages in the host can activate a control twice.
 
 A stationary contact becomes a left-button press and release when the finger lifts. Once movement exceeds 8 logical pixels, the slider, switch or divider under the starting point can claim a drag along its axis. Otherwise, the enclosing view receives pixel scrolling along the dominant axis. The first scroll includes the distance already travelled. A second finger cancels the gesture until all contacts lift.
 
