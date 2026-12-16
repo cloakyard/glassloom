@@ -1,0 +1,11 @@
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -1339,4 +1339,7 @@
++/// Outcome of dispatching a platform event with [Window::dispatch_event].
+ #[derive(Clone, Debug, Default, PartialEq, Eq)]
+-pub(crate) struct DispatchEventResult {
++pub struct DispatchEventResult {
++    /// Whether the event should continue to the next handler.
+     pub propagate: bool,
++    /// Whether an event handler prevented the default action.
+     pub default_prevented: bool,
