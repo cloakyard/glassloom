@@ -9,7 +9,7 @@ use gpui::{
 };
 use std::{collections::BTreeSet, rc::Rc};
 
-/// Both sizes share the same cursor, selection and keyboard handling.
+/// All sizes share the same cursor, selection and keyboard handling.
 /// Desktop follows the spacing of a macOS graphical DatePicker.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum GlassCalendarSize {
@@ -18,6 +18,8 @@ pub enum GlassCalendarSize {
     Large,
     /// A 138 × 148 pt surface for dense desktop panels.
     Desktop,
+    /// A 336 × 366 pt surface with 44 pt day and paging targets.
+    Touch,
 }
 
 struct Layout {
@@ -38,6 +40,12 @@ struct Layout {
 }
 
 impl GlassCalendarSize {
+    /// Space to reserve for this picker, in logical points.
+    pub fn extent(self) -> gpui::Size<Pixels> {
+        let layout = self.layout();
+        gpui::size(px(layout.width), px(layout.height))
+    }
+
     fn layout(self) -> Layout {
         match self {
             Self::Large => Layout {
@@ -55,6 +63,14 @@ impl GlassCalendarSize {
                 heading_font: 17.,
                 day_font: 14.,
                 weekday_font: 12.,
+            },
+            Self::Touch => Layout {
+                width: 336.,
+                height: 366.,
+                heading: 44.,
+                column: 44.,
+                row: 44.,
+                ..Self::Large.layout()
             },
             Self::Desktop => Layout {
                 width: 138.,
@@ -449,7 +465,7 @@ impl<S> RenderOnce for GlassCalendarPicker<S> {
                           target: Option<GlassDate>,
                           paging| {
             let state = state.clone();
-            GlassButton::new(id, description, move |w, cx| {
+            let button = GlassButton::new(id, description, move |w, cx| {
                 if let Some(to) = target {
                     navigate(&state, to, paging, w, cx);
                 }
@@ -462,7 +478,14 @@ impl<S> RenderOnce for GlassCalendarPicker<S> {
                     .text_color(ink)
                     .when(target.is_none(), |d| d.opacity(0.3))
                     .child(glyph),
-            )
+            );
+            if self.size == GlassCalendarSize::Touch {
+                button
+                    .in_touch_target(gpui::size(px(44.), px(44.)))
+                    .into_any_element()
+            } else {
+                button.into_any_element()
+            }
         };
         let arrow = |forward: bool| {
             let target = if disabled {
@@ -598,7 +621,8 @@ impl<S> RenderOnce for GlassCalendarPicker<S> {
                                     })
                                 })
                                 .child(text),
-                        ),
+                        )
+                        .in_touch_target(gpui::size(px(layout.column), px(layout.row))),
                     );
                 } else if small {
                     // Show neighboring dates as context only. They cannot
