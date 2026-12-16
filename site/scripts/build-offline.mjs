@@ -8,7 +8,7 @@ import {parse,render} from "ultrahtml";
 import {querySelector,querySelectorAll} from "ultrahtml/selector";
 
 const demos = {shapes:750, almanac:730, web:1060, notebook:860, studio:790, table:980, palette:1050,
-  folders:980, splits:920, "scroll-bars":800};
+  library:1060, folders:980, splits:920, "scroll-bars":800};
 const read = path => readFile(path,"utf8");
 
 function asset(path) {
@@ -26,7 +26,11 @@ async function bundle(name,width,base,logo,license) {
       parent.children = parent.children.filter(child => child !== item);
     }
   }
+  // In a download the new tab must reopen this document even after a rename.
+  const self = name === "library" && querySelector(main, 'a[href="/showcase/library/"][target="_blank"]');
+  if (self) delete self.attributes.href;
   assert.equal(querySelectorAll(main,"[href], [src], script").length,0,`${name} needs external assets`);
+  if (self) self.attributes.href = "";
 
   // Replace the site's navigation and font assets with a local header.
   const css = [base];

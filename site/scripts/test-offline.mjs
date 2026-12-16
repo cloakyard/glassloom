@@ -14,7 +14,7 @@ async function exercise(page,name,live) {
     await page.waitForFunction(() => !document.querySelector("#glass").disabled);
     await tap("#glass");
   }
-  const status = {web:"#render-status",palette:"#mode"}[name] ?? "#renderer";
+  const status = {web:"#render-status",palette:"#mode",library:"[data-renderer]"}[name] ?? "#renderer";
   const expected = live ? "WebGL 2" : name === "palette" ? "Lens off" : "Opaque";
   await page.waitForFunction(([id,text]) => document.querySelector(id)?.textContent.includes(text),[status,expected]);
   switch (name) {
@@ -67,6 +67,22 @@ async function exercise(page,name,live) {
     await el("#commands button").first().tap();
     await page.getByRole("menu").waitFor();
     break;
+  case "library": {
+    const link = page.getByRole("link",{name:"New library tab"});
+    assert.equal(await link.evaluate(el => el.href),page.url());
+    await tap("[data-next]");
+    assert.equal(await el("[data-title]").innerText(),"Lagoon");
+    await tap("[data-actions]");
+    await tap("[data-remove]");
+    await tap("[data-cancel]");
+    await tap("[data-open-settings]");
+    await page.getByRole("switch").tap();
+    await page.getByRole("radio",{name:"Large"}).tap();
+    await page.getByRole("button",{name:"Done"}).tap();
+    assert.equal(await el("[data-title]").innerText(),"Lagoon");
+    assert.equal(await el(".settings-bar [data-summary]").innerText(),"Home · Previews off · Large · 50%");
+    break;
+  }
   case "folders": {
     const saved = el('#tree [data-key="2"]');
     if (live) {
