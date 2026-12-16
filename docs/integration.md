@@ -54,7 +54,7 @@ In a development checkout, run `./scripts/prepare` before building. The GPUI vie
 
 GPUI tracks the contact by its AppKit identity across events. Positions are logical points in the view, independent of backing scale. A stationary tap activates on release. Holding a list or table row for 500 ms offers its context action. After 8 pt of movement, a slider, switch, divider or table row grip can claim its own axis. A swipe across that axis scrolls the parent. A fast swipe can continue after lift. Touch a [moving page](#scroll-with-direct-touch) to stop it. A second contact cancels the edit. Wait for both fingers to lift before starting another drag.
 
-To repeat the [304 recorded states](../evidence/interaction/touch/macos/touch.json) on a Mac with Xcode, Rust and Python 3, run `./scripts/compare-touch-appkit` in a graphical session. Keep the example windows in front. The runner links a test helper into the ranges, switch, split, menu, calendar and rows examples. It feeds simulated samples to the AppKit responder and records accessibility values and callbacks in `target/appkit-touch`. Run `./scripts/compare-touch-appkit --check-recorded` with Python 3 on any desktop to check the saved actions, roles, values and callbacks. Physical delivery, trackpad behavior and VoiceOver announcements require separate checks.
+To repeat the [352 recorded states](../evidence/interaction/touch/macos/touch.json) on a Mac with Xcode, Rust and Python 3, run `./scripts/compare-touch-appkit` in a graphical session. Keep the example windows in front. The runner links a test helper into the ranges, switch, split, menu, calendar, rows and touch_targets examples. It feeds simulated samples to the AppKit responder and records accessibility values and callbacks in `target/appkit-touch`. Run `./scripts/compare-touch-appkit --check-recorded` with Python 3 on any desktop to check the saved actions, roles, values and callbacks. Physical delivery, trackpad behavior and VoiceOver announcements require separate checks.
 
 ## Add the crate to an app
 
@@ -234,10 +234,10 @@ An [open menu](#add-a-glass-menu) takes the contact immediately. Elsewhere a sta
 
 Pen and mouse events keep their existing handling. A mouse press, lost pointer capture, window deactivation or a DPI change interrupts the touch edit. Hold a row for 500 ms to request its context menu. A fast swipe in a [scroll view](#scroll-with-direct-touch) can continue after lift. Pinch gestures remain open. See [the linked range replay](#replay-linked-range-input) for the Windows test procedure.
 
-To exercise the [switch](../evidence/interaction/touch/windows/switch/toggle.json), [split panes](../evidence/interaction/touch/windows/splits/ranges.json), [menu](../evidence/interaction/touch/windows/menu/observations.json), [calendar](../evidence/interaction/touch/windows/calendar/calendar.json) and [Field Recordings example](../evidence/interaction/touch/windows/rows/rows.json), use the same [Windows test desktop](#replay-windows-layout-and-range-controls). Leave it idle while the driver injects touch, pointer and keyboard input and reads UI Automation.
+To exercise the [switch](../evidence/interaction/touch/windows/switch/toggle.json), [split panes](../evidence/interaction/touch/windows/splits/ranges.json), [menu](../evidence/interaction/touch/windows/menu/observations.json), [calendar](../evidence/interaction/touch/windows/calendar/calendar.json), [playback controls](../evidence/interaction/touch/windows/touch_targets/touch_targets.json) and [Field Recordings example](../evidence/interaction/touch/windows/rows/rows.json), use the same [Windows test desktop](#replay-windows-layout-and-range-controls). Leave it idle while the driver injects touch, pointer and keyboard input and reads UI Automation.
 
 ```sh
-cargo build --locked -p glassloom --features windows-glass --example splits --example switch --example menu --example calendar --example rows
+cargo build --locked -p glassloom --features windows-glass --example splits --example switch --example menu --example calendar --example rows --example touch_targets
 python ports/windows/control_touch.py target/debug/examples target/components/touch
 ```
 
@@ -1451,9 +1451,38 @@ Append `-- --nested` to the scroll example for a vertical page, or `-- --horizon
 
 Keep the reader alive across renders and use a different reader for each child. Lists, tables and lazy grids use the same routing as ordinary content. A vertical drag over a horizontal strip can scroll the page. A drag along the strip stays horizontal even if the finger crosses into a different control.
 
+A gesture stays with the scroll views under the initial contact. Keep the same reader when repainting a page. Give a replacement page its own reader, even if it uses the same element ID. This stops a drag or fling when the old view closes. A child that stays mounted can still hand scrolling to its original parent at an edge.
+
 A fast swipe can coast after lift. A touch during motion stops the page without activating the control under the finger. A new tap after the page stops activates it normally. Pause briefly before lifting for a precise stop. Using the wheel, pressing a key or resizing the window interrupts momentum. Leave the operating system in charge of trackpad momentum.
 
 Run `scripts/compare-touch-wayland --nested` and `scripts/compare-touch-x11 --nested` to check the [painted positions](research.md#touch-momentum-and-nested-scrolling). The replays need Sway or Xvfb respectively and a working Vulkan device. The AppKit and Windows procedures use the [Field Recordings example](../crates/glassloom/examples/rows.rs) to check which rows remain visible after a fling. Windows also compares the scrollbar with UI Automation.
+
+## Size controls for touch
+
+Use a larger touch target when people can alternate between a touchscreen and a mouse. The [playback settings example](../crates/glassloom/examples/touch_targets/scene.rs) reserves space around each control and keeps the face compact. To try it in a prepared checkout, choose the command for your platform.
+
+```sh
+# macOS or Windows
+cargo run --locked -p glassloom --example touch_targets
+
+# Linux
+cargo run --locked --manifest-path ports/linux/Cargo.toml --example touch_targets
+```
+
+Import `size` and `px` from `glassloom::gpui`. Apply the target after setting the label, state and availability.
+
+| Control | Last builder call | Behavior |
+| --- | --- | --- |
+| Button or checkbox | `.in_touch_target(size(px(170.), px(44.)))` | Center the entire control, including its label. Allow enough room for the longest translation. |
+| Switch | `.in_touch_target(size(px(80.), px(44.)))` | Start a horizontal drag in the padding or tap to toggle. A vertical swipe can still scroll the parent. |
+| Stepper | `.in_touch_target(size(px(44.), px(88.)))` | Give each arrow 44 × 44 pt. A hold changes the value once on release. The midpoint belongs to the lower arrow. |
+| Segmented picker | `.touch_targets(size(px(80.), px(44.)))` | Set the minimum for **each** option. All options grow together to fit the longest label. |
+
+A tap must start and finish on the same enabled action. Mouse clicks in the extra padding do nothing. Keyboard focus and accessibility follow the visible controls.
+
+To check the boundary, tap the upper half of the stepper near its right edge. The count should increase even outside the arrow. Press there again just above the midpoint and lift just below it. The count should stay put. Try the same point with a mouse.
+
+Compare the [AppKit frames](../evidence/interaction/touch/macos/touch.json) and [Windows accessibility states](../evidence/interaction/touch/windows/touch_targets/touch_targets.json). On Linux use `scripts/compare-touch-wayland --targets` or `scripts/compare-touch-x11 --targets` to repeat the [Wayland](../evidence/interaction/targets/linux/wayland-touch.json) and [X11](../evidence/interaction/targets/linux/x11-touch.json) tests with touch, mouse and keyboard.
 
 ## Add a glass button
 
@@ -1472,7 +1501,7 @@ let button = GlassButton::new("soundings", "Soundings", move |_, cx| {
 div().child(button)
 ```
 
-On `dev`, call `button.in_touch_target(size(px(132.), px(44.)))` as the last builder step to center a button in a larger rectangular tap area. Import `size` and `px` from `glassloom::gpui`. Reserve at least enough space for the face. The target takes up layout space, so adjacent buttons can each have their own area. The mouse hit shape, keyboard focus ring and accessibility bounds stay on the face. A direct tap must start and end in the same target.
+On `dev`, use `button.in_touch_target(size(px(132.), px(44.)))` as the last builder step to [reserve a larger tap area](#size-controls-for-touch).
 
 Omit `.control_size(...)` to keep the original 28 pt Large button. The [five desktop sizes](research.md#glass-button-sizes) set the face height, horizontal padding, label size and focus ring together. On a shared surface, explicit bounds take precedence and only the font size changes. The material strength is independent of button size.
 

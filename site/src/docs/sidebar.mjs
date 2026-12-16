@@ -18,6 +18,7 @@ export const groups = [
     ["draw-shapes", "Shapes and borders"],
   ]],
   ["Controls", [
+    ["size-controls-for-touch", "Touch targets"],
     ["add-a-glass-button", "Buttons"], ["add-links-and-labels", "Links and labels"],
     ["choose-a-default-action", "Default actions"], ["emphasize-an-action", "Prominent actions"],
     ["adapt-a-toolbar-to-available-width", "Adaptive toolbars"],
