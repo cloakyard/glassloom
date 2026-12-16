@@ -270,7 +270,6 @@ impl GlassSearch {
     }
 
     fn key(&mut self, event: &KeyDownEvent, w: &mut Window, cx: &mut Context<Self>) {
-        self.editor.caret_end = None;
         self.contact.interrupt();
         if self.editor.marked.is_some() {
             return;
@@ -339,7 +338,12 @@ impl GlassSearch {
                         w.blur();
                     }
                 }
-                "left" | "right" => self.editor.step(key == "right", mods.shift),
+                "left" | "right" => {
+                    let right = key == "right";
+                    if mods.shift || !self.editor.visual_step(&self.layout, right) {
+                        self.editor.step(right, mods.shift);
+                    }
+                }
                 "backspace" | "delete" => {
                     self.editor.delete(key == "delete");
                     self.refresh(cx);

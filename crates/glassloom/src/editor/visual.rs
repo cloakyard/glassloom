@@ -7,6 +7,7 @@ use unicode_bidi::ParagraphBidiInfo;
 pub(crate) struct TextLine {
     shaped: ShapedLine,
     cells: Vec<Cell>,
+    pub(super) base_rtl: bool,
 }
 
 struct Cell {
@@ -24,7 +25,7 @@ impl std::ops::Deref for TextLine {
 
 impl TextLine {
     pub(super) fn new(shaped: ShapedLine) -> Self {
-        let cells = cells(
+        let (cells, base_rtl) = cells(
             &shaped.text,
             shaped.width,
             shaped
@@ -32,7 +33,11 @@ impl TextLine {
                 .iter()
                 .flat_map(|r| r.glyphs.iter().map(|g| (g.index, g.position.x))),
         );
-        Self { shaped, cells }
+        Self {
+            shaped,
+            cells,
+            base_rtl,
+        }
     }
 
     pub(super) fn x_for_index(&self, byte: usize) -> Pixels {
@@ -51,6 +56,30 @@ impl TextLine {
     pub(super) fn nearer_trailing(&self, byte: usize, x: Pixels) -> bool {
         !self.cells.is_empty()
             && (x - self.edge(byte, true)).abs() < (x - self.edge(byte, false)).abs()
+    }
+
+    pub(super) fn has_visual_order(&self) -> bool {
+        !self.cells.is_empty()
+    }
+
+    // Plain arrows walk the painted graphemes. A selection collapses to
+    // one of its two logical endpoints, ordered by their painted positions.
+    pub(super) fn arrow(
+        &self,
+        range: Range<usize>,
+        trailing: bool,
+        right: bool,
+    ) -> Option<(usize, bool)> {
+        let start = self.edge(range.start, range.is_empty() && trailing);
+        if !range.is_empty() {
+            let end = self.edge(range.end, true);
+            return Some(if (start <= end) == right {
+                (range.end, true)
+            } else {
+                (range.start, false)
+            });
+        }
+        adjacent(&self.cells, start, right)
     }
 
     pub(super) fn closest_index_for_x(&self, x: Pixels) -> usize {
@@ -90,13 +119,17 @@ impl Segments {
     }
 }
 
-fn cells(text: &str, width: Pixels, glyphs: impl Iterator<Item = (usize, Pixels)>) -> Vec<Cell> {
+fn cells(
+    text: &str,
+    width: Pixels,
+    glyphs: impl Iterator<Item = (usize, Pixels)>,
+) -> (Vec<Cell>, bool) {
     if text.is_ascii() || width <= px(0.) {
-        return Vec::new();
+        return (Vec::new(), false);
     }
     let bidi = ParagraphBidiInfo::new(text, None);
     if !bidi.has_rtl() {
-        return Vec::new();
+        return (Vec::new(), false);
     }
     let levels = bidi.reordered_levels(0..text.len());
     let mut stops: Vec<_> = text
@@ -119,7 +152,7 @@ fn cells(text: &str, width: Pixels, glyphs: impl Iterator<Item = (usize, Pixels)
         .filter_map(|(i, &(_, x))| x.map(|x| (i, x, stops.len())))
         .collect();
     if groups.is_empty() {
-        return Vec::new();
+        return (Vec::new(), false);
     }
     groups[0].0 = 0;
     for i in 1..groups.len() {
@@ -148,7 +181,20 @@ fn cells(text: &str, width: Pixels, glyphs: impl Iterator<Item = (usize, Pixels)
             });
         }
     }
-    result
+    (result, bidi.paragraph_level.is_rtl())
+}
+
+// At a direction change choose the glyph we are moving into. Two logical
+// offsets may share an x coordinate, so searching by byte can skip a glyph.
+fn adjacent(cells: &[Cell], x: Pixels, right: bool) -> Option<(usize, bool)> {
+    let i = if right {
+        cells.partition_point(|c| c.span.end <= x)
+    } else {
+        cells.partition_point(|c| c.span.start < x).checked_sub(1)?
+    };
+    let c = cells.get(i)?;
+    let trailing = right != c.rtl;
+    Some((if trailing { c.bytes.end } else { c.bytes.start }, trailing))
 }
 
 fn hit(cells: &[Cell], x: Pixels) -> Option<usize> {
@@ -208,7 +254,7 @@ mod tests {
             [(0, 0.), (1, 20.), (3, 10.), (5, 30.)],
             [(0, 0.), (3, 10.), (1, 20.), (5, 30.)],
         ] {
-            let line = cells(text, px(40.), glyphs.into_iter().map(|(i, x)| (i, px(x))));
+            let (line, _) = cells(text, px(40.), glyphs.into_iter().map(|(i, x)| (i, px(x))));
             assert_eq!(segments(&line, 0..3), [px(0.)..px(10.), px(20.)..px(30.)]);
             assert_eq!(segments(&line, 1..5), [px(10.)..px(30.)]);
             assert_eq!(edge(&line, 1, true), Some(px(10.)));
@@ -224,7 +270,7 @@ mod tests {
     #[test]
     fn rtl_marks_and_ligatures_keep_grapheme_stops() {
         // One ligature for lam-alef with a combining mark on lam.
-        let line = cells("ل\u{64e}ا", px(24.), [(0, px(0.)), (2, px(2.))].into_iter());
+        let (line, _) = cells("ل\u{64e}ا", px(24.), [(0, px(0.)), (2, px(2.))].into_iter());
         assert_eq!(line.len(), 2);
         assert_eq!(hit(&line, px(-4.)), Some(6));
         assert_eq!(hit(&line, px(11.)), Some(4));

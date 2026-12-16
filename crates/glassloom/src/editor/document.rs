@@ -349,6 +349,37 @@ impl Document {
         v.reveal = true;
         Some(i)
     }
+    pub(super) fn arrow(&self, editor: &Editor, right: bool) -> Option<(usize, bool)> {
+        let mut v = self.0.borrow_mut();
+        if v.rows.is_empty() || v.text.as_ref() != editor.text.as_str() {
+            return None;
+        }
+        let n = v.row_at(editor.head);
+        let row = &v.rows[n];
+        let range = editor.selection();
+        if !row.line.has_visual_order()
+            || range.start < row.range.start
+            || range.end > row.range.end
+        {
+            return None;
+        }
+        let local = row.local(range.start)..row.local(range.end);
+        let trailing = editor.trailing_edge().is_some();
+        let (target, byte, end) = if let Some((i, end)) = row.line.arrow(local, trailing, right) {
+            (n, row.range.start + i, end)
+        } else if right != row.line.base_rtl && n + 1 < v.rows.len() {
+            (n + 1, v.rows[n + 1].range.start, false)
+        } else if right == row.line.base_rtl && n > 0 {
+            (n - 1, v.rows[n - 1].range.end, true)
+        } else {
+            (n, editor.head, trailing)
+        };
+        v.upstream = (byte == v.rows[target].range.end).then_some(byte);
+        v.reveal = true;
+        v.preferred = None;
+        Some((byte, end))
+    }
+
     // Both edges of a soft wrap refer to the same byte. Cross that visual
     // edge before consuming a character, while Shift continues to select text.
     pub(crate) fn cross_wrap(&self, head: usize, right: bool) -> bool {
@@ -407,7 +438,13 @@ impl Document {
                     .preferred
                     .filter(|(head, _)| *head == editor.head)
                     .map_or_else(
-                        || v.origin(current).x + v.rows[current].x(editor.head),
+                        || {
+                            let row = &v.rows[current];
+                            v.origin(current).x
+                                + row
+                                    .line
+                                    .edge(row.local(editor.head), editor.trailing_edge().is_some())
+                        },
                         |(_, x)| x,
                     );
                 let index = if n == current {
@@ -422,6 +459,12 @@ impl Document {
                 (index, Some((index, x)))
             }
         };
+        editor.caret_end = goal.and_then(|(_, x)| {
+            let row = &v.rows[n];
+            row.line
+                .nearer_trailing(row.local(to), x - v.origin(n).x)
+                .then_some(to)
+        });
         v.upstream = (to == v.rows[n].range.end).then_some(to);
         v.preferred = goal;
         v.reveal = true;

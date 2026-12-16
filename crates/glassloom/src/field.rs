@@ -320,7 +320,6 @@ impl<const M: bool, const L: bool> GlassField<M, L> {
         self.editor.pointer_index(&self.layout, p, M)
     }
     fn key(&mut self, event: &KeyDownEvent, w: &mut Window, cx: &mut Context<Self>) {
-        self.editor.caret_end = None;
         self.contact.interrupt();
         let key = event.keystroke.key.as_str();
         let mods = event.keystroke.modifiers;
@@ -357,12 +356,13 @@ impl<const M: bool, const L: bool> GlassField<M, L> {
         }
         if mods == Default::default()
             && matches!(key, "left" | "right")
-            && self.editor.selection().is_empty()
-            && self
-                .editor
-                .document
-                .as_ref()
-                .is_some_and(|doc| doc.cross_wrap(self.editor.head, key == "right"))
+            && (self.editor.visual_step(&self.layout, key == "right")
+                || (self.editor.selection().is_empty()
+                    && self
+                        .editor
+                        .document
+                        .as_ref()
+                        .is_some_and(|doc| doc.cross_wrap(self.editor.head, key == "right"))))
         {
             self.editor.break_group();
             w.prevent_default();

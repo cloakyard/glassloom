@@ -40,7 +40,7 @@ pub(crate) struct Editor {
     pub(crate) anchor: usize,
     pub(crate) head: usize,
     // A logical offset where the writing direction changes can have two
-    // visual positions. Keep the side chosen by the most recent pointer.
+    // visual positions. Keep the edge reached by a pointer or arrow key.
     pub(crate) caret_end: Option<usize>,
     pub(crate) marked: Option<Range<usize>>,
 }
@@ -63,6 +63,7 @@ impl Editor {
             return false;
         }
         self.break_group();
+        self.caret_end = None;
         self.anchor = anchor;
         self.head = head;
         true
@@ -105,6 +106,7 @@ impl Editor {
         relative: Option<Range<usize>>,
         formats: Option<Formats>,
     ) {
+        self.caret_end = None;
         let composing = self.marked.is_some();
         if (marking || range.is_some()) && !composing {
             self.break_group();
@@ -168,6 +170,7 @@ impl Editor {
         if !word || mods.platform || !matches!(key, "left" | "right" | "backspace" | "delete") {
             return false;
         }
+        self.caret_end = None;
         self.word(
             matches!(key, "right" | "delete"),
             mods.shift,
@@ -238,7 +241,35 @@ impl Editor {
         self.replace(None, "", false, None);
     }
 
+    // Keep text modification, Shift selection and word movement in logical
+    // order. Never consult stale geometry after an edit or use the prompt.
+    pub(crate) fn visual_step(&mut self, layout: &Layout, right: bool) -> bool {
+        let movement = if let Some(doc) = &self.document {
+            doc.arrow(self, right)
+        } else {
+            let painted = layout.borrow();
+            let Some(Line::Text(line)) = painted.as_ref().map(|p| &p.line) else {
+                return false;
+            };
+            if !line.has_visual_order() || line.text.as_ref() != self.text.as_str() {
+                return false;
+            }
+            let trailing = self.trailing_edge().is_some();
+            Some(
+                line.arrow(self.selection(), trailing, right)
+                    .unwrap_or((self.head, trailing)),
+            )
+        };
+        let Some((byte, trailing)) = movement else {
+            return false;
+        };
+        self.select(byte..byte);
+        self.caret_end = trailing.then_some(byte);
+        true
+    }
+
     pub(crate) fn step(&mut self, right: bool, extend: bool) {
+        self.caret_end = None;
         self.break_group();
         self.move_head(right, extend);
     }
