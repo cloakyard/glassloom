@@ -1,0 +1,508 @@
+[
+  {
+    "controls": {},
+    "events": [],
+    "focused": "Color samples",
+    "step": "closed",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Resize inspector": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 280,
+        "AXMinValue": 164,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 200,
+        "rect": [
+          516,
+          32,
+          7,
+          400
+        ],
+        "writable": true
+      }
+    },
+    "events": [],
+    "focused": "Done",
+    "step": "open",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Resize inspector": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 280,
+        "AXMinValue": 164,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 200,
+        "rect": [
+          516,
+          32,
+          7,
+          400
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXFocusedUIElementChanged",
+        "target": "Resize inspector"
+      }
+    ],
+    "focused": "Resize inspector",
+    "step": "focus",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Resize inspector": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 280,
+        "AXMinValue": 164,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 208,
+        "rect": [
+          508,
+          32,
+          7,
+          400
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXValueChanged",
+        "target": "Resize inspector"
+      }
+    ],
+    "focused": "Resize inspector",
+    "step": "grow-right-panel",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Resize inspector": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 280,
+        "AXMinValue": 164,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 200,
+        "rect": [
+          516,
+          32,
+          7,
+          400
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXValueChanged",
+        "target": "Resize inspector"
+      }
+    ],
+    "focused": "Resize inspector",
+    "step": "move-right",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Resize inspector": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 280,
+        "AXMinValue": 164,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 280,
+        "rect": [
+          436,
+          32,
+          7,
+          400
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXValueChanged",
+        "target": "Resize inspector"
+      }
+    ],
+    "focused": "Resize inspector",
+    "step": "max",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Resize inspector": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 199,
+        "AXMinValue": 164,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 199,
+        "rect": [
+          157,
+          32,
+          7,
+          400
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXValueChanged",
+        "target": "Resize inspector"
+      }
+    ],
+    "focused": "Resize inspector",
+    "step": "constrained",
+    "windowWidth": 360
+  },
+  {
+    "controls": {
+      "Resize inspector": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 280,
+        "AXMinValue": 164,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 280,
+        "rect": [
+          436,
+          32,
+          7,
+          400
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXValueChanged",
+        "target": "Resize inspector"
+      }
+    ],
+    "focused": "Resize inspector",
+    "step": "restored",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Resize inspector": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 280,
+        "AXMinValue": 164,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 280,
+        "rect": [
+          277,
+          32,
+          7,
+          400
+        ],
+        "writable": true
+      }
+    },
+    "events": [],
+    "focused": "Resize inspector",
+    "step": "mirror",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Resize inspector": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 280,
+        "AXMinValue": 164,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 272,
+        "rect": [
+          269,
+          32,
+          7,
+          400
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXValueChanged",
+        "target": "Resize inspector"
+      }
+    ],
+    "focused": "Resize inspector",
+    "step": "move-left",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Resize inspector": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 280,
+        "AXMinValue": 164,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 280,
+        "rect": [
+          277,
+          32,
+          7,
+          400
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXValueChanged",
+        "target": "Resize inspector"
+      }
+    ],
+    "focused": "Resize inspector",
+    "step": "grow-left-panel",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Resize inspector": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 280,
+        "AXMinValue": 164,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 164,
+        "rect": [
+          161,
+          32,
+          7,
+          400
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXValueChanged",
+        "target": "Resize inspector"
+      }
+    ],
+    "focused": "Resize inspector",
+    "step": "min",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Resize inspector": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 280,
+        "AXMinValue": 164,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 219,
+        "rect": [
+          216,
+          32,
+          7,
+          400
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXValueChanged",
+        "target": "Resize inspector"
+      }
+    ],
+    "focused": "Resize inspector",
+    "step": "saved",
+    "windowWidth": 720
+  },
+  {
+    "controls": {},
+    "events": [],
+    "focused": "Details",
+    "step": "dismiss",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Resize inspector": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 280,
+        "AXMinValue": 164,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 219,
+        "rect": [
+          216,
+          32,
+          7,
+          400
+        ],
+        "writable": true
+      }
+    },
+    "events": [],
+    "focused": "Done",
+    "step": "reopen",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Resize inspector": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 280,
+        "AXMinValue": 164,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 219,
+        "rect": [
+          216,
+          32,
+          7,
+          400
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXFocusedUIElementChanged",
+        "target": "Resize inspector"
+      }
+    ],
+    "focused": "Resize inspector",
+    "step": "refocus",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Resize inspector": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 280,
+        "AXMinValue": 164,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 219,
+        "rect": [
+          497,
+          32,
+          7,
+          400
+        ],
+        "writable": true
+      }
+    },
+    "events": [],
+    "focused": "Resize inspector",
+    "step": "unmirror",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Resize inspector": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 280,
+        "AXMinValue": 164,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 227,
+        "rect": [
+          489,
+          32,
+          7,
+          400
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXValueChanged",
+        "target": "Resize inspector"
+      }
+    ],
+    "focused": "Resize inspector",
+    "step": "move-again",
+    "windowWidth": 720
+  }
+]

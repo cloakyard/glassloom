@@ -1,0 +1,1104 @@
+[
+  {
+    "controls": {
+      "Library width": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 539,
+        "AXMinValue": 100,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 170,
+        "rect": [
+          167,
+          32,
+          7,
+          480
+        ],
+        "writable": true
+      },
+      "Preview height": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 419,
+        "AXMinValue": 100,
+        "AXOrientation": "AXHorizontalOrientation",
+        "AXValue": 239.5,
+        "rect": [
+          171,
+          269,
+          549,
+          7
+        ],
+        "writable": true
+      }
+    },
+    "events": [],
+    "focused": "Glass splits",
+    "step": "initial",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Library width": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 539,
+        "AXMinValue": 100,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 170,
+        "rect": [
+          167,
+          32,
+          7,
+          480
+        ],
+        "writable": true
+      },
+      "Preview height": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 419,
+        "AXMinValue": 100,
+        "AXOrientation": "AXHorizontalOrientation",
+        "AXValue": 239.5,
+        "rect": [
+          171,
+          269,
+          549,
+          7
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXFocusedUIElementChanged",
+        "target": "Library width"
+      }
+    ],
+    "focused": "Library width",
+    "step": "outer-focus",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Library width": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 539,
+        "AXMinValue": 100,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 178,
+        "rect": [
+          175,
+          32,
+          7,
+          480
+        ],
+        "writable": true
+      },
+      "Preview height": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 419,
+        "AXMinValue": 100,
+        "AXOrientation": "AXHorizontalOrientation",
+        "AXValue": 239.5,
+        "rect": [
+          179,
+          269,
+          541,
+          7
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXValueChanged",
+        "target": "Library width"
+      }
+    ],
+    "focused": "Library width",
+    "step": "grow",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Library width": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 539,
+        "AXMinValue": 100,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 170,
+        "rect": [
+          167,
+          32,
+          7,
+          480
+        ],
+        "writable": true
+      },
+      "Preview height": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 419,
+        "AXMinValue": 100,
+        "AXOrientation": "AXHorizontalOrientation",
+        "AXValue": 239.5,
+        "rect": [
+          171,
+          269,
+          549,
+          7
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXValueChanged",
+        "target": "Library width"
+      }
+    ],
+    "focused": "Library width",
+    "step": "shrink",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Library width": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 539,
+        "AXMinValue": 100,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 178,
+        "rect": [
+          175,
+          32,
+          7,
+          480
+        ],
+        "writable": true
+      },
+      "Preview height": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 419,
+        "AXMinValue": 100,
+        "AXOrientation": "AXHorizontalOrientation",
+        "AXValue": 239.5,
+        "rect": [
+          179,
+          269,
+          541,
+          7
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXValueChanged",
+        "target": "Library width"
+      }
+    ],
+    "focused": "Library width",
+    "step": "outer-key",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Library width": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 539,
+        "AXMinValue": 100,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 539,
+        "rect": [
+          536,
+          32,
+          7,
+          480
+        ],
+        "writable": true
+      },
+      "Preview height": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 419,
+        "AXMinValue": 100,
+        "AXOrientation": "AXHorizontalOrientation",
+        "AXValue": 239.5,
+        "rect": [
+          540,
+          269,
+          180,
+          7
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXValueChanged",
+        "target": "Library width"
+      }
+    ],
+    "focused": "Library width",
+    "step": "outer-max",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Library width": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 539,
+        "AXMinValue": 100,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 100,
+        "rect": [
+          97,
+          32,
+          7,
+          480
+        ],
+        "writable": true
+      },
+      "Preview height": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 419,
+        "AXMinValue": 100,
+        "AXOrientation": "AXHorizontalOrientation",
+        "AXValue": 239.5,
+        "rect": [
+          101,
+          269,
+          619,
+          7
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXValueChanged",
+        "target": "Library width"
+      }
+    ],
+    "focused": "Library width",
+    "step": "outer-min",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Library width": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 539,
+        "AXMinValue": 100,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 100,
+        "rect": [
+          97,
+          32,
+          7,
+          480
+        ],
+        "writable": true
+      },
+      "Preview height": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 419,
+        "AXMinValue": 100,
+        "AXOrientation": "AXHorizontalOrientation",
+        "AXValue": 239.5,
+        "rect": [
+          101,
+          269,
+          619,
+          7
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXFocusedUIElementChanged",
+        "target": "Preview height"
+      }
+    ],
+    "focused": "Preview height",
+    "step": "inner-focus",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Library width": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 539,
+        "AXMinValue": 100,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 100,
+        "rect": [
+          97,
+          32,
+          7,
+          480
+        ],
+        "writable": true
+      },
+      "Preview height": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 419,
+        "AXMinValue": 100,
+        "AXOrientation": "AXHorizontalOrientation",
+        "AXValue": 247.5,
+        "rect": [
+          101,
+          277,
+          619,
+          7
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXValueChanged",
+        "target": "Preview height"
+      }
+    ],
+    "focused": "Preview height",
+    "step": "inner-grow",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Library width": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 539,
+        "AXMinValue": 100,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 100,
+        "rect": [
+          97,
+          32,
+          7,
+          480
+        ],
+        "writable": true
+      },
+      "Preview height": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 419,
+        "AXMinValue": 100,
+        "AXOrientation": "AXHorizontalOrientation",
+        "AXValue": 239.5,
+        "rect": [
+          101,
+          269,
+          619,
+          7
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXValueChanged",
+        "target": "Preview height"
+      }
+    ],
+    "focused": "Preview height",
+    "step": "inner-key",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Library width": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 539,
+        "AXMinValue": 100,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 100,
+        "rect": [
+          97,
+          32,
+          7,
+          480
+        ],
+        "writable": true
+      },
+      "Preview height": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 419,
+        "AXMinValue": 100,
+        "AXOrientation": "AXHorizontalOrientation",
+        "AXValue": 239.5,
+        "rect": [
+          101,
+          269,
+          619,
+          7
+        ],
+        "writable": true
+      }
+    },
+    "events": [],
+    "focused": "Preview height",
+    "step": "wrong-axis",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Library width": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 539,
+        "AXMinValue": 100,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 100,
+        "rect": [
+          97,
+          32,
+          7,
+          480
+        ],
+        "writable": true
+      },
+      "Preview height": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 419,
+        "AXMinValue": 100,
+        "AXOrientation": "AXHorizontalOrientation",
+        "AXValue": 419,
+        "rect": [
+          101,
+          448,
+          619,
+          7
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXValueChanged",
+        "target": "Preview height"
+      }
+    ],
+    "focused": "Preview height",
+    "step": "inner-max",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Library width": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 539,
+        "AXMinValue": 100,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 100,
+        "rect": [
+          97,
+          32,
+          7,
+          480
+        ],
+        "writable": true
+      },
+      "Preview height": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 419,
+        "AXMinValue": 100,
+        "AXOrientation": "AXHorizontalOrientation",
+        "AXValue": 100,
+        "rect": [
+          101,
+          129,
+          619,
+          7
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXValueChanged",
+        "target": "Preview height"
+      }
+    ],
+    "focused": "Preview height",
+    "step": "inner-min",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Library width": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 539,
+        "AXMinValue": 100,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 201,
+        "rect": [
+          198,
+          32,
+          7,
+          480
+        ],
+        "writable": true
+      },
+      "Preview height": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 419,
+        "AXMinValue": 100,
+        "AXOrientation": "AXHorizontalOrientation",
+        "AXValue": 100,
+        "rect": [
+          202,
+          129,
+          518,
+          7
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXValueChanged",
+        "target": "Library width"
+      }
+    ],
+    "focused": "Preview height",
+    "step": "outer-unfocused",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Library width": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 539,
+        "AXMinValue": 100,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 201,
+        "rect": [
+          198,
+          32,
+          7,
+          480
+        ],
+        "writable": true
+      },
+      "Preview height": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 419,
+        "AXMinValue": 100,
+        "AXOrientation": "AXHorizontalOrientation",
+        "AXValue": 239.5,
+        "rect": [
+          202,
+          269,
+          518,
+          7
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXValueChanged",
+        "target": "Preview height"
+      }
+    ],
+    "focused": "Preview height",
+    "step": "restore-inner",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Library width": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 539,
+        "AXMinValue": 100,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 201,
+        "rect": [
+          198,
+          32,
+          7,
+          480
+        ],
+        "writable": true
+      },
+      "Preview height": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 419,
+        "AXMinValue": 100,
+        "AXOrientation": "AXHorizontalOrientation",
+        "AXValue": 239.5,
+        "rect": [
+          202,
+          269,
+          518,
+          7
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXFocusedUIElementChanged",
+        "target": "Library width"
+      }
+    ],
+    "focused": "Library width",
+    "step": "return-focus",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Library width": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 539,
+        "AXMinValue": 100,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 201,
+        "rect": [
+          515,
+          32,
+          7,
+          480
+        ],
+        "writable": true
+      },
+      "Preview height": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 419,
+        "AXMinValue": 100,
+        "AXOrientation": "AXHorizontalOrientation",
+        "AXValue": 239.5,
+        "rect": [
+          0,
+          269,
+          518,
+          7
+        ],
+        "writable": true
+      }
+    },
+    "events": [],
+    "focused": "Library width",
+    "step": "mirror-nested",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Library width": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 539,
+        "AXMinValue": 100,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 209,
+        "rect": [
+          507,
+          32,
+          7,
+          480
+        ],
+        "writable": true
+      },
+      "Preview height": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 419,
+        "AXMinValue": 100,
+        "AXOrientation": "AXHorizontalOrientation",
+        "AXValue": 239.5,
+        "rect": [
+          0,
+          269,
+          510,
+          7
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXValueChanged",
+        "target": "Library width"
+      }
+    ],
+    "focused": "Library width",
+    "step": "leading-grow",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Library width": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 539,
+        "AXMinValue": 100,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 217,
+        "rect": [
+          499,
+          32,
+          7,
+          480
+        ],
+        "writable": true
+      },
+      "Preview height": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 419,
+        "AXMinValue": 100,
+        "AXOrientation": "AXHorizontalOrientation",
+        "AXValue": 239.5,
+        "rect": [
+          0,
+          269,
+          502,
+          7
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXValueChanged",
+        "target": "Library width"
+      }
+    ],
+    "focused": "Library width",
+    "step": "physical-left",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Library width": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 539,
+        "AXMinValue": 100,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 217,
+        "rect": [
+          499,
+          32,
+          7,
+          480
+        ],
+        "writable": true
+      },
+      "Preview height": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 419,
+        "AXMinValue": 100,
+        "AXOrientation": "AXHorizontalOrientation",
+        "AXValue": 239.5,
+        "rect": [
+          0,
+          269,
+          502,
+          7
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXFocusedUIElementChanged",
+        "target": "Preview height"
+      }
+    ],
+    "focused": "Preview height",
+    "step": "mirrored-inner",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Library width": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 539,
+        "AXMinValue": 100,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 217,
+        "rect": [
+          499,
+          32,
+          7,
+          480
+        ],
+        "writable": true
+      },
+      "Preview height": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 419,
+        "AXMinValue": 100,
+        "AXOrientation": "AXHorizontalOrientation",
+        "AXValue": 247.5,
+        "rect": [
+          0,
+          277,
+          502,
+          7
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXValueChanged",
+        "target": "Preview height"
+      }
+    ],
+    "focused": "Preview height",
+    "step": "mirrored-down",
+    "windowWidth": 720
+  },
+  {
+    "controls": {
+      "Library width": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 539,
+        "AXMinValue": 100,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 217,
+        "rect": [
+          214,
+          32,
+          7,
+          480
+        ],
+        "writable": true
+      },
+      "Preview height": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 419,
+        "AXMinValue": 100,
+        "AXOrientation": "AXHorizontalOrientation",
+        "AXValue": 247.5,
+        "rect": [
+          218,
+          277,
+          502,
+          7
+        ],
+        "writable": true
+      }
+    },
+    "events": [],
+    "focused": "Preview height",
+    "step": "restore-direction",
+    "windowWidth": 720
+  }
+]
