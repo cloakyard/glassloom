@@ -24,6 +24,10 @@ fn main() {
                 let view = cx.new(|cx| {
                     scene::Notes::new(window, cx, std::env::args().any(|arg| arg == "--study"))
                 });
+                if std::env::args().any(|arg| arg == "--mixed") {
+                    let title = view.read(cx).title.clone();
+                    title.update(cx, |field, cx| field.set_text("A אבג B", cx));
+                }
                 if std::env::args().any(|arg| arg == "--check-text") {
                     check::start(view.clone(), window, cx);
                 }

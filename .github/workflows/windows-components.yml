@@ -12,6 +12,7 @@ on:
       - 'ports/windows/touch_checks.py'
       - 'ports/windows/touch_input.py'
       - 'ports/windows/field_provider.py'
+      - 'ports/windows/direction_access.py'
       - 'ports/windows/desktop.py'
       - 'ports/windows/appearance.py'
       - 'ports/windows/window_pixels.py'
@@ -129,6 +130,9 @@ jobs:
       - name: Check mixed text, arrow movement and right-to-left wrapping
         if: ${{ !cancelled() }}
         run: python scripts/compare-edit-direction target/debug/examples/touch_edit.exe target/components/direction.json
+      - name: Compare UI Automation ranges with each painted fragment
+        if: ${{ !cancelled() }}
+        run: python ports/windows/direction_access.py target/debug/examples/touch_edit.exe target/components/mixed-text
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
