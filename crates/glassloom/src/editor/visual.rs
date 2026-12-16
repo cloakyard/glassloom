@@ -6,7 +6,7 @@ use unicode_bidi::{Level, ParagraphBidiInfo};
 
 pub(crate) struct TextLine {
     shaped: ShapedLine,
-    source: Range<usize>,
+    prefix: usize,
     cells: Vec<Cell>,
     pub(super) base_rtl: bool,
 }
@@ -40,26 +40,25 @@ impl std::ops::Deref for TextLine {
 
 impl TextLine {
     pub(super) fn new(shaped: ShapedLine) -> Self {
-        let source = 0..shaped.len();
-        Self::row(shaped, source, None)
+        Self::row(shaped, 0, None)
     }
 
-    // Only the source range is editable. Directional marks can surround
-    // the row for shaping, but never create a caret stop or a word break.
-    pub(super) fn row(shaped: ShapedLine, source: Range<usize>, base: Option<Level>) -> Self {
+    // A continuation can begin with a different strong direction. Its
+    // shaping-only directional mark must never become an editable stop.
+    pub(super) fn row(shaped: ShapedLine, prefix: usize, base: Option<Level>) -> Self {
         let (cells, base_rtl) = cells(
-            &shaped.text[source.clone()],
+            &shaped.text[prefix..],
             shaped.width,
             shaped
                 .runs
                 .iter()
                 .flat_map(|r| r.glyphs.iter())
-                .filter_map(|g| Some((g.index.checked_sub(source.start)?, g.position.x))),
+                .filter_map(|g| Some((g.index.checked_sub(prefix)?, g.position.x))),
             base,
         );
         Self {
             shaped,
-            source,
+            prefix,
             cells,
             base_rtl,
         }
@@ -100,9 +99,9 @@ impl TextLine {
         edge(
             &self.cells,
             byte,
-            (end && byte > 0) || byte == self.source.len(),
+            (end && byte > 0) || byte + self.prefix == self.shaped.len(),
         )
-        .unwrap_or_else(|| self.shaped.x_for_index(byte + self.source.start))
+        .unwrap_or_else(|| self.shaped.x_for_index(byte + self.prefix))
     }
 
     pub(super) fn nearer_trailing(&self, byte: usize, x: Pixels) -> bool {
@@ -129,7 +128,7 @@ impl TextLine {
                 if first {
                     (0, false)
                 } else {
-                    (self.source.len(), true)
+                    (self.shaped.len() - self.prefix, true)
                 }
             },
             |c| c.caret(right),
@@ -160,8 +159,7 @@ impl TextLine {
         hit(&self.cells, x).unwrap_or_else(|| {
             self.shaped
                 .closest_index_for_x(x)
-                .saturating_sub(self.source.start)
-                .min(self.source.len())
+                .saturating_sub(self.prefix)
         })
     }
 

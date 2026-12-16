@@ -102,6 +102,8 @@ impl Check {
             return;
         }
         assert!((self.xs[0] - self.xs[n]).abs() < 0.5);
+        self.title
+            .update(cx, |field, cx| field.set_text("אבג  ", cx));
         self.note.update(cx, |doc, cx| {
             doc.set_text(&"אבג ".repeat(30), cx);
             doc.select_utf16(0..0, cx);
@@ -110,6 +112,23 @@ impl Check {
     }
 
     fn wrapped(mut self, w: &mut Window, cx: &mut App) {
+        self.title.update(cx, |field, cx| {
+            // A field has no soft breaks. The last letter and both
+            // trailing spaces must still have separate selectable cells.
+            let mut previous: Option<Pixels> = None;
+            for i in 2..5 {
+                let rect = field.bounds_for_range(i..i + 1, viewport(), w, cx).unwrap();
+                assert!(rect.size.width > px(1.), "RTL cell {i} at {rect:?}");
+                if let Some(left) = previous {
+                    assert!((rect.right() - left).abs() < px(0.5), "gap at {i}");
+                }
+                previous = Some(rect.left());
+                for (part, expected) in [(0.2, i + 1), (0.8, i)] {
+                    let p = point(rect.left() + rect.size.width * part, px(84.));
+                    assert_eq!(field.character_index_for_point(p, w, cx), Some(expected));
+                }
+            }
+        });
         self.note.update(cx, |doc, cx| {
             let mut start = 0;
             for n in 0..4 {
