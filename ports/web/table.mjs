@@ -158,7 +158,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
       const content = column.create?.(item) ?? element("text");
       cell.append(content);
       return cell;
-    }, (cell, {column, item, first, depth, branch}) => {
+    }, (cell, {column, item, first, depth, branch, movable}) => {
       cell.toggleAttribute("data-trailing", !!column.trailing);
       const content = cell.lastElementChild;
       if (!column.create) {
@@ -166,6 +166,15 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
         if (content.textContent !== text) content.textContent = text;
       }
       column.patch?.(content, item);
+      // Keep the user's content as the last child. A cell can stay mounted
+      // when sorting, hiding a column or changing its sibling group.
+      const handle = cell.querySelector(":scope > .gl-table-move");
+      if (!movable) handle?.remove();
+      else if (!handle) {
+        const grip = element("move", null, "span");
+        grip.setAttribute("aria-hidden", "true");
+        cell.prepend(grip);
+      }
       let button = cell.querySelector(":scope > .gl-table-disclosure");
       if (first && branch) {
         if (!button) {
@@ -198,10 +207,13 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
       ? branchLabel({id: item.id, name, expanded: open.has(item.id), count: item.children.length})
       : name;
     if (row.getAttribute("aria-label") !== accessible) row.setAttribute("aria-label", accessible);
-    renderers.get(row).update(slots.map((column, i) => ({id: column.id, column, first: !i, item, depth, branch})));
+    renderers.get(row).update(slots.map((column, i) => ({id: column.id, column, first: !i, item, depth, branch,
+      movable: onMove && !sort && group.length > 1 && i === slots.length - 1})));
   }
   const available = () => grid.clientWidth - 37;
   function layout() {
+    // Leave room for a value beside the 44px grip.
+    grid.toggleAttribute("data-grip-space", slots.at(-1).width >= 84);
     grid.style.setProperty("--gl-table-columns", slots.map(c => c.width + "px").join(" "));
     for (const [i, cell] of [...header.children].entries()) {
       const grip = cell.querySelector(".gl-table-grip");
@@ -378,6 +390,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
   const observer = new ResizeObserver(() => {
     if (lastWidth === available()) return;
     stopResizing();
+    input.cancel();
     lastWidth = available();
     slots = fit(columns, lastWidth);
     layout();

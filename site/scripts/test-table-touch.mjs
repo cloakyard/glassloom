@@ -34,7 +34,13 @@ export async function checkTableTouch(browser) {
     assert.equal(await selection(),"");
     await disclosure.tap({position:{x:3,y:3}});
     assert.equal(await row(14).count(),0);
+    const grip = id => row(id).locator(".gl-table-move");
+    assert.equal(await grip(2).count(),0);
     await page.locator("#manual").tap();
+    const handle = await grip(2).evaluate(el => [el.offsetWidth,el.offsetHeight,getComputedStyle(el).touchAction]);
+    assert.deepEqual(handle,[44,44,"none"]);
+    await grip(2).tap();
+    assert.equal(await selection(),"2");
     await row(2).tap({position:{x:106,y:12}});
     assert.equal(await selection(),"2");
     const initial = await order();
@@ -76,12 +82,69 @@ export async function checkTableTouch(browser) {
     assert.equal(await order(),"1,2,4,3,5,6,7,8,9,10,11,12,13");
     assert(await menu.isHidden());
     const result = {tap:await selection(),cancellations,held:"Fields",moved:await order(),
-      rowHeight:sizes[1][1],disclosure:sizes[2],grip:sizes[3]};
+      moveGrip:handle,rowHeight:sizes[1][1],disclosure:sizes[2],grip:sizes[3]};
     // Real browser input routing for scrolling and release, in addition to
     // deterministic DOM pointer cancellation on all engines.
     if (browser.browserType().name() === "chromium") {
       const cdp = await page.context().newCDPSession(page);
       const send = (type,point) => cdp.send("Input.dispatchTouchEvent",{type,touchPoints:point?[point]:[]});
+      await host.evaluate(el => {
+        window.touchMoves = [];
+        el.addEventListener("tablemove", e => window.touchMoves.push(e.detail));
+      });
+      const requests = () => page.evaluate(() => window.touchMoves);
+      const atGrip = async id => {
+        const {x,y} = await grip(id).boundingBox();
+        return {x:Math.round(x+22),y:Math.round(y+22)};
+      };
+      const line = host.locator(".gl-table-line");
+      await disclosure.tap();
+      const expanded = await order();
+      const origin = await atGrip(1);
+      const down = {...origin,y:origin.y+144}; // Below Cascade, past both children.
+      for (const reason of ["touchCancel","second","Escape"]) {
+        await send("touchStart",origin);
+        await send("touchMove",down);
+        await line.waitFor();
+        if (reason === "second") {
+          await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[
+            {...down,id:0},{x:down.x-100,y:down.y,id:1}]});
+        } else if (reason === "Escape") await page.keyboard.press("Escape");
+        await send(reason === "touchCancel" ? reason : "touchEnd");
+        assert(await line.isHidden());
+        assert.equal(await selection(),"2");
+        assert.equal(await order(),expanded);
+        assert.deepEqual(await requests(),[]);
+      }
+      // A hold scrolls the original grip out of the DOM. The viewport still
+      // owns the gesture, and cancellation must restore the scroll position.
+      const box = await body.boundingBox();
+      await send("touchStart",origin);
+      await send("touchMove",{x:origin.x,y:Math.floor(box.y+box.height-3)});
+      await row(1).waitFor({state:"detached"});
+      await send("touchCancel");
+      await row(1).waitFor();
+      assert.equal(await body.evaluate(el => el.scrollTop),0);
+      assert.deepEqual(await requests(),[]);
+      await send("touchStart",origin);
+      await send("touchMove",down);
+      assert.equal(await order(),expanded);
+      await send("touchEnd");
+      const branch = await order();
+      assert.equal(branch,"2,1,14,15,4,3,5,6,7,8,9,10,11,12,13");
+      assert.equal(await selection(),"2");
+      await send("touchStart",await atGrip(2));
+      // Settle over the gap before lifting. Chromium can suppress the
+      // next native button click after a single high-velocity swipe.
+      await send("touchMove",{...origin,y:origin.y+56});
+      await send("touchMove",{...origin,y:origin.y+57});
+      await send("touchEnd");
+      assert.equal(await order(),expanded);
+      const moves = await requests();
+      assert.deepEqual(moves,[{row:"1",parent:null,before:"4"},{row:"2",parent:null,before:"4"}]);
+      result.drag = {branch,moves,cancelled:["touchCancel","second","Escape","afterUnmount"]};
+      await disclosure.tap();
+      assert.equal(await order(),result.moved);
       const start = await position(7);
       await send("touchStart",start);
       for (const dy of [15,35,65,96,128,160,202,247,294,337]) await send("touchMove",{...start,y:start.y-dy});
@@ -117,6 +180,7 @@ export async function checkTableTouch(browser) {
           return [document.activeElement === el,active?.dataset.key,active?.offsetHeight];
         });
         assert.deepEqual(state,[true,"8",height]);
+        assert.equal(await grip(8).isVisible(),enabled);
         assert.equal(await selection(),"8");
         sizes.push(state[2]);
       }

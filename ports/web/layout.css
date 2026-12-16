@@ -626,6 +626,32 @@
   --gl-row-fill: light-dark(#ddd, #444);
 }
 .gl-table-cell { display: flex; align-items: center; padding-inline: 8px; overflow: hidden; }
+.gl-table-move { display: none; }
+.gl-table-grid[data-comfortable][data-grip-space] .gl-table-cell:has(> .gl-table-move) {
+  position: relative;
+  padding-inline-end: 52px;
+}
+.gl-table-grid[data-comfortable][data-grip-space] .gl-table-move {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block: 0;
+  width: 44px;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+.gl-table-move::before {
+  content: "";
+  width: 16px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  box-shadow: 0 -4px, 0 4px;
+  opacity: .65;
+}
+.gl-table-row[aria-selected="true"] .gl-table-move::before { opacity: 1; }
 .gl-table-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gl-table-heading [data-trailing], .gl-table-cell[data-trailing] {
   text-align: end;
