@@ -34,14 +34,18 @@ def replay_touch(exe, out):
 
         try:
             expect("initial", 50, None)
+            # Keep Win32 contacts alive while the original COM providers
+            # catch up. Stop sending updates before each explicit move or lift.
             finger.move(105, 77)
-            expect("pending", 50, None)
+            with finger.stationary():
+                expect("pending", 50, None)
             finger.move(105, 25)
             finger.release()
             expect("vertical", 50, None)
             finger.move(180, 77)
             finger.move(255, 77)
-            expect("preview", 80)
+            with finger.stationary():
+                expect("preview", 80)
             finger.release(cancel=True)
             expect("cancelled", 50)
             finger.move(350, 70)
@@ -54,23 +58,26 @@ def replay_touch(exe, out):
             # Another input source can take ownership before the contact ends.
             finger.move(192, 77)
             finger.move(255, 77)
-            expect("before-automation", 80)
-            ranges.set(SLIDER, 32)
-            expect("automation", 30)
+            with finger.stationary():
+                expect("before-automation", 80)
+                ranges.set(SLIDER, 32)
+                expect("automation", 30)
             finger.move(105, 77)
             finger.release()
             expect("late-up", 30)
             finger.move(130, 77)
             finger.move(205, 77)
-            expect("before-arrow", 60)
-            key(hwnd, 0x25)
-            expect("arrow", 55)
+            with finger.stationary():
+                expect("before-arrow", 60)
+                key(hwnd, 0x25)
+                expect("arrow", 55)
             finger.release(cancel=True)
             expect("late-cancel", 55)
             finger.move(192, 77)
             finger.move(255, 77)
-            expect("same-preview", 80)
-            ranges.set(SLIDER, 80)
+            with finger.stationary():
+                expect("same-preview", 80)
+                ranges.set(SLIDER, 80)
             finger.release(cancel=True)
             expect("same-confirmed", 80)
             key(hwnd, ord("4"), settle=.5)
