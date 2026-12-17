@@ -34,6 +34,7 @@ apply_patches() {
         "$PWD/patches/zed-linux-wayland-touch.patch" \
         "$PWD/patches/zed-linux-wayland-keyboard.patch" \
         "$PWD/patches/zed-linux-wayland-anchor.patch" \
+        "$PWD/patches/zed-linux-wayland-preedit.patch" \
         "$PWD/patches/zed-linux-axis-drag.patch" \
         "$PWD/patches/zed-linux-x11-touch.patch" \
         "$PWD/patches/zed-linux-direct-touch.patch" \

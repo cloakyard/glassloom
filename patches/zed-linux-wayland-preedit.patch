@@ -1,0 +1,78 @@
+--- a/crates/gpui_linux/src/linux/wayland/client.rs
++++ b/crates/gpui_linux/src/linux/wayland/client.rs
+@@ -383,5 +383,5 @@
+     text_input: Option<zwp_text_input_v3::ZwpTextInputV3>,
+     pre_edit_text: Option<String>,
+-    ime_pre_edit: Option<String>,
++    ime_pre_edit: Option<ImeInput>,
+     composing: bool,
+     last_ime_cursor_rectangle: Option<ImeCursorRectangle>,
+@@ -2295,5 +2295,6 @@
+                                         state.pre_edit_text.clone().unwrap_or(String::default());
+                                     drop(state);
+-                                    focused_window.handle_ime(ImeInput::SetMarkedText(pre_edit));
++                                    focused_window
++                                        .handle_ime(ImeInput::SetMarkedText(pre_edit, None));
+                                     state = client.borrow_mut();
+                                 }
+@@ -2316,5 +2317,5 @@
+                                     if let Some(current_key) = new_pre_edit {
+                                         focused_window
+-                                            .handle_ime(ImeInput::SetMarkedText(current_key));
++                                            .handle_ime(ImeInput::SetMarkedText(current_key, None));
+                                     }
+                                     compose.feed(keysym);
+@@ -2439,7 +2440,23 @@
+                 }
+             }
+-            zwp_text_input_v3::Event::PreeditString { text, .. } => {
++            zwp_text_input_v3::Event::PreeditString {
++                text,
++                cursor_begin,
++                cursor_end,
++            } => {
+                 state.composing = true;
+-                state.ime_pre_edit = text;
++                state.ime_pre_edit = text.map(|text| {
++                    // text-input-v3 counts bytes in the pending preedit.
++                    // GPUI expects UTF-16 units relative to that same text.
++                    // Leave absent or invalid offsets at the default.
++                    let units = |byte: i32| {
++                        let prefix = text.get(..usize::try_from(byte).ok()?)?;
++                        Some(prefix.encode_utf16().count())
++                    };
++                    let selection = units(cursor_begin)
++                        .zip(units(cursor_end))
++                        .map(|(a, b)| a.min(b)..a.max(b));
++                    ImeInput::SetMarkedText(text, selection)
++                });
+             }
+             zwp_text_input_v3::Event::Done { serial } => {
+@@ -2450,7 +2467,7 @@
+                 };
+
+-                if let Some(text) = state.ime_pre_edit.take() {
++                if let Some(preedit) = state.ime_pre_edit.take() {
+                     drop(state);
+-                    window.handle_ime(ImeInput::SetMarkedText(text));
++                    window.handle_ime(preedit);
+                     if let Some(area) = window.get_ime_area() {
+                         let mut state = client.borrow_mut();
+--- a/crates/gpui_linux/src/linux/wayland/window.rs
++++ b/crates/gpui_linux/src/linux/wayland/window.rs
+@@ -767,5 +767,5 @@
+ pub enum ImeInput {
+     InsertText(String),
+-    SetMarkedText(String),
++    SetMarkedText(String, Option<std::ops::Range<usize>>),
+     UnmarkText,
+     DeleteText,
+@@ -1502,6 +1502,6 @@
+                     input_handler.replace_text_in_range(None, &text);
+                 }
+-                ImeInput::SetMarkedText(text) => {
+-                    input_handler.replace_and_mark_text_in_range(None, &text, None);
++                ImeInput::SetMarkedText(text, selection) => {
++                    input_handler.replace_and_mark_text_in_range(None, &text, selection);
+                 }
+                 ImeInput::UnmarkText => {
