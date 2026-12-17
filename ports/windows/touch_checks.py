@@ -251,6 +251,27 @@ def verify_edit(folder):
     print("touch_edit", len(changes), "selection changes and protected password")
 
 
+PEN_SELECTIONS = {
+    "word": ("title", 0, 5, "Cafe\u0301"),
+    "restored": ("title", 0, 5, "Cafe\u0301"),
+    "title": ("title", 0, 11, "Cafe\u0301 trail"),
+    "line": ("route", 12, 19, "Visible"),
+    "lines": ("route", 12, 42, "Visible at dawn\nReturn by noon"),
+    "protected": ("code", 0, 5, None),
+}
+
+
+def check_pen_selection(stage, image, frame):
+    field, start, end, selected = PEN_SELECTIONS[stage]
+    assert frame["focus"] == {"title": "Trail name", "route": "Route", "code": "Gate code"}[field], frame
+    if selected is not None:
+        assert (frame["start_utf16"], frame["selected"]) == (start, selected), frame
+    assert frame["password"] == dict(protected=True, has_text_pattern=False,
+                                     has_value_pattern=False, children=0), frame
+    verify_handles(image, field, start, end)
+    return field, start, end
+
+
 def verify_pen(root):
     folder = root / "rows"
     states = json.loads((folder / "rows.json").read_text())
@@ -274,19 +295,9 @@ def verify_pen(root):
     assert changes == ["selection title 0 5", "selection title 0 11", "selection title 0 5",
                        "selection title 0 11", "selection route 12 19", "selection route 12 42",
                        "selection code 0 5"], changes
-    for stage, field, start, end, selected in [
-            ("word", "title", 0, 5, "Cafe\u0301"), ("restored", "title", 0, 5, "Cafe\u0301"),
-            ("title", "title", 0, 11, "Cafe\u0301 trail"), ("line", "route", 12, 19, "Visible"),
-            ("lines", "route", 12, 42, "Visible at dawn\nReturn by noon"),
-            ("protected", "code", 0, 5, None)]:
-        frame = frames.pop(stage)
-        assert frame["focus"] == {"title":"Trail name", "route":"Route", "code":"Gate code"}[field], frame
-        if selected is not None:
-            assert (frame["start_utf16"], frame["selected"]) == (start, selected), frame
-        assert frame["password"] == dict(protected=True, has_text_pattern=False,
-                                         has_value_pattern=False, children=0), frame
+    for stage in PEN_SELECTIONS:
         with Image.open(folder / f"{stage}.png") as image:
-            verify_handles(image, field, start, end)
+            check_pen_selection(stage, image, frames.pop(stage))
     assert not frames
     print("pen", len(states), "row states,", len(actions), "callbacks and", len(changes), "selection changes")
 

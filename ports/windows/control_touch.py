@@ -12,7 +12,8 @@ from field_provider import FieldProvider
 from desktop import desktop
 from touch_checks import COLUMN, MENU, ROW, calendar_touch, rows_touch, targets_touch, edit_touch, check_split, check_switch, verify
 from touch_input import Finger, pen_device, DOWN, UPDATE, UP, IN_CONTACT, IN_RANGE
-from window_pixels import client_image
+from touch_checks import check_pen_selection
+from window_pixels import client_image, frame_ready
 
 
 def observe(hwnd, out, size, read, check, finger):
@@ -324,18 +325,32 @@ def pen_study(exe, out, title, *, editing=False):
         hwnd = capture("initial", title, 1, witness_pixels=witnesses)
         palm = Finger(hwnd)
 
-        def observe(stage, label="Trail name"):
-            if capture(stage, title, 1, witness_pixels=witnesses) != hwnd:
-                raise RuntimeError("Pen target changed")
-            if editing:
-                history[stage] = FieldProvider(hwnd, label, "Gate code").read()
-                (out / "ranges.json").write_text(json.dumps(history, indent=2) + "\n")
+        def read_selection(stage):
+            label = "Route" if stage in ("line", "lines") else "Trail name"
+            history[stage] = FieldProvider(hwnd, label, "Gate code").read()
+            (out / "ranges.json").write_text(json.dumps(history, indent=2) + "\n")
+            return history[stage]
+
+        def check_selection(stage, image, frame):
+            assert palm.user.GetForegroundWindow() == hwnd, "Pen target lost focus"
+            assert frame_ready(image, [], witnesses), "Incomplete text frame"
+            return check_pen_selection(stage, image, frame)
+
+        # Like switches and dividers, read the editor's own DWM client
+        # alongside UIA. Retry until both describe the same selection.
+        if editing:
+            record = observe(hwnd, out, (396, 320), read_selection, check_selection, palm)
+        else:
+            def record(stage):
+                if capture(stage, title, 1, witness_pixels=witnesses) != hwnd:
+                    raise RuntimeError("Pen target changed")
 
         with pen_device(hwnd) as send:
             def stroke(x, y, *moves, hold=False, overlap=False, barrel=False):
                 send(x, y, DOWN | IN_RANGE | IN_CONTACT)
                 if hold:
-                    time.sleep(.55)
+                    for _ in range(4):
+                        send(x, y, UPDATE | IN_RANGE | IN_CONTACT)
                 try:
                     for x, y in moves:
                         send(x, y, UPDATE | IN_RANGE | IN_CONTACT)
@@ -351,34 +366,34 @@ def pen_study(exe, out, title, *, editing=False):
 
             if editing:
                 stroke(38, 84, hold=True)
-                observe("word")
+                record("word")
                 stroke(60, 92, (340, 92), barrel=True)
-                observe("restored")
+                record("restored")
                 stroke(60, 92, (340, 92))
-                observe("title")
+                record("title")
                 stroke(42, 166, hold=True)
-                observe("line", "Route")
+                record("line")
                 stroke(76, 178, (340, 198))
-                observe("lines", "Route")
+                record("lines")
                 stroke(36, 276, hold=True)
-                observe("protected")
+                record("protected")
             else:
                 stroke(270, 80)
-                observe("expanded")
+                record("expanded")
                 stroke(335, 125)
-                observe("child")
+                record("child")
                 stroke(535, 83, (535, 185), barrel=True)
-                observe("cancelled")
+                record("cancelled")
                 stroke(535, 83, (535, 185), overlap=True)
-                observe("moved")
+                record("moved")
                 stroke(443, 31, (467, 31), barrel=True)
-                observe("width-restored")
+                record("width-restored")
                 stroke(443, 31, (467, 31))
-                observe("width")
+                record("width")
                 # A new finger tap must work after the pen has lifted.
                 palm.move(130, 121)
                 palm.release()
-                observe("station")
+                record("station")
     if not editing:
         save_rows(out)
 
