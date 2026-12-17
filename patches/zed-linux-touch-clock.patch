@@ -1,0 +1,15 @@
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -7186,8 +7186,11 @@
+         let Some((touch_id, duration)) = self.touch_gestures.pending_long_press() else {
+             return;
+         };
++        // The duration is relative to the contact deadline. Arm it now,
++        // before a slow frame delays the first poll of the foreground task.
++        let timer = cx.background_executor().timer(duration);
+         self.long_press_timer = Some(self.spawn(cx, async move |cx| {
+-            cx.background_executor.timer(duration).await;
++            timer.await;
+             cx.update(move |window, cx| {
+                 window.long_press_timer.take();
+                 if let Some(gesture) = window.touch_gestures.offer_long_press(touch_id) {

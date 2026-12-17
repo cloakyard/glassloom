@@ -10,6 +10,9 @@ if [[ ${1:-} == --direction ]]; then
 elif [[ ${1:-} == --rows ]]; then
     GLASS_TOUCH_ROWS=$(python3 -B scripts/rows_touch.py)
     export GLASS_TOUCH_ROWS
+    # Allow all 179 steps at 2× under software rendering. The gesture
+    # deadlines inside the example stay the same.
+    export GLASS_REPLAY_TIMEOUT=${GLASS_REPLAY_TIMEOUT:-150s}
     shift
 elif [[ ${1:-} == --edit ]]; then
     GLASS_TOUCH_EDIT=$(python3 -B scripts/edit_touch.py)

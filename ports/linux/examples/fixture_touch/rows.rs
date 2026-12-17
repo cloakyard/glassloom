@@ -247,6 +247,9 @@ impl Replay {
                 }
             }
         };
+        let started = delivery
+            .as_ref()
+            .is_some_and(|(_, event)| event.phase == TouchPhase::Started);
         if let Some((surface, event)) = delivery {
             assert_eq!(surface, 1);
             w.dispatch_event(PlatformInput::Touch(event), cx);
@@ -292,6 +295,12 @@ impl Replay {
             .is_some_and(|next| next[0][0] == "hold")
         {
             return self.hold(Instant::now() + Duration::from_millis(780), w, cx);
+        }
+        // Only explicit holds should wait on the renderer. Otherwise send
+        // the first move, lift or interruption in the same input batch.
+        // Two software-rendered frames can exceed the long-press deadline.
+        if started {
+            return self.advance(w, cx);
         }
         match step.checked_sub(self.sequence.len()) {
             // Keep the contact down past the timer after replacement or
