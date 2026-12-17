@@ -231,7 +231,10 @@ To exercise the [switch](../evidence/interaction/touch/windows/switch/toggle.jso
 ```sh
 cargo build --locked -p glassloom --features windows-glass --example splits --example switch --example menu --example calendar --example rows --example touch_targets --example touch_edit
 python ports/windows/control_touch.py target/debug/examples target/components/touch
+python ports/windows/control_touch.py target/debug/examples target/components/pen --pen
 ```
+
+The pen study places the editor near the upper left of the screen to leave room below it for system input panels. Keep both study windows unobscured while they run. The driver checks the foreground window and hit target before each sample. To check only the [saved pen run](../evidence/interaction/touch/windows/pen/environment.json), use `python3 ports/windows/touch_checks.py --pen`. Append `target/components/pen` to check your own recording.
 
 On any platform with Pillow, run `python3 ports/windows/touch_checks.py` to check visible rows, selection, column widths, calendar focus, menu items, thumb and divider positions against accessible state and committed callbacks. Pass a directory such as `target/components/touch` to check a fresh run.
 
