@@ -1972,6 +1972,7 @@ dependencies = [
  "read-fonts",
  "serde",
  "serde_json",
+ "tempfile",
  "unicode-bidi",
  "unicode-linebreak",
  "unicode-segmentation",

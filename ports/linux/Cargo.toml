@@ -29,6 +29,7 @@ unicode-segmentation = "1.14"
 gpui = { path = "../../.deps/zed-linux/crates/gpui" }
 
 [dev-dependencies]
+tempfile = "3"
 image = { version = "0.25", default-features = false, features = ["png", "webp"] }
 serde = { version = "1", features = ["derive"] }
 rustix = { version = "1", features = ["fs", "time"] }

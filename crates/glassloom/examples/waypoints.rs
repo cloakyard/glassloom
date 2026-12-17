@@ -1,4 +1,8 @@
 //! Resize both rules and narrow the window. Use 1, 2 and 3 for columns, R to mirror and 0 to reset widths.
+//! Set GLASSLOOM_WAYPOINTS_DIR to an existing app directory to remember widths.
+#[path = "waypoints/layout.rs"]
+mod layout;
+
 use glassloom::{
     GlassButton, GlassLayoutDirection, GlassNavigationColumn as Column, GlassNavigationSplitView,
     gpui::{
@@ -31,7 +35,7 @@ struct Journals {
     book: usize,
     pages: [usize; 3],
     preferred: Column,
-    widths: [Pixels; 2],
+    layout: layout::Preferences,
     rtl: bool,
 }
 
@@ -104,8 +108,9 @@ impl Render for Journals {
         let columns = GlassNavigationSplitView::new(sidebar, detail)
             .content(content)
             .minimum_widths(px(160.), px(212.), px(240.))
-            .sidebar_width(self.widths[0])
-            .content_width(self.widths[1])
+            .sidebar_width(self.layout.widths[0])
+            .content_width(self.layout.widths[1])
+            .resize_revision(self.layout.revision)
             .layout_direction(if self.rtl {
                 GlassLayoutDirection::RightToLeft
             } else {
@@ -118,7 +123,7 @@ impl Render for Journals {
             .resize_labels("Resize journals", "Resize pages")
             .resizable("journals", move |column, width, _, cx| {
                 let _ = view.update(cx, |s, cx| {
-                    s.widths[if column == Column::Sidebar { 0 } else { 1 }] = width;
+                    s.layout.commit(column, width);
                     println!("resized {column:?} {}", f32::from(width));
                     cx.notify();
                 });
@@ -159,7 +164,7 @@ impl Render for Journals {
                 }
                 match e.keystroke.key.as_str() {
                     "0" => {
-                        s.widths = default_widths();
+                        s.layout.reset();
                         cx.notify();
                     }
                     "1" => s.show(Column::Sidebar, cx),
@@ -207,7 +212,7 @@ fn main() {
                     book: 0,
                     pages: [0; 3],
                     preferred: Column::Sidebar,
-                    widths: default_widths(),
+                    layout: layout::Preferences::open(cx),
                     rtl: false,
                 })
             },
