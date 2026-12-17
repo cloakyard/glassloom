@@ -1,4 +1,4 @@
-"""Verify input method placement and selection history on Wayland, X11 and Windows."""
+"""Verify input method placement and selection history on Linux, Windows and macOS."""
 import argparse
 import json
 from pathlib import Path
@@ -265,12 +265,47 @@ def grade_panels(folder):
           f"largest horizontal offset {max(offsets):g} pt")
 
 
+def grade_appkit(path):
+    """Check UTF-16 coverage and screen geometry independently of AppKit."""
+    frames = json.loads(path.read_text())
+    mark_units = len("🌊東京湾 North South West Return".encode("utf-16-le")) // 2
+    expected = []
+    for field, start in (("Trail name", 3), ("Route", 43)):
+        if field == "Route":
+            expected.append((field, "hard break", [0, len(NOTE)]))
+        expected.extend([(field, "first fragment", [start, mark_units]),
+                         (field, "end caret", [start + mark_units, 0]),
+                         (field, "inside caret", [start + 2, 0])])
+
+    def edges(rect):
+        x, y, width, height = rect
+        assert width > 0 and height > 0, rect
+        return np.array([x, y, x + width, y + height])
+
+    errors = []
+    for row, (field, stage, query) in zip(frames, expected, strict=True):
+        assert (row["field"], row["stage"], row["query"]) == (field, stage, query), row
+        start, length = row["actual"]
+        assert start == query[0], row
+        if stage == "hard break":
+            assert length == NOTE.index("\n") + 1, row
+        elif stage == "first fragment" and field == "Route":
+            assert 2 < length < mark_units, row
+        else:
+            assert length == query[1], row
+        error = np.max(np.abs(edges(row["rect"]) - edges(row["ax"])))
+        assert error < 1, row
+        errors.append(error)
+    print(f"{len(frames)} AppKit ranges, largest difference from Accessibility {max(errors):g} pt")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--x11", type=Path)
     parser.add_argument("--wayland", type=Path)
     parser.add_argument("--panels", type=Path)
     parser.add_argument("--windows", type=Path)
+    parser.add_argument("--appkit", type=Path)
     args = parser.parse_args()
     saved = not any(vars(args).values())
     if args.x11 or saved:
@@ -281,6 +316,8 @@ if __name__ == "__main__":
             grade((args.wayland or ROOT / "wayland-ime") / str(scale), scale, True)
     if args.panels or saved:
         grade_panels(args.panels or ROOT / "wayland-panel")
+    if args.appkit or saved:
+        grade_appkit(args.appkit or ROOT.parent / "macos/text-input.json")
     if args.windows or saved:
         check = Path(__file__).resolve().parents[1] / "ports/windows/edit_ime.py"
         subprocess.run([sys.executable, check, args.windows or ROOT.parent / "windows/ime"], check=True)

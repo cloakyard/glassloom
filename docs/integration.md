@@ -369,7 +369,7 @@ For a [repeatable check](research.md#wrapping-and-accessibility-in-mixed-text), 
 
 The desktop editor uses the resolved font’s ligature carets where available. The direction check loads a [small test font](../scripts/make-caret-font.py) and checks the system font as well. For the installed Noto Sans 2.004 comparison, prefix either Linux direction command with `GLASSLOOM_CHECK_NOTO=1`. Other versions can have different metrics.
 
-While an input method is composing, text may change several times before the user commits it. Committing a replacement creates one undo entry. Cancelling restores the displaced selection, including its formatting. On a prepared Linux host with [Fcitx and XIM](../evidence/interaction/adaptive-toolbar/search/README.md#reproduce), Sway, grim, jq and wtype, run `scripts/compare-edit-composition-linux` to replay both input paths. It prints the directory containing the new recordings. Run `python3 scripts/verify-edit-composition.py` with Pillow and NumPy to check the saved Linux and Windows recordings without a display.
+While an input method is composing, text may change several times before the user commits it. Committing a replacement creates one undo entry. Cancelling restores the displaced selection, including its formatting. On a prepared Linux host with [Fcitx and XIM](../evidence/interaction/adaptive-toolbar/search/README.md#reproduce), Sway, grim, jq and wtype, run `scripts/compare-edit-composition-linux` to replay both input paths. It prints the directory containing the new recordings. Run `python3 scripts/verify-edit-composition.py` with Pillow and NumPy to check the saved Linux, Windows and macOS recordings without a display.
 
 The Wayland run uses Fcitx 5 with its Wayland input method, Pinyin and Classic UI modules. Install `fcitx5-remote` alongside the server. The script starts a private session with two headless Sway outputs. It keeps a conversion open while moving the editor from 1× to 2× and back, then checks commit, Undo, cancellation and Redo. The [panel recordings](../evidence/interaction/edit/linux/wayland-panel/tree.json) include each output scale, the committed cursor rectangle and the popup’s relative rectangle. A separate [Japanese replay](../evidence/interaction/edit/linux/wayland-ime/2/reflow.json) exercises a soft wrap, selects a character inside the conversion and checks that a request to hide the caret leaves the underline and text in place.
 
@@ -382,7 +382,7 @@ xcrun swiftc reference/interaction/TextAX.swift -o target/text-ax
 target/text-ax target/debug/examples/touch_edit target/appkit-touch/text-ax.json
 ```
 
-Run `./scripts/compare-edit-appkit` on a Mac with Xcode to compare the text input client’s first rectangle and UTF-16 range with Accessibility. The script links the test client into its own build of the example and saves seven measurements in `target/appkit-touch/text-input.json`.
+Run `./scripts/compare-edit-appkit` on a Mac with Xcode to compare the text input client’s first rectangle and UTF-16 range with Accessibility. The script links the test client into its own build of the example and saves seven measurements in `target/appkit-touch/text-input.json`. To check that file on any platform, pass its path to `python3 scripts/verify-edit-composition.py --appkit`.
 
 On a prepared Windows desktop at 100% scaling, leave the example in front and run the following commands from the repository root.
 
