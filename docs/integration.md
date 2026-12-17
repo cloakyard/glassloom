@@ -224,7 +224,7 @@ Leave `WM_POINTER` delivery to GPUI. Translating those contacts into extra mouse
 
 An [open menu](#add-a-glass-menu) takes the contact immediately. Elsewhere a stationary contact becomes a left-button press and release when the finger lifts. Once movement exceeds 8 logical pixels, the slider, switch or divider under the starting point can claim a drag along its axis. Otherwise, the enclosing view receives pixel scrolling along the dominant axis. The first scroll includes the distance already travelled. A second finger cancels the gesture until all contacts lift.
 
-Pen and mouse events keep their existing handling. A mouse press, lost pointer capture, window deactivation or a DPI change interrupts the touch edit. Hold a row for 500 ms to request its context menu. A fast swipe in a [scroll view](#scroll-with-direct-touch) can continue after lift. Pinch gestures remain open. See [the linked range replay](#replay-linked-range-input) for the Windows test procedure.
+The pen tip uses the same drag handlers with a two-pixel threshold in logical coordinates. Pen contact takes over a finger preview and rolls it back. A finger landing during a stroke cannot take over that edit. Windows keeps handling hover and strokes started with a barrel button, inverted pen or eraser. A mouse press, lost pointer capture, window deactivation or a DPI change interrupts the direct edit. Hold a row for 500 ms to request its context menu. A fast swipe in a [scroll view](#scroll-with-direct-touch) can continue after lift. Pinch gestures remain open. See [the linked range replay](#replay-linked-range-input) for the Windows test procedure.
 
 To exercise the [switch](../evidence/interaction/touch/windows/switch/toggle.json), [split panes](../evidence/interaction/touch/windows/splits/ranges.json), [menu](../evidence/interaction/touch/windows/menu/observations.json), [calendar](../evidence/interaction/touch/windows/calendar/calendar.json), [playback controls](../evidence/interaction/touch/windows/touch_targets/touch_targets.json), [text selection](../evidence/interaction/touch/windows/touch_edit/ranges.json) and [Field Recordings example](../evidence/interaction/touch/windows/rows/rows.json), use the same [Windows test desktop](#replay-windows-layout-and-range-controls). Leave it idle while the driver injects touch, pointer and keyboard input and reads UI Automation.
 
@@ -392,7 +392,12 @@ cargo build --locked -p glassloom --features windows-glass --example touch_edit
 python ports/windows/edit_ime.py target/components/ime --example target/debug/examples/touch_edit.exe
 ```
 
-The replay supplies Japanese text, sends composition and DPI messages to the example and reads the placement requests back from Windows. It leaves the desktop scaling and keyboard layout unchanged. Run `python3 ports/windows/edit_ime.py evidence/interaction/edit/windows/ime` to check just the [saved Windows session](../evidence/interaction/edit/windows/ime/environment.json). Both desktop studies leave the visible candidate popup to a separate test with an installed input method.
+The replay supplies Japanese text, sends composition and DPI messages to the example and reads the placement requests back from Windows. It leaves the desktop scaling and keyboard layout unchanged. Run `python3 ports/windows/edit_ime.py evidence/interaction/edit/windows/ime` to check just the [saved Windows session](../evidence/interaction/edit/windows/ime/environment.json). To check the visible candidate window, use a separate desktop session with Apple Pinyin – Simplified on macOS or Microsoft Pinyin in Chinese mode on Windows. Select the source before starting. Each command launches the example and types `zhongguo` in two controls. Keep the example in front and leave the keyboard and pointer idle.
+
+- On macOS, run `./scripts/compare-edit-pinyin` from the repository root. Only the GitHub-hosted Mac job can temporarily enable the bundled Pinyin mode. It restores the previous source on completion.
+- On Windows, use the same example build as above and run `python ports/windows/edit_pinyin.py target/debug/examples/touch_edit.exe target/components/pinyin`.
+
+Check `pinyin.json` under `target/appkit-touch` or `target/components/pinyin`. A result of `unavailable` means the session did not measure a panel. Run `python3 scripts/candidate_panels.py` with the path to the JSON file to verify a completed recording. The check looks for one window beside each marked range that appears during conversion and disappears after Space commits 中国.
 
 Run `python3 ports/windows/direction_access.py --check-recorded evidence/interaction/edit/windows/mixed-text` with NumPy and Pillow to compare [six field selections](../evidence/interaction/edit/windows/mixed-text/selections.json) and [five document selections](../evidence/interaction/edit/windows/mixed-text/document/selections.json) with the screenshots on any platform. Windows records rectangles relative to the control and selection offsets in UTF-16 units. To capture fresh selections on Windows, install `ports/windows/requirements.txt`, build the example and run `python ports/windows/direction_access.py target/debug/examples/touch_edit.exe target/mixed-text`. Leave the example window in front.
 
@@ -2737,9 +2742,10 @@ On an isolated Windows test desktop at 100% scaling, use the [Windows replay pre
 cargo build --locked -p glassloom --features windows-glass --example ranges
 python ports/windows/ranges.py target/debug/examples/ranges.exe target/ranges
 python scripts/verify-ranges.py --windows target/ranges
+python ports/windows/ranges_pen.py target/debug/examples/ranges.exe target/ranges/pen
 ```
 
-The touch pass compares all three UI Automation values during a vertical swipe, a cancelled preview, a stepper tap, keyboard and mouse edits and a drag at simulated 192 DPI. It also sends an arrow key and UI Automation writes during live drags. The log must contain one end callback per edit, even when an assistive write confirms the preview. Inspect `target/ranges/touch/ranges.json`, `app.log` and `touch.json` together. The runner uses injected contacts, so check physical touch and pen transitions separately.
+The touch pass compares all three UI Automation values during a vertical swipe, a cancelled preview, a stepper tap, keyboard and mouse edits and a drag at simulated 192 DPI. It also sends an arrow key and UI Automation writes during live drags. The log must contain one end callback per edit, even when an assistive write confirms the preview. Inspect `target/ranges/touch/ranges.json`, `app.log` and `touch.json` together. The pen pass uses `InjectSyntheticPointerInput`. It sends `WM_CANCELMODE` during a preview and checks for rollback before the tip lifts. It also requests a cancelled release in a separate stroke. The debug build records the pointer flags received in `target/ranges/pen/pen.json`. Check physical touch, pen and display transitions separately.
 
 ## Add a stepper
 
