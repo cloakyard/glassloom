@@ -297,6 +297,89 @@ async function settings(page, theme, gpu) {
   return trace;
 }
 
+// Use another field as an ordered marker on the same BroadcastChannel.
+// This tests both preview isolation and supersession without sleep timers.
+export async function sharedSettings(page) {
+  const peer = await page.context().newPage();
+  const field = tab => tab.locator("#glass-strength");
+  const send = (type, fraction) => field(page).evaluate((el, [type, fraction]) => {
+    const box = el.getBoundingClientRect();
+    el.dispatchEvent(new PointerEvent(type, {pointerType:"pen",pointerId:5,isPrimary:true,
+      bubbles:true,cancelable:true,clientX:box.x+box.width*fraction,clientY:box.y+box.height/2}));
+    return el.getAttribute("aria-valuetext");
+  },[type,fraction]);
+  const sync = async (from,to) => {
+    const checked = await from.locator("[name=previews]").evaluate(el => { el.click(); return el.checked; });
+    await to.waitForFunction(value => document.querySelector("[name=previews]").checked === value, checked);
+  };
+  try {
+    await peer.goto(url.href);
+    await page.goto(url.href);
+    await button(page, "Open Settings").click();
+    await send("pointerdown",.5);
+    assert.equal(await send("pointermove",1),"100%");
+    await sync(page,peer);
+    const isolated = await field(peer).inputValue();
+    assert.equal(isolated,"50","A live preview leaked to the other tab");
+    await sync(peer,page);
+    assert.equal(await field(page).inputValue(),"100","An unrelated edit displaced the preview");
+    assert.equal(await send("pointercancel",1),"50%");
+
+    // Another tab commits the exact value under this tip. A late move
+    // or cancellation must not undo that commit or steal the next edit.
+    await send("pointerdown",.5);
+    await send("pointermove",1);
+    await field(peer).evaluate(el => {
+      el.value = "100";
+      for (const type of ["input","change"]) el.dispatchEvent(new Event(type,{bubbles:true}));
+    });
+    await sync(peer,page);
+    assert.equal(await send("pointermove",.2),"100%");
+    assert.equal(await send("pointercancel",.2),"100%");
+    const remote = await field(page).inputValue();
+    assert.equal(remote,"100");
+    await send("pointerdown",1);
+    await send("pointermove",0);
+    await send("pointerup",0);
+    await sync(page,peer);
+    const committed = await field(peer).inputValue();
+    assert.equal(committed,"0");
+
+    // An IME restores the pre-edit text when the user cancels. Keep any
+    // intervening profile update and let a subsequent composition commit.
+    const profile = tab => tab.locator("[name=profile]");
+    const compose = () => profile(page).evaluate(el => {
+      el.dispatchEvent(new CompositionEvent("compositionstart"));
+      el.value = "unfinished";
+      el.dispatchEvent(new InputEvent("input",{isComposing:true}));
+    });
+    const finish = text => profile(page).evaluate((el,text) => {
+      el.value = text;
+      el.dispatchEvent(new CompositionEvent("compositionend"));
+      el.dispatchEvent(new InputEvent("input"));
+    },text);
+    const before = await profile(page).inputValue();
+    await compose();
+    await profile(peer).evaluate(el => {
+      el.value = "Studio";
+      el.dispatchEvent(new InputEvent("input"));
+    });
+    await sync(peer,page);
+    assert.equal(await profile(page).inputValue(),"unfinished");
+    await finish(before);
+    const cancelled = await profile(page).inputValue();
+    assert.equal(cancelled,"Studio","Cancelling composition lost the other tab's profile");
+    await sync(page,peer);
+    assert.equal(await profile(peer).inputValue(),cancelled);
+    await compose();
+    await finish("東京");
+    await sync(page,peer);
+    const saved = await profile(peer).inputValue();
+    assert.equal(saved,"東京");
+    return {strength:{isolated,remote,committed},profile:{cancelled,saved}};
+  } finally { await peer.close(); }
+}
+
 async function mobileControls(page) {
   const title = () => page.locator("[data-title]").innerText();
   await button(page, "Next").tap();
@@ -454,6 +537,10 @@ export async function checkLibrary(browser, gpu) {
       await page.setViewportSize({width: 1180, height: 960});
       if (gpu) await page.locator("#lens").waitFor();
       const edits = await settings(page, colorScheme, gpu);
+      if (colorScheme === "dark") {
+        await page.goto("about:blank");
+        result.sharedSettings = await sharedSettings(page);
+      }
       assert.deepEqual(errors, []);
       if (!result.navigation) Object.assign(result, {navigation: nav, actions: rows, settings: edits});
       else {

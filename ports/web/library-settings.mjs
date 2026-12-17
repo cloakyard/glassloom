@@ -66,16 +66,20 @@ export function mountLibrarySettings(root, {channelName, onChange} = {}) {
   const events = new AbortController();
   const {signal} = events;
   const state = {...initial};
-  let composing = false;
-  const change = share(channelName, apply, signal);
+  let beforeComposition;
   const slider = mountTouchSlider(strength);
+  slider.setValue(state.strength);
+  const change = share(channelName, (key, value) => {
+    if (key === "strength") slider.setValue(value);
+    apply(key, value);
+  }, signal);
   const picker = mountPicker(dialog.querySelector('[role="radiogroup"]'), i => change("size", sizes[i]));
   function apply(key, value) {
+    if (key === "strength" && state.strength === value) return;
     state[key] = value;
-    if (!composing && profile.value !== state.profile) profile.value = state.profile;
+    if (beforeComposition === undefined && profile.value !== state.profile) profile.value = state.profile;
     previews.checked = state.previews;
     if (key === "size") picker.update(sizes.indexOf(state.size));
-    strength.valueAsNumber = state.strength;
     const percent = state.strength + "%";
     strength.setAttribute("aria-valuetext", percent);
     dialog.querySelector("[data-percent]").textContent = percent;
@@ -105,16 +109,26 @@ export function mountLibrarySettings(root, {channelName, onChange} = {}) {
     event.preventDefault();
     open();
   }, {signal});
-  profile.addEventListener("compositionstart", () => { composing = true; }, {signal});
+  profile.addEventListener("compositionstart", () => { beforeComposition = profile.value; }, {signal});
   profile.addEventListener("compositionend", () => {
-    composing = false;
-    change("profile", profile.value);
+    const unchanged = profile.value === beforeComposition;
+    beforeComposition = undefined;
+    if (profile.value === state.profile) return;
+    // Cancelling can restore text that a peer replaced during composition.
+    // Reconcile locally before the browser delivers its final input event.
+    if (unchanged) profile.value = state.profile;
+    else change("profile", profile.value);
   }, {signal});
   profile.addEventListener("input", event => {
-    if (!composing && !event.isComposing && state.profile !== profile.value) change("profile", profile.value);
+    if (beforeComposition === undefined && !event.isComposing && state.profile !== profile.value) {
+      change("profile", profile.value);
+    }
   }, {signal});
   previews.addEventListener("change", () => change("previews", previews.checked), {signal});
-  strength.addEventListener("input", () => change("strength", strength.valueAsNumber), {signal});
+  // Paint each preview locally. Peers and newly opened tabs receive only
+  // committed edits, never a temporary value or the rollback on cancellation.
+  strength.addEventListener("input", () => apply("strength", strength.valueAsNumber), {signal});
+  strength.addEventListener("change", () => change("strength", strength.valueAsNumber), {signal});
   apply("size", state.size);
   return {open, destroy() {
     events.abort();

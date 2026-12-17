@@ -281,6 +281,17 @@
       "syntheticComposition": true,
       "enlargedTextWidth": 320
     },
+    "sharedSettings": {
+      "strength": {
+        "isolated": "50",
+        "remote": "100",
+        "committed": "0"
+      },
+      "profile": {
+        "cancelled": "Studio",
+        "saved": "東京"
+      }
+    },
     "dark": {
       "deviceScaleFactor": 2,
       "touchEmulation": true,
@@ -582,6 +593,17 @@
       "syntheticComposition": true,
       "enlargedTextWidth": 320
     },
+    "sharedSettings": {
+      "strength": {
+        "isolated": "50",
+        "remote": "100",
+        "committed": "0"
+      },
+      "profile": {
+        "cancelled": "Studio",
+        "saved": "東京"
+      }
+    },
     "dark": {
       "deviceScaleFactor": 2,
       "touchEmulation": true,
@@ -882,6 +904,17 @@
       },
       "syntheticComposition": true,
       "enlargedTextWidth": 320
+    },
+    "sharedSettings": {
+      "strength": {
+        "isolated": "50",
+        "remote": "100",
+        "committed": "0"
+      },
+      "profile": {
+        "cancelled": "Studio",
+        "saved": "東京"
+      }
     },
     "dark": {
       "deviceScaleFactor": 2,
