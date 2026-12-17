@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Run each conversion in an isolated desktop session and compare the mark,
+# input method and AT-SPI positions. Keep the recording for inspection.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+if [[ $# == 0 ]]; then
+    ./scripts/prepare-linux
+    cargo build --locked --manifest-path ports/linux/Cargo.toml \
+        --example touch_edit --example fixture_ime --example fixture_pointer
+fi
+examples=$(realpath "${1:-${CARGO_TARGET_DIR:-ports/linux/target}/debug/examples}")
+for program in touch_edit fixture_ime fixture_pointer; do
+    if [[ ! -x "$examples/$program" ]]; then
+        echo "Missing $examples/$program" >&2
+        exit 1
+    fi
+done
+unset DISPLAY WAYLAND_DISPLAY SWAYSOCK
+mkdir -p target
+run=$(mktemp -d "$PWD/target/edit-composition.XXXXXX")
+echo "Trail notes recordings in $run"
+mkdir "$run/xim"
+scripts/run-x11-study "$examples/touch_edit" ports/linux/edit_xim.py "Trail notes" "$run/xim"
+export GLASS_EDIT_IME=1 GLASS_FIXTURE_POINTER="$examples/fixture_pointer" GLASS_FIXTURE_IME="$examples/fixture_ime"
+homes=$(mktemp -d)
+trap 'rm -rf "$homes"' EXIT
+for scale in 1 2; do
+    out="$run/wayland-ime/$scale"
+    mkdir -p "$out" "$homes/$scale"
+    HOME="$homes/$scale" GLASS_SCALE="$scale" dbus-run-session -- \
+        ports/linux/capture wayland "$out" "$examples/touch_edit" \
+        >"$out/session.log" 2>&1 || { tail -20 "$out/session.log"; exit 1; }
+done
+"${PYTHON:-python3}" -B scripts/verify-edit-composition.py --x11 "$run/xim" --wayland "$run/wayland-ime"

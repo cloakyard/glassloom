@@ -3,7 +3,8 @@ import json
 import subprocess
 import time
 
-from atspi_fixture import Atspi, descendants, eventually, example_application
+from edit_input import TRIALS, observe, select
+from atspi_fixture import Atspi, eventually, example_application
 from xim_fixture import candidate, geometry, run, xdo
 
 
@@ -18,11 +19,7 @@ def study(pid, folder, scale):
     def trial(name, label, y, start, end):
         xdo("mousemove", "--window", window, round(74*scale), round(y*scale), "click", 1)
 
-        def focused():
-            return next((node for node in descendants(app) if node.get_name() == label and
-                         node.get_state_set().contains(Atspi.StateType.FOCUSED)), None)
-
-        entry = eventually(focused, f"Missing focused {label}")
+        entry = select(app, label, start, end)
         text = entry.get_text_iface()
 
         def sample(stage):
@@ -39,24 +36,15 @@ def study(pid, folder, scale):
             entry.clear_cache()
             rect = geometry(window)
             popup = candidate()
-            positions = []
+            row = observe(entry, name, stage, start, "zhong guo")
             if stage == "marked":
-                for i in range(start, start + 9):
-                    box = Atspi.Text.get_character_extents(text, i, Atspi.CoordType.WINDOW)
-                    positions.append([box.x, box.y, box.width, box.height])
                 crop = f"{round(620*scale)}x{rect[3]}+{rect[0]}+{rect[1]}"
                 subprocess.run(["import", "-window", "root", "-crop", crop, "+repage",
                                 folder / f"{name}.png"], check=True)
                 assert popup == candidate() and rect == geometry(window)
-            selection = [[s.start_offset, s.end_offset] for i in range(Atspi.Text.get_n_selections(text))
-                         for s in [Atspi.Text.get_selection(text, i)]]
-            history.append(dict(case=name, stage=stage, window=rect, candidate=popup,
-                                value=Atspi.Text.get_text(text, 0, -1),
-                                focused=entry.get_state_set().contains(Atspi.StateType.FOCUSED),
-                                caret=Atspi.Text.get_caret_offset(text), selection=selection, boxes=positions))
+            history.append(dict(row, window=rect, candidate=popup))
             (folder / "tree.json").write_text(json.dumps(history, indent=2, ensure_ascii=False) + "\n")
 
-        assert Atspi.Text.add_selection(text, start, end)
         sample("selected")
         xdo("key", "ctrl+space")
         time.sleep(.55)
@@ -79,10 +67,8 @@ def study(pid, folder, scale):
         xdo("key", "ctrl+z")
         sample("restored")
 
-    trial("title", "Trail name", 84, 3, 4)
-    trial("note", "Route", 146, 3, 4)
-    trial("wrap", "Route", 146, 46, 47)
-    trial("scroll", "Route", 146, 99, 104)
+    for args in TRIALS:
+        trial(*args)
 
 
 if __name__ == "__main__":
