@@ -5,11 +5,17 @@ on:
   push:
     branches: [dev]
     paths:
+      - 'crates/glassloom/examples/support/pane_file.rs'
       - 'ports/windows/requirements.txt'
       - '.github/workflows/windows-components.yml'
       - 'ports/windows/components.py'
       - 'ports/windows/waypoints.py'
       - 'scripts/waypoints_replay.py'
+      - 'scripts/pane_replay.py'
+      - 'scripts/record-pane-layout.py'
+      - 'ports/windows/pane_layout.py'
+      - 'crates/glassloom/examples/scroll_bars.rs'
+      - 'crates/glassloom/examples/scroll_bars/**'
       - 'scripts/record-waypoints-persistence.py'
       - 'scripts/verify-waypoints.py'
       - 'crates/glassloom/examples/waypoints.rs'
@@ -118,7 +124,7 @@ jobs:
         shell: bash
         run: |
           ./scripts/prepare
-          cargo build --locked -p glassloom --features windows-glass --example collections --example adaptive --example paths --example splits --example waypoints --example switch --example menu --example calendar --example rows --example touch_targets --example touch_edit --example stepper --example slider
+          cargo build --locked -p glassloom --features windows-glass --example collections --example adaptive --example paths --example splits --example scroll_bars --example waypoints --example switch --example menu --example calendar --example rows --example touch_targets --example touch_edit --example stepper --example slider
       - name: Prepare the Windows recording
         shell: pwsh
         run: |
@@ -165,6 +171,9 @@ jobs:
           python scripts/verify-waypoints.py --windows target/components/waypoints
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python scripts/record-waypoints-persistence.py windows target/debug/examples/waypoints.exe target/components/persistence
+      - name: Reopen nested panes and the inspector after touch and keyboard edits
+        if: ${{ !cancelled() }}
+        run: python scripts/record-pane-layout.py target/components/panes --record windows --examples target/debug/examples
       - name: Check mixed text, arrow movement and right-to-left wrapping
         if: ${{ !cancelled() }}
         run: python scripts/compare-edit-direction target/debug/examples/touch_edit.exe target/components/direction.json

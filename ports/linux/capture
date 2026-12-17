@@ -36,6 +36,8 @@ if [[ ${GLASS_FOLIO:-0} == 1 ]]; then
 fi
 if [[ ${GLASS_TABLE:-0} == 1 ]]; then title="Glass table"; fi
 if [[ ${GLASS_WAYPOINTS:-0} == 1 ]]; then title=Waypoints; fi
+if [[ ${GLASS_PANE_LAYOUT:-} == splits ]]; then title="Glass splits"; fi
+if [[ ${GLASS_PANE_LAYOUT:-} == scroll_bars ]]; then title="Color samples"; fi
 if [[ ${GLASS_ADAPTIVE_TOOLBAR:-0} == 1 ]]; then title="Adaptive toolbar"; fi
 if [[ ${GLASS_EDIT_IME:-0} != 0 ]]; then title="Trail notes"; fi
 if [[ ${GLASS_PALETTE:-0} == 1 ]]; then title="Tint studio"; fi
@@ -258,7 +260,7 @@ set_appearance() {
     echo "The desktop settings portal did not report $1" >&2
     return 1
 }
-if [[ ${GLASS_EDIT_IME:-0} != 0 || ${GLASS_STUDIO:-0} == 1 || ${GLASS_PALETTE:-0} == 1 || ${GLASS_NOTEBOOK:-0} == 1 || ${GLASS_SCROLL_BARS:-0} == 1 || ${GLASS_ADAPTIVE_TOOLBAR:-0} == 1 || ${GLASS_TABLE:-0} == 1 || ${GLASS_WAYPOINTS:-0} == 1 || -n ${GLASS_PREFERENCES:-} || ${GLASS_LIBRARY:-0} == 1 || ${GLASS_SCROLL_GLASS:-0} == 1 || ${GLASS_SHAPES:-0} == 1 || ${GLASS_SIDEBAR:-0} == 1 || ${GLASS_COLLECTIONS:-0} == 1 || ${GLASS_FIELDS:-0} == 1 || ${GLASS_SEARCH:-0} == 1 || ${GLASS_NAVIGATION:-0} == 1 || ${GLASS_FORMS:-0} == 1 || ${GLASS_SPLITS:-0} == 1 || ${GLASS_IMAGES:-0} == 1 || ${GLASS_GRADIENTS:-0} == 1 || ${GLASS_PATHS:-0} == 1 || ${GLASS_ADAPTIVE:-0} == 1 || ${GLASS_STACKS:-0} == 1 || ${GLASS_CHECKBOX:-0} == 1 || ${GLASS_INDICATORS:-0} == 1 || ${GLASS_STEPPER:-0} == 1 || ${GLASS_OPAQUE_BUTTON:-0} == 1 || ${GLASS_SLIDER:-0} == 1 || ${GLASS_BUTTON_SIZES:-0} == 1 || ${GLASS_SHEET:-0} == 1 || -n ${GLASS_PREPARATION:-} || ${GLASS_MENU:-0} == 1 || ${GLASS_TOOLBAR:-0} == 1 || ${GLASS_SWITCH:-0} == 1 ]]; then
+if [[ -n ${GLASS_PANE_LAYOUT:-} || ${GLASS_EDIT_IME:-0} != 0 || ${GLASS_STUDIO:-0} == 1 || ${GLASS_PALETTE:-0} == 1 || ${GLASS_NOTEBOOK:-0} == 1 || ${GLASS_SCROLL_BARS:-0} == 1 || ${GLASS_ADAPTIVE_TOOLBAR:-0} == 1 || ${GLASS_TABLE:-0} == 1 || ${GLASS_WAYPOINTS:-0} == 1 || -n ${GLASS_PREFERENCES:-} || ${GLASS_LIBRARY:-0} == 1 || ${GLASS_SCROLL_GLASS:-0} == 1 || ${GLASS_SHAPES:-0} == 1 || ${GLASS_SIDEBAR:-0} == 1 || ${GLASS_COLLECTIONS:-0} == 1 || ${GLASS_FIELDS:-0} == 1 || ${GLASS_SEARCH:-0} == 1 || ${GLASS_NAVIGATION:-0} == 1 || ${GLASS_FORMS:-0} == 1 || ${GLASS_SPLITS:-0} == 1 || ${GLASS_IMAGES:-0} == 1 || ${GLASS_GRADIENTS:-0} == 1 || ${GLASS_PATHS:-0} == 1 || ${GLASS_ADAPTIVE:-0} == 1 || ${GLASS_STACKS:-0} == 1 || ${GLASS_CHECKBOX:-0} == 1 || ${GLASS_INDICATORS:-0} == 1 || ${GLASS_STEPPER:-0} == 1 || ${GLASS_OPAQUE_BUTTON:-0} == 1 || ${GLASS_SLIDER:-0} == 1 || ${GLASS_BUTTON_SIZES:-0} == 1 || ${GLASS_SHEET:-0} == 1 || -n ${GLASS_PREPARATION:-} || ${GLASS_MENU:-0} == 1 || ${GLASS_TOOLBAR:-0} == 1 || ${GLASS_SWITCH:-0} == 1 ]]; then
     set_appearance "$appearance"
     gsettings set org.gnome.desktop.interface toolkit-accessibility true
     gdbus call --session --dest org.a11y.Bus --object-path /org/a11y/bus --method org.freedesktop.DBus.Properties.Set org.a11y.Status ScreenReaderEnabled '<true>' >/dev/null
@@ -375,8 +377,9 @@ if [[ ${GLASS_STUDIO:-0} == 1 ]]; then
     "${ATSPI_PYTHON:-python3}" "$(dirname "$0")/studio.py" "$app_pid" "$backend" "$scale" "$out"
     exit
 fi
-if [[ ${GLASS_TABLE:-0} == 1 || ${GLASS_WAYPOINTS:-0} == 1 || ${GLASS_ADAPTIVE_TOOLBAR:-0} == 1 || ${GLASS_SCROLL_BARS:-0} == 1 || ${GLASS_PALETTE:-0} == 1 || ${GLASS_NOTEBOOK:-0} == 1 ]]; then
+if [[ -n ${GLASS_PANE_LAYOUT:-} || ${GLASS_TABLE:-0} == 1 || ${GLASS_WAYPOINTS:-0} == 1 || ${GLASS_ADAPTIVE_TOOLBAR:-0} == 1 || ${GLASS_SCROLL_BARS:-0} == 1 || ${GLASS_PALETTE:-0} == 1 || ${GLASS_NOTEBOOK:-0} == 1 ]]; then
     driver=table.py
+    if [[ -n ${GLASS_PANE_LAYOUT:-} ]]; then driver=pane_layout.py; fi
     if [[ ${GLASS_WAYPOINTS:-0} == 1 ]]; then driver=waypoints.py; fi
     if [[ ${GLASS_ADAPTIVE_TOOLBAR:-0} == 1 ]]; then driver=adaptive_toolbar.py; fi
     if [[ ${GLASS_PALETTE:-0} == 1 ]]; then driver=palette.py; fi
