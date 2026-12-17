@@ -4,6 +4,7 @@ on:
   push:
     branches: [dev]
     paths:
+      - 'crates/glassloom/examples/support/pane_file.rs'
       - 'ports/windows/requirements.txt'
       - '.github/workflows/scroll-bars-runtime.yml'
       - 'src/bars_study.rs'

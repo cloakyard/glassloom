@@ -5,6 +5,7 @@ on:
   push:
     branches: [dev]
     paths:
+      - 'crates/glassloom/examples/support/pane_file.rs'
       - '.github/workflows/appkit-touch.yml'
       - 'crates/glassloom/examples/ranges.rs'
       - 'crates/glassloom/examples/menu.rs'

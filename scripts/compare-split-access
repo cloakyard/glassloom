@@ -113,6 +113,51 @@ PERSISTENCE = {
 }
 
 
+# A fixed half-size must stay fixed. A stored null must keep following
+# the window. Check both by resizing the same window across launches.
+PANE_LAUNCHES = {
+    "splits": {
+        "save": ([
+            step("initial", "initial", (170, 239.5)),
+            step("outer", "set", (226, 239.5), target=COLUMN, value=226),
+            step("inner", "set", (226, 271.5), target=ROW, value=271.5),
+        ], dict(version=1, libraryWidth=226, previewHeight=271.5)),
+        "restore": ([
+            step("restored", "initial", (226, 271.5)),
+            step("narrow", "resize", (179, 271.5), value=360),
+            step("wide", "resize", (226, 271.5), value=720),
+            step("focus", "focus", (226, 271.5), ROW, ROW),
+            step("equal", "e", (359.5, 239.5), ROW),
+        ], dict(version=1, libraryWidth=None, previewHeight=None)),
+        "reopen": ([
+            step("equal", "initial", (359.5, 239.5)),
+            step("follow", "resize", (259.5, 239.5), value=520),
+            step("focus", "focus", (259.5, 239.5), COLUMN, COLUMN),
+            step("reset", "0", (170, 239.5), COLUMN),
+        ], dict(version=1, libraryWidth=170, previewHeight=None)),
+    },
+    "scroll_bars": {
+        "save": ([
+            step("closed", "initial", ()),
+            step("open", "open", (200,), "Done", "Details"),
+            step("focus", "focus", (200,), PANEL, PANEL),
+            step("saved", "set", (248,), PANEL, PANEL, 248),
+            step("constrained", "resize", (199,), PANEL, value=360),
+            step("close", "escape", (), "Details"),
+        ], dict(version=1, width=248)),
+        "restore": ([
+            step("closed", "initial", ()),
+            step("restored", "open", (248,), "Done", "Details"),
+            step("focus", "focus", (248,), PANEL, PANEL),
+            step("mirror", "r", (248,), PANEL),
+            step("reset", "0", (200,), PANEL),
+            step("dismiss", "escape", (), "Details"),
+            step("reopen", "open", (200,), "Done", "Details"),
+        ], dict(version=1, width=200)),
+    },
+}
+
+
 def verify(example, rows, cases=None):
     if cases is None:
         cases = CASES[example]
@@ -145,7 +190,7 @@ def verify(example, rows, cases=None):
             item = controls[label]
             origin = expected[0]+1 if label == PAGES and JOURNALS in labels else 0
             low, high = {
-                COLUMN: (100, 539), ROW: (100, 419), PANEL: (164, min(280, width-161)),
+                COLUMN: (100, width-181), ROW: (100, 419), PANEL: (164, min(280, width-161)),
                 JOURNALS: (159, width-212-240-1), PAGES: (211, width-origin-240-1),
             }[label]
             if (item["AXValue"], item["AXMinValue"], item["AXMaxValue"]) != (value, low, high):
@@ -187,6 +232,20 @@ def verify_persistence(path):
         verify("waypoints", results[phase]["rows"], cases)
 
 
+def verify_panes(path):
+    results = json.loads(path.read_text())
+    if set(results) != set(PANE_LAUNCHES):
+        raise ValueError("Missing pane examples")
+    for name, phases in PANE_LAUNCHES.items():
+        if set(results[name]) != set(phases):
+            raise ValueError(("Missing launch", name))
+        for phase, (cases, expected) in phases.items():
+            result = results[name][phase]
+            if result["layout"] != expected:
+                raise ValueError((name, phase, result["layout"]))
+            verify(name, result["rows"], cases)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check-recorded", action="store_true")
@@ -199,8 +258,11 @@ def main():
             path = (capture or ARCHIVE) / f"{name}.json"
             verify(name, json.loads(path.read_text()))
         layout = (capture or ARCHIVE) / "persistence.json"
-        if capture or layout.exists():
+        if layout.exists():
             verify_persistence(layout)
+        panes = (capture or ARCHIVE) / "panes.json"
+        if panes.exists():
+            verify_panes(panes)
         return
     out = ROOT / "target/split-access"
     out.mkdir(parents=True, exist_ok=True)
@@ -213,6 +275,7 @@ def main():
         plan = Path(scratch) / "input.json"
         env = os.environ.copy()
         env.pop("GLASSLOOM_WAYPOINTS_DIR", None)
+        env.pop("GLASSLOOM_PANES_DIR", None)
 
         def launch(name, cases, path):
             plan.write_text(json.dumps([item for item, _, _ in cases]))
@@ -231,12 +294,23 @@ def main():
             launch("waypoints", cases, trace)
             results[phase] = dict(rows=json.loads(trace.read_text()), layout=json.loads(layout.read_text()))
             (out / "persistence.json").write_text(json.dumps(results, indent=2)+"\n")
+        env["GLASSLOOM_PANES_DIR"] = scratch
+        panes = {}
+        for name, phases in PANE_LAUNCHES.items():
+            layout = Path(scratch) / ("splits-layout.json" if name == "splits" else "inspector-layout.json")
+            panes[name] = {}
+            for phase, (cases, _) in phases.items():
+                trace = Path(scratch) / f"{name}-{phase}.json"
+                launch(name, cases, trace)
+                panes[name][phase] = dict(rows=json.loads(trace.read_text()), layout=json.loads(layout.read_text()))
+                (out / "panes.json").write_text(json.dumps(panes, indent=2)+"\n")
     metadata = dict(macOS=platform.mac_ver()[0], arch=platform.machine(), run=os.getenv("GITHUB_RUN_ID"),
                     revision=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip())
     (out / "environment.json").write_text(json.dumps(metadata, indent=2) + "\n")
     for name in CASES:
         verify(name, json.loads((out / f"{name}.json").read_text()))
     verify_persistence(out / "persistence.json")
+    verify_panes(out / "panes.json")
 
 
 if __name__ == "__main__":
