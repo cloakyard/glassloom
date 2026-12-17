@@ -1,16 +1,47 @@
-# Waypoints on X11
+# Waypoints on Linux
 
-The native journal exercises two resizable navigation columns, compact destinations and direction changes. The example uses the same splitters as the workspace. The [results](columns.json) record one accessibility trace after checking that the four scales agree.
+The native journal exercises two resizable navigation columns, compact destinations and direction changes. The [X11 results](columns.json) cover four scales and the [Wayland results](wayland-columns.json) cover two. Each file records one trace after checking that the 20 accessibility states agree at every scale.
 
-With the Linux port prepared, run the following in the Linux test environment with Xvfb, xdotool, ImageMagick, AT-SPI and Pillow.
+## Replay the journal
+
+Use the prepared Linux test environment with AT-SPI, Pillow, Xvfb, xdotool and ImageMagick. The Wayland run also needs the headless Sway environment used for the table comparison.
 
 ```sh
-cargo build --locked --manifest-path ports/linux/Cargo.toml --example waypoints
+cargo build --locked --manifest-path ports/linux/Cargo.toml --example waypoints --example fixture_pointer
+bin=$PWD/ports/linux/target/debug/examples
 run=$(mktemp -d)
-scripts/run-x11-study ports/linux/target/debug/examples/waypoints ports/linux/waypoints.py Waypoints "$run"
-python3 scripts/verify-waypoints.py "$run"
+mkdir "$run/x11" "$run/resize"
+scripts/run-x11-study "$bin/waypoints" ports/linux/waypoints.py Waypoints "$run/x11"
+python3 scripts/verify-waypoints.py "$run/x11"
+
+for scale in 1 2
+do
+    mkdir "$run/home-$scale"
+    env -u DISPLAY -u WAYLAND_DISPLAY -u SWAYSOCK HOME="$run/home-$scale" \
+        GLASS_SCALE="$scale" GLASS_WAYPOINTS=1 GLASS_FIXTURE_POINTER="$bin/fixture_pointer" \
+        dbus-run-session -- ports/linux/capture wayland "$run/wayland/$scale" "$bin/waypoints"
+done
+python3 scripts/verify-waypoints.py --wayland "$run/wayland"
 ```
 
-The grader compares each divider with a horizontal scan through the rendered panes. It locates the center of the focus band when the splitter has keyboard focus. The allowed difference is one physical pixel. The accessibility value excludes the divider. The public width callback includes it. Moving the pointer during the second drag previews a width of 292 points. Escape must restore 240 without a callback. Right commits 248. In the mirrored layout Left grows the sidebar by eight points.
+The driver waits for two matching scan lines through the panes. Every action except the late release must change the previous layout. It retains the first image when the line changes while waiting. The grader separately locates each divider between the flat fills on either side of its focus band. The maximum allowed error is one physical pixel.
 
-The output describes settled frames. An earlier capture at 2× showed a black extension while widening from 480 to 840 points. The driver now retains the first incomplete sample if the right edge is black and waits for paint before sending another event. The repeat finished without an incomplete sample. This test cannot establish frame latency or hardware performance.
+Accessibility reports pane widths excluding the rule. The public callback includes it. During the second drag, Escape must undo a preview of 292 points and restore 240 without a callback. Right then commits 248. After mirroring, Left grows the sidebar by eight points. AT-SPI sets the pages pane to 305, which commits 306 including the rule. Pressing 0 during a new drag restores both defaults. Releasing the pointer must leave those values intact. The final Left commits 190 for the sidebar.
+
+## Repaint after a resize
+
+```sh
+scripts/run-x11-study "$bin/waypoints" ports/linux/waypoints_resize.py Waypoints "$run/resize"
+python3 scripts/verify-waypoints.py --repaint "$run/resize"
+```
+
+The [resize observations](repaint.json) cover ten cycles between 480 and 840 points at each scale on Xvfb with software Vulkan. The probe reads a scan line from the resized X11 window and samples the fills at 20, 280 and, when wide, 830 points. It requests the next size only after all the samples match. It sends no intervening input. The first read on every expansion showed the previous two fills and a black right edge. All expansions recovered. The maximum observed wait was 488 ms for an expansion and 787 ms for a shrink. These durations include scheduling and readback. They do not measure physical display latency or guarantee that every pixel was presented.
+
+## Interrupted touch
+
+```sh
+scripts/compare-touch-wayland --navigation
+scripts/compare-touch-x11 --navigation
+```
+
+The [Wayland](wayland-touch.json) and [X11](x11-touch.json) traces use simulated samples through the respective contact mappers in live GPUI windows. Each records the leading edge of every painted pane and the running callback count. A missing pane has a null edge. X11 checks each scale against the recorded Wayland trace. In 22 states, only three gestures may commit. A second contact, collapse, cancellation and changing the host widths must all discard the active preview.

@@ -687,12 +687,12 @@ The [two-tab example](../crates/glassloom/examples/navigation/scene.rs) keeps th
 
 Give the view a bounded parent. Set `GlassNavigationSplitView::new(sidebar, detail).sidebar_width(px(176.))` to reserve a column. Pass `.detail_only(true)` to remove it and let the detail fill the view. See the [SwiftUI comparison](research.md#navigation-and-restoration) for the two-column baseline.
 
-The [Waypoints example](../crates/glassloom/examples/waypoints.rs) adds a middle pane with `.content(pages)` and gives the dividers stable identities with `.resizable("journals", on_resize)`. Run `cargo run --locked -p glassloom --example waypoints` or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example waypoints` on Linux. Narrow the window and use 1, 2 and 3 to switch destinations. Press R to mirror the layout.
+The [Waypoints example](../crates/glassloom/examples/waypoints.rs) adds a middle pane with `.content(pages)` and gives the dividers stable identities with `.resizable("journals", on_resize)`. Run `cargo run --locked -p glassloom --example waypoints` or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example waypoints` on Linux. Narrow the window and use 1, 2 and 3 to switch destinations. Press R to mirror the layout and 0 to reset both widths.
 
 - Supply the current parent width and a `GlassNavigationColumn` to `.adaptive(width, preferred)`. Without this call the view keeps its requested columns. The default minimum widths are 144, 180 and 240 points. Change them with `.minimum_widths(sidebar, content, detail)`.
 - Keep the preferred destination with your selection. With room for two columns the view shows content and detail. Requesting the sidebar shows sidebar and content so the user can go back. Below the pair's minimum only the preferred destination remains. Read `.visible_columns()` for the logical order when building navigation actions.
 - `GlassNavigationVisibility::DoubleColumn` hides the sidebar of a three-column view. `DetailOnly` always shows the detail. Mirroring with `.layout_direction(...)` changes the physical order and arrow keys.
-- The resize callback receives the column, width, window and app. Save each width in your view and pass it to `.sidebar_width(...)` or `.content_width(...)` on remount. Widths include the one-point rule. The splitter exposes the pane alone to accessibility clients. Use `.resize_labels(...)` to name both dividers. When a pane leaves the resizable view, focus moves through surviving tab stops unless the host has already moved it.
+- The resize callback receives the column, width, window and app. Save each width in your view and pass it to `.sidebar_width(...)` or `.content_width(...)` on every render. The host can replace either preference while the view stays mounted. Widths include the one-point rule. The splitter exposes the pane alone to accessibility clients. Use `.resize_labels(...)` to name both dividers. When a pane leaves the resizable view, focus moves through surviving tab stops unless the host has already moved it.
 
 ## Add a status item
 
@@ -1010,6 +1010,8 @@ fn workspace() -> impl IntoElement {
 ```
 
 A stable ID keeps the leading size while the split stays mounted. Without an initial size, both panes share the available space equally until one reaches its minimum. Allow room for both minimums and a 1 pt divider. A smaller parent clips the trailing pane. To remember a size across launches, save the logical width or height from `.on_resize(|size, window, cx| { /* update your view */ })` and pass it back to `.initial_size(...)` on the next mount.
+
+Use `.controlled_size(size)` when the host owns the leading pane size. In `.on_resize(...)`, save each accepted size and request a render. Pass that size back on each render. A changed host preference cancels a drag on that divider without sending a callback, even if the user releases the pointer later. A smaller window can temporarily constrain the pane without overwriting its preferred size. Both size methods exclude the one-point divider.
 
 On `dev`, pass `.layout_direction(GlassLayoutDirection::RightToLeft)` to place the leading pane on the right. Its saved width moves with it. A physical Left arrow moves the rule left, so the right pane grows. An accessibility increment always grows the leading pane. A vertical split keeps the preview above the notes in either direction. Press **R** in the [nested example](../crates/glassloom/examples/splits.rs) to try it.
 

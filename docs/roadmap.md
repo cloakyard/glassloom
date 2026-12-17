@@ -350,7 +350,11 @@ The [search study](research.md#search-and-completion) covers 19 states including
 
 ### Navigation and tabs
 
-The [navigation replay](research.md#navigation-and-restoration) covers a typed two-level path, cancelled and disabled links, in-memory restoration, tab selection and a two-column split on Mac and software Linux. The [three-column X11 replay](../evidence/interaction/navigation/linux/columns.json) measured 56 settled states and 68 divider centers at 1×, 1.25×, 1.5× and 2×. The largest position error was 0.625 physical pixels. Widening the window after compact navigation restored both widths and the selected journal. The focused divider gave way to Journals when it disappeared. One early 2× capture showed the prior frame and an unpainted strip while widening. The repeat reached the full width. This checks settled geometry on software Vulkan. Redraw timing, interactive transitions, actual touchscreens, speech and three-column comparisons on Wayland, macOS and Windows remain open.
+The [navigation replay](research.md#navigation-and-restoration) covers a typed two-level path, cancelled and disabled links, in-memory restoration, tab selection and a two-column split on Mac and software Linux. The three-column journal now checks the same 20 states on [X11](../evidence/interaction/navigation/linux/columns.json) at four scales and [Wayland](../evidence/interaction/navigation/linux/wayland-columns.json) at two. Across 162 divider measurements the largest difference was 0.625 physical pixels. Compact navigation retained the journal and restored both widths. Changing both widths during a drag cancelled the preview. Releasing the pointer left the reset in place and the next arrow key started there.
+
+The [X11](../evidence/interaction/navigation/linux/x11-touch.json) and [Wayland](../evidence/interaction/navigation/linux/wayland-touch.json) contact replays cover 22 states per scale. They check a second contact, collapsing to one or two panes during a drag, restoring a divider before release and resizing in right-to-left layouts. The contacts were simulated.
+
+The [X11 resize probe](../evidence/interaction/navigation/linux/repaint.json) observed a black strip on the first read of all 40 expansions. All 80 size changes drew the new panes without further input. At 2× the median time to observe the expanded layout was 167 ms and the maximum was 350 ms on software Vulkan. Smooth live resizing, hardware timing, physical touch, spoken focus and three-column results on macOS and Windows remain open.
 
 ### Settings forms
 
