@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-ec183d3f5e42f634",
+  "version": "glassloom-5f4eeec0c80ceded",
   "sha256": "1fe0b87783e752aafb95424567e44716637570735e3f4b80f24b6f9bdfb4225c",
   "reproducible": true,
   "browsers": {
@@ -166,6 +166,38 @@
       },
       "columns": {
         "cases": 17,
+        "initial": [
+          [
+            143,
+            175,
+            379
+          ],
+          [
+            179,
+            223,
+            383
+          ]
+        ],
+        "resized": [
+          [
+            "sidebar",
+            183,
+            183,
+            184
+          ],
+          [
+            "content",
+            375,
+            375,
+            376
+          ],
+          [
+            "sidebar",
+            223,
+            223,
+            224
+          ]
+        ],
         "preview": [
           235,
           176
@@ -179,6 +211,8 @@
         ],
         "compact": [
           "sidebar",
+          true,
+          true,
           true
         ],
         "recovered": true,
@@ -197,7 +231,11 @@
         "limits": [
           375,
           240,
-          "376"
+          [
+            179,
+            375,
+            375
+          ]
         ],
         "touch": [
           223,
@@ -529,6 +567,38 @@
       },
       "columns": {
         "cases": 17,
+        "initial": [
+          [
+            143,
+            175,
+            379
+          ],
+          [
+            179,
+            223,
+            383
+          ]
+        ],
+        "resized": [
+          [
+            "sidebar",
+            183,
+            183,
+            184
+          ],
+          [
+            "content",
+            375,
+            375,
+            376
+          ],
+          [
+            "sidebar",
+            223,
+            223,
+            224
+          ]
+        ],
         "preview": [
           235,
           176
@@ -542,6 +612,8 @@
         ],
         "compact": [
           "sidebar",
+          true,
+          true,
           true
         ],
         "recovered": true,
@@ -560,7 +632,11 @@
         "limits": [
           375,
           240,
-          "376"
+          [
+            179,
+            375,
+            375
+          ]
         ],
         "touch": [
           223,
@@ -810,6 +886,38 @@
       },
       "columns": {
         "cases": 17,
+        "initial": [
+          [
+            143,
+            175,
+            379
+          ],
+          [
+            179,
+            223,
+            383
+          ]
+        ],
+        "resized": [
+          [
+            "sidebar",
+            183,
+            183,
+            184
+          ],
+          [
+            "content",
+            375,
+            375,
+            376
+          ],
+          [
+            "sidebar",
+            223,
+            223,
+            224
+          ]
+        ],
         "preview": [
           235,
           176
@@ -823,6 +931,8 @@
         ],
         "compact": [
           "sidebar",
+          true,
+          true,
           true
         ],
         "recovered": true,
@@ -841,7 +951,11 @@
         "limits": [
           375,
           240,
-          "376"
+          [
+            179,
+            375,
+            375
+          ]
         ],
         "touch": [
           223,

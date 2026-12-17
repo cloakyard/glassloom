@@ -39,10 +39,19 @@ export async function checkNavigationColumns(page,src) {
     }
     sidebar.after(content);
     await size(800);
-    const changes = [];
-    const nav = mountNavigationColumns(root,{onChange:value => changes.push(value)});
+    const changes = [], resized = [];
+    const nav = mountNavigationColumns(root,{onChange(value, resize) {
+      changes.push(value);
+      if (resize) {
+        const {column,paneWidth} = resize;
+        const pane = root.querySelector('[data-gl-column="'+column+'"]');
+        resized.push([column,paneWidth,pane.offsetWidth,value[column+"Width"]]);
+      }
+    }});
     const dividers = [...root.querySelectorAll("[role=separator]")];
     const widths = () => [sidebar,content,detail].map(el => el.offsetWidth);
+    const range = el => ["min","now","max"].map(k => +el.getAttribute("aria-value"+k));
+    const initial = dividers.map(range);
     const editor = detail.firstElementChild;
     editor.value = "Blue hour";
     editor.focus();
@@ -59,6 +68,17 @@ export async function checkNavigationColumns(page,src) {
       editor.selectionEnd,changes.length];
     nav.show("sidebar");
     const compact = [nav.columns.join(),document.activeElement===sidebar.firstElementChild];
+    // Change the selection without moving focus. A disabled selection must
+    // yield to the initial target and an enabled one must beat the old row.
+    const picked = sidebar.appendChild(document.createElement("button"));
+    picked.textContent = "Highlands";
+    picked.setAttribute("data-gl-focus-target","");
+    nav.show("sidebar");
+    compact.push(document.activeElement === picked);
+    picked.disabled = true;
+    nav.show("sidebar");
+    compact.push(document.activeElement === sidebar.firstElementChild);
+    picked.remove();
     nav.show("content");
     content.firstElementChild.disabled = true;
     nav.show("detail");
@@ -72,7 +92,8 @@ export async function checkNavigationColumns(page,src) {
     const rtl = [sidebar.offsetLeft,...widths(),dividers[0].getAttribute("aria-controls")===sidebar.id];
     dividers[1].focus();
     key(dividers[1],"End");
-    const limits = [content.offsetWidth,detail.offsetWidth,dividers[1].getAttribute("aria-valuenow")];
+    key(dividers[1],"End");
+    const limits = [content.offsetWidth,detail.offsetWidth,range(dividers[1])];
     send("pointerdown",600,"touch");
     send("pointermove",560,"touch");
     send("pointerup",560,"touch");
@@ -95,12 +116,14 @@ export async function checkNavigationColumns(page,src) {
       root.querySelectorAll("[hidden]").length,root.hasAttribute("data-gl-columns")];
     root.remove();
     external.remove();
-    return {cases:measured.length,preview,afterCollapse,compact,recovered,restored,rtl,limits,touch,reset,
+    return {cases:measured.length,initial,resized,preview,afterCollapse,compact,recovered,restored,rtl,limits,touch,reset,
       invalid,untouched,outside,cleanup,commits:changes.map(s=>[s.preferred,s.sidebarWidth,s.contentWidth])};
   },[src,cases]);
-  assert.deepEqual(result,{cases:cases.length,preview:[235,176],afterCollapse:["detail",true,2,6,0],
-    compact:["sidebar",true],recovered:true,restored:[175,223,400],rtl:[617,183,223,392,true],
-    limits:[375,240,"376"],touch:[223,335,240],reset:[253,219,326],invalid:false,untouched:[253,219,326],
+  assert.deepEqual(result,{cases:cases.length,initial:[[143,175,379],[179,223,383]],
+    resized:[["sidebar",183,183,184],["content",375,375,376],["sidebar",223,223,224]],
+    preview:[235,176],afterCollapse:["detail",true,2,6,0],
+    compact:["sidebar",true,true,true],recovered:true,restored:[175,223,400],rtl:[617,183,223,392,true],
+    limits:[375,240,[179,375,375]],touch:[223,335,240],reset:[253,219,326],invalid:false,untouched:[253,219,326],
     outside:true,cleanup:[false,false,3,0,false],commits:[
       ["sidebar",176,224],["content",176,224],["detail",176,224],["content",176,224],
       ["content",184,224],["content",184,376],["content",224,376],

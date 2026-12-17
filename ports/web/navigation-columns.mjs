@@ -56,7 +56,11 @@ export function mountNavigationColumns(root, {
   function focus(key) {
     const pane = panel(key);
     const last = remembered.get(key);
-    const targets = [last, ...pane.querySelectorAll("[data-gl-initial]"), pane];
+    // A host can change selection without moving focus (for example,
+    // after switching journals). Never restore a stale row over that choice.
+    const local = selector => [...pane.querySelectorAll(selector)].filter(el =>
+      el.closest("[data-gl-columns]") === root);
+    const targets = [...local("[data-gl-focus-target]"), last, ...local("[data-gl-initial]"), pane];
     for (const el of targets) {
       if (!el || !pane.contains(el) || el.closest("[inert],[hidden]") || el.matches(":disabled")) continue;
       el.focus({preventScroll:true});
@@ -74,11 +78,14 @@ export function mountNavigationColumns(root, {
       const limit = Math.max(minima[key],remaining-rest);
       const requested = draft[key+"Width"];
       const current = Math.min(limit,Math.max(minima[key],requested));
-      ranges.set(key,{current,preferred:requested,limit});
+      // The persistent footprint includes the one-pixel rule. The separator
+      // controls just the pane, as on the native accessibility bridges.
+      const range = {current:current-1, preferred:requested-1, limit:limit-1};
+      ranges.set(key,range);
       const {element} = dividers.get(key);
-      element.setAttribute("aria-valuemax",String(limit));
-      element.setAttribute("aria-valuenow",String(current));
-      tracks.push((current-1)+"px","1px");
+      element.setAttribute("aria-valuemax",String(range.limit));
+      element.setAttribute("aria-valuenow",String(range.current));
+      tracks.push(range.current+"px","1px");
       remaining -= current;
     }
     tracks.push("minmax(0,1fr)");
@@ -105,12 +112,12 @@ export function mountNavigationColumns(root, {
     element.className = "gl-splitter";
     element.setAttribute("aria-label",labels[key]);
     el.after(element);
-    const cancel = bindDivider(element,{pane:el,signal,min:minima[key],step,
+    const cancel = bindDivider(element,{pane:el,signal,min:minima[key]-1,step,
       range:() => ranges.get(key),
-      resize(value) { draft[key+"Width"] = value; layout(); },
-      commit(value) {
-        state[key+"Width"] = value;
-        onChange(snapshot());
+      resize(value) { draft[key+"Width"] = value+1; layout(); },
+      commit(paneWidth) {
+        state[key+"Width"] = paneWidth+1;
+        onChange(snapshot(), {column:key, paneWidth});
       },
     });
     dividers.set(key,{element,cancel});
