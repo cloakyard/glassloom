@@ -62,14 +62,23 @@ fn coordinates(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use read_fonts::{FontRef, types::Tag};
 
     #[test]
     fn reject_incomplete_or_out_of_bounds_carets_as_a_set() {
-        let font = FontRef::new(include_bytes!("../../examples/touch_edit/stops.ttf")).unwrap();
-        let gdef = font.table_data(Tag::new(b"GDEF")).unwrap();
-        let bytes = gdef.as_bytes();
-        // Glyph 6 is ffi. Never leave a partially updated cluster behind.
+        // The installed library has no examples directory. Build one tiny
+        // GDEF table with two design coordinates for glyph 6 (ffi).
+        let words = [
+            1u16, 0, 0, 0, 12, 0, // GDEF 1.0
+            6, 1, 12, // LigCaretList
+            1, 1, 6, // Coverage
+            2, 6, 10, // LigGlyph
+            1, 240, 1, 820, // CaretValue records
+        ];
+        let bytes = words
+            .into_iter()
+            .flat_map(u16::to_be_bytes)
+            .collect::<Vec<_>>();
+        let bytes = bytes.as_slice();
         let read = |data: &[u8], width: f32, count| coordinates(data, 6, px(1.), px(width), count);
         assert_eq!(read(bytes, 1200., 2), Some(vec![px(240.), px(820.)]));
         assert_eq!(read(bytes, 820., 2), None);
