@@ -1,13 +1,16 @@
 """Exercise both Waypoints dividers and observe recovery on isolated X11 and Sway desktops."""
 import json
+import os
 import subprocess
 import sys
 import time
 from contextlib import contextmanager
+from datetime import datetime
 from pathlib import Path
 
 from atspi_fixture import Atspi, descendants, eventually, example_application
 from pointer_fixture import fixture_pointer, snapshot
+from preferences_orca import announcements
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
@@ -20,10 +23,29 @@ app = example_application(int(pid))
 scale = float(scale)
 records = {}
 last_row = None
+last_layout = None
+
+
+def pane_layout(strip):
+    # Measure the midpoints between broad flat fills. A focus highlight
+    # grows equally on both sides and must not count as a resize.
+    fills = [color for count, color in strip.getcolors(strip.width) if count > 80*scale]
+    pixels = [strip.getpixel((x, 0)) for x in range(strip.width)]
+    fills.sort(key=pixels.index)
+    edges = [(len(pixels)-pixels[::-1].index(left)+pixels.index(right))/2
+             for left, right in zip(fills, fills[1:])]
+    return strip.width, fills, edges
+
+
+def changed(layout):
+    if not last_layout or layout[:2] != last_layout[:2]:
+        return True
+    return any(abs(a-b) > 1 for a, b in zip(layout[2], last_layout[2], strict=True))
 
 
 def sample(stage):
-    global last_row
+    global last_row, last_layout
+    layout = None
     path = out / (stage + ".png")
     initial = out / (stage + "-first.png")
     previous = None
@@ -31,12 +53,13 @@ def sample(stage):
     reason = None
 
     def painted():
-        nonlocal previous, first, reason
+        nonlocal previous, first, reason, layout
         snapshot(backend, window, path)
         with Image.open(path) as frame:
             y = round(90*scale)
             strip = frame.crop((0, y, frame.width, y+1)).convert("RGB")
             row = strip.tobytes()
+            layout = pane_layout(strip)
         # An AT-SPI value can lead presentation by a frame. Every action
         # except a stale release changes the pane strip. Wait for two
         # identical samples without assuming where any divider should land.
@@ -49,10 +72,11 @@ def sample(stage):
             initial.write_bytes(path.read_bytes())
         stable = row == previous and row[-3:] != bytes(3)
         previous = row
-        return stable and (row != last_row or stage == "late-release")
+        return stable and (changed(layout) or stage == "late-release")
 
     eventually(painted, "Window did not settle after " + stage)
     last_row = previous
+    last_layout = layout
     if first == last_row:
         initial.unlink()
     elif not reason:
@@ -144,6 +168,20 @@ if backend == "x11":
     subprocess.run(["xdotool", "windowmove", window, "0", "0"], check=True)
 size(840)
 eventually(visible, "The window did not paint before the first drag")
-replay(size, key, drag, tap, set_pages, sample)
+with announcements(backend, out, key, executable=os.getenv("GLASS_WAYPOINTS_ORCA")) as starts:
+    # Attribute each reader utterance to the action that preceded the
+    # corresponding observation, including focus deferred until layout.
+    start = datetime.now()
+
+    def record(stage):
+        global start
+        if starts is not None:
+            starts[stage] = start
+        sample(stage)
+        if starts is not None:
+            time.sleep(.4)
+            start = datetime.now()
+
+    replay(size, key, drag, tap, set_pages, record)
 (out/"states.json").write_text(json.dumps(records, indent=2)+"\n")
 print("Recorded", len(records), "navigation states at", scale)

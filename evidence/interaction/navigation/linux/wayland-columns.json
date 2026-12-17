@@ -39,47 +39,47 @@
     ],
     "compact": [
       [],
-      "Journals"
+      "Coast"
     ],
     "pages": [
       [],
-      "Journals"
+      "Low tide"
     ],
     "note": [
       [],
-      "Journals"
+      "Pages for Low tide"
     ],
     "back": [
       [],
-      "Journals"
+      "Coast"
     ],
     "journal": [
       [],
-      "Journals"
+      "Blue hour"
     ],
     "entry": [
       [],
-      "Journals"
+      "Pages for Juniper pass"
     ],
     "pair": [
       [
         239.0
       ],
-      "Journals"
+      "Pages for Juniper pass"
     ],
     "restored": [
       [
         205.0,
         247.0
       ],
-      "Journals"
+      "Pages for Juniper pass"
     ],
     "mirrored": [
       [
         205.0,
         247.0
       ],
-      "Journals"
+      "Pages for Juniper pass"
     ],
     "rtl-step": [
       [
@@ -132,20 +132,23 @@
   "dividerCount": 54,
   "earlyFrames": {
     "1": {
-      "dragging": "previous layout",
       "restored": "black edge",
-      "accessible": "previous layout"
+      "rtl-step": "previous layout",
+      "accessible": "previous layout",
+      "before-reset": "previous layout",
+      "reset": "previous layout",
+      "after-reset": "previous layout"
     },
     "2": {
       "widen": "previous layout",
       "dragging": "previous layout",
+      "step": "previous layout",
+      "compact": "intermediate layout",
       "journal": "previous layout",
-      "entry": "previous layout",
       "pair": "black edge",
       "restored": "black edge",
       "rtl-step": "previous layout",
-      "accessible": "previous layout",
-      "after-reset": "previous layout"
+      "accessible": "previous layout"
     }
   }
 }

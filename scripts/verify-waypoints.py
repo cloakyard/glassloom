@@ -111,6 +111,31 @@ def verify(folder, windows=False):
     return report, early
 
 
+def speech(directory):
+    # Orca may also echo the key or announce the frame. Check the actual
+    # target within its own action interval. Later speech cannot fill a gap.
+    spoken = ("widen", "dragging", "compact", "pages", "note", "back", "journal", "entry", "rtl-step")
+    results = {}
+    for backend in ("x11", "wayland"):
+        for scale in ("1", "2"):
+            folder = directory/backend/scale
+            trace, _ = verify(folder)
+            report = json.loads((folder/"utterances.json").read_text())
+            assert report["shutdown_complete"] and report["reader"].startswith("Orca version ")
+            assert report["display"] == ("x11" if backend == "x11" else "isolated-xvfb")
+            assert list(report["states"]) == list(STAGES)
+            for stage in spoken:
+                label = trace[stage]["focus"]
+                phrases = [s.rstrip(".") for s in report["states"][stage]]
+                expected = ("vertical splitter " + label if label in (JOURNALS, PAGES)
+                            else label + " button")
+                assert expected in phrases, (folder, stage, expected, phrases)
+                assert "Journals button" not in phrases, (folder, stage, phrases)
+            results[f"{backend}-{scale}"] = report
+    return dict(measurement="Generated Orca utterances on private desktops, without audio capture",
+                checkedStages=spoken, checkedCount=len(spoken)*len(results), recordings=results)
+
+
 def repaint(directory):
     colors = [bytes(color).hex() for color in COLORS.values()]
     scales = {}
@@ -145,7 +170,14 @@ def main():
     backend.add_argument("--wayland", action="store_true", help="grade both Sway output scales")
     backend.add_argument("--windows", action="store_true", help="grade Win32 input and UI Automation at 96 DPI")
     backend.add_argument("--repaint", action="store_true", help="grade repeated X11 resizes")
+    backend.add_argument("--speech", action="store_true", help="check Orca on X11 and Wayland at 1× and 2×")
     args = parser.parse_args()
+    if args.speech:
+        result = speech(args.directory)
+        if args.write:
+            OUTPUT.with_name("column-speech.json").write_text(json.dumps(result, indent=2)+"\n")
+        print(result["checkedCount"], "announcements matched live focus and pane geometry")
+        return
     if args.repaint:
         result = repaint(args.directory)
         if args.write:

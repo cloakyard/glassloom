@@ -12,9 +12,8 @@ from library_speech import running, speech_in_window, stop_reader
 
 
 @contextmanager
-def announcements(backend, out, press):
+def announcements(backend, out, press, *, executable):
     """Optional. The app stays on its original display, even on Wayland."""
-    executable = os.environ.get("GLASS_PREFERENCES_ORCA")
     if not executable:
         yield None
         return

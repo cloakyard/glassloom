@@ -165,13 +165,19 @@ SWAY
     fi
     sway --unsupported-gpu -c "$XDG_RUNTIME_DIR/sway.conf" >"$out/display.log" 2>&1 &
     display_pid=$!
+    # Sway can create the display before the IPC socket. Never export
+    # an unexpanded glob and then wait for an unreachable client window.
     for _ in {1..100}; do
-        [[ -S "$XDG_RUNTIME_DIR/wayland-1" ]] && break
+        kill -0 "$display_pid" 2>/dev/null || { cat "$out/display.log" >&2; exit 1; }
+        sockets=("$XDG_RUNTIME_DIR"/sway-ipc.*.sock)
+        [[ -S "$XDG_RUNTIME_DIR/wayland-1" && -S ${sockets[0]:-} ]] && break
         sleep .1
     done
-    export WAYLAND_DISPLAY=wayland-1
-    SWAYSOCK=$(echo "$XDG_RUNTIME_DIR"/sway-ipc.*.sock)
-    export SWAYSOCK
+    [[ -S "$XDG_RUNTIME_DIR/wayland-1" && -S ${sockets[0]:-} ]] || {
+        echo 'Sway did not create both display and IPC sockets' >&2
+        exit 1
+    }
+    export WAYLAND_DISPLAY=wayland-1 SWAYSOCK="${sockets[0]}"
     if [[ ${GLASS_LIBRARY_SETTINGS:-0} == orca ]]; then
         swaymsg exec "printenv DISPLAY > '$XDG_RUNTIME_DIR/orca-display'" >/dev/null
         for _ in {1..50}; do [[ -s "$XDG_RUNTIME_DIR/orca-display" ]] && break; sleep .1; done

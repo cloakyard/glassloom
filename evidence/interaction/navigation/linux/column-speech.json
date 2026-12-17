@@ -1,0 +1,307 @@
+{
+  "measurement": "Generated Orca utterances on private desktops, without audio capture",
+  "checkedStages": [
+    "widen",
+    "dragging",
+    "compact",
+    "pages",
+    "note",
+    "back",
+    "journal",
+    "entry",
+    "rtl-step"
+  ],
+  "checkedCount": 36,
+  "recordings": {
+    "x11-1": {
+      "reader": "Orca version 48.1, AT-SPI2 version: 2.56.2, Session: x11",
+      "display": "x11",
+      "shutdown_complete": true,
+      "states": {
+        "initial": [
+          "Waypoints frame"
+        ],
+        "widen": [
+          "vertical splitter Resize journals.",
+          "vertical splitter"
+        ],
+        "dragging": [
+          "vertical splitter Resize pages.",
+          "vertical splitter"
+        ],
+        "cancelled": [
+          "escape",
+          "vertical splitter"
+        ],
+        "step": [
+          "vertical splitter"
+        ],
+        "compact": [
+          "Waypoints frame",
+          "Coast button."
+        ],
+        "pages": [
+          "2",
+          "Waypoints frame",
+          "Low tide button."
+        ],
+        "note": [
+          "3",
+          "Waypoints frame",
+          "Pages for Low tide button."
+        ],
+        "back": [
+          "1",
+          "Waypoints frame",
+          "Coast button."
+        ],
+        "journal": [
+          "Blue hour button."
+        ],
+        "entry": [
+          "Waypoints frame",
+          "Pages for Juniper pass button."
+        ],
+        "pair": [
+          "Pages for Juniper pass button."
+        ],
+        "restored": [
+          "Pages for Juniper pass button."
+        ],
+        "mirrored": [
+          "r"
+        ],
+        "rtl-step": [
+          "vertical splitter Resize journals.",
+          "vertical splitter"
+        ],
+        "accessible": [],
+        "before-reset": [
+          "vertical splitter"
+        ],
+        "reset": [
+          "0",
+          "vertical splitter"
+        ],
+        "late-release": [],
+        "after-reset": [
+          "vertical splitter"
+        ]
+      }
+    },
+    "x11-2": {
+      "reader": "Orca version 48.1, AT-SPI2 version: 2.56.2, Session: x11",
+      "display": "x11",
+      "shutdown_complete": true,
+      "states": {
+        "initial": [],
+        "widen": [
+          "vertical splitter Resize journals.",
+          "vertical splitter"
+        ],
+        "dragging": [
+          "vertical splitter Resize pages.",
+          "vertical splitter"
+        ],
+        "cancelled": [
+          "escape",
+          "vertical splitter"
+        ],
+        "step": [
+          "vertical splitter"
+        ],
+        "compact": [
+          "Waypoints frame",
+          "Coast button."
+        ],
+        "pages": [
+          "2",
+          "Waypoints frame",
+          "Low tide button."
+        ],
+        "note": [
+          "3",
+          "Waypoints frame",
+          "Pages for Low tide button."
+        ],
+        "back": [
+          "1",
+          "Waypoints frame",
+          "Coast button."
+        ],
+        "journal": [
+          "Waypoints frame",
+          "Blue hour button."
+        ],
+        "entry": [
+          "Waypoints frame",
+          "Pages for Juniper pass button."
+        ],
+        "pair": [
+          "Pages for Juniper pass button."
+        ],
+        "restored": [
+          "Pages for Juniper pass button."
+        ],
+        "mirrored": [
+          "r"
+        ],
+        "rtl-step": [
+          "vertical splitter Resize journals.",
+          "vertical splitter"
+        ],
+        "accessible": [],
+        "before-reset": [
+          "vertical splitter"
+        ],
+        "reset": [
+          "0",
+          "vertical splitter"
+        ],
+        "late-release": [],
+        "after-reset": [
+          "vertical splitter"
+        ]
+      }
+    },
+    "wayland-1": {
+      "reader": "Orca version 48.1, AT-SPI2 version: 2.56.2, Session: wayland",
+      "display": "isolated-xvfb",
+      "shutdown_complete": true,
+      "states": {
+        "initial": [
+          "Waypoints frame"
+        ],
+        "widen": [
+          "vertical splitter Resize journals.",
+          "vertical splitter"
+        ],
+        "dragging": [
+          "vertical splitter Resize pages.",
+          "vertical splitter"
+        ],
+        "cancelled": [
+          "vertical splitter"
+        ],
+        "step": [
+          "vertical splitter"
+        ],
+        "compact": [
+          "Waypoints frame",
+          "Coast button."
+        ],
+        "pages": [
+          "Waypoints frame",
+          "Low tide button."
+        ],
+        "note": [
+          "Waypoints frame",
+          "Pages for Low tide button."
+        ],
+        "back": [
+          "Waypoints frame",
+          "Coast button."
+        ],
+        "journal": [
+          "Waypoints frame",
+          "Blue hour button."
+        ],
+        "entry": [
+          "Waypoints frame",
+          "Pages for Juniper pass button."
+        ],
+        "pair": [
+          "Pages for Juniper pass button."
+        ],
+        "restored": [
+          "Pages for Juniper pass button."
+        ],
+        "mirrored": [],
+        "rtl-step": [
+          "vertical splitter Resize journals.",
+          "vertical splitter"
+        ],
+        "accessible": [],
+        "before-reset": [
+          "vertical splitter"
+        ],
+        "reset": [
+          "vertical splitter"
+        ],
+        "late-release": [],
+        "after-reset": [
+          "vertical splitter"
+        ]
+      }
+    },
+    "wayland-2": {
+      "reader": "Orca version 48.1, AT-SPI2 version: 2.56.2, Session: wayland",
+      "display": "isolated-xvfb",
+      "shutdown_complete": true,
+      "states": {
+        "initial": [
+          "Waypoints frame"
+        ],
+        "widen": [
+          "vertical splitter Resize journals."
+        ],
+        "dragging": [
+          "vertical splitter Resize pages.",
+          "vertical splitter"
+        ],
+        "cancelled": [
+          "vertical splitter"
+        ],
+        "step": [
+          "vertical splitter"
+        ],
+        "compact": [
+          "Waypoints frame",
+          "Coast button."
+        ],
+        "pages": [
+          "Waypoints frame",
+          "Low tide button."
+        ],
+        "note": [
+          "Waypoints frame",
+          "Pages for Low tide button."
+        ],
+        "back": [
+          "Waypoints frame",
+          "Coast button."
+        ],
+        "journal": [
+          "Waypoints frame",
+          "Blue hour button."
+        ],
+        "entry": [
+          "Waypoints frame",
+          "Pages for Juniper pass button."
+        ],
+        "pair": [
+          "Pages for Juniper pass button."
+        ],
+        "restored": [
+          "Pages for Juniper pass button."
+        ],
+        "mirrored": [],
+        "rtl-step": [
+          "vertical splitter Resize journals.",
+          "vertical splitter"
+        ],
+        "accessible": [],
+        "before-reset": [
+          "vertical splitter"
+        ],
+        "reset": [
+          "vertical splitter"
+        ],
+        "late-release": [],
+        "after-reset": [
+          "vertical splitter"
+        ]
+      }
+    }
+  }
+}
