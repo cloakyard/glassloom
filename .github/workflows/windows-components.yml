@@ -14,6 +14,8 @@ on:
       - 'ports/windows/field_provider.py'
       - 'ports/windows/direction_access.py'
       - 'ports/windows/edit_ime.py'
+      - 'ports/windows/edit_pinyin.py'
+      - 'scripts/candidate_panels.py'
       - 'crates/glassloom/tests/windows_ime.rs'
       - 'ports/windows/desktop.py'
       - 'ports/windows/appearance.py'
@@ -129,6 +131,8 @@ jobs:
           cargo test --locked -p glassloom --features windows-glass --test windows_ime
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python ports/windows/edit_ime.py target/components/ime --example target/debug/examples/touch_edit.exe
+      - name: Check the visible candidate window when Microsoft Pinyin is active
+        run: python ports/windows/edit_pinyin.py target/debug/examples/touch_edit.exe target/components/pinyin
       - name: Compare touch previews with pixels, UI Automation and committed changes
         if: ${{ !cancelled() }}
         run: python ports/windows/control_touch.py target/debug/examples target/components/touch
