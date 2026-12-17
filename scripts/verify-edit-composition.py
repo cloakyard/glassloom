@@ -8,7 +8,7 @@ import sys
 import numpy as np
 from PIL import Image
 
-from candidate_panels import adjacent
+from candidate_panels import adjacent, verify as verify_candidates
 
 ROOT = Path(__file__).resolve().parents[1] / "evidence/interaction/edit/linux"
 TITLE = "A אבג B"
@@ -322,6 +322,8 @@ if __name__ == "__main__":
         grade_panels(args.panels or ROOT / "wayland-panel")
     if args.appkit or saved:
         grade_appkit(args.appkit or ROOT.parent / "macos/text-input.json")
+    if saved:
+        verify_candidates(json.loads((ROOT.parent / "macos/pinyin.json").read_text()))
     if args.windows or saved:
         check = Path(__file__).resolve().parents[1] / "ports/windows/edit_ime.py"
         subprocess.run([sys.executable, check, args.windows or ROOT.parent / "windows/ime"], check=True)

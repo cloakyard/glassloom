@@ -1,0 +1,57 @@
+{
+  "status": "measured",
+  "samples": [
+    {
+      "anchor": [
+        360.6044921875,
+        331,
+        64.00341796875,
+        19
+      ],
+      "windows": [
+        {
+          "bounds": [
+            341,
+            356,
+            397,
+            28
+          ],
+          "owner": "editor",
+          "layer": 20
+        }
+      ],
+      "mark": "zhong guo",
+      "committed": 1,
+      "field": "Trail name",
+      "start": 3
+    },
+    {
+      "anchor": [
+        381.9619140625,
+        412,
+        68.3115234375,
+        20
+      ],
+      "windows": [
+        {
+          "bounds": [
+            366,
+            438,
+            397,
+            28
+          ],
+          "owner": "editor",
+          "layer": 20
+        }
+      ],
+      "mark": "zhong guo",
+      "committed": 1,
+      "field": "Route",
+      "start": 13
+    }
+  ],
+  "source": "com.apple.inputmethod.SCIM.ITABC",
+  "reason": "",
+  "revision": "80dc6c5063b728329925d9b303e845dcaa65a8a6",
+  "run": "50056132811"
+}
