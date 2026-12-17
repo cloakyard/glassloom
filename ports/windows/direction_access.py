@@ -70,7 +70,9 @@ def mask(path, controls, label):
     with Image.open(path) as image:
         assert 0 <= x < x + width <= image.width and 0 <= y < y + height <= image.height, rect
         crop = np.array(image.convert("RGB"), dtype=np.int16)[y:y + height, x:x + width]
-    return np.max(abs(crop - (186, 214, 251)), axis=2) < 10
+    # Use the solid selection fill. At 125% the antialiased focus ring
+    # also reaches (184, 208, 244) in the corners of the Edit bounds.
+    return np.max(abs(crop - (186, 214, 251)), axis=2) <= 2
 
 
 def check(out, *, document=False, dpi=False):
@@ -127,8 +129,10 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.check_recorded != (args.example is None):
         parser.error("supply an example executable or use --check-recorded")
-    for document in (False, True):
-        output = args.output / "document" if document else args.output
-        if not args.check_recorded:
-            replay(args.example, output, document=document, dpi=args.dpi)
-        check(output, document=document, dpi=args.dpi)
+    # Keep both recordings available for diagnosis if a comparison fails.
+    folders = [args.output, args.output / "document"]
+    if not args.check_recorded:
+        for output in folders:
+            replay(args.example, output, document=output != args.output, dpi=args.dpi)
+    for output in folders:
+        check(output, document=output != args.output, dpi=args.dpi)
