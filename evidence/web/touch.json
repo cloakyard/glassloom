@@ -18,7 +18,9 @@
       "mouse": 50,
       "handedToKey": 70,
       "confirmedLimit": 100,
-      "pen": 40
+      "pen": 40,
+      "palmDuringPen": 70,
+      "barrelCancelled": true
     },
     "picker": {
       "minimumTarget": 44,
@@ -65,6 +67,7 @@
       ],
       "mirroredColumn": 165,
       "handedToKey": 173,
+      "penToKey": 181,
       "inspector": 224,
       "table": [
         206,
@@ -85,6 +88,7 @@
         30,
         80,
         40,
+        90,
         50
       ],
       "penTookOver": true,
@@ -116,7 +120,9 @@
       "mouse": 50,
       "handedToKey": 70,
       "confirmedLimit": 100,
-      "pen": 40
+      "pen": 40,
+      "palmDuringPen": 70,
+      "barrelCancelled": true
     },
     "picker": {
       "minimumTarget": 44,
@@ -163,6 +169,7 @@
       ],
       "mirroredColumn": 165,
       "handedToKey": 173,
+      "penToKey": 181,
       "inspector": 224,
       "table": [
         206,
@@ -190,7 +197,9 @@
       "mouse": 50,
       "handedToKey": 70,
       "confirmedLimit": 100,
-      "pen": 40
+      "pen": 40,
+      "palmDuringPen": 70,
+      "barrelCancelled": true
     },
     "picker": {
       "minimumTarget": 44,
@@ -237,6 +246,7 @@
       ],
       "mirroredColumn": 165,
       "handedToKey": 173,
+      "penToKey": 181,
       "inspector": 224,
       "table": [
         206,

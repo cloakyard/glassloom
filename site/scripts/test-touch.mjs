@@ -21,6 +21,12 @@ async function gesture(target, from, to, finish = "release", pointerType = "touc
     point("pointerdown",from);
     point("pointermove",to);
     if (finish === "hold") return;
+    if (finish === "palm") {
+      point("pointerdown",.05,{pointerType:"touch",pointerId:42});
+      point("pointermove",.95,{pointerType:"touch",pointerId:42});
+      point("pointerup",.95,{pointerType:"touch",pointerId:42});
+    }
+    if (finish === "barrel") point("pointermove",.75,{buttons:3,button:2});
     if (finish === "second") point("pointerdown",.5,{pointerId:42,isPrimary:false});
     if (finish === "escape") el.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}));
     if (finish === "cancel") point("pointercancel",to);
@@ -132,7 +138,13 @@ async function slider(page) {
   assert.deepEqual(await events(),["input 0.2","input 1"]);
   await gesture(volume,1,.4,"release","pen");
   assert.deepEqual(await events(),["input 0.4","change 0.4"]);
-  return {tap:80,cancelled,ends:[0,100],mirroredKey:90,mouse:50,handedToKey:70,confirmedLimit:100,pen:40};
+  await gesture(volume,.4,.7,"palm","pen");
+  assert.deepEqual(await events(),["input 0.7","change 0.7"]);
+  await gesture(volume,.7,.2,"barrel","pen");
+  assert.deepEqual(await events(),["input 0.2","input 0.7"]);
+  assert.equal(await volume.getAttribute("aria-valuetext"),"70%");
+  return {tap:80,cancelled,ends:[0,100],mirroredKey:90,mouse:50,handedToKey:70,confirmedLimit:100,
+    pen:40,palmDuringPen:70,barrelCancelled:true};
 }
 
 async function calendar(page) {
@@ -293,6 +305,16 @@ async function touchscreen(browser, errors) {
     await send("touchMove",point(.95));
     await send("touchEnd");
     assert.equal(await volume.inputValue(),"0.4");
+    // Reverse the order. A second contact on the same range while
+    // the pen is down must not claim its preview or commit a second edit.
+    await pen("mousePressed",.4);
+    await pen("mouseMoved",.7);
+    await send("touchStart",point(.1));
+    await send("touchMove",point(.2));
+    await pen("mouseMoved",.9);
+    await pen("mouseReleased",.9);
+    await send("touchEnd");
+    assert.equal(await volume.inputValue(),"0.9");
     await page.mouse.click(point(.5).x,point(.5).y);
     assert.equal(await volume.inputValue(),"0.5");
     const top = await page.evaluate(() => scrollY);
@@ -302,7 +324,7 @@ async function touchscreen(browser, errors) {
     await page.waitForFunction(y => scrollY > y+20,top);
     assert.equal(await volume.inputValue(),"0.5");
     const sliderCommits = await page.evaluate(() => window.commits.map(value => Math.round(value*100)));
-    assert.deepEqual(sliderCommits,[80,30,80,40,50]);
+    assert.deepEqual(sliderCommits,[80,30,80,40,90,50]);
 
     await page.goto(url("almanac"));
     const panel = page.locator("#arrival");

@@ -14,6 +14,10 @@ export function touchActivation(opener, signal) {
   };
 }
 
+// A barrel-button chord changes buttons without another pointerdown. Only
+// the pen tip owns a direct edit. Preserve native barrel and eraser actions.
+const auxiliaryPen = event => event.pointerType === "pen" && (event.buttons & (2 | 32));
+
 // A second finger revokes ownership until both contacts lift. Native button
 // activation owns taps. Grids can use implicit capture on the original cell.
 export function bindContact(element, {signal, begin, move, end, cancel, capture = true}) {
@@ -42,7 +46,7 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
     move(start,event);
   }
   element.addEventListener("pointerdown",event => {
-    if (!event.isPrimary || event.button !== 0 || contact) return;
+    if (!event.isPrimary || event.button !== 0 || contact || auxiliaryPen(event)) return;
     suppress = false;
     if (begin(event) === false || signal.aborted) return;
     const listeners = new AbortController();
@@ -52,14 +56,24 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
     // Only the active control needs global listeners, even in a long list.
     const options = {signal:listeners.signal, capture:true};
     const interrupt = () => finish();
+    const pen = event.pointerType === "pen";
     doc.addEventListener("pointerdown",e => {
-      if (e.pointerId !== contact.id) interrupt();
+      if (e.pointerId === contact.id) return;
+      // A resting finger over this pen stroke must not steal the preview.
+      // Leave unrelated controls, page scrolling and pinch zoom alone.
+      if (pen && e.pointerType === "touch" && e.composedPath().includes(element)) {
+        e.preventDefault();
+        return;
+      }
+      interrupt();
     },options);
     doc.addEventListener("pointermove",e => {
-      if (contact.id === e.pointerId) update(contact,e);
+      if (contact.id !== e.pointerId) return;
+      if (auxiliaryPen(e)) interrupt();
+      else update(contact,e);
     },options);
     doc.addEventListener("pointerup",e => {
-      if (contact.id === e.pointerId) finish(e);
+      if (contact.id === e.pointerId) finish(auxiliaryPen(e) ? undefined : e);
     },options);
     for (const name of ["pointercancel","lostpointercapture"]) doc.addEventListener(name,e => {
       if (contact.id === e.pointerId) interrupt();

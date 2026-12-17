@@ -4,11 +4,11 @@ const value = async divider => Number(await divider.getAttribute("aria-valuenow"
 
 // Dispatch exact interruptions in each engine. The actual hit target, implicit
 // scrolling and pointer capture are checked separately through browser input.
-async function drag(divider,dx,dy,finish = "release") {
-  return divider.evaluate((el,{dx,dy,finish}) => {
+async function drag(divider,dx,dy,finish = "release",pointerType = "touch") {
+  return divider.evaluate((el,{dx,dy,finish,pointerType}) => {
     const box = el.getBoundingClientRect();
     const point = (type,x,y,extra = {}) => el.dispatchEvent(new PointerEvent(type,{
-      bubbles:true,cancelable:true,isPrimary:true,pointerType:"touch",pointerId:47,
+      bubbles:true,cancelable:true,isPrimary:true,pointerType,pointerId:47,
       clientX:box.left+box.width/2+x,clientY:box.top+box.height/2+y,...extra,
     }));
     const size = () => Number(el.getAttribute("aria-valuenow"));
@@ -25,7 +25,7 @@ async function drag(divider,dx,dy,finish = "release") {
     if (finish === "reverse") point("pointermove",0,0);
     point("pointerup",finish === "reverse" ? 0 : dx,finish === "reverse" ? 0 : dy);
     return [preview,size(),el.hasAttribute("data-dragging")];
-  },{dx,dy,finish});
+  },{dx,dy,finish,pointerType});
 }
 
 async function screen(page,columns,rows) {
@@ -89,6 +89,8 @@ export async function checkDividers(page,chromium) {
   assert.equal(await value(columns),165);
   assert.deepEqual(await drag(columns,-30,0,"key"),[195,173,false]);
   assert.equal(await status.innerText(),"View list width 173 pixels.");
+  assert.deepEqual(await drag(columns,-30,0,"key","pen"),[203,181,false]);
+  assert.equal(await status.innerText(),"View list width 181 pixels.");
   assert.equal(await page.locator("#note").inputValue(),"Keep this draft");
 
   await visit("scroll-bars");
@@ -112,7 +114,7 @@ export async function checkDividers(page,chromium) {
   assert.deepEqual(await drag(grip,-36,0),[206,206,false]);
   assert.deepEqual(await widths(),[206,172,145]);
   assert.equal(await page.locator("#summary").innerText(),"0 selected · By title ↑");
-  const result = {cancelled,mirroredColumn:165,handedToKey:173,inspector:224,table:await widths()};
+  const result = {cancelled,mirroredColumn:165,handedToKey:173,penToKey:181,inspector:224,table:await widths()};
   if (chromium) {
     await page.setViewportSize({width:390,height:750});
     await visit("splits");

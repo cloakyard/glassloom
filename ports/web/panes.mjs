@@ -29,14 +29,14 @@ export function bindDivider(divider, {horizontal = true, trailing = false, pane,
       if (signal.aborted) return false;
       begin();
       const {current, preferred} = range();
-      drag = {start:current, original:preferred, sign:direction(), touch:event.pointerType === "touch"};
+      drag = {start:current, original:preferred, sign:direction(), pointer:event.pointerType};
     },
     move({axis,dx,dy}) {
       if (!drag) return;
       if (direction() !== drag.sign) return rollback();
       // Wait for an intentional touch drag on the resize axis. Let the
       // browser scroll or zoom across the divider without changing its size.
-      if (drag.touch && axis !== (horizontal ? "x" : "y")) return;
+      if (drag.pointer === "touch" && axis !== (horizontal ? "x" : "y")) return;
       const target = drag.start + drag.sign * (horizontal ? dx : dy);
       const {current, limit, min:lower = min} = range();
       const value = Math.max(lower, Math.min(limit, target));
@@ -56,12 +56,12 @@ export function bindDivider(divider, {horizontal = true, trailing = false, pane,
     cancel:rollback,
   });
   divider.addEventListener("keydown", event => {
-    if (event.defaultPrevented || (drag && !drag.touch)) return;
+    if (event.defaultPrevented || drag?.pointer === "mouse") return;
     if (event.metaKey || event.altKey || event.ctrlKey) return;
     const index = arrows.indexOf(event.key);
     if (index < 0 && event.key !== "Home" && event.key !== "End") return;
     // Like a desktop splitter, step from the last committed pane size.
-    // Revoke touch capture first so a late release cannot commit twice.
+    // Revoke touch or pen capture so a late release cannot commit twice.
     if (drag) cancel();
     if (signal.aborted) return;
     const {current, limit, min:lower = min} = range();
