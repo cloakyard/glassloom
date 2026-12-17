@@ -30,6 +30,7 @@ impl Limits {
 // a mounted split while a pointer is still down, even without resizing it.
 #[derive(Clone, Copy, PartialEq)]
 struct DragLayout {
+    revision: u64,
     axis: Axis,
     reverse: bool,
     limits: Limits,
@@ -128,6 +129,7 @@ pub struct GlassSplitView {
     limits: Limits,
     size: Option<Pixels>,
     controlled: bool,
+    revision: u64,
     label: SharedString,
     resize: Option<Resize>,
     reverse: bool,
@@ -154,6 +156,7 @@ impl GlassSplitView {
             },
             size: None,
             controlled: false,
+            revision: 0,
             label: "Resize panes".into(),
             resize: None,
             reverse: false,
@@ -210,6 +213,14 @@ impl GlassSplitView {
         self
     }
 
+    /// Change this value when restoring or resetting a layout to cancel a
+    /// pending drag even if its committed size is unchanged. Keep it stable
+    /// across ordinary renders. The divider keeps its identity and focus.
+    pub fn resize_revision(mut self, revision: u64) -> Self {
+        self.revision = revision;
+        self
+    }
+
     /// Give the divider a descriptive name for accessibility.
     pub fn label(mut self, label: impl Into<SharedString>) -> Self {
         self.label = label.into();
@@ -242,6 +253,7 @@ impl RenderOnce for GlassSplitView {
             limits,
             size,
             controlled,
+            revision,
             label: _label,
             resize,
             reverse,
@@ -270,6 +282,7 @@ impl RenderOnce for GlassSplitView {
             }
         });
         let layout = DragLayout {
+            revision,
             axis,
             reverse,
             limits,
@@ -372,6 +385,14 @@ impl RenderOnce for GlassSplitView {
                 let offset = bounds.origin.along(axis);
                 let current = tracking.read(cx);
                 if current.span != span || current.offset != offset {
+                    // AccessKit and UI Automation build their ranges before
+                    // this frame knows its bounds. A static resize can be
+                    // the last frame on X11. Publish the measured span on
+                    // the next frame without waiting for another input.
+                    #[cfg(any(gpui_accesskit, target_os = "windows"))]
+                    if current.span != span {
+                        w.request_animation_frame();
+                    }
                     tracking.update(cx, |s, cx| {
                         s.offset = offset;
                         // Scrolling an idle divider needs no extra frame.

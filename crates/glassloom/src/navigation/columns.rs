@@ -37,6 +37,7 @@ pub struct GlassNavigationSplitView {
     id: Option<ElementId>,
     targets: [Option<FocusHandle>; 3],
     resize: Option<Resize>,
+    revision: u64,
     labels: [SharedString; 2],
 }
 
@@ -65,6 +66,7 @@ impl GlassNavigationSplitView {
             id: None,
             targets: [None, None, None],
             resize: None,
+            revision: 0,
             labels: ["Resize sidebar".into(), "Resize content".into()],
         }
     }
@@ -128,6 +130,14 @@ impl GlassNavigationSplitView {
     ) -> Self {
         self.id = Some(id.into());
         self.resize = Some(Rc::new(on_resize));
+        self
+    }
+
+    /// Change this value when applying a saved layout or resetting widths.
+    /// Both dividers discard pending drags even if their widths are unchanged.
+    /// Keep it stable for ordinary renders and user resize callbacks.
+    pub fn resize_revision(mut self, revision: u64) -> Self {
+        self.revision = revision;
         self
     }
 
@@ -238,6 +248,7 @@ impl RenderOnce for GlassNavigationSplitView {
                 split
                     .minimums(self.minima[i] - px(1.), rest)
                     .controlled_size(self.widths[i].max(self.minima[i]) - px(1.))
+                    .resize_revision(self.revision)
                     .layout_direction(self.direction)
                     .label(self.labels[i].clone())
                     .on_resize(move |width, w, cx| notify(column, width + px(1.), w, cx))
