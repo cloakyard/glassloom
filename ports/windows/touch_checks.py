@@ -268,6 +268,13 @@ def check_pen_selection(stage, image, frame):
         assert (frame["start_utf16"], frame["selected"]) == (start, selected), frame
     assert frame["password"] == dict(protected=True, has_text_pattern=False,
                                      has_value_pattern=False, children=0), frame
+    if field == "code":
+        # A protected range with just a caret has the same UIA properties
+        # and no handles. Check for the selection fill above the masked glyphs.
+        strip = image.convert("RGB").crop((26, 268, 58, 271))
+        selected_pixels = sum(n for n, (r, g, b) in strip.getcolors(96)
+                              if b > 235 and b-g > 20 and g-r > 15)
+        assert selected_pixels >= 72, (stage, "missing protected selection fill", selected_pixels)
     verify_handles(image, field, start, end)
     return field, start, end
 

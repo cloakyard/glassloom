@@ -12,7 +12,7 @@ import comtypes.client
 from components import Ranges
 from field_provider import FieldProvider
 from desktop import desktop
-from touch_checks import (COLUMN, MENU, ROW, calendar_touch, rows_touch, targets_touch, edit_touch,
+from touch_checks import (COLUMN, MENU, PEN_SELECTIONS, ROW, calendar_touch, rows_touch, targets_touch, edit_touch,
                           check_split, check_switch, check_pen_selection, verify_pen, verify)
 from touch_input import Finger, pen_device, DOWN, UPDATE, UP, IN_CONTACT, IN_RANGE
 from window_pixels import client_image, frame_ready
@@ -356,14 +356,24 @@ def pen_study(exe, out, title, *, editing=False):
                     raise RuntimeError("Pen target changed")
 
         with pen_device(hwnd) as send:
-            def stroke(x, y, *moves, hold=False, overlap=False, barrel=False):
+            def stroke(x, y, *moves, preview=None, overlap=False, barrel=False):
+                log = out / "app.log"
+                start = log.stat().st_size if preview else None
                 send(x, y, DOWN | IN_RANGE | IN_CONTACT)
-                if hold:
-                    for _ in range(4):
-                        send(x, y, UPDATE | IN_RANGE | IN_CONTACT)
                 try:
                     for x, y in moves:
                         send(x, y, UPDATE | IN_RANGE | IN_CONTACT)
+                    if preview:
+                        # The 500 ms hold begins when GPUI processes the down.
+                        # Keep the live pen stationary until the app renders
+                        # this stroke's selection before lifting or cancelling.
+                        field, a, b, _ = PEN_SELECTIONS[preview]
+                        expected = f"selection {field} {a} {b}"
+                        deadline = time.monotonic() + 3
+                        while expected not in log.read_bytes()[start:].decode(errors="replace").splitlines():
+                            if time.monotonic() >= deadline:
+                                raise RuntimeError(f"Pen preview never appeared for {preview}")
+                            send(x, y, UPDATE | IN_RANGE | IN_CONTACT, delay=.08)
                     if overlap:
                         palm.move(130, 121)
                         palm.release()
@@ -376,15 +386,15 @@ def pen_study(exe, out, title, *, editing=False):
 
             if editing:
                 # Check protection before a plain field has accepted focus.
-                stroke(36, 276, hold=True)
+                stroke(36, 276, preview="protected")
                 record("protected")
-                stroke(38, 84, hold=True)
+                stroke(38, 84, preview="word")
                 record("word")
-                stroke(60, 92, (340, 92), barrel=True)
+                stroke(60, 92, (340, 92), preview="title", barrel=True)
                 record("restored")
                 stroke(60, 92, (340, 92))
                 record("title")
-                stroke(42, 166, hold=True)
+                stroke(42, 166, preview="line")
                 record("line")
                 stroke(76, 178, (340, 198))
                 record("lines")
