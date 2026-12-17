@@ -25,6 +25,9 @@ elif [[ ${1:-} == --targets ]]; then
     GLASS_TOUCH_TARGETS=$(python3 -B scripts/targets_touch.py)
     export GLASS_TOUCH_TARGETS
     shift
+elif [[ ${1:-} == --navigation ]]; then
+    export GLASS_TOUCH_NAVIGATION=1
+    shift
 elif [[ ${1:-} == --nested ]]; then
     export GLASS_TOUCH_NESTED=1
     shift

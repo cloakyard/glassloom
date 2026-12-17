@@ -8,6 +8,8 @@ mod glass_contacts;
 mod input;
 #[path = "fixture_touch/menu.rs"]
 mod menu;
+#[path = "fixture_touch/navigation.rs"]
+mod navigation;
 #[path = "fixture_touch/nested.rs"]
 mod nested;
 #[path = "fixture_touch/rows.rs"]
@@ -690,6 +692,9 @@ fn replay(w: &mut Window, record: Record, mut contacts: Stream, step: usize) {
 
 fn main() {
     Application::with_platform(gpui_linux::current_platform(false)).run(|cx| {
+        if std::env::var_os("GLASS_TOUCH_NAVIGATION").is_some() {
+            return navigation::open(cx);
+        }
         if std::env::var_os("GLASS_TOUCH_NESTED").is_some() {
             return nested::open(cx);
         }
