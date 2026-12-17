@@ -1,4 +1,6 @@
 //! Observe selection without copying the document or reading a password.
+#[cfg(target_os = "windows")]
+use glassloom::gpui::prelude::FluentBuilder;
 use glassloom::{GlassFieldClipboard, GlassSecureField, GlassTextEditor, GlassTextField, gpui::*};
 
 pub struct Notes {
