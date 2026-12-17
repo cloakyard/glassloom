@@ -188,6 +188,12 @@ export function mountColorPicker({opener, label, value, supportsOpacity = true, 
     });
     return {row, slider, number, touch:mountTouchSlider(slider)};
   });
+  function displayDraft() {
+    channels.forEach(({touch, number}, i) => {
+      touch.setValue(draft[i]);
+      number.textContent = String(draft[i]);
+    });
+  }
   const actions = element("div"), cancel = element("button", "Cancel"), done = element("button", "Done");
   actions.append(cancel, done);
   dialog.append(actions);
@@ -198,7 +204,7 @@ export function mountColorPicker({opener, label, value, supportsOpacity = true, 
       const alpha = typeof supportsOpacity === "function" ? supportsOpacity() : supportsOpacity;
       channels[3].row.hidden = !alpha;
       if (!alpha) draft[3] = 255;
-      channels.forEach(({slider, number}, i) => { slider.value = number.textContent = String(draft[i]); });
+      displayDraft();
       if (draft[3] !== saved[3]) onChange?.([...draft]);
     },
     onClose(reason) {
@@ -216,10 +222,12 @@ export function mountColorPicker({opener, label, value, supportsOpacity = true, 
   cancel.addEventListener("click", () => panel.dismiss("cancel"));
   return {open: panel.open, cancel: () => panel.dismiss("cancel"), get value() { return [...saved]; },
     setValue(next) {
-      const color = rgba(next);
-      panel.dismiss("reset");
-      saved = color;
+      saved = rgba(next);
       draft = [...saved];
+      // Revoke channel previews before closing. Blur would otherwise send
+      // the previous color back to the owner as a new edit.
+      displayDraft();
+      panel.dismiss("reset");
     },
     destroy() { panel.destroy(); for (const channel of channels) channel.touch.destroy(); dialog.remove(); }};
 }

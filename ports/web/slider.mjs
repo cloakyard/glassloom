@@ -120,5 +120,17 @@ export function mountTouchSlider(field, {inset = 8} = {}) {
     },0);
   },{signal});
   field.addEventListener("blur",cancel,{signal});
-  return {cancel,destroy() { reset(); events.abort(); field.style.touchAction = original; }};
+  function setValue(value) {
+    if (signal.aborted) return;
+    if (!Number.isFinite(value)) throw new TypeError("Expected a finite slider value");
+    // An external commit revokes the gesture even if the displayed preview
+    // already equals the new value. Never emit a rollback to the old owner.
+    start = undefined;
+    cancel();
+    win.clearTimeout(adjusting);
+    adjusting = undefined;
+    field.valueAsNumber = value;
+    preview = field.value;
+  }
+  return {cancel,setValue,destroy() { reset(); events.abort(); field.style.touchAction = original; }};
 }
