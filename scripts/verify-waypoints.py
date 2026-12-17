@@ -26,19 +26,19 @@ SINGLE = {"compact": "sidebar", "back": "sidebar", "pages": "content", "journal"
 COLORS = {"sidebar": (209, 231, 230), "content": (227, 236, 245), "detail": (255, 248, 237)}
 
 
-def measure(path, scale, stage, widths):
+def measure(path, scale, stage, widths, *, mirrored=False):
     names = list(COLORS)
     if stage in SINGLE:
         names = [SINGLE[stage]]
     elif stage == "pair":
         names = names[1:]
-    width = {1: 320, 2: 480, 3: 840}[len(names)]
+    width = 612 if stage == "constrained" else {1: 320, 2: 480, 3: 840}[len(names)]
     with Image.open(path) as frame:
         assert frame.size == (round(width*scale), round(440*scale)), (path, frame.size)
         y = round(90*scale)
         pixels = frame.convert("RGB").crop((0, y, frame.width, y+1))
         row = [pixels.getpixel((x, 0)) for x in range(frame.width)]
-    if stage in ("mirrored", "rtl-step", "accessible", "before-reset", "reset", "late-release", "after-reset"):
+    if mirrored:
         row.reverse()
     assert row[0] == COLORS[names[0]] and row[-1] == COLORS[names[-1]], path
     # A focus highlight straddles the rule. Locate its center between the
@@ -88,7 +88,9 @@ def verify(folder, windows=False):
                 "restored": "Pages for Juniper pass", "mirrored": "Pages for Juniper pass",
             }[stage]
         assert row["focused"] == [focus], (stage, row)
-        errors = measure(folder/(stage+".png"), scale, stage, values)
+        mirrored = stage in ("mirrored", "rtl-step", "accessible", "before-reset", "reset",
+                             "late-release", "after-reset")
+        errors = measure(folder/(stage+".png"), scale, stage, values, mirrored=mirrored)
         report[stage] = dict(panes=values, focus=focus, edgeErrorPixels=errors)
     events = (folder/"app.log").read_text().splitlines()
     moves = [line.split()[1:] for line in events if line.startswith("resized ")]
@@ -176,16 +178,76 @@ def repaint(directory):
                 scales=scales)
 
 
+def persistence(directory):
+    # Read each launch independently. Values come from AT-SPI or UI Automation.
+    # Measure the actual pane boundaries too, including at both minimums.
+    backend = (directory/"backend.txt").read_text().strip()
+    assert backend in ("windows", "x11", "wayland")
+    normal = (181, 239)
+    saved = (189, 305)
+    phases = {
+        "save": {"initial": normal, "pending": (229, 239), "same-defaults": normal,
+                 "late-release": normal, "step": (189, 239), "committed": saved,
+                 "preview": (189, 349), "cancelled": saved},
+        "restore": {"initial": saved, "constrained": (159, 211), "compact": (),
+                    "wide": saved, "defaults": normal},
+        "future": {"initial": normal, "session-only": (181, 305)},
+    }
+    result = {}
+    for phase, expected in phases.items():
+        root = directory/phase
+        layout = {
+            "save": dict(version=1, sidebarWidth=190, contentWidth=306),
+            "restore": dict(version=1, sidebarWidth=182, contentWidth=240),
+            "future": dict(version=2, sidebarWidth=215, contentWidth=272),
+        }[phase]
+        runs = {}
+        for folder in sorted(p for p in root.iterdir() if p.is_dir()):
+            actual = json.loads((folder/"waypoints-layout.json").read_text())
+            assert actual == layout, (folder, actual)
+            states = json.loads((folder/"states.json").read_text())
+            assert list(states) == list(expected), (folder, states.keys())
+            errors = []
+            for stage, widths in expected.items():
+                row = states[stage]
+                values = row["values"]
+                assert set(values) == ({JOURNALS, PAGES} if widths else set()), row
+                for name, width in zip((JOURNALS, PAGES), widths):
+                    current, low, high = values[name]
+                    assert low <= current <= high and abs(current-width) < .01, (folder, stage, row)
+                if stage in ("pending", "same-defaults", "late-release", "step"):
+                    assert row["focused"] == [JOURNALS], (folder, stage, row)
+                errors.extend(measure(folder/(stage+".png"), float(folder.name), stage, widths))
+            log = (folder/"app.log").read_text().splitlines()
+            callbacks = [line.split()[1:] for line in log if line.startswith("resized ")]
+            assert callbacks == {"save": [["Sidebar", "190"], ["Content", "306"]], "restore": [],
+                                 "future": [["Content", "306"]]}[phase], (phase, callbacks)
+            runs[folder.name] = dict(maxDividerErrorPixels=max(errors), centers=len(errors))
+        scales = {"windows": {"1"}, "x11": set(X11_SCALES), "wayland": {"1", "2"}}
+        assert set(runs) == scales[backend], runs.keys()
+        result[phase] = dict(layout=layout, panes=expected, runs=runs)
+    return dict(backend=backend, phases=result)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--write", action="store_true")
     backend = parser.add_mutually_exclusive_group()
+    backend.add_argument("--persistence", action="store_true", help="grade three independent Waypoints launches")
     backend.add_argument("--wayland", action="store_true", help="grade both Sway output scales")
     backend.add_argument("--windows", action="store_true", help="grade Win32 input and UI Automation at 96 DPI")
     backend.add_argument("--repaint", action="store_true", help="grade repeated X11 resizes")
     backend.add_argument("--speech", action="store_true", help="check Orca on X11 and Wayland at 1× and 2×")
     args = parser.parse_args()
+    if args.persistence:
+        result = persistence(args.directory)
+        if args.write:
+            name = result["backend"]
+            parent = OUTPUT.parents[1] / ("windows" if name == "windows" else "linux")
+            (parent/(name+"-persistence.json")).write_text(json.dumps(result, indent=2)+"\n")
+        print(result["backend"], "verified save, restore, reset and future version protection")
+        return
     if args.speech:
         result = speech(args.directory)
         if args.write:

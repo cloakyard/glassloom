@@ -10,8 +10,10 @@ on:
       - 'ports/windows/components.py'
       - 'ports/windows/waypoints.py'
       - 'scripts/waypoints_replay.py'
+      - 'scripts/record-waypoints-persistence.py'
       - 'scripts/verify-waypoints.py'
       - 'crates/glassloom/examples/waypoints.rs'
+      - 'crates/glassloom/examples/waypoints/**'
       - 'ports/windows/control_touch.py'
       - 'ports/windows/touch_checks.py'
       - 'ports/windows/touch_input.py'
@@ -161,6 +163,8 @@ jobs:
           python ports/windows/waypoints.py target/debug/examples/waypoints.exe target/components/waypoints
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python scripts/verify-waypoints.py --windows target/components/waypoints
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python scripts/record-waypoints-persistence.py windows target/debug/examples/waypoints.exe target/components/persistence
       - name: Check mixed text, arrow movement and right-to-left wrapping
         if: ${{ !cancelled() }}
         run: python scripts/compare-edit-direction target/debug/examples/touch_edit.exe target/components/direction.json

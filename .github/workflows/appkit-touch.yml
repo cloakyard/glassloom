@@ -23,6 +23,7 @@ on:
       - 'reference/interaction/menu-touch.json'
       - 'crates/glassloom/examples/switch.rs'
       - 'crates/glassloom/examples/waypoints.rs'
+      - 'crates/glassloom/examples/waypoints/**'
       - 'crates/glassloom/examples/scroll_bars.rs'
       - 'crates/glassloom/examples/scroll_bars/**'
       - 'scripts/compare-split-access'
