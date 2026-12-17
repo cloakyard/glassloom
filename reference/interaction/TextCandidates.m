@@ -4,7 +4,8 @@
 #import <Carbon/Carbon.h>
 
 static NSString *const pinyin = @"com.apple.inputmethod.SCIM.ITABC";
-static TISInputSourceRef previous, enabled;
+static TISInputSourceRef previous;
+static NSMutableArray *enabled;
 static NSMutableArray *samples;
 static NSView *field;
 static NSString *original;
@@ -29,9 +30,13 @@ static void finish(NSString *status, NSString *reason) {
         if (restored || ![currentSource() isEqual:identifier(previous)]) {
             status = @"failed";
             reason = @"Could not restore the original input source";
-        } else if (enabled && TISDisableInputSource(enabled)) {
-            status = @"failed";
-            reason = @"Could not disable the temporary source";
+        } else {
+            for (id temporary in enabled.reverseObjectEnumerator) {
+                if (TISDisableInputSource((__bridge TISInputSourceRef)temporary)) {
+                    status = @"failed";
+                    reason = @"Could not disable the temporary source";
+                }
+            }
         }
     }
     NSDictionary *result = @{@"source":pinyin, @"status":status, @"reason":reason, @"samples":samples};
@@ -41,6 +46,19 @@ static void finish(NSString *status, NSString *reason) {
     exit([status isEqual:@"failed"] ? 1 : 0);
 }
 
+static NSArray *installed(NSDictionary *filter) {
+    return CFBridgingRelease(TISCreateInputSourceList((__bridge CFDictionaryRef)filter, true));
+}
+
+static void enableIfNeeded(TISInputSourceRef source) {
+    if (CFBooleanGetValue(TISGetInputSourceProperty(source, kTISPropertyInputSourceIsEnabled))) return;
+    OSStatus status = TISEnableInputSource(source);
+    if (status) finish(@"unavailable", [NSString stringWithFormat:@"Enable %@ failed (%d)",
+                                       identifier(source), (int)status]);
+    [enabled addObject:(__bridge id)source];
+    NSLog(@"Temporarily enabled %@", identifier(source));
+}
+
 static void activateSource(void) {
     if ([currentSource() isEqual:pinyin]) return;
     // A local run only uses an already selected source. Only an ephemeral
@@ -48,17 +66,29 @@ static void activateSource(void) {
     if (![NSProcessInfo.processInfo.environment[@"GLASSLOOM_RUNNER_ENVIRONMENT"] isEqual:@"github-hosted"])
         finish(@"unavailable", @"Select Pinyin - Simplified before this local study");
     NSDictionary *filter = @{(__bridge NSString *)kTISPropertyInputSourceID:pinyin};
-    NSArray *modes = CFBridgingRelease(TISCreateInputSourceList((__bridge CFDictionaryRef)filter, true));
+    NSArray *modes = installed(filter);
     if (!modes.count) finish(@"unavailable", @"Apple Pinyin mode is not installed");
     previous = TISCopyCurrentKeyboardInputSource();
     if (!previous) finish(@"unavailable", @"Missing original input source");
+    enabled = [NSMutableArray array];
     TISInputSourceRef mode = (__bridge TISInputSourceRef)modes.firstObject;
-    if (!CFBooleanGetValue(TISGetInputSourceProperty(mode, kTISPropertyInputSourceIsEnabled))) {
-        OSStatus status = TISEnableInputSource(mode);
-        if (status) finish(@"unavailable", [NSString stringWithFormat:@"Enable failed (%d)", (int)status]);
-        enabled = (TISInputSourceRef)CFRetain(mode);
+    // TIS can report an enabled mode under a disabled input method.
+    // Both must be enabled or TISSelectInputSource returns paramErr.
+    NSString *bundle = (__bridge NSString *)TISGetInputSourceProperty(mode, kTISPropertyBundleID);
+    if (bundle.length) {
+        NSArray *parents = installed(@{
+            (__bridge NSString *)kTISPropertyBundleID:bundle,
+            (__bridge NSString *)kTISPropertyInputSourceType:(__bridge NSString *)kTISTypeKeyboardInputMethodModeEnabled
+        });
+        if (parents.count == 1) enableIfNeeded((__bridge TISInputSourceRef)parents.firstObject);
     }
-    OSStatus status = TISSelectInputSource(mode);
+    // The installed list is a snapshot. Refresh after enabling the parent.
+    modes = installed(filter);
+    if (!modes.count) finish(@"unavailable", @"Apple Pinyin mode disappeared");
+    enableIfNeeded((__bridge TISInputSourceRef)modes.firstObject);
+    NSArray *available = CFBridgingRelease(TISCreateInputSourceList((__bridge CFDictionaryRef)filter, false));
+    if (!available.count) finish(@"unavailable", @"Pinyin is installed but its input method is inactive");
+    OSStatus status = TISSelectInputSource((__bridge TISInputSourceRef)available.firstObject);
     if (status) finish(@"unavailable", [NSString stringWithFormat:@"Select failed (%d)", (int)status]);
 }
 
