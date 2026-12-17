@@ -367,6 +367,10 @@ Pass `--mixed` to Trail notes to start with “A אבג B” in both the title a
 
 For a [repeatable check](research.md#wrapping-and-accessibility-in-mixed-text), run `scripts/compare-touch-wayland --direction` or `scripts/compare-touch-x11 --direction` on Linux. Each runs in an isolated session and writes JSON to standard output. In `atspi.geometry`, each scale has character and range bounds in physical pixels relative to the window. Each rectangle lists the left edge, top edge, width and height. The offsets count Unicode scalars. A soft wrap adds no characters. Point `ATSPI_PYTHON` at a Python interpreter with PyGObject and the AT-SPI bindings if your default interpreter lacks them. On macOS and Windows, [prepare the desktop renderer](../README.md#development), then run `cargo run --locked -p glassloom --example touch_edit -- --check-text` to exercise the platform text layout in a window.
 
+The desktop editor uses the resolved font’s ligature carets where available. The direction check loads a [small test font](../scripts/make-caret-font.py) and checks the system font as well. For the installed Noto Sans 2.004 comparison, prefix either Linux direction command with `GLASSLOOM_CHECK_NOTO=1`. Other versions can have different metrics.
+
+While an input method is composing, text may change several times before the user commits it. Committing a replacement creates one undo entry. Cancelling restores the displaced selection, including its formatting. On a prepared Linux host with [Fcitx and XIM](../evidence/interaction/adaptive-toolbar/search/README.md#reproduce), Sway, grim, jq and wtype, run `scripts/compare-edit-composition-linux` to replay both input paths. It prints the directory containing the new recordings. To check the saved screenshots, text and protocol traces without a display, run `python3 scripts/verify-edit-composition.py` with Pillow and NumPy installed.
+
 On macOS, build the example and run these commands in an interactive session. The [external client](../reference/interaction/TextAX.swift) needs Accessibility permission to query the example. It reads the keyboard measurements from `direction.json` alongside its output.
 
 ```sh
