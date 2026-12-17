@@ -412,6 +412,27 @@ mod tests {
     }
 
     #[test]
+    fn soft_wraps_and_a_final_empty_row_preserve_both_selection_edges() {
+        let s = "e\u{301}界\n";
+        let wrap = "e\u{301}".len();
+        for mut units in [TextUnits::new(s), TextUnits::scalars(s)] {
+            units.runs.clear();
+            for bytes in [0..wrap, wrap..s.len(), s.len()..s.len()] {
+                units.split_row(s, bytes, 255, None);
+            }
+            assert!(units.runs.iter().all(|run| run.line_end));
+            for (row, byte) in [wrap, s.len()].into_iter().enumerate() {
+                let (i, end) = units.position(byte, true);
+                assert_eq!(i, row);
+                assert_eq!(units.position(byte, false), (row + 1, 0));
+                assert_eq!(units.byte(i, end), Some(byte));
+                assert_eq!(units.byte(row + 1, 0), Some(byte));
+            }
+            assert_eq!(units.byte(2, 1), None);
+        }
+    }
+
+    #[test]
     fn long_words_and_clusters_keep_all_bytes() {
         let s = format!(
             "{} {}",
