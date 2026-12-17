@@ -1,0 +1,28 @@
+--- a/crates/gpui_linux/src/linux/wayland/client.rs
++++ b/crates/gpui_linux/src/linux/wayland/client.rs
+@@ -2018,6 +2018,10 @@
+                 return;
+             }
+-            if capabilities.contains(wl_seat::Capability::Keyboard) {
+-                let keyboard = seat.get_keyboard(qh, ());
++            // Capabilities describes the entire seat. Plugging in a pointer
++            // or touch device must not discard the keyboard's focused input
++            // object. Sway sends no second text-input enter in that case.
++            let keyboard = capabilities.contains(wl_seat::Capability::Keyboard);
++            if keyboard && state.wl_keyboard.is_none() {
++                state.wl_keyboard = Some(seat.get_keyboard(qh, ()));
+
+                 if let Some(text_input) = state.text_input.take() {
+@@ -2032,10 +2036,6 @@
+                     .as_ref()
+                     .map(|text_input_manager| text_input_manager.get_text_input(seat, qh, ()));
+-
+-                if let Some(wl_keyboard) = &state.wl_keyboard {
+-                    wl_keyboard.release();
+-                }
+-
+-                state.wl_keyboard = Some(keyboard);
++            } else if !keyboard && let Some(previous) = state.wl_keyboard.take() {
++                previous.release();
+             }
+             if capabilities.contains(wl_seat::Capability::Pointer) {
