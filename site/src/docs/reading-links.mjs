@@ -59,6 +59,7 @@ export function readingLinks(html) {
     .replaceAll('href="../ports/web/panes.mjs"', 'href="/source/web-panes.mjs.txt"')
     .replaceAll('href="../evidence/web/splits.json"', 'href="/source/web-splits.txt"')
     .replaceAll('href="../evidence/web/splits-access.json"', 'href="/source/web-splits-access.txt"')
+    .replaceAll('href="../evidence/web/waypoints-access.json"', 'href="/source/web-waypoints-access.txt"')
     .replaceAll('href="../evidence/web/atlas.json"', 'href="/source/web-atlas.txt"')
     .replaceAll('href="../evidence/web/atlas-access.json"', 'href="/source/web-atlas-access.txt"')
     .replaceAll('href="../site/src/pages/showcase/collections.astro"', 'href="/showcase/collections/"')

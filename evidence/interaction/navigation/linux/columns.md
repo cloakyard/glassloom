@@ -36,7 +36,9 @@ To include speech, set `export GLASS_WAYPOINTS_ORCA="$(command -v orca)"` **befo
 python3 scripts/verify-waypoints.py --speech "$run"
 ```
 
-The [Orca record](column-speech.json) contains the phrases generated during each action. The grader checks both dividers, six compact navigation actions and the mirrored divider against the AT-SPI focus and screenshots at 1× and 2× on both backends. For example, after collapse Orca should name Coast. It should then name Low tide and the Pages for Low tide return button. A generic Journals button or a correct label in a later action fails the check. Orca may also echo keys or name the frame. The AT-SPI separator exposes its width through the Value interface. Orca 48.1’s `_generate_separator` returns after the role and sensitivity for a focused separator, so the recorded adjustments did not include the new width. The recording does not include audio.
+The [Orca record](column-speech.json) contains the phrases generated during each action. The grader checks both dividers, six compact navigation actions and the mirrored divider against the AT-SPI focus and screenshots at 1× and 2× on both backends. For example, after collapse Orca should name Coast. It should then name Low tide and the Pages for Low tide return button. A generic Journals button or a correct label in a later action fails the check. Orca may also echo keys or name the frame. The recording does not include audio.
+
+Orca 48.1 reads the role of a focused separator without speaking its numeric value. The splitter keeps its name and AT-SPI Value interface and adds a polite status for a committed size. The grader checks five sizes against the measured panes in each run. The pointer release reports 205 points, the arrow 247, the mirrored arrow 213, the AT-SPI change 305 and the next arrow after reset 189. A missing, duplicate or wrong-pane announcement fails. The remaining 15 actions per run must produce no size announcement, including the cancelled drag, reset and late release.
 
 ## Repaint after a resize
 

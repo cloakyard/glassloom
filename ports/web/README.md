@@ -812,13 +812,25 @@ const view = mountNavigationColumns(document.querySelector("#journals"), {
   sidebarWidth: 182, contentWidth: 240, preferred: "sidebar",
   sidebarMin: 160, contentMin: 212, detailMin: 240,
   sidebarLabel: "Resize journals", contentLabel: "Resize pages",
-  onChange: state => save(state)
+  onChange(state, resize) {
+    save(state);
+    // Optional status element with role="status" and aria-live="polite".
+    if (resize) {
+      const label = resize.column === "sidebar" ? "Journals" : "Pages";
+      const status = document.querySelector("#pane-size");
+      if (status) status.textContent = label + " width " + resize.paneWidth + " pixels";
+    }
+  }
 });
 ```
 
-Keep the selection in your app. Update it in a button handler before the delegated navigation action runs. Use `view.show("sidebar")`, `view.show("content")` or `view.show("detail")` for external shortcuts. Provide a way back from each compact destination. Focus returns to the last usable control, a visible `data-gl-initial` target or the pane itself. The preferred pair shows sidebar and content when navigating back to the sidebar and content and detail otherwise.
+Keep the selection in your app. Update it in a button handler before the delegated navigation action runs. Use `view.show("sidebar")`, `view.show("content")` or `view.show("detail")` for external shortcuts. Provide a way back from each compact destination. Move `data-gl-focus-target` to the selected row when your selection changes. This target takes priority over the last focused control. Missing, hidden or disabled targets fall back to the last usable control, a visible `data-gl-initial` target or the pane itself. The preferred pair shows sidebar and content when navigating back to the sidebar and content and detail otherwise.
 
-Read `view.columns` for visible destinations and `view.value` for committed widths, preferred destination and visibility. Restore a snapshot or part of it silently with `view.update(...)`. Visibility accepts `"all"`, `"doubleColumn"` or `"detailOnly"`. Each stored width includes the divider. Temporary limits and interrupted drags leave saved widths alone. A new host update ends a drag, including when it matches the preview. The direction follows the element's `dir`. Use `view.destroy()` to remove dividers and restore the original panel attributes.
+Read `view.columns` for visible destinations and `view.value` for committed widths, preferred destination and visibility. Restore a snapshot or part of it silently with `view.update(...)`. Visibility accepts `"all"`, `"doubleColumn"` or `"detailOnly"`. Each stored width includes the one-pixel divider. The separator’s accessible minimum, maximum and current value refer to the pane alone. For example, a saved sidebar width of 182 gives the pane 181 CSS pixels.
+
+On a committed resize, the optional second argument to `onChange` identifies the `column` and its `paneWidth` excluding the rule. Navigation calls `onChange` without that argument. Drag previews, cancelled drags, keys blocked at a limit and host updates do not invoke the resize callback. Temporary limits and interrupted drags leave saved widths alone. A new host update ends a drag, including when it matches the preview. The direction follows the element's `dir`. Use `view.destroy()` to remove dividers and restore the original panel attributes.
+
+The [Waypoints replay](../../evidence/web/waypoints-access.json) checks the measured pane against the separator’s numeric range and the status message. When a destination changes on the same keypress as focus, a reader may reuse its previous landmark name. Give each region a stable name such as Pages or Note. Use a heading inside it for the selected journal or page.
 
 ## Keep navigation state across tabs and history
 
@@ -889,6 +901,7 @@ SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --folders
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --toolbar
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --atlas
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --splits
+SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --waypoints
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --table
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --almanac
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --search
