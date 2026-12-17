@@ -45,6 +45,7 @@ import "../../../../ports/web/layout.css";
       <label><input type="checkbox" id="rtl" /> Right to left</label>
       <label><input type="checkbox" id="remember" /> Remember inspector width</label>
       <span id="memory" role="status"></span>
+      <span id="pane-size" role="status" aria-live="polite" aria-atomic="true"></span>
       <span id="renderer"></span>
     </div>
     <p>The soft edge grows denser as rows slide behind the bar. The hard edge has a distinct boundary. Hidden leaves the controls in place.</p>
@@ -114,7 +115,12 @@ import "../../../../ports/web/layout.css";
   get("study").hidden = false;
   const surface = mountSurface({art, canvas, shader, layers, scrollSource: samples, paintBackdrop,
     opaque: () => opaque.checked,
-    onState({mode}: {mode: string}) { get("renderer").textContent = mode; }});
+    onState({mode}: {mode: string}) {
+      // Leave the status text alone during a resize. Replacing it can
+      // interrupt the inspector's live announcement in Firefox.
+      const label = get("renderer");
+      if (label.textContent !== mode) label.textContent = mode;
+    }});
   function show(id: string) {
     const item = items.find(item => item.id === id)!;
     get("name").textContent = item.label;
@@ -141,7 +147,11 @@ import "../../../../ports/web/layout.css";
   const slider = mountTouchSlider(strength);
   const storage = panePreferences("inspector", {width: dimension(164, 280)});
   const inspector = mountInspector(layout, {width: storage.initial?.width ?? 200, opener: get("details"), panel: get("panel"), divider: get("divider"),
-    done: get("done"), replaceOnCompact: frame, onChange: surface.invalidate, onResize: () => remember()});
+    done: get("done"), replaceOnCompact: frame, onChange: surface.invalidate,
+    onResize(width: number) {
+      get("pane-size").textContent = "Inspector width " + width + " pixels";
+      remember();
+    }});
   const remember = rememberPanes(storage, () => ({width: inspector.preferred}));
   const goTop = () => picker.reader.scrollTo(items[0].id, "start");
   get("top").addEventListener("click", goTop);
@@ -201,6 +211,7 @@ import "../../../../ports/web/layout.css";
   }
   .pinned button { font-weight: 550; min-height: 36px; background: var(--air-surface); }
   canvas:not([hidden]) ~ .pinned button { background: light-dark(#ffffffb0, #171721be); border-color: transparent; }
+  #pane-size { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #panel { background: light-dark(#f3f3f5, #252528); }
   .content { padding: 14px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; max-height: 400px; overflow: auto; }
   #swatch { height: 44px; border-radius: 8px; }

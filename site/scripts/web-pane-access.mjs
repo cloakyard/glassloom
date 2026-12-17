@@ -144,6 +144,33 @@ print(json.dumps([dict(name=n.get_name() or n.get_text_iface().get_text(0, -1),
   return {ranges};
 }
 
+export async function checkInspectorAccess(context) {
+  const {page, step, engine} = context;
+  await start(context, "scroll-bars", "Glass at the scroll edge", "#details");
+  const divider = page.locator("#divider"), layout = page.locator("#layout");
+  const ranges = {};
+  await step("open", "Return", "#done", "Done");
+  await step("focus", () => divider.focus(), "#divider", "Resize inspector");
+  for (const [name, key, width] of [["wider","Left",208], ["minimum","Home",164], ["grow","Left",172]]) {
+    const text = "Inspector width " + width + " pixels";
+    await step(name, key, "#divider", engine === "webkit" ? "vertical splitter" : text);
+    assert.equal(await page.locator("#pane-size").textContent(), text);
+    assert.equal((await page.locator("#panel").boundingBox()).width, width);
+    ranges[name] = await focusedSeparator(divider);
+    assert.equal(ranges[name].current, width);
+  }
+  await step("compact", () => layout.evaluate(el => el.style.width = "320px"), "#done", "Done");
+  assert(await page.locator("#frame").isHidden());
+  assert(await divider.isHidden());
+  await step("dismiss", "Escape", "#details", "Details");
+  await step("reopen", "Return", "#done", "Done");
+  await layout.evaluate(el => el.style.removeProperty("width"));
+  await divider.waitFor();
+  assert.equal((await page.locator("#panel").boundingBox()).width, 172);
+  assert(await page.locator("#done").evaluate(focused));
+  return {ranges, restored:172};
+}
+
 export async function checkSplitAccess(context) {
   const {page, step, engine} = context;
   await start(context, "splits", "Split workspace", "#next");

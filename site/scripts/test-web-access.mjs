@@ -20,10 +20,11 @@ const toolbar = process.argv.includes("--toolbar");
 const atlas = process.argv.includes("--atlas");
 const splits = process.argv.includes("--splits");
 const waypoints = process.argv.includes("--waypoints");
+const inspector = process.argv.includes("--inspector");
 const table = process.argv.includes("--table");
 const almanac = process.argv.includes("--almanac");
-const separate = waypoints || almanac || table || search || toolbar || atlas || splits;
-const fixture = waypoints ? "waypoints-access" : almanac ? "almanac-access" : table ? "table-access"
+const separate = inspector || waypoints || almanac || table || search || toolbar || atlas || splits;
+const fixture = inspector ? "inspector-access" : waypoints ? "waypoints-access" : almanac ? "almanac-access" : table ? "table-access"
   : splits ? "splits-access" : atlas ? "atlas-access" : folders ? "folder-access"
   : search ? "search-access" : toolbar ? "toolbar-access" : "access";
 const output = new URL("../../evidence/web/" + fixture + ".json", import.meta.url);
@@ -174,7 +175,7 @@ async function replay(engine, dir) {
       // In WebKitGTK the journal's landmark and entry can arrive in
       // separate batches. Finish both before activating the next page.
       const paneDelay = engine === webkit ? 4200 : 3000;
-      await wait(waypoints ? paneDelay : slow ? 1600 : 740);
+      await wait(waypoints || inspector ? paneDelay : slow ? 1600 : 740);
       if (name === "sticky") {
         // Page-load speech can still be draining. An arrow sent before
         // Orca confirms focus mode may move its reading cursor instead.
@@ -191,10 +192,10 @@ async function replay(engine, dir) {
     } else if (search) {
       const {checkSearchAccess} = await import("./web-search-access.mjs");
       details = await checkSearchAccess({page, origin, x, key, step, webkit: engine === webkit});
-    } else if (waypoints || almanac || table || atlas || splits) {
-      const {checkAlmanacAccess, checkAtlasAccess, checkSplitAccess, checkTableAccess, checkWaypointsAccess} =
+    } else if (inspector || waypoints || almanac || table || atlas || splits) {
+      const {checkInspectorAccess, checkAlmanacAccess, checkAtlasAccess, checkSplitAccess, checkTableAccess, checkWaypointsAccess} =
         await import("./web-pane-access.mjs");
-      const check = waypoints ? checkWaypointsAccess : almanac ? checkAlmanacAccess
+      const check = inspector ? checkInspectorAccess : waypoints ? checkWaypointsAccess : almanac ? checkAlmanacAccess
         : table ? checkTableAccess : atlas ? checkAtlasAccess : checkSplitAccess;
       details = await check({page, origin, x, key, step, engine: engine.name()});
     } else if (toolbar) {
@@ -225,7 +226,7 @@ async function replay(engine, dir) {
       const when = new Date(start).setHours(+h, +m, +s, +ms);
       const age = (when - start + 86400000) % 86400000;
       if (age > duration) return [];
-      if (waypoints && /width [0-9]+ pixels/.test(text)) sizes.push(text);
+      if ((waypoints || inspector) && /width [0-9]+ pixels/.test(text)) sizes.push(text);
       if (waypoints && ["highlands", "choose", "note"].includes(name)) {
         // A new button or heading can be correct even while the preceding
         // region still announces the old journal or entry.
@@ -242,13 +243,13 @@ async function replay(engine, dir) {
     });
     steps[name] = {target: label, utterances: [...new Set(matches)]};
     if (landmarks.length) steps[name].landmarks = landmarks;
-    if (waypoints && details.ranges[name]) {
+    if ((waypoints || inspector) && details.ranges[name]) {
       const {current} = details.ranges[name];
       steps[name].sizes = sizes;
       assert(sizes.every(text => text.includes("width " + current + " pixels")), name);
       if (engine === webkit) assert(sizes.length <= 1, name);
       else assert.equal(sizes.length, 1, engine.name() + " " + name + " " + JSON.stringify(sizes));
-    } else if (waypoints) assert.deepEqual(sizes, [], name);
+    } else if (waypoints || inspector) assert.deepEqual(sizes, [], name);
     console.log(engine.name(), name, matches[0]?.slice(0, 75) || "(no matching utterance)");
   }
   for (const [name, result] of Object.entries(steps)) {
