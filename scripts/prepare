@@ -57,7 +57,8 @@ apply_patches() {
         "$PWD/patches/gpui-0.2.2-windows-rtl-space.patch" \
         "$PWD/patches/gpui-0.2.2-dependencies.patch" \
         "$PWD/patches/gpui-0.2.2-mac-rtl-space.patch" \
-        "$PWD/patches/gpui-0.2.2-stacksafe.patch"
+        "$PWD/patches/gpui-0.2.2-stacksafe.patch" \
+        "$PWD/patches/gpui-0.2.2-glyph-definition.patch"
     for file in touch_momentum.rs touch_scroll.rs touch_route.rs; do
         target="$tree/src/window/$file"
         cmp -s "patches/$file" "$target" || cp "patches/$file" "$target"

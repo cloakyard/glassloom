@@ -18,6 +18,7 @@ windows-glass = ["gpui/windows-glass"]
 async-channel = "2.5"
 url = "2.5"
 image = { version = "0.25", default-features = false }
+read-fonts = "0.47"
 unicode-bidi = "0.3.18"
 unicode-linebreak = "0.1.5"
 unicode-segmentation = "1.14"

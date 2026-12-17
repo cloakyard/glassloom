@@ -1,0 +1,60 @@
+--- a/crates/gpui/src/platform.rs
++++ b/crates/gpui/src/platform.rs
+@@ -1661,4 +1661,8 @@
+     /// Get the glyph ID for a character.
+     fn glyph_for_char(&self, font_id: FontId, ch: char) -> Option<GlyphId>;
++    /// Copy GDEF from the resolved face, if this backend can read its tables.
++    fn glyph_definition_table(&self, _font_id: FontId) -> Option<std::sync::Arc<[u8]>> {
++        None
++    }
+     /// Get raster bounds for a glyph.
+     fn glyph_raster_bounds(&self, params: &RenderGlyphParams) -> Result<Bounds<DevicePixels>>;
+--- a/crates/gpui/src/text_system.rs
++++ b/crates/gpui/src/text_system.rs
+@@ -236,4 +236,5 @@
+     font_ids_by_font: RwLock<FxHashMap<Font, CachedFont>>,
+     font_metrics: RwLock<FxHashMap<FontId, FontMetrics>>,
++    glyph_definitions: RwLock<FxHashMap<FontId, Option<Arc<[u8]>>>>,
+     raster_bounds: RwLock<FxHashMap<RenderGlyphParams, Bounds<DevicePixels>>>,
+     wrapper_pool: Mutex<FxHashMap<FontIdWithSize, Vec<CharWidthCache>>>,
+@@ -252,4 +253,20 @@
+
+ impl TextSystem {
++    /// Return the face-local glyph index and its OpenType GDEF table.
++    /// Use the shaped run's font, which can differ from the requested family.
++    pub fn glyph_definition(
++        &self,
++        font_id: FontId,
++        glyph_id: GlyphId,
++    ) -> Option<(u32, Arc<[u8]>)> {
++        let tables = self.glyph_definitions.upgradable_read();
++        if let Some(table) = tables.get(&font_id) {
++            return table.clone().map(|bytes| (glyph_id.0, bytes));
++        }
++        let table = self.platform_text_system.glyph_definition_table(font_id);
++        RwLockUpgradableReadGuard::upgrade(tables).insert(font_id, table.clone());
++        table.map(|bytes| (glyph_id.0, bytes))
++    }
++
+     /// Create a new TextSystem with the given platform text system.
+     pub fn new(platform_text_system: Arc<dyn PlatformTextSystem>) -> Self {
+@@ -259,4 +276,5 @@
+             platform_text_system,
+             font_metrics: RwLock::default(),
++            glyph_definitions: RwLock::default(),
+             raster_bounds: RwLock::default(),
+             font_ids_by_font: RwLock::default(),
+--- a/crates/gpui_wgpu/src/cosmic_text_system.rs
++++ b/crates/gpui_wgpu/src/cosmic_text_system.rs
+@@ -253,5 +253,11 @@
+     fn advance(&self, font_id: FontId, glyph_id: GlyphId) -> Result<Size<f32>> {
+         self.0.read().advance(font_id, glyph_id)
++    }
++
++    fn glyph_definition_table(&self, font_id: FontId) -> Option<std::sync::Arc<[u8]>> {
++        let state = self.0.read();
++        let font = state.loaded_font(font_id).font.as_swash();
++        font.table(u32::from_be_bytes(*b"GDEF")).map(Into::into)
+     }
+
+     fn glyph_for_char(&self, font_id: FontId, ch: char) -> Option<GlyphId> {

@@ -23,6 +23,7 @@ pub use document::GlassTextEditorMetrics;
 use format::Formats;
 pub use format::{GlassTextAttributes, GlassTextFormattingCommand, GlassTextSpan};
 mod history;
+mod ligature;
 mod snapshot;
 mod visual;
 pub use snapshot::{GlassTextDocument, GlassTextDocumentError};
@@ -511,12 +512,10 @@ impl Editor {
                     });
                     #[cfg(not(target_os = "linux"))]
                     let size = px(13.);
-                    Line::Text(TextLine::new(system.shape_line(
-                        display,
-                        size,
-                        &[run],
-                        None,
-                    )))
+                    Line::Text(TextLine::new(
+                        system.shape_line(display, size, &[run], None),
+                        system,
+                    ))
                 } else {
                     Line::Mask(count)
                 };

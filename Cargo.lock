@@ -1969,6 +1969,7 @@ dependencies = [
  "gpui",
  "image",
  "raw-window-handle",
+ "read-fonts",
  "serde",
  "serde_json",
  "unicode-bidi",

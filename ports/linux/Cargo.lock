@@ -1651,6 +1651,7 @@ dependencies = [
  "image",
  "pollster 1.0.3",
  "raw-window-handle",
+ "read-fonts 0.47.0",
  "rustix",
  "serde",
  "serde_json",

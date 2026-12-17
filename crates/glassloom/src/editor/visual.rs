@@ -39,22 +39,34 @@ impl std::ops::Deref for TextLine {
 }
 
 impl TextLine {
-    pub(super) fn new(shaped: ShapedLine) -> Self {
-        Self::row(shaped, 0, None)
+    pub(super) fn new(shaped: ShapedLine, system: &gpui::TextSystem) -> Self {
+        Self::row(shaped, 0, None, system)
     }
 
     // A continuation can begin with a different strong direction. Its
     // shaping-only directional mark must never become an editable stop.
-    pub(super) fn row(shaped: ShapedLine, prefix: usize, base: Option<Level>) -> Self {
-        let (cells, base_rtl) = cells(
+    pub(super) fn row(
+        shaped: ShapedLine,
+        prefix: usize,
+        base: Option<Level>,
+        system: &gpui::TextSystem,
+    ) -> Self {
+        let (cells, base_rtl) = layout_cells(
             &shaped.text[prefix..],
             shaped.width,
-            shaped
-                .runs
-                .iter()
-                .flat_map(|r| r.glyphs.iter())
-                .filter_map(|g| Some((g.index.checked_sub(prefix)?, g.position.x))),
+            shaped.runs.iter().flat_map(|run| {
+                run.glyphs.iter().filter_map(move |g| {
+                    Some((
+                        g.index.checked_sub(prefix)?,
+                        g.position.x,
+                        (run.font_id, g.id),
+                    ))
+                })
+            }),
             base,
+            |(font, glyph), width, count| {
+                ligature::carets(system, font, glyph, shaped.font_size, width, count)
+            },
         );
         Self {
             shaped,
@@ -199,8 +211,8 @@ impl Segments {
 // In a plain LTR line GPUI can answer directly unless a glyph owns
 // several letters. Look for missing source offsets, not a specific font
 // or spelling. A separate positioned accent is not an editable letter.
-fn joined_letters(text: &str, glyphs: impl Iterator<Item = (usize, Pixels)>) -> bool {
-    let mut indices = glyphs.map(|(i, _)| i).peekable();
+fn joined_letters<G>(text: &str, glyphs: impl Iterator<Item = (usize, Pixels, G)>) -> bool {
+    let mut indices = glyphs.map(|(i, _, _)| i).peekable();
     let mut missing = |byte| {
         while indices.next_if(|&i| i < byte).is_some() {}
         indices.peek() != Some(&byte)
@@ -215,11 +227,12 @@ fn joined_letters(text: &str, glyphs: impl Iterator<Item = (usize, Pixels)>) -> 
     }
 }
 
-fn cells(
+fn layout_cells<G: Copy>(
     text: &str,
     width: Pixels,
-    glyphs: impl Iterator<Item = (usize, Pixels)> + Clone,
+    glyphs: impl Iterator<Item = (usize, Pixels, G)> + Clone,
     base: Option<Level>,
+    carets: impl Fn(G, Pixels, usize) -> Option<Vec<Pixels>>,
 ) -> (Vec<Cell>, bool) {
     if width <= px(0.) || text.is_empty() {
         return (Vec::new(), false);
@@ -235,22 +248,24 @@ fn cells(
     let levels = bidi.reordered_levels(0..text.len());
     let mut stops: Vec<_> = text
         .grapheme_indices(true)
-        .map(|(i, _)| (i, None::<Pixels>))
+        .map(|(i, _)| (i, None::<(Pixels, G)>))
         .collect();
     // Some backends deliver runs in logical order, some in paint order.
     // Multiple glyphs (including combining marks) may own the same stop.
-    for (i, x) in glyphs {
+    for (i, x, glyph) in glyphs {
         if i >= text.len() {
             continue;
         }
         let j = stops.partition_point(|(byte, _)| *byte <= i) - 1;
         let x = x.clamp(px(0.), width);
-        stops[j].1 = Some(stops[j].1.map_or(x, |old| old.min(x)));
+        if stops[j].1.is_none_or(|(old, _)| x < old) {
+            stops[j].1 = Some((x, glyph));
+        }
     }
     let mut groups: Vec<_> = stops
         .iter()
         .enumerate()
-        .filter_map(|(i, &(_, x))| x.map(|x| (i, x, stops.len())))
+        .filter_map(|(i, &(_, entry))| entry.map(|(x, glyph)| (i, x, stops.len(), glyph)))
         .collect();
     if groups.is_empty() {
         return (Vec::new(), false);
@@ -259,27 +274,36 @@ fn cells(
     for i in 1..groups.len() {
         groups[i - 1].2 = groups[i].0;
     }
-    groups.sort_by_key(|(_, x, _)| *x);
+    groups.sort_by_key(|(_, x, _, _)| *x);
     let mut result = Vec::with_capacity(stops.len());
-    for (i, &(first, left, end)) in groups.iter().enumerate() {
+    for (i, &(first, left, end, glyph)) in groups.iter().enumerate() {
         let right = groups.get(i + 1).map_or(width, |g| g.1);
         let rtl = levels[stops[first].0].is_rtl();
-        // When the shaper gives a ligature one advance, divide it among
-        // graphemes. Never put a stop inside a combining sequence.
-        let step = (right - left) / (end - first) as f32;
-        for n in 0..end - first {
+        // Font coordinates already run from left to right. Reverse only
+        // the source graphemes when assigning spans to an RTL run.
+        let count = end - first;
+        let cuts = if count > 1 {
+            carets(glyph, right - left, count - 1)
+        } else {
+            None
+        };
+        let step = (right - left) / count as f32;
+        let mut start = left;
+        for n in 0..count {
             let j = if rtl { end - 1 - n } else { first + n };
-            let start = left + step * n as f32;
-            let finish = if n + 1 == end - first {
+            let finish = if n + 1 == count {
                 right
             } else {
-                left + step * (n + 1) as f32
+                left + cuts
+                    .as_ref()
+                    .map_or_else(|| step * (n + 1) as f32, |v| v[n])
             };
             result.push(Cell {
                 bytes: stops[j].0..stops.get(j + 1).map_or(text.len(), |s| s.0),
                 span: start..finish,
                 rtl,
             });
+            start = finish;
         }
     }
     (result, bidi.paragraph_level.is_rtl())
@@ -354,6 +378,21 @@ fn segments(cells: &[Cell], bytes: Range<usize>) -> Vec<Range<Pixels>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn cells(
+        text: &str,
+        width: Pixels,
+        glyphs: impl Iterator<Item = (usize, Pixels)> + Clone,
+        base: Option<Level>,
+    ) -> (Vec<Cell>, bool) {
+        layout_cells(
+            text,
+            width,
+            glyphs.map(|(i, x)| (i, x, ())),
+            base,
+            |_, _, _| None,
+        )
+    }
 
     #[test]
     fn opposite_runs_share_logical_offsets_but_not_painted_edges() {

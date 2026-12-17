@@ -199,7 +199,7 @@ impl View {
                         &runs,
                         None,
                     );
-                    TextLine::row(line, mark.len(), level)
+                    TextLine::row(line, mark.len(), level, system)
                 };
                 let full = shape(0..body.len(), None);
                 wrap::paragraph(
@@ -250,7 +250,7 @@ impl View {
                 );
                 rows.push(Row {
                     range: offset + pair[0]..offset + pair[1],
-                    line: TextLine::new(line),
+                    line: TextLine::new(line, system),
                 });
             }
             offset += paragraph.len() + 1;
