@@ -273,6 +273,33 @@ mod tests {
     }
 
     #[test]
+    fn clearing_preedit_restores_reversed_selection_styles_and_redo() {
+        let mut e = note("A אבג 🌊");
+        e.select(4..6);
+        e.format(Command::Underline);
+        let original = e.formats.clone();
+        e.select(2..8);
+        e.replace_separately("中国");
+        e.replay(false);
+        e.anchor = 8;
+        e.head = 2;
+        e.caret_end = Some(2);
+        e.replace(None, "zhong", true, None);
+        e.replace(None, "zhong guo", true, None);
+        e.replace(None, "", true, None);
+        e.replace(None, "", true, None);
+        assert_eq!(e.text, "A אבג 🌊");
+        assert_eq!((e.anchor, e.head, e.caret_end), (8, 2, Some(2)));
+        assert!(e.formats == original);
+        e.replay(true);
+        assert_eq!(e.text, "A 中国 🌊");
+        e.replay(false);
+        e.replay(false);
+        assert!(e.formats.spans.is_empty());
+        assert!(!e.can_replay(false));
+    }
+
+    #[test]
     fn cancelled_composition_restores_mixed_runs_and_original_undo_boundary() {
         let mut e = note("a🌊b");
         e.select(1..5);

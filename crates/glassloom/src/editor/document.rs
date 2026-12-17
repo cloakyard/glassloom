@@ -541,7 +541,7 @@ impl Document {
         let text: SharedString = editor.text.clone().into();
         let hint = prompt.clone();
         let selection = editor.selection();
-        let marked = editor.marked.clone();
+        let marked = editor.marked_range();
         let head = editor.head;
         let trailing = editor.trailing_edge();
         let ink = editor.ink;

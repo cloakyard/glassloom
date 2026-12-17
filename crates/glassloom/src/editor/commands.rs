@@ -122,11 +122,11 @@ mod tests {
             assert_eq!(editor.allows(Undo), !masked);
             editor.replay(false);
             assert_eq!(editor.allows(Redo), !masked);
-            editor.marked = Some(0..1);
+            editor.replace(None, "z", true, None);
             for op in [SelectAll, Copy, Cut, Paste, Undo, Redo] {
                 assert!(!editor.allows(op));
             }
-            editor.marked = None;
+            editor.replace(None, "", true, None);
             assert!(editor.allows(Paste));
         }
     }

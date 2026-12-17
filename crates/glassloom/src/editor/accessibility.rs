@@ -95,6 +95,6 @@ mod tests {
         assert_eq!(e.units(e.selection()), 1..3);
         e.replace(None, "え", true, None);
         assert!(!e.apply_selection("猫え", 0, 3));
-        assert_eq!(e.marked, Some(3..6));
+        assert_eq!(e.marked_range(), Some(3..6));
     }
 }

@@ -232,8 +232,7 @@ impl<const M: bool, const L: bool> GlassField<M, L> {
             field.was_focused = false;
             field.pointer_focus = false;
             field.dragging = false;
-            field.editor.marked = None;
-            field.editor.break_group();
+            field.editor.unmark();
             cx.notify();
         })
         .detach();

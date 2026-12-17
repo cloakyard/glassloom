@@ -62,14 +62,12 @@ impl History {
     }
     pub(super) fn record(
         &mut self,
-        text: &str,
-        range: Range<usize>,
+        at: usize,
+        old: &str,
         value: &str,
-        composing: bool,
         before: Formats,
-        after: &mut Formats,
+        after: Formats,
     ) {
-        let old = &text[range.clone()];
         self.discard_redo();
         if old.len().saturating_add(value.len()) > MAX_BYTES {
             *self = Self::default();
@@ -80,48 +78,31 @@ impl History {
             && let Some(prev) = self.undo.back_mut()
         {
             let bytes = prev.bytes();
-            if composing && prev.at == range.start && prev.inserted == old {
-                prev.inserted = value.to_owned();
-                merged = true;
-            } else if !composing
-                && old.is_empty()
-                && !prev.inserted.is_empty()
-                && prev.at + prev.inserted.len() == range.start
-            {
+            if old.is_empty() && !prev.inserted.is_empty() && prev.at + prev.inserted.len() == at {
                 prev.inserted.push_str(value);
                 merged = true;
-            } else if !composing && value.is_empty() && prev.inserted.is_empty() {
-                if range.end == prev.at {
-                    prev.at = range.start;
+            } else if value.is_empty() && prev.inserted.is_empty() {
+                if at + old.len() == prev.at {
+                    prev.at = at;
                     prev.removed.insert_str(0, old);
                     merged = true;
-                } else if range.start == prev.at {
+                } else if at == prev.at {
                     prev.removed.push_str(old);
                     merged = true;
                 }
             }
             if merged {
-                if composing && prev.inserted == prev.removed {
-                    *after = prev.before.clone();
-                }
                 prev.after = after.clone();
             }
             self.bytes = self.bytes - bytes + prev.bytes();
-            // An input method can replace its marked range with the original
-            // text when cancelled. Do not leave an invisible step in Undo.
-            if merged && prev.inserted == prev.removed {
-                self.bytes -= self.undo.pop_back().unwrap().bytes();
-                self.stop();
-                return;
-            }
         }
         if !merged {
             self.undo.push_back(Edit {
-                at: range.start,
+                at,
                 removed: old.to_owned(),
                 inserted: value.to_owned(),
                 before,
-                after: after.clone(),
+                after,
                 style_range: None,
             });
             self.bytes += self.undo.back().unwrap().bytes();
@@ -285,6 +266,43 @@ mod tests {
         e.replay(true);
         assert_eq!(e.text, "a");
         assert_eq!(e.history.as_ref().unwrap().bytes, 1);
+    }
+
+    #[test]
+    fn unmark_commits_once_and_reset_discards_an_unfinished_mark() {
+        for masked in [false, true] {
+            let mut e = Editor::new(masked);
+            e.reset("a🌊b");
+            e.select(1..5);
+            e.replace(None, "x", true, None);
+            e.replace(None, "", true, None);
+            assert_eq!(&e.text[e.selection()], "🌊");
+            e.replace(None, "zh", true, None);
+            e.replace(None, "中", true, None);
+            e.unmark();
+            assert_eq!(e.text, "a中b");
+            assert_eq!(e.can_replay(false), !masked);
+            e.replay(false);
+            assert_eq!(e.text, if masked { "a中b" } else { "a🌊b" });
+            assert!(!e.can_replay(false));
+            e.replace(None, "draft", true, None);
+            e.reset("new");
+            e.replace(None, "", true, None);
+            assert_eq!(e.text, "new");
+        }
+    }
+
+    #[cfg(gpui_accesskit)]
+    #[test]
+    fn delete_marked_range_restores_selection_without_blocking_plain_deletes() {
+        let mut e = Editor::new(false);
+        e.reset("a🌊b");
+        e.select(1..5);
+        e.replace(None, "え", true, None);
+        e.replace(Some(1..2), "", false, None);
+        assert_eq!(&e.text[e.selection()], "🌊");
+        e.replace(Some(1..3), "", false, None);
+        assert_eq!(e.text, "ab");
     }
 
     #[test]

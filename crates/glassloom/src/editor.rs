@@ -47,7 +47,18 @@ pub(crate) struct Editor {
     // A logical offset where the writing direction changes can have two
     // visual positions. Keep the edge reached by a pointer or arrow key.
     pub(crate) caret_end: Option<usize>,
-    pub(crate) marked: Option<Range<usize>>,
+    pub(crate) marked: Option<Box<Composition>>,
+}
+
+// Keep only the text displaced by an active input method. Preedit updates
+// must not consume undo slots, discard redo, or lose the original formatting.
+pub(crate) struct Composition {
+    range: Range<usize>,
+    removed: String,
+    before: Formats,
+    anchor: usize,
+    head: usize,
+    caret_end: Option<usize>,
 }
 
 fn byte(text: &str, units: usize) -> usize {
@@ -103,6 +114,40 @@ impl Editor {
     ) {
         self.replace_styled(range, value, marking, relative, None);
     }
+    pub(crate) fn marked_range(&self) -> Option<Range<usize>> {
+        self.marked.as_ref().map(|mark| mark.range.clone())
+    }
+
+    fn cancel_mark(&mut self) {
+        if let Some(mark) = self.marked.take() {
+            self.text.replace_range(mark.range, &mark.removed);
+            self.formats = mark.before;
+            self.anchor = mark.anchor;
+            self.head = mark.head;
+            self.caret_end = mark.caret_end;
+        }
+    }
+
+    pub(crate) fn unmark(&mut self) {
+        self.break_group();
+        let Some(mark) = self.marked.take() else {
+            return;
+        };
+        let value = &self.text[mark.range.clone()];
+        if value == mark.removed {
+            self.formats = mark.before;
+        } else if let Some(history) = &mut self.history {
+            history.record(
+                mark.range.start,
+                &mark.removed,
+                value,
+                mark.before,
+                self.formats.clone(),
+            );
+            history.stop();
+        }
+    }
+
     fn replace_styled(
         &mut self,
         range: Option<Range<usize>>,
@@ -111,15 +156,43 @@ impl Editor {
         relative: Option<Range<usize>>,
         formats: Option<Formats>,
     ) {
-        self.caret_end = None;
-        let composing = self.marked.is_some();
-        if (marking || range.is_some()) && !composing {
-            self.break_group();
+        // XIM clears preedit on Escape. A second clear with no active
+        // composition must not delete the selection we just restored.
+        if marking && value.is_empty() && range.is_none() {
+            self.cancel_mark();
+            return;
         }
+        let explicit = range.is_some();
         let target = range
             .map(|r| self.bytes(r))
-            .or_else(|| self.marked.take())
+            .or_else(|| self.marked_range())
             .unwrap_or_else(|| self.selection());
+        if self.marked.as_ref().is_some_and(|m| m.range != target) {
+            self.unmark();
+        }
+        // GPUI's Wayland DeleteText sends the exact marked range with
+        // an empty replacement. A normal deletion outside it still edits.
+        if value.is_empty()
+            && self.marked.is_some()
+            && (marking || (cfg!(gpui_accesskit) && explicit))
+        {
+            self.cancel_mark();
+            return;
+        }
+        if explicit || marking {
+            self.break_group();
+        }
+        if marking && !value.is_empty() && self.marked.is_none() {
+            self.marked = Some(Box::new(Composition {
+                range: target.clone(),
+                removed: self.text[target.clone()].to_owned(),
+                before: self.formats.clone(),
+                anchor: self.anchor,
+                head: self.head,
+                caret_end: self.caret_end,
+            }));
+        }
+        self.caret_end = None;
         let value = if self.document.is_some() {
             value.replace("\r\n", "\n").replace('\r', "\n")
         } else {
@@ -128,18 +201,19 @@ impl Editor {
         let start = target.start;
         let end = start + value.len();
         if self.text[target.clone()] != value {
-            let mut next = formats.unwrap_or_else(|| {
+            let next = formats.unwrap_or_else(|| {
                 self.formats
                     .replacing(&self.text, std::iter::once(target.clone()), value.len())
             });
-            if let Some(history) = &mut self.history {
+            if self.marked.is_none()
+                && let Some(history) = &mut self.history
+            {
                 history.record(
-                    &self.text,
-                    target.clone(),
+                    start,
+                    &self.text[target.clone()],
                     &value,
-                    composing,
                     self.formats.clone(),
-                    &mut next,
+                    next.clone(),
                 );
             }
             self.formats = next;
@@ -153,16 +227,18 @@ impl Editor {
             self.formats = next;
         }
         self.text.replace_range(target, &value);
-        self.marked = (marking && !value.is_empty()).then_some(start..end);
+        if let Some(mark) = &mut self.marked {
+            mark.range = start..end;
+            if !marking {
+                self.unmark();
+            }
+        }
         let selection = match relative {
             Some(r) => start + byte(&value, r.start)..start + byte(&value, r.end.max(r.start)),
             None => end..end,
         };
         self.anchor = selection.start;
         self.head = selection.end;
-        if composing && !marking {
-            self.break_group();
-        }
     }
     /// Option on Mac and Ctrl on the other desktops. Move backward to a
     /// word start or forward to a word end, preserving a Shift anchor.
@@ -490,7 +566,7 @@ impl Editor {
         let selection = self.display_range(self.selection(), masked);
         let head = self.display_index(self.head, masked);
         let trailing = self.trailing_edge();
-        let marked = self.marked.clone().map(|r| self.display_range(r, masked));
+        let marked = self.marked_range().map(|r| self.display_range(r, masked));
         let preparing = layout.clone();
         #[cfg(gpui_accesskit)]
         let candidate_start = marked.as_ref().map_or(head, |r| r.start);
@@ -644,11 +720,10 @@ macro_rules! impl_input {
                 _: &mut Window,
                 _: &mut Context<Self>,
             ) -> Option<std::ops::Range<usize>> {
-                self.editor.marked.clone().map(|r| self.editor.units(r))
+                self.editor.marked_range().map(|r| self.editor.units(r))
             }
             fn unmark_text(&mut self, _: &mut Window, cx: &mut Context<Self>) {
-                self.editor.marked = None;
-                self.editor.break_group();
+                self.editor.unmark();
                 self.refresh(cx);
             }
             fn replace_text_in_range(
@@ -766,7 +841,7 @@ mod tests {
         let mut e = Editor::default();
         e.replace(None, "xy", false, None);
         e.replace(Some(1..1), "え", true, Some(1..1));
-        assert_eq!(e.marked, Some(1..4));
+        assert_eq!(e.marked_range(), Some(1..4));
         e.replace(None, "🌏い", true, Some(2..3));
         assert_eq!(&e.text[e.selection()], "い");
         e.replace(None, "駅", false, None);

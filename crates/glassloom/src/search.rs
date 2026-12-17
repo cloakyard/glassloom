@@ -61,7 +61,7 @@ impl GlassSearch {
             s.presented = false;
             s.contact.interrupt();
             s.dragging = false;
-            s.editor.break_group();
+            s.editor.unmark();
             s.close_options();
             w.refresh();
             cx.notify();
