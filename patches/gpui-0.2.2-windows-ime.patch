@@ -1,0 +1,271 @@
+--- a/src/platform/windows/events.rs
++++ b/src/platform/windows/events.rs
+@@ -1,3 +1,6 @@
++#[path = "ime.rs"]
++mod ime;
++
+ use std::rc::Rc;
+
+ use ::util::ResultExt;
+@@ -102,8 +105,16 @@
+             WM_KEYUP => self.handle_keyup_msg(handle, wparam, lparam),
+             WM_CHAR => self.handle_char_msg(wparam),
+             WM_DEADCHAR => self.handle_dead_char_msg(wparam),
+-            WM_IME_STARTCOMPOSITION => self.handle_ime_position(handle),
++            WM_IME_STARTCOMPOSITION => {
++                self.state.borrow_mut().ime_active = true;
++                self.handle_ime_position(handle)
++            }
+             WM_IME_COMPOSITION => self.handle_ime_composition(handle, lparam),
++            WM_IME_ENDCOMPOSITION => {
++                self.state.borrow_mut().ime_active = false;
++                self.cancel_preedit();
++                None
++            }
+             WM_SETCURSOR => self.handle_set_cursor(handle, lparam),
+             WM_SETTINGCHANGE => self.handle_system_settings_changed(handle, wparam, lparam),
+             WM_INPUTLANGCHANGE => self.handle_input_language_changed(),
+@@ -616,86 +627,105 @@
+         if handled { Some(0) } else { Some(1) }
+     }
+
+-    fn retrieve_caret_position(&self) -> Option<POINT> {
+-        self.with_input_handler_and_scale_factor(|input_handler, scale_factor| {
+-            let caret_range = input_handler.selected_text_range(false)?;
+-            let caret_position = input_handler.bounds_for_range(caret_range.range)?;
+-            Some(POINT {
+-                // logical to physical
+-                x: (caret_position.origin.x.0 * scale_factor) as i32,
+-                y: (caret_position.origin.y.0 * scale_factor) as i32
+-                    + ((caret_position.size.height.0 * scale_factor) as i32 / 2),
+-            })
+-        })
+-    }
+-
+     fn handle_ime_position(&self, handle: HWND) -> Option<isize> {
++        let (bounds, scale) = self.with_input_handler_and_scale_factor(|handler, scale| {
++            let selection = handler.selected_text_range(false)?;
++            let head = if selection.reversed {
++                selection.range.start
++            } else {
++                selection.range.end
++            };
++            Some((handler.bounds_for_range(head..head)?, scale))
++        })?;
++        self.position_ime(handle, bounds, scale);
++        Some(0)
++    }
++
++    pub(super) fn position_ime(&self, handle: HWND, bounds: Bounds<Pixels>, scale: f32) {
++        if !self.state.borrow().ime_active {
++            return;
++        }
++        let [left, top, right, bottom] = ime::exclusion(
++            bounds.origin.x.0,
++            bounds.origin.y.0,
++            bounds.size.width.0,
++            bounds.size.height.0,
++            scale,
++        );
++        let caret = COMPOSITIONFORM {
++            dwStyle: CFS_POINT,
++            ptCurrentPos: POINT { x: left, y: top },
++            ..Default::default()
++        };
++        let panel = CANDIDATEFORM {
++            dwStyle: CFS_EXCLUDE,
++            ptCurrentPos: POINT { x: left, y: bottom },
++            rcArea: RECT { left, top, right, bottom },
++            ..Default::default()
++        };
+         unsafe {
+             let ctx = ImmGetContext(handle);
+-
+-            let Some(caret_position) = self.retrieve_caret_position() else {
+-                return Some(0);
+-            };
+-            {
+-                let config = COMPOSITIONFORM {
+-                    dwStyle: CFS_POINT,
+-                    ptCurrentPos: caret_position,
+-                    ..Default::default()
+-                };
+-                ImmSetCompositionWindow(ctx, &config as _).ok().log_err();
+-            }
+-            {
+-                let config = CANDIDATEFORM {
+-                    dwStyle: CFS_CANDIDATEPOS,
+-                    ptCurrentPos: caret_position,
+-                    ..Default::default()
+-                };
+-                ImmSetCandidateWindow(ctx, &config as _).ok().log_err();
+-            }
++            if ctx == HIMC::default() {
++                return;
++            }
++            ImmSetCompositionWindow(ctx, &caret).ok().log_err();
++            ImmSetCandidateWindow(ctx, &panel).ok().log_err();
+             ImmReleaseContext(handle, ctx).ok().log_err();
+-            Some(0)
+-        }
++        }
++    }
++
++    fn cancel_preedit(&self) {
++        self.with_input_handler(|handler| {
++            if handler.marked_text_range().is_some() {
++                handler.replace_and_mark_text_in_range(None, "", None);
++            }
++        });
+     }
+
+     fn handle_ime_composition(&self, handle: HWND, lparam: LPARAM) -> Option<isize> {
++        let flags = lparam.0 as u32;
++        if flags == 0 {
++            // A zero flag cancels the mark. It is never a deletion of the
++            // current selection, even when followed by another end message.
++            self.cancel_preedit();
++            return Some(0);
++        }
++        let has_result = flags & GCS_RESULTSTR.0 != 0;
++        let has_text = flags & GCS_COMPSTR.0 != 0;
++        let has_cursor = flags & GCS_CURSORPOS.0 != 0;
++        if !has_result && !has_text && !has_cursor {
++            return None;
++        }
+         let ctx = unsafe { ImmGetContext(handle) };
+-        let result = self.handle_ime_composition_inner(ctx, lparam);
++        if ctx == HIMC::default() {
++            return None;
++        }
++        // Snapshot both strings before calling into the editor. A commit
++        // may move focus or re-enter IMM.
++        let result = has_result.then(|| parse_ime_composition_string(ctx, GCS_RESULTSTR));
++        let pending = (has_text || (has_cursor && !has_result))
++            .then(|| parse_ime_composition_string(ctx, GCS_COMPSTR));
++        let cursor = has_cursor.then(|| unsafe { ImmGetCompositionStringW(ctx, GCS_CURSORPOS, None, 0) });
+         unsafe { ImmReleaseContext(handle, ctx).ok().log_err() };
+-        result
+-    }
+-
+-    fn handle_ime_composition_inner(&self, ctx: HIMC, lparam: LPARAM) -> Option<isize> {
+-        let lparam = lparam.0 as u32;
+-        if lparam == 0 {
+-            // Japanese IME may send this message with lparam = 0, which indicates that
+-            // there is no composition string.
+-            self.with_input_handler(|input_handler| {
+-                input_handler.replace_text_in_range(None, "");
+-            })?;
+-            Some(0)
+-        } else {
+-            if lparam & GCS_COMPSTR.0 > 0 {
+-                let comp_string = parse_ime_composition_string(ctx, GCS_COMPSTR)?;
+-                let caret_pos =
+-                    (!comp_string.is_empty() && lparam & GCS_CURSORPOS.0 > 0).then(|| {
+-                        let pos = retrieve_composition_cursor_position(ctx);
+-                        pos..pos
+-                    });
+-                self.with_input_handler(|input_handler| {
+-                    input_handler.replace_and_mark_text_in_range(None, &comp_string, caret_pos);
+-                })?;
+-            }
+-            if lparam & GCS_RESULTSTR.0 > 0 {
+-                let comp_result = parse_ime_composition_string(ctx, GCS_RESULTSTR)?;
+-                self.with_input_handler(|input_handler| {
+-                    input_handler.replace_text_in_range(None, &comp_result);
+-                })?;
+-                return Some(0);
+-            }
+-
+-            // currently, we don't care other stuff
+-            None
+-        }
++        if matches!(result, Some(None)) {
++            return None;
++        }
++        let edits = ime::edits(result.flatten(), pending.flatten(), cursor);
++        self.with_input_handler(|handler| {
++            for edit in edits {
++                match edit {
++                    ime::Edit::Commit(text) => handler.replace_text_in_range(None, &text),
++                    ime::Edit::Mark(text, selection) => {
++                        handler.replace_and_mark_text_in_range(None, &text, selection);
++                    }
++                    ime::Edit::Cancel if handler.marked_text_range().is_some() => {
++                        handler.replace_and_mark_text_in_range(None, "", None);
++                    }
++                    ime::Edit::Cancel => {}
++                }
++            }
++        })?;
++        Some(0)
+     }
+
+     /// SEE: https://learn.microsoft.com/en-us/windows/win32/winmsg/wm-nccalcsize
+@@ -1432,30 +1462,14 @@
+ }
+
+ fn parse_ime_composition_string(ctx: HIMC, comp_type: IME_COMPOSITION_STRING) -> Option<String> {
+-    unsafe {
+-        let string_len = ImmGetCompositionStringW(ctx, comp_type, None, 0);
+-        if string_len >= 0 {
+-            let mut buffer = vec![0u8; string_len as usize + 2];
+-            ImmGetCompositionStringW(
+-                ctx,
+-                comp_type,
+-                Some(buffer.as_mut_ptr() as _),
+-                string_len as _,
+-            );
+-            let wstring = std::slice::from_raw_parts::<u16>(
+-                buffer.as_mut_ptr().cast::<u16>(),
+-                string_len as usize / 2,
+-            );
+-            Some(String::from_utf16_lossy(wstring))
+-        } else {
+-            None
+-        }
+-    }
+-}
+-
+-#[inline]
+-fn retrieve_composition_cursor_position(ctx: HIMC) -> usize {
+-    unsafe { ImmGetCompositionStringW(ctx, GCS_CURSORPOS, None, 0) as usize }
++    ime::read_utf16(|buffer| unsafe {
++        ImmGetCompositionStringW(
++            ctx,
++            comp_type,
++            (!buffer.is_empty()).then_some(buffer.as_mut_ptr().cast()),
++            std::mem::size_of_val(buffer) as u32,
++        )
++    })
+ }
+
+ #[inline]
+--- a/src/platform/windows/window.rs
++++ b/src/platform/windows/window.rs
+@@ -45,6 +45,7 @@
+
+     pub callbacks: Callbacks,
+     pub input_handler: Option<PlatformInputHandler>,
++    pub(super) ime_active: bool,
+     pub pending_surrogate: Option<u16>,
+     pub last_reported_modifiers: Option<Modifiers>,
+     pub last_reported_capslock: Option<Capslock>,
+@@ -134,6 +135,7 @@
+             min_size,
+             callbacks,
+             input_handler,
++            ime_active: false,
+             pending_surrogate,
+             last_reported_modifiers,
+             last_reported_capslock,
+@@ -872,7 +874,7 @@
+         self.0.state.borrow().renderer.gpu_specs().log_err()
+     }
+
+-    fn update_ime_position(&self, _bounds: Bounds<Pixels>) {
+-        // There is no such thing on Windows.
++    fn update_ime_position(&self, bounds: Bounds<Pixels>) {
++        self.0.position_ime(self.0.hwnd, bounds, self.scale_factor());
+     }
+ }

@@ -384,7 +384,7 @@ pub(crate) struct PaintedLine {
     head: usize,
     pub(crate) bounds: Bounds<Pixels>,
     pub(crate) line: Line,
-    candidate: Option<Bounds<Pixels>>,
+    candidate: Option<(Bounds<Pixels>, f32)>,
 }
 
 impl PaintedLine {
@@ -631,6 +631,7 @@ impl Editor {
                 let index = head;
                 let candidate = if active {
                     line.input_bounds(origin, bounds, index..index, trailing)
+                        .map(|rect| (rect, w.scale_factor()))
                 } else {
                     None
                 };

@@ -119,7 +119,7 @@ struct View {
     // End and Home must be able to land on either side of a soft break.
     upstream: Option<usize>,
     preferred: Option<(usize, Pixels)>,
-    candidate: Option<Bounds<Pixels>>,
+    candidate: Option<(Bounds<Pixels>, f32)>,
     reveal: bool,
 }
 
@@ -706,6 +706,7 @@ impl Document {
                 let index = head;
                 let new = if active {
                     v.cursor(index..index, bounds, trailing)
+                        .map(|rect| (rect, w.scale_factor()))
                 } else {
                     None
                 };
