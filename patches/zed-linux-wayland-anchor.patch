@@ -1,0 +1,38 @@
+--- a/crates/gpui_linux/src/linux/wayland/client.rs
++++ b/crates/gpui_linux/src/linux/wayland/client.rs
+@@ -130,11 +130,15 @@
+
+ impl From<Bounds<Pixels>> for ImeCursorRectangle {
+     fn from(bounds: Bounds<Pixels>) -> Self {
++        // Wayland takes whole surface units. Truncating y and height
++        // separately puts the popup over the last row of a 2x underline.
++        // Preserve its bottom edge even when the line starts at half a point.
++        let height = bounds.size.height.as_f32().ceil().max(1.);
+         Self {
+-            x: bounds.origin.x.as_f32() as i32,
+-            y: bounds.origin.y.as_f32() as i32,
+-            width: bounds.size.width.as_f32() as i32,
+-            height: bounds.size.height.as_f32() as i32,
++            x: bounds.origin.x.as_f32().round() as i32,
++            y: (bounds.bottom().as_f32().ceil() - height) as i32,
++            width: bounds.size.width.as_f32().ceil().max(1.) as i32,
++            height: height as i32,
+         }
+     }
+ }
+@@ -3552,13 +3556,13 @@
+         update_ime_cursor_rectangle(
+             &text_input,
+             &mut last_ime_cursor_rectangle,
+-            ime_cursor_bounds(10.75),
++            ime_cursor_bounds(10.375),
+         );
+
+         assert_eq!(text_input.commit_count.get(), 1);
+         assert_eq!(
+             text_input.cursor_rectangles.borrow().as_slice(),
+-            &[(10, 20, 1, 18)]
++            &[(10, 20, 1, 19)]
+         );
+     }
+ }
