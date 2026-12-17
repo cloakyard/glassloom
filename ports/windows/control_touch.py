@@ -192,8 +192,8 @@ def switch(exe, out):
             finger.cancel_all()
 
 
-def sequence(exe, out, events, title, witnesses=(), on_release=None):
-    with desktop(exe, out, inspect_controls=True, arguments=["--study"]) as (capture, *_):
+def sequence(exe, out, events, title, witnesses=(), on_release=None, *, inspect_controls=True):
+    with desktop(exe, out, inspect_controls=inspect_controls, arguments=["--study"]) as (capture, *_):
         hwnd = capture("initial", title, 1, witness_pixels=witnesses)
         finger = Finger(hwnd)
         try:
@@ -233,7 +233,26 @@ def sequence(exe, out, events, title, witnesses=(), on_release=None):
 
 
 def menu(exe, out):
-    sequence(exe, out, MENU, "Glass menu")
+    # Reuse the COM client across touches. Menu items are transient, so
+    # query the current subtree on every frame instead of retaining peers.
+    ui = comtypes.client.GetModule("UIAutomationCore.dll")
+    client = comtypes.client.CreateObject(ui.CUIAutomation, interface=ui.IUIAutomation)
+    condition = client.CreatePropertyCondition(ui.UIA_ControlTypePropertyId, ui.UIA_MenuItemControlTypeId)
+
+    def read_items(hwnd, origin):
+        root = client.ElementFromHandle(hwnd)
+        items = root.FindAll(ui.TreeScope_Descendants, condition)
+        controls = []
+        for index in range(items.Length):
+            item = items.GetElement(index)
+            rect = item.CurrentBoundingRectangle
+            controls.append(dict(role="MenuItem", name=item.CurrentName, enabled=bool(item.CurrentIsEnabled),
+                                 invoke=bool(item.GetCurrentPropertyValue(ui.UIA_IsInvokePatternAvailablePropertyId)),
+                                 rect=[rect.left - origin.x, rect.top - origin.y,
+                                       rect.right - rect.left, rect.bottom - rect.top]))
+        return {"controls": controls}
+
+    sequence(exe, out, MENU, "Glass menu", inspect_controls=read_items)
 
 
 def touch_edit(exe, out):

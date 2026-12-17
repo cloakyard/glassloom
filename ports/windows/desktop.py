@@ -147,7 +147,9 @@ def desktop(executable, output, *, inspect_controls=False, inspect_button=None, 
                 x, y = initial_positions.setdefault(hwnd, (origin.x, origin.y))
                 states.append(dict(translation_px=[origin.x-x, origin.y-y], state=step, window=hwnd, title=title, windows=count,
                                    dpi=user.GetDpiForWindow(hwnd), size=list(image.size)))
-                if inspect_controls or inspect_button:
+                if callable(inspect_controls):
+                    states[-1]["automation"] = inspect_controls(hwnd, origin)
+                elif inspect_controls or inspect_button:
                     probe = Path(__file__).with_name("read-controls.ps1")
                     raw = subprocess.check_output(["powershell.exe", "-NoProfile", "-NonInteractive",
                                                    "-File", str(probe), str(hwnd), "-ClientX", str(origin.x),
