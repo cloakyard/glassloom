@@ -21,13 +21,22 @@ def study(pid, folder, scale):
         nodes = list(descendants(app))
         entry, = [n for n in nodes if n.get_name() == "Find places" and n.get_role_name() == "entry"]
         text = entry.get_text_iface()
-        popup = candidate()
-        rect = geometry(window)
-        # Capture the root, including the separate override-redirect candidate window.
-        crop = f"{round(640*scale)}x{round(240*scale)}+{rect[0]}+{rect[1]}"
-        subprocess.run(["import", "-window", "root", "-crop", crop, "+repage", folder / f"{step}.png"],
-                       check=True)
-        assert popup == candidate() and rect == geometry(window), step
+        # Fcitx can resize its separate window after reporting the final
+        # preedit. Only pair a root screenshot with stable window geometry.
+        mark = {"mark": "zhong guo", "overwrite": "zhong guo", "cancel": "shui"}.get(step)
+
+        def capture():
+            popup = candidate()
+            if mark and (not popup or not Atspi.Text.get_text(text, 0, -1).endswith(mark)):
+                return
+            rect = geometry(window)
+            crop = f"{round(640*scale)}x{round(240*scale)}+{rect[0]}+{rect[1]}"
+            subprocess.run(["import", "-window", "root", "-crop", crop, "+repage", folder / f"{step}.png"],
+                           check=True)
+            if popup == candidate() and rect == geometry(window):
+                return popup, rect
+
+        popup, rect = eventually(capture, f"XIM capture did not settle at {step}")
         history.append(dict(step=step, window=rect, candidate=popup,
                             text=Atspi.Text.get_text(text, 0, -1), caret=Atspi.Text.get_caret_offset(text),
                             selections=[[r.start_offset, r.end_offset] for i in range(Atspi.Text.get_n_selections(text))
