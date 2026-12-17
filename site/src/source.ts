@@ -547,6 +547,8 @@ export const sources = [
   { path: "evidence/interaction/search/linux/light/results.json", file: "search-linux-light", label: "Light X11 and Wayland search" },
   { path: "evidence/interaction/search/linux/dark/results.json", file: "search-linux-dark", label: "Dark X11 and Wayland search" },
   { path: "evidence/interaction/navigation/motion/motion.json", file: "navigation-motion", label: "Post-release navigation samples on Mac" },
+  { path: "crates/glassloom/examples/waypoints.rs", file: "waypoints.rs", label: "Three-column journal with resizable navigation" },
+  { path: "evidence/interaction/navigation/linux/columns.json", file: "navigation-linux-columns", label: "Waypoints divider positions and focus on X11 at four scales" },
   { path: "crates/glassloom/examples/navigation.rs", file: "navigation.rs", label: "Navigation example" },
   { path: "crates/glassloom/examples/navigation/scene.rs", file: "navigation-scene.rs", label: "Library and folders in Rust" },
   { path: "evidence/interaction/navigation/results.json", file: "navigation-mac", label: "SwiftUI and GPUI navigation on Mac" },

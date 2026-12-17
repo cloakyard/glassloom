@@ -26,7 +26,7 @@ npm run build:offline -- ../touch-demos
 npm run test:offline
 ```
 
-Each HTML file includes the controls, styles, shaders and license. The sixteen standalone demos include Dispatch (`dispatch.html`), Daybreak (`daybreak.html`), Atlas (`atlas.html`), Quill (`quill.html`), Place Search (`search.html`), Settings (`web.html`), Place Library (`library.html`), Glass shapes, Almanac, Folder browser (`folders.html`), Music library (`table.html`), Writing Desk, Field Notes, Palette, the split notebook (`splits.html`) and the scrolling inspector (`scroll-bars.html`). A file previewer may block scripts. Open the file in a browser that permits local JavaScript. The [offline test](../../site/scripts/test-offline.mjs) runs with the network disabled at a 390-pixel viewport. Chromium simulates two declined WebGPU requests and checks WebGL 2. Firefox and WebKit use the opaque fallback. Device policies for local downloads can differ from these tests.
+Each HTML file includes the controls, styles, shaders and license. The seventeen standalone demos include Waypoints (`waypoints.html`), Dispatch (`dispatch.html`), Daybreak (`daybreak.html`), Atlas (`atlas.html`), Quill (`quill.html`), Place Search (`search.html`), Settings (`web.html`), Place Library (`library.html`), Glass shapes, Almanac, Folder browser (`folders.html`), Music library (`table.html`), Writing Desk, Field Notes, Palette, the split notebook (`splits.html`) and the scrolling inspector (`scroll-bars.html`). A file previewer may block scripts. Open the file in a browser that permits local JavaScript. The [offline test](../../site/scripts/test-offline.mjs) runs with the network disabled at a 390-pixel viewport. Chromium simulates two declined WebGPU requests and checks WebGL 2. Firefox and WebKit use the opaque fallback. Device policies for local downloads can differ from these tests.
 
 ### Browser support
 
@@ -791,6 +791,34 @@ The glass responds locally as the thumb moves. Other tabs receive the strength o
 A named BroadcastChannel exchanges edits with open tabs in the same origin and storage partition. Each field tracks its own version. New tabs ask for the latest values. The profile, preview visibility, label size and strength stay in memory. Queries, selection and removals are local to each tab. Omit the channel name for an independent view. When messaging is unavailable the local controls still work. Other scripts on the same origin can join the channel. Keep sensitive data out of it.
 
 The replay compares the profile and summary at [13 SwiftUI checkpoints](../../evidence/interaction/library-settings/results.json). Each browser tab owns one modal dialog. SwiftUI opens a separate Settings window. The test counts each open dialog alongside its tab and checks focus, keyboard routing, live edits and a second tab receiving updates in both directions. The browser keeps its own Find and zoom shortcuts.
+
+## Navigate a journal in one, two or three columns
+
+Try [Waypoints](../../site/src/pages/showcase/waypoints.astro) at `/showcase/waypoints/`. Load the package stylesheet and give the view a bounded width and height. Use two direct children for sidebar and detail, or insert a content list between them. The [controller](navigation-columns.mjs) leaves children mounted so their selections and drafts survive collapse.
+
+```html
+<div id="journals">
+  <nav data-gl-column="sidebar"><button data-gl-show="content">Coast</button></nav>
+  <section data-gl-column="content"><button data-gl-show="detail">Low tide</button></section>
+  <section data-gl-column="detail">
+    <button data-gl-show="content">Back</button>
+    <textarea data-gl-initial aria-label="Field note"></textarea>
+  </section>
+</div>
+```
+
+```js
+const view = mountNavigationColumns(document.querySelector("#journals"), {
+  sidebarWidth: 182, contentWidth: 240, preferred: "sidebar",
+  sidebarMin: 160, contentMin: 212, detailMin: 240,
+  sidebarLabel: "Resize journals", contentLabel: "Resize pages",
+  onChange: state => save(state)
+});
+```
+
+Keep the selection in your app. Update it in a button handler before the delegated navigation action runs. Use `view.show("sidebar")`, `view.show("content")` or `view.show("detail")` for external shortcuts. Provide a way back from each compact destination. Focus returns to the last usable control, a visible `data-gl-initial` target or the pane itself. The preferred pair shows sidebar and content when navigating back to the sidebar and content and detail otherwise.
+
+Read `view.columns` for visible destinations and `view.value` for committed widths, preferred destination and visibility. Restore a snapshot or part of it silently with `view.update(...)`. Visibility accepts `"all"`, `"doubleColumn"` or `"detailOnly"`. Each stored width includes the divider. Temporary limits and interrupted drags leave saved widths alone. A new host update ends a drag, including when it matches the preview. The direction follows the element's `dir`. Use `view.destroy()` to remove dividers and restore the original panel attributes.
 
 ## Keep navigation state across tabs and history
 
