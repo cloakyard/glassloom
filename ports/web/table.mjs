@@ -262,7 +262,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
         grip.setAttribute("aria-label", "Resize " + column.label);
         cell.append(grip);
         let start;
-        dividers.push(bindDivider(grip, {pane: cell, min: column.min, step: 8, signal,
+        dividers.push(bindDivider(grip, {pane: cell, container: grid, min: column.min, step: 8, signal,
           begin() { start = slots; },
           range: () => ({...limits(slots, i), current: slots[i].width, preferred: slots[i].width}),
           resize(width) {

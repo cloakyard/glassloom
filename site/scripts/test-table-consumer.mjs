@@ -92,9 +92,20 @@ export async function checkTableConsumer(page, src) {
   await page.keyboard.press("Escape");
   await page.mouse.up();
   assert.equal(await divider.getAttribute("aria-valuenow"), "160");
+  // Hit the neighbour's minimum and reverse without lifting. The cell
+  // changes width on every sample but the table itself hasn't moved.
+  await page.mouse.move(box.x + 4, box.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 66, box.y + 10, {steps: 4});
+  assert.equal(await divider.getAttribute("aria-valuenow"), "200");
+  await page.mouse.move(box.x + 28, box.y + 10, {steps: 3});
+  assert.equal(await divider.getAttribute("aria-valuenow"), "184");
+  assert.deepEqual(await page.evaluate(() => window.inventory.changes), []);
+  await page.mouse.up();
+  assert.equal(await divider.getAttribute("aria-valuenow"), "184");
   await divider.press("End");
   await divider.press("Home");
-  assert.deepEqual(await page.evaluate(() => window.inventory.changes), [[200, 100], [80, 220]]);
+  assert.deepEqual(await page.evaluate(() => window.inventory.changes), [[184, 116], [200, 100], [80, 220]]);
   await grid.getByRole("row", {name: "Group"}).getByRole("gridcell").first().click();
   await grid.getByRole("row", {name: "z"}).getByRole("gridcell").first().click({modifiers: ["Control"]});
   assert.deepEqual(await page.evaluate(() => window.inventory.table.value.selection), ["g", "z"]);

@@ -112,7 +112,7 @@ export function mountNavigationColumns(root, {
     element.className = "gl-splitter";
     element.setAttribute("aria-label",labels[key]);
     el.after(element);
-    const cancel = bindDivider(element,{pane:el,signal,min:minima[key]-1,step,
+    const cancel = bindDivider(element,{pane:el,container:root,signal,min:minima[key]-1,step,
       range:() => ranges.get(key),
       resize(value) { draft[key+"Width"] = value+1; layout(); },
       commit(paneWidth) {

@@ -2,7 +2,7 @@ import {bindContact} from "./contact.mjs";
 
 // The inspector sizes its trailing pane. A split sizes its leading pane.
 // A captured drag always uses the original pointer offset, even at a limit.
-export function bindDivider(divider, {horizontal = true, trailing = false, pane, container = divider.parentElement,
+export function bindDivider(divider, {horizontal = true, trailing = false, pane, container,
   min, step, range, resize, begin = () => {}, commit = () => {}, signal}) {
   const options = {signal};
   const direction = () => (horizontal && divider.matches(":dir(rtl)") ? -1 : 1) * (trailing ? -1 : 1);
@@ -143,7 +143,7 @@ export function mountSplitPanes(root, {axis = "horizontal", min = 0, secondMin =
     layout();
   }
   root.style.setProperty("--gl-trailing-min", secondMin + "px");
-  const cancel = bindDivider(divider, {horizontal, pane: first, min, step, signal: events.signal,
+  const cancel = bindDivider(divider, {horizontal, pane: first, container: root, min, step, signal: events.signal,
     range: () => ({current, preferred, limit}), resize,
     commit(value) {
       preferred = value;
