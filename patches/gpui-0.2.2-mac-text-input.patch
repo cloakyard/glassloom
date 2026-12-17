@@ -1,0 +1,128 @@
+--- a/src/input.rs
++++ b/src/input.rs
+@@ -62,6 +62,16 @@
+         window: &mut Window,
+         cx: &mut Context<Self>,
+     ) -> Option<Bounds<Pixels>>;
++
++    /// UTF-16 fragment represented by the first rectangle of a text query.
++    /// Multiline editors can stop at a soft wrap or a paragraph boundary.
++    fn first_rect_range(
++        &mut self,
++        range_utf16: Range<usize>,
++        _cx: &mut Context<Self>,
++    ) -> Range<usize> {
++        range_utf16
++    }
+
+     /// See [`InputHandler::character_index_for_point`] for details
+     fn character_index_for_point(
+@@ -167,6 +177,10 @@
+         })
+     }
+
++    fn first_rect_range(&mut self, range_utf16: Range<usize>, cx: &mut App) -> Range<usize> {
++        self.view.update(cx, |view, cx| view.first_rect_range(range_utf16, cx))
++    }
++
+     fn character_index_for_point(
+         &mut self,
+         point: crate::Point<Pixels>,
+--- a/src/platform.rs
++++ b/src/platform.rs
+@@ -959,6 +959,15 @@
+             .ok();
+     }
+
++    #[cfg(target_os = "macos")]
++    fn first_rect_for_range(&mut self, range: Range<usize>) -> Option<(Bounds<Pixels>, Range<usize>)> {
++        self.cx.update(|window, cx| {
++            let actual = self.handler.first_rect_range(range, cx);
++            let bounds = self.handler.bounds_for_range(actual.clone(), window, cx)?;
++            Some((bounds, actual))
++        }).ok().flatten()
++    }
++
+     fn bounds_for_range(&mut self, range_utf16: Range<usize>) -> Option<Bounds<Pixels>> {
+         self.cx
+             .update(|window, cx| self.handler.bounds_for_range(range_utf16, window, cx))
+@@ -1084,6 +1093,16 @@
+         window: &mut Window,
+         cx: &mut App,
+     ) -> Option<Bounds<Pixels>>;
++
++    /// UTF-16 fragment represented by the first rectangle of a text query.
++    /// Multiline editors can stop at a soft wrap or a paragraph boundary.
++    fn first_rect_range(
++        &mut self,
++        range_utf16: Range<usize>,
++        _cx: &mut App,
++    ) -> Range<usize> {
++        range_utf16
++    }
+
+     /// Get the character offset for the given point in terms of UTF16 characters
+     ///
+--- a/src/platform/mac.rs
++++ b/src/platform/mac.rs
+@@ -109,7 +109,7 @@
+     fn to_range(self) -> Option<Range<usize>> {
+         if self.is_valid() {
+             let start = self.location as usize;
+-            let end = start + self.length as usize;
++            let end = start.checked_add(self.length as usize)?;
+             Some(start..end)
+         } else {
+             None
+--- a/src/platform/mac/window.rs
++++ b/src/platform/mac/window.rs
+@@ -233,7 +233,7 @@
+                 decl.add_method(
+                     sel!(firstRectForCharacterRange:actualRange:),
+                     first_rect_for_character_range
+-                        as extern "C" fn(&Object, Sel, NSRange, id) -> NSRect,
++                        as extern "C" fn(&Object, Sel, NSRange, *mut c_void) -> NSRect,
+                 );
+                 decl.add_method(
+                     sel!(insertText:replacementRange:),
+@@ -2328,16 +2328,20 @@
+     this: &Object,
+     _: Sel,
+     range: NSRange,
+-    _: id,
++    actual_range: *mut c_void,
+ ) -> NSRect {
+     let frame = get_frame(this);
+-    with_input_handler(this, |input_handler| {
+-        input_handler.bounds_for_range(range.to_range()?)
++    let result = with_input_handler(this, |input_handler| {
++        input_handler.first_rect_for_range(range.to_range()?)
+     })
+-    .flatten()
+-    .map_or(
++    .flatten();
++    if !actual_range.is_null() {
++        let actual = result.as_ref().map_or_else(NSRange::invalid, |(_, r)| r.clone().into());
++        unsafe { actual_range.cast::<NSRange>().write(actual) };
++    }
++    result.map_or(
+         NSRect::new(NSPoint::new(0., 0.), NSSize::new(0., 0.)),
+-        |bounds| {
++        |(bounds, _)| {
+             NSRect::new(
+                 NSPoint::new(
+                     frame.origin.x + bounds.origin.x.0 as f64,
+@@ -2424,10 +2428,9 @@
+         let mut adjusted: Option<Range<usize>> = None;
+
+         let selected_text = input_handler.text_for_range(range.clone(), &mut adjusted)?;
+-        if let Some(adjusted) = adjusted
+-            && adjusted != range
+-        {
+-            unsafe { (actual_range as *mut NSRange).write(NSRange::from(adjusted)) };
++        if !actual_range.is_null() {
++            let actual = adjusted.unwrap_or(range);
++            unsafe { actual_range.cast::<NSRange>().write(actual.into()) };
+         }
+         unsafe {
+             let string: id = msg_send![class!(NSAttributedString), alloc];

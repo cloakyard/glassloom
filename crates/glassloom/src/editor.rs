@@ -769,6 +769,18 @@ macro_rules! impl_input {
                 self.editor.replace(range, text, true, selection);
                 self.refresh(cx);
             }
+            #[cfg(not(gpui_accesskit))]
+            fn first_rect_range(
+                &mut self,
+                range: std::ops::Range<usize>,
+                _: &mut Context<Self>,
+            ) -> std::ops::Range<usize> {
+                let mut bytes = self.editor.bytes(range);
+                if let Some(doc) = &self.editor.document {
+                    bytes = doc.first_rect_range(&self.editor.text, bytes);
+                }
+                self.editor.units(bytes)
+            }
             fn bounds_for_range(
                 &mut self,
                 range: std::ops::Range<usize>,

@@ -170,7 +170,14 @@ impl View {
         let origin = self.origin(n);
         let h = self.metrics.line_height.min(viewport.size.height);
         let min = px(1.).min(viewport.size.width);
-        let span = row.segments(&range, trailing).bounds();
+        let mut span = row.segments(&range, trailing).bounds();
+        // A selected hard break occupies the same extra cell in paint,
+        // accessibility and the input method's first rectangle.
+        if range.end > row.range.end && self.text.as_bytes().get(row.range.end) == Some(&b'\n') {
+            let edge = row.x(row.range.end);
+            span.start = span.start.min(edge);
+            span.end = span.end.max(edge + NEWLINE_WIDTH);
+        }
         let x = (origin.x + span.start).clamp(viewport.left(), viewport.right() - min);
         let end = (origin.x + span.end).min(viewport.right());
         let y = origin.y.clamp(viewport.top(), viewport.bottom() - h);
@@ -377,6 +384,22 @@ impl Document {
         row.line
             .nearer_trailing(row.local(index), x - v.origin(n).x)
     }
+    #[cfg(not(gpui_accesskit))]
+    pub(crate) fn first_rect_range(&self, text: &str, mut range: Range<usize>) -> Range<usize> {
+        let view = self.0.borrow();
+        if !range.is_empty() && view.text.as_ref() == text {
+            // Nonempty ranges always start downstream of a soft break.
+            // Include a terminating newline so the next query makes progress.
+            let next = view
+                .rows
+                .partition_point(|row| row.range.start <= range.start);
+            if let Some(row) = view.rows.get(next) {
+                range.end = range.end.min(row.range.start);
+            }
+        }
+        range
+    }
+
     pub(crate) fn input_bounds(
         &self,
         text: &str,
