@@ -57,7 +57,33 @@
     148,
     178
   ],
-  "revision": "3e0526bffd5bb8924a83f7bd51f8de272e92f8c0",
+  "ligatures": [
+    {
+      "font": "Glassloom Stops",
+      "field_ff": [
+        3.12,
+        11.7
+      ],
+      "note_ffi": [
+        3.36,
+        11.48,
+        16.8
+      ]
+    },
+    {
+      "font": "Noto Sans",
+      "field_ff": [
+        3.913,
+        8.944
+      ],
+      "note_ffi": [
+        4.41,
+        8.834,
+        13.244
+      ]
+    }
+  ],
+  "revision": "fda1c2ecc6a020349914c0acef61a0eea92dd4d8",
   "run": null,
   "atspi": {
     "selections": [

@@ -29,6 +29,20 @@
     144,
     178
   ],
-  "revision": "577d719dd434ff94e6c563b00c9bfd0b52da1f77",
-  "run": "49990574126"
+  "ligatures": [
+    {
+      "font": "Glassloom Stops",
+      "field_ff": [
+        3.12,
+        11.7
+      ],
+      "note_ffi": [
+        3.36,
+        11.48,
+        16.8
+      ]
+    }
+  ],
+  "revision": "4da56658b1a7e63565a0b18464eacc88ec2dc46c",
+  "run": "50012526757"
 }
