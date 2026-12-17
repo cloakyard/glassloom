@@ -61,20 +61,36 @@ impl WindowsWindowInner {
                 println!("pen {phase:?} {} {}", info.pointerFlags.0, wparam.0 >> 16);
             }
         }
-        if pen && phase == Phase::Started {
-            // Pick a route once per stroke. The OS still owns barrel-button
-            // clicks and inverted/eraser tools, including their releases.
-            let mut detail = POINTER_PEN_INFO::default();
-            if unsafe { GetPointerPenInfo(id, &mut detail) }.is_err()
-                || detail.penFlags != PEN_FLAG_NONE
-            {
-                self.touch.cancel(emit);
+        // Either the snapshot or the message high word can report cancellation.
+        let cancelled = info.pointerFlags.contains(POINTER_FLAG_CANCELED)
+            || (wparam.0 >> 16) & POINTER_FLAG_CANCELED.0 as usize != 0;
+        if pen {
+            // Do not claim hover or a stroke started with another tool.
+            if phase != Phase::Started && !self.touch.contains(id) {
                 return false;
             }
-        } else if pen {
-            // Hover must never cancel a live touch or start a new gesture.
-            if !self.touch.contains(id) {
-                return false;
+            let mut detail = POINTER_PEN_INFO::default();
+            if unsafe { GetPointerPenInfo(id, &mut detail) }.is_err() {
+                if phase == Phase::Started {
+                    self.touch.cancel(emit);
+                    return false;
+                }
+                cancel();
+                return true;
+            }
+            if detail.penFlags != PEN_FLAG_NONE {
+                if phase == Phase::Started {
+                    self.touch.cancel(emit);
+                    return false;
+                }
+                // A barrel chord is an UPDATE, not a second DOWN. Roll
+                // back once, even if the button is released before the tip.
+                if phase == Phase::Moved && !cancelled {
+                    self.touch.interrupt_pen(id, emit);
+                } else {
+                    cancel();
+                }
+                return true;
             }
         } else if info.pointerType != PT_TOUCH {
             if msg == WM_POINTERDOWN {
@@ -84,12 +100,7 @@ impl WindowsWindowInner {
         }
 
         let mut client = info.ptPixelLocation;
-        // Either the pointer snapshot or the message's high word can
-        // report cancellation. Never deliver a cancelled UP as a release.
-        if info.pointerFlags.contains(POINTER_FLAG_CANCELED)
-            || (wparam.0 >> 16) & POINTER_FLAG_CANCELED.0 as usize != 0
-            || !unsafe { ScreenToClient(hwnd, &mut client) }.as_bool()
-        {
+        if cancelled || !unsafe { ScreenToClient(hwnd, &mut client) }.as_bool() {
             cancel();
             return true;
         }

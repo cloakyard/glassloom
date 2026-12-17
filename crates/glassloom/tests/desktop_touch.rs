@@ -453,3 +453,38 @@ fn pen_capture_loss_during_dispatch_revokes_the_stroke_before_a_reused_id() {
         ]
     );
 }
+
+#[test]
+fn barrel_press_rolls_back_once_and_consumes_the_remaining_stroke() {
+    let contacts = Contacts::default();
+    let start = [10., 10.];
+    let end = [60., 10.];
+    let mut actions = Vec::new();
+    let mut emit = |action| {
+        actions.push(event(action));
+        true
+    };
+    contacts.pen_input(1, Started, start, &mut emit);
+    contacts.interrupt_pen(2, &mut emit);
+    contacts.pen_input(1, Moved, end, &mut emit);
+    contacts.interrupt_pen(1, &mut emit);
+    contacts.interrupt_pen(1, &mut emit);
+    assert!(contacts.contains(1));
+    contacts.input(2, Started, end, &mut emit);
+    contacts.pen_input(1, Moved, start, &mut emit);
+    contacts.pen_input(1, Ended, start, &mut emit);
+    assert!(!contacts.contains(1));
+    contacts.input(2, Ended, end, &mut emit);
+    contacts.input(2, Started, start, &mut emit);
+    contacts.input(2, Ended, start, &mut emit);
+    assert_eq!(
+        actions,
+        [
+            Drag(Started, start, start),
+            Drag(Moved, start, end),
+            Drag(Cancelled, start, end),
+            Drag(Started, start, start),
+            Drag(Ended, start, start),
+        ]
+    );
+}

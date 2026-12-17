@@ -127,3 +127,54 @@ class Finger:
     def cancel_all(self):
         if self.active:
             self.send(None, UP | CANCELLED)
+
+
+class Pen(ctypes.Structure):
+    _fields_ = [("pointer", Pointer), ("flags", w.UINT), ("mask", w.UINT), ("pressure", w.UINT),
+                ("rotation", w.UINT), ("tilt_x", w.INT), ("tilt_y", w.INT)]
+
+
+class Payload(ctypes.Union):
+    _fields_ = [("pen", Pen), ("touch", Touch)]
+
+
+class Sample(ctypes.Structure):
+    _fields_ = [("kind", w.UINT), ("data", Payload)]
+
+
+PT_PEN = 3
+
+
+@contextmanager
+def pen_device(hwnd):
+    """Send tip and barrel samples only to the unobscured foreground window."""
+    user = ctypes.WinDLL("user32", use_last_error=True)
+    user.CreateSyntheticPointerDevice.argtypes = [w.UINT, w.ULONG, w.UINT]
+    user.CreateSyntheticPointerDevice.restype = w.HANDLE
+    user.InjectSyntheticPointerInput.argtypes = [w.HANDLE, ctypes.POINTER(Sample), w.UINT]
+    user.DestroySyntheticPointerDevice.argtypes = [w.HANDLE]
+    user.DestroySyntheticPointerDevice.restype = None
+    user.ClientToScreen.argtypes = [w.HWND, ctypes.POINTER(w.POINT)]
+    user.GetForegroundWindow.restype = user.WindowFromPoint.restype = w.HWND
+    user.WindowFromPoint.argtypes = [w.POINT]
+
+    device = user.CreateSyntheticPointerDevice(PT_PEN, 1, 3)
+    if not device:
+        raise ctypes.WinError(ctypes.get_last_error())
+
+    def send(x, y, flags, *, barrel=False, delay=.15):
+        pt = w.POINT(x, y)
+        if not user.ClientToScreen(hwnd, ctypes.byref(pt)):
+            raise ctypes.WinError(ctypes.get_last_error())
+        if user.GetForegroundWindow() != hwnd or user.WindowFromPoint(pt) != hwnd:
+            raise RuntimeError("Pen target lost foreground or is obscured")
+        pen = Pen(flags=1 if barrel else 0, pointer=Pointer(kind=PT_PEN, id=0, flags=flags, pixel=pt))
+        frame = Sample(kind=PT_PEN, data=Payload(pen=pen))
+        if not user.InjectSyntheticPointerInput(device, ctypes.byref(frame), 1):
+            raise ctypes.WinError(ctypes.get_last_error())
+        time.sleep(delay)
+
+    try:
+        yield send
+    finally:
+        user.DestroySyntheticPointerDevice(device)

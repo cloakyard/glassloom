@@ -63,6 +63,15 @@ impl Contacts {
         }
     }
 
+    // A tool change can interrupt the edit while the tip is still down.
+    // Keep consuming this stroke and suppressing palms until release.
+    #[cfg(any(target_os = "windows", test))]
+    pub(super) fn interrupt_pen(&self, id: u32, emit: impl FnMut(Action) -> bool) {
+        if self.pen.get() == Some(id) {
+            self.dispatch(Phase::Cancelled, [0.; 2], 0., emit);
+        }
+    }
+
     #[cfg(any(target_os = "windows", test))]
     pub(super) fn pen_input(
         &self,
