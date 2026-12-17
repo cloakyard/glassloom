@@ -18,6 +18,40 @@ async function exercise(page,name,live) {
   const expected = live ? "WebGL 2" : name === "palette" ? "Lens off" : "Opaque";
   await page.waitForFunction(([id,text]) => document.querySelector(id)?.textContent.includes(text),[status,expected]);
   switch (name) {
+  case "dispatch": {
+    const message = el(".message").first();
+    await message.tap();
+    await el(".gl-sheet[open]").waitFor();
+    await el("#grip").press("End");
+    assert.equal(await el("#grip").getAttribute("aria-valuenow"),"456");
+    await tap("#read");
+    await el(".gl-cover[open]").waitFor();
+    assert.equal(await el("#headline").textContent(),await message.getAttribute("aria-label"));
+    await tap("#back");
+    await tap("#close");
+    assert(await message.evaluate(node => node === document.activeElement));
+    break;
+  }
+  case "daybreak": {
+    const press = name => page.getByRole("button",{name,exact:true}).tap();
+    await press("Step");
+    assert.equal(await el("#time").textContent(),"0.30 s");
+    await press("Peaks");
+    await el('#daybreak[data-state="ready"]').waitFor();
+    assert.equal(await el("#scene").textContent(),"Peaks");
+    break;
+  }
+  case "atlas": {
+    const stop = await el("#stop").textContent();
+    await tap("#next");
+    assert.notEqual(await el("#stop").textContent(),stop);
+    await tap("#notes");
+    await el("#journal").fill("Check the tide 🌊");
+    await tap("#weather");
+    await tap("#notes");
+    assert.equal(await el("#journal").inputValue(),"Check the tide 🌊");
+    break;
+  }
   case "shapes":
     await page.getByRole("button",{name:"All nine"}).tap();
     assert.equal(await el(".sample:visible").count(),9);
@@ -167,7 +201,10 @@ async function check(engine,directory,names) {
         assert.deepEqual(errors,[]);
         // Firefox does not emit a request for the local document itself.
         assert.equal(page.url(),file);
-        assert.deepEqual(requests.splice(0).filter(url => url !== file),[]);
+        // Daybreak decodes its own canvas through a local object URL.
+        // It never needs a sibling file or a connection.
+        const landscape = url => name === "daybreak" && url.startsWith("blob:");
+        assert.deepEqual(requests.splice(0).filter(url => url !== file && !landscape(url)),[]);
       } catch (error) {
         console.error(engine.name(),name,errors,requests,await page.locator("#mode,#renderer,#render-status").allTextContents());
         throw error;

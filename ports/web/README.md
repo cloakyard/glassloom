@@ -26,7 +26,7 @@ npm run build:offline -- ../touch-demos
 npm run test:offline
 ```
 
-Each HTML file includes the controls, styles, shaders and license. The thirteen standalone demos include Quill (`quill.html`), Place Search (`search.html`), Settings (`web.html`), Place Library (`library.html`), Glass shapes, Almanac, Folder browser (`folders.html`), Music library (`table.html`), Writing Desk, Field Notes, Palette, the split notebook (`splits.html`) and the scrolling inspector (`scroll-bars.html`). A file previewer may block scripts. Open the file in a browser that permits local JavaScript. The [offline test](../../site/scripts/test-offline.mjs) runs with the network disabled at a 390-pixel viewport. Chromium simulates two declined WebGPU requests and checks WebGL 2. Firefox and WebKit use the opaque fallback. Device policies for local downloads can differ from these tests.
+Each HTML file includes the controls, styles, shaders and license. The sixteen standalone demos include Dispatch (`dispatch.html`), Daybreak (`daybreak.html`), Atlas (`atlas.html`), Quill (`quill.html`), Place Search (`search.html`), Settings (`web.html`), Place Library (`library.html`), Glass shapes, Almanac, Folder browser (`folders.html`), Music library (`table.html`), Writing Desk, Field Notes, Palette, the split notebook (`splits.html`) and the scrolling inspector (`scroll-bars.html`). A file previewer may block scripts. Open the file in a browser that permits local JavaScript. The [offline test](../../site/scripts/test-offline.mjs) runs with the network disabled at a 390-pixel viewport. Chromium simulates two declined WebGPU requests and checks WebGL 2. Firefox and WebKit use the opaque fallback. Device policies for local downloads can differ from these tests.
 
 ### Browser support
 
