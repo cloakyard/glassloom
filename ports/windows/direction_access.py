@@ -109,5 +109,4 @@ if __name__ == "__main__":
         replay(Path(sys.argv[1]), output)
         replay(Path(sys.argv[1]), output / "document", document=True)
     check(output)
-    if sys.argv[1] != "--check-recorded" or (output / "document").is_dir():
-        check_document(output / "document")
+    check_document(output / "document")
