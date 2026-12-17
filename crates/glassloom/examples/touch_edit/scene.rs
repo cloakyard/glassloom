@@ -10,6 +10,7 @@ pub struct Notes {
     #[allow(dead_code)]
     pub board: GlassFieldClipboard,
     pub report: bool,
+    pub test_font: Option<&'static str>,
     last: String,
 }
 
@@ -43,6 +44,7 @@ impl Notes {
             code,
             board,
             report: study,
+            test_font: None,
             last: String::new(),
         }
     }
@@ -82,7 +84,10 @@ impl Render for Notes {
                 .text_color(rgb(0x536250))
                 .child(name)
         };
-        let root = div();
+        let root = match self.test_font {
+            Some(name) => div().font_family(name),
+            None => div(),
+        };
         #[cfg(target_os = "windows")]
         let root = root.when(self.report, |root| {
             root.capture_key_down(cx.listener(|_, event: &KeyDownEvent, _, cx| {

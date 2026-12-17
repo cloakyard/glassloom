@@ -16,6 +16,10 @@ result = subprocess.run([args.example.resolve(), "--check-text"], check=True, ti
                         stdout=subprocess.PIPE, text=True)
 [report] = [json.loads(line.removeprefix("text-check ")) for line in result.stdout.splitlines()
             if line.startswith("text-check ")]
+report["ligatures"] = [json.loads(line.removeprefix("ligature-check "))
+                        for line in result.stdout.splitlines() if line.startswith("ligature-check ")]
+if not report["ligatures"]:
+    raise ValueError("Missing font-specific caret measurements")
 xs = report["caret_x"]
 if (report["offsets"] != [2, 3, 4, 5, 4, 3, 2] or len(xs) != 7
         or not all(math.isfinite(x) and abs(x - y) < 0.5 for x, y in zip(xs, reversed(xs)))

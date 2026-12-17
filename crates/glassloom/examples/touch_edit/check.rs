@@ -5,13 +5,67 @@ use super::scene::Notes;
 use glassloom::{GlassTextEditor, GlassTextField, gpui::*};
 
 pub(super) fn start(view: Entity<Notes>, w: &mut Window, cx: &mut App) {
+    // The optional second face exercises installed font lookup and invalidates
+    // any assumption that a glyph index identifies a caret across fonts.
+    cx.text_system()
+        .add_fonts(vec![std::borrow::Cow::Borrowed(include_bytes!(
+            "stops.ttf"
+        ))])
+        .unwrap();
+    probe_font(view, false, w, cx);
+}
+
+fn probe_font(view: Entity<Notes>, noto: bool, w: &mut Window, cx: &mut App) {
+    let name = if noto { "Noto Sans" } else { "Glassloom Stops" };
+    view.update(cx, |v, cx| {
+        v.test_font = Some(name);
+        v.title.update(cx, |field, cx| field.set_text("mffm", cx));
+        v.note.update(cx, |doc, cx| doc.set_text("mffim", cx));
+        cx.notify();
+    });
+    after_paint(w, move |w, cx| {
+        let title = view.read(cx).title.clone();
+        let note = view.read(cx).note.clone();
+        let ff = title.update(cx, |field, cx| check_latin(field, 1..3, 84., w, cx));
+        let ffi = note.update(cx, |doc, cx| check_latin(doc, 1..4, 146., w, cx));
+        // 1000 units/em. Include the final edge to catch disabled substitution.
+        let (two, three) = if noto {
+            ([301., 688.], [315., 631., 946.])
+        } else {
+            ([240., 900.], [240., 820., 1200.])
+        };
+        for (edges, design, size) in [(&ff, &two[..], 13.), (&ffi, &three[..], 14.)] {
+            for (x, units) in edges.iter().zip(design) {
+                assert!(
+                    (x - units * size / 1000.).abs() < 0.01,
+                    "{name} at {size}: {edges:?} vs {design:?}"
+                );
+            }
+        }
+        println!(
+            "ligature-check {}",
+            serde_json::json!({"font":name,"field_ff":ff,"note_ffi":ffi})
+        );
+        if !noto && std::env::var_os("GLASSLOOM_CHECK_NOTO").is_some() {
+            probe_font(view, true, w, cx);
+        } else {
+            view.update(cx, |v, cx| {
+                v.test_font = None;
+                cx.notify();
+            });
+            system_font(view, w, cx);
+        }
+    });
+}
+
+fn system_font(view: Entity<Notes>, w: &mut Window, cx: &mut App) {
     let title = view.read(cx).title.clone();
     let note = view.read(cx).note.clone();
     title.update(cx, |field, cx| field.set_text("office", cx));
     note.update(cx, |doc, cx| doc.set_text("éoffice", cx));
     after_paint(w, move |w, cx| {
-        title.update(cx, |field, cx| check_latin(field, 1, 84., w, cx));
-        note.update(cx, |doc, cx| check_latin(doc, 2, 146., w, cx));
+        title.update(cx, |field, cx| check_latin(field, 1..4, 84., w, cx));
+        note.update(cx, |doc, cx| check_latin(doc, 2..5, 146., w, cx));
         mixed(title, note, w, cx);
     });
 }
@@ -20,33 +74,43 @@ pub(super) fn start(view: Entity<Notes>, w: &mut Window, cx: &mut App) {
 // source letter still has two distinct, reachable caret edges.
 fn check_latin<T: EntityInputHandler + 'static>(
     field: &mut T,
-    start: usize,
+    letters: std::ops::Range<usize>,
     y: f32,
     w: &mut Window,
     cx: &mut Context<T>,
-) {
+) -> Vec<f64> {
     let viewport = Bounds::new(point(px(20.), px(y - 12.)), size(px(356.), px(24.)));
     let word = field
-        .bounds_for_range(start..start + 3, viewport, w, cx)
+        .bounds_for_range(letters.clone(), viewport, w, cx)
         .unwrap();
     let mut edge = word.left();
-    for i in start..start + 3 {
+    let mut edges = Vec::new();
+    for i in letters {
         let rect = field.bounds_for_range(i..i + 1, viewport, w, cx).unwrap();
         assert!(
             rect.size.width > px(0.) && (rect.left() - edge).abs() < px(0.01),
-            "ffi letter {i}: {rect:?} in {word:?}"
+            "Latin letter {i}: {rect:?} in {word:?}"
         );
         for (part, expected) in [(0.2, i), (0.8, i + 1)] {
             let at = point(rect.left() + rect.size.width * part, px(y));
             assert_eq!(
                 field.character_index_for_point(at, w, cx),
                 Some(expected),
-                "ffi letter {i} at {at:?} in {rect:?}"
+                "Latin letter {i} at {at:?} in {rect:?}"
             );
         }
         edge = rect.right();
+        let caret = field
+            .bounds_for_range(i + 1..i + 1, viewport, w, cx)
+            .unwrap();
+        assert!(
+            (edge - caret.left()).abs() < px(0.01),
+            "letter {i}: {edge:?} vs {caret:?}"
+        );
+        edges.push((f64::from(f32::from(edge - word.left())) * 1000.).round() / 1000.);
     }
     assert!((edge - word.right()).abs() < px(0.01));
+    edges
 }
 
 fn mixed(

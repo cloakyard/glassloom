@@ -58,3 +58,24 @@ fn coordinates(
     }
     Some(stops)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use read_fonts::{FontRef, types::Tag};
+
+    #[test]
+    fn reject_incomplete_or_out_of_bounds_carets_as_a_set() {
+        let font = FontRef::new(include_bytes!("../../examples/touch_edit/stops.ttf")).unwrap();
+        let gdef = font.table_data(Tag::new(b"GDEF")).unwrap();
+        let bytes = gdef.as_bytes();
+        // Glyph 6 is ffi. Never leave a partially updated cluster behind.
+        let read = |data: &[u8], width: f32, count| coordinates(data, 6, px(1.), px(width), count);
+        assert_eq!(read(bytes, 1200., 2), Some(vec![px(240.), px(820.)]));
+        assert_eq!(read(bytes, 820., 2), None);
+        assert_eq!(read(bytes, 1200., 1), None);
+        for prefix in 0..bytes.len() {
+            assert_eq!(read(&bytes[..prefix], 1200., 2), None);
+        }
+    }
+}

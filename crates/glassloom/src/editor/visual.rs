@@ -451,6 +451,29 @@ mod tests {
     }
 
     #[test]
+    fn rtl_ligature_uses_physical_font_coordinates_and_logical_ranges() {
+        let (line, rtl) = layout_cells(
+            "ل\u{64e}ا",
+            px(24.),
+            [(0, px(0.), 7), (2, px(2.), 9)].into_iter(),
+            None,
+            |glyph, width, n| {
+                assert_eq!((glyph, width, n), (7, px(24.), 1));
+                Some(vec![px(8.)])
+            },
+        );
+        assert!(rtl);
+        assert_eq!(
+            character_bounds(&line, &[0, 4, 6]),
+            [px(8.)..px(24.), px(0.)..px(8.)]
+        );
+        assert_eq!(adjacent(&line, px(24.), false), Some((4, true)));
+        assert_eq!(edge(&line, 4, false), Some(px(8.)));
+        assert_eq!(hit(&line, px(5.)), Some(4));
+        assert_eq!(segments(&line, 0..4), [px(8.)..px(24.)]);
+    }
+
+    #[test]
     fn rtl_marks_and_ligatures_keep_grapheme_stops() {
         // One ligature for lam-alef with a combining mark on lam.
         let (line, _) = cells(
