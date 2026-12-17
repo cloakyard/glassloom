@@ -28,6 +28,20 @@ The driver waits for two matching scan lines through the panes. A change in the 
 
 Accessibility reports pane widths excluding the rule. The public callback includes it. During the second drag, Escape must undo a preview of 292 points and restore 240 without a callback. Right then commits 248. After mirroring, Left grows the sidebar by eight points. AT-SPI sets the pages pane to 305, which commits 306 including the rule. Pressing 0 during a new drag restores both defaults. Releasing the pointer must leave those values intact. The final Left commits 190 for the sidebar.
 
+## Check sizes across launches
+
+Run these commands with the binaries and scratch directory above. Each scale uses three processes and its own private settings directory. Add `--write` to the verification command to refresh the [X11](x11-persistence.json) or [Wayland](wayland-persistence.json) summary.
+
+```sh
+for backend in x11 wayland
+do
+    python3 scripts/record-waypoints-persistence.py "$backend" "$bin/waypoints" "$run/$backend-sizes"
+    python3 scripts/verify-waypoints.py --persistence "$run/$backend-sizes"
+done
+```
+
+An unchanged reset must cancel a captured drag without moving focus. The next keyboard and accessibility edits store 190 and 306 points including the rules. The second launch restores those preferences, checks both minima at 612 points, collapses to one pane, widens and saves the defaults. The last launch starts with a newer file format. The driver checks the bytes after an accessibility edit.
+
 ## Check focus with Orca
 
 To include speech, set `export GLASS_WAYPOINTS_ORCA="$(command -v orca)"` **before** the journal runs above. Run one session at a time with English labels. On Wayland the reader uses a private Xvfb display for XKB while Waypoints stays on Sway. Leave this variable unset to check focus, callbacks and geometry without a reader.

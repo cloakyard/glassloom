@@ -246,6 +246,8 @@ Redraw the visible content in `paintBackdrop` using the art canvas's 2D context.
 
 Use `.gl-inspector-layout` around the main content and a trailing `.gl-inspector` panel. Give the panel an ID and place a named divider and a Done button inside it. Call `mountInspector(layout, {opener, panel, divider, done, min: 164, width: 200, max: 280, contentMin: 160})`. Drag the divider or focus it and press the arrow keys to resize. The panel stacks below the content when both minimum widths no longer fit and restores the preferred width when space returns. Escape closes it and returns focus to the opener. Call the inspector's `destroy()` on teardown.
 
+Use `onChange` for live layout and `onResize(width)` for committed user edits. Read `inspector.preferred` to keep an unconstrained width. Restore it with `inspector.update(width)`. A valid update within the configured minimum and maximum ends a drag silently, including when it restores the same value. Invalid widths return `false`.
+
 The [collection comparison](../../evidence/web/collections.json) checks clipped tiles, grid spans, clicks and wheel reversal in light and dark appearances at 1× and 2×. The [edge comparison](../../evidence/web/scroll-bars.json) checks 31 states at 1× in each appearance, including right-to-left resizing. SwiftUI had Reduce Transparency enabled, so the native comparison covers row boundaries. The normal fades use the desktop checks. Run the Web suite to repeat both comparisons.
 
 ## Choose calendar dates
@@ -343,7 +345,7 @@ const preview = mountSplitPanes(document.querySelector("#detail"), {
 
 Sizes are in CSS pixels and exclude the one-pixel rule. Arrow keys move it by `step` (8 by default). Left and Right follow the physical direction in a mirrored layout. Home and End select the limits. Escape cancels a drag. A parent smaller than both minima plus the divider clips the trailing pane.
 
-`list.value` is the displayed width. `list.preferred` survives temporary constraints. Pass `onResize(size)` to save committed edits in the host. Restore with `list.update(size)` or return to equal shares with `list.update(null)`. Both are silent. Call `destroy()` on each split at teardown. Use `mountSplitView` for navigation with a collapsible sidebar.
+`list.value` follows the displayed width during a drag. `list.preferred` keeps the last accepted size through previews and temporary constraints. Store `null` to preserve equal shares as the window changes. Pass `onResize(size)` to save committed edits in the host. Restore with `list.update(size)` or return to equal shares with `list.update(null)`. Both are silent. Call `destroy()` on each split at teardown. Use `mountSplitView` for navigation with a collapsible sidebar.
 
 On touchscreens the split rule keeps its one-pixel width with a 44 × 44 CSS pixel grip in the middle. Drag across the rule to resize. A swipe along the rule leaves the page free to scroll. The split view, inspector and column headers share [divider handling](panes.mjs). A second finger, lost capture, window blur or a resize cancels the preview without calling `onResize`. During a touch drag, an arrow along the resize axis starts from the saved size. Home and End go straight to the limits. Lifting the finger cannot commit another resize. An app update also ends the gesture and takes precedence over any late release. See the [touch checks](../../evidence/web/touch.json).
 
@@ -829,6 +831,10 @@ Keep the selection in your app. Update it in a button handler before the delegat
 Read `view.columns` for visible destinations and `view.value` for committed widths, preferred destination and visibility. Restore a snapshot or part of it silently with `view.update(...)`. Visibility accepts `"all"`, `"doubleColumn"` or `"detailOnly"`. Each stored width includes the one-pixel divider. The separator’s accessible minimum, maximum and current value refer to the pane alone. For example, a saved sidebar width of 182 gives the pane 181 CSS pixels.
 
 On a committed resize, the optional second argument to `onChange` identifies the `column` and its `paneWidth` excluding the rule. Navigation calls `onChange` without that argument. Drag previews, cancelled drags, keys blocked at a limit and host updates do not invoke the resize callback. Temporary limits and interrupted drags leave saved widths alone. A new host update ends a drag, including when it matches the preview. The direction follows the element's `dir`. Use `view.destroy()` to remove dividers and restore the original panel attributes.
+
+The [example storage helper](../../site/src/pane-preferences.ts) saves only dimension fields and a format version. On HTTP or HTTPS, select **Remember widths** in Waypoints or **Remember inspector width** in Scroll bars to keep later edits. Clear the checkbox to remove those preferences. Split workspace saves both axes when you choose **Remember sizes**. **Forget sizes** removes the snapshot without resizing the current panes. Downloaded files keep sizes in the page. Storage failures leave the controls usable.
+
+To repeat the [reload checks](../../evidence/web/pane-persistence.json), serve the built site on loopback. From `site`, run `SITE_URL=http://127.0.0.1:4321 node scripts/test-pane-persistence.mjs`. The test opens a second tab to check stale writes and exercises invalid, newer and full storage.
 
 The [Waypoints replay](../../evidence/web/waypoints-access.json) checks the measured pane against the separator’s numeric range and the status message. When a destination changes on the same keypress as focus, a reader may reuse its previous landmark name. Give each region a stable name such as Pages or Note. Use a heading inside it for the selected journal or page.
 
