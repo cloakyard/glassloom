@@ -367,6 +367,15 @@ Pass `--mixed` to Trail notes to start with “A אבג B” in both the title a
 
 For a [repeatable check](research.md#wrapping-and-accessibility-in-mixed-text), run `scripts/compare-touch-wayland --direction` or `scripts/compare-touch-x11 --direction` on Linux. Each runs in an isolated session and writes JSON to standard output. In `atspi.geometry`, each scale has character and range bounds in physical pixels relative to the window. Each rectangle lists the left edge, top edge, width and height. The offsets count Unicode scalars. A soft wrap adds no characters. Point `ATSPI_PYTHON` at a Python interpreter with PyGObject and the AT-SPI bindings if your default interpreter lacks them. On macOS and Windows, [prepare the desktop renderer](../README.md#development), then run `cargo run --locked -p glassloom --example touch_edit -- --check-text` to exercise the platform text layout in a window.
 
+On macOS, build the example and run these commands in an interactive session. The [external client](../reference/interaction/TextAX.swift) needs Accessibility permission to query the example. It reads the keyboard measurements from `direction.json` alongside its output.
+
+```sh
+cargo build --locked -p glassloom --example touch_edit
+python3 scripts/compare-edit-direction target/debug/examples/touch_edit target/appkit-touch/direction.json
+xcrun swiftc reference/interaction/TextAX.swift -o target/text-ax
+target/text-ax target/debug/examples/touch_edit target/appkit-touch/text-ax.json
+```
+
 Run `python3 ports/windows/direction_access.py --check-recorded evidence/interaction/edit/windows/mixed-text` with NumPy and Pillow to compare [six field selections](../evidence/interaction/edit/windows/mixed-text/selections.json) and [five document selections](../evidence/interaction/edit/windows/mixed-text/document/selections.json) with the screenshots on any platform. Windows records rectangles relative to the control and selection offsets in UTF-16 units. To capture fresh selections on Windows, install `ports/windows/requirements.txt`, build the example and run `python ports/windows/direction_access.py target/debug/examples/touch_edit.exe target/mixed-text`. Leave the example window in front.
 
 In plain fields and search, drag inside the field to select text, Shift-click to extend the selection, double-click for a word or triple-click for the line. Double-clicking masked text selects the whole value.
@@ -376,6 +385,8 @@ Use Command–Z on Mac or Ctrl–Z elsewhere to undo. Add Shift to redo. Ctrl–
 Plain editors keep up to 100 groups and 1 MiB of inserted and removed text combined. Calling `set_text` or `set_query` resets history. Masked fields keep no undo history.
 
 Linux fields and search shape text at 12 pt when GPUI resolves the default regular system font to DejaVu Sans. An explicit font family keeps the usual 13 pt size. Selection, caret placement and clicks all use the resulting glyph positions. The [width comparison](research.md#linux-field-typography) includes samples where the difference grew.
+
+On macOS, the pinned GPUI renderer exposes `GlassTextField`, `GlassSearch` and `GlassTextEditor` through AppKit. Use the prompt to identify the field. Accessibility ranges count UTF-16 units. Setting `AXSelectedTextRange` selects the range and setting `AXSelectedText` replaces it. Read `AXBoundsForRange` for the visible portion in screen coordinates. A range crossing a line break or a change in direction can enclose an unselected gap. Query individual graphemes for precise placement. `GlassSecureField` exposes its label and secure role without copying the secret into the accessibility view.
 
 On Linux, `GlassTextField` exposes plain text, caret and selection over AT-SPI. A client can change the caret or select a range across changes in writing direction. AT-SPI counts Unicode code points, while `selection_utf16()` counts UTF-16 units. The password field exposes its role and label without a readable text value.
 
