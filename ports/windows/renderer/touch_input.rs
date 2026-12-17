@@ -52,6 +52,15 @@ impl WindowsWindowInner {
             return false;
         }
         let pen = info.pointerType == PT_PEN;
+        // Synthetic pen devices can emit a plain UP even when the injector
+        // requested cancellation. Keep both Win32 reports for the replay.
+        #[cfg(debug_assertions)]
+        if pen {
+            static TRACE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+            if *TRACE.get_or_init(|| std::env::var_os("GLASSLOOM_TRACE_PEN").is_some()) {
+                println!("pen {phase:?} {} {}", info.pointerFlags.0, wparam.0 >> 16);
+            }
+        }
         if pen && phase == Phase::Started {
             // Pick a route once per stroke. The OS still owns barrel-button
             // clicks and inverted/eraser tools, including their releases.
@@ -75,7 +84,10 @@ impl WindowsWindowInner {
         }
 
         let mut client = info.ptPixelLocation;
+        // Either the pointer snapshot or the message's high word can
+        // report cancellation. Never deliver a cancelled UP as a release.
         if info.pointerFlags.contains(POINTER_FLAG_CANCELED)
+            || (wparam.0 >> 16) & POINTER_FLAG_CANCELED.0 as usize != 0
             || !unsafe { ScreenToClient(hwnd, &mut client) }.as_bool()
         {
             cancel();
