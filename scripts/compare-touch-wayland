@@ -35,6 +35,13 @@ if [[ $# == 0 ]]; then
 fi
 binary=$(realpath "${1:-${CARGO_TARGET_DIR:-ports/linux/target}/debug/examples/$example}")
 keyboard=$(realpath "${2:-$(dirname "$binary")/fixture_keyboard}")
+# Check both helpers before starting Sway or waiting on the keyboard pipe.
+for program in "$binary" "$keyboard"; do
+    if [[ ! -f "$program" || ! -x "$program" ]]; then
+        echo "Missing executable: $program. Run scripts/compare-touch-wayland without binary paths to build both examples." >&2
+        exit 1
+    fi
+done
 if [[ $example == touch_edit ]]; then
     export GLASS_EDIT_EXAMPLE="$binary" GLASS_REPLAY_TIMEOUT=90s
     binary="$PWD/ports/linux/record-direction"
