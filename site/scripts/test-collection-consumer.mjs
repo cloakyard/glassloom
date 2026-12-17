@@ -37,6 +37,33 @@ export async function checkCollectionConsumer(page, src) {
     let duplicate = false;
     try { list.update([items[1], items[1]]); } catch (error) { duplicate = error instanceof TypeError; }
     const unchanged = [duplicate, list.count, list.scrollTo("missing"), root.scrollTop];
+    // Collapse while a track is partly scrolled. Reflow to three lanes
+    // and prepend items while hidden, then verify the leading key and inset.
+    root.scrollTop += 13;
+    list.refresh();
+    root.hidden = true;
+    await frame();
+    root.style.width = "136px";
+    list.update([{id:"a"},{id:"b"},{id:"c"},...inserted]);
+    root.hidden = false;
+    await frame();
+    const resumed = [root.scrollTop, list.visibleRange.lanes, !!list.get("record/59")];
+    root.hidden = true;
+    await frame();
+    list.update(inserted, {preserveOffset:true});
+    root.hidden = false;
+    await frame();
+    resumed.push(root.scrollTop);
+    root.hidden = true;
+    await frame();
+    list.scrollTo("record/120", "start");
+    root.style.width = "88px";
+    root.hidden = false;
+    await frame();
+    resumed.push(root.scrollTop);
+    // Hiding the viewport removed focus along with its mounted cells.
+    // Start the offscreen focus test with the new leading editor active.
+    list.get("record/120").focus({preventScroll:true});
     list.scrollTo("record/9999", "end");
     const last = [list.visibleRange, root.firstChild.childElementCount, document.activeElement === root];
     list.destroy();
@@ -57,6 +84,12 @@ export async function checkCollectionConsumer(page, src) {
     const current = () => document.getElementById(root.getAttribute("aria-activedescendant"));
     const tail = [root.scrollLeft, current().textContent, current().getAttribute("aria-posinset"),
       current().getAttribute("aria-setsize"), current().getAttribute("aria-selected")];
+    root.hidden = true;
+    await frame();
+    root.hidden = false;
+    await frame();
+    resumed.push(root.scrollLeft, current()?.textContent);
+    root.focus({preventScroll:true});
     root.scrollLeft = 0;
     await frame();
     const away = [current() === null, picker.selection, document.activeElement === root];
@@ -68,13 +101,14 @@ export async function checkCollectionConsumer(page, src) {
     picker.destroy();
     const clean = [root.childElementCount, root.tabIndex, root.getAttribute("role"), root.hasAttribute("data-gl-scroll")];
     root.remove();
-    return {hidden, jump, retained, resized, unchanged, last, tail, away, reordered, changes, clean};
+    return {hidden, jump, retained, resized, unchanged, resumed, last, tail, away, reordered, changes, clean};
   }, src);
   assert.deepEqual(report, {
     hidden: 0, jump: [6, 960, {start: 60, end: 66, lanes: 3}],
     retained: [true, true, "unfinished", 3, 6, 1008],
     resized: [{start: 62, end: 66, lanes: 2}, 1488, true],
     unchanged: [true, 10003, false, 1488],
+    resumed: [1021, 3, true, 1021, 2928, -239904, "record/9999"],
     last: [{start: 10000, end: 10003, lanes: 2}, 3, true],
     tail: [-239904, "record/9999", "10000", "10000", "true"],
     away: [true, "record/9999", true], reordered: ["record/0", "2"],

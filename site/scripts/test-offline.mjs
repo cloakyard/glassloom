@@ -109,14 +109,51 @@ async function exercise(page,name,live) {
     await el(".view").first().tap();
     assert.equal(await el("#note").inputValue(),"Lake light");
     break;
-  case "scroll-bars":
-    await tap("#details");
+  case "scroll-bars": {
     await tap("#middle");
-    await page.getByRole("option",{name:"Sample 17",exact:true}).tap();
+    const selected = page.getByRole("option",{name:"Sample 17",exact:true});
+    await selected.tap();
+    const offset = await el("#samples").evaluate(node => node.scrollTop);
+    await tap("#details");
     assert.equal(await el("#name").textContent(),"Sample 17");
+    const layout = el("#layout"), divider = el("#divider");
+    let touch;
+    if (live) {
+      // Keep a real captured touch active as the inspector replaces the
+      // samples. A late lift must leave the saved width and selection alone.
+      await page.setViewportSize({width:620,height:844});
+      await page.waitForFunction(() => document.querySelector("#divider").ariaValueNow === "200");
+      await divider.scrollIntoViewIfNeeded();
+      const session = await page.context().newCDPSession(page);
+      const box = await divider.boundingBox();
+      const x = box.x+box.width/2, y = box.y+box.height/2;
+      touch = (type, dx) => session.send("Input.dispatchTouchEvent", {type,
+        touchPoints:dx == null ? [] : [{x:x+dx, y}]});
+      await touch("touchStart", 0);
+      await touch("touchMove", -36);
+      await page.waitForFunction(() => Number(document.querySelector("#divider").ariaValueNow) > 220);
+    }
+    await layout.evaluate(node => node.style.width = "300px");
+    await el("#layout[data-gl-inspector-only]").waitFor();
+    if (touch) await touch("touchEnd");
+    assert(await el("#frame").isHidden());
+    assert(await el("#done").evaluate(node => node === document.activeElement));
+    assert.equal(await el("#pane-size").textContent(), "");
     await tap("#done");
     assert(await el("#panel").isHidden());
+    assert(await el("#details").evaluate(node => node === document.activeElement));
+    await selected.waitFor();
+    assert.equal(await el("#samples").evaluate(node => node.scrollTop), offset);
+    await layout.evaluate(node => node.style.removeProperty("width"));
+    if (live) {
+      await tap("#details");
+      await divider.waitFor();
+      assert.equal(await divider.getAttribute("aria-valuenow"), "200");
+      await tap("#done");
+      await page.setViewportSize({width:390,height:844});
+    }
     break;
+  }
   case "studio":
     await tap("#new");
     await page.getByRole("textbox",{name:"Title"}).fill("Cedar");

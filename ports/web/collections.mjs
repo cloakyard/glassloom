@@ -71,15 +71,36 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
   });
   const length = () => horizontal ? root.clientWidth : root.clientHeight;
   const offset = () => horizontal ? Math.abs(root.scrollLeft) : Math.max(0, root.scrollTop);
+  // Hiding an ancestor can reset the browser's scroll offset before
+  // ResizeObserver runs. Remember the last visible track, including the
+  // fraction scrolled within it, even when the mounted rows did not change.
+  let lastOffset = 0, suspended;
   function leading() {
-    const pos = offset() - paddingStart, track = Math.max(0, Math.floor(pos / stride));
+    if (suspended) return {...suspended};
+    const visible = root.clientWidth && root.clientHeight;
+    const pos = (visible ? offset() : lastOffset) - paddingStart;
+    const track = Math.max(0, Math.floor(pos / stride));
     return {id: data[track * range.lanes]?.id, inset: pos - track * stride};
+  }
+
+  function scroll(value) {
+    if (horizontal) root.scrollLeft = root.matches(":dir(rtl)") ? -value : value;
+    else root.scrollTop = value;
+    return offset();
   }
 
   function render(changed = false, origin) {
     if (events.signal.aborted) return;
     const lengthPx = length();
     const breadth = horizontal ? root.clientHeight : root.clientWidth;
+    const visible = lengthPx > 0 && breadth > 0;
+    if (!visible) {
+      suspended = origin ?? suspended ?? leading();
+    } else if (suspended) {
+      // An explicit scrollTo issued while hidden still wins below.
+      origin ??= suspended;
+      suspended = undefined;
+    }
     const tracks = lanes === "auto" ? Math.max(1, Math.floor((breadth + gap) / (cross + gap))) : lanes;
     if (tracks !== range.lanes && !origin) origin = leading();
     // The inset travels with the content. Cells behind the pinned bars
@@ -97,7 +118,9 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
     }
     const limit = Math.max(0, total - lengthPx);
     let pos = Math.min(limit, offset());
-    if (available && breadth && (pending || origin)) {
+    if (visible && origin?.preserveOffset && !pending) {
+      pos = scroll(Math.min(limit, lastOffset));
+    } else if (available && breadth && (pending || origin)) {
       const request = pending || origin;
       pending = undefined;
       const index = byId.get(request.id);
@@ -110,15 +133,12 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
         const target = request.anchor === "nearest" ? nearest
           : request.anchor === "center" ? (start + end) / 2
           : request.anchor === "end" ? end : start + (request.inset ?? 0);
-        const value = Math.max(0, Math.min(limit, target));
-        if (horizontal) root.scrollLeft = root.matches(":dir(rtl)") ? -value : value;
-        else root.scrollTop = value;
-        pos = offset();
+        pos = scroll(Math.max(0, Math.min(limit, target)));
       }
     }
     // Half-open intersections exclude a cell whose trailing edge touches
     // the viewport and include even a sliver of the last track.
-    const visible = lengthPx > 0 && breadth > 0;
+    if (visible) lastOffset = pos;
     const start = visible ? Math.min(data.length, Math.max(0, Math.floor((pos - inset + gap) / stride)) * tracks) : 0;
     const end = visible ? Math.min(data.length, Math.ceil((pos - inset + lengthPx) / stride) * tracks) : 0;
     if (!changed && start === range.start && end === range.end && tracks === range.lanes) return;
@@ -133,7 +153,11 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
   function update(next, {preserveOffset = false} = {}) {
     if (events.signal.aborted) return;
     validate(next);
-    const origin = preserveOffset ? undefined : leading();
+    // Sorting a table may explicitly preserve the absolute offset instead
+    // of following a key to its new position.
+    const origin = preserveOffset
+      ? (suspended || !root.clientWidth || !root.clientHeight ? {preserveOffset:true} : undefined)
+      : leading();
     data = next.slice();
     byId = new Map(data.map((item, i) => [item.id, i]));
     if (!content.parentNode) {
