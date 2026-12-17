@@ -251,6 +251,12 @@ impl Check {
                 };
                 let (right, left) = (hit(370.), hit(25.));
                 assert_eq!(right, start, "row {n} right edge");
+                #[cfg(not(gpui_accesskit))]
+                assert_eq!(
+                    doc.first_rect_range(start..120, cx),
+                    start..left,
+                    "first rectangle must stop at the same soft break as hit testing"
+                );
                 // At a soft break the space itself must remain selectable,
                 // even when the platform hangs trailing whitespace.
                 let space = doc

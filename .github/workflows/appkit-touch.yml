@@ -27,6 +27,9 @@ on:
       - 'scripts/compare-split-access'
       - 'reference/interaction/SplitAX.swift'
       - 'reference/interaction/TextAX.swift'
+      - 'reference/interaction/TextInput.m'
+      - 'scripts/compare-edit-appkit'
+      - 'patches/gpui-0.2.2-mac-text-input.patch'
       - 'crates/glassloom/build.rs'
       - 'crates/glassloom/examples/splits.rs'
       - 'crates/glassloom/examples/splits/**'
@@ -66,6 +69,9 @@ jobs:
           key: macos-26-menu-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'patches/*.rs') }}
       - name: Replay direct contact samples in the AppKit control windows
         run: scripts/compare-touch-appkit
+      - name: Compare AppKit text input ranges and screen coordinates with Accessibility
+        if: ${{ !cancelled() }}
+        run: scripts/compare-edit-appkit
       - name: Drive nested dividers and the inspector from a separate accessibility client
         if: ${{ !cancelled() }}
         run: scripts/compare-split-access
