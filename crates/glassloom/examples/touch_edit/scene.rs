@@ -91,7 +91,9 @@ impl Render for Notes {
         #[cfg(target_os = "windows")]
         let root = root.when(self.report, |root| {
             let ime = std::env::args().any(|arg| arg == "--ime-study");
-            root.capture_key_down(cx.listener(move |notes, event: &KeyDownEvent, w, cx| {
+            // Windows routes key-down to the IME during a conversion.
+            // Use key-up for the study so normal IME handling stays intact.
+            root.capture_key_up(cx.listener(move |notes, event: &KeyUpEvent, w, cx| {
                 if ime && super::ime::step(notes, &event.keystroke.key, w, cx) {
                     cx.stop_propagation();
                     return;

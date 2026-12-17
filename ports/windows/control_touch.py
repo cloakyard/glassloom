@@ -246,6 +246,10 @@ def menu(exe, out):
         for index in range(items.Length):
             item = items.GetElement(index)
             rect = item.CurrentBoundingRectangle
+            # Raw UIA descendants include the system menu on the title bar.
+            # Only the client area belongs to the captured Glassloom frame.
+            if rect.bottom <= origin.y:
+                continue
             controls.append(dict(role="MenuItem", name=item.CurrentName, enabled=bool(item.CurrentIsEnabled),
                                  invoke=bool(item.GetCurrentPropertyValue(ui.UIA_IsInvokePatternAvailablePropertyId)),
                                  rect=[rect.left - origin.x, rect.top - origin.y,
