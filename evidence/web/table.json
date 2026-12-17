@@ -294,6 +294,19 @@
           "Escape",
           "resize",
           "barrel"
+        ],
+        "penOrder": "2,1,14,15,4,3,5,6,7,8,9,10,11,12,13",
+        "penMoves": [
+          {
+            "row": "1",
+            "parent": null,
+            "before": "4"
+          },
+          {
+            "row": "2",
+            "parent": null,
+            "before": "4"
+          }
         ]
       },
       "emulated": {
