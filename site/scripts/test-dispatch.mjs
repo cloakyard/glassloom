@@ -93,6 +93,54 @@ async function replay(page,live) {
   return result;
 }
 
+// Hand control to the keyboard while a real pointer is still down. The
+// original release must not invoke Archive or snap a sheet a second time.
+export async function interruptions(page) {
+  await page.goto(url.href);
+  const face = page.locator(".message:visible").first();
+  await face.scrollIntoViewIfNeeded();
+  const box = await face.boundingBox();
+  const pull = async () => {
+    await page.mouse.move(box.x+box.width*.93,box.y+30);
+    await page.mouse.down();
+    await page.mouse.move(box.x+box.width*.1,box.y+30);
+    assert.equal((await page.evaluate(observe)).edges.length,1);
+  };
+  await pull();
+  await page.keyboard.press("Tab");
+  await page.mouse.up();
+  let state = await page.evaluate(observe);
+  assert.equal(state.count,4,"A late release archived a message after focus left");
+  assert.deepEqual(state.edges,[]);
+  await pull();
+  await page.keyboard.press("ArrowLeft");
+  await page.mouse.up();
+  state = await page.evaluate(observe);
+  assert.equal(state.count,4);
+  assert.deepEqual(state.names,["Pin"]);
+  await page.keyboard.press("Escape");
+  await face.click();
+  const grip = page.locator("#grip");
+  async function drag() {
+    const rect = await grip.boundingBox();
+    await page.mouse.move(rect.x+rect.width/2,rect.y+10);
+    await page.mouse.down();
+    await page.mouse.move(rect.x+rect.width/2,rect.y-165);
+    assert.equal((await page.evaluate(observe)).sheet,351);
+  }
+  await drag();
+  await page.keyboard.press("Tab");
+  await page.mouse.up();
+  assert.equal((await page.evaluate(observe)).sheet,176,"Focus left a live resize");
+  await drag();
+  await page.keyboard.press("End");
+  await page.mouse.up();
+  state = await page.evaluate(observe);
+  assert.equal(state.sheet,456);
+  assert.equal(await grip.getAttribute("aria-valuenow"),"456");
+  return {inbox:state.count,leading:"Pin",restored:176,expanded:state.sheet};
+}
+
 async function touch(browser,errors) {
   const page = await browser.newPage({hasTouch:true,isMobile:true,deviceScaleFactor:2,viewport:{width:390,height:780}});
   try {
@@ -155,6 +203,7 @@ export async function checkDispatch(browser,accelerated) {
       page.on("pageerror",e => errors.push(e.message));
       if (!live) await page.addInitScript(disableGlassAPIs);
       result[colorScheme] = await replay(page,live);
+      if (colorScheme === "dark") result.interruptions = await interruptions(page);
       console.log(browser.browserType().name(),colorScheme,"Dispatch passed");
     } finally { await page.close(); }
   }

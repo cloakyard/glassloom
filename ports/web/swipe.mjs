@@ -53,6 +53,9 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     }
   }
   function reveal(side) {
+    // An explicit reveal or close supersedes the current pull, including
+    // when another row opens or the host resets the list.
+    cancel();
     rtl = getComputedStyle(root).direction === "rtl";
     const sign = side === "leading" ? (rtl ? -1 : 1) : side === "trailing" ? (rtl ? 1 : -1) : 0;
     opened = sign && span(sign) ? sign : 0;
@@ -89,12 +92,15 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
       if (armed) perform(actions(sign)[0]);
       else settle(Math.abs(offset) >= span(sign)*.4 ? sign : 0);
     },
-    cancel:() => settle(opened),
+    cancel:() => draw(opened*span(opened)),
   });
+  // Leaving a fully swiped row must never invoke its action on a late lift.
+  button.addEventListener("blur",cancel,{signal});
   button.addEventListener("click",() => opened ? close() : run(),{signal});
   root.addEventListener("keydown",event => {
-    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
     const key = event.key;
+    if (event.target === button && (key === "Enter" || key === " ")) cancel();
     if (key === "Escape" && opened) {
       close();
       button.focus();

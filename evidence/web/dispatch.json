@@ -231,6 +231,12 @@
         "reset": "Ferries to the outer islands"
       }
     },
+    "interruptions": {
+      "inbox": 4,
+      "leading": "Pin",
+      "restored": 176,
+      "expanded": 456
+    },
     "touch": {
       "cancel": true,
       "secondContact": true,
@@ -474,6 +480,12 @@
         "backdrop": "A field guide to tide pools",
         "reset": "Ferries to the outer islands"
       }
+    },
+    "interruptions": {
+      "inbox": 4,
+      "leading": "Pin",
+      "restored": 176,
+      "expanded": 456
     }
   },
   "webkit": {
@@ -707,6 +719,12 @@
         "backdrop": "A field guide to tide pools",
         "reset": "Ferries to the outer islands"
       }
+    },
+    "interruptions": {
+      "inbox": 4,
+      "leading": "Pin",
+      "restored": 176,
+      "expanded": 456
     }
   }
 }

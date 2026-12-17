@@ -72,6 +72,7 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
     grip.setAttribute("role","slider");
     grip.setAttribute("aria-orientation","vertical");
     grip.tabIndex = 0;
+    grip.addEventListener("blur",cancel,{signal});
     const adjust = () => {
       if (!dialog.open) return;
       cancel();
@@ -85,12 +86,15 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
       if (scroller?.contains(event.target) && (down ?
         scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 1 : scroller.scrollTop > 0)) return;
       event.preventDefault();
+      cancel();
       step(down ? 1 : -1);
     },{signal,passive:false});
   }
   dialog.addEventListener("keydown",event => {
     if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
     if (grip && event.target === grip && ["ArrowUp","ArrowDown","Home","End"].includes(event.key)) {
+      // Step from the last committed detent, even during a live resize.
+      cancel();
       if (event.key === "Home" || event.key === "End") select(event.key === "Home" ? 0 : heights.length-1);
       else step(event.key === "ArrowUp" ? 1 : -1);
     } else if (scroller && ["PageUp","PageDown"].includes(event.key)) {
