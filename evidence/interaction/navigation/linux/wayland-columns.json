@@ -132,23 +132,29 @@
   "dividerCount": 54,
   "earlyFrames": {
     "1": {
+      "step": "previous layout",
+      "compact": "intermediate layout",
+      "note": "previous layout",
+      "journal": "previous layout",
+      "pair": "black edge",
       "restored": "black edge",
+      "mirrored": "previous layout",
+      "accessible": "previous layout",
+      "before-reset": "previous layout"
+    },
+    "2": {
+      "dragging": "previous layout",
+      "compact": "intermediate layout",
+      "journal": "previous layout",
+      "entry": "previous layout",
+      "pair": "black edge",
+      "restored": "black edge",
+      "mirrored": "previous layout",
       "rtl-step": "previous layout",
       "accessible": "previous layout",
       "before-reset": "previous layout",
       "reset": "previous layout",
       "after-reset": "previous layout"
-    },
-    "2": {
-      "widen": "previous layout",
-      "dragging": "previous layout",
-      "step": "previous layout",
-      "compact": "intermediate layout",
-      "journal": "previous layout",
-      "pair": "black edge",
-      "restored": "black edge",
-      "rtl-step": "previous layout",
-      "accessible": "previous layout"
     }
   }
 }

@@ -53,6 +53,10 @@ struct State {
     // restore even an equal split or a temporarily constrained preference.
     grab: Option<Grab>,
     keyboard: bool,
+    // AT-SPI reports numeric changes even during a drag. Only committed
+    // sizes should reach the live region, including changes made via SetValue.
+    #[cfg(gpui_accesskit)]
+    announcement: Option<Pixels>,
 }
 
 impl State {
@@ -70,6 +74,10 @@ impl State {
             touch,
         });
         self.keyboard = false;
+        #[cfg(gpui_accesskit)]
+        {
+            self.announcement = None;
+        }
     }
 
     fn position(&self, limits: Limits) -> Pixels {
@@ -81,6 +89,10 @@ impl State {
     fn end(&mut self, cx: &mut Context<Self>) {
         self.grab = None;
         self.keyboard = true;
+        #[cfg(gpui_accesskit)]
+        {
+            self.announcement = None;
+        }
         cx.notify();
     }
 }
@@ -253,6 +265,8 @@ impl RenderOnce for GlassSplitView {
                 offset: px(0.),
                 grab: None,
                 keyboard: true,
+                #[cfg(gpui_accesskit)]
+                announcement: None,
             }
         });
         let layout = DragLayout {
@@ -266,6 +280,10 @@ impl RenderOnce for GlassSplitView {
             state.update(cx, |s, cx| {
                 if replaced {
                     s.preferred = size;
+                    #[cfg(gpui_accesskit)]
+                    {
+                        s.announcement = None;
+                    }
                 }
                 if s.grab.is_some() {
                     s.end(cx);
@@ -334,6 +352,10 @@ impl RenderOnce for GlassSplitView {
                     }
                 };
                 s.preferred = Some(next);
+                #[cfg(gpui_accesskit)]
+                {
+                    s.announcement = Some(next);
+                }
                 cx.notify();
                 Some(next)
             });
@@ -535,9 +557,24 @@ impl RenderOnce for GlassSplitView {
             let dec = change.clone();
             let set = change.clone();
             let s = state.read(cx);
+            let position = s.position(limits);
+            let committed = s.announcement == Some(position);
             handle
                 .role(gpui::Role::Splitter)
-                .aria_label(_label)
+                .aria_label(_label.clone())
+                // Orca reads a focused separator's role without its numeric
+                // value. Keep its label and range stable for AT-SPI clients.
+                .when(committed, |el| {
+                    el.a11y_synthetic_children(move |tree| {
+                        use gpui::accesskit::{Live, Node, Role};
+                        let mut status = Node::new(Role::Status);
+                        status.set_live(Live::Polite);
+                        let points = (f32::from(position) * 100.).round() / 100.;
+                        let unit = if points == 1. { "point" } else { "points" };
+                        status.set_label(format!("{_label}, {points} {unit}"));
+                        tree.push_child(tree.synthetic_node_id("size"), status);
+                    })
+                })
                 .aria_orientation(if horizontal {
                     gpui::Orientation::Vertical
                 } else {
@@ -545,7 +582,7 @@ impl RenderOnce for GlassSplitView {
                 })
                 .aria_min_numeric_value(f32::from(limits.first) as f64)
                 .aria_max_numeric_value(f32::from(limits.constrain(s.span, s.span)) as f64)
-                .aria_numeric_value(f32::from(s.position(limits)) as f64)
+                .aria_numeric_value(f32::from(position) as f64)
                 .aria_numeric_value_step(8.)
                 .on_a11y_action(gpui::AccessibleAction::Increment, move |_, w, cx| {
                     inc(Change::Step(8.), w, cx)

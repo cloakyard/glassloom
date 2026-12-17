@@ -115,6 +115,10 @@ def speech(directory):
     # Orca may also echo the key or announce the frame. Check the actual
     # target within its own action interval. Later speech cannot fill a gap.
     spoken = ("widen", "dragging", "compact", "pages", "note", "back", "journal", "entry", "rtl-step")
+    # Match the actual controlled pane, even when AT-SPI changes the other
+    # separator without moving focus. No preview, reset or late lift may speak.
+    commits = {"widen": JOURNALS, "step": PAGES, "rtl-step": JOURNALS,
+               "accessible": PAGES, "after-reset": JOURNALS}
     results = {}
     for backend in ("x11", "wayland"):
         for scale in ("1", "2"):
@@ -131,9 +135,19 @@ def speech(directory):
                             else label + " button")
                 assert expected in phrases, (folder, stage, expected, phrases)
                 assert "Journals button" not in phrases, (folder, stage, phrases)
+            for stage, phrases in report["states"].items():
+                expected = []
+                if stage in commits:
+                    label = commits[stage]
+                    value = trace[stage]["panes"][(JOURNALS, PAGES).index(label)]
+                    expected.append(f"{label}, {value:g} points")
+                sizes = [s.rstrip(".") for s in phrases if " point" in s]
+                assert sizes == expected, (folder, stage, expected, phrases)
             results[f"{backend}-{scale}"] = report
     return dict(measurement="Generated Orca utterances on private desktops, without audio capture",
-                checkedStages=spoken, checkedCount=len(spoken)*len(results), recordings=results)
+                checkedStages=spoken, checkedCount=len(spoken)*len(results),
+                resizeStages=commits, resizeCount=len(commits)*len(results),
+                silentSizeCount=(len(STAGES)-len(commits))*len(results), recordings=results)
 
 
 def repaint(directory):
@@ -176,7 +190,8 @@ def main():
         result = speech(args.directory)
         if args.write:
             OUTPUT.with_name("column-speech.json").write_text(json.dumps(result, indent=2)+"\n")
-        print(result["checkedCount"], "announcements matched live focus and pane geometry")
+        print(result["checkedCount"], "focus announcements,", result["resizeCount"],
+              "committed sizes and", result["silentSizeCount"], "actions without size announcements")
         return
     if args.repaint:
         result = repaint(args.directory)

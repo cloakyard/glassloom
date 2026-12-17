@@ -12,6 +12,15 @@
     "rtl-step"
   ],
   "checkedCount": 36,
+  "resizeStages": {
+    "widen": "Resize journals",
+    "step": "Resize pages",
+    "rtl-step": "Resize journals",
+    "accessible": "Resize pages",
+    "after-reset": "Resize journals"
+  },
+  "resizeCount": 20,
+  "silentSizeCount": 60,
   "recordings": {
     "x11-1": {
       "reader": "Orca version 48.1, AT-SPI2 version: 2.56.2, Session: x11",
@@ -23,6 +32,7 @@
         ],
         "widen": [
           "vertical splitter Resize journals.",
+          "Resize journals, 205 points",
           "vertical splitter"
         ],
         "dragging": [
@@ -34,6 +44,7 @@
           "vertical splitter"
         ],
         "step": [
+          "Resize pages, 247 points",
           "vertical splitter"
         ],
         "compact": [
@@ -56,6 +67,7 @@
           "Coast button."
         ],
         "journal": [
+          "Waypoints frame",
           "Blue hour button."
         ],
         "entry": [
@@ -73,9 +85,12 @@
         ],
         "rtl-step": [
           "vertical splitter Resize journals.",
+          "Resize journals, 213 points",
           "vertical splitter"
         ],
-        "accessible": [],
+        "accessible": [
+          "Resize pages, 305 points"
+        ],
         "before-reset": [
           "vertical splitter"
         ],
@@ -85,6 +100,7 @@
         ],
         "late-release": [],
         "after-reset": [
+          "Resize journals, 189 points",
           "vertical splitter"
         ]
       }
@@ -97,7 +113,8 @@
         "initial": [],
         "widen": [
           "vertical splitter Resize journals.",
-          "vertical splitter"
+          "vertical splitter",
+          "Resize journals, 205 points"
         ],
         "dragging": [
           "vertical splitter Resize pages.",
@@ -108,6 +125,7 @@
           "vertical splitter"
         ],
         "step": [
+          "Resize pages, 247 points",
           "vertical splitter"
         ],
         "compact": [
@@ -148,9 +166,12 @@
         ],
         "rtl-step": [
           "vertical splitter Resize journals.",
+          "Resize journals, 213 points",
           "vertical splitter"
         ],
-        "accessible": [],
+        "accessible": [
+          "Resize pages, 305 points"
+        ],
         "before-reset": [
           "vertical splitter"
         ],
@@ -160,6 +181,7 @@
         ],
         "late-release": [],
         "after-reset": [
+          "Resize journals, 189 points",
           "vertical splitter"
         ]
       }
@@ -169,12 +191,11 @@
       "display": "isolated-xvfb",
       "shutdown_complete": true,
       "states": {
-        "initial": [
-          "Waypoints frame"
-        ],
+        "initial": [],
         "widen": [
           "vertical splitter Resize journals.",
-          "vertical splitter"
+          "vertical splitter",
+          "Resize journals, 205 points"
         ],
         "dragging": [
           "vertical splitter Resize pages.",
@@ -184,6 +205,7 @@
           "vertical splitter"
         ],
         "step": [
+          "Resize pages, 247 points",
           "vertical splitter"
         ],
         "compact": [
@@ -219,9 +241,12 @@
         "mirrored": [],
         "rtl-step": [
           "vertical splitter Resize journals.",
+          "Resize journals, 213 points",
           "vertical splitter"
         ],
-        "accessible": [],
+        "accessible": [
+          "Resize pages, 305 points"
+        ],
         "before-reset": [
           "vertical splitter"
         ],
@@ -230,6 +255,7 @@
         ],
         "late-release": [],
         "after-reset": [
+          "Resize journals, 189 points",
           "vertical splitter"
         ]
       }
@@ -239,11 +265,11 @@
       "display": "isolated-xvfb",
       "shutdown_complete": true,
       "states": {
-        "initial": [
-          "Waypoints frame"
-        ],
+        "initial": [],
         "widen": [
-          "vertical splitter Resize journals."
+          "vertical splitter Resize journals.",
+          "vertical splitter",
+          "Resize journals, 205 points"
         ],
         "dragging": [
           "vertical splitter Resize pages.",
@@ -253,6 +279,7 @@
           "vertical splitter"
         ],
         "step": [
+          "Resize pages, 247 points",
           "vertical splitter"
         ],
         "compact": [
@@ -288,9 +315,12 @@
         "mirrored": [],
         "rtl-step": [
           "vertical splitter Resize journals.",
+          "Resize journals, 213 points",
           "vertical splitter"
         ],
-        "accessible": [],
+        "accessible": [
+          "Resize pages, 305 points"
+        ],
         "before-reset": [
           "vertical splitter"
         ],
@@ -299,6 +329,7 @@
         ],
         "late-release": [],
         "after-reset": [
+          "Resize journals, 189 points",
           "vertical splitter"
         ]
       }
