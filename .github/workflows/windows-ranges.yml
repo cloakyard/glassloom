@@ -11,6 +11,7 @@ on:
       - 'ports/windows/components.py'
       - 'ports/windows/ranges.py'
       - 'ports/windows/ranges_touch.py'
+      - 'ports/windows/ranges_pen.py'
       - 'ports/windows/touch_input.py'
       - 'crates/glassloom/tests/desktop_touch.rs'
       - 'patches/desktop_touch.rs'
@@ -111,6 +112,8 @@ jobs:
           python ports/windows/ranges.py target/debug/examples/ranges.exe target/ranges
       - name: Compare UI Automation, callback history and rendered pixels
         run: python scripts/verify-ranges.py --windows target/ranges
+      - name: Replay pen hover, cancellation, keyboard handoff and scale changes
+        run: python ports/windows/ranges_pen.py target/debug/examples/ranges.exe target/ranges/pen
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
