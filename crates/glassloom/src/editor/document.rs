@@ -264,18 +264,18 @@ impl View {
 }
 
 impl Document {
-    #[cfg(any(gpui_accesskit, target_os = "windows", test))]
+    #[cfg(any(gpui_accesskit, target_os = "windows", target_os = "macos", test))]
     pub(super) fn access_rows(
         &self,
         text: &str,
-        mut visit: impl FnMut(super::text_units::Row<'_>),
+        mut visit: impl FnMut(super::access_rows::Row<'_>),
     ) {
         let v = self.0.borrow();
         if v.text.as_ref() != text || v.bounds.is_empty() {
             return;
         }
         for (n, row) in v.rows.iter().enumerate() {
-            visit(super::text_units::Row {
+            visit(super::access_rows::Row {
                 bytes: row.range.clone(),
                 line: &row.line,
                 origin: v.origin(n),

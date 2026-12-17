@@ -1,5 +1,5 @@
 //! Convert the editor's byte offsets into selectable AccessKit characters.
-use super::{Document, Layout, Line, TextLine};
+use super::{Document, Layout, access_rows::Row};
 #[cfg(gpui_accesskit)]
 use gpui::accesskit as ax;
 #[cfg(target_os = "windows")]
@@ -8,14 +8,6 @@ use gpui::{Bounds, Pixels, Point, px};
 use std::ops::Range;
 use unicode_bidi::{Level, ParagraphBidiInfo};
 use unicode_segmentation::UnicodeSegmentation;
-
-pub(super) struct Row<'a> {
-    pub bytes: Range<usize>,
-    pub line: &'a TextLine,
-    pub origin: Point<Pixels>,
-    pub height: Pixels,
-    pub clip: Bounds<Pixels>,
-}
 
 /// Physical edges relative to the window. Distances in a run are
 /// measured from its leading edge, including for right-to-left text.
@@ -109,26 +101,10 @@ impl TextUnits {
             offsets,
             runs: Vec::new(),
         };
-        if let Some(doc) = document {
-            doc.access_rows(text, |row| units.add_row(text, row, limit, scale));
-        } else if let Some(layout) = layout
-            && let Some(p) = layout.borrow().as_ref()
-            && let Line::Text(line) = &p.line
-            && line.text.as_ref() == text
-            && !p.viewport.is_empty()
-        {
-            units.add_row(
-                text,
-                Row {
-                    bytes: 0..text.len(),
-                    line,
-                    origin: p.bounds.origin,
-                    height: p.bounds.size.height,
-                    clip: p.viewport,
-                },
-                limit,
-                scale,
-            );
+        if let Some(layout) = layout {
+            super::access_rows::visit(text, layout, document, |row| {
+                units.add_row(text, row, limit, scale)
+            });
         }
         // An empty field may paint a placeholder. Never publish its glyphs.
         if units.runs.is_empty() {
@@ -148,8 +124,7 @@ impl TextUnits {
     fn add_row(&mut self, text: &str, row: Row<'_>, limit: usize, scale: f32) {
         let first = self.runs.len();
         let start = self.runs.last().map_or(0, |r| r.end);
-        let newline = text.as_bytes().get(row.bytes.end) == Some(&b'\n');
-        let end = row.bytes.end + usize::from(newline);
+        let end = row.end(text);
         let base = if row.line.base_rtl {
             Level::rtl()
         } else {
@@ -161,22 +136,11 @@ impl TextUnits {
         let mut spans = Vec::with_capacity(last - start);
         // A combining sequence is one painted cell even if a platform
         // addresses each scalar separately.
-        let body = &text[row.bytes.clone()];
-        let stops: Vec<_> = body
-            .grapheme_indices(true)
-            .map(|(i, _)| i)
-            .chain([body.len()])
-            .collect();
-        let cells = row.line.character_bounds(&stops);
-        for (pair, cell) in stops.windows(2).zip(cells) {
-            while spans.len() < last - start && offsets[spans.len()] < row.bytes.start + pair[1] {
+        row.cells(text, |bytes, cell| {
+            while spans.len() < last - start && offsets[spans.len()] < bytes.end {
                 spans.push(cell.clone());
             }
-        }
-        if newline {
-            let x = row.line.x_for_index(body.len());
-            spans.push(x..x + super::document::NEWLINE_WIDTH);
-        }
+        });
         for run in &mut self.runs[first..] {
             run.geometry = Some(Geometry::new(
                 row.origin,

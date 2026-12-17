@@ -7,12 +7,16 @@ use gpui::{
 use std::{cell::RefCell, ops::Range, rc::Rc};
 use unicode_segmentation::UnicodeSegmentation;
 
+#[cfg(any(gpui_accesskit, target_os = "windows", target_os = "macos", test))]
+mod access_rows;
 #[cfg(gpui_accesskit)]
 mod accessibility;
 mod commands;
 pub(crate) mod contact;
 mod document;
 mod format;
+#[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+pub(crate) mod mac;
 pub(crate) use commands::EditCommand;
 pub(crate) use document::Document;
 pub use document::GlassTextEditorMetrics;

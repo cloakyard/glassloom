@@ -64,7 +64,7 @@ impl TextLine {
         }
     }
 
-    #[cfg(any(gpui_accesskit, target_os = "windows", test))]
+    #[cfg(any(gpui_accesskit, target_os = "windows", target_os = "macos", test))]
     pub(super) fn character_bounds(&self, offsets: &[usize]) -> Vec<Range<Pixels>> {
         if !self.cells.is_empty() {
             return character_bounds(&self.cells, offsets);
@@ -298,7 +298,7 @@ fn edge(cells: &[Cell], byte: usize, trailing: bool) -> Option<Pixels> {
 
 // Emit in document order. A boundary can have two different screen
 // positions, so each character must keep both of its own edges.
-#[cfg(any(gpui_accesskit, target_os = "windows", test))]
+#[cfg(any(gpui_accesskit, target_os = "windows", target_os = "macos", test))]
 fn character_bounds(cells: &[Cell], offsets: &[usize]) -> Vec<Range<Pixels>> {
     let mut spans = vec![px(0.)..px(0.); offsets.len() - 1];
     for c in cells {

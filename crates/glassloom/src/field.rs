@@ -610,6 +610,43 @@ where
         } else {
             field
         };
+        #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+        let field = {
+            use crate::editor::mac::{self, Request, Role};
+            let owner = cx.weak_entity();
+            let role = if M {
+                Role::Secure
+            } else if L {
+                Role::Document
+            } else {
+                Role::Field
+            };
+            field.child(mac::element(
+                self.prompt.clone(),
+                role,
+                &self.editor,
+                &self.layout,
+                self.focus.clone(),
+                false,
+                true,
+                move |request, w, cx| {
+                    let _ = owner.update(cx, |field, cx| match request {
+                        Request::Focus | Request::Press => focus(&field.focus, w, cx),
+                        _ if M || field.editor.marked.is_some() => return,
+                        Request::Select(range) => {
+                            field.editor.select(field.editor.bytes(range));
+                            field.refresh(cx);
+                        }
+                        Request::Replace(value) => {
+                            field
+                                .editor
+                                .replace(Some(0..usize::MAX), &value, false, None);
+                            field.refresh(cx);
+                        }
+                    });
+                },
+            ))
+        };
         #[cfg(target_os = "windows")]
         let field = {
             use crate::windows_access::*;
