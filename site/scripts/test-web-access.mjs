@@ -19,10 +19,13 @@ const search = process.argv.includes("--search");
 const toolbar = process.argv.includes("--toolbar");
 const atlas = process.argv.includes("--atlas");
 const splits = process.argv.includes("--splits");
+const waypoints = process.argv.includes("--waypoints");
 const table = process.argv.includes("--table");
 const almanac = process.argv.includes("--almanac");
-const separate = almanac || table || search || toolbar || atlas || splits;
-const fixture = almanac ? "almanac-access" : table ? "table-access" : splits ? "splits-access" : atlas ? "atlas-access" : folders ? "folder-access" : search ? "search-access" : toolbar ? "toolbar-access" : "access";
+const separate = waypoints || almanac || table || search || toolbar || atlas || splits;
+const fixture = waypoints ? "waypoints-access" : almanac ? "almanac-access" : table ? "table-access"
+  : splits ? "splits-access" : atlas ? "atlas-access" : folders ? "folder-access"
+  : search ? "search-access" : toolbar ? "toolbar-access" : "access";
 const output = new URL("../../evidence/web/" + fixture + ".json", import.meta.url);
 
 async function isolated(engine) {
@@ -167,7 +170,19 @@ async function replay(engine, dir) {
         .catch(async () => assert.fail(name + " focused " + await page.evaluate(() => document.activeElement.outerHTML.slice(0, 94))));
       // GTK and rebuilt menus can emit the new name after focus. Keep
       // the next key and its speech outside this interval.
-      await wait(almanac || table || atlas || splits || toolbar || ((folders || search) && engine === webkit) ? 1600 : 740);
+      const slow = almanac || table || atlas || splits || toolbar || ((folders || search) && engine === webkit);
+      // In WebKitGTK the journal's landmark and entry can arrive in
+      // separate batches. Finish both before activating the next page.
+      const paneDelay = engine === webkit ? 4200 : 3000;
+      await wait(waypoints ? paneDelay : slow ? 1600 : 740);
+      if (name === "sticky") {
+        // Page-load speech can still be draining. An arrow sent before
+        // Orca confirms focus mode may move its reading cursor instead.
+        for (let i = 0; i < 40; ++i) {
+          if ((await readFile(debug, "utf8")).includes("SPEECH OUTPUT: '" + label)) break;
+          await wait(150);
+        }
+      }
       intervals.push({name, start, duration: Date.now() - start, label});
     }
     if (folders) {
@@ -176,9 +191,11 @@ async function replay(engine, dir) {
     } else if (search) {
       const {checkSearchAccess} = await import("./web-search-access.mjs");
       details = await checkSearchAccess({page, origin, x, key, step, webkit: engine === webkit});
-    } else if (almanac || table || atlas || splits) {
-      const {checkAlmanacAccess, checkAtlasAccess, checkSplitAccess, checkTableAccess} = await import("./web-pane-access.mjs");
-      const check = almanac ? checkAlmanacAccess : table ? checkTableAccess : atlas ? checkAtlasAccess : checkSplitAccess;
+    } else if (waypoints || almanac || table || atlas || splits) {
+      const {checkAlmanacAccess, checkAtlasAccess, checkSplitAccess, checkTableAccess, checkWaypointsAccess} =
+        await import("./web-pane-access.mjs");
+      const check = waypoints ? checkWaypointsAccess : almanac ? checkAlmanacAccess
+        : table ? checkTableAccess : atlas ? checkAtlasAccess : checkSplitAccess;
       details = await check({page, origin, x, key, step, engine: engine.name()});
     } else if (toolbar) {
       const {checkToolbarAccess} = await import("./web-toolbar-access.mjs");
@@ -203,10 +220,19 @@ async function replay(engine, dir) {
   }
   const steps = {};
   for (const {name, start, duration, label} of intervals) {
+    const sizes = [], landmarks = [];
     const matches = speech.flatMap(([, h, m, s, ms, text]) => {
       const when = new Date(start).setHours(+h, +m, +s, +ms);
       const age = (when - start + 86400000) % 86400000;
       if (age > duration) return [];
+      if (waypoints && /width [0-9]+ pixels/.test(text)) sizes.push(text);
+      if (waypoints && ["highlands", "choose", "note"].includes(name)) {
+        // A new button or heading can be correct even while the preceding
+        // region still announces the old journal or entry.
+        if (text.includes("landmark")) landmarks.push(text);
+        assert.doesNotMatch(text, /Coast|Low tide/, engine.name() + " stale journal");
+        if (name === "note" && !text.includes("heading")) return [];
+      }
       if (["question", "cancel", "confirm"].includes(name)) {
         assert.doesNotMatch(text, /Review Pine|Mark this place for review/i, engine.name() + " stale prompt");
       }
@@ -215,10 +241,19 @@ async function replay(engine, dir) {
       return text.includes(label) ? [text] : [];
     });
     steps[name] = {target: label, utterances: [...new Set(matches)]};
+    if (landmarks.length) steps[name].landmarks = landmarks;
+    if (waypoints && details.ranges[name]) {
+      const {current} = details.ranges[name];
+      steps[name].sizes = sizes;
+      assert(sizes.every(text => text.includes("width " + current + " pixels")), name);
+      if (engine === webkit) assert(sizes.length <= 1, name);
+      else assert.equal(sizes.length, 1, engine.name() + " " + name + " " + JSON.stringify(sizes));
+    } else if (waypoints) assert.deepEqual(sizes, [], name);
     console.log(engine.name(), name, matches[0]?.slice(0, 75) || "(no matching utterance)");
   }
   for (const [name, result] of Object.entries(steps)) {
-    if (toolbar && details?.menuFocus?.[name]) assert.equal(details.menuFocus[name].name, result.target);
+    if (waypoints && details.nativeFocus?.[name]) assert(details.nativeFocus[name].name.includes(result.target));
+    else if (toolbar && details?.menuFocus?.[name]) assert.equal(details.menuFocus[name].name, result.target);
     else if (almanac && engine === chromium && ["leap", "forward"].includes(name)) {
       assert.equal(details.nativeFocus[name].name, result.target);
     }

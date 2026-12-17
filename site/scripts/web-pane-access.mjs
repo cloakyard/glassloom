@@ -8,8 +8,8 @@ async function start({page, origin, x, key, step, engine}, route, title, selecto
   await page.goto(new URL("/showcase/" + route + "/", origin).href);
   const first = page.locator(selector);
   await first.waitFor();
-  // Let Orca finish its page-load summary of both months before switching modes.
-  await wait(route === "almanac" ? 12000 : 5300);
+  // The two-month calendar and journal previews produce longer page summaries.
+  await wait(route === "almanac" || route === "waypoints" ? 12000 : 5300);
   const id = x("search", "--onlyvisible", "--name", title).split("\n").at(-1);
   x("windowfocus", "--sync", id);
   if (engine === "webkit") {
@@ -68,6 +68,82 @@ print(json.dumps([dict(name=n.get_name(), role=n.get_role_name(),
   return {arrival: "2024-02-27", remainingSessions: ["2024-02-21"], nativeFocus};
 }
 
+async function focusedSeparator(handle) {
+  const nodes = JSON.parse(execFileSync(process.env.ATSPI_PYTHON || "python3", ["-c", `
+import json
+from atspi_fixture import Atspi, descendants
+items = []
+for node in descendants(Atspi.get_desktop(0)):
+    if node.get_role() == Atspi.Role.SEPARATOR and node.get_state_set().contains(Atspi.StateType.FOCUSED):
+        value = node.get_value_iface()
+        items.append(dict(name=node.get_name(), current=value.get_current_value(),
+                          min=value.get_minimum_value(), max=value.get_maximum_value()))
+print(json.dumps(items))
+`], {cwd: new URL("../../ports/linux/", import.meta.url), encoding: "utf8", timeout: 10000}));
+  const expected = await handle.evaluate(el => ({name: el.getAttribute("aria-label"),
+    current: +el.ariaValueNow, min: +el.ariaValueMin, max: +el.ariaValueMax}));
+  assert.deepEqual(nodes, [expected]);
+  return nodes[0];
+}
+
+export async function checkWaypointsAccess(context) {
+  const {page, step, engine} = context;
+  await start(context, "waypoints", "Waypoints", '[data-book="2"]');
+  const sidebar = '#columns > [aria-label="Resize journals"]';
+  const pages = '#columns > [aria-label="Resize pages"]';
+  // Replacing the same renderer label can suppress a simultaneous width
+  // announcement in Firefox. Track the text node across all three redraws.
+  const renderer = await page.locator("#renderer").evaluateHandle(el => el.firstChild);
+  const ranges = {};
+  async function change(name, chord, selector, width, label) {
+    const text = label + " width " + width + " pixels";
+    await step(name, chord, selector, engine === "webkit" ? "vertical splitter" : text);
+    const handle = page.locator(selector);
+    assert.equal(await page.locator("#pane-size").textContent(), text);
+    assert(await renderer.evaluate(node => node?.isConnected), "Renderer label replaced on " + name);
+    assert.equal(await handle.evaluate(el => el.previousElementSibling.offsetWidth), width);
+    const range = await focusedSeparator(handle);
+    assert.equal(range.current, width);
+    ranges[name] = range;
+  }
+  await step("sidebar", "Tab", sidebar, "Resize journals");
+  await change("wider", "Right", sidebar, 189, "Journals");
+  await change("minimum", "Home", sidebar, 159, "Journals");
+  await page.locator('[data-index="0"] [data-page="2"]').focus();
+  await wait(engine === "webkit" ? 2400 : 500);
+  await step("pages", "Tab", pages, "Resize pages");
+  await change("pageWidth", "Right", pages, 247, "Pages");
+  await renderer.dispose();
+  await page.locator('[data-book="1"]').focus();
+  await wait(engine === "webkit" ? 2400 : 500);
+  // WebKitGTK can drop speech when a different journal becomes visible.
+  // Check the actual focused accessible on each side of the transition.
+  const nativeFocus = {};
+  async function navigate(name, chord, selector, label, role) {
+    await step(name, chord, selector, label);
+    if (engine !== "webkit") return;
+    const nodes = JSON.parse(execFileSync(process.env.ATSPI_PYTHON || "python3", ["-c", `
+import json
+from atspi_fixture import Atspi, descendants
+print(json.dumps([dict(name=n.get_name() or n.get_text_iface().get_text(0, -1),
+                       role="heading" if n.get_role() == Atspi.Role.HEADING else "button")
+    for n in descendants(Atspi.get_desktop(0))
+    if n.get_state_set().contains(Atspi.StateType.FOCUSED)
+    and n.get_role() in (Atspi.Role.PUSH_BUTTON, Atspi.Role.HEADING)]))
+`], {cwd: new URL("../../ports/linux/", import.meta.url), encoding: "utf8", timeout: 10000}));
+    assert.equal(nodes.length, 1, JSON.stringify(nodes));
+    assert.equal(nodes[0].role, role);
+    assert(nodes[0].name.includes(label), JSON.stringify(nodes));
+    nativeFocus[name] = nodes[0];
+  }
+  await navigate("highlands", "Return", '[data-index="1"] [data-page="0"]', "Blue hour", "button");
+  await navigate("choose", "Tab", '[data-index="1"] [data-page="1"]', "Juniper pass", "button");
+  await navigate("note", "Return", "#title", "Juniper pass", "heading");
+  if (engine === "webkit") return {ranges, nativeFocus,
+    limitation: "AT-SPI exposes the focused controls and separator values. Orca can omit the sizes and names after switching journals."};
+  return {ranges};
+}
+
 export async function checkSplitAccess(context) {
   const {page, step, engine} = context;
   await start(context, "splits", "Split workspace", "#next");
@@ -81,23 +157,7 @@ export async function checkSplitAccess(context) {
     assert.equal(await handle.getAttribute("aria-valuenow"), String(value));
     assert((await page.locator("#status").innerText()).includes(value + " pixels"));
     if (!webkit) return;
-    // Orca repeats the orientation in WebKitGTK. Read the actual focused
-    // separator from the private accessibility bus before the next key.
-    const nodes = JSON.parse(execFileSync(process.env.ATSPI_PYTHON || "python3", ["-c", `
-import json
-from atspi_fixture import Atspi, descendants
-items = []
-for node in descendants(Atspi.get_desktop(0)):
-    if node.get_role() == Atspi.Role.SEPARATOR and node.get_state_set().contains(Atspi.StateType.FOCUSED):
-        value = node.get_value_iface()
-        items.append(dict(name=node.get_name(), current=value.get_current_value(),
-                          min=value.get_minimum_value(), max=value.get_maximum_value()))
-print(json.dumps(items))
-`], {cwd: new URL("../../ports/linux/", import.meta.url), encoding: "utf8", timeout: 10000}));
-    const expected = await handle.evaluate(el => ({name: el.getAttribute("aria-label"),
-      current: +el.ariaValueNow, min: +el.ariaValueMin, max: +el.ariaValueMax}));
-    assert.deepEqual(nodes, [expected]);
-    ranges[name] = nodes[0];
+    ranges[name] = await focusedSeparator(handle);
   }
   await step("column", "shift+Tab", column, "View list width");
   await change("wider", "Right", column, 204);
