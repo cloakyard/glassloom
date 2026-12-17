@@ -2,6 +2,7 @@
 // drives Apple's input method with key events and observes the WindowServer.
 #import <AppKit/AppKit.h>
 #import <Carbon/Carbon.h>
+#import <libproc.h>
 
 static NSString *const pinyin = @"com.apple.inputmethod.SCIM.ITABC";
 static TISInputSourceRef previous;
@@ -9,7 +10,7 @@ static NSMutableArray *enabled;
 static NSMutableArray *samples;
 static NSView *field;
 static NSString *original;
-static NSSet *before;
+static NSDictionary *before;
 static NSMutableDictionary *sample;
 static pid_t target;
 
@@ -96,20 +97,40 @@ static NSArray *box(CGRect r) {
     return @[@(r.origin.x), @(r.origin.y), @(r.size.width), @(r.size.height)];
 }
 
+// Input method UI can run in an XPC service with no NSRunningApplication.
+// Resolve its system bundle while the window is still on screen.
+static NSString *systemOwner(pid_t pid) {
+    NSString *owner = [NSRunningApplication runningApplicationWithProcessIdentifier:pid].bundleIdentifier;
+    if ([owner hasPrefix:@"com.apple."]) return owner;
+    char path[PROC_PIDPATHINFO_MAXSIZE];
+    if (proc_pidpath(pid, path, sizeof(path)) <= 0) return nil;
+    NSString *file = [NSString stringWithUTF8String:path];
+    if (![file hasPrefix:@"/System/"]) return nil;
+    for (NSString *dir = file.stringByDeletingLastPathComponent; dir.length > 1; dir = dir.stringByDeletingLastPathComponent) {
+        if ([dir.pathExtension isEqual:@"app"] || [dir.pathExtension isEqual:@"xpc"]) {
+            NSString *bundle = [NSBundle bundleWithPath:dir].bundleIdentifier;
+            if ([bundle hasPrefix:@"com.apple."]) return bundle;
+        }
+    }
+    return nil;
+}
+
 static NSDictionary *visible(void) {
     NSArray *windows = CFBridgingRelease(CGWindowListCopyWindowInfo(
         kCGWindowListOptionOnScreenOnly | kCGWindowListExcludeDesktopElements, kCGNullWindowID));
     NSMutableDictionary *result = [NSMutableDictionary dictionary];
     for (NSDictionary *item in windows) {
         pid_t pid = [item[(__bridge NSString *)kCGWindowOwnerPID] intValue];
-        if (pid == target || [item[(__bridge NSString *)kCGWindowAlpha] doubleValue] <= 0) continue;
+        if ([item[(__bridge NSString *)kCGWindowAlpha] doubleValue] <= 0) continue;
         CGRect rect;
         if (!CGRectMakeWithDictionaryRepresentation((__bridge CFDictionaryRef)item[(__bridge NSString *)kCGWindowBounds], &rect)
-            || rect.size.width < 60 || rect.size.height < 18) continue;
+            || rect.size.width <= 0 || rect.size.height <= 0) continue;
         // Window IDs are used only to identify appearance and dismissal.
         // No screenshots or window titles from other apps are collected.
         NSNumber *number = item[(__bridge NSString *)kCGWindowNumber];
-        result[number] = @{@"bounds":box(rect), @"owner":@(pid)};
+        NSString *owner = pid == target ? @"editor" : systemOwner(pid);
+        result[number] = @{@"bounds":box(rect), @"owner":owner ?: @"unknown",
+                           @"layer":item[(__bridge NSString *)kCGWindowLayer]};
     }
     return result;
 }
@@ -148,7 +169,7 @@ static void advancePanel(int trial, int step) {
         if (step == 2) {
             if (!NSEqualRanges(input.selectedRange, NSMakeRange(start, 1)))
                 finish(@"failed", @"Wrong initial selection");
-            before = [NSSet setWithArray:visible().allKeys];
+            before = visible();
             sample = [@{@"field":label, @"start":@(start)} mutableCopy];
             [samples addObject:sample];
         }
@@ -170,11 +191,14 @@ static void advancePanel(int trial, int step) {
         NSDictionary *after = visible();
         NSMutableArray *panels = [NSMutableArray array];
         for (NSNumber *number in opened) {
-            if ([before containsObject:number] || after[number]) continue;
             NSDictionary *window = opened[number];
-            NSString *owner = [NSRunningApplication runningApplicationWithProcessIdentifier:
-                [window[@"owner"] intValue]].bundleIdentifier;
-            if (![owner hasPrefix:@"com.apple."]) continue;
+            if ([before[number] isEqual:window] && [after[number] isEqual:window]) continue;
+            NSString *owner = window[@"owner"];
+            if ([NSProcessInfo.processInfo.environment[@"GLASSLOOM_RUNNER_ENVIRONMENT"] isEqual:@"github-hosted"]) {
+                NSLog(@"Pinyin %@ layer %@ before %@ during %@ after %@", owner, window[@"layer"],
+                      before[number][@"bounds"], window[@"bounds"], after[number][@"bounds"]);
+            }
+            if (before[number] || after[number] || ![owner hasPrefix:@"com.apple."]) continue;
             [panels addObject:@{@"bounds":window[@"bounds"], @"owner":owner}];
         }
         sample[@"windows"] = panels;
