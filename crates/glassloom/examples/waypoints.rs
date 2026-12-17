@@ -2,6 +2,8 @@
 //! Set GLASSLOOM_WAYPOINTS_DIR to an existing app directory to remember widths.
 #[path = "waypoints/layout.rs"]
 mod layout;
+#[path = "support/pane_file.rs"]
+mod pane_file;
 
 use glassloom::{
     GlassButton, GlassLayoutDirection, GlassNavigationColumn as Column, GlassNavigationSplitView,

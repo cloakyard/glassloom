@@ -3,19 +3,23 @@ use glassloom::{
     GlassMaterialThickness, GlassSafeAreaBar, GlassScrollAnchor, GlassScrollEdgeStyle,
     GlassScrollReader, GlassScrollView, GlassSlider, GlassSwitch,
     gpui::{
-        Context, FocusHandle, FontWeight, KeyDownEvent, Render, Window, div, prelude::*, px, rgb,
-        size,
+        Context, FocusHandle, FontWeight, KeyDownEvent, Pixels, Render, Window, div, prelude::*,
+        px, rgb, size,
     },
 };
 
 const COLORS: [u32; 6] = [0x217e92, 0xd87639, 0x6557a2, 0xc14e75, 0x328663, 0x4666aa];
 const COUNT: usize = 48;
+pub const MIN_WIDTH: f32 = 164.;
+pub const MAX_WIDTH: f32 = 280.;
+const INITIAL_WIDTH: f32 = 200.;
 
 pub struct Samples {
     root: FocusHandle,
     details: FocusHandle,
     done: FocusHandle,
     inspector: GlassInspector,
+    save_width: std::rc::Rc<dyn Fn(Pixels)>,
     scroll: GlassScrollReader,
     style: GlassScrollEdgeStyle,
     strength: f64,
@@ -27,7 +31,14 @@ pub struct Samples {
 }
 
 impl Samples {
-    pub fn new(w: &mut Window, cx: &mut Context<Self>) -> Self {
+    pub fn new(
+        w: &mut Window,
+        cx: &mut Context<Self>,
+        saved: Option<Pixels>,
+        save: impl Fn(Pixels) + 'static,
+    ) -> Self {
+        let save_width = std::rc::Rc::new(save);
+        let on_resize = save_width.clone();
         let root = cx.focus_handle();
         #[cfg(gpui_accesskit)]
         w.focus(&root, cx);
@@ -38,8 +49,17 @@ impl Samples {
             details: cx.focus_handle().tab_stop(true),
             done: cx.focus_handle().tab_stop(true),
             inspector: GlassInspector::new()
-                .column_width(px(164.), px(200.), px(280.))
-                .content_minimum(px(160.)),
+                .column_width(
+                    px(MIN_WIDTH),
+                    saved.unwrap_or(px(INITIAL_WIDTH)),
+                    px(MAX_WIDTH),
+                )
+                .content_minimum(px(160.))
+                .on_resize(move |next, _, _| {
+                    println!("resized inspector {}", f32::from(next));
+                    on_resize(next);
+                }),
+            save_width,
             scroll: GlassScrollReader::new(),
             style: GlassScrollEdgeStyle::Soft,
             strength: 0.5,
@@ -266,11 +286,16 @@ impl Render for Samples {
             .text_size(px(14.))
             .track_focus(&self.root)
             .on_key_down(GlassButton::handle_tab)
-            .on_key_down(cx.listener(|s, e: &KeyDownEvent, _, cx| {
+            .on_key_down(cx.listener(|s, e: &KeyDownEvent, w, cx| {
                 if e.keystroke.modifiers != Default::default() {
                     return;
                 }
                 match e.keystroke.key.as_str() {
+                    "0" => {
+                        if s.inspector.restore_width(px(INITIAL_WIDTH), w) {
+                            (s.save_width)(s.inspector.preferred_width());
+                        }
+                    }
                     "m" => s.scroll.scroll_to(16, GlassScrollAnchor::Center),
                     "e" => s.scroll.scroll_to(COUNT - 1, GlassScrollAnchor::End),
                     "t" => s.scroll.scroll_to(0, GlassScrollAnchor::Start),

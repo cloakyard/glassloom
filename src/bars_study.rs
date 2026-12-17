@@ -17,7 +17,7 @@ pub fn run(dir: PathBuf, dark: bool) {
         size(px(720.), px(400.)),
         include_str!("../ports/scroll_bars.steps"),
         |_| {},
-        scene::Samples::new,
+        |w, cx| scene::Samples::new(w, cx, None, |_| {}),
     )
 }
 
