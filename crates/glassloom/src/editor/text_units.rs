@@ -179,7 +179,9 @@ impl TextUnits {
         }
         for run in &mut self.runs[first..] {
             run.geometry = Some(Geometry::new(
-                &row,
+                row.origin,
+                row.height,
+                row.clip,
                 &spans[run.start - start..run.end - start],
                 run.rtl,
                 scale,
@@ -319,19 +321,26 @@ impl TextUnits {
 }
 
 impl Geometry {
-    fn new(row: &Row<'_>, spans: &[Range<Pixels>], rtl: bool, scale: f32) -> Self {
+    fn new(
+        origin: Point<Pixels>,
+        height: Pixels,
+        clip: Bounds<Pixels>,
+        spans: &[Range<Pixels>],
+        rtl: bool,
+        scale: f32,
+    ) -> Self {
         // Round physical edges once. Rounding width independently leaves gaps
         // between adjacent glyphs in UI Automation at fractional scales.
         let physical = |v: Pixels| (f64::from(f32::from(v)) * f64::from(scale)).round();
-        let x = |v: Pixels| physical((row.origin.x + v).clamp(row.clip.left(), row.clip.right()));
-        let y = |v: Pixels| physical(v.clamp(row.clip.top(), row.clip.bottom()));
+        let x = |v: Pixels| physical((origin.x + v).clamp(clip.left(), clip.right()));
+        let y = |v: Pixels| physical(v.clamp(clip.top(), clip.bottom()));
         let left = x(spans.iter().map(|s| s.start).min().unwrap_or(px(0.)));
         let right = x(spans.iter().map(|s| s.end).max().unwrap_or(px(0.)));
         Self {
             left,
             right,
-            top: y(row.origin.y),
-            bottom: y(row.origin.y + row.height),
+            top: y(origin.y),
+            bottom: y(origin.y + height),
             positions: spans
                 .iter()
                 .map(|s| {
@@ -353,6 +362,23 @@ impl Geometry {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn clipped_rtl_cells_share_rounded_edges_at_fractional_scale() {
+        use gpui::{point, size};
+        let clip = Bounds::new(point(px(12.), px(6.)), size(px(10.), px(12.)));
+        let spans = [px(7.)..px(15.), px(0.)..px(7.)];
+        let row = |top| Geometry::new(point(px(10.), px(top)), px(10.), clip, &spans, true, 1.25);
+        // 12, 17, 22 pt become 15, 21, 28 px. Independent rounding of
+        // both five-point widths would lose the last pixel of the row.
+        let visible = row(4.);
+        assert_eq!((visible.left, visible.right), (15., 28.));
+        assert_eq!((visible.top, visible.bottom), (8., 18.));
+        assert_eq!(visible.positions, [0., 7.]);
+        assert_eq!(visible.widths, [7., 6.]);
+        let hidden = row(20.);
+        assert_eq!((hidden.top, hidden.bottom), (23., 23.));
+    }
 
     #[test]
     fn graphemes_are_selectable_and_word_lengths_cover_the_text() {
