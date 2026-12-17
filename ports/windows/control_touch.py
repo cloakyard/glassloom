@@ -11,7 +11,7 @@ from components import Ranges
 from field_provider import FieldProvider
 from desktop import desktop
 from touch_checks import COLUMN, MENU, ROW, calendar_touch, rows_touch, targets_touch, edit_touch, check_split, check_switch, verify
-from touch_input import Finger
+from touch_input import Finger, pen_device, DOWN, UPDATE, UP, IN_CONTACT, IN_RANGE
 from window_pixels import client_image
 
 
@@ -287,6 +287,10 @@ def touch_targets(exe, out):
 
 def rows(exe, out):
     sequence(exe, out, list(rows_touch.samples(desktop=True)), "Field recordings", [((4, 4), (242, 244, 245))])
+    save_rows(out)
+
+
+def save_rows(out):
     frames = json.loads((out/"observations.json").read_text())["states"]
     history = {}
     for frame in frames:
@@ -310,6 +314,73 @@ def rows(exe, out):
         result["Clips"]["width"] = next(n["rect"][2] for n in controls if n["name"] == "Recording")
         history[frame["state"]] = result
     (out/"rows.json").write_text(json.dumps(history, indent=2) + "\n")
+
+
+def pen_study(exe, out, title, *, editing=False):
+    """Check real pen-tip drags, chords, finger overlap and fresh input in another control."""
+    history = {}
+    with desktop(exe, out, arguments=["--study"], inspect_controls=not editing) as (capture, *_):
+        witnesses = [((4, 4), (242, 244, 245))]
+        hwnd = capture("initial", title, 1, witness_pixels=witnesses)
+        palm = Finger(hwnd)
+
+        def observe(stage, label="Trail name"):
+            if capture(stage, title, 1, witness_pixels=witnesses) != hwnd:
+                raise RuntimeError("Pen target changed")
+            if editing:
+                history[stage] = FieldProvider(hwnd, label, "Gate code").read()
+                (out / "ranges.json").write_text(json.dumps(history, indent=2) + "\n")
+
+        with pen_device(hwnd) as send:
+            def stroke(x, y, *moves, hold=False, overlap=False, barrel=False):
+                send(x, y, DOWN | IN_RANGE | IN_CONTACT)
+                if hold:
+                    time.sleep(.55)
+                try:
+                    for x, y in moves:
+                        send(x, y, UPDATE | IN_RANGE | IN_CONTACT)
+                    if overlap:
+                        palm.move(130, 121)
+                        palm.release()
+                    if barrel:
+                        send(x+1, y, UPDATE | IN_RANGE | IN_CONTACT, barrel=True)
+                        send(x, y, UPDATE | IN_RANGE | IN_CONTACT)
+                    send(x, y, UP)
+                finally:
+                    palm.cancel_all()
+
+            if editing:
+                stroke(38, 84, hold=True)
+                observe("word")
+                stroke(60, 92, (340, 92), barrel=True)
+                observe("restored")
+                stroke(60, 92, (340, 92))
+                observe("title")
+                stroke(42, 166, hold=True)
+                observe("line", "Route")
+                stroke(76, 178, (340, 198))
+                observe("lines", "Route")
+                stroke(36, 276, hold=True)
+                observe("protected")
+            else:
+                stroke(270, 80)
+                observe("expanded")
+                stroke(335, 125)
+                observe("child")
+                stroke(535, 83, (535, 185), barrel=True)
+                observe("cancelled")
+                stroke(535, 83, (535, 185), overlap=True)
+                observe("moved")
+                stroke(443, 31, (467, 31), barrel=True)
+                observe("width-restored")
+                stroke(443, 31, (467, 31))
+                observe("width")
+                # A new finger tap must work after the pen has lifted.
+                palm.move(130, 121)
+                palm.release()
+                observe("station")
+    if not editing:
+        save_rows(out)
 
 
 def calendar(exe, out):
@@ -338,6 +409,13 @@ if __name__ == "__main__":
         except Exception:
             traceback.print_exc()
             errors.append(name)
+    for name, title in [("rows", "Field recordings"), ("touch_edit", "Trail notes")]:
+        try:
+            pen_study(args.examples / (name + ".exe"), args.out / "pen" / name, title,
+                      editing=name == "touch_edit")
+        except Exception:
+            traceback.print_exc()
+            errors.append("pen " + name)
     if errors:
         raise RuntimeError(f"Touch replay failed for {errors}")
     verify(args.out)

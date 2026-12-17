@@ -4,6 +4,7 @@ This module deliberately has no Windows dependencies. Run it against the
 archived frames on any platform with Pillow.
 """
 import argparse
+from dataclasses import replace
 import json
 import sys
 from pathlib import Path
@@ -250,7 +251,49 @@ def verify_edit(folder):
     print("touch_edit", len(changes), "selection changes and protected password")
 
 
+def verify_pen(root):
+    folder = root / "rows"
+    states = json.loads((folder / "rows.json").read_text())
+    expanded = rows_touch.State(clips_open=True)
+    child = replace(expanded, clip=2)
+    moved = replace(child, moved=True)
+    resized = replace(moved, width=225)
+    expected = {"initial": rows_touch.State(), "expanded": expanded, "child": child, "cancelled": child,
+                "moved": moved, "width-restored": moved, "width": resized,
+                "station": replace(resized, station=3)}
+    assert states.keys() == expected.keys()
+    for stage, wanted in expected.items():
+        rows_touch.verify(stage, states[stage], wanted, windows=True)
+    actions = [s for s in (folder / "app.log").read_text().splitlines() if s.startswith("rows ")]
+    assert actions == ["rows clip 0 true manual", "rows clip 2 true manual", "rows move 1",
+                       "rows clip 2 true manual", "rows station 3 false"], actions
+
+    folder = root / "touch_edit"
+    frames = json.loads((folder / "ranges.json").read_text())
+    changes = [s for s in (folder / "app.log").read_text().splitlines() if s.startswith("selection ")]
+    assert changes == ["selection title 0 5", "selection title 0 11", "selection title 0 5",
+                       "selection title 0 11", "selection route 12 19", "selection route 12 42",
+                       "selection code 0 5"], changes
+    for stage, field, start, end, selected in [
+            ("word", "title", 0, 5, "Cafe\u0301"), ("restored", "title", 0, 5, "Cafe\u0301"),
+            ("title", "title", 0, 11, "Cafe\u0301 trail"), ("line", "route", 12, 19, "Visible"),
+            ("lines", "route", 12, 42, "Visible at dawn\nReturn by noon"),
+            ("protected", "code", 0, 5, None)]:
+        frame = frames.pop(stage)
+        assert frame["focus"] == {"title":"Trail name", "route":"Route", "code":"Gate code"}[field], frame
+        if selected is not None:
+            assert (frame["start_utf16"], frame["selected"]) == (start, selected), frame
+        assert frame["password"] == dict(protected=True, has_text_pattern=False,
+                                         has_value_pattern=False, children=0), frame
+        with Image.open(folder / f"{stage}.png") as image:
+            verify_handles(image, field, start, end)
+    assert not frames
+    print("pen", len(states), "row states,", len(actions), "callbacks and", len(changes), "selection changes")
+
+
 def verify(root):
+    if (root / "pen").is_dir():
+        verify_pen(root / "pen")
     verify_edit(root/"touch_edit")
     verify_collection(root/"calendar", calendar_touch.GESTURES, calendar_touch.verify)
     verify_collection(root/"rows", list(rows_touch.gestures(desktop=True)),
