@@ -1618,7 +1618,29 @@ The [Wayland](../evidence/interaction/splits/linux/wayland-touch.json) and [X11]
 
 The [grader](../scripts/verify-splits.py) measures each pane boundary and checks that the rule is continuous and one point thick. It excludes the Mac window buttons from the solid panel check. The 252 images include 180 shared pointer frames and 72 additional Linux frames. Linux used llvmpipe. Across all eight Linux runs, AT-SPI exposed two named separators with distinct limits. Up changed the row height by 8 pt, Right left that height alone, Home and End reached the limits, and Tab moved focus to the column divider. Two AT-SPI value changes resized the left pane to 156 pt and the top pane to 120 pt. Both changes appeared in the captured pixels.
 
-Run `./scripts/compare-splits` on a 2× Mac and `./scripts/compare-linux --splits` with `GLASS_APPEARANCE=light` and `dark`. These image comparisons measure settled positions. Live drag timing, keyboard parity with SwiftUI, spoken output, persistence across launches and higher Windows display scales remain open.
+Run `./scripts/compare-splits` on a 2× Mac and `./scripts/compare-linux --splits` with `GLASS_APPEARANCE=light` and `dark`. These image comparisons measure settled positions. Keyboard parity with SwiftUI, spoken output and higher Windows display scales remain open.
+
+#### Pane preferences across six launches
+
+Each [X11](../evidence/interaction/splits/x11-panes.json) scale (1, 1.25, 1.5 and 2) and [Wayland](../evidence/interaction/splits/wayland-panes.json) scale (1 and 2) used a fresh directory. Three launches of the nested example committed a width and height, restored them in a constrained window and switched back to automatic sizes. Three launches of the palette checked the inspector independently in the same directory. The grader compared the saved files with the actual resize callbacks, checked AT-SPI ranges and focus, and measured 372 divider centers across 300 states. The largest error was one physical pixel.
+
+In the mirrored inspector a drag previewed 236 pt. Shrinking to 320 pt removed the divider and focused Done. Releasing and widening the window recovered 200 pt. A second narrow presentation followed by Escape returned focus to Details after the main view reappeared.
+
+The [Windows replay](../evidence/interaction/splits/windows-panes.json) used simulated Win32 contacts, keyboard input and UI Automation at 96 DPI. The [five launches](https://github.com/cloakyard/glassloom/actions/runs/50106248094) checked 40 states and 57 divider centers. The largest error was half a pixel. This run predates the compact presentation. Use the grader at `9b9e3128` for that recording.
+
+For 48 scripted movements, the time from moving the pointer to reading back the first image with the final geometry had a median of 188 ms on X11 and 153 ms on Wayland. The slowest took 1,235 ms. These intervals include input dispatch, software rendering and screenshot capture. They cannot establish physical display latency or frame pacing. The recorder waits for two matching samples and keeps early observations.
+
+With the Linux study tools installed, set `run` to a fresh output directory. Run the following from the repository root. Omit the recording arguments to grade existing captures offline.
+
+```sh
+cargo build --locked --manifest-path ports/linux/Cargo.toml --example splits --example scroll_bars --example fixture_pointer
+bin=ports/linux/target/debug/examples
+for backend in x11 wayland
+do
+  python3 scripts/record-pane-layout.py "$run/$backend" --record "$backend" --examples "$bin"
+  python3 scripts/record-pane-layout.py "$run/$backend"
+done
+```
 
 ### Desktop glass button
 

@@ -3,6 +3,9 @@ export function readingLinks(html) {
   return html
     .replaceAll('href="../evidence/interaction/ranges/windows/touch/touch.json"', 'href="/source/windows-touch.txt"')
     .replaceAll('href="../evidence/interaction/ranges/windows/touch/ranges.json"', 'href="/source/windows-touch-controls.txt"')
+    .replaceAll('href="../evidence/interaction/splits/x11-panes.json"', 'href="/source/x11-panes.txt"')
+    .replaceAll('href="../evidence/interaction/splits/wayland-panes.json"', 'href="/source/wayland-panes.txt"')
+    .replaceAll('href="../evidence/interaction/splits/windows-panes.json"', 'href="/source/windows-panes.txt"')
     .replaceAll('href="../evidence/interaction/splits/macos/accessibility/splits.json"', 'href="/source/appkit-nested-splits.txt"')
     .replaceAll('href="../evidence/interaction/splits/macos/accessibility/scroll_bars.json"', 'href="/source/appkit-inspector.txt"')
     .replaceAll('href="../evidence/interaction/splits/macos/accessibility/waypoints.json"', 'href="/source/appkit-waypoints.txt"')
@@ -102,6 +105,8 @@ export function readingLinks(html) {
     .replaceAll('href="../ports/web/webgl.mjs"', 'href="/source/web-webgl.mjs.txt"')
     .replaceAll('href="../site/src/pages/showcase/waypoints.astro"', 'href="/showcase/waypoints/"')
     .replaceAll('href="../crates/glassloom/examples/waypoints.rs"', 'href="/source/waypoints.rs.txt"')
+    .replaceAll('href="../crates/glassloom/examples/support/pane_file.rs"', 'href="/source/pane-file.rs.txt"')
+    .replaceAll('href="../crates/glassloom/examples/scroll_bars.rs"', 'href="/source/scroll-bars-host.rs.txt"')
     .replaceAll('href="../crates/glassloom/examples/waypoints/layout.rs"', 'href="/source/waypoints-layout.rs.txt"')
     .replaceAll('href="../evidence/interaction/navigation/linux/columns.json"', 'href="/source/navigation-linux-columns.txt"')
     .replaceAll('href="../evidence/interaction/navigation/windows/columns.json"', 'href="/source/navigation-windows-columns.txt"')

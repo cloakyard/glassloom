@@ -1,0 +1,77 @@
+{
+  "backend": "windows",
+  "examples": {
+    "splits": {
+      "save": {
+        "runs": {
+          "1": {
+            "states": 10,
+            "centers": 20,
+            "maxErrorPixels": 0.5,
+            "layout": {
+              "version": 1,
+              "libraryWidth": 226.0,
+              "previewHeight": 247.5
+            }
+          }
+        }
+      },
+      "restore": {
+        "runs": {
+          "1": {
+            "states": 7,
+            "centers": 14,
+            "maxErrorPixels": 0.5,
+            "layout": {
+              "version": 1,
+              "libraryWidth": null,
+              "previewHeight": null
+            }
+          }
+        }
+      },
+      "automatic": {
+        "runs": {
+          "1": {
+            "states": 4,
+            "centers": 8,
+            "maxErrorPixels": 0.5,
+            "layout": {
+              "version": 1,
+              "libraryWidth": 170.0,
+              "previewHeight": null
+            }
+          }
+        }
+      }
+    },
+    "scroll_bars": {
+      "save": {
+        "runs": {
+          "1": {
+            "states": 10,
+            "centers": 8,
+            "maxErrorPixels": 0.0,
+            "layout": {
+              "version": 1,
+              "width": 248.0
+            }
+          }
+        }
+      },
+      "restore": {
+        "runs": {
+          "1": {
+            "states": 9,
+            "centers": 7,
+            "maxErrorPixels": 0.0,
+            "layout": {
+              "version": 1,
+              "width": 200.0
+            }
+          }
+        }
+      }
+    }
+  }
+}
