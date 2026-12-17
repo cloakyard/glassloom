@@ -22,6 +22,8 @@ struct State {
     line_count: usize,
     cells: *const Cell,
     cell_count: usize,
+    insertion_line: usize,
+    caret: [f64; 4],
 }
 
 #[repr(u8)]
@@ -46,12 +48,16 @@ struct Text {
     value: String,
     layout: Layout,
     document: Option<Document>,
+    head: usize,
+    trailing: bool,
 }
 
 #[derive(Default)]
 struct Geometry {
     lines: Vec<[usize; 2]>,
     cells: Vec<Cell>,
+    insertion_line: usize,
+    caret: [f64; 4],
 }
 
 fn points(x: Pixels) -> f64 {
@@ -61,6 +67,24 @@ fn points(x: Pixels) -> f64 {
 impl Geometry {
     fn read(text: &Text, visible: Bounds<Pixels>) -> Self {
         let mut result = Self::default();
+        if let Some(doc) = &text.document {
+            result.insertion_line = doc.caret_row(text.head);
+        } else if text.value.is_empty() {
+            // A placeholder has no accessible glyphs, but the empty input
+            // still owns an insertion point at the start of the viewport.
+            if let Some(p) = text.layout.borrow().as_ref() {
+                let clip = p.viewport.intersect(&visible);
+                if !clip.is_empty() {
+                    result.caret = [
+                        points(clip.left()),
+                        points(clip.top()),
+                        1.,
+                        points(clip.size.height),
+                    ];
+                }
+            }
+            return result;
+        }
         let mut start = 0;
         access_rows::visit(&text.value, &text.layout, text.document.as_ref(), |row| {
             let end = row.end(&text.value);
@@ -71,6 +95,16 @@ impl Geometry {
             let bottom = (row.origin.y + row.height).min(clip.bottom());
             if !clip.is_empty() && bottom > top {
                 let x = |v: Pixels| row.origin.x + v;
+                // An insertion point can sit on either side of a soft wrap
+                // or a direction change. Use the same affinity as paint.
+                if result.lines.len() == result.insertion_line + 1
+                    && (row.bytes.start..=row.bytes.end).contains(&text.head)
+                {
+                    let edge = x(row.line.edge(text.head - row.bytes.start, text.trailing));
+                    if edge >= clip.left() && edge <= clip.right() {
+                        result.caret = [points(edge), points(top), 1., points(bottom - top)];
+                    }
+                }
                 let mut offset = start;
                 row.cells(&text.value, |bytes, span| {
                     let units = text.value[bytes.clone()].encode_utf16().count();
@@ -130,6 +164,7 @@ pub(crate) enum Request {
     Focus,
     Press,
     Replace(String),
+    ReplaceSelection(String),
     Select(std::ops::Range<usize>),
 }
 
@@ -146,12 +181,16 @@ extern "C" fn perform(context: *mut c_void, kind: u8, text: *const u8, a: usize,
     let request = match kind {
         0 => Request::Focus,
         1 => Request::Press,
-        2 if !text.is_null() => {
+        2 | 4 if !text.is_null() => {
             let bytes = unsafe { std::slice::from_raw_parts(text, a) };
             let Ok(value) = std::str::from_utf8(bytes) else {
                 return;
             };
-            Request::Replace(value.to_owned())
+            if kind == 2 {
+                Request::Replace(value.to_owned())
+            } else {
+                Request::ReplaceSelection(value.to_owned())
+            }
         }
         3 => Request::Select(a..b),
         _ => return,
@@ -211,6 +250,8 @@ pub(crate) fn element<F: Fn(Request, &mut Window, &mut App) + 'static>(
                 value: editor.text.clone(),
                 layout: layout.clone(),
                 document: editor.document.clone(),
+                head: editor.head,
+                trailing: editor.trailing_edge().is_some(),
             }),
             editor.units(editor.selection()),
         ),
@@ -239,6 +280,8 @@ pub(crate) fn element<F: Fn(Request, &mut Window, &mut App) + 'static>(
                 line_count: geometry.lines.len(),
                 cells: geometry.cells.as_ptr(),
                 cell_count: geometry.cells.len(),
+                insertion_line: geometry.insertion_line,
+                caret: geometry.caret,
             };
             let peer = w.use_keyed_state("glass-text-ax", cx, |w, cx| {
                 Peer::new(w, cx, handler.clone())

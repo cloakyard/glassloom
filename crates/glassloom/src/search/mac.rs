@@ -42,6 +42,10 @@ pub(super) fn element(
                 s.present(w, cx);
                 match request {
                     Request::Select(range) => s.editor.select(s.editor.bytes(range)),
+                    Request::ReplaceSelection(value) => {
+                        s.editor.replace_separately(&value);
+                        s.refresh(cx);
+                    }
                     Request::Replace(value) => {
                         s.editor.replace(Some(0..usize::MAX), &value, false, None);
                         s.refresh(cx);

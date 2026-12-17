@@ -285,6 +285,11 @@ impl Document {
         }
     }
 
+    #[cfg(target_os = "macos")]
+    pub(super) fn caret_row(&self, byte: usize) -> usize {
+        self.0.borrow().row_at(byte)
+    }
+
     /// Return a real painted endpoint. The clamped IME cursor is unsuitable
     /// here because a selection can extend far past either viewport edge.
     pub(super) fn endpoint(&self, byte: usize, end: bool) -> Option<(Point<Pixels>, Pixels)> {

@@ -126,6 +126,20 @@ func replay() throws {
         try require(boxes[0][0] > boxes[1][0] && boxes[1][0] > boxes[2][0], "RTL order in \(key)")
         result[key] = boxes
     }
+    // The other replay drives arrow keys through GPUI's input handler.
+    // Convert AX control-relative positions to the same window coordinates.
+    let output = URL(fileURLWithPath: args[2])
+    let keyboard = output.deletingLastPathComponent().appendingPathComponent("direction.json")
+    let recording = try JSONSerialization.jsonObject(with: Data(contentsOf: keyboard)) as! [String: Any]
+    let xs = recording["caret_x"] as! [Double]
+    let window = (read(app, "AXWindows") as! [AXUIElement])[0]
+    let inset = try origin(title).x - origin(window).x
+    for (i, rect) in (result["title"] as! [[CGFloat]]).enumerated() {
+        let left = rect[0] + inset
+        try require(abs(left - xs[i + 1]) < 0.01 && abs(left + rect[2] - xs[i]) < 0.01,
+                    "AX edges disagree with keyboard stops at Hebrew letter \(i)")
+    }
+    result["titleInset"] = inset
     try set(title, "AXFocused", kCFBooleanTrue)
     try waitFor("Focus did not reach title") { read(title, "AXFocused") as? Bool == true }
     try select(title, phrase as NSString, NSRange(location: 0, length: 3))
@@ -144,6 +158,10 @@ func replay() throws {
     let both = try relative(bounds(route, wrapped), to: route)
     try require(before[0] > after[0] && before[1] + before[3] == after[1] && both[3] == before[3] + after[3], "Wrapped rows disagree")
     result["wrap"] = ["offset": split, "before": before, "after": after, "bounds": both] as [String: Any]
+    try select(route, note, NSRange(location: split, length: 0))
+    let insertion = try relative(bounds(route, NSRange(location: split, length: 0)), to: route)
+    try require(insertion == [after[0], after[1], 1, after[3]], "Caret on wrong side of soft break")
+    result["wrapCaret"] = insertion
     try select(route, note, wrapped)
     let accent = note.range(of: "e\u{301}")
     try require(read(route, "AXStringForRange", encoded(accent)) as? String == "e\u{301}", "Wrong combining sequence")
@@ -153,14 +171,37 @@ func replay() throws {
     try select(route, note, bottom)
     result["scrolled"] = try hit(route, NSRange(location: note.length - 1, length: 1))
     try require(try bounds(route, NSRange(location: 0, length: 1)).isEmpty, "First row still visible after scroll")
+    try set(route, "AXValue", "one\n" as CFString)
+    try waitFor("Document did not accept a trailing newline") { read(route, "AXValue") as? String == "one\n" }
+    let lastLine = NSRange(location: 4, length: 0)
+    try require(range(read(route, "AXRangeForLine", NSNumber(value: 1))) == lastLine &&
+                read(route, "AXInsertionPointLineNumber") as? Int == 1, "Missing empty final row")
+    let finalCaret = try relative(bounds(route, lastLine), to: route)
+    try require(finalCaret == [after[0], before[1], 1, after[3]], "Trailing caret frame \(finalCaret)")
+    result["trailingCaret"] = finalCaret
+    try set(title, "AXFocused", kCFBooleanTrue)
+    try waitFor("Title lost focus") { read(title, "AXFocused") as? Bool == true }
     let sample = "x🌊e\u{301}Z"
     try set(title, "AXValue", sample as CFString)
     try waitFor("AX replacement failed") { read(title, "AXValue") as? String == sample }
     let emoji = NSRange(location: 1, length: 2)
     try select(title, sample as NSString, emoji)
     result["emoji"] = try hit(title, emoji)
+    try set(title, "AXSelectedText", "y" as CFString)
+    try waitFor("Replacement touched text outside the selected emoji") {
+        read(title, "AXValue") as? String == "xye\u{301}Z" &&
+        range(read(title, "AXSelectedTextRange")) == NSRange(location: 2, length: 0)
+    }
+    result["replacement"] = read(title, "AXValue") as? String
+    try set(title, "AXValue", "" as CFString)
+    try waitFor("Title did not clear") { read(title, "AXValue") as? String == "" }
+    let empty = NSRange(location: 0, length: 0)
+    try require(range(read(title, "AXVisibleCharacterRange")) == empty, "Placeholder appeared as text")
+    let caret = try relative(bounds(title, empty), to: title)
+    try require(caret[0] >= 0 && caret[2] == 1 && caret[3] == 19, "Missing empty field caret \(caret)")
+    result["emptyCaret"] = caret
     try JSONSerialization.data(withJSONObject: result, options: [.sortedKeys, .prettyPrinted])
-        .write(to: URL(fileURLWithPath: args[2]))
+        .write(to: output)
     print("Passed field and document AX bounds, hits, wrap, scroll, UTF-16 editing and secure input")
 }
 

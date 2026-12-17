@@ -21,6 +21,8 @@ typedef struct {
     size_t lineCount;
     const TextCell *cells;
     size_t cellCount;
+    size_t insertionLine;
+    NSRect caret;
 } TextState;
 
 typedef void (*TextAction)(void *, uint8_t, const uint8_t *, size_t, size_t);
@@ -97,6 +99,9 @@ typedef void (*TextAction)(void *, uint8_t, const uint8_t *, size_t, size_t);
     if (line < 0 || line >= self.lines.length / sizeof(NSRange)) return NSMakeRange(NSNotFound, 0);
     return ((const NSRange *)self.lines.bytes)[line];
 }
+- (NSInteger)accessibilityInsertionPointLineNumber {
+    return self.hasText ? self.snapshot.insertionLine : NSNotFound;
+}
 - (NSRange)accessibilityVisibleCharacterRange {
     const TextCell *cells = self.cells.bytes;
     NSUInteger count = self.cells.length / sizeof(TextCell);
@@ -107,8 +112,10 @@ typedef void (*TextAction)(void *, uint8_t, const uint8_t *, size_t, size_t);
 - (NSRect)accessibilityFrameForRange:(NSRange)range {
     if (![self validRange:range] || self.hidden || !self.window) return NSZeroRect;
     const TextCell *cells = self.cells.bytes;
-    NSRect frame = NSZeroRect;
-    for (NSUInteger i = 0; i < self.cells.length / sizeof(TextCell); ++i) {
+    BOOL insertion = range.length == 0 && range.location == self.snapshot.start &&
+        self.snapshot.start == self.snapshot.end;
+    NSRect frame = insertion ? self.snapshot.caret : NSZeroRect;
+    for (NSUInteger i = 0; !insertion && i < self.cells.length / sizeof(TextCell); ++i) {
         TextCell cell = cells[i];
         if (range.length == 0) {
             if (!NSLocationInRange(range.location, cell.range) && range.location != cell.range.location) continue;
@@ -146,6 +153,11 @@ typedef void (*TextAction)(void *, uint8_t, const uint8_t *, size_t, size_t);
 - (void)setAccessibilityValue:(id)value {
     if (!self.hasText || !self.action || self.hidden || ![value isKindOfClass:NSString.class]) return;
     self.action(self.context, 2, (const uint8_t *)[value UTF8String],
+                [value lengthOfBytesUsingEncoding:NSUTF8StringEncoding], 0);
+}
+- (void)setAccessibilitySelectedText:(NSString *)value {
+    if (!self.hasText || !self.action || self.hidden || ![value isKindOfClass:NSString.class]) return;
+    self.action(self.context, 4, (const uint8_t *)value.UTF8String,
                 [value lengthOfBytesUsingEncoding:NSUTF8StringEncoding], 0);
 }
 - (void)setAccessibilitySelectedTextRange:(NSRange)range {

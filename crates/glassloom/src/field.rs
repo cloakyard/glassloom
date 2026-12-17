@@ -637,6 +637,10 @@ where
                             field.editor.select(field.editor.bytes(range));
                             field.refresh(cx);
                         }
+                        Request::ReplaceSelection(value) => {
+                            field.editor.replace_separately(&value);
+                            field.refresh(cx);
+                        }
                         Request::Replace(value) => {
                             field
                                 .editor
