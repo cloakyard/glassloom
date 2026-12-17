@@ -18,6 +18,36 @@ export function touchActivation(opener, signal) {
 // the pen tip owns a direct edit. Preserve native barrel and eraser actions.
 export const auxiliaryPen = event => event.pointerType === "pen" && (event.buttons & (2 | 32));
 
+// Cancelling pointerdown prevents compatibility mouse events, but browsers
+// can still dispatch click on a nested button. A touch can outlive the pen.
+// Listen only on this control, only for the overlapping contact, and keep
+// scrolling, zoom and keyboard activation available.
+function ignorePalm(element, down) {
+  down.preventDefault();
+  const events = new AbortController();
+  const opts = {capture:true,signal:events.signal};
+  const id = down.pointerId, win = element.ownerDocument.defaultView;
+  const clear = () => events.abort();
+  const suppress = e => {
+    if (e.pointerId != null ? e.pointerId !== id : !e.sourceCapabilities?.firesTouchEvents) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (e.type === "click") clear();
+  };
+  element.addEventListener("click",suppress,opts);
+  element.addEventListener("contextmenu",suppress,opts);
+  // A moving row can disappear before release. End the guard even if
+  // the browser retargets the contact outside the original element.
+  win.addEventListener("blur",clear,{signal:events.signal});
+  for (const type of ["pointerdown","pointercancel"]) win.addEventListener(type,e => {
+    if (e.pointerId === id) clear();
+  },opts);
+  win.addEventListener("pointerup",e => {
+    // A drag or a suppressed native click may leave no activation to consume.
+    if (e.pointerId === id) setTimeout(clear,500);
+  },opts);
+}
+
 // Custom captures (such as a virtualized table viewport) share the same
 // interruption policy. The caller aborts options.signal on release.
 export function watchContact(element,event,options,interrupt) {
@@ -28,7 +58,7 @@ export function watchContact(element,event,options,interrupt) {
     // A resting finger over this pen stroke must not steal the preview.
     // Leave unrelated controls, page scrolling and pinch zoom alone.
     if (pen && e.pointerType === "touch" && e.composedPath().includes(element)) {
-      e.preventDefault();
+      ignorePalm(element,e);
       return;
     }
     interrupt();

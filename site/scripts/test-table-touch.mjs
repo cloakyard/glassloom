@@ -170,6 +170,28 @@ export async function checkTableTouch(browser) {
         assert.equal(await order(),expanded);
         assert.deepEqual(await requests(),[]);
       }
+      // A palm can land directly on a disclosure button. Chromium still
+      // emits a click when only pointerdown was prevented.
+      const toggle = await disclosure.boundingBox();
+      const overButton = {x:Math.round(toggle.x+20),y:Math.round(toggle.y+20)};
+      for (const late of [false,true]) {
+        await pen("mousePressed",origin);
+        await pen("mouseMoved",down);
+        await line.waitFor();
+        await send("touchStart",overButton);
+        if (!late) await send("touchEnd");
+        assert(await line.isVisible(),"An incidental touch interrupted the pen");
+        await page.keyboard.press("Escape");
+        await pen("mouseReleased",down);
+        if (late) await send("touchEnd");
+        assert.equal(await order(),expanded,"An incidental touch collapsed the branch");
+        assert.deepEqual(await requests(),[]);
+      }
+      await disclosure.tap();
+      assert.equal(await row(14).count(),0);
+      await disclosure.tap();
+      assert.equal(await order(),expanded);
+      result.penDisclosure = {fingerFirst:true,penFirst:true,freshTap:true};
       // Drop one entire branch with the pen while a second finger rests
       // inside the table, then move the other row back ahead of the branch.
       await pen("mousePressed",origin);
