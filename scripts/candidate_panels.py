@@ -14,8 +14,10 @@ def adjacent(anchor, panel, scale):
     assert min(width, height, w, h) > 0
     vertical = max(top - (y + height), y - (top + h))
     horizontal = max(left - (x + width), x - (left + w), 0)
+    # Only the anchor belongs to our window. The IME can keep its own
+    # scale, as Fcitx does with a 34-pixel popup across all four X11 DPIs.
     return (-6 * scale <= vertical <= 24 * scale and horizontal <= 16 * scale
-            and w >= 60 * scale and h >= 18 * scale)
+            and w >= 60 and h >= 18)
 
 
 def verify(report):

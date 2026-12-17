@@ -8,6 +8,8 @@ import sys
 import numpy as np
 from PIL import Image
 
+from candidate_panels import adjacent
+
 ROOT = Path(__file__).resolve().parents[1] / "evidence/interaction/edit/linux"
 TITLE = "A אבג B"
 NOTE = TITLE + "\n" + "Wind " * 15 + "end\ne\u0301cho\nNorth\nSouth"
@@ -41,6 +43,8 @@ def panel_error(folder, scale, row, expected_y):
     underline = max(spans, key=lambda r: r[1] - r[0])
     assert tuple(underline) == (first, end), (path, underline, boxes)
 
+    anchor = [left + first, top + y, end - first, h]
+    assert adjacent(anchor, row["candidate"], scale), (path, anchor, row["candidate"])
     x, popup_y, w, ph = row["candidate"]
     x -= left
     popup_y -= top
