@@ -50,6 +50,30 @@
             "Inspector width 172 pixels"
           ]
         },
+        "readWidth": {
+          "target": "172",
+          "utterances": [
+            "Inspector width (px) spin button 172 required."
+          ]
+        },
+        "increment": {
+          "target": "173",
+          "utterances": [
+            "173"
+          ]
+        },
+        "decrement": {
+          "target": "172",
+          "utterances": [
+            "172"
+          ]
+        },
+        "returnToDivider": {
+          "target": "Resize inspector",
+          "utterances": [
+            "vertical splitter Resize inspector."
+          ]
+        },
         "compact": {
           "target": "Done",
           "utterances": [
@@ -139,6 +163,30 @@
             "Inspector width 172 pixels"
           ]
         },
+        "readWidth": {
+          "target": "172",
+          "utterances": [
+            "Inspector width (px) spin button 172 required."
+          ]
+        },
+        "increment": {
+          "target": "173",
+          "utterances": [
+            "173"
+          ]
+        },
+        "decrement": {
+          "target": "172",
+          "utterances": [
+            "172"
+          ]
+        },
+        "returnToDivider": {
+          "target": "Resize inspector",
+          "utterances": [
+            "vertical splitter Resize inspector."
+          ]
+        },
         "compact": {
           "target": "Done",
           "utterances": [
@@ -221,6 +269,30 @@
             "vertical splitter"
           ],
           "sizes": []
+        },
+        "readWidth": {
+          "target": "172",
+          "utterances": [
+            "Inspector width (px) entry 172 selected required."
+          ]
+        },
+        "increment": {
+          "target": "173",
+          "utterances": [
+            "173"
+          ]
+        },
+        "decrement": {
+          "target": "172",
+          "utterances": [
+            "172"
+          ]
+        },
+        "returnToDivider": {
+          "target": "Resize inspector",
+          "utterances": [
+            "vertical splitter Resize inspector."
+          ]
         },
         "compact": {
           "target": "Done",

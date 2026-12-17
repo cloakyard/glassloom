@@ -239,8 +239,19 @@ async function replay(engine, dir) {
       }
       if (name === "empty") assert.doesNotMatch(text, /Shift\+F10/, "Empty list offered row commands");
       if (almanac && name === "choose" && text.includes("not pressed")) return [];
+      if (inspector && /^\d+$/.test(label)) {
+        // Count the number itself, independent of the role and selection
+        // phrases. The key name by itself cannot satisfy this check.
+        return (text.match(/\b\d+(?:\.\d+)?\b/g) ?? []).map(number => {
+          assert.equal(number, label, engine.name() + " stale width on " + name);
+          return text;
+        });
+      }
       return text.includes(label) ? [text] : [];
     });
+    if (inspector && /^\d+$/.test(label)) {
+      assert.equal(matches.length, 1, engine.name() + " " + name + " " + JSON.stringify(matches));
+    }
     steps[name] = {target: label, utterances: [...new Set(matches)]};
     if (landmarks.length) steps[name].landmarks = landmarks;
     if ((waypoints || inspector) && details.ranges[name]) {

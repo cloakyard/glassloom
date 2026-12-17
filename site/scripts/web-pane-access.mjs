@@ -159,7 +159,18 @@ export async function checkInspectorAccess(context) {
     ranges[name] = await focusedSeparator(divider);
     assert.equal(ranges[name].current, width);
   }
+  // A request for the exact size should read the actual selection, even
+  // if the engine only spoke the orientation for a separator change.
+  const field = page.locator("#inspector-width");
+  for (const [name, key, value] of [["readWidth","Return",172], ["increment","Up",173], ["decrement","Down",172]]) {
+    await step(name, key, "#inspector-width", String(value));
+    assert.equal(await field.inputValue(), String(value));
+    assert.equal(await divider.getAttribute("aria-valuenow"), String(value));
+    assert.equal((await page.locator("#panel").boundingBox()).width, value);
+  }
+  await step("returnToDivider", "Escape", "#divider", "Resize inspector");
   await step("compact", () => layout.evaluate(el => el.style.width = "320px"), "#done", "Done");
+  assert(await field.isDisabled());
   assert(await page.locator("#frame").isHidden());
   assert(await divider.isHidden());
   await step("dismiss", "Escape", "#details", "Details");
