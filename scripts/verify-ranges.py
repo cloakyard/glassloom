@@ -121,6 +121,34 @@ def verify_touch(folder):
     return len(nodes)
 
 
+def verify_pen(folder):
+    nodes = json.loads((folder / "ranges.json").read_text())
+    report = json.loads((folder / "pen.json").read_text())
+    log = (folder / "app.log").read_text().splitlines()
+    samples = [line.split() for line in log if line.startswith("pen ")]
+    assert samples == report["samples"] and report["source"] == "InjectSyntheticPointerInput"
+    # A late UP can obscure an incorrect commit followed by rollback.
+    # Require the original value and editing callback before the first lift.
+    lift = next(i for i, line in enumerate(log) if line.startswith("pen Ended "))
+    assert log.index("slider 80") < log.index("slider 50") < log.index("edit false") < lift
+    _, _, pointer, message = next(s for s in reversed(samples) if s[1] == "Ended")
+    cancelled = bool((int(pointer) | int(message)) & 0x8000)
+    assert report["cancelled_up"] == cancelled
+    stages = {"hover": 50, "preview": 80, "cancel": 50, "late-up": 50, "tap": 55,
+              "keyboard": 60, "mouse": 55, "double-scale": 20, "before-up": 80}
+    stages["flagged-up" if cancelled else "ordinary-up"] = 20 if cancelled else 80
+    assert list(stages) == list(nodes) == report["stages"]
+    for stage, value in stages.items():
+        focus = None if stage == "hover" else SLIDER
+        scale = 2 if stage in ("double-scale", "before-up", "ordinary-up", "flagged-up") else 1
+        check_nodes(stage, nodes[stage], scale, (value, focus, ()), windows=True)
+    callbacks = [line for line in log if line.startswith(("edit ", "slider ", "stepper "))]
+    assert callbacks == report["events"]
+    assert callbacks.count("stepper 55") == 2
+    assert callbacks.count("edit true") == callbacks.count("edit false") == 3
+    return len(nodes)
+
+
 def verify(folder, *, x11_scale=None, dark=False):
     windows = x11_scale is None
     nodes = json.loads((folder / "ranges.json").read_text())
@@ -186,6 +214,8 @@ if __name__ == "__main__":
     if args.windows or args.check_recorded:
         windows = args.windows or ROOT / "windows"
         print("UI Automation touch", verify_touch(windows / "touch"), "observations")
+        if args.check_recorded or (windows / "pen").is_dir():
+            print("UI Automation pen", verify_pen(windows / "pen"), "observations")
         runs.extend((windows / theme, dict(dark=theme == "dark"))
                     for theme in ("light", "dark"))
     if args.x11 or args.check_recorded:

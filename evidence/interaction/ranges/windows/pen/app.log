@@ -1,0 +1,27 @@
+scale 1
+pen Moved 155651 24579
+pen Started 90134 24598
+pen Moved 155670 24598
+edit true
+slider 80
+slider 50
+edit false
+pen Ended 286720 24576
+pen Started 90135 24599
+pen Ended 286720 24576
+stepper 55
+slider 60
+stepper 55
+scale 2
+pen Started 90135 24599
+pen Moved 155670 24598
+edit true
+slider 20
+pen Ended 286720 24576
+edit false
+pen Started 90135 24599
+pen Moved 155670 24598
+edit true
+slider 80
+pen Ended 286720 24576
+edit false

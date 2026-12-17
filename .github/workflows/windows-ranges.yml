@@ -110,10 +110,10 @@ jobs:
             run = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID"
           } | ConvertTo-Json | Set-Content target/ranges/environment.json
           python ports/windows/ranges.py target/debug/examples/ranges.exe target/ranges
-      - name: Compare UI Automation, callback history and rendered pixels
-        run: python scripts/verify-ranges.py --windows target/ranges
       - name: Replay pen hover, cancellation, keyboard handoff and scale changes
         run: python ports/windows/ranges_pen.py target/debug/examples/ranges.exe target/ranges/pen
+      - name: Compare UI Automation, callback history and rendered pixels
+        run: python scripts/verify-ranges.py --windows target/ranges
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
