@@ -1,0 +1,169 @@
+// Optional, linked only into the input method study. Unlike TextInput.m this
+// drives Apple's input method with key events and observes the WindowServer.
+#import <AppKit/AppKit.h>
+#import <Carbon/Carbon.h>
+
+static NSString *const pinyin = @"com.apple.inputmethod.SCIM.ITABC";
+static TISInputSourceRef previous, enabled;
+static NSMutableArray *samples;
+static NSView *field;
+static NSString *original;
+static NSSet *before;
+static NSMutableDictionary *sample;
+static pid_t target;
+
+static NSString *identifier(TISInputSourceRef source) {
+    return source ? (__bridge NSString *)TISGetInputSourceProperty(source, kTISPropertyInputSourceID) : nil;
+}
+
+static NSString *currentSource(void) {
+    TISInputSourceRef current = TISCopyCurrentKeyboardInputSource();
+    NSString *name = identifier(current);
+    if (current) CFRelease(current);
+    return name;
+}
+
+static void finish(NSString *status, NSString *reason) {
+    if (previous) {
+        OSStatus restored = TISSelectInputSource(previous);
+        if (restored || ![currentSource() isEqual:identifier(previous)]) {
+            status = @"failed";
+            reason = @"Could not restore the original input source";
+        } else if (enabled && TISDisableInputSource(enabled)) {
+            status = @"failed";
+            reason = @"Could not disable the temporary source";
+        }
+    }
+    NSDictionary *result = @{@"source":pinyin, @"status":status, @"reason":reason, @"samples":samples};
+    NSData *data = [NSJSONSerialization dataWithJSONObject:result options:0 error:nil];
+    printf("panels %s\n", [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding].UTF8String);
+    fflush(stdout);
+    exit([status isEqual:@"failed"] ? 1 : 0);
+}
+
+static void activateSource(void) {
+    if ([currentSource() isEqual:pinyin]) return;
+    // A local run only uses an already selected source. Only an ephemeral
+    // GitHub-hosted Mac may temporarily enable the bundled Pinyin mode.
+    if (![NSProcessInfo.processInfo.environment[@"GLASSLOOM_RUNNER_ENVIRONMENT"] isEqual:@"github-hosted"])
+        finish(@"unavailable", @"Select Pinyin - Simplified before this local study");
+    NSDictionary *filter = @{(__bridge NSString *)kTISPropertyInputSourceID:pinyin};
+    NSArray *modes = CFBridgingRelease(TISCreateInputSourceList((__bridge CFDictionaryRef)filter, true));
+    if (!modes.count) finish(@"unavailable", @"Apple Pinyin mode is not installed");
+    previous = TISCopyCurrentKeyboardInputSource();
+    if (!previous) finish(@"unavailable", @"Missing original input source");
+    TISInputSourceRef mode = (__bridge TISInputSourceRef)modes.firstObject;
+    if (!CFBooleanGetValue(TISGetInputSourceProperty(mode, kTISPropertyInputSourceIsEnabled))) {
+        OSStatus status = TISEnableInputSource(mode);
+        if (status) finish(@"unavailable", [NSString stringWithFormat:@"Enable failed (%d)", (int)status]);
+        enabled = (TISInputSourceRef)CFRetain(mode);
+    }
+    OSStatus status = TISSelectInputSource(mode);
+    if (status) finish(@"unavailable", [NSString stringWithFormat:@"Select failed (%d)", (int)status]);
+}
+
+static NSArray *box(CGRect r) {
+    return @[@(r.origin.x), @(r.origin.y), @(r.size.width), @(r.size.height)];
+}
+
+static NSDictionary *visible(void) {
+    NSArray *windows = CFBridgingRelease(CGWindowListCopyWindowInfo(
+        kCGWindowListOptionOnScreenOnly | kCGWindowListExcludeDesktopElements, kCGNullWindowID));
+    NSMutableDictionary *result = [NSMutableDictionary dictionary];
+    for (NSDictionary *item in windows) {
+        pid_t pid = [item[(__bridge NSString *)kCGWindowOwnerPID] intValue];
+        if (pid == target || [item[(__bridge NSString *)kCGWindowAlpha] doubleValue] <= 0) continue;
+        CGRect rect;
+        if (!CGRectMakeWithDictionaryRepresentation((__bridge CFDictionaryRef)item[(__bridge NSString *)kCGWindowBounds], &rect)
+            || rect.size.width < 60 || rect.size.height < 18) continue;
+        // Window IDs are used only to identify appearance and dismissal.
+        // No screenshots or window titles from other apps are collected.
+        NSNumber *number = item[(__bridge NSString *)kCGWindowNumber];
+        result[number] = @{@"bounds":box(rect), @"owner":@(pid)};
+    }
+    return result;
+}
+
+static void key(CGKeyCode code) {
+    if (!NSApp.active || !NSApp.keyWindow || ![field isAccessibilityFocused] ||
+        ![currentSource() isEqual:pinyin]) finish(@"failed", @"Lost focus or input source");
+    for (int down = 1; down >= 0; down--) {
+        CGEventRef event = CGEventCreateKeyboardEvent(NULL, code, down);
+        CGEventSetFlags(event, 0);
+        CGEventPostToPid(target, event);
+        CFRelease(event);
+    }
+}
+
+static void advancePanel(int trial, int step) {
+    NSView *client = (NSView *)NSApp.keyWindow.firstResponder;
+    id<NSTextInputClient> input = (id)client;
+    NSString *label = trial ? @"Route" : @"Trail name";
+    NSUInteger start = trial ? 13 : 3;
+    static const CGKeyCode keys[] = {kVK_ANSI_Z,kVK_ANSI_H,kVK_ANSI_O,kVK_ANSI_N,kVK_ANSI_G,kVK_ANSI_G,kVK_ANSI_U,kVK_ANSI_O};
+    static NSDictionary *opened;
+    int delay = 130;
+    if (step == 0) {
+        field = nil;
+        for (NSView *child in client.subviews)
+            if (child.isAccessibilityElement && [child.accessibilityLabel isEqual:label]) field = child;
+        if (!field) finish(@"failed", @"Missing text control");
+        original = [field.accessibilityValue copy];
+        [field setAccessibilityFocused:YES];
+    } else if (step == 1) {
+        [field setAccessibilitySelectedTextRange:NSMakeRange(start, 1)];
+        if (!trial) activateSource();
+        delay = 1200;
+    } else if (step >= 2 && step < 10) {
+        if (step == 2) {
+            if (!NSEqualRanges(input.selectedRange, NSMakeRange(start, 1)))
+                finish(@"failed", @"Wrong initial selection");
+            before = [NSSet setWithArray:visible().allKeys];
+            sample = [@{@"field":label, @"start":@(start)} mutableCopy];
+            [samples addObject:sample];
+        }
+        key(keys[step - 2]);
+        if (step == 2 || step == 9) delay = 800;
+    } else if (step == 10) {
+        NSRange mark = input.markedRange;
+        if (!input.hasMarkedText || mark.location != start || !mark.length)
+            finish(@"failed", @"Apple Pinyin did not mark the requested range");
+        sample[@"mark"] = [field accessibilityStringForRange:mark];
+        NSRect anchor = [field accessibilityFrameForRange:mark];
+        // Convert AppKit's bottom-left origin to WindowServer coordinates.
+        anchor.origin.y = NSMaxY(NSScreen.screens.firstObject.frame) - NSMaxY(anchor);
+        sample[@"anchor"] = box(anchor);
+        opened = visible();
+        key(kVK_Space);
+        delay = 900;
+    } else {
+        NSDictionary *after = visible();
+        NSMutableArray *panels = [NSMutableArray array];
+        for (NSNumber *number in opened) {
+            if ([before containsObject:number] || after[number]) continue;
+            NSDictionary *window = opened[number];
+            NSString *owner = [NSRunningApplication runningApplicationWithProcessIdentifier:
+                [window[@"owner"] intValue]].bundleIdentifier;
+            if (![owner hasPrefix:@"com.apple."]) continue;
+            [panels addObject:@{@"bounds":window[@"bounds"], @"owner":owner}];
+        }
+        sample[@"windows"] = panels;
+        sample[@"committed"] = @(!input.hasMarkedText && [field.accessibilityValue isEqual:
+            [original stringByReplacingCharactersInRange:NSMakeRange(start, 1) withString:@"中国"]]);
+        if (![sample[@"committed"] boolValue]) finish(@"failed", @"Candidate did not replace selection");
+        if (trial) finish(@"measured", @"");
+        advancePanel(1, 0);
+        return;
+    }
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_MSEC * delay), dispatch_get_main_queue(),
+                   ^{ advancePanel(trial, step + 1); });
+}
+
+__attribute__((constructor)) static void installCandidateReplay(void) {
+    if (!getenv("GLASSLOOM_APPKIT_PINYIN")) return;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 2 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+        samples = [NSMutableArray array];
+        target = NSProcessInfo.processInfo.processIdentifier;
+        advancePanel(0, 0);
+    });
+}

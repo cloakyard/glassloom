@@ -28,6 +28,9 @@ on:
       - 'reference/interaction/SplitAX.swift'
       - 'reference/interaction/TextAX.swift'
       - 'reference/interaction/TextInput.m'
+      - 'reference/interaction/TextCandidates.m'
+      - 'scripts/candidate_panels.py'
+      - 'scripts/compare-edit-pinyin'
       - 'scripts/compare-edit-appkit'
       - 'patches/gpui-0.2.2-mac-text-input.patch'
       - 'crates/glassloom/build.rs'
@@ -72,6 +75,11 @@ jobs:
       - name: Compare AppKit text input ranges and screen coordinates with Accessibility
         if: ${{ !cancelled() }}
         run: scripts/compare-edit-appkit
+      - name: Observe the Apple Pinyin candidate window and its dismissal
+        if: ${{ !cancelled() }}
+        env:
+          GLASSLOOM_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: scripts/compare-edit-pinyin
       - name: Drive nested dividers and the inspector from a separate accessibility client
         if: ${{ !cancelled() }}
         run: scripts/compare-split-access
