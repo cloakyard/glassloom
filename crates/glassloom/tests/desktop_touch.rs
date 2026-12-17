@@ -381,3 +381,75 @@ fn native_sample_time_survives_delayed_dispatch_and_tick_rollover() {
     tracker.advance(ms(1), [100., 0.]);
     assert!(tracker.release(ms(2), frame).is_none());
 }
+
+#[test]
+fn pen_replaces_finger_preview_ignores_palm_and_tracks_small_motion() {
+    let contacts = Contacts::default();
+    let mut actions = vec![];
+    let mut emit = |a| {
+        let accept = matches!(a, Drag(Started, ..));
+        actions.push(event(a));
+        accept
+    };
+    let a = [10., 10.];
+    let b = [26., 10.];
+    let c = [30., 10.];
+    contacts.input(1, Started, a, &mut emit);
+    contacts.input(1, Moved, b, &mut emit);
+    contacts.pen_input(2, Started, b, &mut emit);
+    contacts.input(1, Ended, b, &mut emit);
+    contacts.input(3, Started, a, &mut emit);
+    contacts.pen_input(2, Moved, c, &mut emit);
+    contacts.input(3, Cancelled, a, &mut emit);
+    contacts.pen_input(2, Ended, c, &mut emit);
+    contacts.input(3, Ended, a, &mut emit);
+    // Identical travel stays within a finger's tap tolerance.
+    contacts.input(1, Started, b, &mut emit);
+    contacts.input(1, Ended, c, &mut emit);
+    assert_eq!(
+        actions,
+        [
+            Drag(Started, a, a),
+            Drag(Started, a, b),
+            Drag(Moved, a, b),
+            Drag(Cancelled, a, b),
+            Drag(Started, b, b),
+            Drag(Started, b, c),
+            Drag(Moved, b, c),
+            Drag(Ended, b, c),
+            Drag(Started, b, b),
+            Tap(b, c)
+        ]
+    );
+}
+
+#[test]
+fn pen_capture_loss_during_dispatch_revokes_the_stroke_before_a_reused_id() {
+    let contacts = Contacts::default();
+    let at = [22., 18.];
+    let mut actions = vec![];
+    contacts.pen_input(7, Started, at, |action| {
+        if matches!(action, Begin(..)) {
+            contacts.input(7, Cancelled, at, |_| panic!("re-entered platform callback"));
+        }
+        actions.push(event(action));
+        true
+    });
+    assert!(!contacts.contains(7));
+    contacts.pen_input(7, Ended, at, |_| panic!("stale lift"));
+    for phase in [Started, Ended] {
+        contacts.pen_input(7, phase, at, |action| {
+            actions.push(event(action));
+            false
+        });
+    }
+    assert_eq!(
+        actions,
+        [
+            Drag(Started, at, at),
+            Drag(Cancelled, at, at),
+            Drag(Started, at, at),
+            Tap(at, at)
+        ]
+    );
+}

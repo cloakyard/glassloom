@@ -1,4 +1,4 @@
-//! Translate only direct touchscreen contacts. Consuming their WM_POINTER
+//! Translate direct finger and pen-tip contacts. Consuming their WM_POINTER
 //! sequence prevents DefWindowProc from also promoting it to mouse clicks.
 use super::{
     touch::{Action, Phase},
@@ -11,7 +11,10 @@ use windows::Win32::{
     UI::{
         Input::{
             KeyboardAndMouse::GetCapture,
-            Pointer::{GetPointerInfo, POINTER_FLAG_CANCELED, POINTER_INFO},
+            Pointer::{
+                GetPointerInfo, GetPointerPenInfo, POINTER_FLAG_CANCELED, POINTER_INFO,
+                POINTER_PEN_INFO,
+            },
         },
         WindowsAndMessaging::*,
     },
@@ -48,7 +51,23 @@ impl WindowsWindowInner {
             }
             return false;
         }
-        if info.pointerType != PT_TOUCH {
+        let pen = info.pointerType == PT_PEN;
+        if pen && phase == Phase::Started {
+            // Pick a route once per stroke. The OS still owns barrel-button
+            // clicks and inverted/eraser tools, including their releases.
+            let mut detail = POINTER_PEN_INFO::default();
+            if unsafe { GetPointerPenInfo(id, &mut detail) }.is_err()
+                || detail.penFlags != PEN_FLAG_NONE
+            {
+                self.touch.cancel(emit);
+                return false;
+            }
+        } else if pen {
+            // Hover must never cancel a live touch or start a new gesture.
+            if !self.touch.contains(id) {
+                return false;
+            }
+        } else if info.pointerType != PT_TOUCH {
             if msg == WM_POINTERDOWN {
                 self.touch.cancel(emit);
             }
@@ -69,8 +88,12 @@ impl WindowsWindowInner {
         let scale = self.state.borrow().scale_factor;
         let at = [client.x as f32 / scale, client.y as f32 / scale];
         let sample_time = Duration::from_millis(info.dwTime.into());
-        self.touch
-            .input(id, phase, at, |action| self.emit_touch(action, sample_time));
+        let send = |action| self.emit_touch(action, sample_time);
+        if pen {
+            self.touch.pen_input(id, phase, at, send);
+        } else {
+            self.touch.input(id, phase, at, send);
+        }
         true
     }
 

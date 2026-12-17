@@ -1,7 +1,7 @@
 //! One direct-touch gesture per window. Keep native units and pointer promotion
 //! outside the recognizer so its entire input sequence can run on any host.
 use std::{
-    cell::RefCell,
+    cell::{Cell, RefCell},
     collections::VecDeque,
     sync::{
         Arc, Weak,
@@ -43,21 +43,47 @@ pub(super) enum Action {
 pub(super) struct Contacts {
     // After a second finger interrupts an edit, wait until *both* lift.
     ids: RefCell<Vec<u32>>,
+    // A pen stroke takes precedence over a resting palm. Keep its identity
+    // separate so no later finger update can finish the pen's edit.
+    pen: Cell<Option<u32>>,
     gesture: RefCell<Option<Gesture>>,
-    pending: RefCell<VecDeque<(Phase, Position)>>,
+    pending: RefCell<VecDeque<(Phase, Position, f32)>>,
 }
 
 impl Contacts {
     #[cfg(any(target_os = "windows", test))]
     pub(super) fn contains(&self, id: u32) -> bool {
-        self.ids.borrow().contains(&id)
+        self.pen.get() == Some(id) || self.ids.borrow().contains(&id)
     }
 
     pub(super) fn cancel(&self, emit: impl FnMut(Action) -> bool) {
-        if !self.ids.borrow().is_empty() {
+        if self.pen.take().is_some() || !self.ids.borrow().is_empty() {
             self.ids.borrow_mut().clear();
-            self.dispatch(Phase::Cancelled, [0.; 2], emit);
+            self.dispatch(Phase::Cancelled, [0.; 2], 0., emit);
         }
+    }
+
+    #[cfg(any(target_os = "windows", test))]
+    pub(super) fn pen_input(
+        &self,
+        id: u32,
+        phase: Phase,
+        at: Position,
+        mut emit: impl FnMut(Action) -> bool,
+    ) {
+        match phase {
+            Phase::Started if self.pen.get() != Some(id) => {
+                self.cancel(&mut emit);
+                self.pen.set(Some(id));
+            }
+            Phase::Started => return,
+            _ if self.pen.get() != Some(id) => return,
+            Phase::Ended | Phase::Cancelled => self.pen.set(None),
+            Phase::Moved => {}
+        }
+        // Two logical pixels filter tip jitter without forcing a precise
+        // pointer to travel a full finger's slop before starting a drag.
+        self.dispatch(phase, at, 2., emit);
     }
 
     pub(super) fn input(
@@ -67,6 +93,13 @@ impl Contacts {
         at: Position,
         emit: impl FnMut(Action) -> bool,
     ) {
+        if let Some(tip) = self.pen.get() {
+            // Capture loss is reported with only an ID, without device info.
+            if phase == Phase::Cancelled && tip == id {
+                self.cancel(emit);
+            }
+            return;
+        }
         let mut ids = self.ids.borrow_mut();
         let phase = match phase {
             Phase::Started => {
@@ -91,18 +124,24 @@ impl Contacts {
             }
         };
         drop(ids);
-        self.dispatch(phase, at, emit);
+        self.dispatch(phase, at, 8., emit);
     }
 
-    fn dispatch(&self, phase: Phase, at: Position, mut emit: impl FnMut(Action) -> bool) {
+    fn dispatch(
+        &self,
+        phase: Phase,
+        at: Position,
+        slop: f32,
+        mut emit: impl FnMut(Action) -> bool,
+    ) {
         // A GPUI listener can synchronously change focus or capture. Complete
         // the current dispatch and restore its input callback before cancelling.
         let Ok(mut gesture) = self.gesture.try_borrow_mut() else {
-            self.pending.borrow_mut().push_back((phase, at));
+            self.pending.borrow_mut().push_back((phase, at, slop));
             return;
         };
-        let mut next = Some((phase, at));
-        while let Some((phase, at)) = next {
+        let mut next = Some((phase, at, slop));
+        while let Some((phase, at, slop)) = next {
             match phase {
                 Phase::Started => {
                     // Like Linux GPUI, let a modal surface own this contact
@@ -114,6 +153,7 @@ impl Contacts {
                         Mode::Pending(claimed)
                     };
                     *gesture = Some(Gesture {
+                        slop,
                         origin: at,
                         last: at,
                         mode,
@@ -160,6 +200,7 @@ enum Mode {
 }
 
 struct Gesture {
+    slop: f32,
     origin: Position,
     last: Position,
     mode: Mode,
@@ -179,7 +220,7 @@ impl Gesture {
                 emit(Action::Hold(Phase::Moved, self.origin, at));
                 return;
             }
-            if dx.hypot(dy) <= 8. {
+            if dx.hypot(dy) <= self.slop {
                 return;
             }
             self.mode = if emit(Action::Drag(Phase::Started, self.origin, at)) {
