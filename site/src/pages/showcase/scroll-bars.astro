@@ -48,7 +48,7 @@ import "../../../../ports/web/layout.css";
       <span id="renderer"></span>
     </div>
     <p>The soft edge grows denser as rows slide behind the bar. The hard edge has a distinct boundary. Hidden leaves the controls in place.</p>
-    <p>Drag the inspector divider or focus it and use Left and Right. Home and End set its minimum and maximum widths. Escape cancels a drag or closes Details.</p>
+    <p>Drag the inspector divider or focus it and use Left and Right. Home and End set its minimum and maximum widths. On narrow screens Details fills the palette. Choose Done to return. Escape cancels a drag or closes Details.</p>
     <div class="air-page-actions">
       <a href="/showcase/studies/#scroll-bars">Desktop recordings</a>
       <a href="/source/web-scroll-bars.txt">Browser measurements</a>
@@ -141,7 +141,7 @@ import "../../../../ports/web/layout.css";
   const slider = mountTouchSlider(strength);
   const storage = panePreferences("inspector", {width: dimension(164, 280)});
   const inspector = mountInspector(layout, {width: storage.initial?.width ?? 200, opener: get("details"), panel: get("panel"), divider: get("divider"),
-    done: get("done"), onChange: surface.invalidate, onResize: () => remember()});
+    done: get("done"), replaceOnCompact: frame, onChange: surface.invalidate, onResize: () => remember()});
   const remember = rememberPanes(storage, () => ({width: inspector.preferred}));
   const goTop = () => picker.reader.scrollTo(items[0].id, "start");
   get("top").addEventListener("click", goTop);
@@ -179,7 +179,7 @@ import "../../../../ports/web/layout.css";
   #study { max-width: 720px; margin: auto; font-size: var(--air-text-body); color: var(--air-ink); overflow-wrap: anywhere; padding-bottom: 64px; }
   #layout { isolation: isolate; background: var(--air-surface); box-shadow: 0 0 0 1px var(--air-line); }
   #frame { position: relative; height: 400px; overflow: hidden; isolation: isolate; }
-  #layout[data-stacked] #frame { flex: none; }
+  #layout[data-gl-inspector-only] #panel { min-height: 400px; }
   #samples, canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   canvas { z-index: -1; pointer-events: none; }
   #samples { scrollbar-width: none; }

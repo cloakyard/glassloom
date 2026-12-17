@@ -252,23 +252,40 @@ export function mountSplitView(root, {compactBelow = 520, onChange = () => {}} =
 }
 
 // A trailing inspector remembers its preferred width across dismissal and
-// temporary limits. Below the two minima, move it below the content.
+// temporary limits. A host can provide the main pane to replace in compact
+// mode. Otherwise the inspector stacks below the content.
 export function mountInspector(root, {opener, panel, divider, done, min = 164, width = 200, max = 280,
-  contentMin = 160, step = 8, initialFocus = done, restoreFocus = () => opener,
+  contentMin = 160, step = 8, replaceOnCompact = null, initialFocus = done, restoreFocus = () => opener,
   onChange = () => {}, onResize = () => {}}) {
   if (!panel.id || ![min, width, max, contentMin, step].every(n => Number.isFinite(n) && n > 0)
       || min > width || width > max) throw new RangeError("Expected a panel id and valid inspector dimensions");
+  if (replaceOnCompact !== null && (replaceOnCompact.parentElement !== root || replaceOnCompact === panel ||
+      replaceOnCompact.contains(panel))) throw new TypeError("Expected the main pane alongside the inspector");
   const events = new AbortController();
   const options = {signal: events.signal};
+  let concealed = false;
   let preferred = width, draft = width, shown = false, current = width, limit = max;
   function layout() {
     const space = root.clientWidth;
     const compact = space < contentMin + min;
     limit = Math.max(min, Math.min(max, space - contentMin));
     current = Math.min(limit, draft);
-    root.toggleAttribute("data-stacked", compact);
+    const replace = shown && compact && replaceOnCompact !== null;
+    const active = root.getRootNode().activeElement;
+    const losingFocus = active === divider || (replace && replaceOnCompact.contains(active));
+    root.toggleAttribute("data-stacked", compact && !replaceOnCompact);
+    root.toggleAttribute("data-gl-inspector-only", replace);
     panel.style.width = compact ? "100%" : current + "px";
-    if (compact && divider === root.getRootNode().activeElement) done.focus();
+    // Move focus before either the separator or the opener is hidden.
+    // Preserve other focused controls, including fields inside the inspector.
+    if (shown && compact && losingFocus) initialFocus.focus();
+    if (replace && !replaceOnCompact.hidden) {
+      replaceOnCompact.hidden = true;
+      concealed = true;
+    } else if (!replace && concealed) {
+      replaceOnCompact.hidden = false;
+      concealed = false;
+    }
     divider.hidden = compact;
     divider.setAttribute("aria-valuenow", String(current));
     divider.setAttribute("aria-valuemax", String(limit));
@@ -284,7 +301,7 @@ export function mountInspector(root, {opener, panel, divider, done, min = 164, w
     (open ? initialFocus : restoreFocus()).focus();
   }
   let frame = 0, rollingBack = false;
-  const cancel = bindDivider(divider, {pane: panel, trailing: true, min, step, signal: events.signal,
+  const cancel = bindDivider(divider, {pane: panel, container: root, trailing: true, min, step, signal: events.signal,
     range() {
       // Input can arrive between a resize notification and the next paint.
       // Measure the new limits before applying that input.
@@ -343,6 +360,7 @@ export function mountInspector(root, {opener, panel, divider, done, min = 164, w
       observer.disconnect();
       cancelAnimationFrame(frame);
       root.removeAttribute("data-stacked");
+      root.removeAttribute("data-gl-inspector-only");
       panel.style.width = "";
       opener.removeAttribute("aria-expanded");
       opener.removeAttribute("aria-controls");

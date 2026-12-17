@@ -324,7 +324,11 @@ async function checkShell(page, route, width, textSize) {
       await page.locator("#details").click();
       assert(await page.locator("#panel").isVisible());
       assert(await page.locator("#done").evaluate(el => el === document.activeElement));
-      if (width <= 320) await page.locator("#layout[data-stacked]").waitFor();
+      if (width <= 320) {
+        await page.locator("#layout[data-gl-inspector-only]").waitFor();
+        assert(await page.locator("#frame").isHidden());
+        assert.equal(await page.getByRole("separator", {name:"Resize inspector"}).count(), 0);
+      }
       for (const selector of ["#layout", "#panel .content"]) {
         assert(await page.locator(selector).evaluate(el => el.scrollWidth <= el.clientWidth + 1), selector);
       }

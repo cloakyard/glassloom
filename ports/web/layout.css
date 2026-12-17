@@ -357,6 +357,7 @@
 .gl-overflow:dir(rtl) [data-back]::before { transform: rotate(135deg); }
 
 .gl-inspector-layout:not([hidden]) { display: flex; }
+.gl-inspector-layout[data-gl-inspector-only] > [hidden] { display: none !important; }
 .gl-inspector-layout > :first-child { flex: 1; min-width: 0; }
 .gl-inspector-layout[data-stacked] { flex-direction: column; }
 .gl-inspector {

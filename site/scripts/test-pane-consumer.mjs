@@ -51,6 +51,13 @@ export async function checkPaneConsumer(page, src) {
     remount.update(null);
     contact(remount.divider, "pointerup", 190);
     preview.push(remount.value, remount.preferred);
+    // A shift of the parent alone cannot be observed by ResizeObserver.
+    contact(remount.divider, "pointerdown", 260);
+    contact(remount.divider, "pointermove", 220);
+    root.style.left = "18px";
+    contact(remount.divider, "pointerup", 190);
+    preview.push(remount.value, remount.preferred);
+    root.style.left = "0px";
     remount.destroy();
     const clean = [root.childElementCount, first.hasAttribute("id"), root.querySelector("[role=separator]") === null];
     const layout = mountArrangement(root, {primary: {width: 300, height: 158}, secondary: {width: 160, height: 92},
@@ -79,6 +86,15 @@ export async function checkPaneConsumer(page, src) {
     const [opener, panel] = root.children;
     const [divider, done] = panel.children;
     const commits = [];
+    // ResizeObserver schedules the panel change on a subsequent frame.
+    // Await the observable state even when our own callback runs first.
+    async function waitForPanel(test) {
+      for (let frame = 0; frame < 30; frame++) {
+        if (test()) return;
+        await new Promise(requestAnimationFrame);
+      }
+      throw new Error("Inspector did not reach the expected layout");
+    }
     const inspector = mountInspector(root, {opener, panel, divider, done, onResize: n => commits.push(n)});
     inspector.open();
     const inspect = () => [Number(divider.ariaValueNow), inspector.preferred];
@@ -92,11 +108,19 @@ export async function checkPaneConsumer(page, src) {
     contact(divider, "pointerup", 264);
     sizes.push(inspect());
     root.style.width = "350px";
-    await settle();
+    await waitForPanel(() => Number(divider.ariaValueNow) === 190);
+    sizes.push(inspect());
+    // A touch release in the same task as a layout change must never
+    // replace a wider saved preference with a constrained preview.
+    contact(divider, "pointerdown", 160);
+    contact(divider, "pointermove", 180);
+    root.style.width = "325px";
+    contact(divider, "pointerup", 180);
+    await waitForPanel(() => Number(divider.ariaValueNow) === 165);
     sizes.push(inspect());
     const rejected = inspector.update(310);
     root.style.width = "520px";
-    await settle();
+    await waitForPanel(() => Number(divider.ariaValueNow) === 256);
     sizes.push(inspect());
     // A resize can be delivered just before a key. Right must step from the new
     // 380 - 160 limit, even when the inspector still has a repaint queued.
@@ -105,19 +129,43 @@ export async function checkPaneConsumer(page, src) {
         observer.disconnect();
         divider.dispatchEvent(new KeyboardEvent("keydown", {key:"ArrowRight", bubbles:true}));
         sizes.push(inspect());
-        resolve();
+        // Leave this delivery before mounting another observer on the
+        // same host. The key above still runs inside the resize callback.
+        requestAnimationFrame(resolve);
       });
       observer.observe(root);
       root.style.width = "380px";
     });
     inspector.destroy();
     const disposed = inspector.update(210);
+    root.innerHTML = '<main><button>Details</button><input></main><aside id="info"><div></div><button>Done</button><input></aside>';
+    const [main, info] = root.children;
+    const adaptive = mountInspector(root, {opener:main.firstElementChild, panel:info, divider:info.firstElementChild,
+      done:info.children[1], initialFocus:info.lastElementChild, replaceOnCompact:main});
+    adaptive.open();
+    const compact = [];
+    const field = main.lastElementChild;
+    field.value = "unsaved";
+    field.focus();
+    field.setSelectionRange(1,4);
+    root.style.width = "310px";
+    await waitForPanel(() => main.hidden);
+    compact.push(main.hidden, document.activeElement === info.lastElementChild, info.firstElementChild.hidden);
+    info.children[1].focus();
+    root.style.width = "520px";
+    await waitForPanel(() => !main.hidden);
+    compact.push(main.hidden, document.activeElement === info.children[1], field.value, field.selectionEnd);
+    root.style.width = "310px";
+    await waitForPanel(() => main.hidden);
+    adaptive.destroy();
+    compact.push(main.hidden, document.activeElement === main.firstElementChild, root.hasAttribute("data-gl-inspector-only"));
     root.remove();
-    return {preview, sizes, commits, rejected, disposed, full, narrow, clipped, restored, draft, rtl, changes, savedSize, invalid, reset, clean, placements, cover};
+    return {compact, preview, sizes, commits, rejected, disposed, full, narrow, clipped, restored, draft, rtl, changes, savedSize, invalid, reset, clean, placements, cover};
   }, src);
   const full = [240, 279, 110, 191, 240, 240];
-  assert.deepEqual(result, {preview: [299.5, null, 259.5, null],
-    sizes: [[256,200], [200,200], [256,256], [190,256], [256,256], [212,212]],
+  assert.deepEqual(result, {compact: [true,true,true, false,true,"unsaved",4, false,true,false],
+    preview: [299.5, null, 259.5, null, 259.5, null],
+    sizes: [[256,200], [200,200], [256,256], [190,256], [165,256], [256,256], [212,212]],
     commits: [256,212], rejected: false, disposed: false, full, narrow: [167, 112, 110, 191, 167, 240], clipped: [88, 112, 110, 191, 88, 240],
     restored: full, draft: [true, "draft", 1, 3], rtl: [248, 272, true], changes: [248],
     savedSize: 248, invalid: false, reset: 259.5, clean: [2, false, true],

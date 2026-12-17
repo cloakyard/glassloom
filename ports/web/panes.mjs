@@ -2,11 +2,18 @@ import {bindContact} from "./contact.mjs";
 
 // The inspector sizes its trailing pane. A split sizes its leading pane.
 // A captured drag always uses the original pointer offset, even at a limit.
-export function bindDivider(divider, {horizontal = true, trailing = false, pane,
+export function bindDivider(divider, {horizontal = true, trailing = false, pane, container = divider.parentElement,
   min, step, range, resize, begin = () => {}, commit = () => {}, signal}) {
   const options = {signal};
   const direction = () => (horizontal && divider.matches(":dir(rtl)") ? -1 : 1) * (trailing ? -1 : 1);
   const arrows = horizontal ? ["ArrowLeft", "ArrowRight"] : ["ArrowUp", "ArrowDown"];
+  // A pointerup can arrive before ResizeObserver runs. Check the stable
+  // container, never the divider itself (which follows the pointer). Moving
+  // along the other axis leaves the original grab offset valid.
+  function bounds() {
+    const rect = container.getBoundingClientRect();
+    return horizontal ? [rect.left, rect.width] : [rect.top, rect.height];
+  }
   let drag;
   divider.tabIndex = 0;
   divider.setAttribute("role", "separator");
@@ -29,11 +36,18 @@ export function bindDivider(divider, {horizontal = true, trailing = false, pane,
       if (signal.aborted) return false;
       begin();
       const {current, preferred} = range();
-      drag = {start:current, original:preferred, sign:direction(), pointer:event.pointerType};
+      drag = {start:current, original:preferred, sign:direction(), bounds:bounds(), pointer:event.pointerType};
     },
     move({axis,dx,dy}) {
       if (!drag) return;
-      if (direction() !== drag.sign) return rollback();
+      const [origin, span] = bounds();
+      if (direction() !== drag.sign || origin !== drag.bounds[0] || span !== drag.bounds[1]) {
+        // On the last sample bindContact has already released capture.
+        // Roll back the draft even in that case and ignore any later up.
+        rollback();
+        cancel();
+        return;
+      }
       // Wait for an intentional touch drag on the resize axis. Let the
       // browser scroll or zoom across the divider without changing its size.
       if (drag.pointer === "touch" && axis !== (horizontal ? "x" : "y")) return;

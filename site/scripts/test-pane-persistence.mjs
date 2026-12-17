@@ -98,12 +98,45 @@ async function replay(browser) {
   await inspector.press("ArrowLeft");
   record.inspector = await storage("inspector");
   assert.deepEqual(record.inspector, {version:1,width:208});
+  const layout = page.locator("#layout");
+  const panel = page.locator("#panel");
+  const active = () => page.evaluate(() => document.activeElement.id);
+  // Keep pointer capture while just the parent shrinks. Changing the
+  // browser viewport would exercise window blur/resize cancellation instead.
+  await page.locator("#rtl").check();
+  const grip = await inspector.boundingBox();
+  const gx = grip.x + grip.width/2, gy = grip.y + grip.height/2;
+  await page.mouse.move(gx,gy);
+  await page.mouse.down();
+  await page.mouse.move(gx+28,gy);
+  assert.equal(await width(inspector),236);
+  await layout.evaluate(el => el.style.width = "320px");
+  await page.locator("#layout[data-gl-inspector-only]").waitFor();
+  assert.equal(await active(),"done");
+  assert.equal((await panel.boundingBox()).width,320);
+  assert(await page.locator("#frame").isHidden());
+  assert.equal(await inspector.count(),0);
+  await page.mouse.up();
+  await layout.evaluate(el => el.style.removeProperty("width"));
+  await inspector.waitFor();
+  assert.equal(await width(inspector),208);
+  assert.deepEqual(await storage("inspector"),record.inspector);
   await resize(330);
-  assert(await inspector.isHidden());
+  await page.locator("#layout[data-gl-inspector-only]").waitFor();
+  await page.keyboard.press("Escape");
+  assert.equal(await active(),"details");
+  assert(await page.locator("#frame").isVisible());
   await open("scroll-bars");
   await page.locator("#details").tap();
+  await page.locator("#layout[data-gl-inspector-only]").waitFor();
+  await page.locator("#done").tap();
+  assert(await panel.isHidden());
+  assert.equal(await active(),"details");
+  await page.locator("#details").tap();
   await resize(1120);
+  await inspector.waitFor();
   assert.equal(await width(inspector),208);
+  record.compactInspector = {preview:236, panel:320, focus:["Done","Details"], restored:await width(inspector)};
   await remember.tap();
   assert.equal(await storage("inspector"),null);
 

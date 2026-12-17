@@ -20,6 +20,15 @@
       "version": 1,
       "width": 208
     },
+    "compactInspector": {
+      "preview": 236,
+      "panel": 320,
+      "focus": [
+        "Done",
+        "Details"
+      ],
+      "restored": 208
+    },
     "protected": [
       "stale tab",
       "malformed",
@@ -49,6 +58,15 @@
       "version": 1,
       "width": 208
     },
+    "compactInspector": {
+      "preview": 236,
+      "panel": 320,
+      "focus": [
+        "Done",
+        "Details"
+      ],
+      "restored": 208
+    },
     "protected": [
       "stale tab",
       "malformed",
@@ -77,6 +95,15 @@
     "inspector": {
       "version": 1,
       "width": 208
+    },
+    "compactInspector": {
+      "preview": 236,
+      "panel": 320,
+      "focus": [
+        "Done",
+        "Details"
+      ],
+      "restored": 208
     },
     "protected": [
       "stale tab",
