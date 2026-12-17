@@ -3,10 +3,9 @@
 use super::{Editor, Layout, text_units::TextUnits};
 use gpui::{
     AccessibleAction, App, StatefulInteractiveElement,
-    accesskit::{ActionData, Node, NodeId, Rect, Role, TextDirection, TextPosition, TextSelection},
+    accesskit::{ActionData, NodeId, TextPosition, TextSelection},
 };
 use std::{cell::RefCell, rc::Rc};
-use unicode_segmentation::UnicodeSegmentation;
 
 impl Editor {
     pub(crate) fn accessible<E: StatefulInteractiveElement>(
@@ -26,56 +25,20 @@ impl Editor {
         element
             .aria_value(text.clone())
             .a11y_synthetic_children(move |tree| {
-                let units = TextUnits::for_layout(&value, &layout, document.as_ref(), scale);
+                let mut units = TextUnits::for_layout(&value, &layout, document.as_ref(), scale);
                 let anchor = units.position(
                     anchor_byte,
                     anchor_byte > head_byte || (anchor_byte == head_byte && trailing),
                 );
                 let head = units.position(head_byte, trailing);
-                let offsets = &units.offsets;
                 let ids: Vec<_> = units
                     .runs
                     .iter()
                     .map(|r| tree.synthetic_node_id((r.start, r.end)))
                     .collect();
-                let mut words = value.unicode_word_indices().map(|(i, _)| i).peekable();
-                for (i, part) in units.runs.iter().enumerate() {
-                    let (start, end) = (part.start, part.end);
-                    let mut run = Node::new(Role::TextRun);
-                    run.set_text_direction(if part.rtl {
-                        TextDirection::RightToLeft
-                    } else {
-                        TextDirection::LeftToRight
-                    });
-                    run.set_value(&value[offsets[start]..offsets[end]]);
-                    let mut lengths = Vec::with_capacity(end - start);
-                    let mut starts = Vec::new();
-                    for j in start..end {
-                        lengths.push((offsets[j + 1] - offsets[j]) as u8);
-                        if words.next_if_eq(&offsets[j]).is_some() {
-                            starts.push((j - start) as u8);
-                        }
-                    }
-                    run.set_character_lengths(lengths);
-                    run.set_word_starts(starts);
-                    if i > 0 && !units.runs[i - 1].line_end {
-                        run.set_previous_on_line(ids[i - 1]);
-                    }
-                    if !part.line_end {
-                        run.set_next_on_line(ids[i + 1]);
-                    }
-                    if let Some(g) = &part.geometry {
-                        run.set_bounds(Rect {
-                            x0: g.left,
-                            y0: g.top,
-                            x1: g.right,
-                            y1: g.bottom,
-                        });
-                        run.set_character_positions(g.positions.clone());
-                        run.set_character_widths(g.widths.clone());
-                    }
-                    tree.push_child(ids[i], run);
-                }
+                units.publish(&value, &ids, |id, run| {
+                    tree.push_child(id, run);
+                });
                 let pos = |(index, character_index): (usize, usize)| TextPosition {
                     node: ids[index],
                     character_index,

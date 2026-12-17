@@ -1,9 +1,9 @@
 //! Publish text in logical order, with one direction per UI Automation run.
 use super::{Editor, Layout, text_units::TextUnits};
-use crate::windows_access::{Node, NodeId, Role, fresh_id};
+use crate::windows_access::{Node, NodeId, fresh_id};
 use gpui::{
     Window, WindowsAccessNode,
-    windows_accesskit::{Action, Rect, TextDirection, TextPosition, TextSelection},
+    windows_accesskit::{Action, TextPosition, TextSelection},
 };
 use std::rc::Rc;
 
@@ -40,47 +40,16 @@ impl FieldText {
         }
     }
 
-    fn paint(&self, parent: NodeId, w: &mut Window) {
-        for (i, run) in self.units.runs.iter().enumerate() {
-            let mut node = Node::new(Role::TextRun);
-            let offsets = &self.units.offsets[run.start..=run.end];
-            node.set_value(&self.text[offsets[0]..offsets[offsets.len() - 1]]);
-            node.set_character_lengths(
-                offsets
-                    .windows(2)
-                    .map(|p| (p[1] - p[0]) as u8)
-                    .collect::<Vec<_>>(),
-            );
-            node.set_word_lengths(self.units.word_lengths(&self.text, i));
-            node.set_text_direction(if run.rtl {
-                TextDirection::RightToLeft
-            } else {
-                TextDirection::LeftToRight
-            });
-            if i > 0 && !self.units.runs[i - 1].line_end {
-                node.set_previous_on_line(self.ids[i - 1]);
-            }
-            if !run.line_end {
-                node.set_next_on_line(self.ids[i + 1]);
-            }
-            if let Some(g) = &run.geometry {
-                node.set_bounds(Rect {
-                    x0: g.left,
-                    y0: g.top,
-                    x1: g.right,
-                    y1: g.bottom,
-                });
-                node.set_character_positions(g.positions.clone());
-                node.set_character_widths(g.widths.clone());
-            }
+    fn paint(&mut self, parent: NodeId, w: &mut Window) {
+        self.units.publish(&self.text, &self.ids, |id, node| {
             w.paint_windows_accessibility(WindowsAccessNode {
-                id: self.ids[i],
+                id,
                 parent: Some(parent),
                 node: Rc::new(node),
                 focus: None,
                 action: Rc::new(|_| {}),
             });
-        }
+        });
     }
 }
 
@@ -117,7 +86,7 @@ impl Editor {
                 }
                 _ => units.runs.iter().map(|_| fresh_id()).collect(),
             };
-            let field = FieldText { ids, text, units };
+            let mut field = FieldText { ids, text, units };
             parent.set_value(field.text.clone());
             parent.add_action(Action::SetValue);
             field.describe(&mut parent, anchor, head, trailing);

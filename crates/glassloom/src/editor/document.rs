@@ -589,11 +589,11 @@ impl Document {
                         .min(top)
                         .clamp(px(0.), v.limit());
                 }
-                Some((run, color, dark))
+                Some((run, color, dark, row))
             },
             move |bounds, prepared, w, cx| {
                 w.handle_input(&handle, ElementInputHandler::new(bounds, owner), cx);
-                let Some((mut run, color, dark)) = prepared else {
+                let Some((mut run, color, dark, row)) = prepared else {
                     return;
                 };
                 let mut v = state.borrow_mut();

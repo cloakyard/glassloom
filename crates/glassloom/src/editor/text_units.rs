@@ -1,5 +1,9 @@
 //! Convert the editor's byte offsets into selectable AccessKit characters.
 use super::{Document, Layout, Line, TextLine};
+#[cfg(gpui_accesskit)]
+use gpui::accesskit as ax;
+#[cfg(target_os = "windows")]
+use gpui::windows_accesskit as ax;
 use gpui::{Bounds, Pixels, Point, px};
 use std::ops::Range;
 use unicode_bidi::{Level, ParagraphBidiInfo};
@@ -15,7 +19,7 @@ pub(super) struct Row<'a> {
 
 /// Physical edges relative to the window. Distances in a run are
 /// measured from its leading edge, including for right-to-left text.
-pub(super) struct Geometry {
+struct Geometry {
     pub left: f64,
     pub top: f64,
     pub right: f64,
@@ -29,7 +33,7 @@ pub(super) struct Run {
     pub end: usize,
     pub rtl: bool,
     pub line_end: bool,
-    pub geometry: Option<Geometry>,
+    geometry: Option<Geometry>,
 }
 
 pub(super) struct TextUnits {
@@ -212,6 +216,64 @@ impl TextUnits {
             if line_end {
                 break;
             }
+        }
+    }
+
+    /// Publish the same geometry, logical order and row links on both
+    /// platforms. Transfer the per-character vectors into the tree once.
+    #[cfg(any(gpui_accesskit, target_os = "windows"))]
+    pub(super) fn publish(
+        &mut self,
+        text: &str,
+        ids: &[ax::NodeId],
+        mut push: impl FnMut(ax::NodeId, ax::Node),
+    ) {
+        use ax::{Node, Rect, Role, TextDirection};
+        #[cfg(gpui_accesskit)]
+        let mut words = text.unicode_word_indices().map(|(i, _)| i).peekable();
+        for i in 0..self.runs.len() {
+            let run = &self.runs[i];
+            let offsets = &self.offsets[run.start..=run.end];
+            let mut node = Node::new(Role::TextRun);
+            node.set_value(&text[offsets[0]..offsets[offsets.len() - 1]]);
+            node.set_character_lengths(
+                offsets
+                    .windows(2)
+                    .map(|p| (p[1] - p[0]) as u8)
+                    .collect::<Vec<_>>(),
+            );
+            #[cfg(target_os = "windows")]
+            node.set_word_lengths(self.word_lengths(text, i));
+            #[cfg(gpui_accesskit)]
+            node.set_word_starts(
+                offsets[..offsets.len() - 1]
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(j, byte)| words.next_if_eq(byte).map(|_| j as u8))
+                    .collect::<Vec<_>>(),
+            );
+            node.set_text_direction(if run.rtl {
+                TextDirection::RightToLeft
+            } else {
+                TextDirection::LeftToRight
+            });
+            if i > 0 && !self.runs[i - 1].line_end {
+                node.set_previous_on_line(ids[i - 1]);
+            }
+            if !run.line_end {
+                node.set_next_on_line(ids[i + 1]);
+            }
+            if let Some(g) = self.runs[i].geometry.take() {
+                node.set_bounds(Rect {
+                    x0: g.left,
+                    y0: g.top,
+                    x1: g.right,
+                    y1: g.bottom,
+                });
+                node.set_character_positions(g.positions);
+                node.set_character_widths(g.widths);
+            }
+            push(ids[i], node);
         }
     }
 
