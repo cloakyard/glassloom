@@ -2,6 +2,8 @@
 // provide a constructor for hardware NSTouch samples. Stand in for the two
 // objects the responder reads, leaving GPUIView and the rest of the app live.
 #import <AppKit/AppKit.h>
+#include <math.h>
+#include <stdint.h>
 
 @interface GLContact : NSObject
 @property(nonatomic, strong) NSString *identity;
@@ -170,7 +172,22 @@ static void perform(NSView *view, NSArray *step, NSTimeInterval time) {
     } else abort();
 }
 
+// A tap can cross a row boundary without crossing the eight-point
+// movement threshold. Keep both AX observations, but do not spend two
+// 200 ms waits plus their readback time against the 500 ms hold timer.
+static BOOL driftingTap(size_t index) {
+    if (index + 2 >= steps.count) return NO;
+    NSArray *down = steps[index], *move = steps[index + 1], *up = steps[index + 2];
+    if (down.count != 3 || move.count != 3 || up.count != 3 ||
+        ![down[0] isEqual:@"down"] || ![move[0] isEqual:@"move"] || ![up[0] isEqual:@"up"] ||
+        ![up[1] isEqual:move[1]] || ![up[2] isEqual:move[2]]) return NO;
+    return hypot([move[1] doubleValue] - [down[1] doubleValue],
+                 [move[2] doubleValue] - [down[2] doubleValue]) <= 8;
+}
+
 static void advance(size_t index) {
+    static size_t tapLift = SIZE_MAX;
+    static NSTimeInterval tapStart;
     NSView *view = findView(NSApp.keyWindow.contentView);
     if (!view && !index) {
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 4),
@@ -185,10 +202,24 @@ static void advance(size_t index) {
     }
     printf("sample %zu\n", index);
     fflush(stdout);
-    perform(view, steps[index], NSProcessInfo.processInfo.systemUptime);
+    NSTimeInterval now = NSProcessInfo.processInfo.systemUptime;
+    if (driftingTap(index)) {
+        tapLift = index + 2;
+        tapStart = now;
+    } else if (index == tapLift) {
+        printf("drifting tap %zu duration %.3f ms\n", index - 2, (now - tapStart) * 1000);
+        fflush(stdout);
+        if (now - tapStart >= 0.5) {
+            NSLog(@"Tap replay reached the long-press deadline before lift");
+            exit(1);
+        }
+        tapLift = SIZE_MAX;
+    }
+    perform(view, steps[index], now);
     NSString *action = steps[index][0];
     int64_t delay = [action isEqual:@"hold"] || [action isEqual:@"still"] ? 600 : 200;
     if ([action isEqual:@"fling"]) delay = 1400;
+    if (tapLift != SIZE_MAX) delay = 80;
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, delay * NSEC_PER_MSEC),
                    dispatch_get_main_queue(), ^{ advance(index + 1); });
 }
