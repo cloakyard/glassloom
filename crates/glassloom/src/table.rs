@@ -450,7 +450,7 @@ impl RenderOnce for GlassTable {
             .child(view.taps.reset_on_input())
             .child(view.header(cx))
             .child(div().flex_none().ml(px(LEFT)).child(scroll))
-            .children(view.scrollbar(count, &reader))
+            .children(view.scrollbar(count, &reader, w.scale_factor()))
             .child(input);
         #[cfg(gpui_accesskit)]
         let table = table

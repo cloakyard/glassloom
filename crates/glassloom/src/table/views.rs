@@ -1,5 +1,45 @@
 use super::*;
 
+/// Keep the physical height constant as a finger catches a moving table.
+/// Independently rounding the two ends of a fractional thumb made the
+/// 60.056 pt thumb in the touch example grow by a pixel midway down.
+pub(super) struct ScrollThumb {
+    pub top: Pixels,
+    pub height: Pixels,
+    pub travel: Pixels,
+}
+
+impl Layout {
+    pub(super) fn thumb(
+        self,
+        body: Pixels,
+        limit: Pixels,
+        offset: Pixels,
+        scale: f32,
+    ) -> Option<ScrollThumb> {
+        let track = body + px(TOP - 6.);
+        if track <= px(24.) || limit <= px(0.) {
+            return None;
+        }
+        let snap = |value: Pixels| (value * scale).round() / scale;
+        let start = px(self.header + 3.);
+        let fraction = f32::from(body + px(TOP)) / f32::from(body + limit + px(TOP));
+        let height = snap(
+            (track * fraction + px(TOP))
+                .max(px(24.))
+                .min(track - px(1.)),
+        );
+        // Use the same physical endpoints for dragging and painting.
+        let travel = snap(start + track) - snap(start) - height;
+        let top = snap(snap(start) + travel * (f32::from(offset) / f32::from(limit)));
+        (travel > px(0.)).then_some(ScrollThumb {
+            top,
+            height,
+            travel,
+        })
+    }
+}
+
 fn sort_indicator(descending: bool) -> impl IntoElement + use<> {
     canvas(
         |_, _, _| (),
@@ -186,28 +226,15 @@ impl View {
         self: &Rc<Self>,
         count: usize,
         reader: &GlassScrollReader,
+        scale: f32,
     ) -> Option<impl IntoElement + use<>> {
         let limit = self.layout.limit(count, self.body);
-        if limit == px(0.) {
-            return None;
-        }
-        let extent = self.body + limit;
-        let track = self.body + px(TOP - 6.);
-        if track <= px(24.) {
-            return None;
-        }
-        // The top content inset contributes to both the visible and full
-        // height. Keep its fixed portion in the knob at either end.
-        let fraction = f32::from(self.body + px(TOP)) / f32::from(extent + px(TOP));
-        let thumb = (track * fraction + px(TOP))
-            .max(px(24.))
-            .min(track - px(1.));
-        let travel = track - thumb;
-        if travel <= px(0.) {
-            return None;
-        }
         let offset = reader.vertical_offset().clamp(px(0.), limit);
-        let top = px(self.layout.header + 3.) + travel * (f32::from(offset) / f32::from(limit));
+        let ScrollThumb {
+            top,
+            height,
+            travel,
+        } = self.layout.thumb(self.body, limit, offset, scale)?;
         let view = self.clone();
         Some(
             div()
@@ -216,7 +243,7 @@ impl View {
                 .right(px(3.))
                 .top(top)
                 .w(px(11.))
-                .h(thumb)
+                .h(height)
                 .rounded(px(5.5))
                 .bg(rgb(if self.dark { 0x9f9f9f } else { 0x7a7a7a }))
                 .on_mouse_down(MouseButton::Left, move |e, w, cx| {

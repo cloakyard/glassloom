@@ -152,3 +152,33 @@ fn a_second_view_cannot_cancel_a_drag_by_reading_the_same_snapshot() {
     let replacement = GlassTableData::new([column("n")], [row(1), row(3)]);
     assert!(!drag.valid(&replacement, &replacement.visible_rows(&state), &[], true));
 }
+
+#[test]
+fn catching_a_fling_keeps_the_same_thumb_height_and_reaches_both_ends() {
+    let layout = Layout::new(GlassRowSize::Touch, px(269.));
+    let body = px(269. - layout.header - TOP);
+    let limit = layout.limit(20, body);
+    for (scale, height) in [(1., 60.), (1.25, 75.), (1.5, 90.), (2., 120.)] {
+        let raster = |y: Pixels| f32::from(y * scale).round();
+        let mut previous = 0.;
+        for i in 0..=1000 {
+            let offset = limit * (i as f32 / 1000.);
+            let thumb = layout.thumb(body, limit, offset, scale).unwrap();
+            let top = raster(thumb.top);
+            let bottom = raster(thumb.top + thumb.height);
+            assert_eq!(bottom - top, height, "{scale} at {i}");
+            assert!(top >= previous);
+            if i == 0 {
+                assert_eq!(top, raster(px(47.)));
+                assert_eq!(
+                    raster(thumb.top + thumb.travel + thumb.height),
+                    raster(px(266.))
+                );
+            }
+            if i == 1000 {
+                assert_eq!(bottom, raster(px(266.)));
+            }
+            previous = top;
+        }
+    }
+}
