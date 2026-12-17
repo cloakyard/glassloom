@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-d0b88fc8834418a5",
+  "version": "glassloom-ec183d3f5e42f634",
   "sha256": "1fe0b87783e752aafb95424567e44716637570735e3f4b80f24b6f9bdfb4225c",
   "reproducible": true,
   "browsers": {
@@ -163,6 +163,103 @@
           ]
         ],
         "radius": "7px"
+      },
+      "columns": {
+        "cases": 17,
+        "preview": [
+          235,
+          176
+        ],
+        "afterCollapse": [
+          "detail",
+          true,
+          2,
+          6,
+          0
+        ],
+        "compact": [
+          "sidebar",
+          true
+        ],
+        "recovered": true,
+        "restored": [
+          175,
+          223,
+          400
+        ],
+        "rtl": [
+          617,
+          183,
+          223,
+          392,
+          true
+        ],
+        "limits": [
+          375,
+          240,
+          "376"
+        ],
+        "touch": [
+          223,
+          335,
+          240
+        ],
+        "reset": [
+          253,
+          219,
+          326
+        ],
+        "invalid": false,
+        "untouched": [
+          253,
+          219,
+          326
+        ],
+        "outside": true,
+        "cleanup": [
+          false,
+          false,
+          3,
+          0,
+          false
+        ],
+        "commits": [
+          [
+            "sidebar",
+            176,
+            224
+          ],
+          [
+            "content",
+            176,
+            224
+          ],
+          [
+            "detail",
+            176,
+            224
+          ],
+          [
+            "content",
+            176,
+            224
+          ],
+          [
+            "content",
+            184,
+            224
+          ],
+          [
+            "content",
+            184,
+            376
+          ],
+          [
+            "content",
+            224,
+            376
+          ]
+        ]
       },
       "touch": {
         "changes": [
@@ -430,6 +527,103 @@
         ],
         "radius": "7px"
       },
+      "columns": {
+        "cases": 17,
+        "preview": [
+          235,
+          176
+        ],
+        "afterCollapse": [
+          "detail",
+          true,
+          2,
+          6,
+          0
+        ],
+        "compact": [
+          "sidebar",
+          true
+        ],
+        "recovered": true,
+        "restored": [
+          175,
+          223,
+          400
+        ],
+        "rtl": [
+          617,
+          183,
+          223,
+          392,
+          true
+        ],
+        "limits": [
+          375,
+          240,
+          "376"
+        ],
+        "touch": [
+          223,
+          335,
+          240
+        ],
+        "reset": [
+          253,
+          219,
+          326
+        ],
+        "invalid": false,
+        "untouched": [
+          253,
+          219,
+          326
+        ],
+        "outside": true,
+        "cleanup": [
+          false,
+          false,
+          3,
+          0,
+          false
+        ],
+        "commits": [
+          [
+            "sidebar",
+            176,
+            224
+          ],
+          [
+            "content",
+            176,
+            224
+          ],
+          [
+            "detail",
+            176,
+            224
+          ],
+          [
+            "content",
+            176,
+            224
+          ],
+          [
+            "content",
+            184,
+            224
+          ],
+          [
+            "content",
+            184,
+            376
+          ],
+          [
+            "content",
+            224,
+            376
+          ]
+        ]
+      },
       "touch": {
         "changes": [
           100,
@@ -613,6 +807,103 @@
           ]
         ],
         "radius": "7px"
+      },
+      "columns": {
+        "cases": 17,
+        "preview": [
+          235,
+          176
+        ],
+        "afterCollapse": [
+          "detail",
+          true,
+          2,
+          6,
+          0
+        ],
+        "compact": [
+          "sidebar",
+          true
+        ],
+        "recovered": true,
+        "restored": [
+          175,
+          223,
+          400
+        ],
+        "rtl": [
+          617,
+          183,
+          223,
+          392,
+          true
+        ],
+        "limits": [
+          375,
+          240,
+          "376"
+        ],
+        "touch": [
+          223,
+          335,
+          240
+        ],
+        "reset": [
+          253,
+          219,
+          326
+        ],
+        "invalid": false,
+        "untouched": [
+          253,
+          219,
+          326
+        ],
+        "outside": true,
+        "cleanup": [
+          false,
+          false,
+          3,
+          0,
+          false
+        ],
+        "commits": [
+          [
+            "sidebar",
+            176,
+            224
+          ],
+          [
+            "content",
+            176,
+            224
+          ],
+          [
+            "detail",
+            176,
+            224
+          ],
+          [
+            "content",
+            176,
+            224
+          ],
+          [
+            "content",
+            184,
+            224
+          ],
+          [
+            "content",
+            184,
+            376
+          ],
+          [
+            "content",
+            224,
+            376
+          ]
+        ]
       },
       "touch": {
         "changes": [

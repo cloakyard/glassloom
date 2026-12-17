@@ -386,6 +386,7 @@
   forced-color-adjust: none;
 }
 
+[data-gl-columns]:not([hidden]),
 [data-gl-split]:not([hidden]) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -393,6 +394,18 @@
   overflow: clip;
   gap: 0;
 }
+[data-gl-columns]:not([hidden]) {
+  grid-template-columns: var(--gl-navigation-tracks);
+  place-items: stretch;
+}
+[data-gl-columns] > [data-gl-column] {
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+[data-gl-columns] > [hidden] { display: none !important; }
 [data-gl-split="horizontal"]:not([hidden]) {
   grid-template-columns: var(--gl-leading) 1px minmax(var(--gl-trailing-min), 1fr);
 }
