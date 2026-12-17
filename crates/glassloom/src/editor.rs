@@ -388,6 +388,27 @@ pub(crate) struct PaintedLine {
 }
 
 impl PaintedLine {
+    pub(crate) fn input_bounds(
+        &mut self,
+        text: &str,
+        r: Range<usize>,
+        viewport: Bounds<Pixels>,
+        trailing: Option<usize>,
+    ) -> Option<Bounds<Pixels>> {
+        // A synchronous preedit query can precede the new frame. Retry
+        // after layout even if the next anchor has the same coordinates.
+        if cfg!(gpui_accesskit)
+            && !text.is_empty()
+            && let Line::Text(line) = &self.line
+            && line.text.as_ref() != text
+        {
+            self.candidate = None;
+            return None;
+        }
+        self.line
+            .input_bounds(self.bounds.origin, viewport, r, trailing)
+    }
+
     fn offset(&self) -> Pixels {
         self.viewport.left() - self.bounds.left()
     }
@@ -757,14 +778,17 @@ macro_rules! impl_input {
                 let r = self.editor.bytes(range);
                 let r = self.editor.display_range(r, $masked);
                 if let Some(doc) = &self.editor.document {
-                    return doc.input_bounds(r, viewport, self.editor.trailing_edge());
+                    return doc.input_bounds(
+                        &self.editor.text,
+                        r,
+                        viewport,
+                        self.editor.trailing_edge(),
+                    );
                 }
-                let layout = self.layout.borrow();
-                let painted = layout.as_ref()?;
-                painted.line.input_bounds(
-                    painted.bounds.origin,
-                    viewport,
+                self.layout.borrow_mut().as_mut()?.input_bounds(
+                    &self.editor.text,
                     r,
+                    viewport,
                     self.editor.trailing_edge(),
                 )
             }

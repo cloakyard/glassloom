@@ -379,11 +379,19 @@ impl Document {
     }
     pub(crate) fn input_bounds(
         &self,
+        text: &str,
         r: Range<usize>,
         viewport: Bounds<Pixels>,
         trailing: Option<usize>,
     ) -> Option<Bounds<Pixels>> {
-        self.0.borrow().cursor(r, viewport, trailing)
+        let mut view = self.0.borrow_mut();
+        // XIM and Wayland can query before layout. If another update
+        // overtook the pending frame, retry with the newly shaped rows.
+        if cfg!(gpui_accesskit) && view.text.as_ref() != text {
+            view.candidate = None;
+            return None;
+        }
+        view.cursor(r, viewport, trailing)
     }
     pub(crate) fn index(&self, text: &str, p: Point<Pixels>) -> Option<usize> {
         let v = self.0.borrow();
@@ -687,7 +695,13 @@ impl Document {
                     );
                 }
                 #[cfg(gpui_accesskit)]
-                let index = marked.as_ref().map_or(head, |r| r.start);
+                let index = marked.as_ref().map_or(head, |mark| {
+                    // GPUI anchors the panel on the caret's visual line.
+                    // Expanding a mark can move that anchor across a wrap
+                    // while its first character stays exactly where it was.
+                    let line = &v.rows[v.row_at(selection.end)];
+                    mark.start.max(line.range.start)
+                });
                 #[cfg(not(gpui_accesskit))]
                 let index = head;
                 let new = if active {
