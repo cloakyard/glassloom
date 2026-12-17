@@ -45,6 +45,7 @@ on:
       - 'scripts/targets_touch.py'
       - 'scripts/edit_touch.py'
       - 'scripts/compare-edit-direction'
+      - 'crates/glassloom/examples/ranges/dpi.rs'
       - 'crates/glassloom/examples/touch_edit.rs'
       - 'crates/glassloom/examples/touch_edit/**'
       - 'crates/glassloom/examples/touch_targets.rs'
@@ -133,6 +134,9 @@ jobs:
       - name: Compare UI Automation ranges with each painted fragment
         if: ${{ !cancelled() }}
         run: python ports/windows/direction_access.py target/debug/examples/touch_edit.exe target/components/mixed-text
+      - name: Retain field selections through simulated Windows DPI changes
+        if: ${{ !cancelled() }}
+        run: python ports/windows/direction_access.py --dpi target/debug/examples/touch_edit.exe target/components/text-dpi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:

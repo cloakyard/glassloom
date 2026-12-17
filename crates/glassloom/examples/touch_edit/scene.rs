@@ -80,8 +80,24 @@ impl Render for Notes {
                 .text_color(rgb(0x536250))
                 .child(name)
         };
-        div()
-            .size_full()
+        let root = div();
+        #[cfg(target_os = "windows")]
+        let root = root.when(self.report, |root| {
+            root.capture_key_down(cx.listener(|_, event: &KeyDownEvent, _, cx| {
+                // Retain the same focused field and UI Automation provider
+                // through each simulated display change.
+                let digit = match event.keystroke.key.as_str() {
+                    "f5" => "1",
+                    "f6" => "2",
+                    "f7" => "3",
+                    "f8" => "4",
+                    _ => return,
+                };
+                cx.stop_propagation();
+                super::dpi::simulate(digit);
+            }))
+        });
+        root.size_full()
             .bg(rgb(0xf2f4f5))
             .text_color(rgb(0x192739))
             .px(px(20.))

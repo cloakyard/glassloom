@@ -5,13 +5,19 @@ mod check;
 mod scene;
 use glassloom::gpui::*;
 
+#[cfg(target_os = "windows")]
+#[path = "ranges/dpi.rs"]
+mod dpi;
+const WIDTH: i32 = 396;
+const HEIGHT: i32 = 320;
+
 fn main() {
     #[cfg(gpui_accesskit)]
     let app = Application::with_platform(gpui_linux::current_platform(false));
     #[cfg(not(gpui_accesskit))]
     let app = Application::new();
     app.run(|cx| {
-        let size = size(px(396.), px(320.));
+        let size = size(px(WIDTH as f32), px(HEIGHT as f32));
         let bounds = Bounds::centered(None, size, cx);
         let opened = cx.open_window(
             WindowOptions {
@@ -32,7 +38,10 @@ fn main() {
                         // A direction change, a hard break, a soft wrap and a
                         // combining sequence in the same accessibility tree.
                         field.set_text(
-                            &format!("A אבג B\n{}end\ne\u{301}cho\nNorth\nSouth", "Wind ".repeat(15)),
+                            &format!(
+                                "A אבג B\n{}end\ne\u{301}cho\nNorth\nSouth",
+                                "Wind ".repeat(15)
+                            ),
                             cx,
                         );
                         field.select_utf16(0..0, cx);
