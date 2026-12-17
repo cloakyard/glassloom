@@ -1,0 +1,854 @@
+[
+  {
+    "case": "title",
+    "stage": "selected",
+    "window": [
+      0,
+      72,
+      495,
+      400
+    ],
+    "candidate": null,
+    "value": "A אבג B",
+    "focused": true,
+    "caret": 4,
+    "selection": [
+      [
+        3,
+        4
+      ]
+    ],
+    "boxes": []
+  },
+  {
+    "case": "title",
+    "stage": "marked",
+    "window": [
+      0,
+      72,
+      495,
+      400
+    ],
+    "candidate": [
+      58,
+      199,
+      364,
+      34
+    ],
+    "value": "A אzhong guoג B",
+    "focused": true,
+    "caret": 12,
+    "selection": [],
+    "boxes": [
+      [
+        57,
+        93,
+        8,
+        24
+      ],
+      [
+        65,
+        93,
+        10,
+        24
+      ],
+      [
+        75,
+        93,
+        9,
+        24
+      ],
+      [
+        84,
+        93,
+        10,
+        24
+      ],
+      [
+        94,
+        93,
+        10,
+        24
+      ],
+      [
+        104,
+        93,
+        5,
+        24
+      ],
+      [
+        109,
+        93,
+        10,
+        24
+      ],
+      [
+        119,
+        93,
+        10,
+        24
+      ],
+      [
+        129,
+        93,
+        10,
+        24
+      ]
+    ]
+  },
+  {
+    "case": "title",
+    "stage": "committed",
+    "window": [
+      0,
+      72,
+      495,
+      400
+    ],
+    "candidate": null,
+    "value": "A א中国ג B",
+    "focused": true,
+    "caret": 5,
+    "selection": [],
+    "boxes": []
+  },
+  {
+    "case": "title",
+    "stage": "undo",
+    "window": [
+      0,
+      72,
+      495,
+      400
+    ],
+    "candidate": null,
+    "value": "A אבג B",
+    "focused": true,
+    "caret": 4,
+    "selection": [
+      [
+        3,
+        4
+      ]
+    ],
+    "boxes": []
+  },
+  {
+    "case": "title",
+    "stage": "pre-cancel",
+    "window": [
+      0,
+      72,
+      495,
+      400
+    ],
+    "candidate": [
+      58,
+      199,
+      364,
+      34
+    ],
+    "value": "A אzhong guoג B",
+    "focused": true,
+    "caret": 12,
+    "selection": [],
+    "boxes": []
+  },
+  {
+    "case": "title",
+    "stage": "cancelled",
+    "window": [
+      0,
+      72,
+      495,
+      400
+    ],
+    "candidate": null,
+    "value": "A אבג B",
+    "focused": true,
+    "caret": 4,
+    "selection": [
+      [
+        3,
+        4
+      ]
+    ],
+    "boxes": []
+  },
+  {
+    "case": "title",
+    "stage": "redo",
+    "window": [
+      0,
+      72,
+      495,
+      400
+    ],
+    "candidate": null,
+    "value": "A א中国ג B",
+    "focused": true,
+    "caret": 5,
+    "selection": [],
+    "boxes": []
+  },
+  {
+    "case": "title",
+    "stage": "restored",
+    "window": [
+      0,
+      72,
+      495,
+      400
+    ],
+    "candidate": null,
+    "value": "A אבג B",
+    "focused": true,
+    "caret": 4,
+    "selection": [
+      [
+        3,
+        4
+      ]
+    ],
+    "boxes": []
+  },
+  {
+    "case": "note",
+    "stage": "selected",
+    "window": [
+      0,
+      72,
+      495,
+      400
+    ],
+    "candidate": null,
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 4,
+    "selection": [
+      [
+        3,
+        4
+      ]
+    ],
+    "boxes": []
+  },
+  {
+    "case": "note",
+    "stage": "marked",
+    "window": [
+      0,
+      72,
+      495,
+      400
+    ],
+    "candidate": [
+      66,
+      277,
+      364,
+      34
+    ],
+    "value": "A אzhong guoג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 12,
+    "selection": [],
+    "boxes": [
+      [
+        65,
+        170,
+        8,
+        25
+      ],
+      [
+        73,
+        170,
+        11,
+        25
+      ],
+      [
+        84,
+        170,
+        10,
+        25
+      ],
+      [
+        94,
+        170,
+        11,
+        25
+      ],
+      [
+        105,
+        170,
+        11,
+        25
+      ],
+      [
+        116,
+        170,
+        5,
+        25
+      ],
+      [
+        121,
+        170,
+        10,
+        25
+      ],
+      [
+        131,
+        170,
+        11,
+        25
+      ],
+      [
+        142,
+        170,
+        11,
+        25
+      ]
+    ]
+  },
+  {
+    "case": "note",
+    "stage": "committed",
+    "window": [
+      0,
+      72,
+      495,
+      400
+    ],
+    "candidate": null,
+    "value": "A א中国ג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 5,
+    "selection": [],
+    "boxes": []
+  },
+  {
+    "case": "note",
+    "stage": "undo",
+    "window": [
+      0,
+      72,
+      495,
+      400
+    ],
+    "candidate": null,
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 4,
+    "selection": [
+      [
+        3,
+        4
+      ]
+    ],
+    "boxes": []
+  },
+  {
+    "case": "note",
+    "stage": "pre-cancel",
+    "window": [
+      0,
+      72,
+      495,
+      400
+    ],
+    "candidate": [
+      66,
+      277,
+      364,
+      34
+    ],
+    "value": "A אzhong guoג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 12,
+    "selection": [],
+    "boxes": []
+  },
+  {
+    "case": "note",
+    "stage": "cancelled",
+    "window": [
+      0,
+      72,
+      495,
+      400
+    ],
+    "candidate": null,
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 4,
+    "selection": [
+      [
+        3,
+        4
+      ]
+    ],
+    "boxes": []
+  },
+  {
+    "case": "note",
+    "stage": "redo",
+    "window": [
+      0,
+      72,
+      495,
+      400
+    ],
+    "candidate": null,
+    "value": "A א中国ג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 5,
+    "selection": [],
+    "boxes": []
+  },
+  {
+    "case": "note",
+    "stage": "restored",
+    "window": [
+      0,
+      72,
+      495,
+      400
+    ],
+    "candidate": null,
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 4,
+    "selection": [
+      [
+        3,
+        4
+      ]
+    ],
+    "boxes": []
+  },
+  {
+    "case": "wrap",
+    "stage": "selected",
+    "window": [
+      0,
+      72,
+      495,
+      400
+    ],
+    "candidate": null,
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 47,
+    "selection": [
+      [
+        46,
+        47
+      ]
+    ],
+    "boxes": []
+  },
+  {
+    "case": "wrap",
+    "stage": "marked",
+    "window": [
+      0,
+      72,
+      495,
+      400
+    ],
+    "candidate": [
+      70,
+      327,
+      364,
+      34
+    ],
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Winzhong guo Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 55,
+    "selection": [],
+    "boxes": [
+      [
+        70,
+        220,
+        8,
+        25
+      ],
+      [
+        78,
+        220,
+        11,
+        25
+      ],
+      [
+        89,
+        220,
+        10,
+        25
+      ],
+      [
+        99,
+        220,
+        11,
+        25
+      ],
+      [
+        110,
+        220,
+        11,
+        25
+      ],
+      [
+        121,
+        220,
+        4,
+        25
+      ],
+      [
+        125,
+        220,
+        11,
+        25
+      ],
+      [
+        136,
+        220,
+        11,
+        25
+      ],
+      [
+        147,
+        220,
+        11,
+        25
+      ]
+    ]
+  },
+  {
+    "case": "wrap",
+    "stage": "committed",
+    "window": [
+      0,
+      72,
+      495,
+      400
+    ],
+    "candidate": null,
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Win中国 Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 48,
+    "selection": [],
+    "boxes": []
+  },
+  {
+    "case": "wrap",
+    "stage": "undo",
+    "window": [
+      0,
+      72,
+      495,
+      400
+    ],
+    "candidate": null,
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 47,
+    "selection": [
+      [
+        46,
+        47
+      ]
+    ],
+    "boxes": []
+  },
+  {
+    "case": "wrap",
+    "stage": "pre-cancel",
+    "window": [
+      0,
+      72,
+      495,
+      400
+    ],
+    "candidate": [
+      70,
+      327,
+      364,
+      34
+    ],
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Winzhong guo Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 55,
+    "selection": [],
+    "boxes": []
+  },
+  {
+    "case": "wrap",
+    "stage": "cancelled",
+    "window": [
+      0,
+      72,
+      495,
+      400
+    ],
+    "candidate": null,
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 47,
+    "selection": [
+      [
+        46,
+        47
+      ]
+    ],
+    "boxes": []
+  },
+  {
+    "case": "wrap",
+    "stage": "redo",
+    "window": [
+      0,
+      72,
+      495,
+      400
+    ],
+    "candidate": null,
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Win中国 Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 48,
+    "selection": [],
+    "boxes": []
+  },
+  {
+    "case": "wrap",
+    "stage": "restored",
+    "window": [
+      0,
+      72,
+      495,
+      400
+    ],
+    "candidate": null,
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 47,
+    "selection": [
+      [
+        46,
+        47
+      ]
+    ],
+    "boxes": []
+  },
+  {
+    "case": "scroll",
+    "stage": "selected",
+    "window": [
+      0,
+      72,
+      495,
+      400
+    ],
+    "candidate": null,
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 104,
+    "selection": [
+      [
+        99,
+        104
+      ]
+    ],
+    "boxes": []
+  },
+  {
+    "case": "scroll",
+    "stage": "marked",
+    "window": [
+      0,
+      72,
+      495,
+      400
+    ],
+    "candidate": [
+      39,
+      362,
+      364,
+      34
+    ],
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nzhong guo",
+    "focused": true,
+    "caret": 108,
+    "selection": [],
+    "boxes": [
+      [
+        38,
+        255,
+        8,
+        25
+      ],
+      [
+        46,
+        255,
+        11,
+        25
+      ],
+      [
+        57,
+        255,
+        11,
+        25
+      ],
+      [
+        68,
+        255,
+        10,
+        25
+      ],
+      [
+        78,
+        255,
+        11,
+        25
+      ],
+      [
+        89,
+        255,
+        5,
+        25
+      ],
+      [
+        94,
+        255,
+        11,
+        25
+      ],
+      [
+        105,
+        255,
+        10,
+        25
+      ],
+      [
+        115,
+        255,
+        11,
+        25
+      ]
+    ]
+  },
+  {
+    "case": "scroll",
+    "stage": "committed",
+    "window": [
+      0,
+      72,
+      495,
+      400
+    ],
+    "candidate": null,
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\n中国",
+    "focused": true,
+    "caret": 101,
+    "selection": [],
+    "boxes": []
+  },
+  {
+    "case": "scroll",
+    "stage": "undo",
+    "window": [
+      0,
+      72,
+      495,
+      400
+    ],
+    "candidate": null,
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 104,
+    "selection": [
+      [
+        99,
+        104
+      ]
+    ],
+    "boxes": []
+  },
+  {
+    "case": "scroll",
+    "stage": "pre-cancel",
+    "window": [
+      0,
+      72,
+      495,
+      400
+    ],
+    "candidate": [
+      39,
+      362,
+      364,
+      34
+    ],
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nzhong guo",
+    "focused": true,
+    "caret": 108,
+    "selection": [],
+    "boxes": []
+  },
+  {
+    "case": "scroll",
+    "stage": "cancelled",
+    "window": [
+      0,
+      72,
+      495,
+      400
+    ],
+    "candidate": null,
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 104,
+    "selection": [
+      [
+        99,
+        104
+      ]
+    ],
+    "boxes": []
+  },
+  {
+    "case": "scroll",
+    "stage": "redo",
+    "window": [
+      0,
+      72,
+      495,
+      400
+    ],
+    "candidate": null,
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\n中国",
+    "focused": true,
+    "caret": 101,
+    "selection": [],
+    "boxes": []
+  },
+  {
+    "case": "scroll",
+    "stage": "restored",
+    "window": [
+      0,
+      72,
+      495,
+      400
+    ],
+    "candidate": null,
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 104,
+    "selection": [
+      [
+        99,
+        104
+      ]
+    ],
+    "boxes": []
+  }
+]

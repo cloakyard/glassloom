@@ -24,7 +24,7 @@ for scale in "${scales[@]}"; do
         dbus-update-activation-environment HOME DISPLAY XAUTHORITY XDG_RUNTIME_DIR XDG_CONFIG_HOME XDG_SESSION_TYPE
         gdbus call --session --dest org.a11y.Bus --object-path /org/a11y/bus \
             --method org.freedesktop.DBus.Properties.Set org.a11y.Status ScreenReaderEnabled "<true>" >/dev/null
-        if [[ $3 == ports/linux/toolbar_xim.py ]]; then
+        if [[ $3 == ports/linux/toolbar_xim.py || $3 == ports/linux/edit_xim.py ]]; then
             # XIM must own the selection on this server before GPUI starts.
             export XDG_DATA_HOME="$HOME/.local/share" XDG_CACHE_HOME="$HOME/.cache"
             exec "${ATSPI_PYTHON:-python3}" "$3" "$1" "$2"
