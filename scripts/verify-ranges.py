@@ -137,14 +137,9 @@ def verify_pen(folder):
     stages = {"hover": 50, "preview": 80, "cancel": 50, "late-up": 50,
               "tip-preview": 20, "barrel": 50, "tip-lift": 50, "tap": 55,
               "keyboard": 60, "mouse": 55, "double-scale": 20, "before-up": 80}
-    # The original recording predates the barrel-button replay.
-    if "barrel" not in nodes:
-        for stage in ("tip-preview", "barrel", "tip-lift"):
-            del stages[stage]
-    else:
-        second = log.index("edit true", lift)
-        release = next(i for i in range(second, len(log)) if log[i].startswith("pen Ended "))
-        assert log.index("slider 20", second) < log.index("slider 50", second) < log.index("edit false", second) < release
+    second = log.index("edit true", lift)
+    release = next(i for i in range(second, len(log)) if log[i].startswith("pen Ended "))
+    assert log.index("slider 20", second) < log.index("slider 50", second) < log.index("edit false", second) < release
     stages["flagged-up" if cancelled else "ordinary-up"] = 20 if cancelled else 80
     assert list(stages) == list(nodes) == report["stages"]
     for stage, value in stages.items():
@@ -154,7 +149,7 @@ def verify_pen(folder):
     callbacks = [line for line in log if line.startswith(("edit ", "slider ", "stepper "))]
     assert callbacks == report["events"]
     assert callbacks.count("stepper 55") == 2
-    assert callbacks.count("edit true") == callbacks.count("edit false") == (4 if "barrel" in nodes else 3)
+    assert callbacks.count("edit true") == callbacks.count("edit false") == 4
     return len(nodes)
 
 
