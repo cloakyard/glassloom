@@ -354,11 +354,13 @@ The [navigation replay](research.md#navigation-and-restoration) covers a typed t
 
 The [Windows replay at 96 DPI](../evidence/interaction/navigation/windows/columns.json) matched the same pane widths in all 20 states. All 27 divider centers matched the expected pixels. When an accessibility client changed the pages width, UI Automation focused the pages divider while AT-SPI kept focus on the journals divider. The other 19 focus results agreed. To repeat the comparison, extract `windows-components` from the [Windows run](https://github.com/cloakyard/glassloom/actions/runs/50077964326) and pass its `waypoints` directory to `python3 scripts/verify-waypoints.py --windows`. The run used simulated Win32 touch.
 
+The [macOS Accessibility replay](../evidence/interaction/splits/macos/accessibility/waypoints.json) covered 21 states. After the window narrowed to 320 pt, focus moved from the pages divider to Coast. With two panes visible at 480 pt, the client reduced the pages width from 239 to 231 pt. The journal kept that width after collapsing and expanding to three panes. After mirroring and resetting, Left Arrow grew the sidebar from 181 to 189 pt.
+
 When a pane disappears, Waypoints now restores focus to the selected journal, page or return button. [Orca’s generated announcements](../evidence/interaction/navigation/linux/column-speech.json) named the expected control in all 36 checks across X11 and Wayland at 1× and 2×. Changes to an already focused divider did not announce the new width. The replay captured text before audio output.
 
 The [X11](../evidence/interaction/navigation/linux/x11-touch.json) and [Wayland](../evidence/interaction/navigation/linux/wayland-touch.json) contact replays cover 22 states per scale. They check a second contact, collapsing to one or two panes during a drag, restoring a divider before release and resizing in right-to-left layouts. The contacts were simulated.
 
-The [X11 resize probe](../evidence/interaction/navigation/linux/repaint.json) observed a black strip on the first read of all 40 expansions. All 80 size changes drew the new panes without further input. At 2× the median time to observe the expanded layout was 167 ms and the maximum was 350 ms on software Vulkan. Smooth live resizing, hardware timing, physical touch, audio playback, VoiceOver, Narrator and three-column results on macOS and higher Windows display scales remain open.
+The [X11 resize probe](../evidence/interaction/navigation/linux/repaint.json) observed a black strip on the first read of all 40 expansions. All 80 size changes drew the new panes without further input. At 2× the median time to observe the expanded layout was 167 ms and the maximum was 350 ms on software Vulkan. Smooth live resizing, hardware timing, physical touch, audio playback, VoiceOver, Narrator and higher Windows display scales remain open.
 
 ### Settings forms
 

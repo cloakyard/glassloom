@@ -162,6 +162,7 @@ export const sources = [
   { path: "evidence/interaction/ranges/windows/touch/ranges.json", file: "windows-touch-controls", label: "Windows UI Automation during touch input and simulated DPI changes" },
   { path: "evidence/interaction/splits/macos/accessibility/splits.json", file: "appkit-nested-splits", label: "macOS Accessibility focus and adjustments in nested and mirrored panes" },
   { path: "evidence/interaction/splits/macos/accessibility/scroll_bars.json", file: "appkit-inspector", label: "macOS Accessibility focus and width changes through inspector resize and dismissal" },
+  { path: "evidence/interaction/splits/macos/accessibility/waypoints.json", file: "appkit-waypoints", label: "macOS Accessibility focus and pane widths in Waypoints" },
   { path: "crates/glassloom/examples/touch_targets/scene.rs", file: "touch-targets.rs", label: "Playback settings with larger tap targets" },
   { path: "evidence/interaction/touch/windows/touch_targets/touch_targets.json", file: "windows-playback-touch", label: "Windows playback settings and UI Automation states" },
   { path: "evidence/interaction/targets/linux/x11-touch.json", file: "x11-targets-touch", label: "X11 playback settings with touch, mouse and keyboard" },

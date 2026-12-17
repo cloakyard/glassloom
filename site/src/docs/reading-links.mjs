@@ -5,6 +5,7 @@ export function readingLinks(html) {
     .replaceAll('href="../evidence/interaction/ranges/windows/touch/ranges.json"', 'href="/source/windows-touch-controls.txt"')
     .replaceAll('href="../evidence/interaction/splits/macos/accessibility/splits.json"', 'href="/source/appkit-nested-splits.txt"')
     .replaceAll('href="../evidence/interaction/splits/macos/accessibility/scroll_bars.json"', 'href="/source/appkit-inspector.txt"')
+    .replaceAll('href="../evidence/interaction/splits/macos/accessibility/waypoints.json"', 'href="/source/appkit-waypoints.txt"')
     .replaceAll('href="../crates/glassloom/examples/touch_targets/scene.rs"', 'href="/source/touch-targets.rs.txt"')
     .replaceAll('href="../evidence/interaction/touch/windows/touch_targets/touch_targets.json"', 'href="/source/windows-playback-touch.txt"')
     .replaceAll('href="../evidence/interaction/targets/linux/x11-touch.json"', 'href="/source/x11-targets-touch.txt"')
