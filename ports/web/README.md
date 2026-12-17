@@ -432,7 +432,7 @@ const picker = mountColorPicker({
 });
 ```
 
-Each array holds red, green, blue and opacity as integer bytes. `picker.value` returns a copy of the saved color. Pass `supportsOpacity: false` for RGB only. Escape, Cancel, an outside click or loss of the opener rolls back a live preview. The outside click is consumed. `setValue(bytes)` replaces the saved color programmatically. Use `destroy()` on either controller when removing the view.
+Each array holds red, green, blue and opacity as integer bytes. `picker.value` returns a copy of the saved color. Pass `supportsOpacity: false` for RGB only. Escape, Cancel, an outside click or loss of the opener rolls back a live preview. The outside click is consumed. `picker.setValue(bytes)` replaces the saved color and closes an open dialog. It ends any slider preview silently, so an old color cannot reach `onChange` or `onCommit` during focus return. Use `destroy()` on either controller when removing the view.
 
 The [40-state replay](../../evidence/web/palette.json) measures content rectangles, focus, sliders, commit counts and pixels over black and white. The browser uses an in-page dialog. Native color panels, arrow rendering, animation and wide-gamut color still need comparison.
 
@@ -710,6 +710,8 @@ For DOM layout pass `layers: [{target, material}, …]` to `mountSurface` in pla
 
 For a native horizontal `<input type="range">`, import `mountTouchSlider` from the package and call `const slider = mountTouchSlider(input)`. Set `{inset: 8}` as the second argument to specify the distance in CSS pixels from the track edge to the center of the thumb at each limit. Eight is the default. The browser applies the range step. Horizontal movement previews with `input` and lifting commits a changed value with one `change`. A range key during a drag adjusts the displayed value and ends touch tracking. Pressing End when the preview has already reached the upper limit still commits that change once. Use `slider.cancel()` to roll back a preview or `slider.destroy()` on teardown. A second finger, lost capture, Escape, blur or a resize cancels a finger gesture. A pen tip can drag the thumb and take over from a finger. A finger landing on that same slider during a pen stroke leaves the pen in control. Pressing the barrel button during the stroke cancels the preview. The unfinished finger edit rolls back first. A late finger release leaves the pen value intact. Ordinary mouse and keyboard input stays native, including each browser’s arrow keys in right-to-left layouts.
 
+Use `slider.setValue(number)` when the host supplies a new value during an edit. The native range enforces its limits and step. The call ends touch and pen tracking without sending `input` or `change`, even if the new number matches the preview. A later release cannot replace that value. Calls after teardown have no effect.
+
 The [touch replay](../../evidence/web/touch.json) checks switching from touch to keyboard and mouse, rollback and scrolling. Touch-opened menus use larger rows even when the browser sends a mouse click after the tap.
 
 The [42-step recording](../../evidence/web/preferences.json) compares values and availability with [macOS AX](../../evidence/interaction/preferences-availability/mac/observations.json). Three desktop shortcuts focus the corresponding browser controls directly. Four window-wrap steps first check that Tab exits the form, then the test focuses the opposite endpoint. Browser focus at page load is outside the form. The test also changes the switch, repeat count and volume. Chromium used WebGPU. Firefox and WebKit exercised the forced opaque fallback. The replay checks DOM state and role queries. It does not measure speech or physical input.
@@ -783,6 +785,8 @@ const settings = mountLibrarySettings(root, {
 });
 // Call settings.destroy() when removing the Library.
 ```
+
+The glass responds locally as the thumb moves. Other tabs receive the strength only on commit. If a newer strength arrives during a pen or touch drag, that edit wins. For Profile, other tabs see the committed text after composition. Cancelling an input method edit restores any profile received in the meantime.
 
 A named BroadcastChannel exchanges edits with open tabs in the same origin and storage partition. Each field tracks its own version. New tabs ask for the latest values. The profile, preview visibility, label size and strength stay in memory. Queries, selection and removals are local to each tab. Omit the channel name for an independent view. When messaging is unavailable the local controls still work. Other scripts on the same origin can join the channel. Keep sensitive data out of it.
 
