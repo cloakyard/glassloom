@@ -1,0 +1,193 @@
+[
+  {
+    "case": "wrap",
+    "stage": "marked",
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Winみず Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 48,
+    "selection": [],
+    "boxes": [
+      [
+        319,
+        156,
+        14,
+        20
+      ],
+      [
+        333,
+        156,
+        14,
+        20
+      ]
+    ],
+    "rect": [
+      319,
+      156,
+      1,
+      20
+    ],
+    "commits": 3,
+    "action": "cancel"
+  },
+  {
+    "case": "wrap",
+    "stage": "marked",
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Win🌊東京湾 Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 50,
+    "selection": [],
+    "boxes": [
+      [
+        319,
+        156,
+        17,
+        20
+      ],
+      [
+        336,
+        156,
+        14,
+        20
+      ],
+      [
+        31,
+        176,
+        14,
+        20
+      ],
+      [
+        45,
+        176,
+        14,
+        20
+      ]
+    ],
+    "rect": [
+      319,
+      156,
+      1,
+      20
+    ],
+    "commits": 3,
+    "action": "convert"
+  },
+  {
+    "case": "wrap",
+    "stage": "marked",
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Winみず Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 48,
+    "selection": [],
+    "boxes": [
+      [
+        319,
+        156,
+        14,
+        20
+      ],
+      [
+        333,
+        156,
+        14,
+        20
+      ]
+    ],
+    "rect": [
+      319,
+      156,
+      1,
+      20
+    ],
+    "commits": 3,
+    "action": "cancel"
+  },
+  {
+    "case": "wrap",
+    "stage": "marked",
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Win🌊東京湾 Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 50,
+    "selection": [],
+    "boxes": [
+      [
+        319,
+        156,
+        17,
+        20
+      ],
+      [
+        336,
+        156,
+        14,
+        20
+      ],
+      [
+        31,
+        176,
+        14,
+        20
+      ],
+      [
+        45,
+        176,
+        14,
+        20
+      ]
+    ],
+    "rect": [
+      31,
+      176,
+      1,
+      20
+    ],
+    "commits": 4,
+    "action": "convert"
+  },
+  {
+    "case": "wrap",
+    "stage": "marked",
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 47,
+    "selection": [
+      [
+        46,
+        47
+      ]
+    ],
+    "boxes": [
+      [
+        319,
+        156,
+        9,
+        20
+      ],
+      [
+        328,
+        156,
+        3,
+        20
+      ],
+      [
+        31,
+        176,
+        13,
+        20
+      ],
+      [
+        44,
+        176,
+        4,
+        20
+      ]
+    ],
+    "rect": [
+      327,
+      156,
+      1,
+      20
+    ],
+    "commits": 5,
+    "action": "discard"
+  }
+]

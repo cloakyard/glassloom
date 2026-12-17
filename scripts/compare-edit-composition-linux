@@ -31,4 +31,10 @@ for scale in 1 2; do
         ports/linux/capture wayland "$out" "$examples/touch_edit" \
         >"$out/session.log" 2>&1 || { tail -20 "$out/session.log"; exit 1; }
 done
-"${PYTHON:-python3}" -B scripts/verify-edit-composition.py --x11 "$run/xim" --wayland "$run/wayland-ime"
+out="$run/wayland-panel"
+mkdir -p "$out" "$homes/panel"
+HOME="$homes/panel" GLASS_EDIT_IME=panel GLASS_SCALE=1 dbus-run-session -- \
+    ports/linux/capture wayland "$out" "$examples/touch_edit" \
+    >"$out/session.log" 2>&1 || { tail -20 "$out/session.log"; exit 1; }
+"${PYTHON:-python3}" -B scripts/verify-edit-composition.py --x11 "$run/xim" \
+    --wayland "$run/wayland-ime" --panels "$out"

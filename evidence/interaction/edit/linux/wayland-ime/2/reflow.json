@@ -1,0 +1,299 @@
+[
+  {
+    "case": "wrap",
+    "stage": "marked",
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Winみず Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 48,
+    "selection": [],
+    "boxes": [
+      [
+        638,
+        312,
+        28,
+        40
+      ],
+      [
+        666,
+        312,
+        28,
+        40
+      ]
+    ],
+    "rect": [
+      319,
+      156,
+      1,
+      20
+    ],
+    "updates": [
+      [
+        319,
+        156,
+        1,
+        20
+      ]
+    ]
+  },
+  {
+    "case": "wrap",
+    "stage": "marked",
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Win🌊東京湾 Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 50,
+    "selection": [],
+    "boxes": [
+      [
+        638,
+        312,
+        35,
+        40
+      ],
+      [
+        673,
+        312,
+        28,
+        40
+      ],
+      [
+        62,
+        352,
+        28,
+        40
+      ],
+      [
+        90,
+        352,
+        28,
+        40
+      ]
+    ],
+    "rect": [
+      31,
+      176,
+      1,
+      20
+    ],
+    "updates": [
+      [
+        31,
+        176,
+        1,
+        20
+      ]
+    ]
+  },
+  {
+    "case": "wrap",
+    "stage": "marked",
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Winみず Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 48,
+    "selection": [],
+    "boxes": [
+      [
+        638,
+        312,
+        28,
+        40
+      ],
+      [
+        666,
+        312,
+        28,
+        40
+      ]
+    ],
+    "rect": [
+      319,
+      156,
+      1,
+      20
+    ],
+    "updates": [
+      [
+        319,
+        156,
+        1,
+        20
+      ]
+    ]
+  },
+  {
+    "case": "wrap",
+    "stage": "marked",
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Win🌊東京湾 Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 50,
+    "selection": [],
+    "boxes": [
+      [
+        638,
+        312,
+        35,
+        40
+      ],
+      [
+        673,
+        312,
+        28,
+        40
+      ],
+      [
+        62,
+        352,
+        28,
+        40
+      ],
+      [
+        90,
+        352,
+        28,
+        40
+      ]
+    ],
+    "rect": [
+      31,
+      176,
+      1,
+      20
+    ],
+    "updates": [
+      [
+        31,
+        176,
+        1,
+        20
+      ]
+    ]
+  },
+  {
+    "case": "wrap",
+    "stage": "marked",
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Win🌊東京湾 Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 47,
+    "selection": [],
+    "boxes": [
+      [
+        638,
+        312,
+        35,
+        40
+      ],
+      [
+        673,
+        312,
+        28,
+        40
+      ],
+      [
+        62,
+        352,
+        28,
+        40
+      ],
+      [
+        90,
+        352,
+        28,
+        40
+      ]
+    ],
+    "rect": [
+      319,
+      156,
+      1,
+      20
+    ],
+    "updates": [
+      [
+        319,
+        156,
+        1,
+        20
+      ]
+    ]
+  },
+  {
+    "case": "wrap",
+    "stage": "marked",
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Win🌊東京湾 Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 49,
+    "selection": [
+      [
+        48,
+        49
+      ]
+    ],
+    "boxes": [
+      [
+        638,
+        312,
+        35,
+        40
+      ],
+      [
+        673,
+        312,
+        28,
+        40
+      ],
+      [
+        62,
+        352,
+        28,
+        40
+      ],
+      [
+        90,
+        352,
+        28,
+        40
+      ]
+    ],
+    "rect": [
+      31,
+      176,
+      1,
+      20
+    ],
+    "updates": [
+      [
+        31,
+        176,
+        1,
+        20
+      ]
+    ]
+  },
+  {
+    "case": "wrap",
+    "stage": "cancelled",
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 47,
+    "selection": [
+      [
+        46,
+        47
+      ]
+    ],
+    "boxes": [],
+    "rect": [
+      328,
+      156,
+      1,
+      20
+    ],
+    "updates": [
+      [
+        328,
+        156,
+        1,
+        20
+      ]
+    ]
+  }
+]

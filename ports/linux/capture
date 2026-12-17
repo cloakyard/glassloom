@@ -36,7 +36,7 @@ if [[ ${GLASS_FOLIO:-0} == 1 ]]; then
 fi
 if [[ ${GLASS_TABLE:-0} == 1 ]]; then title="Glass table"; fi
 if [[ ${GLASS_ADAPTIVE_TOOLBAR:-0} == 1 ]]; then title="Adaptive toolbar"; fi
-if [[ ${GLASS_EDIT_IME:-0} == 1 ]]; then title="Trail notes"; fi
+if [[ ${GLASS_EDIT_IME:-0} != 0 ]]; then title="Trail notes"; fi
 if [[ ${GLASS_PALETTE:-0} == 1 ]]; then title="Tint studio"; fi
 if [[ ${GLASS_NOTEBOOK:-0} == 1 ]]; then title="Field Notes"; fi
 if [[ ${GLASS_SCROLL_BARS:-0} == 1 ]]; then title="Color samples"; fi
@@ -138,6 +138,16 @@ for_window [title="^Library Settings$"] floating enable, border none
 # Start small and floating. A tiled first configure can obscure the inactive specimen.
 for_window [title="^Glass focus fixture$"] floating enable, border none, move position 0 0
 SWAY
+    if [[ ${GLASS_EDIT_IME:-0} == panel ]]; then
+        export WLR_HEADLESS_OUTPUTS=2
+        cat >> "$XDG_RUNTIME_DIR/sway.conf" <<'SWAY'
+output HEADLESS-1 pos 0 0
+output HEADLESS-2 resolution 2048x1440 scale 2 pos 1024 0
+focus output HEADLESS-1
+focus_follows_mouse no
+mouse_warping none
+SWAY
+    fi
     if [[ ${GLASS_STUDIO:-0} == 1 ]]; then
         echo 'for_window [title="^(Draft [0-9]+|Desk Tools|Review drafts|Clear reviews|Folio Reader)$"] floating enable, border none' >> "$XDG_RUNTIME_DIR/sway.conf"
         # Test activation grants independently from Sway's default urgent-only policy.
@@ -241,7 +251,7 @@ set_appearance() {
     echo "The desktop settings portal did not report $1" >&2
     return 1
 }
-if [[ ${GLASS_EDIT_IME:-0} == 1 || ${GLASS_STUDIO:-0} == 1 || ${GLASS_PALETTE:-0} == 1 || ${GLASS_NOTEBOOK:-0} == 1 || ${GLASS_SCROLL_BARS:-0} == 1 || ${GLASS_ADAPTIVE_TOOLBAR:-0} == 1 || ${GLASS_TABLE:-0} == 1 || -n ${GLASS_PREFERENCES:-} || ${GLASS_LIBRARY:-0} == 1 || ${GLASS_SCROLL_GLASS:-0} == 1 || ${GLASS_SHAPES:-0} == 1 || ${GLASS_SIDEBAR:-0} == 1 || ${GLASS_COLLECTIONS:-0} == 1 || ${GLASS_FIELDS:-0} == 1 || ${GLASS_SEARCH:-0} == 1 || ${GLASS_NAVIGATION:-0} == 1 || ${GLASS_FORMS:-0} == 1 || ${GLASS_SPLITS:-0} == 1 || ${GLASS_IMAGES:-0} == 1 || ${GLASS_GRADIENTS:-0} == 1 || ${GLASS_PATHS:-0} == 1 || ${GLASS_ADAPTIVE:-0} == 1 || ${GLASS_STACKS:-0} == 1 || ${GLASS_CHECKBOX:-0} == 1 || ${GLASS_INDICATORS:-0} == 1 || ${GLASS_STEPPER:-0} == 1 || ${GLASS_OPAQUE_BUTTON:-0} == 1 || ${GLASS_SLIDER:-0} == 1 || ${GLASS_BUTTON_SIZES:-0} == 1 || ${GLASS_SHEET:-0} == 1 || -n ${GLASS_PREPARATION:-} || ${GLASS_MENU:-0} == 1 || ${GLASS_TOOLBAR:-0} == 1 || ${GLASS_SWITCH:-0} == 1 ]]; then
+if [[ ${GLASS_EDIT_IME:-0} != 0 || ${GLASS_STUDIO:-0} == 1 || ${GLASS_PALETTE:-0} == 1 || ${GLASS_NOTEBOOK:-0} == 1 || ${GLASS_SCROLL_BARS:-0} == 1 || ${GLASS_ADAPTIVE_TOOLBAR:-0} == 1 || ${GLASS_TABLE:-0} == 1 || -n ${GLASS_PREFERENCES:-} || ${GLASS_LIBRARY:-0} == 1 || ${GLASS_SCROLL_GLASS:-0} == 1 || ${GLASS_SHAPES:-0} == 1 || ${GLASS_SIDEBAR:-0} == 1 || ${GLASS_COLLECTIONS:-0} == 1 || ${GLASS_FIELDS:-0} == 1 || ${GLASS_SEARCH:-0} == 1 || ${GLASS_NAVIGATION:-0} == 1 || ${GLASS_FORMS:-0} == 1 || ${GLASS_SPLITS:-0} == 1 || ${GLASS_IMAGES:-0} == 1 || ${GLASS_GRADIENTS:-0} == 1 || ${GLASS_PATHS:-0} == 1 || ${GLASS_ADAPTIVE:-0} == 1 || ${GLASS_STACKS:-0} == 1 || ${GLASS_CHECKBOX:-0} == 1 || ${GLASS_INDICATORS:-0} == 1 || ${GLASS_STEPPER:-0} == 1 || ${GLASS_OPAQUE_BUTTON:-0} == 1 || ${GLASS_SLIDER:-0} == 1 || ${GLASS_BUTTON_SIZES:-0} == 1 || ${GLASS_SHEET:-0} == 1 || -n ${GLASS_PREPARATION:-} || ${GLASS_MENU:-0} == 1 || ${GLASS_TOOLBAR:-0} == 1 || ${GLASS_SWITCH:-0} == 1 ]]; then
     set_appearance "$appearance"
     gsettings set org.gnome.desktop.interface toolkit-accessibility true
     gdbus call --session --dest org.a11y.Bus --object-path /org/a11y/bus --method org.freedesktop.DBus.Properties.Set org.a11y.Status ScreenReaderEnabled '<true>' >/dev/null
@@ -283,6 +293,11 @@ elif [[ ${GLASS_TABLE:-0} == 1 || ${GLASS_ADAPTIVE_TOOLBAR:-0} == 1 || ${GLASS_S
     options+=(--study)
 fi
 if [[ ${GLASS_MENU_OPAQUE:-0} == 1 ]]; then options+=(--opaque); fi
+if [[ ${GLASS_EDIT_IME:-0} == panel ]]; then
+    [[ $backend == wayland ]]
+    "${ATSPI_PYTHON:-python3}" "$(dirname "$0")/edit_panel.py" "$binary" "$out"
+    exit
+fi
 if [[ -n ${GLASS_FIXTURE_IME:-} ]]; then
     [[ $backend == wayland ]]
     driver=toolbar_ime.py

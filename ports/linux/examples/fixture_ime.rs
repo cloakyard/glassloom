@@ -87,6 +87,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 let end = text.len() as i32;
                 input.set_preedit_string(text.into(), end, end);
             }
+            // Same mark, first a caret after the emoji, then select 京.
+            "inside" => input.set_preedit_string("🌊東京湾".into(), 4, 4),
+            "segment" => input.set_preedit_string("🌊東京湾".into(), 7, 10),
             "commit" => input.commit_string("東京".into()),
             "discard" => input.set_preedit_string(String::new(), 0, 0),
             _ => return Err("unknown input-method step".into()),
