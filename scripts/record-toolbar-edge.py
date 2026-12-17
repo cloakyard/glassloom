@@ -16,11 +16,11 @@ DRAGS = [
 ]
 
 
-def replay(folder, pointer, capture, offset):
+def replay(folder, pointer, capture, offset, *, native=False):
     records = []
     start = time.monotonic()
 
-    def sample(step, width):
+    def observe(step, width):
         elapsed = round(1000 * (time.monotonic() - start))
         retries = capture(step)
         lines = (folder / "app.log").read_text(errors="replace").splitlines()
@@ -31,11 +31,22 @@ def replay(folder, pointer, capture, offset):
                       observed=frames[-1] if frames else "")
         if retries:
             record["desktop_retries"] = retries
+        return record
+
+    def sample(step, width):
+        record = observe(step, width)
+        # On mouse-up ScreenCaptureKit can still size its buffer from the
+        # penultimate drag event. Keep that frame. Only resample the native
+        # reference if the app already logged the requested, released width.
+        if (native and step.startswith("release-") and record["actual"] != width
+                and record["observed"].split()[:3] == ["edge", str(width), "idle"]):
+            (folder / f"{step}.png").rename(folder / f"{step}-before.png")
+            record = {**observe(step, width), "before": record}
         print(record, flush=True)
         records.append(record)
         (folder / "trace.json").write_text(json.dumps(records, indent=2) + "\n")
 
-        return actual
+        return record["actual"]
 
     width = sample("start", 640)
     drags = DRAGS
@@ -96,7 +107,7 @@ def mac(executable, folder, mode, helper):
 
                 assert device.stdout.readline().strip() == "ready"
                 try:
-                    replay(folder, send, lambda step: send("capture", step), -1)
+                    replay(folder, send, lambda step: send("capture", step), -1, native=native)
                 finally:
                     device.stdin.close()
             assert device.returncode == 0
