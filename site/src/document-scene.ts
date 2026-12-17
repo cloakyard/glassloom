@@ -37,8 +37,12 @@ export function documentScene(root: HTMLElement) {
       },
       onState({mode, available}: {mode: string, available: boolean}) {
         if (panel) return;
-        get("renderer").textContent = mode;
-        strength.disabled = !available || opaque.checked;
+        // Replacing identical text emits an accessibility event. Orca can
+        // then discard a simultaneous live-region update as a duplicate.
+        const renderer = get("renderer");
+        if (renderer.textContent !== mode) renderer.textContent = mode;
+        const disabled = !available || opaque.checked;
+        if (strength.disabled !== disabled) strength.disabled = disabled;
         root.toggleAttribute("data-live", !canvas.hidden);
       },
     });
