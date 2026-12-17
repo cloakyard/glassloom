@@ -28,6 +28,19 @@ async function replay(browser) {
   const journals = divider("Resize journals"), pages = divider("Resize pages");
   const remember = page.locator("#remember");
   const record = {};
+  async function edit(separator, id, value, cancel = false) {
+    const field = page.locator("#" + id);
+    await separator.press("Enter");
+    assert(await field.evaluate(node => node === document.activeElement));
+    const initial = await width(separator);
+    assert.equal(Number(await field.inputValue()),initial);
+    await field.fill(String(value));
+    assert.equal(await width(separator),initial);
+    await field.press(cancel ? "Escape" : "Enter");
+    assert(await separator.evaluate(node => node === document.activeElement));
+    assert.equal(await width(separator),cancel ? initial : value);
+    assert.equal(Number(await field.inputValue()),await width(separator));
+  }
   await open("waypoints");
   await journals.press("ArrowRight");
   assert.equal(await storage("waypoints"), null);
@@ -46,7 +59,11 @@ async function replay(browser) {
   await page.keyboard.press("Escape");
   await page.mouse.up();
   assert.equal(await width(journals), 189);
+  await page.locator("#journals-width").fill("212");
   await resize(365);
+  assert(await page.locator("#journals-width").isDisabled());
+  assert(await page.locator("#pages-width").isDisabled());
+  assert.deepEqual(await storage("waypoints"), pair);
   await open("waypoints");
   assert.equal(await page.locator("#columns [role=separator]:visible").count(), 0);
   assert(await remember.isChecked());
@@ -55,6 +72,12 @@ async function replay(browser) {
   assert.notEqual(await page.locator("#draft").inputValue(), "Transient note");
   record.navigation = await storage("waypoints");
   assert.deepEqual(record.navigation, pair);
+  await edit(journals,"journals-width",197.5);
+  await edit(pages,"pages-width",242);
+  record.exactNavigation = await storage("waypoints");
+  assert.deepEqual(record.exactNavigation,{version:1,sidebarWidth:198.5,contentWidth:243});
+  await open("waypoints");
+  assert.deepEqual([await width(journals),await width(pages)], [197.5,242]);
   await page.locator("#reset").tap();
   assert.deepEqual(await storage("waypoints"), {version:1,sidebarWidth:182,contentWidth:240});
   const stale = await context.newPage();
@@ -79,7 +102,15 @@ async function replay(browser) {
   await open("splits");
   assert.equal(await page.locator("#note").inputValue(), "");
   assert.deepEqual([await width(list),await width(preview)], [204,304]);
+  await edit(list,"list-width",184.5);
+  await edit(preview,"preview-height",258);
+  assert.deepEqual(await storage("notebook"),record.split);
+  await page.locator("#save").tap();
+  await open("splits");
+  record.exactSplit = [await width(list),await width(preview)];
+  assert.deepEqual(record.exactSplit,[184.5,258]);
   await page.locator("#reset").tap();
+  await page.locator("#status").filter({hasText:"equally"}).waitFor();
   await page.locator("#save").tap();
   record.equal = await storage("notebook");
   assert.deepEqual(record.equal, {version:1,listWidth:null,previewHeight:null});
@@ -137,6 +168,14 @@ async function replay(browser) {
   await inspector.waitFor();
   assert.equal(await width(inspector),208);
   record.compactInspector = {preview:236, panel:320, focus:["Done","Details"], restored:await width(inspector)};
+  await edit(inspector,"inspector-width",212,true);
+  await edit(inspector,"inspector-width",2000,true);
+  assert.deepEqual(await storage("inspector"),record.inspector);
+  await edit(inspector,"inspector-width",222.5);
+  await open("scroll-bars");
+  await page.locator("#details").tap();
+  record.exactInspector = await width(inspector);
+  assert.equal(record.exactInspector,222.5);
   await remember.tap();
   assert.equal(await storage("inspector"),null);
 

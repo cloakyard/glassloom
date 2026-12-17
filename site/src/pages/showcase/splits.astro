@@ -6,7 +6,7 @@ const views = ["Dawn", "Noon", "Dusk"];
 <Frame title="Split workspace" description="Resize a landscape preview and a notebook, then compare both dividers with the recorded SwiftUI views.">
   <header class="air-page-intro">
     <h1>Split workspace</h1>
-    <p class="air-page-lede">Choose a view of the lake and write a note. Drag either divider to make room. On a touchscreen, use the handle in the middle. Switch views and your draft stays with the scene.</p>
+    <p class="air-page-lede">Choose a view of the lake and write a note. Drag either divider to make room. Drag the middle handle or enter an exact size below. Press Enter on a divider to edit its size. Switch views and your draft stays with the scene.</p>
   </header>
   <noscript>Enable JavaScript to try both dividers.</noscript>
   <div id="study" hidden>
@@ -26,6 +26,10 @@ const views = ["Dawn", "Noon", "Dusk"];
       </div>
     </section>
     <div class="actions">
+      <label class="gl-pane-size">View list width (px) <input id="list-width" type="number" inputmode="decimal" disabled /></label>
+      <label class="gl-pane-size">Preview height (px) <input id="preview-height" type="number" inputmode="decimal" disabled /></label>
+    </div>
+    <div class="actions">
       <button id="save">Remember sizes</button>
       <button id="reset">Equal panes</button>
       <button id="restore" disabled>Restore sizes</button>
@@ -33,15 +37,15 @@ const views = ["Dawn", "Noon", "Dusk"];
       <label><input type="checkbox" id="mirror" /> Right to left</label>
       <span id="renderer"></span>
     </div>
-    <p id="status" role="status" aria-live="polite" aria-atomic="true">Remember sizes to reopen this layout. Notes stay in this page until you reload.</p>
+    <div id="status" aria-live="polite" aria-atomic="true">Remember sizes to reopen this layout. Notes stay in this page until you reload.</div>
     <section class="comparison" aria-labelledby="compare">
       <div>
         <h2 id="compare">Try the measured dividers</h2>
         <p>Drag the one-pixel rule or press Tab to reach it. Arrow keys move it eight pixels. Home and End reach the limits. Escape cancels a drag.</p>
         <p>The blue and green panes start halfway across their available space. Try grabbing just inside either color.</p>
         <div class="actions">
-          <label>Blue width <input type="number" step="0.5" min="88" max="287" id="width" /></label>
-          <label>Green height <input type="number" step="0.5" min="48" max="143" id="height" /></label>
+          <label class="gl-pane-size">Blue width <input type="number" inputmode="decimal" step="0.5" min="88" max="287" id="width" /></label>
+          <label class="gl-pane-size">Green height <input type="number" inputmode="decimal" step="0.5" min="48" max="143" id="height" /></label>
           <button id="center">Center both</button>
         </div>
       </div>
@@ -122,16 +126,16 @@ const views = ["Dawn", "Noon", "Dusk"];
   get("study").hidden = false;
   // Orca names the splitter on focus but can omit the numeric change.
   // Announce the committed size once, leaving pointer motion silent.
-  const announce = (label: string) => (size: number) => {
-    get("status").textContent = label + " " + size + " pixels.";
+  const announce = (label: string, field: string) => (size: number) => {
+    get("status").textContent = document.activeElement === input(field) ? "" : label + " " + size + " pixels.";
   };
   const size = (n: unknown): n is number | null => n === null || dimension(0)(n);
   const storage = panePreferences("notebook", {listWidth: size, previewHeight: size});
   let saved = storage.initial;
   const columns = mountSplitPanes(get("workspace"), {min: 90, secondMin: 160, initial: saved ? saved.listWidth : 196,
-    label: "View list width", onResize: announce("View list width")});
+    label: "View list width", sizeInput: input("list-width"), onResize: announce("View list width", "list-width")});
   const rows = mountSplitPanes(get("detail"), {axis: "vertical", min: 142, secondMin: 100, initial: saved ? saved.previewHeight : 296,
-    label: "Preview height", onResize: announce("Preview height")});
+    label: "Preview height", sizeInput: input("preview-height"), onResize: announce("Preview height", "preview-height")});
   const [art, canvas] = document.querySelectorAll<HTMLCanvasElement>("#preview canvas");
   const surface = mountSurface({art, canvas, shader, layers: [materialLayer(get("next"), "regular")],
     paintBackdrop: (el: HTMLCanvasElement) => landscape(el, selection),
@@ -190,16 +194,8 @@ const views = ["Dawn", "Noon", "Dusk"];
     const control = input(field);
     const split = mountSplitPanes(get(root), {axis, label, min: +control.min,
       secondMin: (axis === "horizontal" ? 399 : 207) - Number(control.max),
-      onResize(value: number) { control.valueAsNumber = value; }});
-    control.addEventListener("change", () => {
-      split.update(control.valueAsNumber);
-      control.valueAsNumber = split.value;
-    });
-    control.valueAsNumber = split.value;
-    get("center").addEventListener("click", () => {
-      split.update(null);
-      control.valueAsNumber = split.value;
-    });
+      sizeInput: control});
+    get("center").addEventListener("click", () => split.update(null));
   }
   study("columns", "width", "Column width", "horizontal");
   study("rows", "height", "Row height", "vertical");
@@ -235,7 +231,8 @@ const views = ["Dawn", "Noon", "Dusk"];
     #next, .actions :is(button, label, input[type=number]) { min-height: 44px; }
   }
   #renderer { margin-inline-start: auto; }
-  #renderer, p { color: var(--air-ink-secondary); }
+  #status { margin-block: 1em; }
+  #renderer, #status, p { color: var(--air-ink-secondary); }
   h2 { font-size: 1.4rem; line-height: 1.25; margin: 0; }
   .comparison { display: grid; grid-template-columns: minmax(0, 1fr) 448px; gap: 28px; margin-block: 42px; }
   .viewport { max-width: 100%; overflow: auto; border-radius: 16px; }

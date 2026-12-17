@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { chromium, firefox, webkit } from "playwright";
 
 const origin = process.env.SITE_URL || "http://127.0.0.1:4321";
-const pages = ["/", "/showcase/", "/showcase/preview/", "/showcase/web/", "/showcase/library/", "/showcase/navigation/", "/showcase/layout/", "/showcase/folders/", "/showcase/drawing/", "/showcase/materials/", "/showcase/palette/", "/showcase/search/", "/showcase/splits/", "/showcase/atlas/", "/showcase/table/", "/showcase/almanac/", "/showcase/studio/", "/showcase/shapes/", "/showcase/notebook/", "/showcase/dispatch/", "/showcase/lightbox/", "/showcase/postcard/", "/showcase/folio/", "/showcase/quill/", "/showcase/daybreak/", "/showcase/paths/", "/showcase/collections/", "/showcase/scroll-bars/", "/showcase/adaptive/", "/showcase/toolbar/", "/showcase/layers/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
+const pages = ["/", "/showcase/", "/showcase/preview/", "/showcase/web/", "/showcase/library/", "/showcase/navigation/", "/showcase/layout/", "/showcase/folders/", "/showcase/drawing/", "/showcase/materials/", "/showcase/palette/", "/showcase/search/", "/showcase/splits/", "/showcase/waypoints/", "/showcase/atlas/", "/showcase/table/", "/showcase/almanac/", "/showcase/studio/", "/showcase/shapes/", "/showcase/notebook/", "/showcase/dispatch/", "/showcase/lightbox/", "/showcase/postcard/", "/showcase/folio/", "/showcase/quill/", "/showcase/daybreak/", "/showcase/paths/", "/showcase/collections/", "/showcase/scroll-bars/", "/showcase/adaptive/", "/showcase/toolbar/", "/showcase/layers/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
 
 async function checkPreviewFilm(page) {
   await page.goto(new URL("/showcase/preview/", origin).href);
@@ -174,10 +174,32 @@ async function checkShell(page, route, width, textSize) {
       assert(await page.locator(".studio").evaluate(el => el.scrollWidth <= el.clientWidth + 1));
       return;
     }
+    if (route === "/showcase/waypoints/") {
+      const fields = page.locator(".gl-pane-size input");
+      await page.locator("#waypoints").waitFor();
+      if (width >= 1000) {
+        assert.equal(await fields.count(), 2);
+        await page.getByRole("separator", {name:"Resize pages"}).press("Enter");
+        assert(await page.locator("#pages-width").evaluate(el => el === document.activeElement));
+        await page.keyboard.press("Escape");
+        await page.locator("#narrow").check();
+      }
+      await page.locator('#mode').filter({hasText:"1 column"}).waitFor();
+      assert.equal(await page.locator(".gl-pane-size input:disabled").count(),2);
+      await page.locator('[data-book="1"]').click();
+      await page.locator('[data-index="1"] [data-page="1"]').click();
+      assert.equal(await page.locator("#title").innerText(),"Juniper pass");
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      return;
+    }
     if (route === "/showcase/splits/") {
       const note = page.locator("#note");
       await note.fill("Sunrise at the lake");
-      await page.getByRole("separator", {name: "Preview height"}).press("Home");
+      const height = page.getByRole("separator", {name: "Preview height"});
+      // The preceding viewport saved the minimum. Force a real edit,
+      // since pressing Home at the minimum must not announce a change.
+      await height.press("End");
+      await height.press("Home");
       assert.equal(await page.locator("#status").textContent(), "Preview height 142 pixels.");
       await page.locator("#save").click();
       await page.locator("#reset").click();

@@ -99,11 +99,15 @@ async function exercise(page,name,live) {
     assert.equal(await el("#volume").getAttribute("aria-valuetext"),"0%");
     break;
   case "splits":
+    await tap("#preview-height");
+    await el("#preview-height").fill("265.5");
     await el("#note").fill("Lake light");
     await tap("#save");
     assert.match(await el("#status").innerText(), /page only/);
     await tap("#reset");
     await tap("#restore");
+    assert.equal(await el("#preview-height").inputValue(), "265.5");
+    assert.equal(await page.getByRole("separator", {name:"Preview height"}).getAttribute("aria-valuenow"), "265.5");
     await tap("#next");
     assert.equal(await el("#note").inputValue(),"");
     await el(".view").first().tap();
@@ -229,6 +233,17 @@ async function exercise(page,name,live) {
   case "table":
     await tap("#genre");
     assert.equal(await el("#genre").innerText(),"Show Genre");
+    assert(await el("#genre-width").isDisabled());
+    await tap("#genre");
+    // With all three columns at their minimum, there is no room to
+    // resize. Give the table enough space and use the native field.
+    await page.setViewportSize({width:640,height:844});
+    await tap("#reset");
+    await tap("#genre-width");
+    await el("#genre-width").fill("158.5");
+    await el("#genre-width").press("Enter");
+    assert.equal(await page.getByRole("separator",{name:"Resize Genre"}).getAttribute("aria-valuenow"),"158.5");
+    await page.setViewportSize({width:390,height:844});
     break;
   case "palette":
     await tap("#edit");

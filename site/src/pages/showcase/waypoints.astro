@@ -35,7 +35,9 @@ const journals = [
           <button data-gl-lens data-to={["sidebar","content","detail"][i]}>{name}</button>)}
         <span id="mode" role="status"></span>
       </div>
-      <span id="pane-size" role="status" aria-live="polite" aria-atomic="true"></span>
+      <!-- A separate live section keeps the resize announcement distinct
+           from the simultaneous numeric input change in AT-SPI. -->
+      <div id="pane-size" aria-live="polite" aria-atomic="true"></div>
       <div id="columns">
         <nav aria-label="Journals" data-gl-column="sidebar">
           <h2>Journals</h2>
@@ -82,6 +84,10 @@ const journals = [
       </div>
     </div>
     <div class="options">
+      <label class="gl-pane-size">Journals width (px) <input id="journals-width" type="number" inputmode="decimal" disabled /></label>
+      <label class="gl-pane-size">Pages width (px) <input id="pages-width" type="number" inputmode="decimal" disabled /></label>
+    </div>
+    <div class="options">
       <label><input type="checkbox" id="narrow"/> Compact view</label>
       <label><input type="checkbox" id="mirror"/> Right to left</label>
       <button id="reset">Reset widths</button>
@@ -89,7 +95,7 @@ const journals = [
       <span id="memory" role="status"></span>
     </div>
     <DocumentGlass />
-    <p>Use Journals, Pages and Note to move between columns on a phone. For keyboard resizing, Tab to a divider. Use Left or Right to move it, Home and End for the limits and Escape to cancel a drag.</p>
+    <p>Use Journals, Pages and Note to move between columns on a phone. Tap a width field or press Enter on a divider to edit its size. Use Left or Right to move it, Home and End for the limits and Escape to cancel a drag.</p>
   </section>
 </Frame>
 <script>
@@ -138,12 +144,14 @@ const journals = [
   const defaults = {sidebarWidth:182, contentWidth:240};
   const nav = mountNavigationColumns(columns,{preferred:"sidebar",...(storage.initial ?? defaults),sidebarMin:160,contentMin:212,
     sidebarLabel:"Resize journals",contentLabel:"Resize pages",
+    sidebarSizeInput:get("journals-width"),contentSizeInput:get("pages-width"),
     onChange(_state:unknown, resize?:{column:string; paneWidth:number}) {
       refresh();
       if (resize) {
         remember();
         const label = resize.column === "sidebar" ? "Journals" : "Pages";
-        get("pane-size").textContent = label + " width " + resize.paneWidth + " pixels";
+        const field = get(resize.column === "sidebar" ? "journals-width" : "pages-width");
+        get("pane-size").textContent = document.activeElement === field ? "" : label + " width " + resize.paneWidth + " pixels";
       }
     }});
   const remember = rememberPanes(storage, () => nav.value);

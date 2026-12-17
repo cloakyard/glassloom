@@ -27,6 +27,8 @@ import "../../../../ports/web/layout.css";
           <button id="reset">Reset</button>
         </div>
         <span id="summary"></span>
+        <label class="gl-pane-size">Title width (px) <input id="title-width" type="number" inputmode="decimal" disabled /></label>
+        <label class="gl-pane-size">Genre width (px) <input id="genre-width" type="number" inputmode="decimal" disabled /></label>
         <label for="strength">Glass strength <output id="percent" for="strength">50%</output></label>
         <input id="strength" type="range" min="0" max="100" step="5" value="50" />
         <label><input id="opaque" type="checkbox" /> Opaque toolbar</label>
@@ -34,7 +36,7 @@ import "../../../../ports/web/layout.css";
         <small id="diagnostic" role="status" hidden></small>
       </div>
     </div>
-    <p>Drag a header divider to resize a column. Use Shift to select a range. Touch and hold a row to add it to your selection or select a range. Open row actions with a right-click or Shift + F10.</p>
+    <p>Drag a header divider, tap a width field or press Enter on a divider to type an exact width. Use Shift to select a range. Touch and hold a row to add it to your selection or select a range. Open row actions with a right-click or Shift + F10.</p>
     <p>In manual order, drag the striped handle at the end of a row. Swipe elsewhere to scroll. You can also choose Move up or Move down from the row actions, or use Alt + ↑ or ↓. Hold a drag near an edge to scroll. Escape cancels the move.</p>
     <div class="air-page-actions">
       <a href="/showcase/studies/#table-rows">Desktop recordings</a>
@@ -85,7 +87,7 @@ import "../../../../ports/web/layout.css";
     entry(11, "Rain", "Ambient", 9), entry(12, "Surf", "Electronic", 6), entry(13, "Wind", "Jazz", 5),
   ];
   const columns = [
-    {id: "title", label: "Title", width: 242, min: 154, max: 334,
+    {id: "title", label: "Title", sizeInput: get("title-width"), width: 242, min: 154, max: 334,
       value: (item: Release) => item.label,
       create(item: Release) {
         const label = document.createElement("span");
@@ -94,7 +96,7 @@ import "../../../../ports/web/layout.css";
         label.textContent = item.label;
         return label;
       }},
-    {id: "genre", label: "Genre", width: 172, min: 114, max: 244},
+    {id: "genre", label: "Genre", sizeInput: get("genre-width"), width: 172, min: 114, max: 244},
     {id: "tracks", label: "Tracks", width: 109, min: 84, max: 194},
   ];
   const host = get("releases");

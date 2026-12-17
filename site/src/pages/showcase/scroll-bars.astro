@@ -43,13 +43,16 @@ import "../../../../ports/web/layout.css";
     <div class="tools">
       <label><input type="checkbox" id="horizontal" /> Horizontal</label>
       <label><input type="checkbox" id="rtl" /> Right to left</label>
+      <label class="gl-pane-size">Inspector width (px) <input id="inspector-width" type="number" inputmode="decimal" disabled /></label>
       <label><input type="checkbox" id="remember" /> Remember inspector width</label>
       <span id="memory" role="status"></span>
-      <span id="pane-size" role="status" aria-live="polite" aria-atomic="true"></span>
+      <!-- A separate live section keeps the resize announcement distinct
+           from the simultaneous numeric input change in AT-SPI. -->
+      <div id="pane-size" aria-live="polite" aria-atomic="true"></div>
       <span id="renderer"></span>
     </div>
     <p>The soft edge grows denser as rows slide behind the bar. The hard edge has a distinct boundary. Hidden leaves the controls in place.</p>
-    <p>Drag the inspector divider or focus it and use Left and Right. Home and End set its minimum and maximum widths. On narrow screens Details fills the palette. Choose Done to return. Escape cancels a drag or closes Details.</p>
+    <p>Drag the inspector divider or focus it and use Left and Right. Home and End set its minimum and maximum widths. Tap the width field or press Enter on the divider to edit the exact size. On narrow screens Details fills the palette. Choose Done to return. Escape cancels a drag or closes Details.</p>
     <div class="air-page-actions">
       <a href="/showcase/studies/#scroll-bars">Desktop recordings</a>
       <a href="/source/web-scroll-bars.txt">Browser measurements</a>
@@ -147,9 +150,11 @@ import "../../../../ports/web/layout.css";
   const slider = mountTouchSlider(strength);
   const storage = panePreferences("inspector", {width: dimension(164, 280)});
   const inspector = mountInspector(layout, {width: storage.initial?.width ?? 200, opener: get("details"), panel: get("panel"), divider: get("divider"),
-    done: get("done"), replaceOnCompact: frame, onChange: surface.invalidate,
+    done: get("done"), sizeInput: input("inspector-width"), replaceOnCompact: frame, onChange: surface.invalidate,
     onResize(width: number) {
-      get("pane-size").textContent = "Inspector width " + width + " pixels";
+      // A focused number field already exposes each increment to the reader.
+      get("pane-size").textContent = document.activeElement === input("inspector-width")
+        ? "" : "Inspector width " + width + " pixels";
       remember();
     }});
   const remember = rememberPanes(storage, () => ({width: inspector.preferred}));
