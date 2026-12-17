@@ -13,6 +13,8 @@ on:
       - 'ports/windows/touch_input.py'
       - 'ports/windows/field_provider.py'
       - 'ports/windows/direction_access.py'
+      - 'ports/windows/edit_ime.py'
+      - 'crates/glassloom/tests/windows_ime.rs'
       - 'ports/windows/desktop.py'
       - 'ports/windows/appearance.py'
       - 'ports/windows/window_pixels.py'
@@ -122,7 +124,13 @@ jobs:
             revision = $env:GITHUB_SHA
             run = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID"
           } | ConvertTo-Json | Set-Content target/components/environment.json
+      - name: Replay Windows composition, cancellation and candidate placement
+        run: |
+          cargo test --locked -p glassloom --features windows-glass --test windows_ime
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python ports/windows/edit_ime.py target/components/ime --example target/debug/examples/touch_edit.exe
       - name: Compare touch previews with pixels, UI Automation and committed changes
+        if: ${{ !cancelled() }}
         run: python ports/windows/control_touch.py target/debug/examples target/components/touch
       - name: Replay layout, pointer, keyboard and UI Automation changes
         run: python ports/windows/components.py target/debug/examples target/components

@@ -90,7 +90,12 @@ impl Render for Notes {
         };
         #[cfg(target_os = "windows")]
         let root = root.when(self.report, |root| {
-            root.capture_key_down(cx.listener(|_, event: &KeyDownEvent, _, cx| {
+            let ime = std::env::args().any(|arg| arg == "--ime-study");
+            root.capture_key_down(cx.listener(move |notes, event: &KeyDownEvent, w, cx| {
+                if ime && super::ime::step(notes, &event.keystroke.key, w, cx) {
+                    cx.stop_propagation();
+                    return;
+                }
                 // Retain the same focused field and UI Automation provider
                 // through each simulated display change.
                 let digit = match event.keystroke.key.as_str() {

@@ -8,6 +8,9 @@ use glassloom::gpui::*;
 #[cfg(target_os = "windows")]
 #[path = "ranges/dpi.rs"]
 mod dpi;
+#[cfg(target_os = "windows")]
+#[path = "touch_edit/ime.rs"]
+mod ime;
 const WIDTH: i32 = 396;
 const HEIGHT: i32 = 320;
 
