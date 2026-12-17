@@ -1,5 +1,6 @@
 //! A fixed input-method replay for the disposable headless Sway seat.
 use std::io::{self, BufRead};
+use std::time::{Duration, Instant};
 use wayland_client::{
     Connection, Dispatch, QueueHandle, delegate_noop,
     globals::{GlobalListContents, registry_queue_init},
@@ -61,9 +62,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     queue.roundtrip(&mut state)?;
     println!("ready");
     for line in io::stdin().lock().lines() {
-        queue.roundtrip(&mut state)?;
-        assert!(state.active && state.serial != 0, "no active text input");
         let command = line?;
+        queue.roundtrip(&mut state)?;
+        // A focused window can still be preparing its first input frame.
+        // Wait for the compositor's activation and done events only at
+        // startup. Losing the connection during an edit is a test failure.
+        if command == "seed" {
+            let deadline = Instant::now() + Duration::from_secs(12);
+            while (!state.active || state.serial == 0) && Instant::now() < deadline {
+                std::thread::sleep(Duration::from_millis(50));
+                queue.roundtrip(&mut state)?;
+            }
+        }
+        assert!(state.active && state.serial != 0, "no active text input");
         match command.as_str() {
             "seed" => input.commit_string("la".into()),
             "mark" | "convert" | "cancel" => {

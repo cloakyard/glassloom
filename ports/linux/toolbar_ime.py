@@ -42,7 +42,19 @@ def committed():
 def sample(name):
     time.sleep(.5)
     rect = geometry()
-    visible_snapshot("wayland", rect, root / f"{name}.png")
+    # Each step changes the text or the window dimensions. The compositor
+    # may still show the previous frame after the text client has replied.
+    path = root / f"{name}.png"
+    previous = (root / (history[-1]["step"] + ".png")).read_bytes() if history else None
+    for attempt in range(8):
+        visible_snapshot("wayland", rect, path)
+        if path.read_bytes() != previous:
+            break
+        if attempt == 0:
+            path.rename(root / f"{name}-stale.png")
+        time.sleep(.15)
+    else:
+        raise AssertionError(f"No new frame after {name}")
     nodes = list(descendants(app))
     entry, = [n for n in nodes if n.get_name() == "Find places" and n.get_role_name() == "entry"]
     text = entry.get_text_iface()
@@ -70,7 +82,6 @@ with subprocess.Popen([binary], text=True, stdin=subprocess.PIPE, stdout=subproc
             app.set_cache_mask(Atspi.Cache.NONE)
             eventually(geometry, "Toolbar window did not open")
             subprocess.run(["swaymsg", title, "focus"], check=True)
-            time.sleep(1)
             for step in ("seed", "mark", "compact", "narrow", "restore", "convert", "commit", "cancel", "discard", "undo", "redo"):
                 width = {"compact": 240, "narrow": 180, "restore": 640}.get(step)
                 if width:
