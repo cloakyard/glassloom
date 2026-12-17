@@ -14,7 +14,9 @@ elif [[ ${1:-} == --rows ]]; then
 elif [[ ${1:-} == --edit ]]; then
     GLASS_TOUCH_EDIT=$(python3 -B scripts/edit_touch.py)
     export GLASS_TOUCH_EDIT
-    export GLASS_REPLAY_TIMEOUT=65s
+    # Budget for all 256 steps on a software renderer. Individual
+    # hold and drag deadlines are checked inside the fixture.
+    export GLASS_REPLAY_TIMEOUT=180s
     shift
 elif [[ ${1:-} == --targets ]]; then
     GLASS_TOUCH_TARGETS=$(python3 -B scripts/targets_touch.py)

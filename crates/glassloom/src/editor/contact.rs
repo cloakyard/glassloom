@@ -319,7 +319,9 @@ impl Selection {
                     return;
                 }
                 let now = Instant::now();
-                let dt = now.saturating_duration_since(last).as_secs_f32().min(0.05);
+                // Preserve the requested speed through dropped frames. After
+                // a stall, advance by at most 45 pt or 1.75 document rows.
+                let dt = now.saturating_duration_since(last).as_secs_f32().min(0.125);
                 if editor.scroll_drag(layout, px(editor.edge_speed(layout, at) * dt)) {
                     drag.clock = Some(now);
                     drag.extend(editor, layout, at);
