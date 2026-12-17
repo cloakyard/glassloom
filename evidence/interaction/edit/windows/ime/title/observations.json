@@ -1,0 +1,259 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "initial",
+      "window": 196758,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        396,
+        320
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "selected",
+      "window": 196758,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        396,
+        320
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "empty",
+      "window": 196758,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        396,
+        320
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "short",
+      "window": 196758,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        396,
+        320
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "long",
+      "window": 196758,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        396,
+        320
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "inside",
+      "window": 196758,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        396,
+        320
+      ]
+    },
+    {
+      "translation_px": [
+        -49,
+        -40
+      ],
+      "state": "dpi-120",
+      "window": 196758,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        495,
+        400
+      ]
+    },
+    {
+      "translation_px": [
+        -98,
+        -80
+      ],
+      "state": "dpi-144",
+      "window": 196758,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        594,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        -197,
+        -160
+      ],
+      "state": "dpi-192",
+      "window": 196758,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        792,
+        640
+      ]
+    },
+    {
+      "translation_px": [
+        1,
+        0
+      ],
+      "state": "dpi-96",
+      "window": 196758,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        396,
+        320
+      ]
+    },
+    {
+      "translation_px": [
+        1,
+        0
+      ],
+      "state": "commit",
+      "window": 196758,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        396,
+        320
+      ]
+    },
+    {
+      "translation_px": [
+        1,
+        0
+      ],
+      "state": "undo",
+      "window": 196758,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        396,
+        320
+      ]
+    },
+    {
+      "translation_px": [
+        1,
+        0
+      ],
+      "state": "cancel-marked",
+      "window": 196758,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        396,
+        320
+      ]
+    },
+    {
+      "translation_px": [
+        1,
+        0
+      ],
+      "state": "cancel",
+      "window": 196758,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        396,
+        320
+      ]
+    },
+    {
+      "translation_px": [
+        1,
+        0
+      ],
+      "state": "end-only-marked",
+      "window": 196758,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        396,
+        320
+      ]
+    },
+    {
+      "translation_px": [
+        1,
+        0
+      ],
+      "state": "end-only",
+      "window": 196758,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        396,
+        320
+      ]
+    },
+    {
+      "translation_px": [
+        1,
+        0
+      ],
+      "state": "redo",
+      "window": 196758,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        396,
+        320
+      ]
+    }
+  ]
+}

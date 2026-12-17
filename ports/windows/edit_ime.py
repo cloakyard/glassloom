@@ -89,6 +89,23 @@ def replay(example, folder, trial):
         sample("redo")
 
 
+def check_restored_frames(folder):
+    # Compare decoded client pixels in the same session. A correct UIA value
+    # alone cannot rule out a stale underline, scroll offset or selection.
+    groups = {
+        "selected": ("empty", "undo", "cancel", "end-only"),
+        "commit": ("redo",),
+        "long": ("cancel-marked", "end-only-marked"),
+        "inside": ("dpi-96",),
+    }
+    for original, restored in groups.items():
+        with Image.open(folder / f"{original}.png") as image:
+            baseline = np.asarray(image.convert("RGB"))
+        for stage in restored:
+            with Image.open(folder / f"{stage}.png") as image:
+                assert np.array_equal(baseline, image.convert("RGB")), (folder, original, stage)
+
+
 def check(folder, trial):
     name, label, source, start, _ = trial
     rows = json.loads((folder / "ime.json").read_text(encoding="utf-8"))
@@ -128,6 +145,7 @@ def check(folder, trial):
     assert areas["inside"] != areas["long"], name
     if name == "wrap":
         assert areas["long"][1] > areas["inside"][1], areas
+    check_restored_frames(folder)
     print(name, len(rows), "selection and value checks,", len(areas), "IMM forms against painted carets")
 
 

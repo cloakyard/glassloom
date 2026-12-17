@@ -1,7 +1,9 @@
-"""Verify input method placement and selection history on Wayland and X11."""
+"""Verify input method placement and selection history on Wayland, X11 and Windows."""
 import argparse
 import json
 from pathlib import Path
+import subprocess
+import sys
 
 import numpy as np
 from PIL import Image
@@ -268,6 +270,7 @@ if __name__ == "__main__":
     parser.add_argument("--x11", type=Path)
     parser.add_argument("--wayland", type=Path)
     parser.add_argument("--panels", type=Path)
+    parser.add_argument("--windows", type=Path)
     args = parser.parse_args()
     saved = not any(vars(args).values())
     if args.x11 or saved:
@@ -278,3 +281,6 @@ if __name__ == "__main__":
             grade((args.wayland or ROOT / "wayland-ime") / str(scale), scale, True)
     if args.panels or saved:
         grade_panels(args.panels or ROOT / "wayland-panel")
+    if args.windows or saved:
+        check = Path(__file__).resolve().parents[1] / "ports/windows/edit_ime.py"
+        subprocess.run([sys.executable, check, args.windows or ROOT.parent / "windows/ime"], check=True)
