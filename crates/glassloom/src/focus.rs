@@ -37,11 +37,25 @@ impl ReturnFocus {
 
     pub(crate) fn restore(self, w: &mut Window, cx: &mut App) {
         focus(&self.opener, w, cx);
-        w.defer(cx, move |w, cx| {
-            if self.opener.is_focused(w) && !self.opener.is_rendered(w) {
-                fallback(&self.successors, w, cx);
-            }
+        w.defer(cx, move |w, cx| self.check_opener(w, cx));
+    }
+
+    /// The compact pane temporarily replaces its opener. Focus it before
+    /// the first paint, but only test its presence in the rebuilt tree.
+    pub(crate) fn restore_on_remount(self, w: &mut Window, cx: &mut App) {
+        if self.opener.is_rendered(w) {
+            return self.restore(w, cx);
+        }
+        focus(&self.opener, w, cx);
+        w.on_next_frame(move |w, _| {
+            w.on_next_frame(move |w, cx| self.check_opener(w, cx));
         });
+    }
+
+    fn check_opener(&self, w: &mut Window, cx: &mut App) {
+        if self.opener.is_focused(w) && !self.opener.is_rendered(w) {
+            fallback(&self.successors, w, cx);
+        }
     }
 }
 

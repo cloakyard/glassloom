@@ -167,11 +167,15 @@ impl Samples {
 
 impl Render for Samples {
     fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let inspector = self.inspector.clone().layout_direction(if self.rtl {
-            GlassLayoutDirection::RightToLeft
-        } else {
-            GlassLayoutDirection::LeftToRight
-        });
+        let inspector = self
+            .inspector
+            .clone()
+            .adaptive(w.viewport_size().width)
+            .layout_direction(if self.rtl {
+                GlassLayoutDirection::RightToLeft
+            } else {
+                GlassLayoutDirection::LeftToRight
+            });
         let opener = self.details.clone();
         let initial = self.done.clone();
         let control = inspector.clone();

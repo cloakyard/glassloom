@@ -1,7 +1,7 @@
 //! A nonmodal trailing pane with persistent width and focus return.
 use super::{GlassSplitView, Resize, valid};
-use crate::GlassLayoutDirection;
 use crate::focus::{ReturnFocus, focus};
+use crate::{GlassButton, GlassLayoutDirection};
 use gpui::{
     AnyElement, App, ElementId, FocusHandle, KeyDownEvent, Pixels, SharedString, Window, div,
     prelude::*, px,
@@ -11,11 +11,17 @@ use std::{
     rc::Rc,
 };
 
+struct Presentation {
+    opener: ReturnFocus,
+    initial: FocusHandle,
+}
+
 /// Keep one inspector per window. Clones share presentation and the last
-/// user-selected width. The main pane remains interactive while it is open.
+/// user-selected width. The main pane stays interactive in side-by-side mode.
 #[derive(Clone)]
 pub struct GlassInspector {
-    presented: Rc<RefCell<Option<ReturnFocus>>>,
+    presented: Rc<RefCell<Option<Presentation>>>,
+    available: Option<Pixels>,
     width: Rc<Cell<Pixels>>,
     revision: Rc<Cell<u64>>,
     resize: Option<Resize>,
@@ -30,6 +36,7 @@ impl Default for GlassInspector {
     fn default() -> Self {
         Self {
             presented: Default::default(),
+            available: None,
             width: Rc::new(Cell::new(px(240.))),
             revision: Default::default(),
             resize: None,
@@ -61,6 +68,20 @@ impl GlassInspector {
     pub fn content_minimum(mut self, width: Pixels) -> Self {
         self.main_minimum = valid(width);
         self
+    }
+
+    /// Supply the bounded parent's width on each render. Below the space
+    /// needed for both minima and the rule, an open inspector temporarily
+    /// uses the whole region. Include a visible Done action in the panel.
+    pub fn adaptive(mut self, available: Pixels) -> Self {
+        self.available = Some(valid(available));
+        self
+    }
+
+    /// Whether an open inspector would replace the main pane at this width.
+    pub fn is_compact(&self) -> bool {
+        self.available
+            .is_some_and(|width| width < self.minimum + self.main_minimum + px(1.))
     }
 
     pub fn layout_direction(mut self, direction: GlassLayoutDirection) -> Self {
@@ -115,8 +136,10 @@ impl GlassInspector {
         cx: &mut App,
     ) {
         if !self.is_presented() {
-            self.presented
-                .replace(Some(ReturnFocus::capture(opener, w)));
+            self.presented.replace(Some(Presentation {
+                opener: ReturnFocus::capture(opener, w),
+                initial: initial.clone(),
+            }));
             w.refresh();
         }
         focus(initial, w, cx);
@@ -128,7 +151,7 @@ impl GlassInspector {
             // The host may present the same inspector again before the next frame.
             self.revision.set(self.revision.get().wrapping_add(1));
             w.refresh();
-            previous.restore(w, cx);
+            previous.opener.restore_on_remount(w, cx);
         }
     }
 
@@ -149,9 +172,19 @@ impl GlassInspector {
                 .child(main)
                 .into_any_element();
         }
+        OpenInspector {
+            id,
+            inspector: self.clone(),
+            main: main.into_any_element(),
+            panel: panel().into_any_element(),
+        }
+        .into_any_element()
+    }
+
+    fn side_by_side(&self, main: AnyElement, panel: AnyElement) -> GlassSplitView {
         let width = self.width.clone();
         let resize = self.resize.clone();
-        let mut split = GlassSplitView::horizontal(id, panel(), main)
+        let mut split = GlassSplitView::horizontal("divider", panel, main)
             .controlled_size(width.get())
             .resize_revision(self.revision.get())
             .minimums(self.minimum, self.main_minimum)
@@ -164,10 +197,57 @@ impl GlassInspector {
             });
         split.limits.maximum = Some(self.maximum);
         split.reverse = !self.direction.is_rtl();
-        let inspector = self.clone();
+        split
+    }
+}
+
+#[derive(IntoElement)]
+struct OpenInspector {
+    id: ElementId,
+    inspector: GlassInspector,
+    main: AnyElement,
+    panel: AnyElement,
+}
+
+impl RenderOnce for OpenInspector {
+    fn render(self, w: &mut Window, cx: &mut App) -> impl IntoElement {
+        let Self {
+            id,
+            inspector,
+            main,
+            panel,
+        } = self;
+        let compact = inspector.is_compact();
+        let state = w.use_keyed_state(id.clone(), cx, |_, cx| {
+            (cx.focus_handle().tab_stop(false), compact)
+        });
+        let (scope, previous) = state.read(cx).clone();
+        if compact != previous {
+            // Preserve surviving controls. Only redirect focus when the
+            // main pane or divider disappears under the focused element.
+            if compact
+                && scope.contains_focused(w, cx)
+                && let Some(current) = w.focused(cx)
+                && let Some(shown) = inspector.presented.borrow().as_ref()
+            {
+                GlassButton::recover_focus(&current, Some(&scope), Some(&shown.initial), w);
+            }
+            inspector
+                .revision
+                .set(inspector.revision.get().wrapping_add(1));
+            state.update(cx, |s, _| s.1 = compact);
+        }
+        let content = if compact {
+            panel
+        } else {
+            inspector.side_by_side(main, panel).into_any_element()
+        };
         div()
+            .id(id)
+            .track_focus(&scope)
             .size_full()
-            .child(split)
+            .overflow_hidden()
+            .child(content)
             .on_key_down(move |e: &KeyDownEvent, w, cx| {
                 if e.keystroke.key == "escape" && e.keystroke.modifiers == Default::default() {
                     inspector.dismiss(w, cx);

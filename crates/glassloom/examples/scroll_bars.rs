@@ -33,7 +33,7 @@ fn main() {
         let opened = cx.open_window(
             WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(bounds)),
-                window_min_size: Some(size(px(360.), px(340.))),
+                window_min_size: Some(size(px(280.), px(340.))),
                 ..Default::default()
             },
             |w, cx| {
