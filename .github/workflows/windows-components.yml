@@ -126,7 +126,18 @@ jobs:
             revision = $env:GITHUB_SHA
             run = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID"
           } | ConvertTo-Json | Set-Content target/components/environment.json
+      - name: Replay pen controls and overlapping touch in the editor and table
+        run: python ports/windows/control_touch.py target/debug/examples target/components/pen --pen
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: windows-pen
+          path: |
+            target/components/pen
+            target/components/environment.json
+          if-no-files-found: warn
       - name: Replay Windows composition, cancellation and candidate placement
+        if: ${{ !cancelled() }}
         run: |
           cargo test --locked -p glassloom --features windows-glass --test windows_ime
           if ($LASTEXITCODE) { exit $LASTEXITCODE }

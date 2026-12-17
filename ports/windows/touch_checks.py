@@ -292,9 +292,9 @@ def verify_pen(root):
     folder = root / "touch_edit"
     frames = json.loads((folder / "ranges.json").read_text())
     changes = [s for s in (folder / "app.log").read_text().splitlines() if s.startswith("selection ")]
-    assert changes == ["selection title 0 5", "selection title 0 11", "selection title 0 5",
-                       "selection title 0 11", "selection route 12 19", "selection route 12 42",
-                       "selection code 0 5"], changes
+    assert changes == ["selection code 0 5", "selection title 0 5", "selection title 0 11",
+                       "selection title 0 5", "selection title 0 11",
+                       "selection route 12 19", "selection route 12 42"], changes
     for stage in PEN_SELECTIONS:
         with Image.open(folder / f"{stage}.png") as image:
             check_pen_selection(stage, image, frames.pop(stage))

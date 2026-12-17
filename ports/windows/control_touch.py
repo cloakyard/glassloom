@@ -1,5 +1,7 @@
 """Drive calendars, menus, switches and both split axes through real Win32 touch injection."""
 import argparse
+import ctypes
+from ctypes import wintypes as w
 import json
 from pathlib import Path
 import time
@@ -10,9 +12,9 @@ import comtypes.client
 from components import Ranges
 from field_provider import FieldProvider
 from desktop import desktop
-from touch_checks import COLUMN, MENU, ROW, calendar_touch, rows_touch, targets_touch, edit_touch, check_split, check_switch, verify
+from touch_checks import (COLUMN, MENU, ROW, calendar_touch, rows_touch, targets_touch, edit_touch,
+                          check_split, check_switch, check_pen_selection, verify_pen, verify)
 from touch_input import Finger, pen_device, DOWN, UPDATE, UP, IN_CONTACT, IN_RANGE
-from touch_checks import check_pen_selection
 from window_pixels import client_image, frame_ready
 
 
@@ -339,6 +341,14 @@ def pen_study(exe, out, title, *, editing=False):
         # Like switches and dividers, read the editor's own DWM client
         # alongside UIA. Retry until both describe the same selection.
         if editing:
+            # Leave room for system input UI below the focused editor.
+            # Move only the study window, never the user's keyboard.
+            move = palm.user.SetWindowPos
+            move.argtypes = [w.HWND, w.HWND, w.INT, w.INT, w.INT, w.INT, w.UINT]
+            if not move(hwnd, None, 32, 32, 0, 0, 0x15):  # NOSIZE | NOZORDER | NOACTIVATE
+                raise ctypes.WinError(ctypes.get_last_error())
+            if capture("positioned", title, 1, witness_pixels=witnesses) != hwnd:
+                raise RuntimeError("Pen target changed after positioning")
             record = observe(hwnd, out, (396, 320), read_selection, check_selection, palm)
         else:
             def record(stage):
@@ -365,6 +375,9 @@ def pen_study(exe, out, title, *, editing=False):
                     palm.cancel_all()
 
             if editing:
+                # Check protection before a plain field has accepted focus.
+                stroke(36, 276, hold=True)
+                record("protected")
                 stroke(38, 84, hold=True)
                 record("word")
                 stroke(60, 92, (340, 92), barrel=True)
@@ -375,8 +388,6 @@ def pen_study(exe, out, title, *, editing=False):
                 record("line")
                 stroke(76, 178, (340, 198))
                 record("lines")
-                stroke(36, 276, hold=True)
-                record("protected")
             else:
                 stroke(270, 80)
                 record("expanded")
@@ -415,7 +426,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("examples", type=Path)
     parser.add_argument("out", type=Path)
+    parser.add_argument("--pen", action="store_true", help="Run the pen and overlapping contact studies")
     args = parser.parse_args()
+    if args.pen:
+        pen_study(args.examples / "touch_edit.exe", args.out / "touch_edit", "Trail notes", editing=True)
+        pen_study(args.examples / "rows.exe", args.out / "rows", "Field recordings")
+        verify_pen(args.out)
+        raise SystemExit(0)
     errors = []
     for name, replay in [("splits", splits), ("switch", switch), ("menu", menu), ("calendar", calendar),
                          ("rows", rows), ("touch_targets", touch_targets), ("touch_edit", touch_edit)]:
@@ -424,13 +441,6 @@ if __name__ == "__main__":
         except Exception:
             traceback.print_exc()
             errors.append(name)
-    for name, title in [("rows", "Field recordings"), ("touch_edit", "Trail notes")]:
-        try:
-            pen_study(args.examples / (name + ".exe"), args.out / "pen" / name, title,
-                      editing=name == "touch_edit")
-        except Exception:
-            traceback.print_exc()
-            errors.append("pen " + name)
     if errors:
         raise RuntimeError(f"Touch replay failed for {errors}")
     verify(args.out)
