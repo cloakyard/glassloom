@@ -24,11 +24,15 @@ def record(exe, phase, folder):
     user.GetDpiForWindow.argtypes = [wintypes.HWND]
     states = {}
     with desktop(exe, folder) as (capture, press, click, _, adjust):
+        width = 720
+
         def frame(name, mirrored=False):
             if example == "splits":
                 witness = ((8, 8), (35, 97, 125) if mirrored else (24, 41, 64))
+            elif width < 325 and name != "dismiss":
+                witness = ((9, 141), (243, 243, 245))
             else:
-                witness = ((400 if mirrored else 120, 141), (101, 87, 162))
+                witness = ((400 if mirrored and width >= 720 else 120, 141), (101, 87, 162))
             return capture(name, TITLES[example], 1, witness_pixels=[witness])
 
         hwnd = frame("ready")
@@ -37,6 +41,8 @@ def record(exe, phase, folder):
         finger = Finger(hwnd)
 
         def resize(w, h):
+            nonlocal width
+            width = w
             rect = wintypes.RECT()
             if not user.GetClientRect(hwnd, ctypes.byref(rect)):
                 raise ctypes.WinError(ctypes.get_last_error())

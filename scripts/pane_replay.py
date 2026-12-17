@@ -71,6 +71,18 @@ STEPS = {
             Step("dismiss", "Escape", (), "Details"),
             Step("reopen", "open", (200,), "Done"),
         ],
+        "compact": [
+            Step("open", "open", (200,), "Done"),
+            Step("mirror", "r", (200,)),
+            Step("dragging", ("drag", 200, 180, 236, 180), (236,), PANEL),
+            Step("compact", ("resize", 320, 400), (), "Done"),
+            Step("late-release", "release", (), "Done"),
+            Step("wide", ("resize", 720, 400), (200,), "Done"),
+            Step("narrow", ("resize", 320, 400), (), "Done"),
+            Step("dismiss", "Escape", (), "Details"),
+            Step("reopen", "open", (), "Done"),
+            Step("restore", ("resize", 720, 400), (200,), "Done"),
+        ],
     },
 }
 LAYOUTS = {
@@ -79,7 +91,8 @@ LAYOUTS = {
         "restore": dict(version=1, libraryWidth=None, previewHeight=None),
         "automatic": dict(version=1, libraryWidth=170, previewHeight=None),
     },
-    "scroll_bars": {"save": dict(version=1, width=248), "restore": dict(version=1, width=200)},
+    "scroll_bars": {"save": dict(version=1, width=248), "restore": dict(version=1, width=200),
+                    "compact": dict(version=1, width=200)},
 }
 COMMITS = {"splits": [("library", 226), ("preview", 247.5)], "scroll_bars": [("inspector", 240), ("inspector", 248)]}
 
@@ -89,16 +102,18 @@ def replay(example, phase, *, drag, resize, key, click, sample):
     from contextlib import ExitStack
     with ExitStack() as held:
         mirrored = False
+        width = 720
         for step in STEPS[example][phase]:
             match step.action:
                 case ("drag", *points):
                     held.enter_context(drag(*points))
                 case ("resize", w, h):
+                    width = w
                     resize(w, h)
                 case "release":
                     held.close()
                 case "open":
-                    click(360, 28)
+                    click(width//2, 28)
                 case "":
                     pass
                 case name:

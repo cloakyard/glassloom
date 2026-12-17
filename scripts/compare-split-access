@@ -154,6 +154,17 @@ PANE_LAUNCHES = {
             step("dismiss", "escape", (), "Details"),
             step("reopen", "open", (200,), "Done", "Details"),
         ], dict(version=1, width=200)),
+        "compact": ([
+            step("closed", "initial", ()),
+            step("open", "open", (200,), "Done", "Details"),
+            step("focus", "focus", (200,), PANEL, PANEL),
+            step("preferred", "set", (224,), PANEL, PANEL, 224),
+            step("narrow", "resize", (165,), PANEL, value=326),
+            step("compact", "resize", (), "Done", value=320),
+            step("dismiss", "escape", (), "Details"),
+            step("reopen", "open", (), "Done", "Details"),
+            step("wide", "resize", (224,), "Done", value=720),
+        ], dict(version=1, width=224)),
     },
 }
 

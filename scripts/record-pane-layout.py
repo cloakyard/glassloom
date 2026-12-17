@@ -52,7 +52,7 @@ def record(root, backend, examples):
                 assert json.loads((profile/FILES[name]).read_bytes()) == phases[next(reversed(phases))]
 
 
-def measure(path, size, widths, mirrored, scale):
+def measure(path, size, widths, mirrored, scale, compact):
     with Image.open(path) as image:
         frame = image.convert("RGB")
     assert frame.size == tuple(round(s*scale) for s in size), (path, frame.size)
@@ -71,7 +71,7 @@ def measure(path, size, widths, mirrored, scale):
 
     def row(y):
         line = round(y*scale)
-        strip = list(frame.crop((0, line, frame.width, line+1)).get_flattened_data())
+        strip = [frame.getpixel((x, line)) for x in range(frame.width)]
         return strip[::-1] if mirrored else strip
 
     if len(widths) == 2:
@@ -79,12 +79,16 @@ def measure(path, size, widths, mirrored, scale):
         blue = (35, 97, 125)
         center(row(38), library+.5, (24, 41, 64), blue)
         x = round(30*scale) if mirrored else frame.width-round(30*scale)
-        center(list(frame.crop((x, 0, x+1, frame.height)).get_flattened_data()), preview+.5, blue, (52, 71, 100))
+        center([frame.getpixel((x, y)) for y in range(frame.height)], preview+.5, blue, (52, 71, 100))
     else:
         line = row(141)
         violet = (101, 87, 162)
         if widths:
             center(line, size[0]-widths[0]-.5, violet, line[-round(9*scale)])
+        elif compact:
+            # Both margins should belong to the full-width inspector. A
+            # missing divider on its own could also mean a dismissed panel.
+            assert line[round(9*scale)] == line[-round(9*scale)] in ((243, 243, 245), (37, 37, 40)), path
         else:
             assert line[-round(9*scale)] == violet, path
     return errors
@@ -115,6 +119,8 @@ def verify(folder, name, phase):
     size = (720, 480 if name == "splits" else 400)
     mirrored = False
     errors = []
+    first_paints = {}
+    linux = (folder.parents[2]/"backend.txt").read_text().strip() != "windows"
     for step in steps:
         row = history[step.name]
         if step.action == "r":
@@ -130,8 +136,28 @@ def verify(folder, name, phase):
         for label, expected in zip(ranges, step.sizes, strict=True):
             current, low, high = values[label]
             assert abs(current-expected) < .01 and (low, high) == ranges[label], (folder, step.name, values)
-        errors.extend(measure(folder/(step.name+".png"), size, step.sizes, mirrored, scale))
-    return dict(states=len(steps), centers=len(errors), maxErrorPixels=max(errors), layout=layout)
+        compact = name == "scroll_bars" and size[0] < 325 and step.focus == "Done"
+        errors.extend(measure(folder/(step.name+".png"), size, step.sizes, mirrored, scale, compact))
+        if linux:
+            samples = row["samples"]
+            times = [s["ms"] for s in samples]
+            assert len(times) >= 2 and 0 <= times[0] and times == sorted(times), (folder, step.name)
+            final = samples[-1]["sizes"]
+            assert samples[-2]["sizes"] == final and len(final) == len(step.sizes)
+            assert all(abs(round((a+.5)*scale*2)-(b+.5)*scale*2) <= 2 for a,b in zip(final, step.sizes))
+            if isinstance(step.action, tuple) and step.action[0] == "drag":
+                first = next(i for i, s in enumerate(samples) if s["sizes"] == final)
+                if samples[0]["sizes"] is None:
+                    assert (folder/(step.name+"-first.png")).is_file()
+                first_paints[step.name] = times[first]
+    result = dict(states=len(steps), centers=len(errors), maxErrorPixels=max(errors), layout=layout)
+    if linux:
+        result["dragReadbackMs"] = first_paints
+    else:
+        frames = json.loads((folder/"observations.json").read_bytes())["states"]
+        assert [f["state"] for f in frames] == ["ready", *history]
+        assert all(f["dpi"] == 96 and f["window"] == frames[0]["window"] for f in frames)
+    return result
 
 
 def grade(root):
