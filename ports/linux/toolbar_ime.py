@@ -6,7 +6,7 @@ import sys
 import time
 
 from atspi_fixture import Atspi, descendants, eventually
-from ime_fixture import committed, session
+from ime_fixture import committed, frame_after, session
 from pointer_fixture import visible_snapshot
 
 example, root = sys.argv[1:]
@@ -58,7 +58,8 @@ with session(root, example, "--search-study") as (app, send):
     for step in ("seed", "mark", "compact", "narrow", "restore", "convert", "commit", "cancel", "discard", "undo", "redo"):
         width = {"compact": 240, "narrow": 180, "restore": 640}.get(step)
         if width:
-            subprocess.run(["swaymsg", title, "resize", "set", "width", str(width), "px"], check=True)
+            with frame_after(root, f".set_window_geometry(0, 0, {width},"):
+                subprocess.run(["swaymsg", title, "resize", "set", "width", str(width), "px"], check=True)
         elif step in ("undo", "redo"):
             subprocess.run(["wtype", "-M", "ctrl", "-k", "z" if step == "undo" else "y", "-m", "ctrl"], check=True)
         else:

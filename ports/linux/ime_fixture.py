@@ -4,7 +4,25 @@ import os
 import re
 import subprocess
 
-from atspi_fixture import Atspi, example_application
+from atspi_fixture import Atspi, eventually, example_application
+
+
+@contextmanager
+def frame_after(root, event):
+    """Allow a resize or scale change to reach the buffer before capture."""
+    with (root / "window.log").open(errors="replace") as log:
+        start = log.seek(0, os.SEEK_END)
+        yield
+
+        def ready():
+            log.seek(start)
+            trace = log.read()
+            _, found, tail = trace.partition(event)
+            if found:
+                frame = re.search(r"wl_surface[@#]\d+\.frame\(new id (wl_callback[@#]\d+)\)", tail)
+                return frame and f"{frame[1]}.done(" in tail[frame.end():]
+
+        eventually(ready, f"No Wayland frame callback after {event}")
 
 
 def committed(root):
