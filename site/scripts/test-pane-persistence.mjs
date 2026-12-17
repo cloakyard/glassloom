@@ -1,0 +1,148 @@
+// Run with a freshly built showcase served on loopback. No credentials or real user profiles.
+import {disableGlassAPIs} from "./opaque-rendering.mjs";
+import assert from "node:assert/strict";
+import {writeFile} from "node:fs/promises";
+import {chromium, firefox, webkit} from "playwright";
+
+const origin = new URL(process.env.SITE_URL || "http://127.0.0.1:4321");
+assert(["127.0.0.1", "localhost"].includes(origin.hostname));
+const report = {};
+async function replay(browser) {
+  const errors = [];
+  const context = await browser.newContext({viewport:{width:1120,height:960},hasTouch:true});
+  await context.addInitScript(disableGlassAPIs);
+  context.on("weberror", event => errors.push(event.error().message));
+  context.setDefaultTimeout(12000);
+  const page = await context.newPage();
+  const open = async (route, target = page) => {
+    await target.goto(new URL("/showcase/" + route + "/", origin).href);
+    await target.locator("#renderer").filter({hasText:"Opaque"}).waitFor();
+  };
+  const storage = name => page.evaluate(key => JSON.parse(localStorage.getItem(key)), "glassloom." + name + ".layout");
+  const divider = name => page.getByRole("separator", {name});
+  const width = async el => Number(await el.getAttribute("aria-valuenow"));
+  const resize = async width => {
+    await page.setViewportSize({width, height:960});
+    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+  };
+  const journals = divider("Resize journals"), pages = divider("Resize pages");
+  const remember = page.locator("#remember");
+  const record = {};
+  await open("waypoints");
+  await journals.press("ArrowRight");
+  assert.equal(await storage("waypoints"), null);
+  await remember.tap();
+  await pages.press("ArrowRight");
+  const pair = {version:1, sidebarWidth:190, contentWidth:248};
+  assert.deepEqual(await storage("waypoints"), pair);
+  await page.locator("#draft").fill("Transient note");
+  const bounds = await journals.boundingBox();
+  const x = bounds.x + bounds.width/2, y = bounds.y + bounds.height/2;
+  await page.mouse.move(x,y);
+  await page.mouse.down();
+  await page.mouse.move(x+42,y);
+  assert.equal(await width(journals), 231);
+  assert.deepEqual(await storage("waypoints"), pair);
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  assert.equal(await width(journals), 189);
+  await resize(365);
+  await open("waypoints");
+  assert.equal(await page.locator("#columns [role=separator]:visible").count(), 0);
+  assert(await remember.isChecked());
+  await resize(1120);
+  assert.deepEqual([await width(journals),await width(pages)], [189,247]);
+  assert.notEqual(await page.locator("#draft").inputValue(), "Transient note");
+  record.navigation = await storage("waypoints");
+  assert.deepEqual(record.navigation, pair);
+  await page.locator("#reset").tap();
+  assert.deepEqual(await storage("waypoints"), {version:1,sidebarWidth:182,contentWidth:240});
+  const stale = await context.newPage();
+  await open("waypoints",stale);
+  await remember.tap();
+  await stale.getByRole("separator",{name:"Resize pages"}).press("ArrowRight");
+  assert.equal(await storage("waypoints"), null);
+  assert.match(await stale.locator("#memory").innerText(), /Could not/);
+  await stale.close();
+
+  await open("splits");
+  const list = divider("View list width"), preview = divider("Preview height");
+  await list.press("ArrowRight");
+  await preview.press("ArrowDown");
+  await page.locator("#note").fill("Do not persist");
+  await resize(355);
+  assert(await width(list) < 204);
+  await page.locator("#save").tap();
+  record.split = await storage("notebook");
+  assert.deepEqual(record.split, {version:1,listWidth:204,previewHeight:304});
+  await resize(1120);
+  await open("splits");
+  assert.equal(await page.locator("#note").inputValue(), "");
+  assert.deepEqual([await width(list),await width(preview)], [204,304]);
+  await page.locator("#reset").tap();
+  await page.locator("#save").tap();
+  record.equal = await storage("notebook");
+  assert.deepEqual(record.equal, {version:1,listWidth:null,previewHeight:null});
+  await resize(740);
+  await open("splits");
+  assert.equal(await width(list), await page.locator("#workspace").evaluate(el => (el.clientWidth-1)/2));
+  await page.locator("#forget").tap();
+  assert.equal(await storage("notebook"), null);
+  assert(await page.locator("#restore").isDisabled());
+
+  await resize(1120);
+  await open("scroll-bars");
+  await remember.tap();
+  await page.locator("#details").tap();
+  const inspector = divider("Resize inspector");
+  await inspector.press("ArrowLeft");
+  record.inspector = await storage("inspector");
+  assert.deepEqual(record.inspector, {version:1,width:208});
+  await resize(330);
+  assert(await inspector.isHidden());
+  await open("scroll-bars");
+  await page.locator("#details").tap();
+  await resize(1120);
+  assert.equal(await width(inspector),208);
+  await remember.tap();
+  assert.equal(await storage("inspector"),null);
+
+  // Invalid layouts must leave both panes usable and the source intact.
+  const key = "glassloom.waypoints.layout";
+  for (const text of ["{", JSON.stringify({...pair,version:2}), JSON.stringify({...pair,contentWidth:0})]) {
+    await page.evaluate(([k,v]) => localStorage.setItem(k,v),[key,text]);
+    await open("waypoints");
+    assert.deepEqual([await width(journals),await width(pages)], [181,239]);
+    await remember.tap();
+    await journals.press("ArrowRight");
+    assert.equal(await width(journals),189);
+    assert.equal(await page.evaluate(k => localStorage.getItem(k),key),text);
+    assert(!await remember.isChecked());
+  }
+  await page.evaluate(k => localStorage.removeItem(k),key);
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => { throw new DOMException("Storage full", "QuotaExceededError"); };
+  });
+  await open("splits");
+  await list.press("ArrowRight");
+  await page.locator("#save").tap();
+  assert.match(await page.locator("#status").innerText(), /page only/);
+  await page.locator("#reset").tap();
+  await page.locator("#restore").tap();
+  assert.equal(await width(list),204);
+  assert.equal(await storage("notebook"),null);
+  assert.deepEqual(errors, []);
+  await context.close();
+  return {version:browser.version(), ...record, protected:["stale tab","malformed","future","invalid width","quota"]};
+}
+
+for (const engine of [chromium, firefox, webkit]) {
+  const browser = await engine.launch();
+  try {
+    report[engine.name()] = await replay(browser);
+    console.log(engine.name(), "restored navigation, nested panes and inspector and protected unsaved data");
+  } finally { await browser.close(); }
+}
+if (process.argv.includes("--write")) {
+  await writeFile(new URL("../../evidence/web/pane-persistence.json", import.meta.url), JSON.stringify(report,null,2)+"\n");
+}

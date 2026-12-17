@@ -27,6 +27,9 @@ async function exercise(page,name,live) {
     const note = page.getByRole("region", {name:"Note",exact:true});
     assert.equal(await note.getByRole("heading").innerText(),"Last light");
     await el("#draft").fill("Return before dusk");
+    await tap("#remember");
+    assert(!await el("#remember").isChecked());
+    assert.match(await el("#memory").innerText(), /stay in this page/);
     await tap('[data-to="sidebar"]');
     await tap('[data-book="0"]');
     await tap('[data-index="0"] [data-page="0"]');
@@ -98,6 +101,7 @@ async function exercise(page,name,live) {
   case "splits":
     await el("#note").fill("Lake light");
     await tap("#save");
+    assert.match(await el("#status").innerText(), /page only/);
     await tap("#reset");
     await tap("#restore");
     await tap("#next");

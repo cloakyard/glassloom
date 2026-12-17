@@ -29,10 +29,11 @@ const views = ["Dawn", "Noon", "Dusk"];
       <button id="save">Remember sizes</button>
       <button id="reset">Equal panes</button>
       <button id="restore" disabled>Restore sizes</button>
+      <button id="forget" disabled>Forget sizes</button>
       <label><input type="checkbox" id="mirror" /> Right to left</label>
       <span id="renderer"></span>
     </div>
-    <p id="status" role="status" aria-live="polite" aria-atomic="true">Sizes and notes stay in this page until you reload.</p>
+    <p id="status" role="status" aria-live="polite" aria-atomic="true">Remember sizes to reopen this layout. Notes stay in this page until you reload.</p>
     <section class="comparison" aria-labelledby="compare">
       <div>
         <h2 id="compare">Try the measured dividers</h2>
@@ -58,6 +59,7 @@ const views = ["Dawn", "Noon", "Dusk"];
   </div>
 </Frame>
 <script>
+  import {dimension, panePreferences} from "../../pane-preferences";
   import {mountSplitPanes} from "../../../../ports/web/panes.mjs";
   import {mountSurface, materialLayer} from "../../../../ports/web/surface.mjs";
   import shader from "../../../../shaders/glass.wgsl?raw";
@@ -123,14 +125,20 @@ const views = ["Dawn", "Noon", "Dusk"];
   const announce = (label: string) => (size: number) => {
     get("status").textContent = label + " " + size + " pixels.";
   };
-  const columns = mountSplitPanes(get("workspace"), {min: 90, secondMin: 160, initial: 196,
+  const size = (n: unknown): n is number | null => n === null || dimension(0)(n);
+  const storage = panePreferences("notebook", {listWidth: size, previewHeight: size});
+  let saved = storage.initial;
+  const columns = mountSplitPanes(get("workspace"), {min: 90, secondMin: 160, initial: saved ? saved.listWidth : 196,
     label: "View list width", onResize: announce("View list width")});
-  const rows = mountSplitPanes(get("detail"), {axis: "vertical", min: 142, secondMin: 100, initial: 296,
+  const rows = mountSplitPanes(get("detail"), {axis: "vertical", min: 142, secondMin: 100, initial: saved ? saved.previewHeight : 296,
     label: "Preview height", onResize: announce("Preview height")});
   const [art, canvas] = document.querySelectorAll<HTMLCanvasElement>("#preview canvas");
   const surface = mountSurface({art, canvas, shader, layers: [materialLayer(get("next"), "regular")],
     paintBackdrop: (el: HTMLCanvasElement) => landscape(el, selection),
-    onState({mode}: {mode: string}) { get("renderer").textContent = mode; }});
+    onState({mode}: {mode: string}) {
+      const label = get("renderer");
+      if (label.textContent !== mode) label.textContent = mode;
+    }});
   function select(index: number) {
     drafts[selection] = note.value;
     selection = index;
@@ -145,11 +153,23 @@ const views = ["Dawn", "Noon", "Dusk"];
   });
   select(0);
   get("next").addEventListener("click", () => select((selection+1) % views.length));
-  let saved: [number, number];
+  function actions() {
+    for (const id of ["restore", "forget"]) (get(id) as HTMLButtonElement).disabled = !saved;
+  }
+  actions();
+  if (saved) get("status").textContent = "Reopened the saved layout. Notes stay in this page.";
   get("save").addEventListener("click", () => {
-    saved = [columns.value, rows.value];
-    get("status").textContent = "Remembered a " + saved[0] + " px list and a " + saved[1] + " px preview.";
-    (get("restore") as HTMLButtonElement).disabled = false;
+    saved = {listWidth: columns.preferred, previewHeight: rows.preferred};
+    get("status").textContent = storage.write(saved) ? "Sizes saved in this browser."
+      : "Sizes remembered for this page only. Browser storage was not updated.";
+    actions();
+  });
+  get("forget").addEventListener("click", () => {
+    saved = null;
+    get("status").textContent = storage.write(null) ? "Saved sizes removed. The current view is unchanged."
+      : "Forgot this page’s sizes. Browser storage was not updated.";
+    get("save").focus();
+    actions();
   });
   get("reset").addEventListener("click", () => {
     columns.update(null);
@@ -157,8 +177,9 @@ const views = ["Dawn", "Noon", "Dusk"];
     get("status").textContent = "Each pair now shares its available space equally.";
   });
   get("restore").addEventListener("click", () => {
-    columns.update(saved[0]);
-    rows.update(saved[1]);
+    if (!saved) return;
+    columns.update(saved.listWidth);
+    rows.update(saved.previewHeight);
     get("status").textContent = "Restored the remembered sizes within the available space.";
   });
   input("mirror").addEventListener("change", () => {

@@ -85,6 +85,8 @@ const journals = [
       <label><input type="checkbox" id="narrow"/> Compact view</label>
       <label><input type="checkbox" id="mirror"/> Right to left</label>
       <button id="reset">Reset widths</button>
+      <label><input type="checkbox" id="remember"/> Remember widths</label>
+      <span id="memory" role="status"></span>
     </div>
     <DocumentGlass />
     <p>Use Journals, Pages and Note to move between columns on a phone. For keyboard resizing, Tab to a divider. Use Left or Right to move it, Home and End for the limits and Escape to cancel a drag.</p>
@@ -92,6 +94,7 @@ const journals = [
 </Frame>
 <script>
   import {mountNavigationColumns} from "../../../../ports/web/navigation-columns.mjs";
+  import {dimension, panePreferences, rememberPanes} from "../../pane-preferences";
   import {documentScene} from "../../document-scene";
 
   const get = (id:string) => document.getElementById(id)!;
@@ -131,15 +134,19 @@ const journals = [
   };
   display();
   root.hidden = false;
-  const nav = mountNavigationColumns(columns,{preferred:"sidebar",sidebarWidth:182,contentWidth:240,sidebarMin:160,contentMin:212,
+  const storage = panePreferences("waypoints", {sidebarWidth: dimension(1), contentWidth: dimension(1)});
+  const defaults = {sidebarWidth:182, contentWidth:240};
+  const nav = mountNavigationColumns(columns,{preferred:"sidebar",...(storage.initial ?? defaults),sidebarMin:160,contentMin:212,
     sidebarLabel:"Resize journals",contentLabel:"Resize pages",
     onChange(_state:unknown, resize?:{column:string; paneWidth:number}) {
       refresh();
       if (resize) {
+        remember();
         const label = resize.column === "sidebar" ? "Journals" : "Pages";
         get("pane-size").textContent = label + " width " + resize.paneWidth + " pixels";
       }
     }});
+  const remember = rememberPanes(storage, () => nav.value);
   const glass = documentScene(root);
   function refresh() {
     for (const button of shortcuts) button.setAttribute("aria-pressed",String(nav.value.preferred === button.dataset.to));
@@ -155,7 +162,8 @@ const journals = [
     columns.dir = (event.target as HTMLInputElement).checked ? "rtl" : "ltr";
   };
   get("reset").onclick = () => {
-    nav.update({sidebarWidth:182,contentWidth:240});
+    nav.update(defaults);
+    remember();
     get("pane-size").textContent = "";
     refresh();
   };

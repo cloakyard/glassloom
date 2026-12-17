@@ -1,0 +1,89 @@
+{
+  "chromium": {
+    "version": "160.0.8195.19",
+    "navigation": {
+      "version": 1,
+      "sidebarWidth": 190,
+      "contentWidth": 248
+    },
+    "split": {
+      "version": 1,
+      "listWidth": 204,
+      "previewHeight": 304
+    },
+    "equal": {
+      "version": 1,
+      "listWidth": null,
+      "previewHeight": null
+    },
+    "inspector": {
+      "version": 1,
+      "width": 208
+    },
+    "protected": [
+      "stale tab",
+      "malformed",
+      "future",
+      "invalid width",
+      "quota"
+    ]
+  },
+  "firefox": {
+    "version": "162.0",
+    "navigation": {
+      "version": 1,
+      "sidebarWidth": 190,
+      "contentWidth": 248
+    },
+    "split": {
+      "version": 1,
+      "listWidth": 204,
+      "previewHeight": 304
+    },
+    "equal": {
+      "version": 1,
+      "listWidth": null,
+      "previewHeight": null
+    },
+    "inspector": {
+      "version": 1,
+      "width": 208
+    },
+    "protected": [
+      "stale tab",
+      "malformed",
+      "future",
+      "invalid width",
+      "quota"
+    ]
+  },
+  "webkit": {
+    "version": "27.2",
+    "navigation": {
+      "version": 1,
+      "sidebarWidth": 190,
+      "contentWidth": 248
+    },
+    "split": {
+      "version": 1,
+      "listWidth": 204,
+      "previewHeight": 304
+    },
+    "equal": {
+      "version": 1,
+      "listWidth": null,
+      "previewHeight": null
+    },
+    "inspector": {
+      "version": 1,
+      "width": 208
+    },
+    "protected": [
+      "stale tab",
+      "malformed",
+      "future",
+      "invalid width",
+      "quota"
+    ]
+  }
+}
