@@ -1,40 +1,62 @@
-"""Exercise both Waypoints dividers and observe recovery in an isolated X11 window."""
+"""Exercise both Waypoints dividers and observe recovery on isolated X11 and Sway desktops."""
 import json
 import subprocess
 import sys
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 from atspi_fixture import Atspi, descendants, eventually, example_application
 from pointer_fixture import fixture_pointer, snapshot
 from PIL import Image
 
-pid, scale, window, directory = sys.argv[1:]
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+from waypoints_replay import replay
+
+pid, scale, window, directory, *display = sys.argv[1:]
+backend = display[0] if display else "x11"
 out = Path(directory)
 app = example_application(int(pid))
 scale = float(scale)
 records = {}
+last_row = None
 
 
 def sample(stage):
-    time.sleep(.32)
+    global last_row
     path = out / (stage + ".png")
-    incomplete = out / (stage + "-before-paint.png")
+    initial = out / (stage + "-first.png")
+    previous = None
+    first = None
+    reason = None
 
     def painted():
-        # A larger X11 surface can briefly contain the old frame and a
-        # black extension. Preserve the first sample. Never send another
-        # event to prompt a redraw, or wait for a particular layout to pass.
-        snapshot("x11", window, path)
+        nonlocal previous, first, reason
+        snapshot(backend, window, path)
         with Image.open(path) as frame:
-            rgb = frame.convert("RGB")
-            if rgb.getpixel((frame.width-1, round(90*scale))) != (0, 0, 0):
-                return True
-        if not incomplete.exists():
-            path.rename(incomplete)
-        return False
+            y = round(90*scale)
+            strip = frame.crop((0, y, frame.width, y+1)).convert("RGB")
+            row = strip.tobytes()
+        # An AT-SPI value can lead presentation by a frame. Every action
+        # except a stale release changes the pane strip. Wait for two
+        # identical samples without assuming where any divider should land.
+        if first is None:
+            first = row
+            if row[-3:] == bytes(3):
+                reason = "black edge"
+            elif row == last_row and stage != "late-release":
+                reason = "previous layout"
+            initial.write_bytes(path.read_bytes())
+        stable = row == previous and row[-3:] != bytes(3)
+        previous = row
+        return stable and (row != last_row or stage == "late-release")
 
-    eventually(painted, "Unpainted window edge after " + stage)
+    eventually(painted, "Window did not settle after " + stage)
+    last_row = previous
+    if first == last_row:
+        initial.unlink()
+    elif not reason:
+        reason = "intermediate layout"
     values, buttons, focused = {}, [], []
     for node in descendants(app):
         node.clear_cache()
@@ -47,70 +69,81 @@ def sample(stage):
             buttons.append(name)
         if node.get_state_set().contains(Atspi.StateType.FOCUSED):
             focused.append(name)
-    records[stage] = dict(values=values, buttons=buttons, focused=focused)
+    records[stage] = dict(values=values, buttons=buttons, focused=focused, earlyFrame=reason)
 
 
-def send(*args):
-    subprocess.run(["xdotool", *args], check=True)
+def key(name):
+    if backend == "x11":
+        subprocess.run(["xdotool", "key", name], check=True)
+    else:
+        subprocess.run(["wtype", "-s", "100", "-k", name, "-s", "100"], check=True)
     time.sleep(.1)
 
 
 def size(width):
-    send("windowsize", "--sync", window, str(round(width*scale)), str(round(440*scale)))
+    global window
+    if backend == "x11":
+        subprocess.run(["xdotool", "windowsize", "--sync", window,
+                        str(round(width*scale)), str(round(440*scale))], check=True)
+    else:
+        # A floating Sway window can move when resized. Wait for the new
+        # client rectangle before mapping pointer and screenshot coordinates.
+        subprocess.run(["swaymsg", f"[pid={pid}] resize set width {width} px height 440 px"],
+                       stdout=subprocess.DEVNULL, check=True)
+
+        def resized():
+            tree = subprocess.check_output(["swaymsg", "-rt", "get_tree"])
+            rect = subprocess.check_output(
+                ["jq", "-c", "--argjson", "pid", pid,
+                 '.. | objects | select(.pid? == $pid and .name == "Waypoints") | .rect'],
+                input=tree).decode().strip()
+            if rect:
+                bounds = json.loads(rect)
+                if (bounds["width"], bounds["height"]) == (width, 440):
+                    return rect
+
+        window = eventually(resized, f"Missing Waypoints surface at {width} × 440")
+    time.sleep(.1)
 
 
-def drag(start, end, cancel=False):
-    with fixture_pointer("x11", scale, window) as pointer:
+@contextmanager
+def drag(start, end):
+    with fixture_pointer(backend, scale, window) as pointer:
         pointer("move", start, 140)
         pointer("press")
-        pointer("move", end, 140, delay=.2)
-        if cancel:
-            sample("dragging")
-            send("key", "Escape")
+        try:
+            pointer("move", end, 140, delay=.2)
+            yield
+        finally:
+            pointer("release")
+            pointer("move", 10, 10)
+
+
+def tap(x, y):
+    with fixture_pointer(backend, scale, window) as pointer:
+        pointer("move", x, y)
+        pointer("press")
         pointer("release")
         pointer("move", 10, 10)
 
 
+def set_pages(value):
+    pages, = [n for n in descendants(app) if n.get_name() == "Resize pages"]
+    assert pages.get_value_iface().set_current_value(value)
+
+
 def visible():
     path = out / "ready.png"
-    snapshot("x11", window, path)
+    snapshot(backend, window, path)
     with Image.open(path) as image:
         return image.convert("L").getextrema() != (0, 0)
 
 
 # Without a window manager X11 can center the client partly off the 2× screen.
-send("windowmove", window, "0", "0")
+if backend == "x11":
+    subprocess.run(["xdotool", "windowmove", window, "0", "0"], check=True)
 size(840)
 eventually(visible, "The window did not paint before the first drag")
-sample("initial")
-drag(181, 205)
-sample("widen")
-drag(445, 497, True)
-sample("cancelled")
-send("key", "Right")
-sample("step")
-size(320)
-sample("compact")
-send("key", "2")
-sample("pages")
-send("key", "3")
-sample("note")
-send("key", "1")
-with fixture_pointer("x11", scale, window) as pointer:
-    for stage in ("journal", "entry"):
-        pointer("move", 160, 271)
-        pointer("press")
-        pointer("release")
-        pointer("move", 10, 10)
-        sample(stage)
-size(480)
-sample("pair")
-size(840)
-sample("restored")
-send("key", "r")
-sample("mirrored")
-drag(634, 634)
-send("key", "Left")
-sample("rtl-step")
-(out/"states.json").write_text(json.dumps(records,indent=2)+"\n")
+replay(size, key, drag, tap, set_pages, sample)
+(out/"states.json").write_text(json.dumps(records, indent=2)+"\n")
 print("Recorded", len(records), "navigation states at", scale)

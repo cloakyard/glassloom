@@ -49,6 +49,10 @@
       [],
       "Journals"
     ],
+    "back": [
+      [],
+      "Journals"
+    ],
     "journal": [
       [],
       "Journals"
@@ -83,6 +87,41 @@
         247.0
       ],
       "Resize journals"
+    ],
+    "accessible": [
+      [
+        213.0,
+        305.0
+      ],
+      "Resize journals"
+    ],
+    "before-reset": [
+      [
+        261.0,
+        305.0
+      ],
+      "Resize journals"
+    ],
+    "reset": [
+      [
+        181.0,
+        239.0
+      ],
+      "Resize journals"
+    ],
+    "late-release": [
+      [
+        181.0,
+        239.0
+      ],
+      "Resize journals"
+    ],
+    "after-reset": [
+      [
+        189.0,
+        239.0
+      ],
+      "Resize journals"
     ]
   },
   "maxDividerErrorPixels": {
@@ -91,12 +130,42 @@
     "1.5": 0.25,
     "2": 0.0
   },
-  "stateCount": 56,
-  "dividerCount": 68,
-  "incompleteFirstFrames": {
-    "1": [],
-    "1.25": [],
-    "1.5": [],
-    "2": []
+  "stateCount": 80,
+  "dividerCount": 108,
+  "earlyFrames": {
+    "1": {
+      "dragging": "previous layout",
+      "step": "previous layout",
+      "pair": "black edge",
+      "accessible": "previous layout"
+    },
+    "1.25": {
+      "widen": "previous layout",
+      "dragging": "previous layout",
+      "step": "previous layout",
+      "compact": "intermediate layout",
+      "back": "previous layout",
+      "pair": "black edge",
+      "rtl-step": "previous layout",
+      "accessible": "previous layout",
+      "before-reset": "previous layout",
+      "after-reset": "previous layout"
+    },
+    "1.5": {
+      "restored": "black edge",
+      "mirrored": "previous layout",
+      "rtl-step": "previous layout",
+      "accessible": "previous layout"
+    },
+    "2": {
+      "widen": "previous layout",
+      "compact": "intermediate layout",
+      "restored": "black edge",
+      "mirrored": "previous layout",
+      "rtl-step": "previous layout",
+      "accessible": "previous layout",
+      "reset": "previous layout",
+      "after-reset": "previous layout"
+    }
   }
 }

@@ -1,0 +1,151 @@
+{
+  "platform": "Linux Wayland",
+  "units": "Logical pane widths excluding rules, then focused accessible name",
+  "states": {
+    "initial": [
+      [
+        181.0,
+        239.0
+      ],
+      "Waypoints"
+    ],
+    "widen": [
+      [
+        205.0,
+        239.0
+      ],
+      "Resize journals"
+    ],
+    "dragging": [
+      [
+        205.0,
+        291.0
+      ],
+      "Resize pages"
+    ],
+    "cancelled": [
+      [
+        205.0,
+        239.0
+      ],
+      "Resize pages"
+    ],
+    "step": [
+      [
+        205.0,
+        247.0
+      ],
+      "Resize pages"
+    ],
+    "compact": [
+      [],
+      "Journals"
+    ],
+    "pages": [
+      [],
+      "Journals"
+    ],
+    "note": [
+      [],
+      "Journals"
+    ],
+    "back": [
+      [],
+      "Journals"
+    ],
+    "journal": [
+      [],
+      "Journals"
+    ],
+    "entry": [
+      [],
+      "Journals"
+    ],
+    "pair": [
+      [
+        239.0
+      ],
+      "Journals"
+    ],
+    "restored": [
+      [
+        205.0,
+        247.0
+      ],
+      "Journals"
+    ],
+    "mirrored": [
+      [
+        205.0,
+        247.0
+      ],
+      "Journals"
+    ],
+    "rtl-step": [
+      [
+        213.0,
+        247.0
+      ],
+      "Resize journals"
+    ],
+    "accessible": [
+      [
+        213.0,
+        305.0
+      ],
+      "Resize journals"
+    ],
+    "before-reset": [
+      [
+        261.0,
+        305.0
+      ],
+      "Resize journals"
+    ],
+    "reset": [
+      [
+        181.0,
+        239.0
+      ],
+      "Resize journals"
+    ],
+    "late-release": [
+      [
+        181.0,
+        239.0
+      ],
+      "Resize journals"
+    ],
+    "after-reset": [
+      [
+        189.0,
+        239.0
+      ],
+      "Resize journals"
+    ]
+  },
+  "maxDividerErrorPixels": {
+    "1": 0.0,
+    "2": 0.0
+  },
+  "stateCount": 40,
+  "dividerCount": 54,
+  "earlyFrames": {
+    "1": {
+      "dragging": "previous layout",
+      "restored": "black edge",
+      "accessible": "previous layout"
+    },
+    "2": {
+      "widen": "previous layout",
+      "dragging": "previous layout",
+      "journal": "previous layout",
+      "entry": "previous layout",
+      "pair": "black edge",
+      "restored": "black edge",
+      "rtl-step": "previous layout",
+      "accessible": "previous layout",
+      "after-reset": "previous layout"
+    }
+  }
+}

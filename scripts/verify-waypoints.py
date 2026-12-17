@@ -3,10 +3,12 @@
 import argparse
 import json
 from pathlib import Path
+from statistics import median
 
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
+X11_SCALES = ("1", "1.25", "1.5", "2")
 OUTPUT = ROOT / "evidence/interaction/navigation/linux/columns.json"
 JOURNALS, PAGES = "Resize journals", "Resize pages"
 # The splitter exposes the pane width before its one-point rule. Navigation
@@ -14,10 +16,12 @@ JOURNALS, PAGES = "Resize journals", "Resize pages"
 STAGES = {
     "initial": (181, 239), "widen": (205, 239), "dragging": (205, 291),
     "cancelled": (205, 239), "step": (205, 247),
-    "compact": (), "pages": (), "note": (), "journal": (), "entry": (),
+    "compact": (), "pages": (), "note": (), "back": (), "journal": (), "entry": (),
     "pair": (239,), "restored": (205, 247), "mirrored": (205, 247), "rtl-step": (213, 247),
+    "accessible": (213, 305), "before-reset": (261, 305), "reset": (181, 239),
+    "late-release": (181, 239), "after-reset": (189, 239),
 }
-SINGLE = {"compact": "sidebar", "pages": "content", "journal": "content",
+SINGLE = {"compact": "sidebar", "back": "sidebar", "pages": "content", "journal": "content",
           "note": "detail", "entry": "detail"}
 COLORS = {"sidebar": (209, 231, 230), "content": (227, 236, 245), "detail": (255, 248, 237)}
 
@@ -34,7 +38,7 @@ def measure(path, scale, stage, widths):
         y = round(90*scale)
         pixels = frame.convert("RGB").crop((0, y, frame.width, y+1))
         row = [pixels.getpixel((x, 0)) for x in range(frame.width)]
-    if stage in ("mirrored", "rtl-step"):
+    if stage in ("mirrored", "rtl-step", "accessible", "before-reset", "reset", "late-release", "after-reset"):
         row.reverse()
     assert row[0] == COLORS[names[0]] and row[-1] == COLORS[names[-1]], path
     # A focus highlight straddles the rule. Locate its center between the
@@ -54,10 +58,10 @@ def measure(path, scale, stage, widths):
     return errors
 
 
-def verify(folder):
+def verify(folder, windows=False):
     scale = float(folder.name)
     states = json.loads((folder/"states.json").read_text())
-    assert states.keys() == STAGES.keys()
+    assert list(states) == list(STAGES)
     report = {}
     for stage, expected in STAGES.items():
         row = states[stage]
@@ -68,28 +72,83 @@ def verify(folder):
             value, minimum, maximum = row["values"][label]
             assert minimum <= value <= maximum and abs(size-value) < .01, (stage, row)
             values.append(round(value, 2))
-        focus = {"initial": "Waypoints", "widen": JOURNALS, "rtl-step": JOURNALS,
-                 "dragging": PAGES, "cancelled": PAGES, "step": PAGES}.get(stage, "Journals")
+        if stage in ("widen", "rtl-step", "accessible", "before-reset", "reset", "late-release", "after-reset"):
+            focus = JOURNALS
+        elif stage in ("dragging", "cancelled", "step"):
+            focus = PAGES
+        else:
+            focus = "Waypoints" if stage == "initial" else "Journals"
         assert row["focused"] == [focus], (stage, row)
         errors = measure(folder/(stage+".png"), scale, stage, values)
         report[stage] = dict(panes=values, focus=focus, edgeErrorPixels=errors)
     events = (folder/"app.log").read_text().splitlines()
     moves = [line.split()[1:] for line in events if line.startswith("resized ")]
     assert [(name, round(float(width), 2)) for name, width in moves] == [
-        ("Sidebar", 206), ("Content", 248), ("Sidebar", 214)], events
+        ("Sidebar", 206), ("Content", 248), ("Sidebar", 214),
+        ("Content", 306), ("Sidebar", 190)], events
     assert [line for line in events if line.startswith("show ")] == [
         "show Content Coast Low tide", "show Detail Coast Low tide", "show Sidebar Coast Low tide",
         "show Content Highlands Blue hour", "show Detail Highlands Juniper pass"], events
-    assert "Juniper pass" in states["restored"]["buttons"]
-    return report
+    for stage in ("restored", "after-reset"):
+        assert "Juniper pass" in states[stage]["buttons"]
+    if windows:
+        observations = json.loads((folder/"observations.json").read_text())["states"]
+        assert [row["state"] for row in observations] == ["opened", *STAGES]
+        assert all(row["dpi"] == 96 and row["window"] == observations[0]["window"]
+                   for row in observations)
+        return report, {}
+    early = {step: row["earlyFrame"] for step, row in states.items() if row["earlyFrame"]}
+    assert {file.name for file in folder.glob("*-first.png")} == {step+"-first.png" for step in early}
+    return report, early
+
+
+def repaint(directory):
+    colors = [bytes(color).hex() for color in COLORS.values()]
+    scales = {}
+    for scale in X11_SCALES:
+        data = json.loads((directory/scale/"repaint.json").read_text())
+        assert data["scale"] == float(scale)
+        sequence = data["transitions"]
+        assert [s["width"] for s in sequence] == [480, 840]*10
+        summary = {}
+        for offset, label in enumerate(("shrink", "expand")):
+            frames = [s["samples"] for s in sequence[offset::2]]
+            for samples in frames:
+                assert samples[-1]["rgb"] == (colors if offset else colors[1:])
+                times = [s["ms"] for s in samples]
+                assert 0 <= times[0] and times == sorted(times)
+            elapsed = [s[-1]["ms"] for s in frames]
+            summary[label] = dict(
+                completed=len(elapsed),
+                blackRightEdgeAtFirstRead=sum(s[0]["rgb"][-1] == "000000" for s in frames),
+                medianMs=round(median(elapsed), 2), maxMs=max(elapsed))
+        scales[scale] = summary
+    return dict(platform="Linux Xvfb, software Vulkan",
+                measurement="Request to first matching pane colors at y=90, sampled without further input",
+                scales=scales)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--write", action="store_true")
+    backend = parser.add_mutually_exclusive_group()
+    backend.add_argument("--wayland", action="store_true", help="grade both Sway output scales")
+    backend.add_argument("--windows", action="store_true", help="grade Win32 input and UI Automation at 96 DPI")
+    backend.add_argument("--repaint", action="store_true", help="grade repeated X11 resizes")
     args = parser.parse_args()
-    recordings = {scale: verify(args.directory/scale) for scale in ("1", "1.25", "1.5", "2")}
+    if args.repaint:
+        result = repaint(args.directory)
+        if args.write:
+            OUTPUT.with_name("repaint.json").write_text(json.dumps(result, indent=2)+"\n")
+        print(result["scales"])
+        return
+    scales = ("1", "2") if args.wayland else X11_SCALES
+    if args.windows:
+        scales = ("1",)
+    recordings, early = {}, {}
+    for scale in scales:
+        recordings[scale], early[scale] = verify(args.directory/scale, args.windows)
     first = recordings["1"]
     # Keep a single trace only when all accessibility states agree across scales.
     def trace(rows):
@@ -98,13 +157,18 @@ def main():
     assert all(trace(rows) == trace(first) for rows in recordings.values())
     errors = {scale: [e for row in rows.values() for e in row["edgeErrorPixels"]]
               for scale, rows in recordings.items()}
-    result = dict(platform="Linux X11", units="Logical pane widths excluding rules, then focused accessible name",
+    platform = "Linux Wayland" if args.wayland else "Linux X11"
+    result = dict(platform=platform, units="Logical pane widths excluding rules, then focused accessible name",
                   states=trace(first), maxDividerErrorPixels={k: max(v) for k, v in errors.items()},
                   stateCount=sum(map(len, recordings.values())), dividerCount=sum(map(len, errors.values())),
-                  incompleteFirstFrames={scale: sorted(p.name for p in (args.directory/scale).glob("*-before-paint.png"))
-                                         for scale in recordings})
+                  earlyFrames=early)
+    output = OUTPUT.with_name("wayland-columns.json") if args.wayland else OUTPUT
+    if args.windows:
+        output = OUTPUT.parents[1] / "windows/columns.json"
+        result["platform"] = "Windows 96 DPI"
+        del result["earlyFrames"]
     if args.write:
-        OUTPUT.write_text(json.dumps(result, indent=2)+"\n")
+        output.write_text(json.dumps(result, indent=2)+"\n")
     print(result["stateCount"], "states,", result["dividerCount"], "divider centers,", result["maxDividerErrorPixels"])
 
 
