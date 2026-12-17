@@ -71,6 +71,19 @@
             }
           }
         }
+      },
+      "compact": {
+        "runs": {
+          "1": {
+            "states": 10,
+            "centers": 5,
+            "maxErrorPixels": 0.0,
+            "layout": {
+              "version": 1,
+              "width": 200.0
+            }
+          }
+        }
       }
     }
   }

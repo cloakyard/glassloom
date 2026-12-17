@@ -169,6 +169,7 @@ export const sources = [
   { path: "evidence/interaction/splits/macos/accessibility/scroll_bars.json", file: "appkit-inspector", label: "macOS Accessibility focus and width changes through inspector resize and dismissal" },
   { path: "evidence/interaction/splits/macos/accessibility/waypoints.json", file: "appkit-waypoints", label: "macOS Accessibility focus and pane widths in Waypoints" },
   { path: "evidence/interaction/splits/macos/accessibility/persistence.json", file: "appkit-waypoints-persistence", label: "Waypoints across three launches with macOS Accessibility" },
+  { path: "evidence/interaction/splits/macos/accessibility/panes.json", file: "appkit-pane-launches", label: "Nested panes and compact inspector in six macOS Accessibility launches" },
   { path: "crates/glassloom/examples/touch_targets/scene.rs", file: "touch-targets.rs", label: "Playback settings with larger tap targets" },
   { path: "evidence/interaction/touch/windows/touch_targets/touch_targets.json", file: "windows-playback-touch", label: "Windows playback settings and UI Automation states" },
   { path: "evidence/interaction/targets/linux/x11-touch.json", file: "x11-targets-touch", label: "X11 playback settings with touch, mouse and keyboard" },
