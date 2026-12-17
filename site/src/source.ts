@@ -549,6 +549,7 @@ export const sources = [
   { path: "evidence/interaction/navigation/motion/motion.json", file: "navigation-motion", label: "Post-release navigation samples on Mac" },
   { path: "crates/glassloom/examples/waypoints.rs", file: "waypoints.rs", label: "Three-column journal with resizable navigation" },
   { path: "evidence/interaction/navigation/linux/columns.json", file: "navigation-linux-columns", label: "Waypoints divider positions and focus on X11 at four scales" },
+  { path: "evidence/interaction/navigation/windows/columns.json", file: "navigation-windows-columns", label: "Waypoints divider positions and UI Automation focus on Windows at 96 DPI" },
   { path: "evidence/interaction/navigation/linux/column-speech.json", file: "navigation-column-speech", label: "Orca focus announcements in Waypoints on X11 and Wayland" },
   { path: "evidence/interaction/navigation/linux/wayland-columns.json", file: "navigation-wayland-columns", label: "Waypoints divider positions and focus on Wayland at two scales" },
   { path: "evidence/interaction/navigation/linux/x11-touch.json", file: "navigation-x11-touch", label: "Interrupted column drags on X11" },
