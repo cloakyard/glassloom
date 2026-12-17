@@ -207,8 +207,10 @@ impl GlassSplitView {
     /// sizes you accept from `on_resize` and pass them back here. A changed
     /// preference cancels an active drag without firing a resize callback.
     /// Temporary space constraints never overwrite the supplied preference.
-    pub fn controlled_size(mut self, size: Pixels) -> Self {
-        self.size = Some(valid(size));
+    /// Pass `None` for equal shares that keep adapting on future resizes.
+    /// A numeric half-width, by contrast, stays fixed when space returns.
+    pub fn controlled_size(mut self, size: impl Into<Option<Pixels>>) -> Self {
+        self.size = size.into().map(valid);
         self.controlled = true;
         self
     }

@@ -1,5 +1,5 @@
 //! A nonmodal trailing pane with persistent width and focus return.
-use super::{GlassSplitView, valid};
+use super::{GlassSplitView, Resize, valid};
 use crate::GlassLayoutDirection;
 use crate::focus::{ReturnFocus, focus};
 use gpui::{
@@ -17,6 +17,8 @@ use std::{
 pub struct GlassInspector {
     presented: Rc<RefCell<Option<ReturnFocus>>>,
     width: Rc<Cell<Pixels>>,
+    revision: Rc<Cell<u64>>,
+    resize: Option<Resize>,
     minimum: Pixels,
     maximum: Pixels,
     main_minimum: Pixels,
@@ -29,6 +31,8 @@ impl Default for GlassInspector {
         Self {
             presented: Default::default(),
             width: Rc::new(Cell::new(px(240.))),
+            revision: Default::default(),
+            resize: None,
             minimum: px(160.),
             maximum: px(400.),
             main_minimum: px(0.),
@@ -79,6 +83,28 @@ impl GlassInspector {
         self.width.get()
     }
 
+    /// Observe accepted pointer, touch, keyboard and accessibility edits.
+    /// Temporary constraints, opening and host restores never call this.
+    pub fn on_resize(mut self, callback: impl Fn(Pixels, &mut Window, &mut App) + 'static) -> Self {
+        self.resize = Some(Rc::new(callback));
+        self
+    }
+
+    /// Apply a saved preference without presenting the inspector or moving focus.
+    /// A valid restore interrupts any preview, even at the same preferred width.
+    /// Reject values outside the configured limits without disturbing the drag.
+    pub fn restore_width(&self, width: Pixels, w: &mut Window) -> bool {
+        if !f32::from(width).is_finite() || width < self.minimum || width > self.maximum {
+            return false;
+        }
+        self.width.set(width);
+        self.revision.set(self.revision.get().wrapping_add(1));
+        if self.is_presented() {
+            w.refresh();
+        }
+        true
+    }
+
     /// Open the inspector and focus a control inside it. Repeated requests
     /// keep the original opener, even when another control calls this method.
     pub fn present(
@@ -99,6 +125,8 @@ impl GlassInspector {
     /// Close the pane and return focus to the opener or a surviving tab stop.
     pub fn dismiss(&self, w: &mut Window, cx: &mut App) {
         if let Some(previous) = self.presented.take() {
+            // The host may present the same inspector again before the next frame.
+            self.revision.set(self.revision.get().wrapping_add(1));
             w.refresh();
             previous.restore(w, cx);
         }
@@ -122,11 +150,18 @@ impl GlassInspector {
                 .into_any_element();
         }
         let width = self.width.clone();
+        let resize = self.resize.clone();
         let mut split = GlassSplitView::horizontal(id, panel(), main)
-            .initial_size(width.get())
+            .controlled_size(width.get())
+            .resize_revision(self.revision.get())
             .minimums(self.minimum, self.main_minimum)
             .label(self.label.clone())
-            .on_resize(move |next, _, _| width.set(next));
+            .on_resize(move |next, w, cx| {
+                width.set(next);
+                if let Some(callback) = &resize {
+                    callback(next, w, cx);
+                }
+            });
         split.limits.maximum = Some(self.maximum);
         split.reverse = !self.direction.is_rtl();
         let inspector = self.clone();
