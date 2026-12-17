@@ -137,6 +137,39 @@ export async function checkTableTouch(browser) {
         assert.equal(await order(),expanded);
         assert.deepEqual(await requests(),[]);
       }
+      // A navigation command retires the preview before it can change
+      // the order under the new keyboard cursor, even on a late lift.
+      await send("touchStart",origin);
+      await send("touchMove",down);
+      await line.waitFor();
+      await page.keyboard.press("Home");
+      assert(await line.isHidden(),"Keyboard navigation left a live insertion marker");
+      await send("touchEnd");
+      assert.equal(await selection(),"1");
+      assert.equal(await order(),expanded);
+      assert.deepEqual(await requests(),[]);
+      await row(2).tap({position:{x:106,y:12}});
+      await body.evaluate(el => el.addEventListener("pointerdown",event => {
+        if (event.pointerType === "pen") window.penId = event.pointerId;
+      }));
+      const pen = (type,point) => cdp.send("Input.dispatchMouseEvent",{type,...point,pointerType:"pen",
+        force:type === "mouseReleased" ? 0 : .5,button:type === "mouseMoved" ? "none" : "left",
+        buttons:type === "mouseReleased" ? 0 : 1,clickCount:type === "mouseMoved" ? 0 : 1});
+      for (const reason of ["Escape","resize","barrel"]) {
+        await pen("mousePressed",origin);
+        await pen("mouseMoved",down);
+        await line.waitFor();
+        assert.equal(await selection(),"2","Pen grip changed selection during preview");
+        if (reason === "resize") await page.evaluate(() => window.dispatchEvent(new Event("resize")));
+        else if (reason === "barrel") {
+          await body.evaluate(el => el.dispatchEvent(new PointerEvent("pointermove",
+            {pointerId:window.penId,pointerType:"pen",buttons:3,bubbles:true})));
+        } else await page.keyboard.press(reason);
+        assert(await line.isHidden(),reason);
+        await pen("mouseReleased",down);
+        assert.equal(await order(),expanded);
+        assert.deepEqual(await requests(),[]);
+      }
       // A hold scrolls the original grip out of the DOM. The viewport still
       // owns the gesture, and cancellation must restore the scroll position.
       const box = await body.boundingBox();
@@ -163,7 +196,8 @@ export async function checkTableTouch(browser) {
       assert.equal(await order(),expanded);
       const moves = await requests();
       assert.deepEqual(moves,[{row:"1",parent:null,before:"4"},{row:"2",parent:null,before:"4"}]);
-      result.drag = {branch,moves,cancelled:["touchCancel","second","Escape","afterUnmount"]};
+      result.drag = {branch,moves,cancelled:["touchCancel","second","Escape","afterUnmount","Home"],
+        penCancelled:["Escape","resize","barrel"]};
       await disclosure.tap();
       assert.equal(await order(),result.moved);
       const start = await position(7);

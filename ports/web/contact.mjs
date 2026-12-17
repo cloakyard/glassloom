@@ -16,12 +16,31 @@ export function touchActivation(opener, signal) {
 
 // A barrel-button chord changes buttons without another pointerdown. Only
 // the pen tip owns a direct edit. Preserve native barrel and eraser actions.
-const auxiliaryPen = event => event.pointerType === "pen" && (event.buttons & (2 | 32));
+export const auxiliaryPen = event => event.pointerType === "pen" && (event.buttons & (2 | 32));
+
+// Custom captures (such as a virtualized table viewport) share the same
+// interruption policy. The caller aborts options.signal on release.
+export function watchContact(element,event,options,interrupt) {
+  const doc = element.ownerDocument, win = doc.defaultView;
+  const pen = event.pointerType === "pen", id = event.pointerId;
+  win.addEventListener("pointerdown",e => {
+    if (e.pointerId === id) return;
+    // A resting finger over this pen stroke must not steal the preview.
+    // Leave unrelated controls, page scrolling and pinch zoom alone.
+    if (pen && e.pointerType === "touch" && e.composedPath().includes(element)) {
+      e.preventDefault();
+      return;
+    }
+    interrupt();
+  },options);
+  for (const name of ["blur","pagehide","resize"]) win.addEventListener(name,interrupt,{signal:options.signal});
+  doc.addEventListener("visibilitychange",interrupt,options);
+}
 
 // A second finger revokes ownership until both contacts lift. Native button
 // activation owns taps. Grids can use implicit capture on the original cell.
 export function bindContact(element, {signal, begin, move, end, cancel, capture = true}) {
-  const doc = element.ownerDocument, win = doc.defaultView;
+  const doc = element.ownerDocument;
   let contact, suppress = false;
   function finish(event) {
     if (!contact) return;
@@ -56,17 +75,7 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
     // Only the active control needs global listeners, even in a long list.
     const options = {signal:listeners.signal, capture:true};
     const interrupt = () => finish();
-    const pen = event.pointerType === "pen";
-    doc.addEventListener("pointerdown",e => {
-      if (e.pointerId === contact.id) return;
-      // A resting finger over this pen stroke must not steal the preview.
-      // Leave unrelated controls, page scrolling and pinch zoom alone.
-      if (pen && e.pointerType === "touch" && e.composedPath().includes(element)) {
-        e.preventDefault();
-        return;
-      }
-      interrupt();
-    },options);
+    watchContact(element,event,options,interrupt);
     doc.addEventListener("pointermove",e => {
       if (contact.id !== e.pointerId) return;
       if (auxiliaryPen(e)) interrupt();
@@ -78,8 +87,6 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
     for (const name of ["pointercancel","lostpointercapture"]) doc.addEventListener(name,e => {
       if (contact.id === e.pointerId) interrupt();
     },options);
-    for (const name of ["blur","pagehide","resize"]) win.addEventListener(name,interrupt,{signal:listeners.signal});
-    doc.addEventListener("visibilitychange",interrupt,options);
     doc.addEventListener("keydown",e => {
       if (e.key === "Escape") {
         e.preventDefault();

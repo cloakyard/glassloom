@@ -1,3 +1,4 @@
+import {auxiliaryPen, watchContact} from "./contact.mjs";
 import {rowTouch} from "./row-input.mjs";
 import {destination} from "./table-model.mjs";
 
@@ -66,15 +67,12 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, mo
     const capture = event.currentTarget;
     capture.setPointerCapture(event.pointerId);
     const top = body.scrollTop;
-    drag = {...data, id: event.pointerId, capture, start: event.clientY, top, offset: top};
+    const events = new AbortController();
+    drag = {...data, id: event.pointerId, capture, start: event.clientY, top, offset: top, events};
+    // Keep capture on the viewport as rows unmount during edge scrolling.
+    const opts = {signal: events.signal, capture:true};
+    watchContact(capture,event,opts,cancel);
     if (data.grip) {
-      // Keep capture on the viewport as rows unmount during edge scrolling.
-      // A second contact can start anywhere, including outside this grid.
-      drag.events = new AbortController();
-      const opts = {signal: drag.events.signal, capture:true};
-      win.addEventListener("pointerdown", cancel, opts);
-      win.addEventListener("visibilitychange", cancel, opts);
-      win.addEventListener("resize", cancel, opts);
       body.addEventListener("contextmenu", e => {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -83,12 +81,13 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, mo
   }
   function track(event) {
     if (drag?.id !== event.pointerId) return;
+    if (auxiliaryPen(event)) return cancel();
     if (drag.ratio) return scroll(drag.top + (event.clientY - drag.start) * drag.ratio);
     if (!drag.active) {
       const dy = Math.abs(event.clientY - drag.start);
       if (drag.grip) {
         const dx = Math.abs(event.clientX - drag.grip.x);
-        if (Math.hypot(dx,dy) < 10) return;
+        if (Math.hypot(dx,dy) < drag.grip.slop) return;
         if (dx > dy) return cancel();
       } else if (dy < 4) return;
     }
@@ -104,7 +103,7 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, mo
   function finish(cancel, event) {
     if (!drag) return;
     const {capture, id, request, top, active, grip, source} = drag;
-    drag.events?.abort();
+    drag.events.abort();
     drag = undefined;
     win.cancelAnimationFrame(frame);
     frame = undefined;
@@ -122,29 +121,31 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, mo
   },open,signal);
   const cancel = () => { touch.cancel(); finish(true); };
   thumb.addEventListener("pointerdown", event => {
-    if (drag || !event.isPrimary || event.button) return;
+    if (drag || !event.isPrimary || event.button || auxiliaryPen(event)) return;
     event.preventDefault();
     grid.focus({preventScroll: true});
     start(event, {ratio: sync()});
   }, options);
   body.addEventListener("pointerdown", event => {
-    if (drag || !event.isPrimary || event.button || event.target.closest("button,input,textarea,select,a,[contenteditable]")) return;
+    if (drag || !event.isPrimary || event.button || auxiliaryPen(event) || event.target.closest("button,input,textarea,select,a,[contenteditable]")) return;
     const row = event.target.closest(".gl-table-row");
     if (!row || !inside(event.clientX, event.clientY, body.getBoundingClientRect())) return;
-    if (event.pointerType === "touch") {
-      if (!event.target.closest(".gl-table-move")) return touch.start(event,row);
+    const pen = event.pointerType === "pen";
+    const handle = event.target.closest(".gl-table-move");
+    if (event.pointerType === "touch" || (pen && handle)) {
+      if (!handle) return touch.start(event,row);
       const rows = movable();
       const source = reader.itemAt(reader.indexOf(row.dataset.key));
       if (rows && source?.group.length > 1) {
         event.preventDefault();
         grid.focus({preventScroll:true});
-        start(event,{source,rows,grip:{row,x:event.clientX}});
+        start(event,{source,rows,grip:{row,x:event.clientX,slop:pen ? 2 : 10}});
       }
       return;
     }
     // The scroll viewport can receive focus. Letting the mouse move focus
     // there after capture would immediately cancel the newly started drag.
-    if (event.pointerType === "mouse") event.preventDefault();
+    event.preventDefault();
     grid.focus({preventScroll: true});
     const id = row.dataset.key;
     pick(id, event);
@@ -163,12 +164,14 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, mo
     }, options);
   }
   grid.addEventListener("keydown", event => {
-    if (drag && event.key === "Escape") {
-      event.preventDefault();
-      cancel();
-    }
+    if (!drag || event.defaultPrevented || event.isComposing) return;
+    if (event.key === "Escape") event.preventDefault();
+    else if (!["Home","End","PageUp","PageDown","ArrowUp","ArrowDown","ArrowLeft","ArrowRight",
+               "ContextMenu","F10"].includes(event.key)) return;
+    // Retire the marker and any edge-scroll timer before the keyboard
+    // action changes the cursor. A late release must not move the old row.
+    cancel();
   }, options);
-  win.addEventListener("blur", cancel, options);
   grid.addEventListener("blur", cancel, options);
   body.addEventListener("scroll", sync, {signal, passive: true});
   return {sync, cancel, scroll};

@@ -287,7 +287,13 @@
           "touchCancel",
           "second",
           "Escape",
-          "afterUnmount"
+          "afterUnmount",
+          "Home"
+        ],
+        "penCancelled": [
+          "Escape",
+          "resize",
+          "barrel"
         ]
       },
       "emulated": {
