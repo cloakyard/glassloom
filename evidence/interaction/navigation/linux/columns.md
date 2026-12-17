@@ -24,9 +24,19 @@ done
 python3 scripts/verify-waypoints.py --wayland "$run/wayland"
 ```
 
-The driver waits for two matching scan lines through the panes. Every action except the late release must change the previous layout. It retains the first image when the line changes while waiting. The grader separately locates each divider between the flat fills on either side of its focus band. The maximum allowed error is one physical pixel.
+The driver waits for two matching scan lines through the panes. A change in the focus ring alone cannot satisfy the check for pane movement. Every action except the late release must change the previous layout. It retains the first image when the line changes while waiting. The grader separately locates each divider between the flat fills on either side of its focus band. The maximum allowed error is one physical pixel.
 
 Accessibility reports pane widths excluding the rule. The public callback includes it. During the second drag, Escape must undo a preview of 292 points and restore 240 without a callback. Right then commits 248. After mirroring, Left grows the sidebar by eight points. AT-SPI sets the pages pane to 305, which commits 306 including the rule. Pressing 0 during a new drag restores both defaults. Releasing the pointer must leave those values intact. The final Left commits 190 for the sidebar.
+
+## Check focus with Orca
+
+To include speech, set `export GLASS_WAYPOINTS_ORCA="$(command -v orca)"` **before** the journal runs above. Run one session at a time with English labels. On Wayland the reader uses a private Xvfb display for XKB while Waypoints stays on Sway. Leave this variable unset to check focus, callbacks and geometry without a reader.
+
+```sh
+python3 scripts/verify-waypoints.py --speech "$run"
+```
+
+The [Orca record](column-speech.json) contains the phrases generated during each action. The grader checks both dividers, six compact navigation actions and the mirrored divider against the AT-SPI focus and screenshots at 1× and 2× on both backends. For example, after collapse Orca should name Coast. It should then name Low tide and the Pages for Low tide return button. A generic Journals button or a correct label in a later action fails the check. Orca may also echo keys or name the frame. The AT-SPI separator exposes its width through the Value interface. Orca 48.1’s `_generate_separator` returns after the role and sensitivity for a focused separator, so the recorded adjustments did not include the new width. The recording does not include audio.
 
 ## Repaint after a resize
 

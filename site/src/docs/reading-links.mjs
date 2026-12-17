@@ -99,6 +99,7 @@ export function readingLinks(html) {
     .replaceAll('href="../site/src/pages/showcase/waypoints.astro"', 'href="/showcase/waypoints/"')
     .replaceAll('href="../crates/glassloom/examples/waypoints.rs"', 'href="/source/waypoints.rs.txt"')
     .replaceAll('href="../evidence/interaction/navigation/linux/columns.json"', 'href="/source/navigation-linux-columns.txt"')
+    .replaceAll('href="../evidence/interaction/navigation/linux/column-speech.json"', 'href="/source/navigation-column-speech.txt"')
     .replaceAll('href="../evidence/interaction/navigation/linux/wayland-columns.json"', 'href="/source/navigation-wayland-columns.txt"')
     .replaceAll('href="../evidence/interaction/navigation/linux/x11-touch.json"', 'href="/source/navigation-x11-touch.txt"')
     .replaceAll('href="../evidence/interaction/navigation/linux/wayland-touch.json"', 'href="/source/navigation-wayland-touch.txt"')
