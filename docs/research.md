@@ -1644,6 +1644,26 @@ do
 done
 ```
 
+#### Divider motion and spoken sizes
+
+The [X11](../evidence/interaction/splits/x11-motion.json) and [Wayland](../evidence/interaction/splits/wayland-motion.json) runs used isolated software-rendered desktops at 1× and 2×. Each grab grew the library, preview or inspector by 72 pt and reversed to finish 24 pt above the starting size. One screenshot followed each of 15 input moves. Later moves proceeded even when a screenshot still showed an earlier position.
+
+All 12 traces showed a reversal before release. The 180 moving frames contained 300 measured divider centers. The grader checked them against positions already requested in the same stroke, allowing coalesced moves while preserving input order. Each trace showed 8 to 10 distinct offsets. The largest error relative to a matched position was half a physical pixel. That measures geometry. Some captures lagged several moves behind the pointer. Readback overhead affects the input cadence, so these results cannot establish hardware frame rates or input latency.
+
+Across 108 settled states the grader checked 144 centers and compared focused elements, numeric ranges, callbacks and saved sizes. Orca 48.1 generated the expected target names in 32 focus checks. Each of 20 commits produced one correct numeric announcement. The other 88 actions produced no numeric announcements. Orca also generated 178 bare splitter role utterances across the runs, including repeats during movement. The focused separator exposes its changing value to AT-SPI throughout the drag. Preserve that interface when investigating repeated speech.
+
+With the same binaries as above and Orca on the search path, run the following in a fresh directory. Each recording creates private graphical sessions and stores generated speech text. No audio is recorded. Set `GLASS_PANE_ORCA` to select a different reader executable.
+
+```sh
+for backend in x11 wayland
+do
+  python3 scripts/record-pane-layout.py "$run/$backend-motion" --interaction --record "$backend" --examples "$bin"
+  python3 scripts/record-pane-layout.py "$run/$backend-motion" --interaction
+done
+```
+
+On the [Web inspector](../evidence/web/inspector-access.json), Chromium, Firefox and WebKitGTK exposed 208, 164 and 172 px through the focused separator. Orca announced each size once in Chromium and Firefox. It generated the splitter orientation without the number in WebKitGTK. All three announced Done on compact presentation and Details on dismissal.
+
 ### Desktop glass button
 
 The SwiftUI reference uses a `Button("Soundings")` with `.buttonStyle(.glass)` and `.controlSize(.large)`. A GPUI window draws the same label over the same backdrop. Both received the same down, move, up and keyboard events on macOS 27.2.1 (26B131), M2 Max at 2×, with standard contrast, motion and transparency. An independent accessibility client queried and operated the button in each app. [SwiftUI fixture](../reference/interaction/ButtonReference.swift) · [Shared input replay](../reference/interaction/ButtonReplay.swift) · [Apple’s glass button style](https://developer.apple.com/documentation/swiftui/glassbuttonstyle)

@@ -225,6 +225,8 @@ Give each item a unique nonempty string ID. Selection follows that ID through a 
 
 For custom cells with interactive children, use `mountLazyCollection` directly. Its return value is also available as `picker.reader` on the picker. `reader.visibleRange` includes the first partially visible item and excludes the index at `end`. `reader.get(id)` returns a mounted node or `undefined`. Store drafts by ID in your application so they survive scrolling out of view. Use `reader.scrollTo(id, "nearest")` to reveal a cell without selecting it. Other anchors are `"start"`, `"center"` and `"end"`. A hidden viewport remembers the last request until it has space.
 
+When a parent hides the collection, the reader remembers the leading item and the offset within its track. It returns to that item after a resize or reorder. A `scrollTo` request made while hidden takes priority when the viewport returns. Use `reader.update(items, {preserveOffset: true})` to keep the absolute offset through a sort.
+
 Set `lanes: 1` and `cellWidth: "fill"` for a vertical stack. For a horizontal stack use `axis: "horizontal"` and `cellHeight: "fill"`. The scrolling dimension is fixed in CSS pixels. For small, fully mounted grids, set `--gl-columns: repeat(3, 1fr)` on `.gl-grid`. Its `.gl-grid-row` children share those tracks through CSS subgrid. Set `--gl-span: 2` on a cell to span two columns and use `--gl-row-gap` and `--gl-column-gap` on the grid to adjust spacing.
 
 ### Pin controls and open an inspector
@@ -244,7 +246,9 @@ const surface = mountSurface({art, canvas, layers, scrollSource: viewport,
 
 Redraw the visible content in `paintBackdrop` using the art canvas's 2D context. Edge layers run before the glass controls. Set the same `axis` as the collection. Choose `"soft"` for a fade, `"hard"` for glass with a solid fallback, or `"hidden"` to skip the effect. Reduce Transparency suppresses both effects. Set `opaque: true` in the profile to explicitly paint a solid edge. Call `surface.invalidate()` after changing the profile and `surface.destroy()` on teardown.
 
-Use `.gl-inspector-layout` around the main content and a trailing `.gl-inspector` panel. Give the panel an ID and place a named divider and a Done button inside it. Call `mountInspector(layout, {opener, panel, divider, done, min: 164, width: 200, max: 280, contentMin: 160})`. Drag the divider or focus it and press the arrow keys to resize. The panel stacks below the content when both minimum widths no longer fit and restores the preferred width when space returns. Escape closes it and returns focus to the opener. Call the inspector's `destroy()` on teardown.
+Use `.gl-inspector-layout` around the main content and a trailing `.gl-inspector` panel. Give the panel an ID and place a named divider and a Done button inside it. Call `mountInspector(layout, {opener, panel, divider, done, min: 164, width: 200, max: 280, contentMin: 160})`. Drag the divider or focus it and press the arrow keys to resize. By default the panel stacks below the content when both minimum widths no longer fit. Pass `replaceOnCompact: main` to let the inspector fill the region instead, where `main` is the main content element alongside the panel. Keep the Done button inside the panel. The hidden content stays mounted, preserving its form controls. Focus moves to `initialFocus` (Done by default) if the focused divider or main control disappears. Escape or Done restores the main content before returning focus to the opener. Widening the layout recovers the preferred width. Call the inspector's `destroy()` on teardown.
+
+A drag preview only changes the visible width. Use `onResize(width)` for persistent updates or for an app-localized live announcement. The [palette](../../site/src/pages/showcase/scroll-bars.astro) announces committed widths and keeps the status outside the collapsing region. If the parent moves or changes size along the resize axis, the shared divider discards that drag even if the release precedes the browser's next resize notification.
 
 Use `onChange` for live layout and `onResize(width)` for committed user edits. Read `inspector.preferred` to keep an unconstrained width. Restore it with `inspector.update(width)`. A valid update within the configured minimum and maximum ends a drag silently, including when it restores the same value. Invalid widths return `false`.
 
@@ -906,6 +910,7 @@ SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --folders
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --toolbar
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --atlas
+SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --inspector
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --splits
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --waypoints
 SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --table
