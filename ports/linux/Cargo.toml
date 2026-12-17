@@ -113,6 +113,10 @@ name = "calibration"
 path = "../../crates/glassloom/tests/calibration.rs"
 
 [[test]]
+name = "navigation_columns"
+path = "../../crates/glassloom/tests/navigation_columns.rs"
+
+[[test]]
 name = "api_dev"
 path = "../../crates/glassloom/tests/api_dev.rs"
 
@@ -159,6 +163,10 @@ path = "../../crates/glassloom/examples/stacks.rs"
 [[example]]
 name = "forms"
 path = "../../crates/glassloom/examples/forms.rs"
+
+[[example]]
+name = "waypoints"
+path = "../../crates/glassloom/examples/waypoints.rs"
 
 [[example]]
 name = "navigation"

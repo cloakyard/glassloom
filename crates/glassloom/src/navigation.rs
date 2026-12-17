@@ -5,8 +5,10 @@ use gpui::{
     div, linear_color_stop, linear_gradient, prelude::*, px, rgb, rgba,
 };
 use std::rc::Rc;
+mod columns;
 mod dock;
 mod metrics;
+pub use columns::{GlassNavigationColumn, GlassNavigationSplitView, GlassNavigationVisibility};
 pub use dock::{GlassTabAccessoryPlacement, GlassTabSection};
 pub use metrics::{GlassTabBarLayout, GlassTabBarMetrics};
 
@@ -79,73 +81,6 @@ impl GlassNavigationLink {
 impl RenderOnce for GlassNavigationLink {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         self.0
-    }
-}
-
-/// Two columns with host-controlled visibility. Width includes the divider.
-#[derive(IntoElement)]
-pub struct GlassNavigationSplitView {
-    sidebar: AnyElement,
-    detail: AnyElement,
-    width: Pixels,
-    detail_only: bool,
-}
-
-impl GlassNavigationSplitView {
-    pub fn new(sidebar: impl IntoElement, detail: impl IntoElement) -> Self {
-        Self {
-            sidebar: sidebar.into_any_element(),
-            detail: detail.into_any_element(),
-            width: px(176.),
-            detail_only: false,
-        }
-    }
-    pub fn sidebar_width(mut self, width: Pixels) -> Self {
-        self.width = width.max(px(0.));
-        self
-    }
-    pub fn detail_only(mut self, value: bool) -> Self {
-        self.detail_only = value;
-        self
-    }
-}
-
-impl RenderOnce for GlassNavigationSplitView {
-    fn render(self, window: &mut Window, _: &mut App) -> impl IntoElement {
-        let line = if dark(window) { 0xffffff15 } else { 0x0000000a };
-        div()
-            .size_full()
-            .flex()
-            .overflow_hidden()
-            .when(!self.detail_only && self.width > px(0.), |d| {
-                d.child(
-                    div()
-                        .relative()
-                        .flex_none()
-                        .w(self.width)
-                        .h_full()
-                        .overflow_hidden()
-                        .child(self.sidebar)
-                        .child(
-                            div()
-                                .absolute()
-                                .right_0()
-                                .top_0()
-                                .bottom_0()
-                                .w(px(1.))
-                                .bg(rgba(line)),
-                        ),
-                )
-            })
-            .child(
-                div()
-                    .relative()
-                    .flex_1()
-                    .min_w(px(0.))
-                    .h_full()
-                    .overflow_hidden()
-                    .child(self.detail),
-            )
     }
 }
 

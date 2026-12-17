@@ -938,3 +938,25 @@ mod sharing {
         assert!(!item.is_url());
     }
 }
+
+#[test]
+fn navigation_columns_accept_custom_limits_and_skipped_panes() {
+    use glassloom::{
+        GlassNavigationColumn::*,
+        GlassNavigationSplitView, GlassNavigationVisibility,
+        gpui::{div, px},
+    };
+    let view = GlassNavigationSplitView::new(div(), div())
+        .content(div())
+        .content_width(px(220.))
+        .minimum_widths(px(90.), px(130.), px(200.))
+        .visibility(GlassNavigationVisibility::All)
+        .resizable("mail", |_, _, _, _| {})
+        .resize_labels("Resize mailboxes", "Resize messages")
+        .adaptive(px(420.), Detail);
+    assert_eq!(view.visible_columns(), &[Sidebar, Content, Detail]);
+    assert_eq!(
+        view.sidebar_width(px(0.)).visible_columns(),
+        &[Content, Detail]
+    );
+}

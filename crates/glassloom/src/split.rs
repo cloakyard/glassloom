@@ -118,6 +118,8 @@ pub struct GlassSplitView {
     label: SharedString,
     resize: Option<Resize>,
     reverse: bool,
+    #[cfg(gpui_accesskit)]
+    pub(crate) align_column: bool,
 }
 
 impl GlassSplitView {
@@ -141,6 +143,8 @@ impl GlassSplitView {
             label: "Resize panes".into(),
             resize: None,
             reverse: false,
+            #[cfg(gpui_accesskit)]
+            align_column: false,
         }
     }
 
@@ -215,6 +219,8 @@ impl RenderOnce for GlassSplitView {
             label: _label,
             resize,
             reverse,
+            #[cfg(gpui_accesskit)]
+            align_column,
         } = self;
         let state = w.use_keyed_state(id.clone(), cx, |w, cx| {
             let focus = cx.focus_handle().tab_stop(true);
@@ -251,6 +257,16 @@ impl RenderOnce for GlassSplitView {
         let focus = s.focus.clone();
         let focused = s.keyboard && focus.is_focused(w) && w.is_window_active();
         let preferred = s.requested();
+        // Linux GPUI snaps each authored length before flex layout. Navigation
+        // widths include the rule. Snap that whole footprint first so nested
+        // columns do not accumulate a half-pixel loss on each side of a rule.
+        // Keep the original logical value for input, callbacks and restoration.
+        #[cfg(gpui_accesskit)]
+        let preferred = if align_column {
+            preferred.map(|width| w.pixel_snap(width + px(1.)) - w.pixel_snap(px(1.)))
+        } else {
+            preferred
+        };
         let horizontal = axis == Axis::Horizontal;
         // A physical arrow or pointer delta moves the rule. An accessible
         // increment always grows the sized pane, including on the right.

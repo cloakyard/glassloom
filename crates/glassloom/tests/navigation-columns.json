@@ -1,0 +1,19 @@
+[
+  [800,"All","Detail",true,["Sidebar","Content","Detail"]],
+  [564,"All","Sidebar",true,["Sidebar","Content","Detail"]],
+  [563.5,"All","Detail",true,["Content","Detail"]],
+  [420,"All","Content",true,["Content","Detail"]],
+  [419.5,"All","Content",true,["Content"]],
+  [420,"All","Sidebar",true,["Sidebar","Content"]],
+  [324,"All","Sidebar",true,["Sidebar","Content"]],
+  [323,"All","Sidebar",true,["Sidebar"]],
+  [320,"All","Detail",true,["Detail"]],
+  [800,"DoubleColumn","Sidebar",true,["Content","Detail"]],
+  [360,"DoubleColumn","Sidebar",true,["Detail"]],
+  [800,"DetailOnly","Content",true,["Detail"]],
+  [384,"All","Detail",false,["Sidebar","Detail"]],
+  [383,"All","Sidebar",false,["Sidebar"]],
+  [383,"All","Content",false,["Detail"]],
+  [600,"DoubleColumn","Sidebar",false,["Sidebar","Detail"]],
+  [600,"DetailOnly","Sidebar",false,["Detail"]]
+]

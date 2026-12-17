@@ -102,9 +102,9 @@ pub use material::{GlassMaterialForeground, GlassMaterialSurface, GlassMaterialT
 mod navigation;
 pub use menu::{GlassMenu, GlassMenuItems, GlassMenuSurface};
 pub use navigation::{
-    GlassNavigationLink, GlassNavigationSplitView, GlassNavigationStack, GlassTab,
-    GlassTabAccessoryPlacement, GlassTabBarLayout, GlassTabBarMetrics, GlassTabSection,
-    GlassTabView,
+    GlassNavigationColumn, GlassNavigationLink, GlassNavigationSplitView, GlassNavigationStack,
+    GlassNavigationVisibility, GlassTab, GlassTabAccessoryPlacement, GlassTabBarLayout,
+    GlassTabBarMetrics, GlassTabSection, GlassTabView,
 };
 mod pair_motion;
 pub use pair_motion::GlassPairMotion;
