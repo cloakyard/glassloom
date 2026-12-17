@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 // Work through the versioned JS and CSS with live, nested children.
 export async function checkPaneConsumer(page, src) {
   const result = await page.evaluate(async src => {
-    const {mountSplitPanes, mountArrangement} = await import(src);
+    const {mountSplitPanes, mountArrangement, mountInspector} = await import(src);
     const settle = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
     const root = document.body.appendChild(document.createElement("div"));
     root.style.cssText = "position:fixed;left:0;top:0;width:520px;height:302px";
@@ -43,6 +43,14 @@ export async function checkPaneConsumer(page, src) {
     const invalid = remount.update(NaN);
     remount.update(null);
     const reset = remount.value;
+    const contact = (target, type, x) => target.dispatchEvent(new PointerEvent(type, {
+      bubbles:true, cancelable:true, pointerType:"touch", pointerId:9, isPrimary:true, clientX:x, clientY:30}));
+    contact(remount.divider, "pointerdown", 260);
+    contact(remount.divider, "pointermove", 220);
+    const preview = [remount.value, remount.preferred];
+    remount.update(null);
+    contact(remount.divider, "pointerup", 190);
+    preview.push(remount.value, remount.preferred);
     remount.destroy();
     const clean = [root.childElementCount, first.hasAttribute("id"), root.querySelector("[role=separator]") === null];
     const layout = mountArrangement(root, {primary: {width: 300, height: 158}, secondary: {width: 160, height: 92},
@@ -65,11 +73,52 @@ export async function checkPaneConsumer(page, src) {
     const cover = [first.offsetWidth, detail.offsetLeft, detail.contains(document.elementFromPoint(70, 70)),
       document.elementFromPoint(250, 70) === first];
     layout.destroy();
+    root.dir = "ltr";
+    root.style.width = "520px";
+    root.innerHTML = '<button>Open</button><aside id="properties"><div></div><button>Done</button></aside>';
+    const [opener, panel] = root.children;
+    const [divider, done] = panel.children;
+    const commits = [];
+    const inspector = mountInspector(root, {opener, panel, divider, done, onResize: n => commits.push(n)});
+    inspector.open();
+    const inspect = () => [Number(divider.ariaValueNow), inspector.preferred];
+    contact(divider, "pointerdown", 320);
+    contact(divider, "pointermove", 264);
+    const sizes = [inspect()];
+    inspector.update(200);
+    contact(divider, "pointerup", 264);
+    sizes.push(inspect());
+    contact(divider, "pointerdown", 320);
+    contact(divider, "pointerup", 264);
+    sizes.push(inspect());
+    root.style.width = "350px";
+    await settle();
+    sizes.push(inspect());
+    const rejected = inspector.update(310);
+    root.style.width = "520px";
+    await settle();
+    sizes.push(inspect());
+    // A resize can be delivered just before a key. Right must step from the new
+    // 380 - 160 limit, even when the inspector still has a repaint queued.
+    await new Promise(resolve => {
+      const observer = new ResizeObserver(() => {
+        observer.disconnect();
+        divider.dispatchEvent(new KeyboardEvent("keydown", {key:"ArrowRight", bubbles:true}));
+        sizes.push(inspect());
+        resolve();
+      });
+      observer.observe(root);
+      root.style.width = "380px";
+    });
+    inspector.destroy();
+    const disposed = inspector.update(210);
     root.remove();
-    return {full, narrow, clipped, restored, draft, rtl, changes, savedSize, invalid, reset, clean, placements, cover};
+    return {preview, sizes, commits, rejected, disposed, full, narrow, clipped, restored, draft, rtl, changes, savedSize, invalid, reset, clean, placements, cover};
   }, src);
   const full = [240, 279, 110, 191, 240, 240];
-  assert.deepEqual(result, {full, narrow: [167, 112, 110, 191, 167, 240], clipped: [88, 112, 110, 191, 88, 240],
+  assert.deepEqual(result, {preview: [299.5, null, 259.5, null],
+    sizes: [[256,200], [200,200], [256,256], [190,256], [256,256], [212,212]],
+    commits: [256,212], rejected: false, disposed: false, full, narrow: [167, 112, 110, 191, 167, 240], clipped: [88, 112, 110, 191, 88, 240],
     restored: full, draft: [true, "draft", 1, 3], rtl: [248, 272, true], changes: [248],
     savedSize: 248, invalid: false, reset: 259.5, clean: [2, false, true],
     placements: ["beside", "below", "trailing overlay", "bottom overlay", "beside"], cover: [472, 0, true, true]});

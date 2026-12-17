@@ -110,24 +110,31 @@ export function mountSplitPanes(root, {axis = "horizontal", min = 0, secondMin =
   divider.setAttribute("aria-label", label);
   root.dataset.glSplit = axis;
   first.after(divider);
-  let preferred = initial, current, limit;
+  // A host can snapshot both axes while a pointer is still captured.
+  // Only the visible value follows a preview. Keep the last accepted
+  // preference (including null for equal shares) until release.
+  let preferred = initial, draft = initial, current, limit;
   let span = horizontal ? root.clientWidth : root.clientHeight;
   const events = new AbortController();
   function layout() {
     limit = Math.max(min, span - 1 - secondMin);
-    current = Math.max(min, Math.min(limit, preferred ?? (span - 1) / 2));
+    current = Math.max(min, Math.min(limit, draft ?? (span - 1) / 2));
     root.style.setProperty("--gl-leading", current + "px");
     root.toggleAttribute("data-gl-half", current % 1 === .5);
     divider.setAttribute("aria-valuenow", String(current));
     divider.setAttribute("aria-valuemax", String(limit));
   }
   function resize(value) {
-    preferred = value;
+    draft = value;
     layout();
   }
   root.style.setProperty("--gl-trailing-min", secondMin + "px");
   const cancel = bindDivider(divider, {horizontal, pane: first, min, step, signal: events.signal,
-    range: () => ({current, preferred, limit}), resize, commit: onResize});
+    range: () => ({current, preferred, limit}), resize,
+    commit(value) {
+      preferred = value;
+      onResize(value);
+    }});
   const observer = new ResizeObserver(([entry]) => {
     const next = horizontal ? entry.contentRect.width : entry.contentRect.height;
     if (span === next) return;
@@ -141,6 +148,7 @@ export function mountSplitPanes(root, {axis = "horizontal", min = 0, secondMin =
     update(value) {
       if (events.signal.aborted || !(value === null || extent(value))) return false;
       cancel();
+      preferred = value;
       resize(value);
       return true;
     },

@@ -254,17 +254,18 @@ export function mountSplitView(root, {compactBelow = 520, onChange = () => {}} =
 // A trailing inspector remembers its preferred width across dismissal and
 // temporary limits. Below the two minima, move it below the content.
 export function mountInspector(root, {opener, panel, divider, done, min = 164, width = 200, max = 280,
-  contentMin = 160, step = 8, initialFocus = done, restoreFocus = () => opener, onChange = () => {}}) {
+  contentMin = 160, step = 8, initialFocus = done, restoreFocus = () => opener,
+  onChange = () => {}, onResize = () => {}}) {
   if (!panel.id || ![min, width, max, contentMin, step].every(n => Number.isFinite(n) && n > 0)
       || min > width || width > max) throw new RangeError("Expected a panel id and valid inspector dimensions");
   const events = new AbortController();
   const options = {signal: events.signal};
-  let preferred = width, shown = false, current = width, limit = max;
+  let preferred = width, draft = width, shown = false, current = width, limit = max;
   function layout() {
     const space = root.clientWidth;
     const compact = space < contentMin + min;
     limit = Math.max(min, Math.min(max, space - contentMin));
-    current = Math.min(limit, preferred);
+    current = Math.min(limit, draft);
     root.toggleAttribute("data-stacked", compact);
     panel.style.width = compact ? "100%" : current + "px";
     if (compact && divider === root.getRootNode().activeElement) done.focus();
@@ -282,9 +283,26 @@ export function mountInspector(root, {opener, panel, divider, done, min = 164, w
     layout();
     (open ? initialFocus : restoreFocus()).focus();
   }
+  let frame = 0, rollingBack = false;
   const cancel = bindDivider(divider, {pane: panel, trailing: true, min, step, signal: events.signal,
-    range: () => ({current, preferred, limit}),
-    resize(value) { preferred = value; layout(); }});
+    range() {
+      // Input can arrive between a resize notification and the next paint.
+      // Measure the new limits before applying that input.
+      if (frame && !rollingBack) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        layout();
+      }
+      return {current, preferred, limit};
+    },
+    resize(value) {
+      draft = value;
+      if (!rollingBack) layout();
+    },
+    commit(value) {
+      preferred = value;
+      onResize(value);
+    }});
   opener.setAttribute("aria-controls", panel.id);
   opener.setAttribute("aria-expanded", "false");
   panel.hidden = true;
@@ -299,16 +317,31 @@ export function mountInspector(root, {opener, panel, divider, done, min = 164, w
   const observer = new ResizeObserver(() => {
     if (lastWidth === root.clientWidth) return;
     lastWidth = root.clientWidth;
-    cancel();
-    layout();
+    // Stacking changes this same box's height. Revoke capture now but
+    // paint the rolled-back width outside the ResizeObserver delivery.
+    if (!frame) frame = requestAnimationFrame(() => {
+      frame = 0;
+      layout();
+    });
+    rollingBack = true;
+    try { cancel(); } finally { rollingBack = false; }
   });
   observer.observe(root);
   layout();
   return {open: () => setShown(true), dismiss: () => setShown(false), get shown() { return shown; },
+    get preferred() { return preferred; },
+    update(value) {
+      if (events.signal.aborted || !Number.isFinite(value) || value < min || value > max) return false;
+      cancel();
+      preferred = draft = value;
+      layout();
+      return true;
+    },
     destroy() {
       setShown(false);
       events.abort();
       observer.disconnect();
+      cancelAnimationFrame(frame);
       root.removeAttribute("data-stacked");
       panel.style.width = "";
       opener.removeAttribute("aria-expanded");
