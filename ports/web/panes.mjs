@@ -3,7 +3,7 @@ import {bindContact} from "./contact.mjs";
 // The inspector sizes its trailing pane. A split sizes its leading pane.
 // A captured drag always uses the original pointer offset, even at a limit.
 export function bindDivider(divider, {horizontal = true, trailing = false, pane, container,
-  min, step, range, resize, begin = () => {}, commit = () => {}, signal}) {
+  min, step, range, resize, sizeInput, begin = () => {}, commit = () => {}, signal}) {
   const options = {signal};
   const direction = () => (horizontal && divider.matches(":dir(rtl)") ? -1 : 1) * (trailing ? -1 : 1);
   const arrows = horizontal ? ["ArrowLeft", "ArrowRight"] : ["ArrowUp", "ArrowDown"];
@@ -19,7 +19,21 @@ export function bindDivider(divider, {horizontal = true, trailing = false, pane,
   divider.setAttribute("role", "separator");
   divider.setAttribute("aria-orientation", horizontal ? "vertical" : "horizontal");
   divider.setAttribute("aria-controls", pane.id);
-  divider.setAttribute("aria-valuemin", String(min));
+  // Give every layout one path for the visible pane size, the native
+  // number field and the range exposed to assistive technology.
+  function sync(values, available = true) {
+    if (values) {
+      divider.setAttribute("aria-valuemin", String(values.min ?? min));
+      divider.setAttribute("aria-valuemax", String(values.limit));
+      divider.setAttribute("aria-valuenow", String(values.current));
+    }
+    field?.sync(available ? values : null);
+  }
+  function apply(value) {
+    begin();
+    resize(value);
+    commit(value);
+  }
   function rollback() {
     if (!drag) return;
     const {original,start} = drag;
@@ -72,6 +86,13 @@ export function bindDivider(divider, {horizontal = true, trailing = false, pane,
   divider.addEventListener("keydown", event => {
     if (event.defaultPrevented || drag?.pointer === "mouse") return;
     if (event.metaKey || event.altKey || event.ctrlKey) return;
+    if (event.key === "Enter" && field && !sizeInput.disabled) {
+      event.preventDefault();
+      if (drag) cancel();
+      sizeInput.focus();
+      sizeInput.select();
+      return;
+    }
     const index = arrows.indexOf(event.key);
     if (index < 0 && event.key !== "Home" && event.key !== "End") return;
     // Like a desktop splitter, step from the last committed pane size.
@@ -88,15 +109,70 @@ export function bindDivider(divider, {horizontal = true, trailing = false, pane,
     divider.toggleAttribute("data-keyboard", true);
     value = Math.max(lower, Math.min(limit, value));
     if (value === current) return;
-    begin();
-    resize(value);
-    commit(value);
+    apply(value);
   }, options);
   divider.addEventListener("blur", () => {
     divider.removeAttribute("data-keyboard");
     cancel();
   }, options);
-  return cancel;
+  const field = sizeInput && bindSizeInput(sizeInput, divider, signal, min, range, bounds, apply);
+  return {cancel, sync};
+}
+
+// A labelled native number input is a non-drag alternative. The input can
+// contain a partial number while typing. Only a valid change goes through
+// the same commit path as a key press on the separator.
+function bindSizeInput(input, divider, signal, minimum, range, bounds, apply) {
+  if (input.localName !== "input" || input.type !== "number") {
+    throw new TypeError("Expected a numeric size input");
+  }
+  const saved = ["min","max","step","required","disabled"].map(key => [key, input.getAttribute(key)]);
+  const value = input.value, shortcuts = divider.getAttribute("aria-keyshortcuts");
+  const restore = (node, key, previous) => previous == null
+    ? node.removeAttribute(key) : node.setAttribute(key, previous);
+  const options = {signal};
+  let span;
+  divider.setAttribute("aria-keyshortcuts", "Enter");
+  input.step = "any";
+  input.required = true;
+  function sync(values) {
+    input.value = values ? String(values.current) : "";
+    input.disabled = !values || values.limit <= (values.min ?? minimum);
+    if (values) {
+      input.min = String(values.min ?? minimum);
+      input.max = String(values.limit);
+    }
+    span = input === input.getRootNode().activeElement ? bounds()[1] : undefined;
+  }
+  function accept() {
+    if (input.disabled || signal.aborted) return;
+    const values = range();
+    const next = input.valueAsNumber;
+    // A parent resize can precede its observer. Don't commit a draft
+    // from the old layout against an unmeasured new set of limits.
+    if (Number.isFinite(next) && next >= (values.min ?? minimum) && next <= values.limit &&
+        next !== values.current && (span == null || span === bounds()[1])) apply(next);
+    else sync(values);
+  }
+  input.addEventListener("focus", () => { span = bounds()[1]; }, options);
+  input.addEventListener("change", accept, options);
+  input.addEventListener("keydown", event => {
+    if (event.defaultPrevented || event.isComposing || !["Enter", "Escape"].includes(event.key)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.key === "Escape") sync(range());
+    else {
+      if (!input.reportValidity()) return;
+      accept();
+    }
+    if (!signal.aborted) divider.focus();
+  }, options);
+  signal.addEventListener("abort", () => {
+    for (const [name, attr] of saved) restore(input, name, attr);
+    input.value = value;
+    restore(divider, "aria-keyshortcuts", shortcuts);
+  }, {once:true});
+  return {sync};
 }
 
 let nextPane = 0;
@@ -105,7 +181,7 @@ const extent = n => Number.isFinite(n) && n >= 0;
 // Keep the user's preference independent of the space currently available.
 // null means equal shares, including after subsequent parent resizes.
 export function mountSplitPanes(root, {axis = "horizontal", min = 0, secondMin = 0,
-  initial = null, label = "Resize panes", step = 8, onResize = () => {}} = {}) {
+  initial = null, label = "Resize panes", step = 8, sizeInput, onResize = () => {}} = {}) {
   if (!["horizontal", "vertical"].includes(axis) || !extent(min) || !extent(secondMin) ||
       !(initial === null || extent(initial)) || !extent(step) || !step) throw new RangeError("Invalid split dimensions");
   if (root.childElementCount !== 2 || root.hasAttribute("data-gl-split") || !label.trim()) {
@@ -135,15 +211,14 @@ export function mountSplitPanes(root, {axis = "horizontal", min = 0, secondMin =
     current = Math.max(min, Math.min(limit, draft ?? (span - 1) / 2));
     root.style.setProperty("--gl-leading", current + "px");
     root.toggleAttribute("data-gl-half", current % 1 === .5);
-    divider.setAttribute("aria-valuenow", String(current));
-    divider.setAttribute("aria-valuemax", String(limit));
+    sync({current, limit});
   }
   function resize(value) {
     draft = value;
     layout();
   }
   root.style.setProperty("--gl-trailing-min", secondMin + "px");
-  const cancel = bindDivider(divider, {horizontal, pane: first, container: root, min, step, signal: events.signal,
+  const {cancel, sync} = bindDivider(divider, {horizontal, sizeInput, pane: first, container: root, min, step, signal: events.signal,
     range: () => ({current, preferred, limit}), resize,
     commit(value) {
       preferred = value;

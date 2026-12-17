@@ -356,6 +356,35 @@
 .gl-overflow:dir(rtl) [aria-haspopup]::after { transform: rotate(-45deg); }
 .gl-overflow:dir(rtl) [data-back]::before { transform: rotate(135deg); }
 
+.gl-pane-size {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.gl-pane-size input[type=number] {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 9ch;
+  max-width: 100%;
+  min-height: 36px;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  padding: .35em .55em;
+  border-radius: .65em;
+  border: 1px solid var(--gl-rule, light-dark(#0003, #fff4));
+  background: var(--gl-panel, Canvas);
+  color: inherit;
+  cursor: text;
+}
+.gl-pane-size input:disabled { opacity: .55; cursor: default; }
+.gl-pane-size input:focus-visible { outline: 2px solid Highlight; outline-offset: 1px; }
+@media (any-pointer: coarse) {
+  .gl-pane-size input[type=number] { min-height: 44px; }
+}
+
 .gl-inspector-layout:not([hidden]) { display: flex; }
 .gl-inspector-layout[data-gl-inspector-only] > [hidden] { display: none !important; }
 .gl-inspector-layout > :first-child { flex: 1; min-width: 0; }

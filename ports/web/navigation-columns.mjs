@@ -26,6 +26,7 @@ function visible(width, state, minima) {
 export function mountNavigationColumns(root, {
   sidebarWidth = 176, contentWidth = 224, sidebarMin = 144, contentMin = 180, detailMin = 240,
   sidebarLabel = "Resize sidebar", contentLabel = "Resize content", step = 8,
+  sidebarSizeInput, contentSizeInput,
   visibility = "all", preferred = "detail", onChange = () => {},
 } = {}) {
   const panes = [...root.children];
@@ -49,7 +50,9 @@ export function mountNavigationColumns(root, {
   const previousGrid = root.style.getPropertyValue("--gl-navigation-tracks");
   const remembered = new Map(), dividers = new Map(), ranges = new Map();
   const panel = key => panes[keys.indexOf(key)];
-  const owner = el => keys.find(key => panel(key).contains(el) || dividers.get(key)?.element === el);
+  const fields = {sidebar:sidebarSizeInput, content:contentSizeInput};
+  const owner = el => keys.find(key => panel(key).contains(el) || dividers.get(key)?.element === el ||
+    (el && fields[key] === el));
   const snapshot = () => ({...state});
   let width = root.clientWidth, columns = [], draft = snapshot();
   root.setAttribute("data-gl-columns","");
@@ -82,20 +85,21 @@ export function mountNavigationColumns(root, {
       // controls just the pane, as on the native accessibility bridges.
       const range = {current:current-1, preferred:requested-1, limit:limit-1};
       ranges.set(key,range);
-      const {element} = dividers.get(key);
-      element.setAttribute("aria-valuemax",String(range.limit));
-      element.setAttribute("aria-valuenow",String(range.current));
+      dividers.get(key).sync(range);
       tracks.push(range.current+"px","1px");
       remaining -= current;
     }
     tracks.push("minmax(0,1fr)");
     root.style.setProperty("--gl-navigation-tracks",tracks.join(" "));
     for (const key of keys) panel(key).hidden = !columns.includes(key);
-    for (const [key,{element}] of dividers) element.hidden = !columns.slice(0,-1).includes(key);
+    for (const [key,{element,sync}] of dividers) {
+      element.hidden = !columns.slice(0,-1).includes(key);
+      if (element.hidden) sync(null);
+    }
     // A disappearing separator can leave its own column visible. Prefer
     // that pane, then the requested destination, then the nearest survivor.
     if (destination) focus(destination);
-    else if (from && (!columns.includes(from) || active.hidden)) {
+    else if (from && (!columns.includes(from) || active.hidden || (active === fields[from] && active.disabled))) {
       focus(columns.includes(from) ? from : columns.includes(state.preferred) ? state.preferred : columns[0]);
     }
   }
@@ -112,7 +116,7 @@ export function mountNavigationColumns(root, {
     element.className = "gl-splitter";
     element.setAttribute("aria-label",labels[key]);
     el.after(element);
-    const cancel = bindDivider(element,{pane:el,container:root,signal,min:minima[key]-1,step,
+    const {cancel,sync} = bindDivider(element,{pane:el,container:root,sizeInput:fields[key],signal,min:minima[key]-1,step,
       range:() => ranges.get(key),
       resize(value) { draft[key+"Width"] = value+1; layout(); },
       commit(paneWidth) {
@@ -120,7 +124,7 @@ export function mountNavigationColumns(root, {
         onChange(snapshot(), {column:key, paneWidth});
       },
     });
-    dividers.set(key,{element,cancel});
+    dividers.set(key,{element,cancel,sync});
   }
   root.addEventListener("focusin",event => {
     const key = owner(event.target);

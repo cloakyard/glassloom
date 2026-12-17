@@ -9,8 +9,11 @@ export async function checkTableConsumer(page, src) {
     const rows = Array.from({length: 10000}, (_, i) => ({id: "row/" + i, label: "Row " + i, n: i}));
     let built = 0;
     const changes = [], moves = [];
+    const sizeInput = document.body.appendChild(document.createElement("input"));
+    sizeInput.id = "item-width";
+    sizeInput.type = "number";
     const table = mountTable(host, {label: "Inventory", multiple: true, items: rows,
-      columns: [{id: "label", label: "Item", width: 160, min: 80, max: 225},
+      columns: [{id: "label", label: "Item", sizeInput, width: 160, min: 80, max: 225},
         {id: "n", label: "Count", width: 140, min: 100, max: 220, create() {
           built++;
           return document.createElement("input");
@@ -103,9 +106,17 @@ export async function checkTableConsumer(page, src) {
   assert.deepEqual(await page.evaluate(() => window.inventory.changes), []);
   await page.mouse.up();
   assert.equal(await divider.getAttribute("aria-valuenow"), "184");
+  const width = page.locator("#item-width");
+  await divider.press("Enter");
+  assert(await width.evaluate(el => el === document.activeElement));
+  assert.equal(await width.inputValue(), "184");
+  await width.fill("172.5");
+  await width.press("Enter");
+  assert.equal(await divider.getAttribute("aria-valuenow"), "172.5");
+  assert(await divider.evaluate(el => el === document.activeElement));
   await divider.press("End");
   await divider.press("Home");
-  assert.deepEqual(await page.evaluate(() => window.inventory.changes), [[184, 116], [200, 100], [80, 220]]);
+  assert.deepEqual(await page.evaluate(() => window.inventory.changes), [[184, 116], [172.5, 127.5], [200, 100], [80, 220]]);
   await grid.getByRole("row", {name: "Group"}).getByRole("gridcell").first().click();
   await grid.getByRole("row", {name: "z"}).getByRole("gridcell").first().click({modifiers: ["Control"]});
   assert.deepEqual(await page.evaluate(() => window.inventory.table.value.selection), ["g", "z"]);
@@ -126,8 +137,11 @@ export async function checkTableConsumer(page, src) {
     const rejected = !table.select("c",{extend:true}) && !table.select("removed",{toggle:true});
     const preserved = table.value.selection;
     const hidden = table.toggleColumn("label"), last = table.toggleColumn("n");
+    const field = document.querySelector("#item-width");
+    const disabled = field.disabled && !field.value;
     table.destroy();
-    const clean = host.childElementCount === 0;
+    const clean = host.childElementCount === 0 && disabled && !field.disabled && !field.value;
+    field.remove();
     host.remove();
     delete window.inventory;
     return [rejected, preserved, hidden, last, clean, table.select("g")];

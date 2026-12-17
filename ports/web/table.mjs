@@ -101,9 +101,21 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
     else if (i === reader.count - 1) input.scroll(body.scrollHeight);
     else if (top + rowHeight > body.scrollTop + body.clientHeight) input.scroll(top + rowHeight - body.clientHeight);
   }
+  // A hidden column and the last visible column have no divider.
+  // Keep their fields inactive between header rebuilds.
+  for (const {sizeInput} of columns) {
+    if (!sizeInput) continue;
+    const {value, disabled} = sizeInput;
+    sizeInput.value = "";
+    sizeInput.disabled = true;
+    events.signal.addEventListener("abort", () => {
+      sizeInput.value = value;
+      sizeInput.disabled = disabled;
+    }, {once:true});
+  }
   const dividers = [];
   function stopResizing() {
-    for (const cancel of dividers) cancel();
+    for (const {cancel} of dividers) cancel();
   }
   function display() {
     stopResizing();
@@ -224,10 +236,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
     for (const [i, cell] of [...header.children].entries()) {
       const grip = cell.querySelector(".gl-table-grip");
       if (!grip) continue;
-      const {min, limit} = limits(slots, i);
-      grip.setAttribute("aria-valuemin", min);
-      grip.setAttribute("aria-valuemax", limit);
-      grip.setAttribute("aria-valuenow", slots[i].width);
+      dividers[i].sync({...limits(slots, i), current:slots[i].width});
       grip.setAttribute("aria-valuetext", slots[i].width + " pixels");
     }
     input?.sync();
@@ -262,7 +271,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
         grip.setAttribute("aria-label", "Resize " + column.label);
         cell.append(grip);
         let start;
-        dividers.push(bindDivider(grip, {pane: cell, container: grid, min: column.min, step: 8, signal,
+        dividers.push(bindDivider(grip, {pane: cell, container: grid, sizeInput: column.sizeInput, min: column.min, step: 8, signal,
           begin() { start = slots; },
           range: () => ({...limits(slots, i), current: slots[i].width, preferred: slots[i].width}),
           resize(width) {
@@ -396,8 +405,8 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
     get ids() { return model.rows.map(row => row.id); },
     destroy() {
       input.cancel();
-      events.abort();
       grips.abort();
+      events.abort();
       observer.disconnect();
       menu?.destroy();
       reader.destroy();

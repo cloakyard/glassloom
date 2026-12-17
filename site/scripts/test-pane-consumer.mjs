@@ -38,7 +38,11 @@ export async function checkPaneConsumer(page, src) {
     const saved = columns.preferred;
     rows.destroy();
     columns.destroy();
-    const remount = mountSplitPanes(root, {...options, initial: saved});
+    const sizeInput = document.body.appendChild(document.createElement("input"));
+    sizeInput.type = "number";
+    sizeInput.step = "5";
+    sizeInput.value = "45";
+    const remount = mountSplitPanes(root, {...options, initial: saved, sizeInput});
     const savedSize = first.offsetWidth;
     const invalid = remount.update(NaN);
     remount.update(null);
@@ -58,7 +62,22 @@ export async function checkPaneConsumer(page, src) {
     contact(remount.divider, "pointerup", 190);
     preview.push(remount.value, remount.preferred);
     root.style.left = "0px";
+    const sizing = [sizeInput.value, sizeInput.min, sizeInput.max];
+    // The browser can finish editing in the same task as a parent shrink.
+    sizeInput.focus();
+    sizeInput.value = "310";
+    root.style.width = "300px";
+    sizeInput.dispatchEvent(new Event("change"));
+    await settle();
+    sizing.push(sizeInput.value, sizeInput.max, remount.preferred);
+    sizeInput.value = "500";
+    sizeInput.dispatchEvent(new Event("change"));
+    sizing.push(sizeInput.value, remount.preferred);
+    root.style.width = "520px";
+    await settle();
     remount.destroy();
+    sizing.push(sizeInput.value, sizeInput.step, sizeInput.required, sizeInput.hasAttribute("max"));
+    sizeInput.remove();
     const clean = [root.childElementCount, first.hasAttribute("id"), root.querySelector("[role=separator]") === null];
     const layout = mountArrangement(root, {primary: {width: 300, height: 158}, secondary: {width: 160, height: 92},
       fraction: .32, gap: 12});
@@ -160,10 +179,11 @@ export async function checkPaneConsumer(page, src) {
     adaptive.destroy();
     compact.push(main.hidden, document.activeElement === main.firstElementChild, root.hasAttribute("data-gl-inspector-only"));
     root.remove();
-    return {compact, preview, sizes, commits, rejected, disposed, full, narrow, clipped, restored, draft, rtl, changes, savedSize, invalid, reset, clean, placements, cover};
+    return {sizing, compact, preview, sizes, commits, rejected, disposed, full, narrow, clipped, restored, draft, rtl, changes, savedSize, invalid, reset, clean, placements, cover};
   }, src);
   const full = [240, 279, 110, 191, 240, 240];
-  assert.deepEqual(result, {compact: [true,true,true, false,true,"unsaved",4, false,true,false],
+  assert.deepEqual(result, {sizing:["259.5","88","407", "149.5","187",null, "149.5",null, "45","5",false,false],
+    compact: [true,true,true, false,true,"unsaved",4, false,true,false],
     preview: [299.5, null, 259.5, null, 259.5, null],
     sizes: [[256,200], [200,200], [256,256], [190,256], [165,256], [256,256], [212,212]],
     commits: [256,212], rejected: false, disposed: false, full, narrow: [167, 112, 110, 191, 167, 240], clipped: [88, 112, 110, 191, 88, 240],

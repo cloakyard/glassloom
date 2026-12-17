@@ -255,7 +255,7 @@ export function mountSplitView(root, {compactBelow = 520, onChange = () => {}} =
 // temporary limits. A host can provide the main pane to replace in compact
 // mode. Otherwise the inspector stacks below the content.
 export function mountInspector(root, {opener, panel, divider, done, min = 164, width = 200, max = 280,
-  contentMin = 160, step = 8, replaceOnCompact = null, initialFocus = done, restoreFocus = () => opener,
+  contentMin = 160, step = 8, sizeInput, replaceOnCompact = null, initialFocus = done, restoreFocus = () => opener,
   onChange = () => {}, onResize = () => {}}) {
   if (!panel.id || ![min, width, max, contentMin, step].every(n => Number.isFinite(n) && n > 0)
       || min > width || width > max) throw new RangeError("Expected a panel id and valid inspector dimensions");
@@ -272,7 +272,7 @@ export function mountInspector(root, {opener, panel, divider, done, min = 164, w
     current = Math.min(limit, draft);
     const replace = shown && compact && replaceOnCompact !== null;
     const active = root.getRootNode().activeElement;
-    const losingFocus = active === divider || (replace && replaceOnCompact.contains(active));
+    const losingFocus = active === divider || active === sizeInput || (replace && replaceOnCompact.contains(active));
     root.toggleAttribute("data-stacked", compact && !replaceOnCompact);
     root.toggleAttribute("data-gl-inspector-only", replace);
     panel.style.width = compact ? "100%" : current + "px";
@@ -287,8 +287,7 @@ export function mountInspector(root, {opener, panel, divider, done, min = 164, w
       concealed = false;
     }
     divider.hidden = compact;
-    divider.setAttribute("aria-valuenow", String(current));
-    divider.setAttribute("aria-valuemax", String(limit));
+    sync({current, limit}, shown && !compact);
     onChange({shown, compact, width: shown ? (compact ? space : current) : 0});
   }
   function setShown(open) {
@@ -301,7 +300,7 @@ export function mountInspector(root, {opener, panel, divider, done, min = 164, w
     (open ? initialFocus : restoreFocus()).focus();
   }
   let frame = 0, rollingBack = false;
-  const cancel = bindDivider(divider, {pane: panel, container: root, trailing: true, min, step, signal: events.signal,
+  const {cancel, sync} = bindDivider(divider, {sizeInput, pane: panel, container: root, trailing: true, min, step, signal: events.signal,
     range() {
       // Input can arrive between a resize notification and the next paint.
       // Measure the new limits before applying that input.
