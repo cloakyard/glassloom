@@ -272,6 +272,17 @@ def check_pen_selection(stage, image, frame):
     return field, start, end
 
 
+def verify_rollback(folder, initial, cancelled, committed, region):
+    # A callback can finish before the final redraw. Require the original
+    # pixels on cancellation and a visible change on the same successful drag.
+    def read(stage):
+        with Image.open(folder / f"{stage}.png") as image:
+            return image.convert("RGB").crop(region).tobytes()
+    baseline = read(initial)
+    assert read(cancelled) == baseline, (folder, cancelled, "preview still visible")
+    assert read(committed) != baseline, (folder, committed, "missing final redraw")
+
+
 def verify_pen(root):
     folder = root / "rows"
     states = json.loads((folder / "rows.json").read_text())
@@ -283,6 +294,9 @@ def verify_pen(root):
                 "moved": moved, "width-restored": moved, "width": resized,
                 "station": replace(resized, station=3)}
     assert states.keys() == expected.keys()
+    # Match the clip list and column header independently of the station list.
+    verify_rollback(folder, "child", "cancelled", "moved", (224, 56, 584, 281))
+    verify_rollback(folder, "moved", "width-restored", "width", (224, 12, 584, 56))
     for stage, wanted in expected.items():
         rows_touch.verify(stage, states[stage], wanted, windows=True)
     actions = [s for s in (folder / "app.log").read_text().splitlines() if s.startswith("rows ")]
@@ -290,6 +304,7 @@ def verify_pen(root):
                        "rows clip 2 true manual", "rows station 3 false"], actions
 
     folder = root / "touch_edit"
+    verify_rollback(folder, "word", "restored", "title", (16, 64, 380, 108))
     frames = json.loads((folder / "ranges.json").read_text())
     changes = [s for s in (folder / "app.log").read_text().splitlines() if s.startswith("selection ")]
     assert changes == ["selection code 0 5", "selection title 0 5", "selection title 0 11",
@@ -331,5 +346,10 @@ def verify(root):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("capture", type=Path, nargs="?", default=ROOT)
-    verify(parser.parse_args().capture)
+    parser.add_argument("capture", type=Path, nargs="?")
+    parser.add_argument("--pen", action="store_true", help="Check just the pen study in the given directory")
+    args = parser.parse_args()
+    if args.pen:
+        verify_pen(args.capture or ROOT / "pen")
+    else:
+        verify(args.capture or ROOT)

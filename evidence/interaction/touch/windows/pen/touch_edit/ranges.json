@@ -1,0 +1,128 @@
+{
+  "protected": {
+    "value": "Cafe\u0301 trail",
+    "selected": "",
+    "start_utf16": 11,
+    "rectangles": [
+      {
+        "x": 56.0,
+        "y": 2.0,
+        "w": 0.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Gate code",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "word": {
+    "value": "Cafe\u0301 trail",
+    "selected": "Cafe\u0301",
+    "start_utf16": 0,
+    "rectangles": [
+      {
+        "x": 5.0,
+        "y": 2.0,
+        "w": 26.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Trail name",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "restored": {
+    "value": "Cafe\u0301 trail",
+    "selected": "Cafe\u0301",
+    "start_utf16": 0,
+    "rectangles": [
+      {
+        "x": 5.0,
+        "y": 2.0,
+        "w": 26.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Trail name",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "title": {
+    "value": "Cafe\u0301 trail",
+    "selected": "Cafe\u0301 trail",
+    "start_utf16": 0,
+    "rectangles": [
+      {
+        "x": 5.0,
+        "y": 2.0,
+        "w": 51.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Trail name",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "line": {
+    "value": "North shore\nVisible at dawn\nReturn by noon",
+    "selected": "Visible",
+    "start_utf16": 12,
+    "rectangles": [
+      {
+        "x": 10.0,
+        "y": 27.0,
+        "w": 40.0,
+        "h": 20.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "lines": {
+    "value": "North shore\nVisible at dawn\nReturn by noon",
+    "selected": "Visible at dawn\nReturn by noon",
+    "start_utf16": 12,
+    "rectangles": [
+      {
+        "x": 10.0,
+        "y": 27.0,
+        "w": 98.0,
+        "h": 20.0
+      },
+      {
+        "x": 10.0,
+        "y": 47.0,
+        "w": 96.0,
+        "h": 20.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  }
+}
