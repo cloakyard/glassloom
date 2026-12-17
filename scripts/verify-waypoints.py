@@ -72,12 +72,21 @@ def verify(folder, windows=False):
             value, minimum, maximum = row["values"][label]
             assert minimum <= value <= maximum and abs(size-value) < .01, (stage, row)
             values.append(round(value, 2))
-        if stage in ("widen", "rtl-step", "accessible", "before-reset", "reset", "late-release", "after-reset"):
+        # UI Automation focuses the adjusted range. AT-SPI leaves focus
+        # on the previously stepped divider when adjusting its neighbour.
+        if windows and stage == "accessible":
+            focus = PAGES
+        elif stage in ("widen", "rtl-step", "accessible", "before-reset", "reset", "late-release", "after-reset"):
             focus = JOURNALS
         elif stage in ("dragging", "cancelled", "step"):
             focus = PAGES
         else:
-            focus = "Waypoints" if stage == "initial" else "Journals"
+            focus = {
+                "initial": "Waypoints", "compact": "Coast", "pages": "Low tide",
+                "note": "Pages for Low tide", "back": "Coast", "journal": "Blue hour",
+                "entry": "Pages for Juniper pass", "pair": "Pages for Juniper pass",
+                "restored": "Pages for Juniper pass", "mirrored": "Pages for Juniper pass",
+            }[stage]
         assert row["focused"] == [focus], (stage, row)
         errors = measure(folder/(stage+".png"), scale, stage, values)
         report[stage] = dict(panes=values, focus=focus, edgeErrorPixels=errors)

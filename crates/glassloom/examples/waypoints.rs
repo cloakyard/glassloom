@@ -25,6 +25,9 @@ fn default_widths() -> [Pixels; 2] {
 
 struct Journals {
     root: FocusHandle,
+    journals: [FocusHandle; 3],
+    entries: [[FocusHandle; 3]; 3],
+    back: FocusHandle,
     book: usize,
     pages: [usize; 3],
     preferred: Column,
@@ -67,6 +70,7 @@ impl Render for Journals {
                         s.show(Column::Content, cx);
                     });
                 })
+                .track_focus(&self.journals[i])
             }));
         let content =
             panel(0xe3ecf5)
@@ -79,14 +83,23 @@ impl Render for Journals {
                             s.show(Column::Detail, cx);
                         });
                     })
+                    .track_focus(&self.entries[book][i])
                 }));
         let view = cx.weak_entity();
         let detail = panel(0xfff8ed)
             .child(TIMES[book][page])
             .child(div().text_size(px(24.)).child(PAGES[book][page]))
-            .child(GlassButton::new("pages", "Pages", move |_, cx| {
-                let _ = view.update(cx, |s, cx| s.show(Column::Content, cx));
-            }));
+            .child(
+                GlassButton::new(
+                    "pages",
+                    format!("Pages for {}", PAGES[book][page]),
+                    move |_, cx| {
+                        let _ = view.update(cx, |s, cx| s.show(Column::Content, cx));
+                    },
+                )
+                .content("Pages")
+                .track_focus(&self.back),
+            );
         let view = cx.weak_entity();
         let columns = GlassNavigationSplitView::new(sidebar, detail)
             .content(content)
@@ -99,6 +112,9 @@ impl Render for Journals {
                 GlassLayoutDirection::LeftToRight
             })
             .adaptive(window.viewport_size().width, self.preferred)
+            .focus_target(Column::Sidebar, &self.journals[book])
+            .focus_target(Column::Content, &self.entries[book][page])
+            .focus_target(Column::Detail, &self.back)
             .resize_labels("Resize journals", "Resize pages")
             .resizable("journals", move |column, width, _, cx| {
                 let _ = view.update(cx, |s, cx| {
@@ -181,8 +197,13 @@ fn main() {
                 window.focus(&root, cx);
                 #[cfg(not(gpui_accesskit))]
                 window.focus(&root);
-                cx.new(|_| Journals {
+                cx.new(|cx| Journals {
                     root,
+                    journals: std::array::from_fn(|_| cx.focus_handle().tab_stop(true)),
+                    entries: std::array::from_fn(|_| {
+                        std::array::from_fn(|_| cx.focus_handle().tab_stop(true))
+                    }),
+                    back: cx.focus_handle().tab_stop(true),
                     book: 0,
                     pages: [0; 3],
                     preferred: Column::Sidebar,

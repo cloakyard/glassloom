@@ -388,7 +388,7 @@ impl GlassButton {
     /// After repaint, move focus to the next surviving tab stop only if the
     /// removed control still owns it. Explicit host focus changes take priority.
     pub fn prepare_removal(handle: &FocusHandle, window: &mut Window) {
-        Self::recover_focus(handle, None, window);
+        Self::recover_focus(handle, None, None, window);
     }
 
     /// Before removing a batch of buttons, pass their tracked handles and the
@@ -401,21 +401,35 @@ impl GlassButton {
         window: &mut Window,
     ) {
         if let Some(removed) = handles.into_iter().find(|h| h.is_focused(window)) {
-            Self::recover_focus(removed, Some(container), window);
+            Self::recover_focus(removed, Some(container), None, window);
         }
     }
 
-    fn recover_focus(handle: &FocusHandle, container: Option<&FocusHandle>, window: &mut Window) {
+    pub(crate) fn recover_focus(
+        handle: &FocusHandle,
+        container: Option<&FocusHandle>,
+        destination: Option<&FocusHandle>,
+        window: &mut Window,
+    ) {
         if !handle.is_focused(window) {
             return;
         }
         let removed = handle.clone();
         let container = container.map(FocusHandle::downgrade);
+        let destination = destination.map(FocusHandle::downgrade);
         let order = snapshot(handle, window);
         // Next-frame callbacks run before paint. Check the rebuilt dispatch tree.
         window.on_next_frame(move |w, _| {
             w.on_next_frame(move |w, cx| {
                 if removed.is_focused(w) && !removed.is_rendered(w) {
+                    // A newly revealed destination may not have been in the old tab order.
+                    if let Some(next) = destination.and_then(|weak| weak.upgrade())
+                        && next.tab_stop
+                        && next.is_rendered(w)
+                    {
+                        focus(&next, w, cx);
+                        return;
+                    }
                     fallback(&order, w, cx);
                     if w.focused(cx).is_none()
                         && let Some(root) = container.and_then(|weak| weak.upgrade())

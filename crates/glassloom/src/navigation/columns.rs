@@ -34,7 +34,9 @@ pub struct GlassNavigationSplitView {
     direction: GlassLayoutDirection,
     available: Option<Pixels>,
     preferred: GlassNavigationColumn,
-    resize: Option<(ElementId, Resize)>,
+    id: Option<ElementId>,
+    targets: [Option<FocusHandle>; 3],
+    resize: Option<Resize>,
     labels: [SharedString; 2],
 }
 
@@ -60,6 +62,8 @@ impl GlassNavigationSplitView {
             direction: GlassLayoutDirection::LeftToRight,
             available: None,
             preferred: Detail,
+            id: None,
+            targets: [None, None, None],
             resize: None,
             labels: ["Resize sidebar".into(), "Resize content".into()],
         }
@@ -122,7 +126,23 @@ impl GlassNavigationSplitView {
         id: impl Into<ElementId>,
         on_resize: impl Fn(GlassNavigationColumn, Pixels, &mut Window, &mut App) + 'static,
     ) -> Self {
-        self.resize = Some((id.into(), Rc::new(on_resize)));
+        self.id = Some(id.into());
+        self.resize = Some(Rc::new(on_resize));
+        self
+    }
+
+    /// Give fixed columns a stable focus scope across layout changes.
+    /// Resizable columns get this identity from `resizable` automatically.
+    pub fn focus_scope(mut self, id: impl Into<ElementId>) -> Self {
+        self.id = Some(id.into());
+        self
+    }
+
+    /// Prefer this tab stop when focus inside the view would be lost as
+    /// columns change. Use with `focus_scope` or `resizable`. A surviving
+    /// control keeps focus. An absent target falls back to ordinary traversal.
+    pub fn focus_target(mut self, column: GlassNavigationColumn, handle: &FocusHandle) -> Self {
+        self.targets[column as usize] = Some(handle.clone());
         self
     }
 
@@ -201,7 +221,7 @@ impl RenderOnce for GlassNavigationSplitView {
         for &column in leading.iter().rev() {
             let i = column as usize;
             let pane = self.panes[i].take().unwrap();
-            child = if let Some((_, notify)) = &self.resize {
+            child = if let Some(notify) = &self.resize {
                 let notify = notify.clone();
                 let id = if column == Sidebar {
                     "navigation-sidebar"
@@ -260,7 +280,7 @@ impl RenderOnce for GlassNavigationSplitView {
         }
         // Scope the two stable splitter IDs to this navigation view.
         let root = div().relative().size_full().overflow_hidden().child(child);
-        if let Some((id, _)) = self.resize {
+        if let Some(id) = self.id {
             // Snapshot the old traversal before a column or its divider disappears.
             // The shared restoration policy leaves surviving and host-moved focus alone.
             let state = window.use_keyed_state(id.clone(), cx, |_, cx| {
@@ -271,7 +291,17 @@ impl RenderOnce for GlassNavigationSplitView {
                 if scope.contains_focused(window, cx)
                     && let Some(current) = window.focused(cx)
                 {
-                    GlassButton::prepare_removals([&current], &scope, window);
+                    let destination = if columns.contains(&self.preferred) {
+                        self.preferred
+                    } else {
+                        *last
+                    };
+                    GlassButton::recover_focus(
+                        &current,
+                        Some(&scope),
+                        self.targets[destination as usize].as_ref(),
+                        window,
+                    );
                 }
                 state.update(cx, |value, _| value.1 = columns);
             }
