@@ -7,6 +7,54 @@ use glassloom::{GlassTextEditor, GlassTextField, gpui::*};
 pub(super) fn start(view: Entity<Notes>, w: &mut Window, cx: &mut App) {
     let title = view.read(cx).title.clone();
     let note = view.read(cx).note.clone();
+    title.update(cx, |field, cx| field.set_text("office", cx));
+    note.update(cx, |doc, cx| doc.set_text("éoffice", cx));
+    after_paint(w, move |w, cx| {
+        title.update(cx, |field, cx| check_latin(field, 1, 84., w, cx));
+        note.update(cx, |doc, cx| check_latin(doc, 2, 146., w, cx));
+        mixed(title, note, w, cx);
+    });
+}
+
+// Depending on the font, "ffi" may be one glyph, two, or three. Every
+// source letter still has two distinct, reachable caret edges.
+fn check_latin<T: EntityInputHandler + 'static>(
+    field: &mut T,
+    start: usize,
+    y: f32,
+    w: &mut Window,
+    cx: &mut Context<T>,
+) {
+    let viewport = Bounds::new(point(px(20.), px(y - 12.)), size(px(356.), px(24.)));
+    let word = field
+        .bounds_for_range(start..start + 3, viewport, w, cx)
+        .unwrap();
+    let mut edge = word.left();
+    for i in start..start + 3 {
+        let rect = field.bounds_for_range(i..i + 1, viewport, w, cx).unwrap();
+        assert!(
+            rect.size.width > px(0.) && (rect.left() - edge).abs() < px(0.01),
+            "ffi letter {i}: {rect:?} in {word:?}"
+        );
+        for (part, expected) in [(0.2, i), (0.8, i + 1)] {
+            let at = point(rect.left() + rect.size.width * part, px(y));
+            assert_eq!(
+                field.character_index_for_point(at, w, cx),
+                Some(expected),
+                "ffi letter {i} at {at:?} in {rect:?}"
+            );
+        }
+        edge = rect.right();
+    }
+    assert!((edge - word.right()).abs() < px(0.01));
+}
+
+fn mixed(
+    title: Entity<GlassTextField>,
+    note: Entity<GlassTextEditor>,
+    w: &mut Window,
+    cx: &mut App,
+) {
     title.update(cx, |field, cx| field.set_text("A אבג B", cx));
     note.update(cx, |doc, cx| doc.set_text("A אבג B", cx));
     let check = Check {

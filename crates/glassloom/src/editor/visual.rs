@@ -196,17 +196,40 @@ impl Segments {
     }
 }
 
+// In a plain LTR line GPUI can answer directly unless a glyph owns
+// several letters. Look for missing source offsets, not a specific font
+// or spelling. A separate positioned accent is not an editable letter.
+fn joined_letters(text: &str, glyphs: impl Iterator<Item = (usize, Pixels)>) -> bool {
+    let mut indices = glyphs.map(|(i, _)| i).peekable();
+    let mut missing = |byte| {
+        while indices.next_if(|&i| i < byte).is_some() {}
+        indices.peek() != Some(&byte)
+    };
+    if text.is_ascii() {
+        text.bytes()
+            .enumerate()
+            .any(|(i, c)| c.is_ascii_alphabetic() && missing(i))
+    } else {
+        text.grapheme_indices(true)
+            .any(|(i, g)| g.starts_with(char::is_alphabetic) && missing(i))
+    }
+}
+
 fn cells(
     text: &str,
     width: Pixels,
-    glyphs: impl Iterator<Item = (usize, Pixels)>,
+    glyphs: impl Iterator<Item = (usize, Pixels)> + Clone,
     base: Option<Level>,
 ) -> (Vec<Cell>, bool) {
-    if (text.is_ascii() && !base.is_some_and(|b| b.is_rtl())) || width <= px(0.) {
+    if width <= px(0.) || text.is_empty() {
+        return (Vec::new(), false);
+    }
+    let ascii = text.is_ascii() && !base.is_some_and(|b| b.is_rtl());
+    if ascii && !joined_letters(text, glyphs.clone()) {
         return (Vec::new(), false);
     }
     let bidi = ParagraphBidiInfo::new(text, base);
-    if !bidi.has_rtl() {
+    if !ascii && !bidi.has_rtl() && !joined_letters(text, glyphs.clone()) {
         return (Vec::new(), false);
     }
     let levels = bidi.reordered_levels(0..text.len());
@@ -366,6 +389,26 @@ mod tests {
                 assert_eq!(hit(&line, px(x)), Some(byte));
             }
         }
+    }
+
+    #[test]
+    fn latin_ligature_keeps_keyboard_and_accessibility_edges_after_a_mark() {
+        // A separately positioned accent must stay with the e. Only the
+        // following ffi glyph should be divided into three advances.
+        let (line, _) = cells(
+            "e\u{301}ffi!",
+            px(23.),
+            [(0, px(0.)), (1, px(2.)), (3, px(8.)), (6, px(20.))].into_iter(),
+            None,
+        );
+        let boxes = character_bounds(&line, &[0, 3, 4, 5, 6, 7]);
+        assert_eq!(boxes[0], px(0.)..px(8.));
+        for (i, x) in [(3, 8.), (4, 12.), (5, 16.)] {
+            assert_eq!(boxes[i - 2], px(x)..px(x + 4.));
+            assert_eq!(adjacent(&line, px(x), true), Some((i + 1, true)));
+            assert_eq!(adjacent(&line, px(x + 4.), false), Some((i, false)));
+        }
+        assert_eq!(segments(&line, 4..6), [px(12.)..px(20.)]);
     }
 
     #[test]
