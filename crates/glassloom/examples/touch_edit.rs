@@ -27,6 +27,16 @@ fn main() {
                 if std::env::args().any(|arg| arg == "--mixed") {
                     let title = view.read(cx).title.clone();
                     title.update(cx, |field, cx| field.set_text("A אבג B", cx));
+                    let note = view.read(cx).note.clone();
+                    note.update(cx, |field, cx| {
+                        // A direction change, a hard break, a soft wrap and a
+                        // combining sequence in the same accessibility tree.
+                        field.set_text(
+                            &format!("A אבג B\n{}end\ne\u{301}cho\nNorth\nSouth", "Wind ".repeat(15)),
+                            cx,
+                        );
+                        field.select_utf16(0..0, cx);
+                    });
                 }
                 if std::env::args().any(|arg| arg == "--check-text") {
                     check::start(view.clone(), window, cx);
