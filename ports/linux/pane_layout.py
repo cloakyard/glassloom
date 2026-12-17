@@ -1,5 +1,6 @@
 """Replay the public examples on an isolated X11 or Sway desktop."""
 from contextlib import contextmanager
+from datetime import datetime
 from io import BytesIO
 import json
 import os
@@ -10,10 +11,11 @@ import time
 
 from atspi_fixture import Atspi, descendants, eventually, example_application
 from pointer_fixture import fixture_pointer, read_frame
+from preferences_orca import announcements
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-from pane_replay import STEPS, replay
+from pane_replay import INTERACTION, STEPS, STROKE, replay
 
 pid, factor, window, path, *display = sys.argv[1:]
 backend = display[0] if display else "x11"
@@ -24,7 +26,9 @@ phase = os.environ["GLASS_PANE_PHASE"]
 app = example_application(int(pid))
 app.set_cache_mask(Atspi.Cache.NONE)
 history = {}
-steps = {s.name: s for s in STEPS[name][phase]}
+interactive = phase == "interaction"
+cases = INTERACTION if interactive else STEPS
+steps = {s.name: s for s in cases[name][phase]}
 move_started = None
 
 
@@ -160,4 +164,42 @@ with fixture_pointer(backend, scale, lambda: window) as pointer:
         pointer("release")
         pointer("move", 8, 8)
 
-    replay(name, phase, drag=drag, resize=resize, key=key, click=click, sample=sample)
+    @contextmanager
+    def sweep(stage, x, y, dx, dy):
+        # Send the next move after one readback, even if the compositor
+        # still shows the last position. Encode PNGs only after release.
+        pointer("move", x, y)
+        pointer("press")
+        frames = []
+        start = time.perf_counter()
+        try:
+            for distance in STROKE:
+                sent = time.perf_counter()
+                pointer("move", x + dx*distance, y + dy*distance, delay=0)
+                data = read_frame(backend, window)
+                end = time.perf_counter()
+                image = Image.open(BytesIO(data)).convert("RGB")
+                frames.append((dict(distance=distance, sizes=positions(image, False),
+                                    sentMs=round(1000*(sent-start), 2), readMs=round(1000*(end-start), 2)), image))
+            yield
+        finally:
+            pointer("release")
+            pointer("move", 8, 8)
+        for i, (_, image) in enumerate(frames):
+            image.save(out/f"{stage}-{i}.png")
+        (out/f"{stage}.json").write_text(json.dumps([f for f, _ in frames], indent=2)+"\n")
+
+    reader = os.environ["GLASS_PANE_ORCA"] if interactive else None
+    with announcements(backend, out, key, executable=reader) as starts:
+        start = datetime.now()
+
+        def observe(stage, mirrored):
+            global start
+            if starts is not None:
+                starts[stage] = start
+            sample(stage, mirrored)
+            if starts is not None:
+                time.sleep(.4)
+                start = datetime.now()
+
+        replay(name, phase, drag=drag, resize=resize, key=key, click=click, sample=observe, sweep=sweep)

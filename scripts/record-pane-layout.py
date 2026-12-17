@@ -2,13 +2,15 @@
 import argparse
 import json
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
 from PIL import Image
-from pane_replay import COMMITS, FILES, LAYOUTS, LIBRARY, PANEL, PREVIEW, STEPS, TITLES
+from pane_replay import (COMMITS, EDITS, FILES, INTERACTION, INTERACTION_LAYOUT, LAYOUTS,
+                         LIBRARY, PANEL, PREVIEW, STEPS, STROKE, TITLES)
 
 ROOT = Path(__file__).resolve().parents[1]
 SCALES = {"windows": ("1",), "wayland": ("1", "2"), "x11": ("1", "1.25", "1.5", "2")}
@@ -33,13 +35,14 @@ def launch(backend, scale, exe, name, phase, out, profile):
     (out/path.name).write_bytes(path.read_bytes())
 
 
-def record(root, backend, examples):
+def record(root, backend, examples, interaction=False):
     root.mkdir(parents=True)
     (root/"backend.txt").write_text(backend+"\n")
-    for scale in SCALES[backend]:
+    cases = INTERACTION if interaction else STEPS
+    for scale in (("1", "2") if interaction else SCALES[backend]):
         with TemporaryDirectory() as directory:
             profile = Path(directory)
-            for name, phases in STEPS.items():
+            for name, phases in cases.items():
                 exe = examples / (name + (".exe" if backend == "windows" else ""))
                 for phase in phases:
                     folder = root/name/phase
@@ -48,8 +51,9 @@ def record(root, backend, examples):
                     verify(folder/scale, name, phase)
                     print(backend, scale, name, phase, "passed", flush=True)
             # Sharing an app directory must leave the other example intact.
-            for name, phases in LAYOUTS.items():
-                assert json.loads((profile/FILES[name]).read_bytes()) == phases[next(reversed(phases))]
+            for name, phases in cases.items():
+                saved = root/name/next(reversed(phases))/scale/FILES[name]
+                assert (profile/FILES[name]).read_bytes() == saved.read_bytes()
 
 
 def measure(path, size, widths, mirrored, scale, compact):
@@ -94,6 +98,62 @@ def measure(path, size, widths, mirrored, scale, compact):
     return errors
 
 
+def verify_sweep(folder, step, start, size, scale):
+    # Each frame must agree with an input already sent in this stroke.
+    # Repeated or skipped positions are legal under redraw coalescing.
+    rows = json.loads((folder/(step.name+".json")).read_bytes())
+    trajectory = (0, *STROKE)
+    axis = 1 if step.focus == PREVIEW else 0
+    last = 0
+    read = 0
+    observed = []
+    errors = []
+    for i, (distance, row) in enumerate(zip(STROKE, rows, strict=True)):
+        assert row["distance"] == distance and read <= row["sentMs"] <= row["readMs"], (folder, row)
+        read = row["readMs"]
+        actual = row["sizes"][axis]
+        match = next((j for j in range(last, i+2)
+                      if abs(start[axis]+trajectory[j]-actual)*scale <= 1), None)
+        assert match is not None, (folder, step.name, i, row, last)
+        last = match
+        widths = list(start)
+        widths[axis] += trajectory[last]
+        assert all(abs(a-b)*scale <= 1 for a, b in zip(widths, row["sizes"], strict=True))
+        errors.extend(measure(folder/f"{step.name}-{i}.png", size, widths, False, scale, False))
+        observed.append(trajectory[last])
+    # The settled endpoint is checked independently in verify(). Require
+    # movement before release, including a visible change of direction.
+    assert max(observed) > observed[-1] and max(observed) > STROKE[-1], (folder, step.name, observed)
+    return dict(offsets=observed, centers=len(errors), maxErrorPixels=max(errors),
+                durationMs=read, distinct=len(set(observed)))
+
+
+def verify_speech(folder, name, steps, backend):
+    speech = json.loads((folder/"utterances.json").read_bytes())
+    assert speech["shutdown_complete"] and speech["reader"].startswith("Orca version ")
+    assert speech["display"] == ("x11" if backend == "x11" else "isolated-xvfb")
+    assert list(speech["states"]) == [s.name for s in steps]
+    focus = {"column": "vertical splitter Library width", "row": "horizontal splitter Preview height",
+             "mirrored": "vertical splitter Library width"} if name == "splits" else {
+                 "open": "Done button", "panel": "vertical splitter Resize inspector",
+                 "compact": "Done button", "dismiss": "Details button", "reopen": "Done button"}
+    repeats = 0
+    for stage, lines in speech["states"].items():
+        phrases = [s.rstrip(".") for s in lines]
+        if stage in focus:
+            assert focus[stage] in phrases, (folder, stage, focus[stage], phrases)
+        # Keep bare role echoes visible in the report. They are distinct
+        # from app-generated live updates and still affect usability.
+        repeats += sum(p in ("horizontal splitter", "vertical splitter") for p in phrases)
+        expected = []
+        if stage in EDITS[name]:
+            _, label, value = EDITS[name][stage]
+            expected.append(f"{label}, {value:g} points")
+        assert [p for p in phrases if " point" in p] == expected, (folder, stage, phrases)
+    return dict(reader=speech["reader"], states=speech["states"], focusChecks=len(focus),
+                committedSizes=len(EDITS[name]), bareRoles=repeats)
+
+
 def verify(folder, name, phase):
     scale = float(folder.name)
     layout = json.loads((folder/FILES[name]).read_bytes())
@@ -102,11 +162,16 @@ def verify(folder, name, phase):
     # stored file against the exact committed values from the app.
     lines = (folder/"app.log").read_text().splitlines()
     changes = [line.split() for line in lines if line.startswith("resized ")]
+    interactive = phase == "interaction"
     expected = COMMITS[name] if phase == "save" else []
+    if interactive:
+        expected = [(label, value) for label, _, value in EDITS[name].values()]
     assert len(changes) == len(expected), (folder, changes)
     for (_, label, value), (target, points) in zip(changes, expected):
         assert label == target and abs(float(value)-points) < .01, (folder, changes)
-    saved = LAYOUTS[name][phase].copy()
+    saved = (INTERACTION_LAYOUT[name] if interactive else LAYOUTS[name][phase]).copy()
+    if interactive and name == "scroll_bars":
+        saved.update(width=float(changes[-1][2]))
     if phase == "save":
         if name == "splits":
             saved.update(libraryWidth=float(changes[0][2]), previewHeight=float(changes[1][2]))
@@ -114,14 +179,16 @@ def verify(folder, name, phase):
             saved.update(width=float(changes[1][2]))
     assert layout == saved, (folder, layout, saved)
     history = json.loads((folder/"states.json").read_bytes())
-    steps = STEPS[name][phase]
+    steps = (INTERACTION if interactive else STEPS)[name][phase]
     assert list(history) == [s.name for s in steps], (folder, list(history))
     size = (720, 480 if name == "splits" else 400)
     mirrored = False
     errors = []
     first_paints = {}
-    linux = (folder.parents[2]/"backend.txt").read_text().strip() != "windows"
-    for step in steps:
+    backend = (folder.parents[2]/"backend.txt").read_text().strip()
+    linux = backend != "windows"
+    sweeps = {}
+    for index, step in enumerate(steps):
         row = history[step.name]
         if step.action == "r":
             mirrored = not mirrored
@@ -145,6 +212,8 @@ def verify(folder, name, phase):
             final = samples[-1]["sizes"]
             assert samples[-2]["sizes"] == final and len(final) == len(step.sizes)
             assert all(abs(round((a+.5)*scale*2)-(b+.5)*scale*2) <= 2 for a,b in zip(final, step.sizes))
+            if isinstance(step.action, tuple) and step.action[0] == "sweep":
+                sweeps[step.name] = verify_sweep(folder, step, steps[index-1].sizes, size, scale)
             if isinstance(step.action, tuple) and step.action[0] == "drag":
                 first = next(i for i, s in enumerate(samples) if s["sizes"] == final)
                 if samples[0]["sizes"] is None:
@@ -153,6 +222,8 @@ def verify(folder, name, phase):
     result = dict(states=len(steps), centers=len(errors), maxErrorPixels=max(errors), layout=layout)
     if linux:
         result["dragReadbackMs"] = first_paints
+        if interactive:
+            result.update(motion=sweeps, speech=verify_speech(folder, name, steps, backend))
     else:
         frames = json.loads((folder/"observations.json").read_bytes())["states"]
         assert [f["state"] for f in frames] == ["ready", *history]
@@ -160,14 +231,17 @@ def verify(folder, name, phase):
     return result
 
 
-def grade(root):
+def grade(root, interaction=False):
     backend = (root/"backend.txt").read_text().strip()
     results = {}
-    for name, phases in STEPS.items():
+    if interaction and backend not in ("x11", "wayland"):
+        raise ValueError("The Orca replay requires X11 or Wayland")
+    scales = ("1", "2") if interaction else SCALES[backend]
+    for name, phases in (INTERACTION if interaction else STEPS).items():
         results[name] = {}
         for phase in phases:
             results[name][phase] = dict(runs={
-                scale: verify(root/name/phase/scale, name, phase) for scale in SCALES[backend]})
+                scale: verify(root/name/phase/scale, name, phase) for scale in scales})
     return dict(backend=backend, examples=results)
 
 
@@ -176,15 +250,26 @@ if __name__ == "__main__":
     parser.add_argument("directory", type=Path)
     parser.add_argument("--record", choices=SCALES)
     parser.add_argument("--examples", type=Path, help="directory holding the two examples and Linux pointer fixture")
+    parser.add_argument("--interaction", action="store_true",
+                        help="check moving frames and Orca utterances at 1× and 2× on Linux")
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     root = args.directory.resolve()
     if args.record:
         if not args.examples:
             parser.error("Supply --examples when recording")
-        record(root, args.record, args.examples.resolve())
-    summary = grade(root)
+        if args.interaction:
+            reader = shutil.which(os.getenv("GLASS_PANE_ORCA", "orca"))
+            if not reader or args.record == "windows":
+                parser.error("Recording interactions requires an Orca executable on Linux")
+            os.environ["GLASS_PANE_ORCA"] = reader
+        record(root, args.record, args.examples.resolve(), args.interaction)
+    summary = grade(root, args.interaction)
     if args.write:
-        path = ROOT/"evidence/interaction/splits"/(summary["backend"]+"-panes.json")
+        suffix = "-motion.json" if args.interaction else "-panes.json"
+        path = ROOT/"evidence/interaction/splits"/(summary["backend"]+suffix)
         path.write_text(json.dumps(summary, indent=2)+"\n")
-    print(summary["backend"], "verified nested and inspector preferences at", SCALES[summary["backend"]])
+    if args.interaction:
+        print(summary["backend"], "verified moving panes and Orca at 1× and 2×")
+    else:
+        print(summary["backend"], "verified nested and inspector preferences at", SCALES[summary["backend"]])
