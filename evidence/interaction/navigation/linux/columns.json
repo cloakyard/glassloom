@@ -1,0 +1,102 @@
+{
+  "platform": "Linux X11",
+  "units": "Logical pane widths excluding rules, then focused accessible name",
+  "states": {
+    "initial": [
+      [
+        181.0,
+        239.0
+      ],
+      "Waypoints"
+    ],
+    "widen": [
+      [
+        205.0,
+        239.0
+      ],
+      "Resize journals"
+    ],
+    "dragging": [
+      [
+        205.0,
+        291.0
+      ],
+      "Resize pages"
+    ],
+    "cancelled": [
+      [
+        205.0,
+        239.0
+      ],
+      "Resize pages"
+    ],
+    "step": [
+      [
+        205.0,
+        247.0
+      ],
+      "Resize pages"
+    ],
+    "compact": [
+      [],
+      "Journals"
+    ],
+    "pages": [
+      [],
+      "Journals"
+    ],
+    "note": [
+      [],
+      "Journals"
+    ],
+    "journal": [
+      [],
+      "Journals"
+    ],
+    "entry": [
+      [],
+      "Journals"
+    ],
+    "pair": [
+      [
+        239.0
+      ],
+      "Journals"
+    ],
+    "restored": [
+      [
+        205.0,
+        247.0
+      ],
+      "Journals"
+    ],
+    "mirrored": [
+      [
+        205.0,
+        247.0
+      ],
+      "Journals"
+    ],
+    "rtl-step": [
+      [
+        213.0,
+        247.0
+      ],
+      "Resize journals"
+    ]
+  },
+  "maxDividerErrorPixels": {
+    "1": 0.0,
+    "1.25": 0.625,
+    "1.5": 0.25,
+    "2": 0.0
+  },
+  "stateCount": 56,
+  "dividerCount": 68,
+  "incompleteFirstFrames": {
+    "1": [],
+    "1.25": [],
+    "1.5": [],
+    "2": []
+  }
+}

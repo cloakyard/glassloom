@@ -12,7 +12,7 @@ if [[ $# -ge 6 ]]; then scales=("${@:6}"); fi
 screen=1280x900x24
 if [[ ${GLASS_SCROLL_BARS:-0} == 1 ]]; then screen=1600x900x24; fi
 if [[ ${GLASS_PALETTE:-0} == 1 ]]; then screen=1600x1200x24; fi
-if [[ ${GLASS_NOTEBOOK:-0} == 1 ]]; then screen=1920x1200x24; fi
+if [[ ${GLASS_NOTEBOOK:-0} == 1 || $driver == ports/linux/waypoints.py ]]; then screen=1920x1200x24; fi
 for scale in "${scales[@]}"; do
     out="$run/$scale"
     mkdir "$out"
