@@ -162,9 +162,6 @@ def main():
     if args.check_recorded or capture:
         for name in CASES:
             path = (capture or ARCHIVE) / f"{name}.json"
-            if not capture and name == "waypoints" and not path.exists():
-                print("Waypoints has no archived macOS recording yet")
-                continue
             verify(name, json.loads(path.read_text()))
         return
     out = ROOT / "target/split-access"

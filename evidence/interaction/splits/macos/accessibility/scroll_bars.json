@@ -4,6 +4,7 @@
     "events": [],
     "focused": "Color samples",
     "step": "closed",
+    "windowHeight": 432,
     "windowWidth": 720
   },
   {
@@ -31,6 +32,7 @@
     "events": [],
     "focused": "Done",
     "step": "open",
+    "windowHeight": 432,
     "windowWidth": 720
   },
   {
@@ -63,6 +65,7 @@
     ],
     "focused": "Resize inspector",
     "step": "focus",
+    "windowHeight": 432,
     "windowWidth": 720
   },
   {
@@ -95,6 +98,7 @@
     ],
     "focused": "Resize inspector",
     "step": "grow-right-panel",
+    "windowHeight": 432,
     "windowWidth": 720
   },
   {
@@ -127,6 +131,7 @@
     ],
     "focused": "Resize inspector",
     "step": "move-right",
+    "windowHeight": 432,
     "windowWidth": 720
   },
   {
@@ -159,6 +164,7 @@
     ],
     "focused": "Resize inspector",
     "step": "max",
+    "windowHeight": 432,
     "windowWidth": 720
   },
   {
@@ -191,6 +197,7 @@
     ],
     "focused": "Resize inspector",
     "step": "constrained",
+    "windowHeight": 432,
     "windowWidth": 360
   },
   {
@@ -223,6 +230,7 @@
     ],
     "focused": "Resize inspector",
     "step": "restored",
+    "windowHeight": 432,
     "windowWidth": 720
   },
   {
@@ -250,6 +258,7 @@
     "events": [],
     "focused": "Resize inspector",
     "step": "mirror",
+    "windowHeight": 432,
     "windowWidth": 720
   },
   {
@@ -282,6 +291,7 @@
     ],
     "focused": "Resize inspector",
     "step": "move-left",
+    "windowHeight": 432,
     "windowWidth": 720
   },
   {
@@ -314,6 +324,7 @@
     ],
     "focused": "Resize inspector",
     "step": "grow-left-panel",
+    "windowHeight": 432,
     "windowWidth": 720
   },
   {
@@ -346,6 +357,7 @@
     ],
     "focused": "Resize inspector",
     "step": "min",
+    "windowHeight": 432,
     "windowWidth": 720
   },
   {
@@ -378,6 +390,7 @@
     ],
     "focused": "Resize inspector",
     "step": "saved",
+    "windowHeight": 432,
     "windowWidth": 720
   },
   {
@@ -385,6 +398,7 @@
     "events": [],
     "focused": "Details",
     "step": "dismiss",
+    "windowHeight": 432,
     "windowWidth": 720
   },
   {
@@ -412,6 +426,7 @@
     "events": [],
     "focused": "Done",
     "step": "reopen",
+    "windowHeight": 432,
     "windowWidth": 720
   },
   {
@@ -444,6 +459,7 @@
     ],
     "focused": "Resize inspector",
     "step": "refocus",
+    "windowHeight": 432,
     "windowWidth": 720
   },
   {
@@ -471,6 +487,7 @@
     "events": [],
     "focused": "Resize inspector",
     "step": "unmirror",
+    "windowHeight": 432,
     "windowWidth": 720
   },
   {
@@ -503,6 +520,7 @@
     ],
     "focused": "Resize inspector",
     "step": "move-again",
+    "windowHeight": 432,
     "windowWidth": 720
   }
 ]

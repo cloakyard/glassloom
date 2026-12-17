@@ -43,6 +43,7 @@
     "events": [],
     "focused": "Glass splits",
     "step": "initial",
+    "windowHeight": 512,
     "windowWidth": 720
   },
   {
@@ -94,6 +95,7 @@
     ],
     "focused": "Library width",
     "step": "outer-focus",
+    "windowHeight": 512,
     "windowWidth": 720
   },
   {
@@ -145,6 +147,7 @@
     ],
     "focused": "Library width",
     "step": "grow",
+    "windowHeight": 512,
     "windowWidth": 720
   },
   {
@@ -196,6 +199,7 @@
     ],
     "focused": "Library width",
     "step": "shrink",
+    "windowHeight": 512,
     "windowWidth": 720
   },
   {
@@ -247,6 +251,7 @@
     ],
     "focused": "Library width",
     "step": "outer-key",
+    "windowHeight": 512,
     "windowWidth": 720
   },
   {
@@ -298,6 +303,7 @@
     ],
     "focused": "Library width",
     "step": "outer-max",
+    "windowHeight": 512,
     "windowWidth": 720
   },
   {
@@ -349,6 +355,7 @@
     ],
     "focused": "Library width",
     "step": "outer-min",
+    "windowHeight": 512,
     "windowWidth": 720
   },
   {
@@ -400,6 +407,7 @@
     ],
     "focused": "Preview height",
     "step": "inner-focus",
+    "windowHeight": 512,
     "windowWidth": 720
   },
   {
@@ -451,6 +459,7 @@
     ],
     "focused": "Preview height",
     "step": "inner-grow",
+    "windowHeight": 512,
     "windowWidth": 720
   },
   {
@@ -502,6 +511,7 @@
     ],
     "focused": "Preview height",
     "step": "inner-key",
+    "windowHeight": 512,
     "windowWidth": 720
   },
   {
@@ -548,6 +558,7 @@
     "events": [],
     "focused": "Preview height",
     "step": "wrong-axis",
+    "windowHeight": 512,
     "windowWidth": 720
   },
   {
@@ -599,6 +610,7 @@
     ],
     "focused": "Preview height",
     "step": "inner-max",
+    "windowHeight": 512,
     "windowWidth": 720
   },
   {
@@ -650,6 +662,7 @@
     ],
     "focused": "Preview height",
     "step": "inner-min",
+    "windowHeight": 512,
     "windowWidth": 720
   },
   {
@@ -701,6 +714,7 @@
     ],
     "focused": "Preview height",
     "step": "outer-unfocused",
+    "windowHeight": 512,
     "windowWidth": 720
   },
   {
@@ -752,6 +766,7 @@
     ],
     "focused": "Preview height",
     "step": "restore-inner",
+    "windowHeight": 512,
     "windowWidth": 720
   },
   {
@@ -803,6 +818,7 @@
     ],
     "focused": "Library width",
     "step": "return-focus",
+    "windowHeight": 512,
     "windowWidth": 720
   },
   {
@@ -849,6 +865,7 @@
     "events": [],
     "focused": "Library width",
     "step": "mirror-nested",
+    "windowHeight": 512,
     "windowWidth": 720
   },
   {
@@ -900,6 +917,7 @@
     ],
     "focused": "Library width",
     "step": "leading-grow",
+    "windowHeight": 512,
     "windowWidth": 720
   },
   {
@@ -951,6 +969,7 @@
     ],
     "focused": "Library width",
     "step": "physical-left",
+    "windowHeight": 512,
     "windowWidth": 720
   },
   {
@@ -1002,6 +1021,7 @@
     ],
     "focused": "Preview height",
     "step": "mirrored-inner",
+    "windowHeight": 512,
     "windowWidth": 720
   },
   {
@@ -1053,6 +1073,7 @@
     ],
     "focused": "Preview height",
     "step": "mirrored-down",
+    "windowHeight": 512,
     "windowWidth": 720
   },
   {
@@ -1099,6 +1120,7 @@
     "events": [],
     "focused": "Preview height",
     "step": "restore-direction",
+    "windowHeight": 512,
     "windowWidth": 720
   }
 ]
