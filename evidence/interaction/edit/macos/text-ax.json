@@ -11,8 +11,15 @@
     19,
     19
   ],
+  "emptyCaret": [
+    5,
+    2,
+    1,
+    19
+  ],
   "protected": true,
-  "revision": "698215e43cdffa51e8c046395899fc15fd53920e",
+  "replacement": "xyéZ",
+  "revision": "6f3ebffca76a3fdfa2517f7696f978f56ead3553",
   "route": [
     [
       37.0224609375,
@@ -33,7 +40,7 @@
       20
     ]
   ],
-  "run": "49999560437",
+  "run": "50000921087",
   "scrolled": [
     39.845703125,
     75,
@@ -60,6 +67,13 @@
       19
     ]
   ],
+  "titleInset": 21,
+  "trailingCaret": [
+    10,
+    27,
+    1,
+    20
+  ],
   "wrap": {
     "after": [
       10,
@@ -80,5 +94,11 @@
       40
     ],
     "offset": 48
-  }
+  },
+  "wrapCaret": [
+    10,
+    47,
+    1,
+    20
+  ]
 }

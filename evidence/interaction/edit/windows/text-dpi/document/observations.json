@@ -1,0 +1,2005 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "initial",
+      "window": 524698,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        396,
+        320
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Trail notes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            412,
+            359
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Trail notes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            412,
+            359
+          ]
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Trail name",
+            "enabled": true,
+            "rect": [
+              21,
+              73,
+              354,
+              22
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B"
+          },
+          {
+            "role": "Edit",
+            "name": "Route",
+            "enabled": true,
+            "rect": [
+              21,
+              129,
+              354,
+              102
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+          },
+          {
+            "role": "Edit",
+            "name": "Gate code",
+            "enabled": true,
+            "rect": [
+              21,
+              265,
+              354,
+              22
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "original",
+      "window": 524698,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        396,
+        320
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Trail notes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            412,
+            359
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Route",
+          "enabled": true,
+          "rect": [
+            21,
+            129,
+            354,
+            102
+          ],
+          "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Trail name",
+            "enabled": true,
+            "rect": [
+              21,
+              73,
+              354,
+              22
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B"
+          },
+          {
+            "role": "Edit",
+            "name": "Route",
+            "enabled": true,
+            "rect": [
+              21,
+              129,
+              354,
+              102
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+          },
+          {
+            "role": "Edit",
+            "name": "Gate code",
+            "enabled": true,
+            "rect": [
+              21,
+              265,
+              354,
+              22
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        -49,
+        -40
+      ],
+      "state": "120-retained",
+      "window": 524698,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        495,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Trail notes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            511,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Route",
+          "enabled": true,
+          "rect": [
+            25,
+            161,
+            442,
+            128
+          ],
+          "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Trail name",
+            "enabled": true,
+            "rect": [
+              25,
+              91,
+              442,
+              28
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B"
+          },
+          {
+            "role": "Edit",
+            "name": "Route",
+            "enabled": true,
+            "rect": [
+              25,
+              161,
+              442,
+              128
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+          },
+          {
+            "role": "Edit",
+            "name": "Gate code",
+            "enabled": true,
+            "rect": [
+              25,
+              330,
+              442,
+              27
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        -49,
+        -40
+      ],
+      "state": "120-mixed",
+      "window": 524698,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        495,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Trail notes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            511,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Route",
+          "enabled": true,
+          "rect": [
+            25,
+            161,
+            442,
+            128
+          ],
+          "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Trail name",
+            "enabled": true,
+            "rect": [
+              25,
+              91,
+              442,
+              28
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B"
+          },
+          {
+            "role": "Edit",
+            "name": "Route",
+            "enabled": true,
+            "rect": [
+              25,
+              161,
+              442,
+              128
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+          },
+          {
+            "role": "Edit",
+            "name": "Gate code",
+            "enabled": true,
+            "rect": [
+              25,
+              330,
+              442,
+              27
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        -49,
+        -40
+      ],
+      "state": "120-hard",
+      "window": 524698,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        495,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Trail notes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            511,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Route",
+          "enabled": true,
+          "rect": [
+            25,
+            161,
+            442,
+            128
+          ],
+          "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Trail name",
+            "enabled": true,
+            "rect": [
+              25,
+              91,
+              442,
+              28
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B"
+          },
+          {
+            "role": "Edit",
+            "name": "Route",
+            "enabled": true,
+            "rect": [
+              25,
+              161,
+              442,
+              128
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+          },
+          {
+            "role": "Edit",
+            "name": "Gate code",
+            "enabled": true,
+            "rect": [
+              25,
+              330,
+              442,
+              27
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        -49,
+        -40
+      ],
+      "state": "120-wrap",
+      "window": 524698,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        495,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Trail notes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            511,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Route",
+          "enabled": true,
+          "rect": [
+            25,
+            161,
+            442,
+            128
+          ],
+          "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Trail name",
+            "enabled": true,
+            "rect": [
+              25,
+              91,
+              442,
+              28
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B"
+          },
+          {
+            "role": "Edit",
+            "name": "Route",
+            "enabled": true,
+            "rect": [
+              25,
+              161,
+              442,
+              128
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+          },
+          {
+            "role": "Edit",
+            "name": "Gate code",
+            "enabled": true,
+            "rect": [
+              25,
+              330,
+              442,
+              27
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        -49,
+        -40
+      ],
+      "state": "120-accent",
+      "window": 524698,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        495,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Trail notes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            511,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Route",
+          "enabled": true,
+          "rect": [
+            25,
+            161,
+            442,
+            128
+          ],
+          "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Trail name",
+            "enabled": true,
+            "rect": [
+              25,
+              91,
+              442,
+              28
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B"
+          },
+          {
+            "role": "Edit",
+            "name": "Route",
+            "enabled": true,
+            "rect": [
+              25,
+              161,
+              442,
+              128
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+          },
+          {
+            "role": "Edit",
+            "name": "Gate code",
+            "enabled": true,
+            "rect": [
+              25,
+              330,
+              442,
+              27
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        -49,
+        -40
+      ],
+      "state": "120-scroll",
+      "window": 524698,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        495,
+        400
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Trail notes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            511,
+            439
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Route",
+          "enabled": true,
+          "rect": [
+            25,
+            161,
+            442,
+            128
+          ],
+          "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Trail name",
+            "enabled": true,
+            "rect": [
+              25,
+              91,
+              442,
+              28
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B"
+          },
+          {
+            "role": "Edit",
+            "name": "Route",
+            "enabled": true,
+            "rect": [
+              25,
+              161,
+              442,
+              128
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+          },
+          {
+            "role": "Edit",
+            "name": "Gate code",
+            "enabled": true,
+            "rect": [
+              25,
+              330,
+              442,
+              27
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        -98,
+        -80
+      ],
+      "state": "144-retained",
+      "window": 524698,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        594,
+        480
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Trail notes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            610,
+            519
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Route",
+          "enabled": true,
+          "rect": [
+            32,
+            193,
+            531,
+            153
+          ],
+          "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Trail name",
+            "enabled": true,
+            "rect": [
+              32,
+              110,
+              531,
+              33
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B"
+          },
+          {
+            "role": "Edit",
+            "name": "Route",
+            "enabled": true,
+            "rect": [
+              32,
+              193,
+              531,
+              153
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+          },
+          {
+            "role": "Edit",
+            "name": "Gate code",
+            "enabled": true,
+            "rect": [
+              32,
+              398,
+              531,
+              33
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        -98,
+        -80
+      ],
+      "state": "144-mixed",
+      "window": 524698,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        594,
+        480
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Trail notes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            610,
+            519
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Route",
+          "enabled": true,
+          "rect": [
+            32,
+            193,
+            531,
+            153
+          ],
+          "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Trail name",
+            "enabled": true,
+            "rect": [
+              32,
+              110,
+              531,
+              33
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B"
+          },
+          {
+            "role": "Edit",
+            "name": "Route",
+            "enabled": true,
+            "rect": [
+              32,
+              193,
+              531,
+              153
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+          },
+          {
+            "role": "Edit",
+            "name": "Gate code",
+            "enabled": true,
+            "rect": [
+              32,
+              398,
+              531,
+              33
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        -98,
+        -80
+      ],
+      "state": "144-hard",
+      "window": 524698,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        594,
+        480
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Trail notes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            610,
+            519
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Route",
+          "enabled": true,
+          "rect": [
+            32,
+            193,
+            531,
+            153
+          ],
+          "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Trail name",
+            "enabled": true,
+            "rect": [
+              32,
+              110,
+              531,
+              33
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B"
+          },
+          {
+            "role": "Edit",
+            "name": "Route",
+            "enabled": true,
+            "rect": [
+              32,
+              193,
+              531,
+              153
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+          },
+          {
+            "role": "Edit",
+            "name": "Gate code",
+            "enabled": true,
+            "rect": [
+              32,
+              398,
+              531,
+              33
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        -98,
+        -80
+      ],
+      "state": "144-wrap",
+      "window": 524698,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        594,
+        480
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Trail notes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            610,
+            519
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Route",
+          "enabled": true,
+          "rect": [
+            32,
+            193,
+            531,
+            153
+          ],
+          "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Trail name",
+            "enabled": true,
+            "rect": [
+              32,
+              110,
+              531,
+              33
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B"
+          },
+          {
+            "role": "Edit",
+            "name": "Route",
+            "enabled": true,
+            "rect": [
+              32,
+              193,
+              531,
+              153
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+          },
+          {
+            "role": "Edit",
+            "name": "Gate code",
+            "enabled": true,
+            "rect": [
+              32,
+              398,
+              531,
+              33
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        -98,
+        -80
+      ],
+      "state": "144-accent",
+      "window": 524698,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        594,
+        480
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Trail notes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            610,
+            519
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Route",
+          "enabled": true,
+          "rect": [
+            32,
+            193,
+            531,
+            153
+          ],
+          "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Trail name",
+            "enabled": true,
+            "rect": [
+              32,
+              110,
+              531,
+              33
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B"
+          },
+          {
+            "role": "Edit",
+            "name": "Route",
+            "enabled": true,
+            "rect": [
+              32,
+              193,
+              531,
+              153
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+          },
+          {
+            "role": "Edit",
+            "name": "Gate code",
+            "enabled": true,
+            "rect": [
+              32,
+              398,
+              531,
+              33
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        -98,
+        -80
+      ],
+      "state": "144-scroll",
+      "window": 524698,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        594,
+        480
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Trail notes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            610,
+            519
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Route",
+          "enabled": true,
+          "rect": [
+            32,
+            193,
+            531,
+            153
+          ],
+          "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Trail name",
+            "enabled": true,
+            "rect": [
+              32,
+              110,
+              531,
+              33
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B"
+          },
+          {
+            "role": "Edit",
+            "name": "Route",
+            "enabled": true,
+            "rect": [
+              32,
+              193,
+              531,
+              153
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+          },
+          {
+            "role": "Edit",
+            "name": "Gate code",
+            "enabled": true,
+            "rect": [
+              32,
+              398,
+              531,
+              33
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        -197,
+        -160
+      ],
+      "state": "192-retained",
+      "window": 524698,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        792,
+        640
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Trail notes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            808,
+            679
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Route",
+          "enabled": true,
+          "rect": [
+            42,
+            258,
+            708,
+            204
+          ],
+          "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Trail name",
+            "enabled": true,
+            "rect": [
+              42,
+              146,
+              708,
+              44
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B"
+          },
+          {
+            "role": "Edit",
+            "name": "Route",
+            "enabled": true,
+            "rect": [
+              42,
+              258,
+              708,
+              204
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+          },
+          {
+            "role": "Edit",
+            "name": "Gate code",
+            "enabled": true,
+            "rect": [
+              42,
+              530,
+              708,
+              44
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        -197,
+        -160
+      ],
+      "state": "192-mixed",
+      "window": 524698,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        792,
+        640
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Trail notes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            808,
+            679
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Route",
+          "enabled": true,
+          "rect": [
+            42,
+            258,
+            708,
+            204
+          ],
+          "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Trail name",
+            "enabled": true,
+            "rect": [
+              42,
+              146,
+              708,
+              44
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B"
+          },
+          {
+            "role": "Edit",
+            "name": "Route",
+            "enabled": true,
+            "rect": [
+              42,
+              258,
+              708,
+              204
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+          },
+          {
+            "role": "Edit",
+            "name": "Gate code",
+            "enabled": true,
+            "rect": [
+              42,
+              530,
+              708,
+              44
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        -197,
+        -160
+      ],
+      "state": "192-hard",
+      "window": 524698,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        792,
+        640
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Trail notes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            808,
+            679
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Route",
+          "enabled": true,
+          "rect": [
+            42,
+            258,
+            708,
+            204
+          ],
+          "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Trail name",
+            "enabled": true,
+            "rect": [
+              42,
+              146,
+              708,
+              44
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B"
+          },
+          {
+            "role": "Edit",
+            "name": "Route",
+            "enabled": true,
+            "rect": [
+              42,
+              258,
+              708,
+              204
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+          },
+          {
+            "role": "Edit",
+            "name": "Gate code",
+            "enabled": true,
+            "rect": [
+              42,
+              530,
+              708,
+              44
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        -197,
+        -160
+      ],
+      "state": "192-wrap",
+      "window": 524698,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        792,
+        640
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Trail notes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            808,
+            679
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Route",
+          "enabled": true,
+          "rect": [
+            42,
+            258,
+            708,
+            204
+          ],
+          "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Trail name",
+            "enabled": true,
+            "rect": [
+              42,
+              146,
+              708,
+              44
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B"
+          },
+          {
+            "role": "Edit",
+            "name": "Route",
+            "enabled": true,
+            "rect": [
+              42,
+              258,
+              708,
+              204
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+          },
+          {
+            "role": "Edit",
+            "name": "Gate code",
+            "enabled": true,
+            "rect": [
+              42,
+              530,
+              708,
+              44
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        -197,
+        -160
+      ],
+      "state": "192-accent",
+      "window": 524698,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        792,
+        640
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Trail notes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            808,
+            679
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Route",
+          "enabled": true,
+          "rect": [
+            42,
+            258,
+            708,
+            204
+          ],
+          "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Trail name",
+            "enabled": true,
+            "rect": [
+              42,
+              146,
+              708,
+              44
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B"
+          },
+          {
+            "role": "Edit",
+            "name": "Route",
+            "enabled": true,
+            "rect": [
+              42,
+              258,
+              708,
+              204
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+          },
+          {
+            "role": "Edit",
+            "name": "Gate code",
+            "enabled": true,
+            "rect": [
+              42,
+              530,
+              708,
+              44
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        -197,
+        -160
+      ],
+      "state": "192-scroll",
+      "window": 524698,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        792,
+        640
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Trail notes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            808,
+            679
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Route",
+          "enabled": true,
+          "rect": [
+            42,
+            258,
+            708,
+            204
+          ],
+          "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Trail name",
+            "enabled": true,
+            "rect": [
+              42,
+              146,
+              708,
+              44
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B"
+          },
+          {
+            "role": "Edit",
+            "name": "Route",
+            "enabled": true,
+            "rect": [
+              42,
+              258,
+              708,
+              204
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+          },
+          {
+            "role": "Edit",
+            "name": "Gate code",
+            "enabled": true,
+            "rect": [
+              42,
+              530,
+              708,
+              44
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        1,
+        0
+      ],
+      "state": "96-retained",
+      "window": 524698,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        396,
+        320
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Trail notes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            412,
+            359
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Route",
+          "enabled": true,
+          "rect": [
+            21,
+            129,
+            354,
+            102
+          ],
+          "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Trail name",
+            "enabled": true,
+            "rect": [
+              21,
+              73,
+              354,
+              22
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B"
+          },
+          {
+            "role": "Edit",
+            "name": "Route",
+            "enabled": true,
+            "rect": [
+              21,
+              129,
+              354,
+              102
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+          },
+          {
+            "role": "Edit",
+            "name": "Gate code",
+            "enabled": true,
+            "rect": [
+              21,
+              265,
+              354,
+              22
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        1,
+        0
+      ],
+      "state": "96-mixed",
+      "window": 524698,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        396,
+        320
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Trail notes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            412,
+            359
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Route",
+          "enabled": true,
+          "rect": [
+            21,
+            129,
+            354,
+            102
+          ],
+          "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Trail name",
+            "enabled": true,
+            "rect": [
+              21,
+              73,
+              354,
+              22
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B"
+          },
+          {
+            "role": "Edit",
+            "name": "Route",
+            "enabled": true,
+            "rect": [
+              21,
+              129,
+              354,
+              102
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+          },
+          {
+            "role": "Edit",
+            "name": "Gate code",
+            "enabled": true,
+            "rect": [
+              21,
+              265,
+              354,
+              22
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        1,
+        0
+      ],
+      "state": "96-hard",
+      "window": 524698,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        396,
+        320
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Trail notes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            412,
+            359
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Route",
+          "enabled": true,
+          "rect": [
+            21,
+            129,
+            354,
+            102
+          ],
+          "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Trail name",
+            "enabled": true,
+            "rect": [
+              21,
+              73,
+              354,
+              22
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B"
+          },
+          {
+            "role": "Edit",
+            "name": "Route",
+            "enabled": true,
+            "rect": [
+              21,
+              129,
+              354,
+              102
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+          },
+          {
+            "role": "Edit",
+            "name": "Gate code",
+            "enabled": true,
+            "rect": [
+              21,
+              265,
+              354,
+              22
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        1,
+        0
+      ],
+      "state": "96-wrap",
+      "window": 524698,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        396,
+        320
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Trail notes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            412,
+            359
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Route",
+          "enabled": true,
+          "rect": [
+            21,
+            129,
+            354,
+            102
+          ],
+          "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Trail name",
+            "enabled": true,
+            "rect": [
+              21,
+              73,
+              354,
+              22
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B"
+          },
+          {
+            "role": "Edit",
+            "name": "Route",
+            "enabled": true,
+            "rect": [
+              21,
+              129,
+              354,
+              102
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+          },
+          {
+            "role": "Edit",
+            "name": "Gate code",
+            "enabled": true,
+            "rect": [
+              21,
+              265,
+              354,
+              22
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        1,
+        0
+      ],
+      "state": "96-accent",
+      "window": 524698,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        396,
+        320
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Trail notes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            412,
+            359
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Route",
+          "enabled": true,
+          "rect": [
+            21,
+            129,
+            354,
+            102
+          ],
+          "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Trail name",
+            "enabled": true,
+            "rect": [
+              21,
+              73,
+              354,
+              22
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B"
+          },
+          {
+            "role": "Edit",
+            "name": "Route",
+            "enabled": true,
+            "rect": [
+              21,
+              129,
+              354,
+              102
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+          },
+          {
+            "role": "Edit",
+            "name": "Gate code",
+            "enabled": true,
+            "rect": [
+              21,
+              265,
+              354,
+              22
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        1,
+        0
+      ],
+      "state": "96-scroll",
+      "window": 524698,
+      "title": "Trail notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        396,
+        320
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Trail notes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            412,
+            359
+          ]
+        },
+        "focused": {
+          "role": "Edit",
+          "name": "Route",
+          "enabled": true,
+          "rect": [
+            21,
+            129,
+            354,
+            102
+          ],
+          "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+        },
+        "controls": [
+          {
+            "role": "Edit",
+            "name": "Trail name",
+            "enabled": true,
+            "rect": [
+              21,
+              73,
+              354,
+              22
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B"
+          },
+          {
+            "role": "Edit",
+            "name": "Route",
+            "enabled": true,
+            "rect": [
+              21,
+              129,
+              354,
+              102
+            ],
+            "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth"
+          },
+          {
+            "role": "Edit",
+            "name": "Gate code",
+            "enabled": true,
+            "rect": [
+              21,
+              265,
+              354,
+              22
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
