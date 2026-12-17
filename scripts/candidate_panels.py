@@ -29,9 +29,16 @@ def verify(report):
         candidates = [window for window in row["windows"]
                       if adjacent(row["anchor"], window["bounds"], row.get("scale", 1))]
         assert len(candidates) == 1, row
-        matched.append(candidates[0])
+        panel = candidates[0]
+        if panel["owner"] == "editor":
+            assert report["source"] == "com.apple.inputmethod.SCIM.ITABC" and panel["layer"] == 20, row
+        matched.append(panel)
     assert matched[0]["owner"] == matched[1]["owner"], matched
-    assert matched[0]["bounds"] != matched[1]["bounds"], matched
+    # Both test fields have room below them. A static popup, or a popup
+    # which merely changes width, cannot follow the editor down the page.
+    first, second = report["samples"]
+    dy = second["anchor"][1] - first["anchor"][1]
+    assert dy > 0 and matched[1]["bounds"][1] - matched[0]["bounds"][1] > dy / 2, matched
     print(report["source"], "opened, moved and dismissed candidate windows", matched)
 
 
