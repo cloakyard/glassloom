@@ -1664,6 +1664,12 @@ done
 
 On the [Web inspector](../evidence/web/inspector-access.json), Chromium, Firefox and WebKitGTK exposed 208, 164 and 172 px through the focused separator. Orca announced each size once in Chromium and Firefox. It generated the splitter orientation without the number in WebKitGTK. All three announced Done on compact presentation and Details on dismissal.
 
+#### Editing an exact pane size
+
+The inspector replay also checks an explicit way to hear and change the current size. Enter on the divider selects the number in the labelled width field. Orca 48.1 generated 172 on selection, 173 after Up and 172 after Down in each engine. Escape returned focus to Resize inspector. At each step the grader also compared the field, the accessible separator value and the visible width. This measures generated speech under Xvfb. VoiceOver, Narrator and physical touch devices still need separate runs.
+
+The Chromium event trace showed why some automatic announcements disappeared after adding the number field. Orca discarded a second text insertion within 100 ms from the same application, including a status bar update. A separate generic section with explicit polite live semantics takes Orca’s live region path. It delivered 208, 164 and 172 px in Chromium and Firefox. The field handles its own numeric feedback while focused. WebKitGTK still gives orientation alone when adjusting the separator directly.
+
 ### Desktop glass button
 
 The SwiftUI reference uses a `Button("Soundings")` with `.buttonStyle(.glass)` and `.controlSize(.large)`. A GPUI window draws the same label over the same backdrop. Both received the same down, move, up and keyboard events on macOS 27.2.1 (26B131), M2 Max at 2×, with standard contrast, motion and transparency. An independent accessibility client queried and operated the button in each app. [SwiftUI fixture](../reference/interaction/ButtonReference.swift) · [Shared input replay](../reference/interaction/ButtonReplay.swift) · [Apple’s glass button style](https://developer.apple.com/documentation/swiftui/glassbuttonstyle)

@@ -229,6 +229,30 @@ When a parent hides the collection, the reader remembers the leading item and th
 
 Set `lanes: 1` and `cellWidth: "fill"` for a vertical stack. For a horizontal stack use `axis: "horizontal"` and `cellHeight: "fill"`. The scrolling dimension is fixed in CSS pixels. For small, fully mounted grids, set `--gl-columns: repeat(3, 1fr)` on `.gl-grid`. Its `.gl-grid-row` children share those tracks through CSS subgrid. Set `--gl-span: 2` on a cell to span two columns and use `--gl-row-gap` and `--gl-column-gap` on the grid to adjust spacing.
 
+### Edit a pane or column size without dragging
+
+Supply a labelled native number field to let people tap or type a size. Keep the field outside the resizable track so that it remains reachable when the track is narrow. The same field shows the size during a drag. Use the optional `gl-pane-size` class for a wrapping label and a larger touch target.
+
+```html
+<label class="gl-pane-size">List width (px)
+  <input id="list-width" type="number" inputmode="decimal" disabled>
+</label>
+```
+
+```js
+const split = mountSplitPanes(workspace, {
+  label: "List width", min: 90, secondMin: 160,
+  sizeInput: document.querySelector("#list-width"),
+  onResize: width => saveWidth(width)
+});
+```
+
+Use `sizeInput` on a split, an inspector or a table column. For navigation, use `sidebarSizeInput` and `contentSizeInput`. Give each divider its own input. The binding manages the field's limits, disabled state, step, required flag and value until teardown. It disables fields for unavailable dividers, including hidden columns, the last visible table column and compact inspectors.
+
+Press Enter on a divider to select its current size. Up and Down adjust the native field in single pixels. Type a fractional CSS pixel value and press Enter to apply it, or Escape to discard the uncommitted text. Both keys return focus to the divider. Leaving the field applies a valid edit. Blank, invalid or out-of-range entries cannot overwrite a saved width. Each accepted edit follows the divider's existing commit callback. In navigation the field excludes the one-pixel rule. The stored footprint includes it.
+
+For spoken feedback, keep the label stable and use a separate `aria-live="polite"` region for committed divider changes. Avoid repeating the number while the field itself has focus. See the [inspector example](../../site/src/pages/showcase/scroll-bars.astro) and [reader replay](../../evidence/web/inspector-access.json).
+
 ### Pin controls and open an inspector
 
 In [Glass at the scroll edge](../../site/src/pages/showcase/scroll-bars.astro), bars sit over the viewport as siblings. Pass the bar elements as `startBar` and `endBar` when creating the collection. It measures them again after a resize so jumps land clear of the controls.
