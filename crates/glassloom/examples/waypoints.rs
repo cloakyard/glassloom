@@ -1,4 +1,4 @@
-//! Resize both rules and narrow the window. Use 1, 2 and 3 for columns and R to mirror.
+//! Resize both rules and narrow the window. Use 1, 2 and 3 for columns, R to mirror and 0 to reset widths.
 use glassloom::{
     GlassButton, GlassLayoutDirection, GlassNavigationColumn as Column, GlassNavigationSplitView,
     gpui::{
@@ -18,6 +18,10 @@ const TIMES: [[&str; 3]; 3] = [
     ["05:40", "12:05", "19:50"],
     ["08:35", "13:10", "16:30"],
 ];
+
+fn default_widths() -> [Pixels; 2] {
+    [px(182.), px(240.)]
+}
 
 struct Journals {
     root: FocusHandle,
@@ -138,6 +142,10 @@ impl Render for Journals {
                     return;
                 }
                 match e.keystroke.key.as_str() {
+                    "0" => {
+                        s.widths = default_widths();
+                        cx.notify();
+                    }
                     "1" => s.show(Column::Sidebar, cx),
                     "2" => s.show(Column::Content, cx),
                     "3" => s.show(Column::Detail, cx),
@@ -178,7 +186,7 @@ fn main() {
                     book: 0,
                     pages: [0; 3],
                     preferred: Column::Sidebar,
-                    widths: [px(182.), px(240.)],
+                    widths: default_widths(),
                     rtl: false,
                 })
             },

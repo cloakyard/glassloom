@@ -114,7 +114,8 @@ pub struct GlassSplitView {
     first: AnyElement,
     second: AnyElement,
     limits: Limits,
-    initial: Option<Pixels>,
+    size: Option<Pixels>,
+    controlled: bool,
     label: SharedString,
     resize: Option<Resize>,
     reverse: bool,
@@ -139,7 +140,8 @@ impl GlassSplitView {
                 second: px(0.),
                 maximum: None,
             },
-            initial: None,
+            size: None,
+            controlled: false,
             label: "Resize panes".into(),
             resize: None,
             reverse: false,
@@ -181,7 +183,18 @@ impl GlassSplitView {
 
     /// Restore a previously saved leading width or height on first mount.
     pub fn initial_size(mut self, size: Pixels) -> Self {
-        self.initial = Some(valid(size));
+        self.size = Some(valid(size));
+        self.controlled = false;
+        self
+    }
+
+    /// Supply the leading pane's preferred size on every render. Save the
+    /// sizes you accept from `on_resize` and pass them back here. A changed
+    /// preference cancels an active drag without firing a resize callback.
+    /// Temporary space constraints never overwrite the supplied preference.
+    pub fn controlled_size(mut self, size: Pixels) -> Self {
+        self.size = Some(valid(size));
+        self.controlled = true;
         self
     }
 
@@ -215,7 +228,8 @@ impl RenderOnce for GlassSplitView {
             first,
             second,
             limits,
-            initial,
+            size,
+            controlled,
             label: _label,
             resize,
             reverse,
@@ -234,7 +248,7 @@ impl RenderOnce for GlassSplitView {
             .detach();
             State {
                 focus,
-                preferred: initial,
+                preferred: size,
                 span: px(0.),
                 offset: px(0.),
                 grab: None,
@@ -246,12 +260,17 @@ impl RenderOnce for GlassSplitView {
             reverse,
             limits,
         };
-        if state
-            .read(cx)
-            .grab
-            .is_some_and(|grab| grab.layout != layout)
-        {
-            state.update(cx, |s, cx| s.end(cx));
+        let current = state.read(cx);
+        let replaced = controlled && current.preferred != size;
+        if replaced || current.grab.is_some_and(|grab| grab.layout != layout) {
+            state.update(cx, |s, cx| {
+                if replaced {
+                    s.preferred = size;
+                }
+                if s.grab.is_some() {
+                    s.end(cx);
+                }
+            });
         }
         let s = state.read(cx);
         let focus = s.focus.clone();

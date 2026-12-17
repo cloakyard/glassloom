@@ -115,7 +115,8 @@ impl GlassNavigationSplitView {
     }
 
     /// Use the same keyboard, touch and accessibility handling as GlassSplitView.
-    /// Save the reported width and supply it on remount after a collapse.
+    /// Save the reported widths and pass them back on each render. Changing
+    /// a width from the host replaces the preference even while mounted.
     pub fn resizable(
         mut self,
         id: impl Into<ElementId>,
@@ -216,7 +217,7 @@ impl RenderOnce for GlassNavigationSplitView {
                 };
                 split
                     .minimums(self.minima[i] - px(1.), rest)
-                    .initial_size(self.widths[i].max(self.minima[i]) - px(1.))
+                    .controlled_size(self.widths[i].max(self.minima[i]) - px(1.))
                     .layout_direction(self.direction)
                     .label(self.labels[i].clone())
                     .on_resize(move |width, w, cx| notify(column, width + px(1.), w, cx))
