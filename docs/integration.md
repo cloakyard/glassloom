@@ -371,7 +371,7 @@ The desktop editor uses the resolved font’s ligature carets where available. T
 
 While an input method is composing, text may change several times before the user commits it. Committing a replacement creates one undo entry. Cancelling restores the displaced selection, including its formatting. On a prepared Linux host with [Fcitx and XIM](../evidence/interaction/adaptive-toolbar/search/README.md#reproduce), Sway, grim, jq and wtype, run `scripts/compare-edit-composition-linux` to replay both input paths. It prints the directory containing the new recordings. To check the saved screenshots, text and protocol traces without a display, run `python3 scripts/verify-edit-composition.py` with Pillow and NumPy installed.
 
-The Wayland run uses Fcitx 5 with its Wayland input method, Pinyin and Classic UI modules. Install `fcitx5-remote` alongside the server. The script starts a private session with two headless Sway outputs. It keeps a conversion open while moving the editor from 1× to 2× and back, then checks commit, Undo, cancellation and Redo. The [panel recordings](../evidence/interaction/edit/linux/wayland-panel/tree.json) include each output scale, the committed cursor rectangle and the popup’s relative rectangle. A separate [Japanese replay](../evidence/interaction/edit/linux/wayland-ime/2/reflow.json) exercises a soft wrap and selects a character inside the conversion.
+The Wayland run uses Fcitx 5 with its Wayland input method, Pinyin and Classic UI modules. Install `fcitx5-remote` alongside the server. The script starts a private session with two headless Sway outputs. It keeps a conversion open while moving the editor from 1× to 2× and back, then checks commit, Undo, cancellation and Redo. The [panel recordings](../evidence/interaction/edit/linux/wayland-panel/tree.json) include each output scale, the committed cursor rectangle and the popup’s relative rectangle. A separate [Japanese replay](../evidence/interaction/edit/linux/wayland-ime/2/reflow.json) exercises a soft wrap, selects a character inside the conversion and checks that a request to hide the caret leaves the underline and text in place.
 
 On macOS, build the example and run these commands in an interactive session. The [external client](../reference/interaction/TextAX.swift) needs Accessibility permission to query the example. It reads the keyboard measurements from `direction.json` alongside its output.
 
@@ -381,6 +381,18 @@ python3 scripts/compare-edit-direction target/debug/examples/touch_edit target/a
 xcrun swiftc reference/interaction/TextAX.swift -o target/text-ax
 target/text-ax target/debug/examples/touch_edit target/appkit-touch/text-ax.json
 ```
+
+Run `./scripts/compare-edit-appkit` on a Mac with Xcode to compare the text input client’s first rectangle and UTF-16 range with Accessibility. The script links the test client into its own build of the example and saves seven measurements in `target/appkit-touch/text-input.json`.
+
+On a prepared Windows desktop at 100% scaling, leave the example in front and run the following commands from the repository root.
+
+```powershell
+python -m pip install -r ports/windows/requirements.txt
+cargo build --locked -p glassloom --features windows-glass --example touch_edit
+python ports/windows/edit_ime.py target/components/ime --example target/debug/examples/touch_edit.exe
+```
+
+The replay supplies Japanese text, sends composition and DPI messages to the example and reads the placement requests back from Windows. It leaves the desktop scaling and keyboard layout unchanged. To repeat the checks on the saved screenshots and UI Automation results, omit `--example` and its path. Both desktop studies leave the visible candidate popup to a separate test with an installed input method.
 
 Run `python3 ports/windows/direction_access.py --check-recorded evidence/interaction/edit/windows/mixed-text` with NumPy and Pillow to compare [six field selections](../evidence/interaction/edit/windows/mixed-text/selections.json) and [five document selections](../evidence/interaction/edit/windows/mixed-text/document/selections.json) with the screenshots on any platform. Windows records rectangles relative to the control and selection offsets in UTF-16 units. To capture fresh selections on Windows, install `ports/windows/requirements.txt`, build the example and run `python ports/windows/direction_access.py target/debug/examples/touch_edit.exe target/mixed-text`. Leave the example window in front.
 
