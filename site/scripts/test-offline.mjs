@@ -18,6 +18,25 @@ async function exercise(page,name,live) {
   const expected = live ? "WebGL 2" : name === "palette" ? "Lens off" : "Opaque";
   await page.waitForFunction(([id,text]) => document.querySelector(id)?.textContent.includes(text),[status,expected]);
   switch (name) {
+  case "waypoints": {
+    await tap('[data-book="1"]');
+    assert(await el('[data-index="1"] [data-page="0"]').evaluate(el => el === document.activeElement));
+    await tap('[data-index="1"] [data-page="2"]');
+    assert.equal(await el("#title").textContent(),"Last light");
+    await el("#draft").fill("Return before dusk");
+    await tap('[data-to="sidebar"]');
+    await tap('[data-book="0"]');
+    await tap('[data-index="0"] [data-page="0"]');
+    assert.equal(await el("#title").textContent(),"Low tide");
+    await tap("#mirror");
+    await tap('[data-to="sidebar"]');
+    await tap('[data-book="1"]');
+    await tap('[data-index="1"] [data-page="2"]');
+    assert.equal(await el("#draft").inputValue(),"Return before dusk");
+    assert.equal(await el("#columns [role=separator]:visible").count(),0);
+    assert(await el("#columns").evaluate(el => el.scrollWidth <= el.clientWidth));
+    break;
+  }
   case "dispatch": {
     const message = el(".message").first();
     await message.tap();
