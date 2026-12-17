@@ -88,6 +88,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 input.set_preedit_string(text.into(), end, end);
             }
             // Same mark, first a caret after the emoji, then select 京.
+            "hidden" => input.set_preedit_string("🌊東京湾".into(), -1, -1),
             "inside" => input.set_preedit_string("🌊東京湾".into(), 4, 4),
             "segment" => input.set_preedit_string("🌊東京湾".into(), 7, 10),
             "commit" => input.commit_string("東京".into()),

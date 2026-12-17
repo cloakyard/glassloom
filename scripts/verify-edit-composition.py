@@ -64,7 +64,9 @@ def check_seat(folder):
     reflow = ['preedit_string("みず", 6, 6)', long] * 2 + [
         f'preedit_string("{WAYLAND}", 4, 4)', f'preedit_string("{WAYLAND}", 7, 10)', clear,
     ]
-    assert actions == trial * 3 + reflow + trial, events
+    hide = f'preedit_string("{WAYLAND}", -1, -1)'
+    toggle = [long, hide, *trial]
+    assert actions == toggle + trial + toggle + reflow + trial, events
 
 
 def cursor_error(folder, scale, row, expected_y, *, name=None, mark=WAYLAND):
@@ -96,6 +98,25 @@ def cursor_error(folder, scale, row, expected_y, *, name=None, mark=WAYLAND):
     error = abs(x - first / scale)
     assert error <= 1, (path, x, first)
     return error
+
+
+def grade_cursor_visibility(folder, name, scale):
+    def pixels(suffix):
+        with Image.open(folder / f"{name}{suffix}.png") as image:
+            return np.asarray(image.convert("RGB"), dtype=np.int16)
+
+    shown = pixels("")
+    hidden = pixels("-hidden")
+    assert np.array_equal(shown, pixels("-convert")), (folder, name, "caret did not return")
+    blue = (abs(shown - [0, 122, 255]) <= 4).all(axis=2)
+    assert not (abs(hidden - [0, 122, 255]) <= 4).all(axis=2).any(), (folder, name)
+    ys, xs = np.where(blue)
+    height = (15 if name == "title" else 18) * scale
+    assert len(np.unique(ys)) == height and np.ptp(xs) < 2 * scale, (folder, name)
+    # Nothing outside the narrow insertion stroke may change. In particular,
+    # the marked underline and selection history must survive this request.
+    y, x = np.where((shown != hidden).any(axis=2))
+    assert np.ptp(x) <= 2 * scale and np.ptp(y) + 1 == height, (folder, name)
 
 
 def grade_reflow(folder, scale):
@@ -148,6 +169,8 @@ def grade(folder, scale, wayland):
     if wayland:
         check_seat(folder)
         grade_reflow(folder, scale)
+        for name in ("title", "wrap"):
+            grade_cursor_visibility(folder, name, scale)
     mark, conversion = (WAYLAND, "東京") if wayland else (PINYIN, "中国")
     rows = json.loads((folder / "tree.json").read_text())
     assert [(r["case"], r["stage"]) for r in rows] == [(c, s) for c in CASES for s in STAGES], folder

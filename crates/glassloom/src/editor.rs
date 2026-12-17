@@ -54,6 +54,7 @@ pub(crate) struct Editor {
 // must not consume undo slots, discard redo, or lose the original formatting.
 pub(crate) struct Composition {
     range: Range<usize>,
+    hide_cursor: bool,
     removed: String,
     before: Formats,
     anchor: usize,
@@ -114,6 +115,18 @@ impl Editor {
     ) {
         self.replace_styled(range, value, marking, relative, None);
     }
+    fn cursor_visible(&self) -> bool {
+        self.marked.as_ref().is_none_or(|mark| !mark.hide_cursor)
+    }
+
+    #[cfg(gpui_accesskit)]
+    pub(crate) fn hidden_preedit(&mut self, text: &str) {
+        self.replace(None, text, true, None);
+        if let Some(mark) = &mut self.marked {
+            mark.hide_cursor = true;
+        }
+    }
+
     pub(crate) fn marked_range(&self) -> Option<Range<usize>> {
         self.marked.as_ref().map(|mark| mark.range.clone())
     }
@@ -185,6 +198,7 @@ impl Editor {
         if marking && !value.is_empty() && self.marked.is_none() {
             self.marked = Some(Box::new(Composition {
                 range: target.clone(),
+                hide_cursor: false,
                 removed: self.text[target.clone()].to_owned(),
                 before: self.formats.clone(),
                 anchor: self.anchor,
@@ -229,6 +243,7 @@ impl Editor {
         self.text.replace_range(target, &value);
         if let Some(mark) = &mut self.marked {
             mark.range = start..end;
+            mark.hide_cursor = false;
             if !marking {
                 self.unmark();
             }
@@ -588,6 +603,7 @@ impl Editor {
         let head = self.display_index(self.head, masked);
         let trailing = self.trailing_edge();
         let marked = self.marked_range().map(|r| self.display_range(r, masked));
+        let show_cursor = active && self.cursor_visible();
         let preparing = layout.clone();
         #[cfg(gpui_accesskit)]
         let candidate_start = marked.as_ref().map_or(head, |r| r.start);
@@ -690,7 +706,7 @@ impl Editor {
                         }
                     }
                 }
-                if active && selection.is_empty() {
+                if show_cursor && selection.is_empty() {
                     draw(w, selection, 2., 15., rgb(0x007aff));
                 }
                 if let Some(marked) = marked {
@@ -767,6 +783,16 @@ macro_rules! impl_input {
                 cx: &mut Context<Self>,
             ) {
                 self.editor.replace(range, text, true, selection);
+                self.refresh(cx);
+            }
+            #[cfg(gpui_accesskit)]
+            fn set_preedit_with_hidden_cursor(
+                &mut self,
+                text: &str,
+                _: &mut Window,
+                cx: &mut Context<Self>,
+            ) {
+                self.editor.hidden_preedit(text);
                 self.refresh(cx);
             }
             #[cfg(not(gpui_accesskit))]

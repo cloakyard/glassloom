@@ -573,6 +573,7 @@ impl Document {
         let hint = prompt.clone();
         let selection = editor.selection();
         let marked = editor.marked_range();
+        let show_cursor = active && editor.cursor_visible();
         let head = editor.head;
         let trailing = editor.trailing_edge();
         let ink = editor.ink;
@@ -691,7 +692,7 @@ impl Document {
                         draw(w, &selection, 0., height, rgb(tint));
                     }
                     paint_row(&r.line, origin, metrics.line_height, w, cx);
-                    if active && selection.is_empty() && n == row {
+                    if show_cursor && selection.is_empty() && n == row {
                         draw(w, &selection, 1., (height - 2.).max(1.), rgb(0x007aff));
                     }
                     if let Some(mark) = marked.as_ref().filter(|m| intersects(m)) {

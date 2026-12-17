@@ -9,7 +9,7 @@ import time
 
 from edit_input import TRIALS, observe, select
 from atspi_fixture import Atspi, eventually
-from ime_fixture import committed, session
+from ime_fixture import committed, frame_after, session
 from pointer_fixture import fixture_pointer, visible_snapshot
 
 
@@ -68,6 +68,15 @@ def trial(name, label, y, start, end):
         row = observe(entry, name, stage, start, "🌊東京湾")
         if stage == "marked":
             visible_snapshot("wayland", rect, folder / f"{name}.png")
+            if name in ("title", "wrap"):
+                # Same text and logical position. Only the caret should change.
+                anchor = committed(folder)[-1]
+                for command, offset in (("hidden", -1), ("convert", 13)):
+                    with frame_after(folder, f'.preedit_string("🌊東京湾", {offset}, {offset})'):
+                        send(command)
+                    assert row == observe(entry, name, stage, start, "🌊東京湾")
+                    assert committed(folder)[-1] == anchor
+                    visible_snapshot("wayland", rect, folder / f"{name}-{command}.png")
         anchors = committed(folder)
         history.append(dict(row, rect=anchors[-1], commits=len(anchors)))
         (folder / "tree.json").write_text(json.dumps(history, indent=2, ensure_ascii=False) + "\n")
