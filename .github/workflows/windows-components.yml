@@ -8,6 +8,10 @@ on:
       - 'ports/windows/requirements.txt'
       - '.github/workflows/windows-components.yml'
       - 'ports/windows/components.py'
+      - 'ports/windows/waypoints.py'
+      - 'scripts/waypoints_replay.py'
+      - 'scripts/verify-waypoints.py'
+      - 'crates/glassloom/examples/waypoints.rs'
       - 'ports/windows/control_touch.py'
       - 'ports/windows/touch_checks.py'
       - 'ports/windows/touch_input.py'
@@ -112,7 +116,7 @@ jobs:
         shell: bash
         run: |
           ./scripts/prepare
-          cargo build --locked -p glassloom --features windows-glass --example collections --example adaptive --example paths --example splits --example switch --example menu --example calendar --example rows --example touch_targets --example touch_edit --example stepper --example slider
+          cargo build --locked -p glassloom --features windows-glass --example collections --example adaptive --example paths --example splits --example waypoints --example switch --example menu --example calendar --example rows --example touch_targets --example touch_edit --example stepper --example slider
       - name: Prepare the Windows recording
         shell: pwsh
         run: |
@@ -151,6 +155,12 @@ jobs:
         run: python ports/windows/components.py target/debug/examples target/components
       - name: Compare live UI Automation values and pixels with recorded SwiftUI studies
         run: python scripts/verify-windows-components.py --capture target/components
+      - name: Replay adaptive columns with Win32 touch, keyboard and UI Automation
+        if: ${{ !cancelled() }}
+        run: |
+          python ports/windows/waypoints.py target/debug/examples/waypoints.exe target/components/waypoints
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python scripts/verify-waypoints.py --windows target/components/waypoints
       - name: Check mixed text, arrow movement and right-to-left wrapping
         if: ${{ !cancelled() }}
         run: python scripts/compare-edit-direction target/debug/examples/touch_edit.exe target/components/direction.json
