@@ -1,8 +1,8 @@
 //! Publish text in logical order, with one direction per UI Automation run.
-use super::{Editor, Layout, Line, text_units::TextUnits};
+use super::{Editor, Layout, text_units::TextUnits};
 use crate::windows_access::{Node, NodeId, Role, fresh_id};
 use gpui::{
-    IntoElement, Styled, WindowsAccessNode, canvas,
+    Window, WindowsAccessNode,
     windows_accesskit::{Action, Rect, TextDirection, TextPosition, TextSelection},
 };
 use std::rc::Rc;
@@ -14,20 +14,7 @@ pub(crate) struct FieldText {
 }
 
 impl FieldText {
-    pub(crate) fn new(text: &str) -> Self {
-        let units = TextUnits::new(text);
-        Self {
-            ids: units.runs.iter().map(|_| fresh_id()).collect(),
-            text: text.to_owned(),
-            units,
-        }
-    }
-
-    pub(crate) fn matches(&self, text: &str) -> bool {
-        self.text == text
-    }
-
-    pub(crate) fn describe(&self, parent: &mut Node, editor: &Editor) {
+    fn describe(&self, parent: &mut Node, anchor: usize, head: usize, trailing: bool) {
         let position = |byte, trailing| {
             let (i, character_index) = self.units.position(byte, trailing);
             TextPosition {
@@ -35,14 +22,10 @@ impl FieldText {
                 character_index,
             }
         };
-        let trailing = editor.trailing_edge().is_some();
         parent.add_action(Action::SetTextSelection);
         parent.set_text_selection(TextSelection {
-            anchor: position(
-                editor.anchor,
-                editor.anchor > editor.head || (editor.anchor == editor.head && trailing),
-            ),
-            focus: position(editor.head, trailing),
+            anchor: position(anchor, anchor > head || (anchor == head && trailing)),
+            focus: position(head, trailing),
         });
     }
 
@@ -57,122 +40,98 @@ impl FieldText {
         }
     }
 
-    pub(crate) fn paint(self: Rc<Self>, parent: NodeId, layout: Layout) -> impl IntoElement {
-        canvas(
-            |_, _, _| (),
-            move |bounds, _, w, _| {
-                let bounds = bounds.intersect(&w.content_mask().bounds);
-                if bounds.is_empty() {
-                    return;
-                }
-                let painted = layout.borrow();
-                let geometry = painted.as_ref().and_then(|p| match &p.line {
-                    Line::Text(line) if line.text.as_ref() == self.text.as_str() => {
-                        Some((p.bounds, line.character_bounds(&self.units.offsets)))
-                    }
-                    _ => None,
+    fn paint(&self, parent: NodeId, w: &mut Window) {
+        for (i, run) in self.units.runs.iter().enumerate() {
+            let mut node = Node::new(Role::TextRun);
+            let offsets = &self.units.offsets[run.start..=run.end];
+            node.set_value(&self.text[offsets[0]..offsets[offsets.len() - 1]]);
+            node.set_character_lengths(
+                offsets
+                    .windows(2)
+                    .map(|p| (p[1] - p[0]) as u8)
+                    .collect::<Vec<_>>(),
+            );
+            node.set_word_lengths(self.units.word_lengths(&self.text, i));
+            node.set_text_direction(if run.rtl {
+                TextDirection::RightToLeft
+            } else {
+                TextDirection::LeftToRight
+            });
+            if i > 0 && !self.units.runs[i - 1].line_end {
+                node.set_previous_on_line(self.ids[i - 1]);
+            }
+            if !run.line_end {
+                node.set_next_on_line(self.ids[i + 1]);
+            }
+            if let Some(g) = &run.geometry {
+                node.set_bounds(Rect {
+                    x0: g.left,
+                    y0: g.top,
+                    x1: g.right,
+                    y1: g.bottom,
                 });
-                let scale = f64::from(w.scale_factor());
-                // UI Automation clients can truncate origin and width
-                // independently. Round the physical edges once, before
-                // taking differences, so adjacent letters share a pixel edge.
-                let px = |v: gpui::Pixels| (f64::from(f32::from(v)) * scale).round();
-                for (i, run) in self.units.runs.iter().enumerate() {
-                    let mut node = Node::new(Role::TextRun);
-                    let offsets = &self.units.offsets[run.start..=run.end];
-                    node.set_value(&self.text[offsets[0]..offsets[offsets.len() - 1]]);
-                    node.set_character_lengths(
-                        offsets
-                            .windows(2)
-                            .map(|p| (p[1] - p[0]) as u8)
-                            .collect::<Vec<_>>(),
-                    );
-                    node.set_word_lengths(self.units.word_lengths(&self.text, i));
-                    node.set_text_direction(if run.rtl {
-                        TextDirection::RightToLeft
-                    } else {
-                        TextDirection::LeftToRight
-                    });
-                    if i > 0 && !self.units.runs[i - 1].line_end {
-                        node.set_previous_on_line(self.ids[i - 1]);
-                    }
-                    if !run.line_end {
-                        node.set_next_on_line(self.ids[i + 1]);
-                    }
-                    if let Some((line, spans)) = &geometry {
-                        let x = |v: gpui::Pixels| {
-                            px((line.left() + v).clamp(bounds.left(), bounds.right()))
-                        };
-                        let span = &spans[run.start..run.end];
-                        let (left, right) = match (span.first(), span.last()) {
-                            (Some(a), Some(b)) if run.rtl => (x(b.start), x(a.end)),
-                            (Some(a), Some(b)) => (x(a.start), x(b.end)),
-                            _ => (x(gpui::px(0.)), x(gpui::px(0.))),
-                        };
-                        node.set_bounds(Rect {
-                            x0: left,
-                            y0: px(line.top().max(bounds.top())),
-                            x1: right,
-                            y1: px(line.bottom().min(bounds.bottom())),
-                        });
-                        node.set_character_positions(
-                            span.iter()
-                                .map(|s| {
-                                    (if run.rtl {
-                                        right - x(s.end)
-                                    } else {
-                                        x(s.start) - left
-                                    }) as f32
-                                })
-                                .collect::<Vec<_>>(),
-                        );
-                        node.set_character_widths(
-                            span.iter()
-                                .map(|s| (x(s.end) - x(s.start)) as f32)
-                                .collect::<Vec<_>>(),
-                        );
-                    }
-                    w.paint_windows_accessibility(WindowsAccessNode {
-                        id: self.ids[i],
-                        parent: Some(parent),
-                        node: Rc::new(node),
-                        focus: None,
-                        action: Rc::new(|_| {}),
-                    });
-                }
-            },
-        )
-        .absolute()
-        .inset_0()
-        .size_full()
+                node.set_character_positions(g.positions.clone());
+                node.set_character_widths(g.widths.clone());
+            }
+            w.paint_windows_accessibility(WindowsAccessNode {
+                id: self.ids[i],
+                parent: Some(parent),
+                node: Rc::new(node),
+                focus: None,
+                action: Rc::new(|_| {}),
+            });
+        }
     }
 }
 
 impl Editor {
-    /// Publish only the unmasked run. The caller owns the control's role, name and focus.
     pub(crate) fn describe_windows_text(
-        &mut self,
-        parent: &mut Node,
+        &self,
+        mut parent: Node,
         id: NodeId,
         layout: Layout,
-    ) -> impl IntoElement + use<> {
-        if self
-            .windows_text
-            .as_ref()
-            .is_none_or(|t| !t.matches(&self.text))
-        {
-            self.windows_text = Some(Rc::new(FieldText::new(&self.text)));
+        masked: bool,
+    ) -> impl FnOnce(&mut Window) -> Node + use<> {
+        let text = (!masked).then(|| self.text.clone());
+        let document = self.document.clone();
+        let current = self.windows_text.clone();
+        let (anchor, head) = (self.anchor, self.head);
+        let trailing = self.trailing_edge().is_some();
+        move |w| {
+            let Some(text) = text else { return parent };
+            let units = TextUnits::for_layout(&text, &layout, document.as_ref(), w.scale_factor());
+            // Keep node IDs for scroll/selection changes. Retire them when
+            // reflow changes what an index in that run would refer to.
+            let previous = current.take();
+            let ids = match previous {
+                Some(old)
+                    if old.text == text
+                        && old
+                            .units
+                            .runs
+                            .iter()
+                            .map(|r| (r.start, r.end))
+                            .eq(units.runs.iter().map(|r| (r.start, r.end))) =>
+                {
+                    old.ids
+                }
+                _ => units.runs.iter().map(|_| fresh_id()).collect(),
+            };
+            let field = FieldText { ids, text, units };
+            parent.set_value(field.text.clone());
+            parent.add_action(Action::SetValue);
+            field.describe(&mut parent, anchor, head, trailing);
+            field.paint(id, w);
+            current.replace(Some(field));
+            parent
         }
-        let run = self.windows_text.as_ref().unwrap();
-        run.describe(parent, self);
-        parent.set_value(self.text.clone());
-        parent.add_action(Action::SetValue);
-        run.clone().paint(id, layout)
     }
 
     pub(crate) fn select_windows_text(&mut self, range: TextSelection) -> bool {
-        self.windows_text
-            .clone()
+        let current = self.windows_text.clone();
+        current
+            .borrow()
+            .as_ref()
             .is_some_and(|run| run.apply(self, range))
     }
 

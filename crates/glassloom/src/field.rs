@@ -623,17 +623,12 @@ where
             node.set_label(self.prompt.to_string());
             node.add_action(Action::Focus);
             let id = node_id(&self.focus, w, cx);
-            let mut field = field;
-            if !M {
-                field = field.child(self.editor.describe_windows_text(
-                    &mut node,
-                    id,
-                    self.layout.clone(),
-                ));
-            }
+            let node = self
+                .editor
+                .describe_windows_text(node, id, self.layout.clone(), M);
             let owner = cx.weak_entity();
             let handle = self.focus.clone();
-            field.child(control(
+            field.child(control_with_node(
                 Some(id),
                 None,
                 node,
@@ -672,14 +667,18 @@ where
             .aria_placeholder(self.prompt.clone())
             .when(!M && w.is_a11y_active(), |field| {
                 let owner = cx.weak_entity();
-                self.editor
-                    .accessible(field, move |text, anchor, head, cx| {
+                self.editor.accessible(
+                    field,
+                    self.layout.clone(),
+                    w.scale_factor(),
+                    move |text, anchor, head, cx| {
                         let _ = owner.update(cx, |field, cx| {
                             if field.editor.apply_selection(text, anchor, head) {
                                 field.refresh(cx);
                             }
                         });
-                    })
+                    },
+                )
             });
         field
     }

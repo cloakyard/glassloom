@@ -5,6 +5,8 @@ use super::*;
 use gpui::{TextRun, Window};
 mod wrap;
 
+pub(super) const NEWLINE_WIDTH: Pixels = px(5.);
+
 /// Layout shared by text shaping, caret movement, hit testing and input-method geometry.
 /// Insets are measured from the outer field edge. Use the desktop preset for a
 /// rectangular 14 pt editor, or the default for a padded glass writing surface.
@@ -262,6 +264,27 @@ impl View {
 }
 
 impl Document {
+    #[cfg(any(gpui_accesskit, target_os = "windows", test))]
+    pub(super) fn access_rows(
+        &self,
+        text: &str,
+        mut visit: impl FnMut(super::text_units::Row<'_>),
+    ) {
+        let v = self.0.borrow();
+        if v.text.as_ref() != text || v.bounds.is_empty() {
+            return;
+        }
+        for (n, row) in v.rows.iter().enumerate() {
+            visit(super::text_units::Row {
+                bytes: row.range.clone(),
+                line: &row.line,
+                origin: v.origin(n),
+                height: v.metrics.line_height,
+                clip: v.bounds,
+            });
+        }
+    }
+
     /// Return a real painted endpoint. The clamped IME cursor is unsuitable
     /// here because a selection can extend far past either viewport edge.
     pub(super) fn endpoint(&self, byte: usize, end: bool) -> Option<(Point<Pixels>, Pixels)> {
@@ -508,6 +531,7 @@ impl Document {
         owner: Entity<T>,
     ) -> impl IntoElement + use<T> {
         let state = self.0.clone();
+        let preparing = state.clone();
         let handle = focus.clone();
         let text: SharedString = editor.text.clone().into();
         let hint = prompt.clone();
@@ -518,11 +542,11 @@ impl Document {
         let ink = editor.ink;
         let formats = editor.formats.clone();
         canvas(
-            |_, _, _| (),
-            move |bounds, _, w, cx| {
-                w.handle_input(&handle, ElementInputHandler::new(bounds, owner), cx);
+            // Synthetic accessibility children are requested between prepaint
+            // and paint. Finalize wrapping and scroll exactly once for both.
+            move |bounds, w, _| {
                 if bounds.is_empty() {
-                    return;
+                    return None;
                 }
                 let dark = matches!(
                     w.appearance(),
@@ -541,7 +565,7 @@ impl Document {
                     run.font.family = resolved.family;
                 }
                 run.color = color.into();
-                let mut v = state.borrow_mut();
+                let mut v = preparing.borrow_mut();
                 let reflow = v.metrics != metrics
                     || v.bounds.size.width != bounds.size.width
                     || v.text != text
@@ -565,6 +589,14 @@ impl Document {
                         .min(top)
                         .clamp(px(0.), v.limit());
                 }
+                Some((run, color, dark))
+            },
+            move |bounds, prepared, w, cx| {
+                w.handle_input(&handle, ElementInputHandler::new(bounds, owner), cx);
+                let Some((mut run, color, dark)) = prepared else {
+                    return;
+                };
+                let mut v = state.borrow_mut();
                 if v.text.is_empty() && !hint.is_empty() {
                     run.len = hint.len();
                     run.color.a *= 0.52;
@@ -600,7 +632,7 @@ impl Document {
                             w.paint_quad(fill(
                                 Bounds::new(
                                     origin + point(r.x(r.range.end), px(y)),
-                                    size(px(5.), px(h)),
+                                    size(NEWLINE_WIDTH, px(h)),
                                 ),
                                 color,
                             ));

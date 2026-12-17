@@ -35,7 +35,7 @@ pub(crate) struct Editor {
     pub(crate) ink: Option<gpui::Rgba>,
     pub(crate) formats: Formats,
     #[cfg(target_os = "windows")]
-    windows_text: Option<Rc<windows_text::FieldText>>,
+    windows_text: Rc<RefCell<Option<windows_text::FieldText>>>,
     pub(crate) text: String,
     pub(crate) anchor: usize,
     pub(crate) head: usize,
@@ -486,9 +486,11 @@ impl Editor {
         let head = self.display_index(self.head, masked);
         let trailing = self.trailing_edge();
         let marked = self.marked.clone().map(|r| self.display_range(r, masked));
+        let preparing = layout.clone();
+        #[cfg(gpui_accesskit)]
+        let candidate_start = marked.as_ref().map_or(head, |r| r.start);
         canvas(
-            |_, _, _| (),
-            move |bounds, _, w, cx| {
+            move |bounds, w, _| {
                 let night = matches!(
                     w.appearance(),
                     WindowAppearance::Dark | WindowAppearance::VibrantDark
@@ -517,10 +519,38 @@ impl Editor {
                 let scroll = if empty {
                     px(0.)
                 } else {
-                    line.scroll_offset(&layout, head, bounds.size.width, trailing == Some(head))
+                    line.scroll_offset(&preparing, head, bounds.size.width, trailing == Some(head))
                 };
                 let origin = bounds.origin - point(scroll, px(0.));
                 let adjusted = Bounds::new(origin, bounds.size);
+                // GPUI on Linux anchors a single-line composition at the start
+                // of its mark. The other pinned backends use the selection head.
+                #[cfg(gpui_accesskit)]
+                let index = candidate_start;
+                #[cfg(not(gpui_accesskit))]
+                let index = head;
+                let candidate = if active {
+                    line.input_bounds(origin, bounds, index..index, trailing)
+                } else {
+                    None
+                };
+                let previous = preparing.replace(Some(PaintedLine {
+                    bounds: adjusted,
+                    viewport: bounds,
+                    head,
+                    line,
+                    candidate,
+                }));
+                let invalidate =
+                    candidate.is_some() && previous.and_then(|p| p.candidate) != candidate;
+                (night, text, invalidate)
+            },
+            move |bounds, (night, text, invalidate), w, cx| {
+                let painted = layout.borrow();
+                let Some(p) = painted.as_ref() else { return };
+                let line = &p.line;
+                let origin = p.bounds.origin;
+                let scroll = p.offset();
                 w.handle_input(&focus_handle, ElementInputHandler::new(bounds, owner), cx);
                 let draw = |w: &mut gpui::Window, range, y, h, color: gpui::Rgba| {
                     for span in line.segments(range, trailing).spans() {
@@ -540,7 +570,7 @@ impl Editor {
                         rgb(if night { 0x476288 } else { 0xbad6fb }),
                     );
                 }
-                match &line {
+                match line {
                     Line::Text(line) => {
                         #[cfg(gpui_accesskit)]
                         let _ = line.paint(origin, px(19.), gpui::TextAlign::Left, None, w, cx);
@@ -562,30 +592,11 @@ impl Editor {
                 if active && selection.is_empty() {
                     draw(w, selection, 2., 15., rgb(0x007aff));
                 }
-                // GPUI on Linux anchors a single-line composition at the start
-                // of its mark. The other pinned backends use the selection head.
-                #[cfg(gpui_accesskit)]
-                let index = marked.as_ref().map_or(head, |r| r.start);
-                #[cfg(not(gpui_accesskit))]
-                let index = head;
-                let candidate = if active {
-                    line.input_bounds(origin, bounds, index..index, trailing)
-                } else {
-                    None
-                };
                 if let Some(marked) = marked {
                     draw(w, marked, 18., 1., text);
                 }
-                let previous = layout.replace(Some(PaintedLine {
-                    bounds: adjusted,
-                    viewport: bounds,
-                    head,
-                    line,
-                    candidate,
-                }));
-                // A native edit can query the previous frame. Publish the new
-                // position once after shaping, including a resize without a key.
-                if candidate.is_some() && previous.and_then(|p| p.candidate) != candidate {
+                drop(painted);
+                if invalidate {
                     w.invalidate_character_coordinates();
                 }
             },

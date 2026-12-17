@@ -601,11 +601,11 @@ impl GlassSearch {
             node.set_label(self.prompt.as_ref());
             node.add_action(Action::Focus);
             let id = node_id(&self.focus, w, cx);
-            let run = self
+            let node = self
                 .editor
-                .describe_windows_text(&mut node, id, self.layout.clone());
+                .describe_windows_text(node, id, self.layout.clone(), false);
             let owner = cx.weak_entity();
-            field.child(run).child(control(
+            field.child(control_with_node(
                 Some(id),
                 None,
                 node,
@@ -638,15 +638,19 @@ impl GlassSearch {
             .aria_label(self.prompt.clone())
             .when(w.is_a11y_active(), |field| {
                 let owner = cx.weak_entity();
-                self.editor
-                    .accessible(field, move |text, anchor, head, cx| {
+                self.editor.accessible(
+                    field,
+                    self.layout.clone(),
+                    w.scale_factor(),
+                    move |text, anchor, head, cx| {
                         let _ = owner.update(cx, |search, cx| {
                             if search.editor.apply_selection(text, anchor, head) {
                                 search.contact.interrupt();
                                 cx.notify();
                             }
                         });
-                    })
+                    },
+                )
             })
             .aria_expanded(!self.options.is_empty());
         let mut view = div()

@@ -1,13 +1,35 @@
 //! Convert the editor's byte offsets into selectable AccessKit characters.
-use unicode_bidi::ParagraphBidiInfo;
-#[cfg(any(target_os = "windows", test))]
+use super::{Document, Layout, Line, TextLine};
+use gpui::{Bounds, Pixels, Point, px};
+use std::ops::Range;
+use unicode_bidi::{Level, ParagraphBidiInfo};
 use unicode_segmentation::UnicodeSegmentation;
+
+pub(super) struct Row<'a> {
+    pub bytes: Range<usize>,
+    pub line: &'a TextLine,
+    pub origin: Point<Pixels>,
+    pub height: Pixels,
+    pub clip: Bounds<Pixels>,
+}
+
+/// Physical edges relative to the window. Distances in a run are
+/// measured from its leading edge, including for right-to-left text.
+pub(super) struct Geometry {
+    pub left: f64,
+    pub top: f64,
+    pub right: f64,
+    pub bottom: f64,
+    pub positions: Vec<f32>,
+    pub widths: Vec<f32>,
+}
 
 pub(super) struct Run {
     pub start: usize,
     pub end: usize,
     pub rtl: bool,
     pub line_end: bool,
+    pub geometry: Option<Geometry>,
 }
 
 pub(super) struct TextUnits {
@@ -17,18 +39,15 @@ pub(super) struct TextUnits {
 
 impl TextUnits {
     #[cfg(any(gpui_accesskit, test))]
-    pub(super) fn scalars(text: &str) -> Self {
-        let offsets = text
-            .char_indices()
+    fn scalar_offsets(text: &str) -> Vec<usize> {
+        text.char_indices()
             .map(|(i, _)| i)
             .chain([text.len()])
-            .collect();
-        // AccessKit stores word starts in one byte on Linux.
-        Self::split(text, offsets, u8::MAX as usize)
+            .collect()
     }
 
     #[cfg(any(target_os = "windows", test))]
-    pub(super) fn new(text: &str) -> Self {
+    fn cluster_offsets(text: &str) -> Vec<usize> {
         let mut offsets = Vec::new();
         for (start, cluster) in text.grapheme_indices(true) {
             // AccessKit stores the UTF-8 length of each selectable unit in one byte.
@@ -39,49 +58,161 @@ impl TextUnits {
             }
         }
         offsets.push(text.len());
-        Self::split(text, offsets, usize::MAX)
+        offsets
     }
 
-    // Publish logical order to accessibility clients. Each run has one
-    // embedding level, so character distances increase in reading order.
-    fn split(text: &str, offsets: Vec<usize>, limit: usize) -> Self {
-        let mut runs = Vec::new();
-        let mut start = 0;
-        let mut base = 0;
-        for paragraph in text.split_inclusive('\n') {
-            let levels = (!paragraph.is_ascii()).then(|| {
-                ParagraphBidiInfo::new(paragraph, None).reordered_levels(0..paragraph.len())
-            });
-            let level = |unit: usize| {
-                levels
-                    .as_ref()
-                    .map_or(0, |l| l[offsets[unit] - base].number())
-            };
-            let mut end = start;
-            while offsets[end] < base + paragraph.len() {
-                end += 1;
-                let line_end = offsets[end] == base + paragraph.len();
-                if line_end || end - start == limit || level(end) != level(start) {
-                    runs.push(Run {
-                        start,
-                        end,
-                        rtl: level(start) % 2 == 1,
-                        line_end,
-                    });
-                    start = end;
-                }
+    #[cfg(test)]
+    pub(super) fn scalars(text: &str) -> Self {
+        Self::build(text, Self::scalar_offsets(text), 255, None, None, 1.)
+    }
+
+    #[cfg(test)]
+    pub(super) fn new(text: &str) -> Self {
+        Self::build(
+            text,
+            Self::cluster_offsets(text),
+            usize::MAX,
+            None,
+            None,
+            1.,
+        )
+    }
+
+    #[cfg(any(gpui_accesskit, target_os = "windows"))]
+    pub(super) fn for_layout(
+        text: &str,
+        layout: &Layout,
+        document: Option<&Document>,
+        scale: f32,
+    ) -> Self {
+        // AT-SPI addresses Unicode scalars and stores word starts in a byte.
+        #[cfg(gpui_accesskit)]
+        let (offsets, limit) = (Self::scalar_offsets(text), 255);
+        #[cfg(target_os = "windows")]
+        let (offsets, limit) = (Self::cluster_offsets(text), usize::MAX);
+        Self::build(text, offsets, limit, Some(layout), document, scale)
+    }
+
+    fn build(
+        text: &str,
+        offsets: Vec<usize>,
+        limit: usize,
+        layout: Option<&Layout>,
+        document: Option<&Document>,
+        scale: f32,
+    ) -> Self {
+        let mut units = Self {
+            offsets,
+            runs: Vec::new(),
+        };
+        if let Some(doc) = document {
+            doc.access_rows(text, |row| units.add_row(text, row, limit, scale));
+        } else if let Some(layout) = layout
+            && let Some(p) = layout.borrow().as_ref()
+            && let Line::Text(line) = &p.line
+            && line.text.as_ref() == text
+            && !p.viewport.is_empty()
+        {
+            units.add_row(
+                text,
+                Row {
+                    bytes: 0..text.len(),
+                    line,
+                    origin: p.bounds.origin,
+                    height: p.bounds.size.height,
+                    clip: p.viewport,
+                },
+                limit,
+                scale,
+            );
+        }
+        // An empty field may paint a placeholder. Never publish its glyphs.
+        if units.runs.is_empty() {
+            let mut base = 0;
+            for part in text.split_inclusive('\n') {
+                units.split_row(text, base..base + part.len(), limit, None);
+                base += part.len();
             }
-            base += paragraph.len();
+            if text.is_empty() || text.ends_with('\n') {
+                units.split_row(text, base..base, limit, None);
+            }
         }
-        if runs.is_empty() {
-            runs.push(Run {
-                start: 0,
-                end: 0,
-                rtl: false,
-                line_end: true,
-            });
+        units
+    }
+
+    // Keep logical offsets even when the row starts with a shaping-only mark.
+    fn add_row(&mut self, text: &str, row: Row<'_>, limit: usize, scale: f32) {
+        let first = self.runs.len();
+        let start = self.runs.last().map_or(0, |r| r.end);
+        let newline = text.as_bytes().get(row.bytes.end) == Some(&b'\n');
+        let end = row.bytes.end + usize::from(newline);
+        let base = if row.line.base_rtl {
+            Level::rtl()
+        } else {
+            Level::ltr()
+        };
+        self.split_row(text, row.bytes.start..end, limit, Some(base));
+        let last = self.runs.last().unwrap().end;
+        let offsets = &self.offsets[start..=last];
+        let mut spans = Vec::with_capacity(last - start);
+        // A combining sequence is one painted cell even if a platform
+        // addresses each scalar separately.
+        let body = &text[row.bytes.clone()];
+        let stops: Vec<_> = body
+            .grapheme_indices(true)
+            .map(|(i, _)| i)
+            .chain([body.len()])
+            .collect();
+        let cells = row.line.character_bounds(&stops);
+        for (pair, cell) in stops.windows(2).zip(cells) {
+            while spans.len() < last - start && offsets[spans.len()] < row.bytes.start + pair[1] {
+                spans.push(cell.clone());
+            }
         }
-        Self { offsets, runs }
+        if newline {
+            let x = row.line.x_for_index(body.len());
+            spans.push(x..x + super::document::NEWLINE_WIDTH);
+        }
+        for run in &mut self.runs[first..] {
+            run.geometry = Some(Geometry::new(
+                &row,
+                &spans[run.start - start..run.end - start],
+                run.rtl,
+                scale,
+            ));
+        }
+    }
+
+    fn split_row(&mut self, text: &str, bytes: Range<usize>, limit: usize, base: Option<Level>) {
+        let part = &text[bytes.clone()];
+        let levels = (!part.is_ascii() || base.is_some_and(|l| l.is_rtl()))
+            .then(|| ParagraphBidiInfo::new(part, base).reordered_levels(0..part.len()));
+        let level = |i: usize| {
+            levels
+                .as_ref()
+                .map_or(0, |l| l[self.offsets[i] - bytes.start].number())
+        };
+        let mut start = self.runs.last().map_or(0, |r| r.end);
+        let mut end = start;
+        loop {
+            if self.offsets[end] < bytes.end {
+                end += 1;
+            }
+            let line_end = self.offsets[end] == bytes.end;
+            if line_end || end - start == limit || level(end) != level(start) {
+                self.runs.push(Run {
+                    start,
+                    end,
+                    line_end,
+                    rtl: start != end && level(start) % 2 == 1,
+                    geometry: None,
+                });
+                start = end;
+            }
+            if line_end {
+                break;
+            }
+        }
     }
 
     pub(super) fn position(&self, byte: usize, trailing: bool) -> (usize, usize) {
@@ -122,6 +253,38 @@ impl TextUnits {
             words.push(length);
         }
         words
+    }
+}
+
+impl Geometry {
+    fn new(row: &Row<'_>, spans: &[Range<Pixels>], rtl: bool, scale: f32) -> Self {
+        // Round physical edges once. Rounding width independently leaves gaps
+        // between adjacent glyphs in UI Automation at fractional scales.
+        let physical = |v: Pixels| (f64::from(f32::from(v)) * f64::from(scale)).round();
+        let x = |v: Pixels| physical((row.origin.x + v).clamp(row.clip.left(), row.clip.right()));
+        let y = |v: Pixels| physical(v.clamp(row.clip.top(), row.clip.bottom()));
+        let left = x(spans.iter().map(|s| s.start).min().unwrap_or(px(0.)));
+        let right = x(spans.iter().map(|s| s.end).max().unwrap_or(px(0.)));
+        Self {
+            left,
+            right,
+            top: y(row.origin.y),
+            bottom: y(row.origin.y + row.height),
+            positions: spans
+                .iter()
+                .map(|s| {
+                    if rtl {
+                        (right - x(s.end)) as f32
+                    } else {
+                        (x(s.start) - left) as f32
+                    }
+                })
+                .collect(),
+            widths: spans
+                .iter()
+                .map(|s| (x(s.end) - x(s.start)) as f32)
+                .collect(),
+        }
     }
 }
 

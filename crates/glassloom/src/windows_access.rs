@@ -22,6 +22,18 @@ pub(crate) fn control(
     focus: Option<FocusHandle>,
     action: impl Fn(ActionRequest, &mut Window, &mut App) + 'static,
 ) -> impl IntoElement {
+    control_with_node(id, parent, move |_| node, focus, action)
+}
+
+/// Build text nodes after layout so parent selection and child bounds
+/// refer to the same wrapped lines, even on the first frame or a resize.
+pub(crate) fn control_with_node(
+    id: Option<NodeId>,
+    parent: Option<NodeId>,
+    build: impl FnOnce(&mut Window) -> Node + 'static,
+    focus: Option<FocusHandle>,
+    action: impl Fn(ActionRequest, &mut Window, &mut App) + 'static,
+) -> impl IntoElement {
     canvas(
         |_, _, _| (),
         move |bounds, _, w, cx| {
@@ -31,7 +43,7 @@ pub(crate) fn control(
             }
             let scale = f64::from(w.scale_factor());
             let coord = |v: gpui::Pixels| f64::from(f32::from(v)) * scale;
-            let mut node = node;
+            let mut node = build(w);
             node.set_bounds(gpui::windows_accesskit::Rect {
                 x0: coord(bounds.left()),
                 y0: coord(bounds.top()),
