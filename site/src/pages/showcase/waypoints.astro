@@ -44,7 +44,9 @@ const journals = [
               <span class="book" style={{background:color}} aria-hidden="true"></span>{name}
             </button>)}
         </nav>
-        <section data-gl-column="content" aria-labelledby="journal">
+        <!-- Keep landmark names stable. Some readers cache a previous journal
+             or note when its heading changes in the same action as focus. -->
+        <section data-gl-column="content" aria-label="Pages">
           <h2 id="journal"></h2>
           {journals.map(({entries},i) =>
             <div data-index={i}>
@@ -54,7 +56,7 @@ const journals = [
                 </button>)}
             </div>)}
         </section>
-        <section data-gl-column="detail" aria-labelledby="title">
+        <section data-gl-column="detail" aria-label="Note">
           <svg viewBox="0 0 520 175" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <defs>
               <linearGradient id="sky" x2="0" y2="1"><stop stop-color="var(--sky)"/><stop offset="1" stop-color="#ffdbac"/></linearGradient>

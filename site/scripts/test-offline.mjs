@@ -21,13 +21,16 @@ async function exercise(page,name,live) {
   case "waypoints": {
     await tap('[data-book="1"]');
     assert(await el('[data-index="1"] [data-page="0"]').evaluate(el => el === document.activeElement));
+    const pages = page.getByRole("region", {name:"Pages",exact:true});
+    assert.equal(await pages.getByRole("heading").innerText(),"Highlands");
     await tap('[data-index="1"] [data-page="2"]');
-    assert.equal(await el("#title").textContent(),"Last light");
+    const note = page.getByRole("region", {name:"Note",exact:true});
+    assert.equal(await note.getByRole("heading").innerText(),"Last light");
     await el("#draft").fill("Return before dusk");
     await tap('[data-to="sidebar"]');
     await tap('[data-book="0"]');
     await tap('[data-index="0"] [data-page="0"]');
-    assert.equal(await el("#title").textContent(),"Low tide");
+    assert.equal(await note.getByRole("heading").innerText(),"Low tide");
     await tap("#mirror");
     await tap('[data-to="sidebar"]');
     await tap('[data-book="1"]');
