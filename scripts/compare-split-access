@@ -61,7 +61,32 @@ INSPECTOR = [
     step("unmirror", "r", (219,), PANEL),
     step("move-again", "left", (227,), PANEL),
 ]
-CASES = {"splits": NESTED, "scroll_bars": INSPECTOR}
+JOURNALS, PAGES = "Resize journals", "Resize pages"
+BACK = "Pages for Juniper pass"
+NAVIGATION = [
+    step("wide", "initial", (181, 239)),
+    step("sidebar", "focus", (181, 239), JOURNALS, JOURNALS),
+    step("widen", "set", (205, 239), JOURNALS, JOURNALS, 205),
+    step("content", "focus", (205, 239), PAGES, PAGES),
+    step("increment", "inc", (205, 247), PAGES, PAGES),
+    step("compact", "resize", (), "Coast", value=320),
+    step("pages", "2", (), "Low tide"),
+    step("note", "3", (), "Pages for Low tide"),
+    step("back", "1", (), "Coast"),
+    step("journal", "open", (), "Blue hour", "Highlands"),
+    step("entry", "open", (), BACK, "Juniper pass"),
+    step("pair", "resize", (239,), BACK, value=480),
+    step("pair-focus", "focus", (239,), PAGES, PAGES),
+    step("pair-edit", "dec", (231,), PAGES, PAGES),
+    step("detail", "resize", (), BACK, value=320),
+    step("restored", "resize", (205, 231), BACK, value=840),
+    step("refocus", "focus", (205, 231), JOURNALS, JOURNALS),
+    step("mirrored", "r", (205, 231), JOURNALS),
+    step("physical-left", "left", (213, 231), JOURNALS),
+    step("reset", "0", (181, 239), JOURNALS),
+    step("fresh", "left", (189, 239), JOURNALS),
+]
+CASES = {"splits": NESTED, "scroll_bars": INSPECTOR, "waypoints": NAVIGATION}
 
 
 def verify(example, rows):
@@ -70,17 +95,22 @@ def verify(example, rows):
         raise ValueError((example, "unexpected sequence"))
     previous = {}
     mirrored = False
+    width = 840 if example == "waypoints" else 720
     for (operation, expected, focus), row in zip(cases, rows):
         if operation["action"] == "r":
             mirrored = not mirrored
+        if operation["action"] == "resize":
+            width = operation["value"]
         controls = row["controls"]
-        labels = (COLUMN, ROW) if example == "splits" else ((PANEL,) if expected else ())
+        if example == "waypoints":
+            labels = (JOURNALS, PAGES)[2-len(expected):]
+        else:
+            labels = (COLUMN, ROW) if example == "splits" else ((PANEL,) if expected else ())
         if set(controls) != set(labels):
             raise ValueError(("splitter names", row))
         focused = [k for k in labels if controls[k]["AXFocused"]]
         if focused != ([focus] if focus in labels else []) or (focus and row["focused"] != focus):
             raise ValueError(("focus", row))
-        width = 360 if row["step"] == "constrained" else 720
         if row["windowWidth"] != width:
             raise ValueError(("window width", row))
         changes = [(event["target"], event["event"]) for event in row["events"]]
@@ -88,7 +118,11 @@ def verify(example, rows):
             raise ValueError(("focus notification", row))
         for label, value in zip(labels, expected):
             item = controls[label]
-            low, high = {COLUMN: (100, 539), ROW: (100, 419), PANEL: (164, min(280, width-161))}[label]
+            origin = expected[0]+1 if label == PAGES and JOURNALS in labels else 0
+            low, high = {
+                COLUMN: (100, 539), ROW: (100, 419), PANEL: (164, min(280, width-161)),
+                JOURNALS: (159, width-212-240-1), PAGES: (211, width-origin-240-1),
+            }[label]
             if (item["AXValue"], item["AXMinValue"], item["AXMaxValue"]) != (value, low, high):
                 raise ValueError(("range", label, value, row))
             if not (item["AXEnabled"] and item["writable"] and
@@ -101,7 +135,10 @@ def verify(example, rows):
             x, y, w, h = item["rect"]
             # The seven-point strip starts four points before the next
             # pane, which follows a one-point rule. AX snaps to pixels.
-            if label == ROW:
+            if label in (JOURNALS, PAGES):
+                offset = width-origin-value-4 if mirrored else origin+value-3
+                desired = (offset, row["windowHeight"]-380, 7, 380)
+            elif label == ROW:
                 outer = controls[COLUMN]["rect"]
                 desired = (0 if mirrored else expected[0]+1, outer[1]+value-3, width-expected[0]-1, 7)
             else:
@@ -118,17 +155,23 @@ def verify(example, rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check-recorded", action="store_true")
+    parser.add_argument("--capture", type=Path, help="regrade a downloaded split-access artifact")
     args = parser.parse_args()
+    capture = args.capture.resolve() if args.capture else None
     os.chdir(ROOT)
-    if args.check_recorded:
+    if args.check_recorded or capture:
         for name in CASES:
-            verify(name, json.loads((ARCHIVE / f"{name}.json").read_text()))
+            path = (capture or ARCHIVE) / f"{name}.json"
+            if not capture and name == "waypoints" and not path.exists():
+                print("Waypoints has no archived macOS recording yet")
+                continue
+            verify(name, json.loads(path.read_text()))
         return
     out = ROOT / "target/split-access"
     out.mkdir(parents=True, exist_ok=True)
     subprocess.run(["scripts/prepare"], check=True)
     subprocess.run(["cargo", "build", "--locked", "-p", "glassloom", "--example", "splits",
-                    "--example", "scroll_bars"], check=True)
+                    "--example", "scroll_bars", "--example", "waypoints"], check=True)
     with tempfile.TemporaryDirectory() as scratch:
         client = Path(scratch) / "split-ax"
         subprocess.run(["xcrun", "swiftc", "reference/interaction/SplitAX.swift", "-o", client], check=True)

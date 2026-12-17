@@ -22,6 +22,7 @@ on:
       - 'crates/glassloom/examples/rows/**'
       - 'reference/interaction/menu-touch.json'
       - 'crates/glassloom/examples/switch.rs'
+      - 'crates/glassloom/examples/waypoints.rs'
       - 'crates/glassloom/examples/scroll_bars.rs'
       - 'crates/glassloom/examples/scroll_bars/**'
       - 'scripts/compare-split-access'
@@ -80,7 +81,7 @@ jobs:
         env:
           GLASSLOOM_RUNNER_ENVIRONMENT: ${{ runner.environment }}
         run: scripts/compare-edit-pinyin
-      - name: Drive nested dividers and the inspector from a separate accessibility client
+      - name: Drive navigation, nested dividers and the inspector from a separate accessibility client
         if: ${{ !cancelled() }}
         run: scripts/compare-split-access
       - name: Check mixed text, arrow movement and right-to-left wrapping

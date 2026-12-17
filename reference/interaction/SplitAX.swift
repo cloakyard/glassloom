@@ -105,7 +105,8 @@ func replay() throws {
                                                 Unmanaged.passUnretained(events).toOpaque())
         try require(status == .success, "Cannot subscribe to " + event)
     }
-    let keys: [String: CGKeyCode] = ["left": 123, "right": 124, "up": 126, "down": 125, "r": 15, "escape": 53]
+    let keys: [String: CGKeyCode] = ["left": 123, "right": 124, "up": 126, "down": 125, "r": 15, "escape": 53,
+                                    "1": 18, "2": 19, "3": 20, "0": 29]
     var retained = [String: AXUIElement]()
     var history = [[String: Any]]()
     pause(0.4)
@@ -164,7 +165,7 @@ func replay() throws {
             return ["event": type, "target": label(node)]
         }
         let row: [String: Any] = ["step": step.step, "controls": controls, "focused": focus,
-                                  "events": changes, "windowWidth": bounds.width]
+                                  "events": changes, "windowWidth": bounds.width, "windowHeight": bounds.height]
         history.append(row)
         print(step.step, "splitters", controls.keys.sorted(), "focus", focus, "events", changes)
         try JSONSerialization.data(withJSONObject: history, options: [.prettyPrinted, .sortedKeys]).write(to: output)
