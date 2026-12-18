@@ -95,7 +95,11 @@ def check_candidate(candidate, release, pending):
     # The workspace may have changed since packaging. Never trust an earlier
     # archives/ directory or a stale dry run in the workspace's target/.
     with tempfile.TemporaryDirectory() as target:
-        subprocess.run([*command, "--dry-run", "--target-dir", target], cwd=work, check=True)
+        # Cargo stages tmp-registry in build.build-dir, which can be shared
+        # across workspaces even with --target-dir. Isolate both locations
+        # for this subprocess without changing the caller's Cargo settings.
+        env = dict(os.environ, CARGO_BUILD_BUILD_DIR=target, CARGO_TARGET_DIR=target)
+        subprocess.run([*command, "--dry-run", "--target-dir", target], cwd=work, check=True, env=env)
         registry = Path(target) / "package/tmp-registry"
         files = {path.name: path for path in registry.glob("*.crate")}
         if files.keys() != expected.keys():
