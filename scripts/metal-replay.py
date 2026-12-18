@@ -165,6 +165,14 @@ def compare_regions(metal, output):
             run(label, source, lenses, repeats=13)
             assert batches[label]["passes"] == cols, label
             assert report[label]["copied_pixels"] < report[label]["full_pixels"] / 3
+    # Exercise the maximum mip used by an active lens, including a
+    # fractional edge location and an odd viewport with only level zero.
+    for w, h, scale, strength in [(1920, 1080, 1, .5), (1920, 1080, 2, 0.), (959, 719, 1.5, 0.)]:
+        label = f"shallow-{w}x{h}-{scale}x"
+        lenses = [lens_parameters(w, y, strength, cx=x, dark=False, scale=scale, continuous=(48, 48, 24))
+                  for x, y in [(w / 2 + .5, h / 2 + .25), (w - 32.5, h - 24.25)]]
+        run(label, art.resize((w, h)), lenses, repeats=7)
+        assert batches[label]["copied_pixels"] < report[label]["copied_pixels"] / 2
     for w, h in [(960, 720), (959, 720), (960, 719), (959, 719)]:
         source = art.resize((w, h))
         # Fractional centers, clipping, mixed strengths, overlap and shadow.

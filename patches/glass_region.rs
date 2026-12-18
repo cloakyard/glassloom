@@ -7,10 +7,12 @@ pub use sampling::Lens;
 const ALIGN: u32 = 1 << 4; // GPUI samples levels 0 through 4.
 const BUCKET: u32 = 64;
 
-fn axis(extent: u32, start: f32, length: f32, pad: f32) -> (u32, u32) {
-    // Odd dimensions change the normalized texel centers at coarse levels.
-    // Keep that axis intact, even if the other axis can be cropped.
-    if extent % ALIGN != 0 || !start.is_finite() || !(length > 0.) {
+fn axis(extent: u32, start: f32, length: f32, pad: f32, block: u32) -> (u32, u32) {
+    // Only the levels the shader reads need the same normalized texel centers.
+    // Keep the 16 px grid below even on a shallow read. Every endpoint then
+    // aligns to the largest power of two dividing both ALIGN and the extent,
+    // so a union stays aligned for the deepest lens sharing that snapshot.
+    if extent % block != 0 || !start.is_finite() || !(length > 0.) {
         return (0, extent);
     }
     // Include both neighbors of every bilinear tap at the coarsest level.
@@ -29,8 +31,8 @@ fn axis(extent: u32, start: f32, length: f32, pad: f32) -> (u32, u32) {
 pub fn region(viewport: [u32; 2], bounds: [f32; 4], scale: f32, bend: f32, frost: f32) -> [u32; 4] {
     let pad = sampling::general_padding(scale, bend, frost, 10. * scale);
     let [left, top, width, height] = bounds;
-    let (x, w) = axis(viewport[0], left, width, pad);
-    let (y, h) = axis(viewport[1], top, height, pad);
+    let (x, w) = axis(viewport[0], left, width, pad, ALIGN);
+    let (y, h) = axis(viewport[1], top, height, pad, ALIGN);
     [x, y, w, h]
 }
 
@@ -48,19 +50,44 @@ struct Footprint {
 }
 
 impl Lens {
+    // A single active surface samples the area at log2(max(frost, 1)).
+    // Above Clear its detail tap at LOD 0.5 also needs level 1. Round up
+    // for trilinear filtering. Buttons, groups and alternate appearances
+    // can read additional reflection or contrast levels.
+    fn sample_block(&self) -> u32 {
+        if !self.active || !self.single || self.flags != 0 || !self.frost.is_finite() {
+            return ALIGN;
+        }
+        if self.strength == 0. && self.frost <= 1. {
+            1
+        } else if self.frost <= 2. {
+            2
+        } else if self.frost <= 4. {
+            4
+        } else if self.frost <= 8. {
+            8
+        } else {
+            ALIGN
+        }
+    }
+
     fn footprint(self, viewport: [u32; 2]) -> Footprint {
         let [x, y, w, h] = self.bounds;
         let inward = self.inward_padding();
         let edge = self.edge();
         let write = [x - edge, y - edge, x + w + edge, y + h + edge];
+        let block = self.sample_block();
         let copy = if self.transposed_button() {
             [0, 0, viewport[0], viewport[1]]
-        } else if let Some(pad) = inward {
-            let (left, width) = axis(viewport[0], x, w, pad);
-            let (top, height) = axis(viewport[1], y, h, pad);
-            [left, top, width, height]
-        } else {
+        } else if block == ALIGN && inward.is_none() {
             region(viewport, self.bounds, self.scale, self.bend, self.frost)
+        } else {
+            let pad = inward.unwrap_or_else(|| {
+                sampling::general_padding(self.scale, self.bend, self.frost, 10. * self.scale)
+            });
+            let (left, width) = axis(viewport[0], x, w, pad, block);
+            let (top, height) = axis(viewport[1], y, h, pad, block);
+            [left, top, width, height]
         };
         let [left, top, width, height] = copy;
         let mut read = [
@@ -181,10 +208,10 @@ mod tests {
         for extent in [1, 17, 640, 1080, 1920, 3840] {
             for pad in [1., 13.25, 115., 275.5] {
                 let len = 95.5;
-                let width = axis(extent, 0., len, pad).1;
+                let width = axis(extent, 0., len, pad, ALIGN).1;
                 for step in -95..=extent as i32 {
                     let left = step as f32 + 0.25;
-                    let (start, size) = axis(extent, left, len, pad);
+                    let (start, size) = axis(extent, left, len, pad, ALIGN);
                     assert_eq!(size, width);
                     assert!(start + size <= extent);
                     if extent % ALIGN != 0 {
@@ -213,6 +240,75 @@ mod tests {
             single: true,
             active: true,
             shadow: false,
+        }
+    }
+
+    #[test]
+    fn shallow_crops_preserve_every_sampled_mip_even_at_the_far_edge() {
+        // Fractional LOD reads both neighbors. A custom finish can change
+        // the highest level without changing the strength preset.
+        for (strength, frost, block) in [
+            (0., 0.9, 1),
+            (0.01, 0.9, 2),
+            (0., 1.01, 2),
+            (0.2, 2.01, 4),
+            (0.5, 8., 8),
+            (0.5, 8.01, 16),
+        ] {
+            for height in 1072..=1088 {
+                for y in [-22.25, 407.5, height as f32 - 42.25] {
+                    let lens = Lens {
+                        strength,
+                        frost,
+                        ..circle(700., y)
+                    };
+                    let [_, top, _, size] = lens.footprint([1920, height]).copy;
+                    if height % block == 0 {
+                        assert!(size < height);
+                        assert_eq!(top % block, 0);
+                        assert_eq!(size % block, 0);
+                        assert!(top == 0 || top as f32 <= y - frost - block as f32);
+                        assert!(
+                            top + size == height
+                                || (top + size) as f32 >= y + 96. + frost + block as f32
+                        );
+                    } else {
+                        assert_eq!((top, size), (0, height));
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn mixed_depth_union_and_secondary_rays_keep_their_phase() {
+        let clear = Lens {
+            strength: 0.,
+            bend: 0.,
+            frost: 0.9,
+            ..circle(500., 1008.)
+        };
+        let regular = Lens {
+            frost: 8.,
+            ..circle(500., 768.)
+        };
+        let viewport = [1920, 1080];
+        let passes: Vec<_> = plan(viewport, [regular, clear].into_iter()).collect();
+        assert_eq!(passes.len(), 1);
+        let [_, y, _, h] = passes[0].copy;
+        assert_eq!((y % 8, h % 8, y + h), (0, 0, 1080));
+        for unsafe_crop in [
+            Lens { flags: 2, ..clear },
+            Lens {
+                single: false,
+                ..clear
+            },
+            Lens {
+                active: false,
+                ..clear
+            },
+        ] {
+            assert_eq!(unsafe_crop.footprint(viewport).copy[3], 1080);
         }
     }
 

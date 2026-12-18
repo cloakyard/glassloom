@@ -1,7 +1,7 @@
-1668b6e7a68cc15134df5e44492e89954cac81e24794cdf7147dfa8d28c1ad58  glassloom-0.2.0.crate
+65ca0fdf7cb36ac99d193886beb85bd01e8f358b4ba491e9cff49b65c28a6b89  glassloom-0.2.0.crate
 ef03bea46d7343fed5d0f532b1e3dcee6c419ae757c2125d1cc99c9ce19dd58c  glassloom-derive-refineable-0.2.0.crate
 e09ab60527af909e1bceed8e7f2f4a70990eff58e9a2ee5fa59c575a3f904e5a  glassloom-gpui-0.2.0.crate
-fbe4cd3933aa18f7868a8b831c2d9caa41bac2da6b7817b73e53a5f26cadf643  glassloom-gpui-desktop-0.2.0.crate
+a1fe7116b9da0c69688e4a8e455d9e4378dd51e17d9c68e5357798280bd37c7b  glassloom-gpui-desktop-0.2.0.crate
 9a791f09d48254698a90bc24860596af6d58655b5c5336682945c6ac8064358a  glassloom-gpui-linux-0.2.0.crate
 677b3dfa5ec8e96fe6b07889b74cdeb30d8e5a1afcdff4ed9b127d3631bf6e20  glassloom-gpui-macros-0.2.0.crate
 c6891f518b2281849344670d3984e7f3c7c70ed8e2749f631730c3888a316947  glassloom-gpui-shared-string-0.2.0.crate

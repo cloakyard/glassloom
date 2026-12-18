@@ -621,6 +621,23 @@ fn warp_matches_ordered_full_snapshots() -> Result<()> {
                 ]
             })
             .collect();
+        if (w, h) == (1920, 1080) || (w, h) == (959, 719) {
+            let draws = [
+                (w as f32 / 2. + 0.5, h as f32 / 2. + 0.25),
+                (w as f32 - 32.5, h as f32 - 24.25),
+            ]
+            .map(|(x, y)| {
+                let mut draw = circle(x, y, scale);
+                draw.params[7] = 0.45 * scale;
+                draw.params[8] = 0.;
+                draw
+            });
+            let row = compare_draws(&control, &planned, &input, &draws, 2)?;
+            assert!(
+                row["copied_pixels"].as_u64().unwrap() * 5 < row["full_pixels"].as_u64().unwrap()
+            );
+            report.insert(format!("{w}x{h}-clear"), row);
+        }
         if scale == 1.5 {
             let mut clipped = circle(351.5, 271.25, scale);
             clipped.viewport.Width *= 0.65;
