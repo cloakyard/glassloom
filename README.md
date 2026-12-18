@@ -11,19 +11,23 @@
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="artwork/film/comparison-dark.webp">
-    <img src="artwork/film/comparison-light.webp" alt="Regular glass over the same contour map. Glassloom on the left, SwiftUI on the right." width="800" height="450">
-  </picture>
+  <a href="https://github.com/cloakyard/glassloom/raw/refs/heads/dev/site/public/media/glassloom-0.2-preview.mp4">
+    <img src="site/public/media/glassloom-0.2-poster.webp" alt="Watch Glassloom in motion. Three playback buttons share one glass surface." width="800" height="450">
+  </a>
 </p>
 
 ## Overview
 
 Glassloom is a Rust UI library for GPUI. A glass surface samples the content behind it as you scroll or drag. Lines bend at the rim, the backdrop softens, and the text and controls above it stay sharp.
 
-[Watch the 44-second 0.2 film](https://github.com/cloakyard/glassloom/raw/refs/heads/dev/site/public/media/glassloom-0.2-preview.mp4) · [Compare materials](https://glassloom.cloakyard.com/#compare) · [Documentation](https://glassloom.cloakyard.com/docs/)
+[Watch the 44-second 0.2 film](https://github.com/cloakyard/glassloom/raw/refs/heads/dev/site/public/media/glassloom-0.2-preview.mp4) · [18-second vertical cut](https://github.com/cloakyard/glassloom/raw/refs/heads/dev/artwork/film/vertical.mp4) · [Compare materials](https://glassloom.cloakyard.com/#compare) · [Documentation](https://glassloom.cloakyard.com/docs/)
 
 ### How close is it to macOS Liquid Glass?
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="artwork/film/comparison-dark.webp">
+  <img src="artwork/film/comparison-light.webp" alt="Regular glass over the same contour map. Glassloom on the left, SwiftUI on the right." width="800" height="450">
+</picture>
 
 I compare Glassloom with native SwiftUI over the same backdrop. On a 248 × 76 pt capsule captured at 2× on macOS 27.2.1, the largest visible differences are near the rim. Follow the orange line as it crosses the top edge.
 
@@ -35,6 +39,17 @@ I compare Glassloom with native SwiftUI over the same backdrop. On a 248 × 76 p
 Each number is the mean absolute difference per RGB channel out of 255. Lower is closer to SwiftUI. The interior excludes the foreground label and rim. Across [16 scroll positions](evidence/interaction/scroll-glass/regular-rim/results.json) the average Regular rim error fell from 21.53 to 13.02. Results vary with geometry, appearance and content. Frosted is a custom composition.
 
 [Tune the same capsule in a browser](ports/web/README.md#tune-a-shared-glass-profile). Compare the pixels from WebGPU or WebGL 2 with SwiftUI, isolate the rim and take both appearance profiles into a Rust app.
+
+### What does a glass toolbar cost?
+
+In a [Metal test on an M2 Max](docs/research.md#metal-frame-times) I moved a photograph behind 24 buttons. Giving each row of eight buttons one shared surface reduced p95 GPU time by **64%**. Each button kept its own action and hit area. Sharing changes how the glass blends at the edges.
+
+| 4K drawable, 120 Hz requested | GPU time at p95 | Update to screen at p95 |
+| --- | ---: | ---: |
+| 24 individual surfaces | 6.52 ms | 40.44 ms |
+| 3 shared rows | 2.35 ms | 40.53 ms |
+
+Both layouts delivered 120 distinct updates per second. Each ran once on the built-in display, which clipped the outer edges of the 4K window. [See all 32 measurements](evidence/performance/metal/results.json) · [Build a shared toolbar](crates/glassloom/README.md#give-three-buttons-one-surface)
 
 ### Platform support
 

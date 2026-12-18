@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cut the 0.2 film from Fieldwork and paired renderer captures."""
+"""Render the 0.2 film from live shader output, desktop captures and Metal traces."""
 
 import argparse
 from functools import lru_cache
@@ -14,21 +14,23 @@ import numpy as np
 from PIL import Image, ImageCms, ImageDraw, ImageFont
 
 from fixture import STRENGTHS, tile_position
+from switch_recording import Recording
 
 ROOT = Path(__file__).resolve().parents[1]
 FILM = ROOT / "artwork/film"
 DEST = ROOT / "site/public/media"
-PHOTOS = ROOT / "crates/glassloom/examples/fieldwork"
+
 sys.path.insert(0, str(FILM))
 from score import render as render_score
+from transport import face, transport
 
 W, H = 1920, 1080
 TIMELINE = json.loads((FILM / "chapters.json").read_text())
 FPS, CHAPTERS = TIMELINE["fps"], TIMELINE["chapters"]
 DURATION = TIMELINE["frames"] / FPS
 DEMO_START = CHAPTERS[1]["start"] / FPS
-# Decoder entry points immediately after the dissolves.
-CHAPTER_FRAMES = [chapter["still"] for chapter in CHAPTERS[1:]]
+# Seek directly to a readable frame inside each chapter.
+CHAPTER_FRAMES = sorted({c[k] for c in CHAPTERS for k in ("start", "still")})
 REGULAR = ROOT / "evidence/interaction/scroll-glass/regular-rim"
 PAPER, INK, WHITE, MUTED = "#f4f1e8", "#122c2c", "#fffaf0", "#bbd4cb"
 
@@ -71,33 +73,17 @@ def crop(im, center, width, size):
     )
 
 
-@lru_cache(None)
-def photo(name):
-    with Image.open(PHOTOS / name) as src:
-        return src.convert("RGB")
+NIGHT, LILAC, AQUA = "#090922", "#c3c4ef", "#70f4ee"
+
+
+def label(im, xy, title, size, color="white", bold=False, anchor="lt"):
+    ImageDraw.Draw(im).text(xy, title, font=face(size, bold), fill=color, anchor=anchor)
 
 
 @lru_cache(None)
-def opening_shade():
-    y, x = np.ogrid[0:H, 0:W]
-    alpha = 190 * np.clip((y / H - 0.30) / 0.7, 0, 1) ** 0.85 + 28 * (1 - x / W)
-    return Image.fromarray(alpha.astype("uint8"))
-
-
-def opening(t):
-    src = photo("river.jpg")
-    u = ease(t / DEMO_START)
-    im = crop(
-        src,
-        (src.width * (0.49 + 0.01 * u), src.height * 0.53),
-        src.width * (0.89 + 0.04 * u),
-        (W, H),
-    )
-    im.paste((11, 28, 32), (0, 0, W, H), opening_shade())
-    text(im, (90, 504), "0.2    /    PREVIEW", 33, WHITE, "mono")
-    text(im, (79, 611), "Glassloom", 162, WHITE, "serif")
-    text(im, (91, 847), "Liquid Glass for Rust", 51, WHITE)
-    return im
+def top_shade():
+    a = np.maximum(0, 1 - np.arange(H) / 420)
+    return Image.fromarray((192 * a).astype("uint8")[:, None]).resize((W, H))
 
 
 def decode(start, frames):
@@ -129,25 +115,34 @@ def decode(start, frames):
             raise RuntimeError("Fieldwork decode failed")
 
 
-def demo(plate, t, last):
-    # The editorial close-up follows the slider during the drag, then widens
-    # to put the selected frame and the pick count back in view together.
-    push = ease((t - 2.0) / 1.12) * (1 - ease((t - 6.2) / 1.35))
-    width = 1800 - 575 * push
-    panel = crop(plate, (900 + 275 * push, 540 + 165 * push), width, (1480, 888))
-    im = Image.new("RGB", (W, H), PAPER)
-    x, y = (W - panel.width) // 2, 48
-    im.paste(panel, (x, y))
-    if t < 2.25:
-        line = "Watch the floating toolbar."
-    elif t < 6.3:
-        line = "The surf moves under the controls."
-    else:
-        line = "The label stays sharp."
-    text(im, (x, 980), line, 39, INK, "serif")
-    text(im, (W - x, 987), "Fieldwork   /   macOS · Metal", 24, INK, "mono", "rt")
-    if t < 0.36:
-        return Image.blend(last, im, ease(t / 0.36))
+def demo(plate, t):
+    # Anchor the frame at the bottom right throughout the zoom so the buttons
+    # never leave the image. The motion and the control pixels come from Metal.
+    push = ease((t - 1.72) / 1.03) * (1 - ease((t - 5.48) / 1.04))
+    width = 1792 - 696 * push
+    im = crop(plate, (1796 - width / 2, 1076 - width * 9 / 32), width, (W, H))
+    im.paste(NIGHT, (0, 0, W, H), top_shade())
+    label(im, (80, 68), "Fieldwork", 77, bold=True)
+    label(im, (82, 173), "GlassSlider  +  GlassButton", 44)
+    label(im, (1840, 83), "macOS   /   Metal", 42, anchor="rt")
+    return im
+
+
+@lru_cache(None)
+def switch(app):
+    folder = ROOT / "evidence/interaction/switch/light" / app
+    events = json.loads((folder / "timeline.json").read_text())["events"]
+    return Recording(folder, "light", [e["name"] for e in events])
+
+
+def lift(t):
+    im = Image.new("RGB", (W, H), NIGHT)
+    label(im, (94, 85), "GlassSwitch", 91, bold=True)
+    label(im, (1826, 110), "macOS   /   ½ speed", 44, LILAC, anchor="rt")
+    for x, app, title in ((94, "gpui", "Glassloom"), (992, "swiftui", "SwiftUI")):
+        label(im, (x, 266), title, 49)
+        frame = switch(app).at("press-again", t * 500 - 190)
+        place_panel(im, (x, 353), 834, Image.fromarray(frame))
     return im
 
 
@@ -199,28 +194,25 @@ def matched(theme, material):
     return im
 
 
-@lru_cache(None)
-def detail(material):
-    # Magnify the same crossing in each image, with a travelling boundary between them.
-    pair, _ = comparison("light", material)
-    return [panel.crop((104, 1, 440, 190)).resize((W, H), Image.Resampling.LANCZOS) for panel in pair]
-
-
 def compare(t, material):
-    sheet = matched("light", material)
-    if t < 3.55:
-        return sheet
-    left, right = detail(material)
-    x = round(W * (0.14 + 0.72 * ease((t - 3.55) / 2.35)))
-    im = right.copy()
-    im.paste(left.crop((0, 0, x, H)))
+    pair, scores = comparison("light", material)
+    im = Image.new("RGB", (W, H), NIGHT)
+    label(im, (88, 76), material, 95, bold=True)
+    label(im, (1832, 100), "macOS   /   2×", 45, LILAC, anchor="rt")
+    # Both frames use the identical source rectangle and a hard wipe.
+    x = round(544 * (.17 + .66 * ease(t / 2.5)))
+    if material == "Regular":
+        x = 544 - x
+    panel = pair[1].copy()
+    panel.paste(pair[0].crop((0, 0, x, 192)))
+    place_panel(im, (89, 230), 1742, panel)
+    boundary = 89 + round(x * 1742 / 544)
     draw = ImageDraw.Draw(im)
-    draw.line((x, 0, x, H), fill=WHITE, width=4)
-    for x0, label in ((0, "Glassloom"), (W - 266, "SwiftUI")):
-        draw.rectangle((x0, 936, x0 + 266, 1024), fill=INK)
-        text(im, (x0 + 133, 980), label, 36, WHITE, anchor="mm")
-    if t < 3.84:
-        return Image.blend(sheet, im, ease((t - 3.55) / 0.29))
+    draw.line((boundary, 211, boundary, 864), fill="white", width=5)
+    draw.ellipse((boundary-11, 849, boundary+11, 871), fill="white")
+    label(im, (89, 911), "Glassloom", 53, bold=True)
+    label(im, (1831, 911), "SwiftUI", 53, bold=True, anchor="rt")
+    label(im, (960, 920), f'Interior error   {scores["after"]["interior"]:.2f} / 255', 44, LILAC, anchor="mt")
     return im
 
 
@@ -233,81 +225,124 @@ def atlas():
 def strength(index):
     x, y = tile_position(index, 800, 442)
     panel = atlas().crop((x, y, x + 800, y + 442))
-    im = Image.new("RGB", (W, H), INK)
-    text(im, (100, 114), "GLASS STRENGTH    /    METAL", 30, MUTED, "mono")
-    text(im, (90, 224), "One surface.", 96, WHITE, "serif")
-    text(im, (100, 410), f"{STRENGTHS[index]}%", 144, WHITE)
+    im = crop(panel, (400, 221), 784, (W, H))
+    im.paste(NIGHT, (0, 0, W, H), top_shade())
+    label(im, (80, 80), "Glass strength", 74, bold=True)
+    label(im, (1840, 70), f"{STRENGTHS[index]}%", 95, bold=True, anchor="rt")
+    # An editorial scale outside the measured capsule.
+    draw = ImageDraw.Draw(im)
+    draw.rounded_rectangle((88, 844, 1832, 1007), 56, fill=NIGHT)
     for j in range(len(STRENGTHS)):
-        top = 659 if j % 10 == 0 else 682
-        ImageDraw.Draw(im).rectangle((103 + j * 31, top, 108 + j * 31, 713), fill=WHITE if j <= index else "#53726d")
-    for j, (name, anchor) in enumerate((("Clear", "lt"), ("Regular", "mt"), ("Frosted", "rt"))):
-        text(im, (103 + j * 310, 760), name, 33, WHITE, anchor=anchor)
-    text(im, (100, 936), "21 captured settings  /  Dark Aqua", 32, MUTED)
-    # The image is always a captured stop, including at the two endpoints.
-    im.paste(crop(panel, (400, 221), 388, (1012, H)), (908, 0))
+        x = 244 + j * 71.6
+        draw.rounded_rectangle((x - 5, 881, x + 5, 915), 5, fill=AQUA if j <= index else "#534f80")
+    for j, name in enumerate(("Clear", "Regular", "Frosted")):
+        label(im, (244 + j * 716, 943), name, 39, anchor="mt")
     return im
 
 
 def sweep(t):
-    u = ease((t - 0.55) / 1.76) + ease((t - 2.95) / 1.76)
+    u = ease((t - .2) / 1.45) + ease((t - 2.1) / 1.45)
     return strength(round(10 * u))
 
 
 @lru_cache(None)
-def platforms(desktop):
-    im = Image.new("RGB", (W, H), PAPER if desktop else INK)
-    fg, sub = (INK, "#375f5e") if desktop else (WHITE, MUTED)
+def measurements():
+    report = json.loads((ROOT / "evidence/performance/metal/results.json").read_text())
+    runs = {r["mode"]: r for r in report["runs"] if r["width"] == 3840 and r["height"] == 2160
+            and r["target_hz"] == 120 and r["controls"] == 24}
+    return report["conditions"]["gpu"], runs["independent"], runs["shared"]
+
+
+def performance(t):
+    gpu, separate, shared = measurements()
+    a, b = separate["gpu_p95_ms"], shared["gpu_p95_ms"]
+    im = Image.new("RGB", (W, H), NIGHT)
+    draw = ImageDraw.Draw(im)
+    label(im, (94, 80), "24 buttons", 99, bold=True)
+    label(im, (1826, 113), f"{gpu}   /   Metal", 46, LILAC, anchor="rt")
+    # Layout diagram, not a recording of the benchmark. Connect the members
+    # of each toolbar, without changing the positions of the 24 touch targets.
+    u = ease((t - 1.35) / 1.18)
+    for j in range(3):
+        y = 368 + 159 * j
+        for k in range(8):
+            x = 147 + 104 * k
+            if k < 7 and u:
+                draw.rectangle((x, y-round(31*u), x+104, y+round(31*u)), fill="#6359f8")
+            draw.ellipse((x-45, y-45, x+45, y+45), fill="#6359f8")
+            draw.ellipse((x-10, y-10, x+10, y+10), fill="white")
+    label(im, (1011, 326), "Individual surfaces", 45)
+    label(im, (1826, 326), f"{a:.2f} ms", 48, bold=True, anchor="rt")
+    label(im, (1011, 520), "Three shared rows", 45)
+    label(im, (1826, 520), f"{b:.2f} ms", 48, AQUA, True, "rt")
+    for top, ratio, color in ((408, 1, "#a7a5ff"), (602, b / a, AQUA)):
+        draw.rounded_rectangle((1011, top, 1826, top+34), 17, fill="#262447")
+        width = round(815 * ratio * ease((t - (.2 if ratio == 1 else 1.9)) / .76))
+        if width:
+            draw.rounded_rectangle((1011, top, 1011+width, top+34), 17, fill=color)
+    reduction = round(100 * (1 - b / a))
+    headline = "GPU time at p95" if t < 2.6 else f"{reduction}% less GPU time at p95"
+    label(im, (94, 817), headline, 76, AQUA, bold=True)
+    qualifier = "4K drawable   /   120 Hz requested   /   One run per layout"
+    if t >= 4.8:
+        qualifier = (f'Update to screen at p95     {separate["latency_p95_ms"]:.2f} ms'
+                     f'   →   {shared["latency_p95_ms"]:.2f} ms')
+    label(im, (98, 944), qualifier, 42, LILAC)
+    return im
+
+
+@lru_cache(None)
+def lightbox(platform, state):
+    im = capture(ROOT / "evidence/interaction/lightbox" / platform / f"{state}.png")
+    if platform == "mac":
+        im = im.crop((0, 32, 680, 488))
+    return im.resize((804, 539), Image.Resampling.LANCZOS)
+
+
+def platforms(plates, desktop, t):
+    im = Image.new("RGB", (W, H), NIGHT)
+    # Cut between the actual capture panel, sketch and imported photo.
+    state = "panel" if t < 1 else "sketch" if t < 2 else "photo"
     if desktop:
-        a = comparison("light", "Regular")[0][0]
-        b = capture(ROOT / "evidence/windows/warp/light/regular-hlsl.png")
-        rows = [("macOS", "Metal", "SwiftUI reference on the same Mac", a),
-                ("Windows", "D3D11  /  WARP capture", "Opt in to glass. Opaque by default.", b)]
+        rows = [("macOS", "Metal", "Lightbox   /   Reduced transparency", lightbox("mac", state)),
+                ("Windows", "D3D11 opt-in", "Lightbox   /   Opaque by default", lightbox("windows", state))]
     else:
-        a = capture(ROOT / "evidence/linux/windows/wayland-chart.png").crop((214, 102, 486, 198))
-        b = capture(ROOT / "evidence/web/glass/light-standard-backdrop-regular.png")
-        rows = [("Linux", "wgpu  /  X11 + Wayland", "Wayland capture on software Vulkan", a),
-                ("Web", "WebGPU  /  SwiftShader capture", "WebGL 2 and opaque fallbacks", b)]
-    text(im, (106, 99), "DESKTOP   /   RUST + GPUI" if desktop else "EXPERIMENTAL   /   LINUX + WEB", 32, sub, "mono")
-    for x, (name, backend, note, panel) in zip((106, 998), rows):
-        text(im, (x - 6, 239), name, 110, fg, "serif")
-        place_panel(im, (x, 435), 816, panel)
-        text(im, (x, 810), backend, 43, fg)
-        text(im, (x, 900), note, 36, sub)
+        with Image.open(plates / f"{round(t * FPS)}.jpg") as src:
+            media = src.resize((804, 452), Image.Resampling.LANCZOS)
+        rows = [("Linux", "wgpu   /   X11 + Wayland", "Lightbox   /   Software Vulkan", lightbox("linux/wayland/2", state)),
+                ("Web", "WebGPU   /   SwiftShader", "WebGL 2 and opaque fallbacks", media)]
+    label(im, (96, 72), "RUST   /   GPUI" if desktop else "EXPERIMENTAL   /   DESKTOP + BROWSER", 36, AQUA, True)
+    for x, (name, backend, note, panel) in zip((96, 1020), rows):
+        label(im, (x-6, 150), name, 93, bold=True)
+        im.paste(panel, (x, 282 + (539 - panel.height) // 2))
+        label(im, (x, 870), backend, 49)
+        label(im, (x, 950), note, 38, LILAC)
     return im
 
 
-def closing(t):
-    im = Image.new("RGB", (W, H), PAPER)
-    im.paste(crop(photo("coast.jpg"), (812 + 35 * ease(t / 4), 470), 720, (762, 912)), (1090, 83))
-    text(im, (76, 222), "Glassloom", 151, INK)
-    text(im, (81, 455), "Try the materials.", 70, INK, "serif")
-    text(im, (81, 550), "Compare the glass.", 70, INK, "serif")
-    text(im, (85, 865), "glassloom.cloakyard.com", 52, INK)
-    return im
-
-
-def frames():
-    for i in range(CHAPTERS[1]["start"]):
-        frame = opening(i / FPS)
-        yield frame
-    last = frame
-    for i, plate in enumerate(decode(0, CHAPTERS[2]["start"] - CHAPTERS[1]["start"])):
-        frame = demo(plate, i / FPS, last)
-        yield frame
+def frames(plates):
+    # Match cuts on the beat. The opening and final shots both use the
+    # Web renderer. Native controls are captured independently on macOS.
     shots = (
+        lambda t: transport(plates, round(t * FPS)),
+        None,
+        lift,
         lambda t: compare(t, "Clear"),
         lambda t: compare(t, "Regular"),
         sweep,
-        lambda t: platforms(True),
-        lambda t: platforms(False),
-        closing,
+        performance,
+        lambda t: platforms(plates, True, t),
+        lambda t: platforms(plates, False, t),
+        lambda t: transport(plates, 120 - round(t * FPS / 2), end=True),
     )
-    for chapter, render in zip(CHAPTERS[2:], shots, strict=True):
+    for chapter, render in zip(CHAPTERS, shots, strict=True):
         length = end_frame(chapter) - chapter["start"]
-        last = frame
-        for i in range(length):
-            frame = render(i / FPS)
-            yield Image.blend(last, frame, ease((i + 1) / 9)) if i < 9 else frame
+        if render is None:
+            for i, plate in enumerate(decode(0, length)):
+                yield demo(plate, i / FPS)
+        else:
+            for i in range(length):
+                yield render(i / FPS)
 
 
 def end_frame(chapter):
@@ -335,9 +370,13 @@ def export_movie(destination):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--vertical", type=Path, metavar="NEW.mp4", help="render the 18-second mobile cut only")
     parser.add_argument("--export", type=Path, metavar="NEW.mp4",
                         help="add chapters and captions to the existing cut without re-encoding")
+    parser.add_argument("--plates", type=Path, help="use a previously rendered WebGPU sequence")
     args = parser.parse_args()
+    if args.export and args.vertical:
+        parser.error("Choose either --export or --vertical")
     if args.export:
         export_movie(args.export)
         return
@@ -350,7 +389,14 @@ def main():
     }
     with tempfile.TemporaryDirectory() as directory:
         tmp = Path(directory)
+        plates = args.plates or tmp / "transport"
+        if not args.plates:
+            subprocess.run(["node", ROOT / "site/scripts/render-glass-plates.mjs", plates], check=True)
         render_score(tmp / "score.wav", DURATION, actions)
+        if args.vertical:
+            from portrait import render
+            render(args.vertical, plates, tmp / "score.wav", FPS, decode, switch, measurements)
+            return
         output = tmp / "intro.mp4"
         cmd = [
             "ffmpeg",
@@ -398,9 +444,9 @@ def main():
             str(output),
         ]
         with subprocess.Popen(cmd, stdin=subprocess.PIPE) as encoder:
-            for i, frame in enumerate(frames()):
-                if i == 36:
-                    frame.save(tmp / "poster.webp", quality=90)
+            for i, frame in enumerate(frames(plates)):
+                if i == CHAPTERS[0]["still"]:
+                    frame.save(tmp / "poster.webp", quality=94)
                 encoder.stdin.write(frame.tobytes())
             assert i + 1 == DURATION * FPS
             encoder.stdin.close()

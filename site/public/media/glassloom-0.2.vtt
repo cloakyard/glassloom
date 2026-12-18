@@ -1,47 +1,57 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:03.000
-[Upright piano over a braided river]
-Glassloom 0.2 · Liquid Glass for Rust
+00:00:00.000 --> 00:00:04.000
+[Piano, bass and chimes]
+Glassloom · Liquid Glass for Rust
 
-00:00:03.000 --> 00:00:06.000
+00:00:04.000 --> 00:00:07.000
 Fieldwork on macOS.
-The photograph changes to black sand.
+The river gives way to black sand.
 
-00:00:06.000 --> 00:00:09.500
-[Marimba notes climb]
+00:00:07.000 --> 00:00:10.300 line:25%
+[Notes climb with the slider]
 The surf zooms from 100% to 180%.
 
-00:00:09.500 --> 00:00:12.000
+00:00:10.300 --> 00:00:12.000 line:25%
 The Keep button turns blue.
 One pick.
 
-00:00:12.000 --> 00:00:15.550 line:5%
-Clear · Glassloom beside SwiftUI.
+00:00:12.000 --> 00:00:15.000
+GlassSwitch beside SwiftUI at half speed.
+Both thumbs lift and slide right.
+
+00:00:15.000 --> 00:00:17.500 line:15%
+Clear · Glassloom on the left.
 Interior error 5.00 out of 255.
 
-00:00:15.550 --> 00:00:18.000
-Clear rim error fell from 22.44 to 16.37.
-
-00:00:18.000 --> 00:00:21.550 line:5%
-Regular · Glassloom beside SwiftUI.
+00:00:17.500 --> 00:00:20.000 line:15%
+Regular · SwiftUI on the right.
 Interior error 6.37 out of 255.
 
-00:00:21.550 --> 00:00:24.000
-Regular rim error fell from 20.60 to 16.02.
-
-00:00:24.000 --> 00:00:29.333
+00:00:20.000 --> 00:00:24.000 line:21%
 21 Metal captures move from Clear
-through Regular to Frosted in Dark Aqua.
+through Regular to Frosted.
 
-00:00:29.333 --> 00:00:34.667 line:5%
-Metal on macOS. Windows uses opaque
-surfaces unless you enable D3D11.
+00:00:24.000 --> 00:00:26.600 line:18%
+24 buttons on an M2 Max.
+4K drawable, 120 Hz requested.
 
-00:00:34.667 --> 00:00:40.000 line:5%
-Linux on Wayland. WebGPU in a browser.
-Both use software graphics here.
+00:00:26.600 --> 00:00:28.800 line:18%
+Three shared rows cut p95 GPU time
+from 6.52 ms to 2.35 ms.
 
-00:00:40.000 --> 00:00:44.000
-[Piano fades]
-Try the materials at glassloom.cloakyard.com
+00:00:28.800 --> 00:00:32.000 line:18%
+64% less GPU time in this test.
+Both took about 40 ms to screen at p95.
+
+00:00:32.000 --> 00:00:36.000 line:5%
+Lightbox on macOS and Windows.
+Windows starts opaque. D3D11 is opt-in.
+
+00:00:36.000 --> 00:00:40.000 line:5%
+Lightbox on Linux. WebGPU playback
+controls merge in the browser.
+
+00:00:40.000 --> 00:00:44.000 line:23%
+[Final chord]
+glassloom.cloakyard.com · crates.io/crates/glassloom
