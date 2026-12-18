@@ -12,8 +12,8 @@ METAL = EVIDENCE / "macos/metal-motion/batches"
 CLEAR = {"1920x1080-clear": "shallow-1920x1080-2x", "959x719-clear": "shallow-959x719-1.5x"}
 
 
-def verify_shallow(metal):
-    cropped = json.loads((METAL / "shallow/regions.json").read_text())
+def verify_shallow(metal, recording):
+    cropped = json.loads((recording / "regions.json").read_text())
     cases = set(CLEAR.values()) | {"shallow-1920x1080-1x"}
     assert {k for k in metal if k.startswith("shallow-")} == cases
     for key in cases:
@@ -35,9 +35,25 @@ def verify(path):
     # Only these historical captures predate the fractional Clear cases.
     legacy = path.resolve() in (WINDOWS / "snapshots.json", WINDOWS / "repeat/snapshots.json")
     clear = {} if legacy else CLEAR
-    metal = json.loads((METAL / ("live" if legacy else "shallow") / "batches.json").read_text())
+    recording = METAL / "mips"
+    if legacy:
+        recording = METAL / "live"
+    elif path.resolve() == WINDOWS / "shallow/snapshots.json":
+        recording = METAL / "shallow"
+    metal = json.loads((recording / "batches.json").read_text())
     if clear:
-        verify_shallow(metal)
+        verify_shallow(metal, recording)
+    if path.resolve() == WINDOWS / "mips/snapshots.json":
+        # Only compare the archived pair. Live captures may use other GPUs.
+        win = json.loads((path.parent / "environment.json").read_text())
+        mac = json.loads((recording / "environment.json").read_text())
+        assert win["revision"] == mac["revision"]
+        for root, filename, captures in [(WINDOWS, "snapshots.json", rows), (METAL, "batches.json", metal)]:
+            before = json.loads((root / "shallow" / filename).read_text())
+            assert captures.keys() == before.keys()
+            for key, row in captures.items():
+                for field in ("full_pixels", "copied_pixels", "max_error", "mean_error"):
+                    assert row[field] == before[key][field], (filename, key, field)
     grids = {f"{size}-{count}" for size in ("960x540", "1920x1080", "3840x2160")
              for count in (1, 8, 24)}
     stacks = {f"{size}-{order}" for size in ("960x720", "959x719")
@@ -81,5 +97,5 @@ def verify(path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("snapshots", type=Path, nargs="?",
-                        default=WINDOWS / "shallow/snapshots.json")
+                        default=WINDOWS / "mips/snapshots.json")
     verify(parser.parse_args().snapshots)

@@ -169,6 +169,10 @@ The [Windows test](../crates/glassloom/tests/d3d11.rs) compares fractional and e
 
 Metal and D3D11 now skip generating mipmaps when the [planner](../patches/glass_region.rs) proves that every lens in a pass reads level zero. The two Clear copies at 2× above each measure 384 × 384. Skipping the 192, 96, 48 and 24 px square levels saves 97,920 generated pixels per frame. This is a work count. The timings above predate this change. A mixed pass retains full filtering. A later Frosted pass regenerates its levels even when it reuses the same texture.
 
+The [new Metal run](../evidence/macos/metal-motion/batches/mips/batches.json) and [WARP run](../evidence/windows/warp/regions/mips/snapshots.json) retained the previous copy areas and maximum and mean errors in all 18 Metal scenes and 15 Windows scenes. Both Clear cases stayed within 1/255 of the full-window reference on both renderers. Alternating Frosted and Clear on a changing image with a fixed 256 × 192 cache entry matched the full-window draws exactly. Run `python3 scripts/verify-windows-snapshots.py` to compare the archived measurements.
+
+For the two 1080p Clear lenses, median GPU time was 1.27 ms with the new planner and 1.65 ms with the replay’s older `cropped` control on the Apple Paravirtual device. The control both copies a larger region and filters it. These six samples per path cannot isolate the effect of skipping mipmaps. The timing excludes presentation.
+
 Linux can stop at an intermediate level and shrink the source copy as well. In [two paired software Vulkan runs](../evidence/performance/mips/README.md), Clear was faster in 123 of 128 pairs. Regular at 1× generated fewer pixels but its timings varied. Regular at 2× still reads every level. All 399 full-window comparisons matched. [WebGPU and WebGL 2](../ports/web/README.md#layer-glass-over-scrolling-content) also avoid filtering unused levels in mixed stacks.
 
 #### Live window verification
