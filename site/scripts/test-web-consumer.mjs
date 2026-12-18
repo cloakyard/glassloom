@@ -1,3 +1,4 @@
+import {checkSurfaceScale} from "./check-surface-scale.mjs";
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
@@ -112,6 +113,7 @@ try {
           results.windows = await checkWindowConsumer(page, "/demo/" + version + "/index.mjs");
           results.columns = await checkNavigationColumns(page, "/demo/" + version + "/index.mjs");
           results.touch = await checkTouchConsumer(page, "/demo/" + version + "/index.mjs");
+          results.surfaceWidths = await checkSurfaceScale(page, "/demo/" + version + "/index.mjs");
           const result = await page.evaluate(async src => {
             const {mountForEach, mountTree} = await import(src);
             const root = document.body.appendChild(document.createElement("div"));

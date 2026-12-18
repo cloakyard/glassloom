@@ -90,11 +90,18 @@ export function mountTouchSlider(field, {inset = 8} = {}) {
       if (!finger || axis === "x") write(position(event.clientX)-offset);
     },
     end({axis},event) {
+      // Releasing can itself deliver the last input. Its listener may have
+      // already committed a replacement, disabled the control or torn it down.
+      if (start == null || signal.aborted) return false;
       if (field.matches(":disabled") || field.value !== preview || (finger && axis === "y")) {
         restore();
         return false;
       }
       if (finger && !axis) write(position(event.clientX));
+      if (start == null || signal.aborted || field.value !== preview || field.matches(":disabled")) {
+        restore();
+        return false;
+      }
       const changed = field.value !== start;
       start = undefined;
       if (changed) notify("change");
