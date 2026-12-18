@@ -6,8 +6,8 @@ license = "MIT"
 repository = "https://github.com/cloakyard/glassloom"
 homepage = "https://glassloom.cloakyard.com"
 documentation = "https://glassloom.cloakyard.com/docs/"
-description = "Liquid Glass surfaces and controls for native Rust apps built with GPUI"
-keywords = ["gpui", "gui", "liquid-glass", "graphics"]
+description = "Liquid Glass buttons, sliders, toolbars and surfaces for native Rust apps built with GPUI"
+keywords = ["gpui", "gui", "liquid-glass", "widgets", "graphics"]
 categories = ["gui", "graphics"]
 publish = false
 

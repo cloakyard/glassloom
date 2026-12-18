@@ -208,7 +208,6 @@ def consumer(work, index, version, names, linux, *, host_test=False):
     if not public:
         (app / ".cargo").mkdir()
         (app / ".cargo/config.toml").write_text(f'[registries.rehearsal]\nindex = "{index}"\n')
-    shutil.copy(ROOT / "release" / version / "slider.rs", app / "src/main.rs")
     (app / "tests").mkdir()
     for suite in ("api_0_1", "api_dev"):
         shutil.copy(LIB / f"tests/{suite}.rs", app / "tests")
@@ -219,6 +218,15 @@ def consumer(work, index, version, names, linux, *, host_test=False):
         ["cargo", "metadata", "--locked", "--format-version=1", "--filter-platform", host], cwd=app))["packages"]
     count = validate_graph(packages, app_name, host, index, version, names, linux)
     print(f"Verified {count} packaged crates and a single direct dependency on {host}", flush=True)
+    # Use the files a reader actually gets from Cargo. An example in the
+    # checkout can still work when packaging accidentally leaves it out.
+    package = next(p for p in packages if p["name"] == "glassloom")
+    root = Path(package["manifest_path"]).parent
+    if not package.get("readme"):
+        raise ValueError("The registry package needs a README for crates.io")
+    shutil.copy(root / package["readme"], app / "README.md")
+    shutil.copy(root / "examples/slider.rs", app / "src/main.rs")
+    (app / "src/lib.rs").write_text('#![doc = include_str!("../README.md")]\n')
     native_windows = platform.system() == "Windows"
     if not linux and not native_windows and not host_test:
         check_windows(app, names)
@@ -227,6 +235,8 @@ def consumer(work, index, version, names, linux, *, host_test=False):
         build = work / "build"
     env = dict(os.environ, CARGO_TARGET_DIR=str(build),
                CARGO_PROFILE_DEV_DEBUG="0")
+    # Rustdoc resolves code samples against the single public dependency.
+    run(app, "cargo", "test", "--locked", "--doc", env=env)
     if native_windows:
         binaries = app / "src/bin"
         binaries.mkdir()

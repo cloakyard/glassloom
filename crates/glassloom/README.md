@@ -1,31 +1,50 @@
 # Glassloom
 
-Liquid Glass surfaces and controls for Rust apps built with GPUI. A shared renderer samples content behind a control as it moves. Compare [Clear and Regular with SwiftUI](https://glassloom.cloakyard.com/showcase/studies/) and tune the appearance of your app with `GlassProfiles`.
+Liquid Glass controls for Rust apps built with GPUI. Scroll a photograph behind a toolbar and the image bends at the rim while the labels stay sharp.
 
-## Getting started
+[![Three playback buttons sharing a glass surface over bands of light. Watch the Glassloom film.](https://raw.githubusercontent.com/cloakyard/glassloom/93af99247a973dd0bd155bba38d0fef704e72c57/site/public/media/glassloom-0.2-poster.webp)](https://glassloom.cloakyard.com/showcase/preview/)
 
-For the 0.2.0 release, use one dependency and import the renderer from the same crate.
+[Watch the 44-second film](https://glassloom.cloakyard.com/showcase/preview/) · [Compare with SwiftUI](https://glassloom.cloakyard.com/showcase/studies/) · [Rust guide](https://glassloom.cloakyard.com/docs/)
 
-```toml
-[dependencies]
-glassloom = "0.2.0"
+## Run your first window
+
+For the 0.2 release, check the [platform prerequisites](https://glassloom.cloakyard.com/docs/start-a-standalone-app/) and add one dependency.
+
+```sh
+cargo new glass-player
+cd glass-player
+cargo add glassloom@0.2
 ```
+
+Copy the [standalone slider](https://github.com/cloakyard/glassloom/blob/93af99247a973dd0bd155bba38d0fef704e72c57/release/0.2.0/slider.rs) into `src/main.rs` and run `cargo run`. The same source ships as `examples/slider.rs` in the crate. Import GPUI through `glassloom::gpui` to keep the window and element types compatible.
+
+## Give three buttons one surface
+
+Add this group as a child of a GPUI view. Each button has its own action, focus and hit area.
 
 ```rust
-use glassloom::{GlassMaterial, GlassSurface, gpui::px};
+use glassloom::{GlassButton, GlassToolbarGroup, gpui::px};
 
-let surface = GlassSurface::new(GlassMaterial::Regular, px(20.));
+let controls = GlassToolbarGroup::new("player", px(72.))
+    .gap(px(4.))
+    .spacing(px(40.))
+    .strength(0.13)
+    .button(GlassButton::new("back", "Back", |_, _| println!("Back")))
+    .button(GlassButton::new("play", "Play", |_, _| println!("Play")))
+    .button(GlassButton::new("next", "Next", |_, _| println!("Next")));
 ```
 
-Copy the packaged `examples/slider.rs` to `src/main.rs` for a complete window. See the [platform prerequisites](https://glassloom.cloakyard.com/docs/start-a-standalone-app/) and [documentation](https://glassloom.cloakyard.com/docs/).
+Change `gap` to move the buttons and `spacing` to adjust how far their edges blend. Set `strength` to 0 for Clear, 0.5 for Regular or 1 for Frosted. Use `GlassProfiles` to tune the whole app.
+
+In a [Metal test on an M2 Max](https://github.com/cloakyard/glassloom/blob/93af99247a973dd0bd155bba38d0fef704e72c57/docs/research.md#metal-frame-times), sharing three rows of eight buttons cut p95 GPU time from **6.52 ms to 2.35 ms** versus 24 individual surfaces. The test used a 4K drawable and requested 120 Hz. Update-to-screen latency stayed around 40 ms at p95.
 
 ## Platform support
 
-- macOS uses Metal. The reference captures use native SwiftUI on macOS 26.
-- Windows starts with opaque surfaces. Enable the experimental `windows-glass` feature for Direct3D 11.
-- Linux uses wgpu on X11 and Wayland. Start the application with the re-exported `glassloom::gpui_linux` platform.
-- The [Web prototype](https://github.com/cloakyard/glassloom/tree/dev/ports/web) ships separately. It supports WebGPU, WebGL 2 and an opaque fallback.
+- **macOS** uses Metal. The [material studies](https://glassloom.cloakyard.com/showcase/studies/) compare the renderer with native SwiftUI.
+- **Windows** starts opaque. Enable the experimental `windows-glass` feature for Direct3D 11.
+- **Linux** uses experimental wgpu on X11 and Wayland. Start the application with `glassloom::gpui_linux` as shown in the slider example.
+- **Web** ships as a [separate prototype](https://github.com/cloakyard/glassloom/tree/dev/ports/web). It renders the film’s opening shot with WebGPU and supports WebGL 2 and opaque fallbacks.
 
-The Windows and Linux renderers have software GPU comparisons. Test on your target hardware before shipping. The [project roadmap](https://glassloom.cloakyard.com/roadmap/) tracks remaining visual, accessibility and performance work.
+Windows and Linux comparisons use software GPUs. Check the [roadmap](https://glassloom.cloakyard.com/roadmap/) for hardware, input and accessibility coverage.
 
 Glassloom is MIT licensed. The modified GPUI renderer packages retain their Apache-2.0 licenses.
