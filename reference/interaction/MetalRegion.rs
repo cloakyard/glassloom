@@ -15,14 +15,14 @@ pub extern "C" fn plan_region(w: u32, h: u32, p: &[f32; 28], result: &mut [u32; 
 
 /// # Safety
 /// Supply count packed lens records and space for count output records.
-/// Each record gives the original lens index, pass size and shared rectangle.
+/// Each record gives the original lens index, pass size, shared rectangle and mip flag.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn plan_passes(
     w: u32,
     h: u32,
     input: *const [f32; 28],
     count: usize,
-    output: *mut [u32; 6],
+    output: *mut [u32; 7],
 ) {
     let lenses = unsafe { std::slice::from_raw_parts(input, count) };
     let mut rows = unsafe { std::slice::from_raw_parts_mut(output, count) }.iter_mut();
@@ -31,7 +31,15 @@ pub unsafe extern "C" fn plan_passes(
             let [x, y, width, height] = pass.copy;
             for i in pass.indices() {
                 let index = (window * glass_region::WINDOW + i) as u32;
-                *rows.next().unwrap() = [index, pass.mask.count_ones(), x, y, width, height];
+                *rows.next().unwrap() = [
+                    index,
+                    pass.mask.count_ones(),
+                    x,
+                    y,
+                    width,
+                    height,
+                    u32::from(pass.needs_mips),
+                ];
             }
         }
     }

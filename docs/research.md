@@ -165,6 +165,12 @@ In the [Apple Paravirtual device recording](../evidence/macos/metal-motion/batch
 
 The [Windows test](../crates/glassloom/tests/d3d11.rs) compares fractional and edge-clipped Clear draws with an ordered full copy on WARP. The [WARP recording](../evidence/windows/warp/regions/shallow/snapshots.json) matches both Clear copy areas and both maximum errors. Run `python3 scripts/verify-windows-snapshots.py` to check the two pairs, nine control grids and both paint orders. The [browser renderer](../ports/web/README.md#layer-glass-over-scrolling-content) also avoids generating unused levels and lets independent controls share a snapshot.
 
+#### Filtering depth per pass
+
+Metal and D3D11 now skip generating mipmaps when the [planner](../patches/glass_region.rs) proves that every lens in a pass reads level zero. The two Clear copies at 2× above each measure 384 × 384. Skipping the 192, 96, 48 and 24 px square levels saves 97,920 generated pixels per frame. This is a work count. The timings above predate this change. A mixed pass retains full filtering. A later Frosted pass regenerates its levels even when it reuses the same texture.
+
+Linux can stop at an intermediate level and shrink the source copy as well. In [two paired software Vulkan runs](../evidence/performance/mips/README.md), Clear was faster in 123 of 128 pairs. Regular at 1× generated fewer pixels but its timings varied. Regular at 2× still reads every level. All 399 full-window comparisons matched. [WebGPU and WebGL 2](../ports/web/README.md#layer-glass-over-scrolling-content) also avoid filtering unused levels in mixed stacks.
+
 #### Live window verification
 
 In the [follow-up run](https://github.com/cloakyard/glassloom/actions/runs/49085335340), GPUI counted the glass draws, backdrop copies and source pixels encoded for each successful command buffer. The [four window traces](../evidence/macos/metal-motion/batches/live/window.json) used 960 × 540 pixels at 1×, a scrolling photograph and 24 labeled buttons. Each recorded all 120 distinct updates after warming up. No window submitted a frame in the final second at rest.

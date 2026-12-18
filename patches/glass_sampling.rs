@@ -1,5 +1,7 @@
 // Optical bounds in device pixels, shared by Metal, D3D11 and wgpu.
 // Texture allocation, mip alignment and draw order belong to the renderer.
+pub const MAX_MIP: u32 = 4;
+
 #[derive(Clone, Copy)]
 pub struct Lens {
     pub bounds: [f32; 4],
@@ -33,6 +35,26 @@ impl From<&[f32; 28]> for Lens {
 }
 
 impl Lens {
+    /// Last level a shader tap can reach, including the second trilinear neighbor.
+    /// Single active surfaces use log2(max(frost, 1)) and, above Clear, a
+    /// detail tap at 0.5. Reflections, contrast and group rays can reach deeper.
+    pub fn sampled_mip(&self) -> u32 {
+        if !self.active || !self.single || self.flags != 0 || !self.frost.is_finite() {
+            return MAX_MIP;
+        }
+        if self.strength == 0. && self.frost <= 1. {
+            0
+        } else if self.frost <= 2. {
+            1
+        } else if self.frost <= 4. {
+            2
+        } else if self.frost <= 8. {
+            3
+        } else {
+            MAX_MIP
+        }
+    }
+
     pub fn transposed_button(&self) -> bool {
         // A custom vertical button transposes its contrast probes. The
         // horizontal probe distance can exceed the unrotated lens bounds.

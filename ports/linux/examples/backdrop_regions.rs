@@ -155,9 +155,104 @@ impl Probe {
                 format,
                 texture_binding_view_dimension: None,
                 view_formats: &[],
-                usage: gpu::TextureUsages::RENDER_ATTACHMENT | gpu::TextureUsages::COPY_SRC,
+                usage: gpu::TextureUsages::RENDER_ATTACHMENT
+                    | gpu::TextureUsages::COPY_SRC
+                    | gpu::TextureUsages::COPY_DST,
             })
             .create_view(&Default::default())
+    }
+
+    // Keep the old bounded, four-level pass as the control. Both paths
+    // render directly, use the same pipeline and wait for queue completion.
+    fn compare_mips(&self, scale: f32, strength: f32) -> serde_json::Value {
+        let dims = (1920, 1080);
+        let (w, h) = dims;
+        let format = gpu::TextureFormat::Bgra8Unorm;
+        let target = GlassTarget::new(&self.device, dims, format, true, false, None);
+        let view = self.frame(dims, format);
+        let bytes: Vec<u8> = (0..w * h)
+            .flat_map(|i| {
+                let v = ((i % w + 3 * (i / w)) % 256) as u8;
+                [v, 255 - v, v, 255]
+            })
+            .collect();
+        let mut pairs = Vec::new();
+        let mut work = [[0u64; 2]; 2];
+        for frame in 0..36 {
+            let lenses = std::array::from_fn::<_, 8, _>(|i| {
+                let x = 960. + (i as f32 - 3.5) * 56. * scale + (frame % 12) as f32 * 0.5;
+                let mut g = lens(dims, x, 540.25, scale, strength);
+                let r = 24. * scale;
+                g.bounds = rect(x - r, 540.25 - r, 2. * r, 2. * r);
+                g.radius = r;
+                g.bend = 45. * scale;
+                g
+            });
+            let mut elapsed = [0; 2];
+            let mut reference = None;
+            for path in [frame % 2, 1 - frame % 2] {
+                self.queue.write_texture(
+                    view.texture().as_image_copy(),
+                    &bytes,
+                    gpu::TexelCopyBufferLayout {
+                        offset: 0,
+                        bytes_per_row: Some(w * 4),
+                        rows_per_image: None,
+                    },
+                    view.texture().size(),
+                );
+                self.finish(self.device.create_command_encoder(&Default::default()));
+                let start = Instant::now();
+                let mut encoder = self.device.create_command_encoder(&Default::default());
+                for g in &lenses {
+                    if path == 0 {
+                        let params = material(g);
+                        let regions = backdrop_regions(
+                            sampling::Lens::from(&params),
+                            w,
+                            h,
+                            target.mips.len(),
+                        );
+                        target.draw_regions(
+                            &self.device,
+                            &mut encoder,
+                            &view,
+                            g,
+                            &params,
+                            &regions,
+                        );
+                    } else {
+                        target.draw(&self.device, &mut encoder, &view, g);
+                    }
+                }
+                self.finish(encoder);
+                elapsed[path] = start.elapsed().as_micros() as u64;
+                if frame < 4 {
+                    let actual = self.read(view.texture());
+                    assert!(actual != bytes, "invisible lens");
+                    if let Some(expected) = &reference {
+                        assert!(&actual == expected, "depth-dependent pixels");
+                    }
+                    reference = Some(actual);
+                }
+            }
+            if frame >= 4 {
+                for g in &lenses {
+                    let sample = sampling::Lens::from(&material(g));
+                    for (path, depth) in [target.mips.len(), sample.sampled_mip() as usize]
+                        .into_iter()
+                        .enumerate()
+                    {
+                        let levels = backdrop_regions(sample, w, h, depth);
+                        work[path][0] += pixels(&levels[..1]);
+                        work[path][1] += pixels(&levels[1..]);
+                    }
+                }
+                pairs.push(elapsed);
+            }
+        }
+        json!({"size":dims,"scale":scale,"strength":strength,"controls":8,"matching_frames":4,
+               "copied_and_filtered_pixels":work,"paired_us":pairs})
     }
 
     // Serialize all three paths, including queue submission and the CPU wait.
@@ -238,8 +333,15 @@ impl Probe {
                 times[mode] = start.elapsed().as_micros() as u64;
             }
             if i >= 4 {
-                let regions = [&thumb, &panel]
-                    .map(|g| backdrop_regions(&material(g), w, h, fallback.mips.len()));
+                let regions = [&thumb, &panel].map(|g| {
+                    let sample = sampling::Lens::from(&material(g));
+                    backdrop_regions(
+                        sample,
+                        w,
+                        h,
+                        fallback.mips.len().min(sample.sampled_mip() as usize),
+                    )
+                });
                 let boxes = regions.map(|levels| {
                     let r = levels[0];
                     [r.x, r.y, r.right - r.x, r.bottom - r.y]
@@ -523,7 +625,13 @@ impl Probe {
                     capsule.content_mask.bounds = rect(x - 40., y - 12., 65., 54.);
                 }
                 let params = material(&capsule);
-                let levels = backdrop_regions(&params, w, h, bounded.mips.len());
+                let sample = sampling::Lens::from(&params);
+                let levels = backdrop_regions(
+                    sample,
+                    w,
+                    h,
+                    bounded.mips.len().min(sample.sampled_mip() as usize),
+                );
                 assert!(pixels(&levels) < pixels(&full_regions(w, h)));
                 Some(capsule)
             } else if ordinary && fallback {
@@ -605,6 +713,17 @@ fn main() {
     let adapter = pollster::block_on(instance.request_adapter(&Default::default())).unwrap();
     let (device, queue) = pollster::block_on(adapter.request_device(&Default::default())).unwrap();
     let probe = Probe { device, queue };
+    if std::env::args().nth(1).as_deref() == Some("--mips") {
+        let runs = [(1., 0.), (2., 0.), (1., 0.5), (2., 0.5)]
+            .map(|(scale, strength)| probe.compare_mips(scale, strength));
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&json!({"adapter":adapter.get_info().name,
+            "backend":format!("{:?}",adapter.get_info().backend),"runs":runs}))
+            .unwrap()
+        );
+        return;
+    }
     probe.check_preparation();
     probe.check_late_requests();
     let views = [

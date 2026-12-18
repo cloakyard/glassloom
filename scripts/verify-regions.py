@@ -1,7 +1,7 @@
 """Check Linux glass snapshot coverage and summarize paired offscreen submissions."""
 import argparse
 import json
-from math import ceil
+from math import ceil, floor
 from pathlib import Path
 from statistics import mean, median
 
@@ -95,8 +95,24 @@ def compare_sampling(data):
         assert old["size"] == current["size"] and old["scale"] == current["scale"]
         for before, after in zip(old["trials"], current["trials"], strict=True):
             assert before["offset_pt"] == after["offset_pt"]
-            assert before["boxes"][0] == after["boxes"][0], "Moving thumb changed"
-            assert before["copied"] > after["copied"], "Regular capsule lost its tighter bound"
+            # Previous records generated all four levels. The 1× Regular
+            # thumb now stops at level three. Check the new bounds exactly
+            # against the logical bounds and its 1.5 × 3 px outward bend.
+            thumb, panel = after["boxes"]
+            if thumb != before["boxes"][0]:
+                assert current["scale"] == 1, "2× thumb must retain all four levels"
+                w, h = current["size"]
+                assert w % 8 == h % 8 == 0
+                x, y = w/2 + after["offset_pt"] - 14.5, h/2 - 21
+                pad = 1 + 1.5 * 3 + 1.5 * 8
+                left = (floor((x - pad)/8) - 1) * 8
+                top = (floor((y - pad)/8) - 1) * 8
+                right = (ceil((x + 29 + pad)/8) + 1) * 8
+                bottom = (ceil((y + 22 + pad)/8) + 1) * 8
+                assert thumb == [left, top, right-left, bottom-top], "Incorrect level-three thumb"
+            old_panel = before["boxes"][1]
+            assert panel[2]*panel[3] < old_panel[2]*old_panel[3], "Regular capsule lost its tighter bound"
+            assert before["copied"] > after["copied"], "Copy area did not shrink"
             assert before["downsampled"] > after["downsampled"], "Mip area did not shrink"
 
 

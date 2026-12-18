@@ -4,7 +4,7 @@
 mod sampling;
 pub use sampling::Lens;
 
-const ALIGN: u32 = 1 << 4; // GPUI samples levels 0 through 4.
+const ALIGN: u32 = 1 << sampling::MAX_MIP; // GPUI samples levels 0 through 4.
 const BUCKET: u32 = 64;
 
 fn axis(extent: u32, start: f32, length: f32, pad: f32, block: u32) -> (u32, u32) {
@@ -47,36 +47,16 @@ struct Footprint {
     copy: Rect,
     read: [f32; 4],
     write: [f32; 4],
+    needs_mips: bool,
 }
 
 impl Lens {
-    // A single active surface samples the area at log2(max(frost, 1)).
-    // Above Clear its detail tap at LOD 0.5 also needs level 1. Round up
-    // for trilinear filtering. Buttons, groups and alternate appearances
-    // can read additional reflection or contrast levels.
-    fn sample_block(&self) -> u32 {
-        if !self.active || !self.single || self.flags != 0 || !self.frost.is_finite() {
-            return ALIGN;
-        }
-        if self.strength == 0. && self.frost <= 1. {
-            1
-        } else if self.frost <= 2. {
-            2
-        } else if self.frost <= 4. {
-            4
-        } else if self.frost <= 8. {
-            8
-        } else {
-            ALIGN
-        }
-    }
-
     fn footprint(self, viewport: [u32; 2]) -> Footprint {
         let [x, y, w, h] = self.bounds;
         let inward = self.inward_padding();
         let edge = self.edge();
         let write = [x - edge, y - edge, x + w + edge, y + h + edge];
-        let block = self.sample_block();
+        let block = 1 << self.sampled_mip();
         let copy = if self.transposed_button() {
             [0, 0, viewport[0], viewport[1]]
         } else if block == ALIGN && inward.is_none() {
@@ -111,7 +91,12 @@ impl Lens {
                 }
             }
         }
-        Footprint { copy, read, write }
+        Footprint {
+            copy,
+            read,
+            write,
+            needs_mips: block > 1,
+        }
     }
 }
 
@@ -137,6 +122,8 @@ fn area(rect: Rect) -> u64 {
 pub struct Pass {
     pub copy: Rect,
     pub mask: u32,
+    // The cached texture may contain lower levels from an earlier frame.
+    pub needs_mips: bool,
 }
 
 impl Pass {
@@ -183,6 +170,7 @@ pub fn plan(viewport: [u32; 2], lenses: impl Iterator<Item = Lens>) -> impl Iter
         let mut pass = Pass {
             copy: inputs[first].copy,
             mask: 1 << first,
+            needs_mips: inputs[first].needs_mips,
         };
         for (i, input) in inputs[..len].iter().enumerate().skip(first + 1) {
             if pending & (1 << i) == 0 || blocked[i] & pending != 0 {
@@ -192,6 +180,7 @@ pub fn plan(viewport: [u32; 2], lenses: impl Iterator<Item = Lens>) -> impl Iter
             if area(combined) <= area(pass.copy) + area(input.copy) {
                 pass.copy = combined;
                 pass.mask |= 1 << i;
+                pass.needs_mips |= input.needs_mips;
             }
         }
         pending &= !pass.mask;
@@ -255,6 +244,12 @@ mod tests {
             (0.5, 8., 8),
             (0.5, 8.01, 16),
         ] {
+            let lens = Lens {
+                strength,
+                frost,
+                ..circle(700., 100.)
+            };
+            assert_eq!(1 << lens.sampled_mip(), block);
             for height in 1072..=1088 {
                 for y in [-22.25, 407.5, height as f32 - 42.25] {
                     let lens = Lens {
@@ -295,6 +290,7 @@ mod tests {
         let viewport = [1920, 1080];
         let passes: Vec<_> = plan(viewport, [regular, clear].into_iter()).collect();
         assert_eq!(passes.len(), 1);
+        assert!(passes[0].needs_mips);
         let [_, y, _, h] = passes[0].copy;
         assert_eq!((y % 8, h % 8, y + h), (0, 0, 1080));
         for unsafe_crop in [
@@ -309,7 +305,48 @@ mod tests {
             },
         ] {
             assert_eq!(unsafe_crop.footprint(viewport).copy[3], 1080);
+            assert!(
+                plan(viewport, [unsafe_crop].into_iter())
+                    .next()
+                    .unwrap()
+                    .needs_mips
+            );
         }
+    }
+
+    #[test]
+    fn filtering_follows_pass_members_even_when_the_planner_skips_a_draw() {
+        let clear = Lens {
+            strength: 0.,
+            frost: 0.9,
+            ..circle(480., 300.)
+        };
+        let far = Lens {
+            bounds: [800., 300., 96., 96.],
+            ..clear
+        };
+        let detail = Lens {
+            strength: 0.01,
+            ..far
+        };
+        let blocked = Lens {
+            strength: 1.,
+            frost: 60.,
+            ..clear
+        };
+        // The overlapping Frosted lens cannot join the first snapshot. Its
+        // depth must neither force extra work nor be lost when it runs next.
+        let schedule = |lenses: &[Lens]| {
+            plan([1920, 1080], lenses.iter().copied())
+                .map(|p| (p.mask, p.needs_mips))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            schedule(&[clear, blocked, far]),
+            [(0b101, false), (0b010, true)]
+        );
+        assert_eq!(schedule(&[clear, detail]), [(3, true)]);
+        assert_eq!(schedule(&[detail, clear]), [(3, true)]);
     }
 
     #[test]

@@ -6,7 +6,7 @@ mod sampling {
     include!("glass_sampling.rs");
 }
 
-const MAX_LEVELS: usize = 5;
+const MAX_LEVELS: usize = sampling::MAX_MIP as usize + 1;
 
 #[derive(Clone, Copy, Default)]
 struct Region {
@@ -44,12 +44,11 @@ fn full_regions(w: u32, h: u32) -> [Region; MAX_LEVELS] {
 // lens matters even under a narrow clip: button contrast samples its center
 // and both arms. See the tap positions in glass.wgsl.
 fn backdrop_regions(
-    params: &[f32; 28],
+    lens: sampling::Lens,
     width: u32,
     height: u32,
     last: usize,
 ) -> [Region; MAX_LEVELS] {
-    let lens = sampling::Lens::from(params);
     if lens.transposed_button() {
         return full_regions(width, height);
     }
@@ -643,8 +642,10 @@ impl GlassTarget {
                 radius: 8.,
                 scale: 1.,
                 bend: if lifted { -3. } else { 3. },
-                frost: 0.45,
-                strength: 0.,
+                // Warm the downsample pipeline too, even when the first
+                // visible control only needs the base level.
+                frost: 16.,
+                strength: 0.5,
                 brightness: 0.,
                 finish: Default::default(),
                 group_edge: Default::default(),
@@ -692,13 +693,10 @@ impl GlassTarget {
         lens: &GlassBackdrop,
     ) {
         let params = material(lens);
-        let regions = backdrop_regions(
-            &params,
-            self.snapshot.width(),
-            self.snapshot.height(),
-            self.mips.len(),
-        );
-        self.draw_regions(device, encoder, scene, lens, &params, &regions);
+        let sample = sampling::Lens::from(&params);
+        let last = self.mips.len().min(sample.sampled_mip() as usize);
+        let regions = backdrop_regions(sample, self.snapshot.width(), self.snapshot.height(), last);
+        self.draw_regions(device, encoder, scene, lens, &params, &regions[..=last]);
     }
 
     fn draw_regions(
@@ -708,7 +706,7 @@ impl GlassTarget {
         scene: &gpu::TextureView,
         lens: &GlassBackdrop,
         params: &[f32; 28],
-        regions: &[Region; MAX_LEVELS],
+        regions: &[Region],
     ) {
         // Match the Metal raster extent while keeping the original lens and clip.
         let paint = lens.bounds.dilate(gpui::ScaledPixels(paint_outset(lens)));
@@ -742,8 +740,7 @@ impl GlassTarget {
                 depth_or_array_layers: 1,
             },
         );
-        for (index, (source, target)) in self.mips.iter().enumerate() {
-            let r = regions[index + 1];
+        for (index, ((source, target), r)) in self.mips.iter().zip(&regions[1..]).enumerate() {
             let full = r.x == 0
                 && r.y == 0
                 && r.right == (self.snapshot.width() >> (index + 1)).max(1)

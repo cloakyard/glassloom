@@ -531,6 +531,7 @@ fn compare_draws(
         .map(|i| Pass {
             copy: [0, 0, w, h],
             mask: 1 << i,
+            needs_mips: true,
         })
         .collect();
     let batches: Vec<_> = glass_d3d11::plan([w, h], draws).collect();
@@ -597,6 +598,33 @@ fn compare_draws(
 }
 
 #[test]
+fn warp_refreshes_reused_mips_after_clear_frames() -> Result<()> {
+    let (device, context) = warp()?;
+    let (w, h) = (256, 192);
+    let control = Canvas::new(&device, &context, w, h)?;
+    let planned = Canvas::new(&device, &context, w, h)?;
+    // All passes occupy the same cache entry. Change the pattern every frame
+    // so sampling an old blurred image cannot reproduce the reference.
+    for (frame, strength) in [1., 0., 1., 0.].into_iter().enumerate() {
+        let input: Vec<u8> = (0..w * h)
+            .flat_map(|i| {
+                let value = ((i % w + 3 * (i / w) + frame as u32 * 41) % 256) as u8;
+                [value, 255 - value, value, 255]
+            })
+            .collect();
+        let mut draw = circle(128.5, 96.25, 2.);
+        draw.params[7] = if strength == 0. { 0.9 } else { 60. };
+        draw.params[8] = strength;
+        let pass = glass_d3d11::plan([w, h], &[draw]).next().unwrap();
+        assert_eq!(pass.copy, [0, 0, w, h]);
+        assert_eq!(pass.needs_mips, strength > 0.);
+        let result = compare_draws(&control, &planned, &input, &[draw], 0)?;
+        assert_eq!(result["max_error"], 0);
+    }
+    Ok(())
+}
+
+#[test]
 fn warp_matches_ordered_full_snapshots() -> Result<()> {
     let (device, context) = warp()?;
     let mut report = std::collections::BTreeMap::new();
@@ -632,6 +660,7 @@ fn warp_matches_ordered_full_snapshots() -> Result<()> {
                 draw.params[8] = 0.;
                 draw
             });
+            assert!(glass_d3d11::plan([w, h], &draws).all(|pass| !pass.needs_mips));
             let row = compare_draws(&control, &planned, &input, &draws, 2)?;
             assert!(
                 row["copied_pixels"].as_u64().unwrap() * 5 < row["full_pixels"].as_u64().unwrap()

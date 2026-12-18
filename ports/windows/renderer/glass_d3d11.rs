@@ -189,7 +189,9 @@ impl GlassPass {
                 0,
                 Some(&source),
             );
-            context.GenerateMips(&snapshot.view);
+            if pass.needs_mips && w.max(h) > 1 {
+                context.GenerateMips(&snapshot.view);
+            }
             context.OMSetRenderTargets(Some(target.view), None);
             context.IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
             context.VSSetShader(&self.vertex, None);

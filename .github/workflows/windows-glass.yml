@@ -271,6 +271,7 @@ jobs:
         run: |
           set -euo pipefail
           cargo test --locked -p glassloom --features windows-glass --test d3d11 -- --nocapture | tee target/windows-study/warp.txt
+          grep -Fx 'test warp_refreshes_reused_mips_after_clear_frames ... ok' target/windows-study/warp.txt
           grep -Fx 'test warp_matches_ordered_full_snapshots ... ok' target/windows-study/warp.txt
           grep -Fx 'test warp_reads_prior_paints_and_respects_clip_and_opacity ... ok' target/windows-study/warp.txt
           grep -Fx 'test warp_renders_swiftui_contrast_and_focus_fixtures ... ok' target/windows-study/warp.txt
