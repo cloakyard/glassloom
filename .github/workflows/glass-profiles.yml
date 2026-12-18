@@ -8,7 +8,9 @@ on:
       - '.github/workflows/glass-profiles.yml'
       - 'crates/glassloom/src/calibration.rs'
       - 'ports/linux/examples/web_profiles.rs'
-      - 'ports/web/*.mjs'
+      - '.gitattributes'
+      - 'LICENSE'
+      - 'ports/web/**'
       - 'shaders/glass.wgsl'
       - 'site/package-lock.json'
       - 'site/scripts/capture-web-glass.mjs'
@@ -45,6 +47,13 @@ jobs:
         run: |
           node site/scripts/test-profiles.mjs
           node ports/web/build.mjs "$RUNNER_TEMP/volume"
+      - name: Compare the portable build with a Windows-style checkout
+        run: |
+          tree="$RUNNER_TEMP/converted"
+          git ls-files -z LICENSE crates/glassloom/src/calibration.rs ports/web shaders/glass.wgsl |
+            git -c core.autocrlf=true checkout-index --prefix="$tree/" -z --stdin
+          node "$tree/ports/web/build.mjs" "$RUNNER_TEMP/volume-crlf"
+          diff -qr "$RUNNER_TEMP/volume" "$RUNNER_TEMP/volume-crlf"
       - name: Prepare the pinned Linux renderer
         run: |
           sudo apt-get update

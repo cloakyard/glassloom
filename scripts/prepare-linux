@@ -11,7 +11,7 @@ mkdir -p "$deps"
 stage=$(mktemp -d "$deps/linux-prepare.XXXXXX")
 trap 'rm -rf "$stage"' EXIT
 apply_patches() {
-    python3 scripts/renderer-patches.py "$1" "$patchfile" "$PWD/patches/zed-linux-glass-appearance.patch" \
+    "${GLASS_PYTHON:-python3}" scripts/renderer-patches.py "$1" "$patchfile" "$PWD/patches/zed-linux-glass-appearance.patch" \
         "$PWD/patches/zed-linux-glass-activation.patch" "$PWD/patches/zed-linux-glass-button.patch" "$PWD/patches/zed-linux-button-accessibility.patch" "$PWD/patches/zed-linux-glass-pair.patch" "$PWD/patches/zed-linux-glass-group.patch" "$PWD/patches/zed-linux-glass-layout.patch" "$PWD/patches/zed-linux-glass-next.patch" "$PWD/patches/zed-linux-glass-button-rim.patch" "$PWD/patches/zed-linux-glass-button-tones.patch" "$PWD/patches/zed-linux-glass-recovery.patch" "$PWD/patches/zed-linux-glass-button-scroll.patch" \
         "$PWD/patches/zed-linux-direct-glass.patch" "$PWD/patches/zed-linux-prepare-glass.patch" "$PWD/patches/zed-linux-glass-handoff.patch" \
         "$PWD/patches/zed-linux-glass-lens.patch" "$PWD/patches/zed-linux-ordinary-surface.patch" \
@@ -58,7 +58,7 @@ install_file() {
     fi
 }
 install_payload() {
-    python3 scripts/ordinary_shader.py shaders/glass.wgsl "$stage/ordinary.wgsl"
+    "${GLASS_PYTHON:-python3}" scripts/ordinary_shader.py shaders/glass.wgsl "$stage/ordinary.wgsl"
     install_file "$stage/ordinary.wgsl" "$1/crates/gpui_wgpu/src/ordinary.wgsl"
     install_file ports/linux/renderer/contacts.rs "$1/crates/gpui_linux/src/linux/glass_contacts.rs"
     install_file ports/linux/renderer/x11_touch.rs "$1/crates/gpui_linux/src/linux/x11_touch.rs"
@@ -87,7 +87,7 @@ else
     apply_patches "$stage/source"
     install_payload "$stage/source"
     echo "$rev" > "$stage/source/.liquid-glass-revision"
-    python3 - "$stage/source" "$dest" <<'PYTHON'
+    "${GLASS_PYTHON:-python3}" - "$stage/source" "$dest" <<'PYTHON'
 import errno
 import os
 import sys

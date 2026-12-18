@@ -2,6 +2,20 @@
 
 The [release rehearsal](https://github.com/cloakyard/glassloom/actions/runs/50312040078) passed for the archives from [91ac8d9e](https://github.com/cloakyard/glassloom/commit/91ac8d9e15e9eb8dad5e7469d6a9f6087d0baf28). macOS, Linux and Windows installed them from the candidate registry. Publication and clean public installs remain open.
 
+## Source install audit
+
+The [December 18 rehearsal](https://github.com/cloakyard/glassloom/actions/runs/50345034568) rebuilt all 13 reviewed packages and passed the packaged app checks on each host. Separate jobs started from the [sparse desktop checkout](../../docs/integration.md#get-the-source), installed outside the checkout in a path containing a space, built the slider and generated its local Rust API reference. These jobs cover the source installer. The packaged jobs below exercise running windows.
+
+| Host | Source build |
+| --- | --- |
+| [macOS 26](https://github.com/cloakyard/glassloom/actions/runs/50345034568/job/155307278376) | Default Metal starter |
+| [Windows Server 2022](https://github.com/cloakyard/glassloom/actions/runs/50345034568/job/155307278403) | Git Bash with `python`, MSVC, default opaque and opt-in `windows-glass` builds |
+| [Ubuntu 24.04](https://github.com/cloakyard/glassloom/actions/runs/50345034568/job/155307278192) | Linux starter with the vendored wgpu renderer |
+
+On Debian 13, the [Linux source starter](../../docs/integration.md#run-the-candidate) ran in Xvfb with Mesa software Vulkan. The [AT-SPI probe](../../ports/linux/verify-slider.py) read 50 initially, 55 after Right and 50 after Left. Setting 73, −10, 110 and 50 returned 75, 0, 100 and 50. A separate app using `--library-only` with the [Linux path dependencies](../../docs/integration.md#try-02-in-an-existing-app) passed `cargo check --locked` with the starter lockfile.
+
+The [Web build comparison](https://github.com/cloakyard/glassloom/actions/runs/50345630544) produced identical output under normal checkout and automatic CRLF conversion. In the [Volume example](../../docs/integration.md#run-the-web-preview), Right changed the readout from 50% to 51% in Chromium, Firefox and WebKit. The material stayed at Regular. This checks browser behavior on Linux. Physical phone and GPU coverage remains open.
+
 ## Archive identity
 
 Rust 1.100.1 packaged Glassloom and 12 renderer dependencies using the [reviewed lockfile](Cargo.lock). Cargo’s workspace publish dry run produced identical bytes. The [independent Ubuntu rebuild](https://github.com/cloakyard/glassloom/actions/runs/50312040078/job/155192511804) matched all [13 SHA-256 checksums](SHA256SUMS). Each consumer verifies the transferred archives, adds only `glassloom` as a direct dependency and resolves the renderer for its host.

@@ -29,6 +29,13 @@ async function page(path) {
   return {html, doc};
 }
 
+// Read the payload of the copy button. Syntax-highlighted text can still
+// look correct when a deploy serves an older command or drops a line.
+function shellCommands(doc) {
+  return querySelectorAll(doc, "main button[data-code]")
+    .map(button => button.attributes["data-code"].replaceAll("\x7f", "\n"));
+}
+
 const pages = new Map();
 for (const path of paths) pages.set(path, await page(path));
 const starter = pages.get(setup);
@@ -52,8 +59,7 @@ for (const [doc, command] of [
   [starter.doc, install],
   [(await page(windows)).doc, install + " --features windows-glass"],
 ]) {
-  const commands = querySelectorAll(doc, "button[data-code]")
-    .flatMap(button => button.attributes["data-code"].split(/[\n\x7f]/));
+  const commands = shellCommands(doc).flatMap(block => block.split("\n"));
   assert(commands.includes(command), "Missing copyable command " + command);
 }
 const source = await get(new URL(sample, origin));
@@ -71,16 +77,26 @@ for (const doc of [landing.doc, (await page("/docs/")).doc]) {
   assert(querySelector(doc, `a[href="${upgrade}"]`), "Missing candidate guide link");
 }
 const candidate = (await page(upgrade)).doc;
-const candidateCommands = querySelectorAll(candidate, "button[data-code]")
-  .flatMap(button => button.attributes["data-code"].split(/[\n\x7f]/));
-assert(candidateCommands.includes("python3 scripts/install ../glassloom-02"), "Missing source installer");
-assert(!candidateCommands.some(cmd => cmd.startsWith("cargo add glassloom@0.2")), "Unpublished install command");
+const browserSetup = "/docs/run-the-web-preview/";
+const desktopCommands = shellCommands(candidate);
+for (const python of ["python3", "python"]) {
+  const block = [python + " scripts/install ../glassloom-02", "cd ../glassloom-02", "cargo run"].join("\n");
+  assert(desktopCommands.includes(block), "Missing standalone install sequence for " + python);
+}
+assert(!desktopCommands.some(block => /^cargo add glassloom@0\.2/m.test(block)), "Unpublished install command");
+assert(shellCommands((await page(windows)).doc).includes("cargo run --locked --features windows-glass"),
+  "The generated Windows app must enable glass without adding the registry dependency");
+assert(querySelector(candidate, `main a[href="${browserSetup}"]`), "Missing Web instructions");
+const webCommands = shellCommands((await page(browserSetup)).doc);
+assert(webCommands.includes("node ports/web/build.mjs ../glassloom-web\n" +
+  "python3 -m http.server 8080 --bind 127.0.0.1 --directory ../glassloom-web"),
+  "The standalone Web example must serve the directory it just built");
 for (const link of ["build-a-table", "adapt-a-toolbar-to-available-width", "size-controls-for-touch"]) {
   const href = "/docs/" + link + "/";
   assert(querySelector(candidate, `main a[href="${href}"]`), "Missing candidate example " + link);
   await page(href);
 }
-console.log("Verified the 0.2 source installer and linked examples");
+console.log("Verified the desktop and Web setup commands and linked examples");
 const player = querySelector(landing.doc, "#film video");
 assert(player, "Missing preview player");
 for (const [name, source, type] of [

@@ -10,6 +10,13 @@ on:
   push:
     branches: [dev]
     paths:
+      - '.gitattributes'
+      - 'Cargo.lock'
+      - 'ports/linux/Cargo.lock'
+      - 'ports/linux/renderer/**'
+      - 'scripts/ordinary_shader.py'
+      - 'scripts/test_install.py'
+      - 'crates/glassloom/examples/slider.rs'
       - 'ports/windows/requirements.txt'
       - '.github/workflows/release-candidate.yml'
       - 'release/0.2.0/Cargo.lock'
@@ -53,6 +60,54 @@ env:
   RUSTUP_TOOLCHAIN: 1.100.1
 
 jobs:
+  source:
+    if: ${{ !inputs.public_install }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-26, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 50
+    defaults:
+      run:
+        shell: bash
+    env:
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            crates/glassloom
+            licenses
+            patches
+            ports/linux
+            ports/windows/renderer
+            scripts
+            shaders
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - name: Install desktop build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libssl-dev libxkbcommon-x11-dev \
+            libwayland-dev libfontconfig-dev libfreetype-dev libasound2-dev libudev-dev \
+            libxcb-xkb-dev libxcb-xinput-dev libx11-xcb-dev libvulkan-dev
+      - name: Install outside the checkout, build the slider and generate its API reference
+        run: |
+          app="$(mktemp -d)/Glassloom Starter"
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python scripts/install "$app"
+          else
+            python3 scripts/install "$app"
+          fi
+          cd "$app"
+          cargo build
+          cargo doc --locked --package glassloom --no-deps
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            cargo build --locked --features windows-glass
+          fi
+
   package:
     runs-on: ubuntu-24.04
     steps:
@@ -70,7 +125,9 @@ jobs:
             shaders
       - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
       - name: Check the release manifest, target routing and upgrade preflight
-        run: python3 -m unittest discover -s scripts -p 'test_registry*.py'
+        run: |
+          python3 -m unittest discover -s scripts -p 'test_registry*.py'
+          python3 -m unittest discover -s scripts -p 'test_install.py'
       - name: Verify published archives
         if: inputs.public_install
         run: python3 scripts/registry_status.py --require-published

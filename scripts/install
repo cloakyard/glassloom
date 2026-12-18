@@ -27,10 +27,11 @@ def keep_linux_runtime(tree):
         for name in ("LICENSE-APACHE", ".liquid-glass-revision"):
             shutil.copy(upstream / name, tree)
         # Cargo still needs inherited dependency versions, lints and package metadata.
-        manifest = (upstream / "Cargo.toml").read_text()
+        manifest = (upstream / "Cargo.toml").read_text(encoding="utf-8")
         prefix, rest = manifest.split("members = [", 1)
         (tree / "Cargo.toml").write_text(
-            prefix + 'members = ["crates/*"]\n\n[workspace.package]' + rest.split("[workspace.package]", 1)[1])
+            prefix + 'members = ["crates/*"]\n\n[workspace.package]' + rest.split("[workspace.package]", 1)[1],
+            encoding="utf-8")
 
 
 def install_library(dest, target):
@@ -42,13 +43,17 @@ def install_library(dest, target):
     # on Git Bash's PATH and pass a path that MSYS and Python both understand.
     prepare = "scripts/prepare-linux" if linux else "scripts/prepare"
     deps = str(dest)
+    python = sys.executable
     if os.name == "nt":
         if not shutil.which("sh") or not shutil.which("cygpath"):
             raise SystemExit("Run the installer from Git Bash with sh and cygpath on PATH.")
         # A drive-letter colon would make tar treat the archive as remote.
         deps = subprocess.check_output(["cygpath", "-u", deps], text=True).strip()
+        python = subprocess.check_output(["cygpath", "-u", python], text=True).strip()
+    # Use the same interpreter for checksum and patch helpers, even on systems
+    # where python3 is missing or resolves to a Microsoft Store alias.
     subprocess.run(["sh", prepare], cwd=ROOT,
-                   env=dict(os.environ, GLASS_DEPS_DIR=deps), check=True)
+                   env=dict(os.environ, GLASS_DEPS_DIR=deps, GLASS_PYTHON=python), check=True)
     if linux:
         keep_linux_runtime(dest / "zed-linux")
     shutil.copytree(LIB / "src", dest / "src")
@@ -56,22 +61,22 @@ def install_library(dest, target):
     for name in ("LICENSE", "licenses/GPUI-APACHE-2.0.txt"):
         (dest / name).parent.mkdir(exist_ok=True)
         shutil.copy(ROOT / name, dest / name)
-    revision = (dest / "zed-linux/.liquid-glass-revision").read_text().strip() if linux else "0.2.2"
+    revision = (dest / "zed-linux/.liquid-glass-revision").read_text(encoding="utf-8").strip() if linux else "0.2.2"
     # The 0.1 sources came from the Zed monorepo before GPUI moved to its own repository.
     (dest / "THIRD_PARTY.md").write_text(
         "Glassloom is distributed under the [MIT license](LICENSE).\n\n"
         f"The included [GPUI](https://github.com/zed-industries/zed) sources ({revision}) "
         "are copyright Zed Industries, Inc. and contributors and distributed under "
         "[Apache-2.0](licenses/GPUI-APACHE-2.0.txt). This copy includes changes to window "
-        "handling, accessibility, scene composition and the glass renderer.\n")
-    manifest = (port / "Cargo.toml").read_text()
+        "handling, accessibility, scene composition and the glass renderer.\n", encoding="utf-8")
+    manifest = (port / "Cargo.toml").read_text(encoding="utf-8")
     if linux:
         # The port uses a shared lib path and example-only dependencies in this repo.
         manifest = manifest.split("[workspace]")[0] + "[dependencies]" + manifest.split(
             "[dependencies]")[1].split("[dev-dependencies]")[0]
     if manifest.count("../../.deps/") != 1:
         raise ValueError("expected exactly one pinned GPUI dependency")
-    (dest / "Cargo.toml").write_text(manifest.replace("../../.deps/", ""))
+    (dest / "Cargo.toml").write_text(manifest.replace("../../.deps/", ""), encoding="utf-8")
 
 
 def install_app(dest, target):
@@ -80,8 +85,9 @@ def install_app(dest, target):
     (dest / "vendor").mkdir()
     install_library(dest / "vendor/glassloom", target)
     (dest / "src").mkdir()
-    example = (LIB / "examples/slider.rs").read_text()
-    (dest / "src/main.rs").write_text(example.replace('gpui_accesskit', 'target_os = "linux"'))
+    example = (LIB / "examples/slider.rs").read_text(encoding="utf-8")
+    (dest / "src/main.rs").write_text(
+        example.replace('gpui_accesskit', 'target_os = "linux"'), encoding="utf-8")
     (dest / ".gitignore").write_text("/target/\n")
     manifest = """[package]
 name = "glassloom-app"
@@ -102,7 +108,7 @@ glassloom = { path = "vendor/glassloom" }
         manifest += 'gpui_linux = { path = "vendor/glassloom/zed-linux/crates/gpui_linux" }\n'
     if target == "windows":
         manifest += '\n[features]\nwindows-glass = ["glassloom/windows-glass"]\n'
-    (dest / "Cargo.toml").write_text(manifest)
+    (dest / "Cargo.toml").write_text(manifest, encoding="utf-8")
     # Seed the graph with tested versions. Cargo prunes probe and example dependencies.
     shutil.copy(ROOT / ("ports/linux/Cargo.lock" if linux else "Cargo.lock"), dest)
 

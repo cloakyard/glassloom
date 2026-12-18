@@ -1,0 +1,13 @@
+# Git Bash reads these directly. Keep patch context identical to upstream archives.
+/scripts/prepare text eol=lf
+/scripts/prepare-linux text eol=lf
+/patches/*.patch text eol=lf
+
+# The Web builder reads the Rust catalog, checks generated files and hashes
+# the raw module, license and shader bytes. Keep those inputs portable.
+/LICENSE text eol=lf
+/crates/glassloom/src/calibration.rs text eol=lf
+/shaders/glass.wgsl text eol=lf
+/ports/web/**/*.mjs text eol=lf
+/ports/web/**/*.css text eol=lf
+/ports/web/**/*.html text eol=lf

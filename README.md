@@ -83,7 +83,7 @@ cargo add glassloom@0.1.0
 
 Copy the [standalone slider](release/0.1.0/slider.rs) to `src/main.rs` in a new project and run `cargo run`. Use `glassloom::gpui` for matching window and element types. [Platform prerequisites](docs/integration.md#start-a-standalone-app) · [Rust API](https://docs.rs/glassloom/)
 
-**0.2.0 is an unpublished candidate.** To try the new controls, run the following from a checkout of `dev` with Python 3, Git, Rust and the platform build tools installed. Choose a new output directory.
+**0.2.0 is an unpublished candidate.** To try the new controls, run the following from a checkout of `dev` with Python 3.11 or newer, Git, Rust and the [desktop build tools](docs/integration.md#choose-your-desktop). Choose a new output directory. On Windows, use Git Bash and run `python scripts/install ../glassloom-demo` for the first line.
 
 ```sh
 python3 scripts/install ../glassloom-demo
@@ -91,11 +91,13 @@ cd ../glassloom-demo
 cargo run
 ```
 
+The source starter uses Metal on macOS and wgpu on Linux. On Windows, compare the opaque default with `cargo run --features windows-glass`. For a browser app, [build the separate Web preview](https://glassloom.cloakyard.com/docs/run-the-web-preview/) with Node.js 24.
+
 [Try 0.2 and migrate an app](https://glassloom.cloakyard.com/docs/try-glassloom-02/) · [Release notes](release/0.2.0/README.md) · [Examples](crates/glassloom/examples)
 
 ## Development
 
-Prepare the pinned renderer after cloning or updating. Use `scripts/prepare` on macOS and Windows, or `scripts/prepare-linux` on Linux.
+Prepare the pinned renderer after cloning or updating. Run `./scripts/prepare` on macOS, `GLASS_PYTHON=python sh scripts/prepare` in Git Bash on Windows or `./scripts/prepare-linux` on Linux. The commands below use the development workspace.
 
 ```sh
 # macOS or Windows

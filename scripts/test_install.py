@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -19,8 +20,15 @@ class Installer(unittest.TestCase):
 
     def reject(self, platform, message):
         env = dict(os.environ, GLASS_GPUI_ARCHIVE=str(self.bad), GLASS_ZED_ARCHIVE=str(self.bad))
+        # Simulate a Git Bash installation where only the selected Python
+        # interpreter works. A second lookup of "python3" fails before hashing.
+        if os.name != "nt":
+            alias = self.root / "python3"
+            alias.write_text("#!/bin/sh\nexit 91\n")
+            alias.chmod(0o755)
+            env["PATH"] = str(self.root) + os.pathsep + env["PATH"]
         before = set(self.root.iterdir())
-        result = subprocess.run([INSTALL, "--platform", platform, self.dest], cwd=self.root,
+        result = subprocess.run([sys.executable, INSTALL, "--platform", platform, self.dest], cwd=self.root,
                                 env=env, capture_output=True, text=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn(message, result.stderr)
