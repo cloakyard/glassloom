@@ -1,4 +1,5 @@
 """Drive the public table and inspect the live AT-SPI rows after every edit."""
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -8,7 +9,7 @@ from atspi_fixture import Atspi, click_state, descendants, eventually, example_a
 from pointer_fixture import fixture_pointer, snapshot
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from table_replay import EDITS, record, steps
+from table_replay import EDITS, GROUPS, record, steps
 
 
 def replay(pid, scale, window, out, backend, pointer):
@@ -69,8 +70,17 @@ def replay(pid, scale, window, out, backend, pointer):
     extra = [("thumb-top", [551, 240, 551, 75]), ("thumb-bottom", [551, 150, 551, 320]),
              ("range", ["shift+Up"]), ("unextend", ["shift+Down"])]
     edits = []
-    actions = dict(steps(EDITS))
-    for name, args in [*steps(), *extra, *actions.items()]:
+    groups = []
+    actions = dict([*steps(EDITS), *steps(GROUPS)])
+    sequence = [*steps(), *extra, *actions.items()]
+    if os.environ.get("GLASS_TABLE_GROUPS") == "1":
+        # Recreate the state at the end of the single-row study with the
+        # same UI, without recording that entire sequence at every scale.
+        setup = [["100", "133"], ["shift-f10"], ["invoke", "Move to top"],
+                 ["100", "157", "100", "125"], ["18", "157"],
+                 ["100", "181", "100", "211"], ["90", "76"], ["100", "181"]]
+        sequence = [*(("setup", args) for args in setup), *steps(GROUPS)]
+    for name, args in sequence:
         if args and args[0] == "invoke":
             item = next(n for n in descendants(app) if n.get_role_name() == "menu item" and n.get_name() == args[1])
             action = item.get_action_iface()
@@ -102,7 +112,9 @@ def replay(pid, scale, window, out, backend, pointer):
                 pointer("right-release" if right else "release")
         # The first menu also initializes its glass backdrop. AT-SPI can see
         # both items before the compositor presents the first popup frame.
-        time.sleep(.75 if name == "context" else .22)
+        time.sleep(.75 if name == "context" or args == ["shift-f10"] else .22)
+        if name == "setup":
+            continue
         snapshot(backend, window, str(out / (name + ".png")))
         views = list(descendants(table))
         nodes = [dict(role=n.get_role_name(), label=n.get_name(),
@@ -118,7 +130,7 @@ def replay(pid, scale, window, out, backend, pointer):
             items = [n for n in descendants(app) if n.get_role_name() == "menu item"]
             if name.startswith("command-") and items:
                 details["enabled"] = [click_state(n)["enabled"] for n in items]
-            record(out, edits, name, edit=True, nodes=nodes, focus=focus,
+            record(out, groups if name.startswith('group-') else edits, name, edit=True, nodes=nodes, focus=focus,
                    menu=[n.get_name() for n in items], **details)
             if name == "menu-up":
                 # The next recorded hold checks that no move was committed.

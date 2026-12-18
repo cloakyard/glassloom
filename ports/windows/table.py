@@ -10,7 +10,7 @@ from appearance import dark_apps
 from desktop import desktop
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from table_replay import EDITS, record, steps
+from table_replay import EDITS, GROUPS, record, steps
 
 
 def replay(exe, out):
@@ -20,7 +20,8 @@ def replay(exe, out):
         hwnd = None
         history = []
         edits = []
-        actions = dict(steps(EDITS))
+        groups = []
+        actions = dict([*steps(EDITS), *steps(GROUPS)])
         for name, args in [*steps(), *actions.items()]:
             if args and args[0] == "invoke":
                 commands = root.FindAll(ui.TreeScope_Descendants, menus)
@@ -81,7 +82,7 @@ def replay(exe, out):
                 # before querying it and record whether it is still exposed.
                 table = root.FindFirst(ui.TreeScope_Descendants, condition)
                 if not table and details["menu"]:
-                    record(out, edits, name, edit=True, nodes=[], **details)
+                    record(out, groups if name.startswith('group-') else edits, name, edit=True, nodes=[], **details)
                     continue
             assert table, f"Missing table at {name}"
             rows = table.FindAll(ui.TreeScope_Children, client.CreateTrueCondition())
@@ -95,7 +96,8 @@ def replay(exe, out):
             if name in ("next", "numeric", "reverse", "restored"):
                 details["retained"] = [selected.CurrentName,
                                        selected.CurrentBoundingRectangle.top - table.CurrentBoundingRectangle.top]
-            record(out, edits if name in actions else history, name, edit=name in actions,
+            target = groups if name.startswith('group-') else edits if name in actions else history
+            record(out, target, name, edit=name in actions,
                    nodes=labels, role=table.CurrentControlType,
                    focused=bool(table.CurrentHasKeyboardFocus), **details)
 

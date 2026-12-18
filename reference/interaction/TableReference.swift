@@ -10,6 +10,7 @@ private struct Entry: Identifiable {
 
 private final class Catalog: NSObject, ObservableObject {
     @Published var selection: Int?
+    @Published var members = Set<Int>()
     @Published var order = [KeyPathComparator(\Entry.title)]
     @Published var albums = [
         Entry(id: 1, title: "Albums", genre: "Folder", tracks: 18),
@@ -92,6 +93,18 @@ private struct Music: View {
                     }
                 }
             }
+        }.frame(width: 560, height: 328)
+    }
+}
+
+// Keep the original single-selection outline for the geometry study.
+// This companion table measures SwiftUI's multi-selection binding and
+// displayed selection after the host moves root rows by IndexSet.
+private struct GroupStudy: View {
+    @ObservedObject var model: Catalog
+    var body: some View {
+        Table(model.albums, selection: $model.members) {
+            TableColumn("Title", value: \.title)
         }.frame(width: 560, height: 328)
     }
 }
@@ -251,6 +264,27 @@ private func table(in view: NSView) -> NSTableView? {
                 try await snapshot("branch")
                 model.order = [KeyPathComparator(\Entry.title)]
                 try await snapshot("sorted")
+
+                model.albums.sort { $0.id < $1.id }
+                model.members = [2, 3]
+                let grouped = NSHostingView(rootView: GroupStudy(model: model))
+                window.contentView = grouped
+                var groups = [[String: Any]]()
+                // Offsets count gaps before removal, as in SwiftUI's onMove.
+                for (step, gap) in [("pair", 0), ("drag", 4), ("up", 1), ("down", 4),
+                                    ("top", 0), ("append", model.albums.count)] {
+                    let indices = IndexSet(model.albums.indices.filter { model.members.contains(model.albums[$0].id) })
+                    model.albums.move(fromOffsets: indices, toOffset: gap)
+                    try await Task.sleep(for: .milliseconds(400))
+                    guard let rows = table(in: grouped), rows.numberOfRows == model.albums.count else {
+                        throw ReplayError(message: "Missing multi-selection table")
+                    }
+                    let selected = rows.selectedRowIndexes.map { model.albums[$0].id }
+                    groups.append(["state": "group-" + step, "ids": model.albums.map(\.id),
+                                   "members": model.members.sorted(), "selected": selected])
+                }
+                try JSONSerialization.data(withJSONObject: groups, options: [.prettyPrinted, .sortedKeys])
+                    .write(to: out.appendingPathComponent("groups.json"))
                 exit(0)
             } catch { print(error); exit(1) }
         }

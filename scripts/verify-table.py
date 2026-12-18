@@ -11,10 +11,12 @@ REPO = Path(__file__).resolve().parents[1]
 ROOT = REPO / "evidence/interaction/table"
 STEPS = [line.split(":")[0] for line in (REPO / "reference/interaction/table.steps").read_text().splitlines()]
 EDITS = [line.split(":")[0] for line in (REPO / "ports/table_edits.steps").read_text().splitlines()]
+GROUPS = [line.split(":")[0] for line in (REPO / "ports/table_groups.steps").read_text().splitlines()]
 COMMANDS = {"command-top", "command-middle", "command-bottom"}
-HOLD = {"edge-pending": 318, "edge-bottom": 318, "edge-top": 97}
+HOLD = {"edge-pending": 318, "edge-bottom": 318, "edge-top": 97,
+        "group-edge": 318, "group-pending": 318, "group-preview": 289}
 POPUP = COMMANDS | {"context", "keyboard", "first", "reopen", "show", "move-menu", "move-first", "move-command"}
-REVEALED = {"open", "nested", "cross-parent", "branch", "sorted", "blocked"}
+REVEALED = {"open", "nested", "cross-parent", "branch", "sorted", "blocked", *GROUPS}
 EXTRA = ["thumb-top", "thumb-bottom", "range", "unextend"]
 NAMES = [None, "Albums", "Cascade", "Dawn", "Fields", "Glass", "Harbor", "Moss", "North",
          "Orbit", "Pine", "Rain", "Surf", "Wind", "Blue Hour", "Echo"]
@@ -47,7 +49,7 @@ def order(name):
     return [1, 14, 15, *range(2, 14)] if name in OPEN | REVEALED else list(range(1, 14))
 
 
-def pixels(folder, name, ref, scale, dark, selected, *, wayland=False):
+def pixels(folder, name, ref, scale, dark, selected, *, wayland=False, rows=None):
     image = read_rgb(folder, name)
     # The GPUI Mac window includes a title bar. All probes use content coordinates.
     height, width = round(328 * scale), round(560 * scale)
@@ -66,7 +68,8 @@ def pixels(folder, name, ref, scale, dark, selected, *, wayland=False):
         x = round(413 * scale)
         assert np.abs(image[y-3:y+4, x-3:x+2, 0] - image[y, round(150 * scale), 0]).max() <= 5, name
 
-    rows = order(name)
+    if rows is None:
+        rows = order(name)
     shown = []
     first = ref["firstCenter"]
 
@@ -113,8 +116,8 @@ def pixels(folder, name, ref, scale, dark, selected, *, wayland=False):
         left, right = round(10*scale), round(533*scale)
         span = np.arange(width)
         inside = (span > left) & (span < right-1)
-        if wayland and name == "edge-top":
-            # Sway composites the pointer tip at (100, 94) over this line.
+        if wayland and name in {"edge-top", "group-preview"}:
+            # Sway composites the pointer over the insertion line.
             inside &= (span < 98*scale) | (span >= 109*scale)
         lines = np.flatnonzero(ink[:, inside].all(axis=1))
         assert len(lines) and abs(len(lines)-(b-a)) <= 1 and lines[0] <= 2 and lines[-1] >= b-a-1, (
@@ -251,6 +254,60 @@ def verify_edits(folder, reference, backend, scale, dark):
     return frames
 
 
+def verify_groups(folder, reference, backend, scale, dark):
+    """Check cursor and membership separately. The release after a keyboard
+    interruption must not submit the old drag or collapse the new selection."""
+    commits = ["group-drag", "group-up", "group-down", "group-top", "group-append"]
+    commands = [line for line in (folder / "app.log").read_text().splitlines() if line.startswith("move_rows ")]
+    assert commands == [f"move_rows [2, 3] None {anchor}" for anchor in
+                        ("Some(5)", "Some(4)", "Some(5)", "Some(1)", "None")], (folder, commands)
+    swift = {}
+    if backend in ("mac", "windows") or (reference / "groups.json").is_file():
+        swift = {r["state"]: r for r in read(reference, ["group-pair", *commits], "groups.json")}
+    layout = next(r for r in json.loads((reference / "edits.json").read_text()) if r["state"] == "open")
+    widths = np.diff([10, *layout["columns"]]).tolist()
+    branch = [1, 15, 14]
+    first = [2, 3, *branch, *range(4, 14)]
+    after = [*branch, 4, 2, 3, *range(5, 14)]
+    orders = {"group-manual": first, "group-drag": after, "group-up": [*branch, *range(2, 14)],
+              "group-down": after, "group-top": first, "group-append": [*branch, *range(4, 14), 2, 3]}
+    selections = {"group-sorted": (15, [2, 15]), "group-click": (2, [2]), "group-pair": (3, [2, 3]),
+                  "group-key": (2, [2]), "group-restore": (3, [2, 3]), "group-home": (1, [1]),
+                  "group-child": (15, [1, 15]), "group-single": (15, [15])}
+    ids = order("blocked")
+    results = {}
+    moves = 0
+    for row in read(folder, GROUPS, "groups.json"):
+        name = row["state"]
+        ids = orders.get(name, ids)
+        if name in selections:
+            cursor, members = selections[name]
+        moves += name in commits
+        assert (row["selection"], row["members"], row["moves"]) == (cursor, members, moves), (folder, name, row)
+        assert row["ids"] == ids and np.allclose(row["widths"], widths, atol=.01, rtol=0), (name, row["ids"])
+        assert row["column"] == ("title" if name in GROUPS[:3] else "manual"), name
+        if name in swift:
+            assert swift[name]["ids"] == [i for i in ids if i not in (14, 15)], (name, swift[name])
+            assert swift[name]["members"] == swift[name]["selected"] == members, (name, swift[name])
+        popup = name in ("group-context", "group-menu", "group-options")
+        if backend != "mac":
+            items = ["Hide Genre", "Move to top"] if name == "group-context" else [
+                "Hide Genre", "Move selection to top", "Move selection to bottom",
+                "Move selection up", "Move selection down"]
+            assert row["menu"] == (items if popup else []), (name, row["menu"])
+        result = dict(ids=ids, cursor=cursor, selection=members, moves=moves)
+        if not popup:
+            # Bottom scroll limit includes the two expanded children.
+            at_end = name in {"group-edge", "group-pending", "group-append"}
+            ref = dict(layout, firstCenter=328 - 10 - (len(ids) - .5)*layout["pitch"]) if at_end else layout
+            shown, thumb = pixels(folder, name, ref, scale, dark, members, rows=ids, wayland=backend == "wayland")
+            if backend != "mac":
+                accessibility(row, shown, members, widths, scale, backend == "windows")
+            result.update(visible=shown, thumb=thumb, insertion=HOLD.get(name))
+        results[name] = result
+    return results
+
+
 def check_drop_frames(folder, conditions, scale=1):
     # Older Mac archives predate the second sample. A partial new set
     # must never be accepted as a complete comparison.
@@ -290,7 +347,8 @@ def verify(folder, reference, backend, dark=False, scale=1):
             assert sample["scale"] == scale and ("Dark" in sample["appearance"]) == dark, name
     if backend == "windows":
         windows = json.loads((folder / "observations.json").read_text())["states"]
-        assert [r["state"] for r in windows] == steps + EDITS and len({r["window"] for r in windows}) == 1
+        groups = GROUPS if (folder / "groups.json").is_file() else []
+        assert [r["state"] for r in windows] == steps + EDITS + groups and len({r["window"] for r in windows}) == 1
         assert all(r["title"] == "Glass table" and r["dpi"] == 96 and r["windows"] == 1 and
                    r["size"] == [560, 328] for r in windows)
     frames = {}
@@ -328,6 +386,7 @@ if __name__ == "__main__":
     source.add_argument("--web", nargs=3, metavar=("FOLDER", "THEME", "SCALE"))
     for platform in ("mac", "windows", "x11", "wayland"):
         source.add_argument("--" + platform, type=Path)
+    parser.add_argument("--groups-only", action="store_true", help="Check only the Linux group replay")
     parser.add_argument("--reference", type=Path, help="Override the SwiftUI capture root")
     args = parser.parse_args()
     reference = args.reference or args.mac or ROOT / "mac"
@@ -344,7 +403,7 @@ if __name__ == "__main__":
                               thumb=[frames[name]["thumb"] for name in ("initial", "child", "last")],
                               columns=[x["widths"] for x in (frames["wider"], edits["hidden"], edits["shown"])],
                               range=frames["range"]["highlighted"], branch=edits["branch"]["visible"],
-                              insertions=[edits[name]["insertion"] for name in HOLD])))
+                              insertions=[edits[name]["insertion"] for name in EDITS if name in HOLD])))
         raise SystemExit
     for platform in ("mac", "windows", "x11", "wayland"):
         path = getattr(args, platform)
@@ -358,6 +417,12 @@ if __name__ == "__main__":
                 folder = theme_dir / str(scale) if len(scales) > 1 else theme_dir
                 if platform == "mac":
                     folder /= "gpui"
+                if not args.check_recorded:
+                    groups = verify_groups(folder, reference / theme / "swiftui", platform, scale, theme == "dark")
+                    (folder / "group-results.json").write_text(json.dumps(groups, indent=2) + "\n")
+                    print(platform, theme, scale, len(groups), "group states")
+                if args.groups_only and platform in ("wayland", "x11") and not args.check_recorded:
+                    continue
                 result = verify(folder, reference / theme / "swiftui", platform, theme == "dark", scale)
                 file = folder / "results.json"
                 if args.check_recorded:

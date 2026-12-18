@@ -32,6 +32,11 @@ pub fn run(dir: PathBuf, dark: bool, access: bool) {
             for line in include_str!("../reference/interaction/table.steps")
                 .lines()
                 .chain(include_str!("../ports/table_edits.steps").lines())
+                .chain(
+                    include_str!("../ports/table_groups.steps")
+                        .lines()
+                        .take_while(|_| !access),
+                )
             {
                 let parts: Vec<_> = line.split(':').collect();
                 let name = parts[0];
@@ -54,7 +59,9 @@ pub fn run(dir: PathBuf, dark: bool, access: bool) {
                             // Navigate through enabled commands, including the
                             // two unavailable upward moves on the first row.
                             let keys: &[&str] = match *command {
-                                "Move down" => &["down", "down", "enter"],
+                                "Move down" | "Move to top" | "Move selection to top" => {
+                                    &["down", "down", "enter"]
+                                }
                                 "Move up" => &["down", "down", "down", "enter"],
                                 _ => unreachable!(),
                             };
