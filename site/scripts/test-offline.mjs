@@ -230,7 +230,34 @@ async function exercise(page,name,live) {
     assert.equal(await el("#selection").innerText(),live ? "Inbox selected" : "Saved selected");
     break;
   }
-  case "table":
+  case "table": {
+    const position = el("#position"), library = el("#releases");
+    const order = async () => (await library.getAttribute("data-order")).split(",");
+    const select = id => el('.gl-table-row[data-key="' + id + '"]').tap({position:{x:105, y:15}});
+    const move = async n => {
+      await position.tap();
+      await position.fill(String(n));
+      await tap("#move button");
+    };
+    await tap(".gl-table-disclosure");
+    await select(14);
+    assert(await position.isDisabled());
+    await tap("#manual");
+    assert.equal(await position.getAttribute("max"), "2");
+    const original = await order();
+    await move(3);
+    assert.deepEqual(await order(), original);
+    await move(2);
+    assert.deepEqual((await order()).slice(0,4), ["1", "15", "14", "2"]);
+    assert.equal(await el("#moved").innerText(), "Blue Hour moved to 2 of 2");
+    await select(1);
+    assert.equal(await position.getAttribute("max"), "13");
+    await move(13);
+    assert.deepEqual(await order(), [...original.slice(3), "1", "15", "14"]);
+    assert.equal(await library.getAttribute("data-selection"), "1");
+    assert.equal(await position.inputValue(), "13");
+    await tap("#reset");
+    assert(await position.isDisabled());
     await tap("#genre");
     assert.equal(await el("#genre").innerText(),"Show Genre");
     assert(await el("#genre-width").isDisabled());
@@ -245,6 +272,7 @@ async function exercise(page,name,live) {
     assert.equal(await page.getByRole("separator",{name:"Resize Genre"}).getAttribute("aria-valuenow"),"158.5");
     await page.setViewportSize({width:390,height:844});
     break;
+  }
   case "palette":
     await tap("#edit");
     await page.getByRole("dialog",{name:"Tint",exact:true}).waitFor();

@@ -12,14 +12,19 @@ export async function checkTableConsumer(page, src) {
     const sizeInput = document.body.appendChild(document.createElement("input"));
     sizeInput.id = "item-width";
     sizeInput.type = "number";
-    const table = mountTable(host, {label: "Inventory", multiple: true, items: rows,
+    const moveForm = document.body.appendChild(document.createElement("form"));
+    moveForm.innerHTML = '<label>Move to <input type="number" name="position" min="4" value="8"></label><button type="submit">Move</button>';
+    const table = mountTable(host, {label: "Inventory", multiple: true, items: rows, moveForm,
       columns: [{id: "label", label: "Item", sizeInput, width: 160, min: 80, max: 225},
         {id: "n", label: "Count", width: 140, min: 100, max: 220, create() {
           built++;
           return document.createElement("input");
         }, patch(el, item) { el.setAttribute("aria-label", item.label); }}],
       onChange: state => changes.push(state.columns.map(c => c.width)),
-      onMove: request => moves.push(request)});
+      onMove: request => {
+        moves.push(request);
+        if (request.row === "row/0") table.update(moveTableRow(rows, request));
+      }});
     const grid = host.querySelector('[role="treegrid"]');
     const key = key => grid.dispatchEvent(new KeyboardEvent("keydown", {key, bubbles: true, cancelable: true}));
     const mounted = () => [...host.querySelectorAll('[role="rowgroup"] [role="row"]')];
@@ -77,7 +82,7 @@ export async function checkTableConsumer(page, src) {
       moveTableRow(group, {row: "c", parent: "g", before: "a"}) === group];
     table.update(group, {sort: null});
     changes.length = 0;
-    window.inventory = {table, changes, host, moves, rows, group};
+    window.inventory = {table, changes, host, moves, rows, group, moveForm};
     return {start, jump, density, retained, unchanged, removed, asc, desc, immutable};
   }, src);
   assert.deepEqual(result, {start: 5, jump: ["row/9999", 10, 5, true],
@@ -87,6 +92,7 @@ export async function checkTableConsumer(page, src) {
     immutable: ["c", "d", true, true]});
   const grid = page.getByRole("treegrid", {name: "Inventory"});
   await interruptDrags(page, grid);
+  const positions = await checkPositions(page, grid);
   const divider = grid.getByRole("separator", {name: "Resize Item"});
   const box = await divider.boundingBox();
   await page.mouse.move(box.x + 4, box.y + 10);
@@ -134,20 +140,24 @@ export async function checkTableConsumer(page, src) {
   assert.deepEqual(await page.evaluate(() => [window.inventory.moves, window.inventory.table.ids]),
     [[{row: "z", parent: null, before: "b"}], ["g", "z", "a", "b"]]);
   assert.deepEqual(await page.evaluate(() => {
-    const {table, host} = window.inventory;
+    const {table, host, moveForm} = window.inventory;
     const rejected = !table.select("c",{extend:true}) && !table.select("removed",{toggle:true});
     const preserved = table.value.selection;
     const hidden = table.toggleColumn("label"), last = table.toggleColumn("n");
     const field = document.querySelector("#item-width");
     const disabled = field.disabled && !field.value;
     table.destroy();
-    const clean = host.childElementCount === 0 && disabled && !field.disabled && !field.value;
+    const input = moveForm.elements.position;
+    const clean = host.childElementCount === 0 && disabled && !field.disabled && !field.value &&
+      input.value === "8" && input.min === "4" && !input.max && !input.disabled && !input.required &&
+      !table.moveTo("z", 1);
+    moveForm.remove();
     field.remove();
     host.remove();
     delete window.inventory;
     return [rejected, preserved, hidden, last, clean, table.select("g")];
   }), [true, ["z"], true, false, true, false]);
-  return {rows: 10000, interruptedDrags: ["release", "edge", "thumb"], builtThroughJump: result.jump[1], rowHeights: [result.density[0],result.density[5]], editorSelection: result.retained.slice(2, 4)};
+  return {rows: 10000, positions, interruptedDrags: ["release", "edge", "thumb"], builtThroughJump: result.jump[1], rowHeights: [result.density[0],result.density[5]], editorSelection: result.retained.slice(2, 4)};
 }
 
 async function interruptDrags(page, grid) {
@@ -195,4 +205,61 @@ async function interruptDrags(page, grid) {
     changes.length = 0;
     return moves;
   }), []);
+}
+
+async function checkPositions(page, grid) {
+  const field = page.getByRole("spinbutton", {name: "Move to"});
+  const requests = () => page.evaluate(() => window.inventory.moves);
+  assert(await field.isDisabled());
+  await page.evaluate(() => window.inventory.table.select("z"));
+  await grid.press("Enter");
+  assert(await field.evaluate(el => el === document.activeElement));
+  assert.equal(await field.inputValue(), "2");
+  await field.fill("3");
+  await field.press("Escape");
+  assert.equal(await field.inputValue(), "2");
+  await field.fill("3");
+  await field.press("Tab");
+  assert.deepEqual(await requests(), []);
+  await page.keyboard.press("Enter");
+  // The host declined a valid request, so the field must revert too.
+  assert.deepEqual(await requests(), [{row: "z", parent: null, before: "b"}]);
+  assert.equal(await field.inputValue(), "2");
+  await field.fill("4");
+  assert.deepEqual(await page.evaluate(() => {
+    const {table, group, moves} = window.inventory;
+    moves.length = 0;
+    const invalid = [0, 2, 3.5, "4", 5, NaN].some(n => table.moveTo("z", n));
+    const hidden = table.moveTo("c", 2);
+    table.select("a", {toggle:true});
+    const multiple = document.querySelector('[name="position"]').disabled;
+    table.select("g");
+    table.update(group, {sort: {id: "n"}});
+    return [invalid, hidden, multiple, table.moveTo("g", 2)];
+  }), [false, false, true, false]);
+  assert(await field.isDisabled());
+  assert.equal(await field.inputValue(), "");
+  assert.deepEqual(await requests(), []);
+  await page.evaluate(() => {
+    const {table, rows} = window.inventory;
+    table.update(rows, {sort:null});
+    table.select("row/0");
+  });
+  await grid.press("Enter");
+  await field.fill("10000");
+  await field.press("Enter");
+  assert.deepEqual(await requests(), [{row:"row/0", parent:null, before:null}]);
+  const position = await grid.evaluate(el => {
+    const row = document.getElementById(el.getAttribute("aria-activedescendant"));
+    return [row?.dataset.key, row?.getAttribute("aria-posinset"), row?.getAttribute("aria-selected"),
+      el === document.activeElement];
+  });
+  assert.deepEqual(position, ["row/0", "10000", "true", true]);
+  assert.equal(await field.inputValue(), "10000");
+  await page.evaluate(() => {
+    const {table, group, moves, changes} = window.inventory;
+    table.update(group);
+    moves.length = changes.length = 0;
+  });
+  return {accepted: Number(position[1]), declined: 2};
 }

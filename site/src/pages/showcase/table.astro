@@ -26,7 +26,13 @@ import "../../../../ports/web/layout.css";
           <button id="genre">Hide Genre</button>
           <button id="reset">Reset</button>
         </div>
-        <span id="summary"></span>
+        <div class="summary"><span id="summary"></span><span id="moved" aria-live="polite" aria-atomic="true"></span></div>
+        <form id="move" class="gl-pane-size">
+          <label for="position" id="position-label">Row position</label>
+          <input id="position" name="position" type="number" inputmode="numeric" enterkeyhint="go" aria-describedby="range" disabled />
+          <span id="range"></span>
+          <button type="submit" disabled>Move</button>
+        </form>
         <label class="gl-pane-size">Title width (px) <input id="title-width" type="number" inputmode="decimal" disabled /></label>
         <label class="gl-pane-size">Genre width (px) <input id="genre-width" type="number" inputmode="decimal" disabled /></label>
         <label for="strength">Glass strength <output id="percent" for="strength">50%</output></label>
@@ -37,7 +43,8 @@ import "../../../../ports/web/layout.css";
       </div>
     </div>
     <p>Drag a header divider, tap a width field or press Enter on a divider to type an exact width. Use Shift to select a range. Touch and hold a row to add it to your selection or select a range. Open row actions with a right-click or Shift + F10.</p>
-    <p>In manual order, drag the striped handle at the end of a row. Swipe elsewhere to scroll. You can also choose Move up or Move down from the row actions, or use Alt + ↑ or ↓. Hold a drag near an edge to scroll. Escape cancels the move.</p>
+    <p>In manual order, select one release and tap its position or press Enter on the table. Type a position within the same folder, then choose Move or press Enter. Escape cancels the edit.</p>
+    <p>Drag the striped handle on a row and hold near an edge to scroll. Swipe elsewhere to scroll without moving a row. For one step, choose Move up or Move down from the row actions, or use Alt + ↑ or ↓.</p>
     <div class="air-page-actions">
       <a href="/showcase/studies/#table-rows">Desktop recordings</a>
       <a href="/docs/build-a-table/">Build a table</a>
@@ -100,12 +107,17 @@ import "../../../../ports/web/layout.css";
     {id: "tracks", label: "Tracks", width: 109, min: 84, max: 194},
   ];
   const host = get("releases");
+  const names = new Map(catalog.flatMap(row => [row, ...row.children ?? []]).map(row => [row.id, row.label]));
   let items = catalog, table: ReturnType<typeof mountTable>;
   function report() {
     const {selection, cursor, columns, sort} = table.value;
     const genre = columns.some((c: {id: string}) => c.id === "genre");
     get("genre").textContent = genre ? "Hide Genre" : "Show Genre";
     get("manual").toggleAttribute("disabled", !sort);
+    const range = selection.length === 1 && selection[0] === cursor && table.rowPosition(cursor);
+    get("position-label").textContent = range ? "Position of " + names.get(cursor) : "Row position";
+    get("range").textContent = range ? "of " + range.count : "";
+    get("moved").textContent = "";
     get("summary").textContent = selection.length + " selected · " +
       (sort ? "By " + sort.id + (sort.descending ? " ↓" : " ↑") : "Manual order");
     host.dataset.selection = cursor ?? "";
@@ -144,8 +156,11 @@ import "../../../../ports/web/layout.css";
     items = catalog;
     table = mountTable(host, {label: "Releases", columns, items, sort: {id: "title"}, multiple: true,
       branchLabel: ({name, expanded}: {name: string, expanded: boolean}) => name + (expanded ? ", expanded" : ", collapsed"),
-      actions, onChange: report, onMove(request: {row: string, parent: string | null, before: string | null}) {
+      actions, moveForm: get("move"), onChange: report, onMove(request: {row: string, parent: string | null, before: string | null}) {
         manual(moveTableRow(items, request));
+        const {current, count} = table.rowPosition(request.row);
+        get("summary").textContent = "";
+        get("moved").textContent = names.get(request.row) + " moved to " + current + " of " + count;
         host.dispatchEvent(new CustomEvent("tablemove", {detail: request}));
       }});
     report();
@@ -156,13 +171,13 @@ import "../../../../ports/web/layout.css";
   reset();
 </script>
 <style>
-  .bench { display: flex; flex-wrap: wrap; align-items: center; gap: 1.6rem; margin-block: 2rem; }
+  .bench { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.6rem; margin-block: 2rem; }
   .viewport { flex: 0 1 560px; max-width: 100%; overflow: auto; border-radius: 14px 14px 7px 7px; box-shadow: 0 0 0 1px #8885, 0 10px 28px #0001; }
   #specimen { width: 100%; color-scheme: light dark; }
   #releases { height: 264px; overflow-x: auto; }
   @media (any-pointer: coarse) {
     #releases { height: 360px; }
-    .tools button, .controls label { min-height: 44px; }
+    .controls button, .controls label { min-height: 44px; }
     .controls label { align-content: center; }
   }
   .backdrop { position: relative; height: 64px; }
@@ -175,11 +190,13 @@ import "../../../../ports/web/layout.css";
     border-radius: 3px; margin-inline-end: 8px; vertical-align: -2px; }
   .controls { display: grid; gap: .65rem; flex: 1 1 16rem; min-width: 0; max-width: 21rem; font-size: .92rem; }
   .tools { display: flex; flex-wrap: wrap; gap: .4rem; }
-  .tools button { font: inherit; padding: .45em .65em; border-radius: .55em; border: 1px solid #8885;
+  .controls button { font: inherit; padding: .45em .65em; border-radius: .55em; border: 1px solid #8885;
     color: inherit; background: #8881; cursor: pointer; }
-  .tools button:disabled { opacity: .55; cursor: default; }
+  .controls button:disabled { opacity: .55; cursor: default; }
   #strength { min-height: 44px; width: 100%; margin: 0; }
   #percent { float: right; }
-  #summary { margin-bottom: 1rem; }
-  #summary, #renderer { font-size: .88rem; }
+  .summary { min-height: 1.6em; }
+  #move { display: grid; grid-template-columns: auto 1fr auto; padding-block: .5rem; border-block: 1px solid #8884; }
+  #move label { grid-column: 1 / -1; }
+  #range, .summary, #renderer { font-size: .88rem; }
 </style>

@@ -5,6 +5,56 @@ import {destination} from "./table-model.mjs";
 export const topInset = 5, bottomInset = 10;
 const clamp = (min, value, max) => Math.max(min, Math.min(max, value));
 
+// Moving data needs an explicit submit. Blurring a draft to inspect the
+// table or dismiss a mobile keyboard must never reorder the application.
+export function bindMoveForm(form, grid, signal, submit) {
+  const field = form.elements?.namedItem("position");
+  const button = form.querySelector('button[type="submit"]');
+  if (field?.type !== "number" || !button) throw new TypeError("Expected a position input and a submit button");
+  const attrs = ["min", "max", "step", "required", "disabled"].map(key => [key, field.getAttribute(key)]);
+  const value = field.value, disabled = button.disabled;
+  const options = {signal};
+  let range;
+  field.required = true;
+  field.min = field.step = "1";
+  function sync(next) {
+    range = next;
+    field.value = next ? String(next.current) : "";
+    if (next) field.max = String(next.count);
+    else field.removeAttribute("max");
+    field.disabled = button.disabled = !next;
+    if (next) grid.setAttribute("aria-keyshortcuts", "Enter");
+    else grid.removeAttribute("aria-keyshortcuts");
+  }
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    if (!range || !field.reportValidity()) return;
+    submit(field.valueAsNumber);
+    if (!signal.aborted) grid.focus();
+  }, options);
+  form.addEventListener("keydown", event => {
+    if (event.defaultPrevented || event.isComposing || event.key !== "Escape") return;
+    event.preventDefault();
+    event.stopPropagation();
+    sync(range);
+    grid.focus();
+  }, options);
+  signal.addEventListener("abort", () => {
+    for (const [key, attr] of attrs) {
+      if (attr == null) field.removeAttribute(key);
+      else field.setAttribute(key, attr);
+    }
+    field.value = value;
+    button.disabled = disabled;
+  }, {once:true});
+  return {sync, focus() {
+    if (!range) return false;
+    field.focus();
+    field.select();
+    return true;
+  }};
+}
+
 export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, movable, move, open}) {
   const win = grid.ownerDocument.defaultView;
   const options = {signal};
