@@ -69,7 +69,7 @@ try {
     await writeFile(join(dir, id + ".png"), Buffer.from(result, "base64"));
   }
   if (!motion && !calibration) {
-    console.log("Web glass batches", await page.evaluate(checkBatches, webgl));
+    console.log("Web glass batches", await page.evaluate(checkBatches, {webgl, batches}));
   }
   if (motion) {
     const {captureMotion} = await import("./web-motion.mjs");
@@ -86,7 +86,7 @@ try {
 
 // Compare the actual composited pixels to a fresh snapshot per layer.
 // Count submitted work separately, so pixel parity alone cannot hide a regression.
-function checkBatches(webgl) {
+function checkBatches({webgl, batches}) {
   const bitmap = (width, height) => {
     const image = document.createElement("canvas");
     image.width = width;
@@ -162,5 +162,19 @@ function checkBatches(webgl) {
   // level is first built in the middle, and never needs a sparse update.
   compare("deepAgain", stack([0.5, 0, 1, 0, 0.5]), [5, webgl ? 3 : 21]);
   compare("clearAgain", row(0), [1, webgl ? 0 : 1]);
+  if (batches) {
+    // Exhaust every four-layer ordering on demand. On this 1× fixture
+    // Regular uses levels 1–3, Frosted uses 1–4 and Clear only the base.
+    for (let n = 0; n < 3 ** 4; n++) {
+      const strengths = Array.from({length: 4}, (_, i) => [0, 0.5, 1][Math.floor(n / 3 ** i) % 3]);
+      const span = threshold => {
+        const indices = strengths.flatMap((s, i) => s >= threshold ? [i] : []);
+        return indices.length ? indices.at(-1) - indices[0] + 1 : 0;
+      };
+      // Each level requires one pass per draw from first to last use inclusive.
+      const work = webgl ? strengths.filter(Boolean).length : 4 + 3 * span(0.5) + span(1);
+      compare(strengths.join("-"), stack(strengths), [4, work]);
+    }
+  }
   return counters;
 }
