@@ -1,16 +1,38 @@
-# The cover shot
+# Glassloom 0.2 film
 
-Fieldwork is a small Rust photo viewer for choosing a cover. The film follows one take from its macOS window. Fieldwork lets you drag its numeric zoom readout without moving keyboard focus. ScreenCaptureKit omits the system cursor. Both shots use the window footage directly. The moving slider thumb, zoom percentage and magnified surf show the edit. The gesture log sets the musical accents and the start of the close-up replay. Both landscapes were generated for the example. [Fieldwork source](../../crates/glassloom/examples/fieldwork.rs) · [Finished film](../../site/public/media/glassloom-0.1-preview.mp4)
+[Film](../../site/public/media/glassloom-0.2-preview.mp4) · [English captions](../../site/public/media/glassloom-0.2.vtt) · [Transcript and chapters](../../site/src/pages/showcase/preview.astro) · [Original Fieldwork film](../../site/public/media/glassloom-0.1-preview.mp4)
 
-## Render the introduction
+## What is on screen
 
-The retained 30 fps window recording, gesture log and instrument samples are the production inputs. With Python 3, NumPy, Pillow and FFmpeg available, run this command from the repository root.
+| Time | Source |
+| --- | --- |
+| 0:00 | River landscape from [Fieldwork](../../crates/glassloom/examples/fieldwork.rs). Both photos are generated illustrations. |
+| 0:03 | Nine seconds from the recorded macOS window at original speed. The camera follows the zoom from 100% to 180%. The gesture log times the score. |
+| 0:12 and 0:18 | Matched [Clear](../../evidence/macos/clear-rim) and [Regular](../../evidence/interaction/scroll-glass/regular-rim/charts) captures at 2× on macOS 27.2.1. The wipe magnifies the same pixels on each side. The before and after rim scores compare each renderer revision with its SwiftUI reference. |
+| 0:24 | The 21 dark Metal captures in the Regular study, each shown at its recorded strength. |
+| 0:29 and 0:35 | Metal, [Windows WARP](../../evidence/windows/warp/light/regular-hlsl.png), [Wayland](../../evidence/linux/windows/wayland-chart.png) and [WebGPU](../../evidence/web/glass/light-standard-backdrop-regular.png). These crops identify the available backends. Their scenes and labels differ. |
+| 0:40 | The selected coast print and site address. |
+
+## Rebuild
+
+Run from the repository root with Python 3, NumPy, Pillow, FFmpeg with libx264 and DejaVu Sans, Serif Italic and Sans Mono or the macOS equivalents. Grade the original captures before encoding.
 
 ```sh
+python3 scripts/verify-clear-rim.py evidence/macos/clear-rim --check-recorded
+python3 scripts/verify-capsule-rim.py evidence/interaction/scroll-glass/regular-rim --check-recorded
 python3 scripts/render-preview-film.py
+python3 scripts/render-preview-film.py --export Glassloom-0.2.mp4
+npm --prefix site run verify
 ```
 
-The renderer writes a 24-second 1080p H.264 film with a 48 kHz stereo AAC mix and a WebP poster to `site/public/media/`. Its type uses the macOS system fonts and falls back to DejaVu Sans, Serif Italic and Sans Mono where available. The English captions live beside the film. Update their timings and the [transcript](../../site/src/pages/showcase/preview.astro) when editing.
+The optional `--export` command copies the finished audio and video without re-encoding and embeds English captions and eight chapters. Choose a new filename. The [timeline](chapters.json) defines chapter boundaries and the first clean frame after each dissolve. The browser shortcuts and encoder both use those frames.
+
+Expect 1,320 frames at 1920 × 1080 and 30 fps, a 48 kHz stereo AAC mix, a poster in `site/public/media/` and two README comparisons here. Keep the captions, transcript, chapter times and seeking tests in sync with the edit. With the local Worker running on port 8787 and the Playwright browsers installed, check both editions, the new film chapters and the material scores.
+
+```sh
+npm --prefix site run test:film-delivery
+SITE_URL=http://127.0.0.1:8787 npm --prefix site run test:showcase -- --preview-only
+```
 
 ## Record a new take on macOS
 
