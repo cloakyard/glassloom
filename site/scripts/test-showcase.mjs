@@ -24,13 +24,13 @@ async function checkPreviewFilm(page) {
     return !video.seeking && video.paused && Math.abs(video.currentTime - time) < 0.05
       && video.textTracks[0].activeCues?.[0]?.text.includes(text);
   }, {time, text}, {timeout: 30000});
-  for (const [time, text] of [[1, "sunset"], [8.5, "heart"], [17, "Blue Hour"], [38, "WebGPU"], [42, "Final chord"]]) {
+  for (const [time, text] of [[1, "dawn"], [8.5, "heart"], [17, "Blue Hour"], [38, "WebGPU"], [42, "Final chord"]]) {
     await film.evaluate((v, time) => { v.pause(); v.currentTime = time; }, time);
     await checkFrame(time, text);
   }
   const targets = [
-    ["Clear player", "Afterglow"], ["Frosted player", "Frosted"], ["Seek", "waveform"], ["Up Next", "sunset"],
-    ["Blue Hour", "eclipse"], ["Equalizer", "sliders"], ["Mini player", "mini player"],
+    ["Clear player", "First Light"], ["Frosted player", "Frosted"], ["Seek", "waveform"], ["Up Next", "sunset"],
+    ["Blue Hour", "Dark Mode"], ["Equalizer", "sliders"], ["Mini player", "mini player"],
     ["Clear vs SwiftUI", "5.00"], ["Regular vs SwiftUI", "6.37"], ["Platforms", "D3D11"],
   ];
   assert.equal(await page.locator("#chapters button").count(), targets.length);
@@ -39,36 +39,53 @@ async function checkPreviewFilm(page) {
     await button.click();
     await checkFrame(Number(await button.getAttribute("data-time")), cue);
   }
-  // Read the decoded movie. Substituting the previous cut can still pass
-  // every chapter and caption check because the timeline is 44 seconds long.
-  async function ridgeContrast(time, cue) {
+  // A stale movie can pass every caption and chapter check. Sample the
+  // displayed frame because WebKit can draw the previous seek to a canvas.
+  // Give native playback controls room to sit below the sample strips.
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.mouse.move(0, 0);
+  async function forest(time, cue) {
     await film.evaluate((v, time) => { v.currentTime = time; }, time);
     await checkFrame(time, cue);
-    return film.evaluate(video => {
-      // Two strips above and below the ridge, clear of type and controls.
+    const frame = await film.screenshot();
+    return page.evaluate(async url => {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      // Sample the sky and the trees through the right side of the pane,
+      // outside the track title and transport controls.
       const canvas = document.createElement("canvas");
       canvas.width = 80;
       canvas.height = 35;
       const ctx = canvas.getContext("2d", {willReadFrequently: true});
+      const sx = image.naturalWidth / 1920;
+      const sy = image.naturalHeight / 1080;
       function brightness(y) {
-        ctx.drawImage(video, 1660, y, 80, 35, 0, 0, 80, 35);
+        ctx.drawImage(image, 1660 * sx, y * sy, 80 * sx, 35 * sy, 0, 0, 80, 35);
         const data = ctx.getImageData(0, 0, 80, 35).data;
         let sum = 0;
         for (let i = 0; i < data.length; i += 4) sum += data[i] + data[i + 1] + data[i + 2];
         return sum / (3 * 80 * 35);
       }
-      return brightness(305) - brightness(522);
-    });
+      const trees = brightness(522);
+      return {trees, contrast: brightness(305) - trees};
+    }, "data:image/png;base64," + frame.toString("base64"));
   }
-  const clear = await ridgeContrast(5.03, "Clear");
-  const moving = await ridgeContrast(6.9, "softens");
-  const frosted = await ridgeContrast(8.45, "Frosted");
-  assert(clear > moving && moving > frosted && clear > 2 * frosted,
-    `Sunset contrast should fall through the sweep: ${clear}, ${moving}, ${frosted}`);
-  const night = await ridgeContrast(19, "eclipse");
-  const restored = await ridgeContrast(21.8, "Clear");
-  assert(restored > 2 * night, `Blue Hour should return to Clear: ${night}, ${restored}`);
+  const clear = await forest(5.03, "Light Mode");
+  const moving = await forest(6.9, "softens");
+  const frosted = await forest(8.45, "Frosted");
+  assert(clear.contrast > moving.contrast && moving.contrast > frosted.contrast
+    && clear.contrast > 2 * frosted.contrast && frosted.contrast > 0,
+    `Daylight contrast should fall: ${[clear.contrast, moving.contrast, frosted.contrast]}`);
+  const night = await forest(19, "Dark Mode");
+  const restored = await forest(21.8, "Clear");
+  assert(frosted.trees - night.trees > 100,
+    `The frosted pane should darken at dusk: ${frosted.trees}, ${night.trees}`);
+  assert(restored.contrast > 2 * night.contrast && night.contrast > 0,
+    `Blue Hour should return to Clear: ${night.contrast}, ${restored.contrast}`);
 
+  await page.setViewportSize(viewport);
   const href = await page.getByRole("link", { name: "Download the film" }).getAttribute("href");
   assert.equal(href, await film.locator("source").getAttribute("src"));
 

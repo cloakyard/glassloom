@@ -13,15 +13,18 @@ fn hills(p: vec2f, album: i32) -> vec3f {
     let sky = textureSampleLevel(landscape, linear, st + vec2f(delta * .3, 0), album, 0.);
     let mid = textureSampleLevel(landscape, linear, st + vec2f(delta, 0), album + 1, 0.);
     let fore = textureSampleLevel(landscape, linear, st + vec2f(delta * 2.7, 0), album + 2, 0.);
-    var color = sky.rgb;
-    let path = (p - vec2f(.576 - delta * .354, .349)) * vec2f(1.77778, 1.);
-    let q = vec2f(path.x*.954 - path.y*.30, path.x*.30 + path.y*.954);
-    let d = length(q * vec2f(1., 3.45));
-    let ring = saturate(1.0 - abs(d - .665) * 390.);
-    let a = camera.time * .35 - 1.;
-    let body = length(q - .665 * vec2f(cos(a), sin(a) / 3.45));
-    let far = smoothstep(.14, .19, length(path));
-    color += (.55 * ring + .8 * saturate(1. - 420. * (body - .005))) * max(far, step(0., q.y));
+    // One moving light above the forest and the same source in the lake.
+    let noon = 1. - abs(min(2., camera.palette) - 1.);
+    let blue = saturate(camera.palette - 2.);
+    let sun = vec2f(.576 - delta * .354, .343 - noon * .116 - blue * .042);
+    let path = (p - sun) * vec2f(1.77778, 1.);
+    let r = length(path);
+    let radius = mix(.082, .043, max(noon, blue));
+    let glow = mix(vec3f(1., .62, .27), vec3f(.22, .55, 1.), blue);
+    let halo = exp(-max(0., r-radius) * 11.) + .27 * exp(-max(0., r-radius) * 79.);
+    let light = halo * (1. - .57 * noon) * (1. - .55 * blue);
+    var color = sky.rgb + (1. - sky.rgb) * (1. - exp(-1.6 * glow * light));
+    color = mix(color, vec3f(1., .995, .946), 1. - smoothstep(radius - .001, radius, r));
     return mix(mix(color, mid.rgb, mid.a), fore.rgb, fore.a);
 }
 
@@ -42,13 +45,16 @@ fn hills(p: vec2f, album: i32) -> vec3f {
         let dx = pt.x - .577;
         glitter = exp(-dx*dx*130.) * smoothstep(.18, .43, slope.y) * .57;
     }
-    var rgb = hills(pt, select(0, 3, camera.palette >= 1.));
-    if camera.palette > 0. && camera.palette < 1. {
-        rgb = mix(rgb, hills(pt, 3), camera.palette);
+    let phase = i32(floor(camera.palette));
+    var rgb = hills(pt, phase * 3);
+    if fract(camera.palette) > 0. {
+        rgb = mix(rgb, hills(pt, (phase + 1) * 3), fract(camera.palette));
     }
     if depth > 0. {
-        rgb = mix(rgb * vec3f(.91, .77, .92), vec3f(.018,.022,.106), .05 + .70 * depth);
-        rgb += glitter * mix(vec3f(1.,.69,.30),vec3f(.20,.80,1.),camera.palette);
+        let daylight = 1. - abs(min(camera.palette, 2.) - 1.);
+        let deep = mix(vec3f(.018,.044,.11), vec3f(.043,.29,.26), daylight);
+        rgb = mix(rgb * vec3f(.91, .89, .92), deep, .05 + .68 * depth);
+        rgb += glitter * mix(vec3f(1.,.77,.43), vec3f(.32,.80,1.), saturate(camera.palette - 2.));
     }
     rgb *= 1. - .43 * smoothstep(.2,.8,length(uv-.50));
     rgb *= 1. - camera.shade * .60 * (1. - smoothstep(.04, .36, uv.y));
