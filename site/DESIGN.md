@@ -21,8 +21,8 @@ The [1200 × 630 social card](public/og.png) pairs the mark with the same contou
 
 | Surface | Product-specific behavior |
 | --- | --- |
-| Landing | The three-button film poster opens the captioned preview. The primary action opens the Rust guide. Local links jump to the SwiftUI comparison, measured GPU timings and platform captures. |
-| Performance | The homepage and film share one selector for eight pairs of recorded Metal traces. The two lines show submissions by update after warm-up. A dashed stroke and a solid stroke distinguish layouts without relying on color. Build-time checks match submission counts and p95 to the saved report. |
+| Landing | The contour map sits beside the introduction. Below it, the Orbit music player poster opens the captioned preview. The primary action opens the Rust guide. Local links jump to the SwiftUI comparison, measured GPU timings and platform captures. |
+| Performance | The homepage and film page share one selector for eight pairs of recorded Metal traces. The two lines show submissions by update after warm-up. A dashed stroke and a solid stroke distinguish layouts without relying on color. Build-time checks match submission counts and p95 to the saved report. |
 | Platform support | Regular glass appears over the same tonal steps on Metal, D3D11 WARP, Wayland and WebGPU. The comparison appearance picker changes all four captures. Each platform links to its setup or working example. |
 | Glass calibration | A live browser rendering and a SwiftUI capture share a fixed 2× crop. A channel difference view isolates the rim and interior. Edits follow the selected appearance and export to the native workbench. |
 | Comparison | Presets select paired window captures. The slider and percentage field share 21 GPUI strength stops. Intermediate stops show GPUI alone. Frosted pairs with the documented SwiftUI thick-material composition. The Light and Dark controls choose the capture appearance. |

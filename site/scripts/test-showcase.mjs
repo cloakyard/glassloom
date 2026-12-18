@@ -24,13 +24,17 @@ async function checkPreviewFilm(page) {
     return !video.seeking && video.paused && Math.abs(video.currentTime - time) < 0.05
       && video.textTracks[0].activeCues?.[0]?.text.includes(text);
   }, {time, text}, {timeout: 30000});
-  for (const [time, text] of [[8.5, "180%"], [11.5, "One pick"]]) {
+  for (const [time, text] of [[1, "sunset"], [8.5, "heart"], [17, "Blue Hour"], [38, "WebGPU"], [42, "Final chord"]]) {
     await film.evaluate((v, time) => { v.pause(); v.currentTime = time; }, time);
     await checkFrame(time, text);
   }
-  for (const [chapter, cue] of [["Fieldwork", "macOS"], ["Switch", "half speed"], ["Clear", "5.00"],
-    ["Regular", "6.37"], ["Strength", "Frosted"], ["GPU time", "2.35 ms"],
-    ["macOS and Windows", "D3D11"], ["Linux and Web", "WebGPU"]]) {
+  const targets = [
+    ["Now Playing", "Afterglow"], ["Seek", "waveform"], ["Up Next", "sunset"],
+    ["Blue Hour", "eclipse"], ["Equalizer", "sliders"], ["Mini player", "mini player"],
+    ["Clear", "5.00"], ["Regular", "6.37"], ["Platforms", "D3D11"],
+  ];
+  assert.equal(await page.locator("#chapters button").count(), targets.length);
+  for (const [chapter, cue] of targets) {
     const button = page.getByRole("button", { name: chapter });
     await button.click();
     await checkFrame(Number(await button.getAttribute("data-time")), cue);
@@ -178,6 +182,13 @@ async function checkShell(page, route, width, textSize) {
     assert.equal(await latency.locator("strong").innerText(), "Pending");
   }
   if (route === "/") {
+    const hero = page.locator(".hero-art img");
+    await hero.evaluate(img => img.decode());
+    assert.deepEqual(await hero.evaluate(img => [img.naturalWidth, img.naturalHeight]), [1200, 800]);
+    const poster = page.locator('.player-film a[href="/showcase/preview/"] img');
+    await poster.evaluate(img => { img.loading = "eager"; return img.decode(); });
+    assert.deepEqual(await poster.evaluate(img => [img.naturalWidth, img.naturalHeight]), [1920, 1080]);
+    assert((await poster.boundingBox()).y >= (await hero.boundingBox()).y + (await hero.boundingBox()).height);
     const type = await page.locator("h1").evaluate(el => {
       const style = getComputedStyle(el);
       return { size: parseFloat(style.fontSize), weight: style.fontWeight };

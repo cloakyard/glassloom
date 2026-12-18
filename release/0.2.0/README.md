@@ -1,6 +1,6 @@
 # Glassloom 0.2.0
 
-**Unpublished developer preview candidate.** The [published crate](https://crates.io/crates/glassloom/0.1.0) is still 0.1.0. The [0.2 film](../../site/public/media/glassloom-0.2-preview.mp4) shows a merging toolbar, compares the switch and glass with SwiftUI and visualizes [Metal timings](../../docs/research.md#metal-frame-times).
+**Unpublished developer preview candidate.** The [published crate](https://crates.io/crates/glassloom/0.1.0) is still 0.1.0. The [0.2 film](../../site/public/media/glassloom-0.2-preview.mp4) shows the shared glass shader in a music player concept and compares Clear and Regular with SwiftUI. The [Metal timings](../../docs/research.md#metal-frame-times) come from a separate toolbar benchmark.
 
 ## What changed since 0.1.0
 

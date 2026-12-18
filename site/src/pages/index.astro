@@ -1,4 +1,5 @@
 ---
+import study from "../assets/glass-study.webp?url";
 import MetalTimings from "../components/MetalTimings.astro";
 import Platforms from "../components/Platforms.astro";
 import CaptureAppearance from "../components/CaptureAppearance.astro";
@@ -39,9 +40,17 @@ const references = [
         <a class="text-link" href="#platforms">Platform support <Icon name="arrow" size={16} /></a>
       </nav>
     </div>
-    <a class="hero-art" href="/showcase/preview/" aria-label="Watch the 44-second Glassloom film">
-      <img class="air-radius-panel" src="/media/glassloom-0.2-poster.webp" width="1920" height="1080" alt="Three playback controls sharing one glass surface" fetchpriority="high" />
-      <span>Watch the 0.2 film · 44 seconds <Icon name="arrow" size={16} /></span>
+    <div class="hero-art"><img src={study} width="1200" height="800" alt="" fetchpriority="high" /></div>
+  </section>
+
+  <section class="chapter player-film" aria-labelledby="film-title">
+    <div>
+      <h2 id="film-title">A music player in glass</h2>
+      <p>Watch the sunset ripple through Orbit’s playback controls. Change tracks and a blue eclipse comes into view behind the equalizer.</p>
+      <a class="text-link" href="/showcase/preview/">Watch the 44-second film <Icon name="arrow" size={16} /></a>
+    </div>
+    <a href="/showcase/preview/" aria-label="Watch the Glassloom 0.2 film">
+      <img class="air-radius-panel" src="/media/glassloom-0.2-poster.webp" width="1920" height="1080" alt="Glass music player over a sunset reflected on water" loading="lazy" />
     </a>
   </section>
 

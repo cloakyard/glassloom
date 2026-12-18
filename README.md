@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://github.com/cloakyard/glassloom/raw/refs/heads/dev/site/public/media/glassloom-0.2-preview.mp4">
-    <img src="site/public/media/glassloom-0.2-poster.webp" alt="Watch Glassloom in motion. Three playback buttons share one glass surface." width="800" height="450">
+    <img src="site/public/media/glassloom-0.2-poster.webp" alt="Watch Orbit play Afterglow. Glass playback controls catch the sunset over a lake." width="800" height="450">
   </a>
 </p>
 
@@ -137,7 +137,7 @@ Open [Glass calibration](http://localhost:4321/showcase/calibration/) on the loc
 
 ## Design and assets
 
-The [layered glass mark](artwork/Glassloom.icon) and [showcase](site/DESIGN.md) follow Cloakyard Air. The [film sources](artwork/film/README.md) include the recorded Fieldwork window, comparison inputs, music credits and rebuild instructions.
+The [layered glass mark](artwork/Glassloom.icon) and [showcase](site/DESIGN.md) follow Cloakyard Air. The [film sources](artwork/film/README.md) include the animated album artwork, player choreography, comparison inputs, music credits and rebuild instructions.
 
 ## Project structure
 

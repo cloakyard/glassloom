@@ -29,17 +29,15 @@
   font-size: var(--air-text-body);
   color: var(--air-ink-muted);
 }
-.jump, .hero-art span { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--air-space-24); }
+.jump { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--air-space-24); }
 .jump .text-link { margin: 0; }
-.hero-art { display: block; text-decoration: none; }
-.hero-art span { justify-content: center; gap: var(--air-space-8); font-size: var(--air-text-body); font-weight: 500; margin-top: var(--air-space-12); }
-.hero-art:hover span { text-decoration: underline; text-underline-offset: 3px; }
-.hero-art img { display: block; inline-size: 100%; block-size: auto; }
+.hero-art img, .player-film img { display: block; inline-size: 100%; block-size: auto; }
 .chapter {
   align-items: start;
   border-block-start: 1px solid var(--air-line);
   scroll-margin-block-start: var(--air-space-24);
 }
+.player-film { align-items: center; }
 .air-page .chapter h2 {
   margin: 0 0 var(--air-space-16);
   font-size: var(--air-text-section);

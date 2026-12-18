@@ -6,10 +6,10 @@ import Frame from "../../layouts/Frame.astro";
 const movie = "/media/glassloom-0.2-preview.mp4";
 const chapters = timeline.chapters.slice(1, -1);
 ---
-<Frame title="Glassloom 0.2 · Liquid Glass for Rust" description="See Glassloom controls in motion, compare them with SwiftUI and explore measured GPU time for individual and shared toolbars.">
+<Frame title="Glassloom 0.2 · Liquid Glass for Rust" description="Watch Orbit change tracks under Liquid Glass, compare Glassloom with SwiftUI and explore GPU timings on Metal.">
   <header class="air-page-intro">
     <h1>Glassloom 0.2</h1>
-    <p class="air-page-lede">Watch three buttons flow into one toolbar. See the glass beside SwiftUI and explore what sharing a surface saves on the GPU.</p>
+    <p class="air-page-lede">Follow the light from a sunset to a blue eclipse. Watch it bend around the play button, pass through the queue and catch on the equalizer.</p>
   </header>
   <video id="film" controls playsinline preload="metadata" width="1920" height="1080"
     aria-label="Glassloom 0.2 preview, 44 seconds" poster="/media/glassloom-0.2-poster.webp">
@@ -31,6 +31,7 @@ const chapters = timeline.chapters.slice(1, -1);
     <a class="air-button air-button--quiet" href="/docs/">Read the Rust guide</a>
     <a class="air-button air-button--quiet" href={movie} download>Download the film</a>
   </div>
+  <p>Orbit is a music player concept created for this film. The animation uses <a class="text-link" href="https://github.com/cloakyard/glassloom/tree/dev/artwork/film">Glassloom’s shared shader</a>. The SwiftUI comparisons use recorded macOS windows.</p>
   <p>Try the <a class="text-link" href="https://github.com/cloakyard/glassloom/blob/dev/release/0.2.0/README.md">0.2 candidate</a> from source. The published version on <a class="text-link" href="https://crates.io/crates/glassloom/0.1.0">crates.io</a> is 0.1.0.</p>
   <MetalTimings />
   <section aria-labelledby="accuracy">
@@ -42,15 +43,16 @@ const chapters = timeline.chapters.slice(1, -1);
   </section>
   <details>
     <summary>Film transcript</summary>
-    <p><b>0:00</b> Piano and plucked bass. Three playback buttons come together over bands of blue and coral. Their edges meet as the play icon changes to pause. The Web prototype renders the glass. “Glassloom. Liquid Glass for Rust.”</p>
-    <p><b>0:04</b> <a href="https://github.com/cloakyard/glassloom/blob/dev/crates/glassloom/examples/fieldwork.rs">Fieldwork</a> on macOS changes from a river to black sand. Chimes climb as the slider zooms the surf from 100% to 180%. Keep photo turns blue. Both landscapes are generated illustrations.</p>
-    <p><b>0:12</b> At half speed, the Glassloom and SwiftUI switch thumbs lift into clear lenses, slide right and settle.</p>
-    <p><b>0:15</b> A divider moves across two captures of the same Clear capsule. Glassloom is on the left and SwiftUI on the right. At 0:17.5 the divider returns across Regular. The interior errors are 5.00 and 6.37 out of 255.</p>
-    <p><b>0:20</b> The chart changes to Dark Aqua. Twenty-one Metal captures step from Clear through Regular to Frosted.</p>
-    <p><b>0:24</b> A diagram joins 24 buttons into three rows. In the 4K Metal test on an M2 Max, p95 GPU time falls from 6.52 to 2.35 ms. Update-to-screen latency at p95 changes from 40.44 to 40.53 ms.</p>
-    <p><b>0:32</b> <a href="/showcase/lightbox/">Lightbox</a> shows the capture panel, a sketch and a river photograph. The Mac uses Metal with reduced transparency. Windows starts opaque and offers opt-in D3D11.</p>
-    <p><b>0:36</b> Lightbox runs on Linux with software Vulkan on Wayland. WebGPU playback buttons merge on SwiftShader. The Web prototype also supports WebGL 2 and opaque rendering.</p>
-    <p><b>0:40</b> The playback buttons return with a final chord. “Glassloom. glassloom.cloakyard.com. crates.io/crates/glassloom.”</p>
+    <p><b>0:00</b> Piano and plucked bass begin. Three glass playback buttons merge in front of a setting sun. Play turns to pause. “Glassloom. Liquid Glass for Rust.”</p>
+    <p><b>0:04</b> The view widens. A vinyl record spins behind the red sleeve of Afterglow by June Vale. A heart lights up.</p>
+    <p><b>0:09</b> Chimes climb as a clear handle moves along the waveform. The time readout advances by a minute.</p>
+    <p><b>0:13</b> The Up Next panel slides in. A highlight moves from Afterglow to Blue Hour.</p>
+    <p><b>0:18</b> A blue sleeve replaces the red one. A ring of light surrounds a dark disc above the lake.</p>
+    <p><b>0:22</b> Five equalizer sliders move into position. The middle slider lifts and bends the line beneath it.</p>
+    <p><b>0:26</b> The mini player drifts across the eclipse. The playback buttons catch the light through a second layer of glass.</p>
+    <p><b>0:30</b> A divider moves across the same Clear capsule on macOS at 2×. Glassloom is on the left and SwiftUI on the right. At 0:32 the divider returns across Regular. Interior errors are 5.00 and 6.37 out of 255.</p>
+    <p><b>0:34</b> Glass panels name four platforms. macOS uses Metal. Windows offers opt-in D3D11. Linux has been tested with Mesa. WebGPU is a prototype.</p>
+    <p><b>0:40</b> The sun returns behind the playback controls. A final chord rings out. “Glassloom. glassloom.cloakyard.com. crates.io/crates/glassloom.”</p>
   </details>
 </Frame>
 

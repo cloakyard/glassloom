@@ -1,57 +1,51 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:04.000
-[Piano, bass and chimes]
-Glassloom · Liquid Glass for Rust
+00:00:00.000 --> 00:00:04.000 line:73%
+[Piano and plucked bass]
+Glass playback buttons merge at sunset.
 
-00:00:04.000 --> 00:00:07.000
-Fieldwork on macOS.
-The river gives way to black sand.
+00:00:04.000 --> 00:00:07.500 line:76%
+A vinyl record spins behind Afterglow
+by June Vale.
 
-00:00:07.000 --> 00:00:10.300 line:25%
-[Notes climb with the slider]
-The surf zooms from 100% to 180%.
+00:00:07.500 --> 00:00:09.000 line:76%
+The heart lights up.
 
-00:00:10.300 --> 00:00:12.000 line:25%
-The Keep button turns blue.
-One pick.
+00:00:09.000 --> 00:00:13.000 line:69%
+[Chimes climb]
+A clear handle bends the waveform.
 
-00:00:12.000 --> 00:00:15.000
-GlassSwitch beside SwiftUI at half speed.
-Both thumbs lift and slide right.
+00:00:13.000 --> 00:00:16.000 line:12%
+Up Next slides over the sunset.
 
-00:00:15.000 --> 00:00:17.500 line:15%
-Clear · Glassloom on the left.
+00:00:16.000 --> 00:00:18.000 line:12%
+The highlight moves to Blue Hour.
+
+00:00:18.000 --> 00:00:22.000 line:76%
+A blue eclipse replaces the sun.
+
+00:00:22.000 --> 00:00:26.000 line:82%
+Five glass sliders adjust the sound.
+
+00:00:26.000 --> 00:00:30.000 line:80%
+The mini player crosses the eclipse.
+
+00:00:30.000 --> 00:00:32.000 line:16%
+Clear · Glassloom beside SwiftUI
 Interior error 5.00 out of 255.
 
-00:00:17.500 --> 00:00:20.000 line:15%
-Regular · SwiftUI on the right.
+00:00:32.000 --> 00:00:34.000 line:16%
+Regular · Glassloom beside SwiftUI
 Interior error 6.37 out of 255.
 
-00:00:20.000 --> 00:00:24.000 line:21%
-21 Metal captures move from Clear
-through Regular to Frosted.
+00:00:34.000 --> 00:00:37.000 line:58%
+macOS with Metal
+Windows with opt-in D3D11
 
-00:00:24.000 --> 00:00:26.600 line:18%
-24 buttons on an M2 Max.
-4K drawable, 120 Hz requested.
+00:00:37.000 --> 00:00:40.000 line:58%
+Linux with Mesa
+WebGPU prototype
 
-00:00:26.600 --> 00:00:28.800 line:18%
-Three shared rows cut p95 GPU time
-from 6.52 ms to 2.35 ms.
-
-00:00:28.800 --> 00:00:32.000 line:18%
-64% less GPU time in this test.
-Both took about 40 ms to screen at p95.
-
-00:00:32.000 --> 00:00:36.000 line:5%
-Lightbox on macOS and Windows.
-Windows starts opaque. D3D11 is opt-in.
-
-00:00:36.000 --> 00:00:40.000 line:5%
-Lightbox on Linux. WebGPU playback
-controls merge in the browser.
-
-00:00:40.000 --> 00:00:44.000 line:23%
+00:00:40.000 --> 00:00:44.000 line:60%
 [Final chord]
-glassloom.cloakyard.com · crates.io/crates/glassloom
+glassloom.cloakyard.com

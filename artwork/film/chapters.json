@@ -3,14 +3,15 @@
   "frames": 1320,
   "chapters": [
     { "title": "Glassloom", "start": 0, "still": 58 },
-    { "title": "Fieldwork", "start": 120, "still": 132 },
-    { "title": "Switch", "start": 360, "still": 388 },
-    { "title": "Clear", "start": 450, "still": 465 },
-    { "title": "Regular", "start": 525, "still": 540 },
-    { "title": "Strength", "start": 600, "still": 655 },
-    { "title": "GPU time", "start": 720, "still": 849 },
-    { "title": "macOS and Windows", "start": 960, "still": 972 },
-    { "title": "Linux and Web", "start": 1080, "still": 1092 },
+    { "title": "Now Playing", "start": 120, "still": 180 },
+    { "title": "Seek", "start": 270, "still": 315 },
+    { "title": "Up Next", "start": 390, "still": 455 },
+    { "title": "Blue Hour", "start": 540, "still": 592 },
+    { "title": "Equalizer", "start": 660, "still": 740 },
+    { "title": "Mini player", "start": 780, "still": 852 },
+    { "title": "Clear", "start": 900, "still": 925 },
+    { "title": "Regular", "start": 960, "still": 990 },
+    { "title": "Platforms", "start": 1020, "still": 1083 },
     { "title": "Get started", "start": 1200, "still": 1260 }
   ]
 }
