@@ -123,6 +123,13 @@ def replay(pid, scale, window, out, backend, pointer):
         grouped = name.startswith("group-")
         if not grouped:
             snapshot(backend, window, str(out / (name + ".png")))
+        if name == "group-home":
+            # Home replaces the bottom viewport. Traversing AT-SPI across
+            # that replacement can combine rows from two different frames.
+            # Wait for the new focus event before reading the entire tree.
+            eventually(lambda: any(n.get_role_name() == "table row" and n.get_name() == "Albums"
+                                   and n.get_state_set().contains(Atspi.StateType.FOCUSED)
+                                   for n in descendants(table)), "Home did not focus Albums")
         views = list(descendants(table))
         nodes, focus = [], []
         for node in views:
