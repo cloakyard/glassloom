@@ -29,9 +29,9 @@ async function checkPreviewFilm(page) {
     await checkFrame(time, text);
   }
   const targets = [
-    ["Now Playing", "Afterglow"], ["Seek", "waveform"], ["Up Next", "sunset"],
+    ["Clear player", "Afterglow"], ["Frosted player", "Frosted"], ["Seek", "waveform"], ["Up Next", "sunset"],
     ["Blue Hour", "eclipse"], ["Equalizer", "sliders"], ["Mini player", "mini player"],
-    ["Clear", "5.00"], ["Regular", "6.37"], ["Platforms", "D3D11"],
+    ["Clear vs SwiftUI", "5.00"], ["Regular vs SwiftUI", "6.37"], ["Platforms", "D3D11"],
   ];
   assert.equal(await page.locator("#chapters button").count(), targets.length);
   for (const [chapter, cue] of targets) {
@@ -39,6 +39,36 @@ async function checkPreviewFilm(page) {
     await button.click();
     await checkFrame(Number(await button.getAttribute("data-time")), cue);
   }
+  // Read the decoded movie. Substituting the previous cut can still pass
+  // every chapter and caption check because the timeline is 44 seconds long.
+  async function ridgeContrast(time, cue) {
+    await film.evaluate((v, time) => { v.currentTime = time; }, time);
+    await checkFrame(time, cue);
+    return film.evaluate(video => {
+      // Two strips above and below the ridge, clear of type and controls.
+      const canvas = document.createElement("canvas");
+      canvas.width = 80;
+      canvas.height = 35;
+      const ctx = canvas.getContext("2d", {willReadFrequently: true});
+      function brightness(y) {
+        ctx.drawImage(video, 1660, y, 80, 35, 0, 0, 80, 35);
+        const data = ctx.getImageData(0, 0, 80, 35).data;
+        let sum = 0;
+        for (let i = 0; i < data.length; i += 4) sum += data[i] + data[i + 1] + data[i + 2];
+        return sum / (3 * 80 * 35);
+      }
+      return brightness(305) - brightness(522);
+    });
+  }
+  const clear = await ridgeContrast(5.03, "Clear");
+  const moving = await ridgeContrast(6.9, "softens");
+  const frosted = await ridgeContrast(8.45, "Frosted");
+  assert(clear > moving && moving > frosted && clear > 2 * frosted,
+    `Sunset contrast should fall through the sweep: ${clear}, ${moving}, ${frosted}`);
+  const night = await ridgeContrast(19, "eclipse");
+  const restored = await ridgeContrast(21.8, "Clear");
+  assert(restored > 2 * night, `Blue Hour should return to Clear: ${night}, ${restored}`);
+
   const href = await page.getByRole("link", { name: "Download the film" }).getAttribute("href");
   assert.equal(href, await film.locator("source").getAttribute("src"));
 

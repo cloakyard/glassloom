@@ -30,7 +30,7 @@ The [standalone Web build](../../evidence/web/consumer.json) passed on Chromium,
 
 ## Publication checks
 
-The [production preview](https://glassloom.cloakyard.com/showcase/preview/) passed on December 18, 2026 after the [0.2 merge](https://github.com/cloakyard/glassloom/pull/11). The [live check](../../site/scripts/test-release-links.mjs) followed all five links from the crate README. The 22,636,751-byte Orbit film, poster and captions matched the reviewed files. Both the 0.1 and 0.2 films passed [full download and seek checks](../../site/scripts/test-film-delivery.mjs), including suffix ranges, out-of-bounds requests and stale validators.
+The [production preview](https://glassloom.cloakyard.com/showcase/preview/) passed on December 18, 2026 after the [0.2 merge](https://github.com/cloakyard/glassloom/pull/11). The [live check](../../site/scripts/test-release-links.mjs) followed all five links from the crate README. The original Orbit cut, poster and captions matched the reviewed files. Both the 0.1 and 0.2 films passed [full download and seek checks](../../site/scripts/test-film-delivery.mjs), including suffix ranges, out-of-bounds requests and stale validators.
 
 The public install guide still targets 0.1.0. Its copyable commands matched the default and Windows D3D11 instructions. The [downloadable slider](https://glassloom.cloakyard.com/source/registry-slider.rs.txt) matched the published example. The [API index](https://docs.rs/glassloom/0.1.0/glassloom/) and [slider reference](https://docs.rs/glassloom/0.1.0/glassloom/struct.GlassSlider.html) both loaded.
 

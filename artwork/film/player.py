@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 from math import cos, pi, sin
+from pathlib import Path
 
 import numpy as np
 from horizon import H, W, lens, transport
@@ -130,19 +131,31 @@ def bars(im, x, y, t, height=38, count=5, color=WHITE):
         )
 
 
-# Each sleeve is an original print. The ridges on the foil follow a different
-# spiral for every track. The LP underneath has its own engraved grooves.
+# Use the same art on the jacket, spinning label and queue thumbnail.
 @lru_cache(None)
 def sleeve(index):
+    if index < 2:
+        path = Path(__file__).with_name(("afterglow.png", "blue-hour.png")[index])
+        with Image.open(path) as art:
+            cover = art.convert("RGBA")
+    else:
+        cover = foil(index)
+    mask = Image.new("L", cover.size)
+    ImageDraw.Draw(mask).rounded_rectangle(
+        (0, 0, cover.width - 1, cover.height - 1), round(cover.width * 0.043), 255
+    )
+    cover.putalpha(mask)
+    return cover
+
+
+def foil(index):
     palettes = (
-        ("210522", "981030", "fa4322", "ff924c", "ffefbc"),
-        ("050833", "1934a1", "2863eb", "4bd9f9", "effcff"),
         ("0c2041", "036b75", "32ad8a", "97ebcb", "edffda"),
         ("24052a", "9226a6", "ed4b89", "ff898b", "ffeba3"),
         ("133329", "59923d", "e0ad55", "ffe9af", "ffffff"),
         ("160452", "44269b", "ae62dd", "d9a5ee", "fffafa"),
     )
-    colors = np.array([list(bytes.fromhex(c)) for c in palettes[index]])
+    colors = np.array([list(bytes.fromhex(c)) for c in palettes[index - 2]])
     y, x = np.mgrid[-1:1:800j, -1:1:800j].astype("f")
     x, y = x - 0.08, y - 0.04
     a = np.arctan2(y, x)
@@ -165,9 +178,6 @@ def sleeve(index):
     text(cover, 43, 95, title, 117 if len(title) < 10 else 99, "italic", shadow=False)
     text(cover, 49, 734, artist.upper(), 34, "bold", shadow=False)
     text(cover, 752, 734, f"V   /   0{index + 1}", 28, anchor="rm", shadow=False)
-    mask = Image.new("L", cover.size)
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, 799, 799), 34, 255)
-    cover.putalpha(mask)
     return cover
 
 
@@ -243,6 +253,22 @@ def queue(stage, im, t, amount):
     return im
 
 
+def glass_strength(t):
+    # Hold the end stops for a beat on either side of each move.
+    return ease((t - 5.05) / 3.15) - ease((t - 18.68) / 2.89)
+
+
+def material_track(im, center, y, strength):
+    text(im, center - 202, y, "Clear", 31, "bold", anchor="mm")
+    text(im, center + 187, y, "Frosted", 31, "bold", anchor="mm")
+    left, right = center - 125, center + 92
+    knob = round(left + (right - left) * strength)
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((left, y - 4, right, y + 4), 4, "#a39bad")
+    d.rounded_rectangle((left, y - 4, knob + 4, y + 4), 4, WHITE)
+    d.ellipse((knob - 16, y - 16, knob + 16, y + 16), WHITE)
+
+
 def player(stage, t):
     reveal = ease((t - 3.15) / 1.8)
     opened = ease((t - 12.7) / 1.05) - ease((t - 17.62) / 1.10)
@@ -259,21 +285,29 @@ def player(stage, t):
     x = 1365 + round(1600 * entry + dismiss)
     dx = round(520 * entry)
     slide = round(1040 * (1 - 2 * abs(shift - 0.5)))
-    l = [transport(cx, cy, dia, gap, 0.10, True)]
+    strength = glass_strength(t)
+    lenses = [transport(cx, cy, dia, gap, strength, True)]
     if reveal > 0.33:
-        l.extend(
+        lenses.extend(
             [
-                lens(247, 110 - dx, 310, 84, 42, 0.24),
+                lens(247, 110 - dx, 310, 84, 42, strength),
+                lens(960, 110 - dx - dismiss, 564, 84, 42, 0.55),
                 lens(1590, 110 - dx, 88, 88, 44),
                 lens(1703, 110 - dx, 88, 88, 44),
                 lens(1816, 110 - dx, 88, 88, 44),
-                lens(x, 819, 895, 120, 60, 0.24),
-                lens(x, 944, 390, 65, 33, 0.17, 1.5),
+                lens(x, 819, 879, 120, 60, strength),
+                lens(x, 944, 390, 65, 33, strength, 1.5),
             ]
         )
+    # The player and its controls are two real glass passes. Sample the
+    # filtered pane under the buttons throughout the continuous strength sweep.
+    pane = lens(x, 619, 974, 816, 94, strength, 2.6) if x - 487 < W else None
     im = stage.render(
-        t, shift, l, focus=(0.613 - entry * 0.117, 0.5 - entry * 0.1), zoom=1.12 + entry * 0.56, shade=entry
+        t, shift, [pane] if pane else lenses, focus=(0.613 - entry * 0.117, 0.5 - entry * 0.1),
+        zoom=1.12 + entry * 0.56, shade=entry
     )
+    if pane:
+        im = stage.render(t, shift, lenses, source=im)
     controls(im, cx, cy, dia, gap, t)
     if entry > 0.62:
         plate = Image.new("RGBA", (W, H))
@@ -282,6 +316,7 @@ def player(stage, t):
         plate.putalpha(plate.getchannel("A").point(lambda a: a * ease(entry * 2.7 - 1.7)))
         im.alpha_composite(plate)
     if reveal > 0.33:
+        material_track(im, 960, 110 - dx - dismiss, strength)
         bars(im, 156, 110 - dx, t)
         text(im, 201, 110 - dx, "Now Playing", 30, "bold")
         liked = 8 <= t < 17.45
@@ -306,11 +341,11 @@ def player(stage, t):
         record(
             im,
             int(shift > 0.5),
-            409 - round(1110 * entry + slide) - 60 * opened,
+            381 - round(1110 * entry + slide) - 32 * opened,
             557,
             side,
             t,
-            0.31 + 0.29 * opened + 0.06 * sin(t * 1.36),
+            0.26 + 0.34 * opened + 0.027 * sin(t * 1.36),
         )
     if opened > 0.001:
         im = queue(stage, im, t, opened)

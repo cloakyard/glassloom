@@ -25,24 +25,34 @@ def mobile(stage, t):
     d = 108 + 39 * cover
     gap = 10 + 55 * (1 - ease(t / 1.45))
     offset = round(411 * cover)
+    strength = ease((t - 4.35) / 3.1) - ease((t - 11.97) / 2.34)
+    pane = lens(x, 779 + round(cover * 625), 580, 490, 58, strength)
+    im = stage.render(
+        t, palette, [pane], focus=(0.54 + 0.054 * palette, 0.504), zoom=1.05, shade=0.9
+    )
     im = stage.render(
         t,
         palette,
         [
-            transport(x, y, d, gap, 0.12, True),
-            lens(x, 937 + offset, 536, 85, 42, 0.18),
+            transport(x, y, d, gap, strength, True),
+            lens(x, 937 + offset, 536, 85, 42, strength),
             lens(104, 99 - offset, 78, 78, 39),
             lens(504, 99 - offset, 78, 78, 39),
         ],
-        focus=(0.54 + 0.054 * palette, 0.504),
-        zoom=1.05,
-        shade=0.9,
+        source=im,
     )
     controls(im, x, y, d, gap, t)
     if cover < 1:
         icon(im, 104, 99 - offset, "heart", 36)
         icon(im, 504, 99 - offset, "queue", 37)
-        text(im, x, 99 - offset, "Now Playing", 32, "bold", anchor="mm")
+        # Keep both labels readable without covering the sleeve or the controls.
+        text(im, x, 83 - offset, "Clear   ·   Frosted", 28, "bold", anchor="mm")
+        knob = x - 97 + round(194 * strength)
+        track_y = 117 - offset
+        draw = ImageDraw.Draw(im)
+        draw.rounded_rectangle((x - 97, track_y - 3, x + 97, track_y + 3), 3, "#aea6c0")
+        draw.rounded_rectangle((x - 97, track_y - 3, knob + 3, track_y + 3), 3, "white")
+        draw.ellipse((knob - 10, track_y - 10, knob + 10, track_y + 10), "white")
         i = int(shift > 0.5)
         name, artist, duration = TRACKS[i]
         slide = round(830 * (cover + 1 - 2 * abs(shift - 0.5)))

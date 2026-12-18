@@ -4,17 +4,20 @@
 
 ## Orbit
 
-Orbit is a scripted music player designed for this film. Its two record sleeves, spinning vinyl and lake at sunset are original illustrations. The [player](player.py) animates the controls and track change. The [landscape renderer](horizon.py) prepares the sky and mountain layers, then [a fragment shader](horizon.wgsl) adds an orbit and moving reflections.
+Orbit is a scripted music player designed for this film. The [Afterglow](afterglow.png) portrait and [Blue Hour](blue-hour.png) moonlit scene were generated for the film with OpenAI image generation. The same art appears on the sleeves, record labels and queue thumbnails. The spinning vinyl, other sleeves and landscape are procedural. The [player](player.py) animates the controls and track change. The [landscape renderer](horizon.py) prepares the sky and mountain layers, then [a fragment shader](horizon.wgsl) adds an orbit and moving reflections.
+
+The full player changes from Clear to Frosted over 3.15 seconds, then back over 2.89 seconds after the track change. Each frame uses one strength value for the panel, transport group, waveform and volume control. The second pass samples the first, so the controls refract the softened player. Pause and switch between **Clear player** and **Frosted player** on the [film page](https://glassloom.cloakyard.com/showcase/preview/) to compare the ridgeline on the right.
 
 Each glass pass uses the unmodified [Glassloom shader](../../shaders/glass.wgsl) and [replay parameters](../../scripts/glass_replay.py). Overlapping surfaces sample the previous composite, including the waveform under the seek handle and the mini player behind its controls. The film renders offline through wgpu. It illustrates the material. For measured GPU time on actual controls, see the [Metal toolbar experiment](../../docs/research.md#metal-frame-times).
 
 | Time | What to watch |
 | --- | --- |
 | 0:00 | Three playback buttons meet at the rim, then the central glyph changes to pause. |
-| 0:04 | The camera pulls back to reveal Afterglow by June Vale. |
+| 0:04 | The camera pulls back to reveal Afterglow by June Vale. Watch the lake through the Clear player. |
+| 0:08 | The player reaches Frosted as the heart lights up. |
 | 0:09 | A clear handle travels across a minute of the waveform. |
 | 0:13 | The queue opens. A second glass layer highlights Blue Hour. |
-| 0:18 | The sleeve changes and the sun becomes an eclipse. |
+| 0:18 | The sleeve changes and the sun becomes an eclipse. The player gradually returns to Clear. |
 | 0:22 | Five sliders take shape over a translucent equalizer. |
 | 0:26 | The light on the playback controls changes as the mini player moves across the lake. |
 | 0:30 and 0:32 | A hard wipe compares the same area of [Clear](../../evidence/macos/clear-rim) and [Regular](../../evidence/interaction/scroll-glass/regular-rim/charts) at 2×. Both sides are original macOS captures. Errors come from the uncompressed windows. |
@@ -37,7 +40,7 @@ npm --prefix site run verify
 
 By default the renderer streams frames to FFmpeg. For a repeat encode, `--plates DIRECTORY` reads pre-rendered 1920 × 1080 JPEG frames numbered from `0000.jpg` to `1319.jpg`, skipping frames 900–1019 for the native comparisons. The checked-in cut used quality 97 with 4:4:4 chroma for those intermediates.
 
-The [timeline](chapters.json) defines chapter boundaries and inspection frames. The landscape cut has 1,320 frames at 30 fps, 48 kHz stereo AAC, a poster in `site/public/media/` and two README comparisons here. The optional `--export` command copies the audio and video and embeds English captions and eleven chapters. Choose new filenames for exports.
+The [timeline](chapters.json) defines chapter boundaries and inspection frames. The landscape cut has 1,320 frames at 30 fps, 48 kHz stereo AAC, a poster in `site/public/media/` and two README comparisons here. The optional `--export` command copies the audio and video and embeds English captions and twelve chapters. Choose new filenames for exports.
 
 The [portrait edit](portrait.py) renders Orbit through a narrower camera, rearranges the player for 720 × 1280 and takes four excerpts from the score. Review the short before replacing `artwork/film/vertical.mp4`. It stays outside the site bundle.
 

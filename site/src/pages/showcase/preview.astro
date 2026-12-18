@@ -9,7 +9,7 @@ const chapters = timeline.chapters.slice(1, -1);
 <Frame title="Glassloom 0.2 · Liquid Glass for Rust" description="Watch Orbit change tracks under Liquid Glass, compare Glassloom with SwiftUI and explore GPU timings on Metal.">
   <header class="air-page-intro">
     <h1>Glassloom 0.2</h1>
-    <p class="air-page-lede">Follow the light from a sunset to a blue eclipse. Watch it bend around the play button, pass through the queue and catch on the equalizer.</p>
+    <p class="air-page-lede">Watch the lake fade behind the player as Clear turns to Frosted. When the track changes, the glass clears and the mountains come back into focus.</p>
   </header>
   <video id="film" controls playsinline preload="metadata" width="1920" height="1080"
     aria-label="Glassloom 0.2 preview, 44 seconds" poster="/media/glassloom-0.2-poster.webp">
@@ -31,7 +31,7 @@ const chapters = timeline.chapters.slice(1, -1);
     <a class="air-button air-button--quiet" href="/docs/">Read the Rust guide</a>
     <a class="air-button air-button--quiet" href={movie} download>Download the film</a>
   </div>
-  <p>Orbit is a music player concept created for this film. The animation uses <a class="text-link" href="https://github.com/cloakyard/glassloom/tree/dev/artwork/film">Glassloom’s shared shader</a>. The SwiftUI comparisons use recorded macOS windows.</p>
+  <p>Pause the film and switch between <strong>Clear player</strong> and <strong>Frosted player</strong> to compare the same controls. Orbit is a music player concept rendered with <a class="text-link" href="https://github.com/cloakyard/glassloom/tree/dev/artwork/film">Glassloom’s shared shader</a>. The SwiftUI comparisons use recorded macOS windows.</p>
   <p>Try the <a class="text-link" href="https://github.com/cloakyard/glassloom/blob/dev/release/0.2.0/README.md">0.2 candidate</a> from source. The published version on <a class="text-link" href="https://crates.io/crates/glassloom/0.1.0">crates.io</a> is 0.1.0.</p>
   <MetalTimings />
   <section aria-labelledby="accuracy">
@@ -44,10 +44,11 @@ const chapters = timeline.chapters.slice(1, -1);
   <details>
     <summary>Film transcript</summary>
     <p><b>0:00</b> Piano and plucked bass begin. Three glass playback buttons merge in front of a setting sun. Play turns to pause. “Glassloom. Liquid Glass for Rust.”</p>
-    <p><b>0:04</b> The view widens. A vinyl record spins behind the red sleeve of Afterglow by June Vale. A heart lights up.</p>
+    <p><b>0:04</b> A record spins behind the sunlit portrait on the cover of Afterglow by June Vale. The strength control moves from Clear to Frosted. Ripples soften behind the waveform.</p>
+    <p><b>0:08</b> The player reaches Frosted. The heart lights up.</p>
     <p><b>0:09</b> Chimes climb as a clear handle moves along the waveform. The time readout advances by a minute.</p>
     <p><b>0:13</b> The Up Next panel slides in. A highlight moves from Afterglow to Blue Hour.</p>
-    <p><b>0:18</b> A blue sleeve replaces the red one. A ring of light surrounds a dark disc above the lake.</p>
+    <p><b>0:18</b> On the Blue Hour sleeve, a figure stands in the moonlight. A blue eclipse rises behind the player. The strength control slides back to Clear, revealing the mountain ridges.</p>
     <p><b>0:22</b> Five equalizer sliders move into position. The middle slider lifts and bends the line beneath it.</p>
     <p><b>0:26</b> The mini player drifts across the eclipse. The playback buttons catch the light through a second layer of glass.</p>
     <p><b>0:30</b> A divider moves across the same Clear capsule on macOS at 2×. Glassloom is on the left and SwiftUI on the right. At 0:32 the divider returns across Regular. Interior errors are 5.00 and 6.37 out of 255.</p>
