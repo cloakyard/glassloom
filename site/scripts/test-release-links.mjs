@@ -66,6 +66,21 @@ console.log("Verified", version, "install commands, D3D11 feature and standalone
 const fallback = querySelector(pages.get(preview).doc, 'a[href="/#film"]');
 assert(fallback, "Existing package links must lead to the homepage player");
 const landing = await page("/");
+const upgrade = "/docs/try-glassloom-02/";
+for (const doc of [landing.doc, (await page("/docs/")).doc]) {
+  assert(querySelector(doc, `a[href="${upgrade}"]`), "Missing candidate guide link");
+}
+const candidate = (await page(upgrade)).doc;
+const candidateCommands = querySelectorAll(candidate, "button[data-code]")
+  .flatMap(button => button.attributes["data-code"].split(/[\n\x7f]/));
+assert(candidateCommands.includes("python3 scripts/install ../glassloom-02"), "Missing source installer");
+assert(!candidateCommands.some(cmd => cmd.startsWith("cargo add glassloom@0.2")), "Unpublished install command");
+for (const link of ["build-a-table", "adapt-a-toolbar-to-available-width", "size-controls-for-touch"]) {
+  const href = "/docs/" + link + "/";
+  assert(querySelector(candidate, `main a[href="${href}"]`), "Missing candidate example " + link);
+  await page(href);
+}
+console.log("Verified the 0.2 source installer and linked examples");
 const player = querySelector(landing.doc, "#film video");
 assert(player, "Missing preview player");
 for (const [name, source, type] of [

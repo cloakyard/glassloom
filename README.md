@@ -91,7 +91,7 @@ cd ../glassloom-demo
 cargo run
 ```
 
-[What changed and how to migrate](release/0.2.0/README.md) · [Examples](crates/glassloom/examples)
+[Try 0.2 and migrate an app](https://glassloom.cloakyard.com/docs/try-glassloom-02/) · [Release notes](release/0.2.0/README.md) · [Examples](crates/glassloom/examples)
 
 ## Development
 

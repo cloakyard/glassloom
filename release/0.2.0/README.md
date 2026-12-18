@@ -14,6 +14,8 @@
 
 ## Try the candidate
 
+The [0.2 setup and migration guide](https://glassloom.cloakyard.com/docs/try-glassloom-02/) includes a sparse checkout, a slider smoke test and the changes for existing apps. For Web, see [browser startup and recovery](../../ports/web/README.md#renderer-selection-and-recovery) and [backdrop copy measurements](../../ports/web/README.md#browser-backdrop-copy-area).
+
 From a `dev` checkout, use Python 3.11 or newer, Git and Rust with the [platform prerequisites](../../docs/integration.md#start-a-standalone-app). Choose a new directory. On Windows use Git Bash with the MSVC toolchain and substitute `python` if necessary.
 
 ```sh
@@ -61,7 +63,7 @@ The [workflow](../../.github/workflows/release-candidate.yml) transfers the same
 
 1. Reproduce the packages from the release revision. Compare the lockfile and all 13 archive hashes with the reviewed files. Confirm the [packaged apps](verification.md) passed on macOS, Linux and Windows for those hashes.
 2. With the pinned [site dependencies](../../site/package.json) installed, run `npm --prefix site run test:release-links` from the repository root. The [check](../../site/scripts/test-release-links.mjs) follows the five site links in the crate README. It checks the published install commands, D3D11 feature and slider download independently of the homepage film, captions, poster and byte-range seek. To rehearse against a local Worker, set `SITE_URL` to its origin. Unset it for the production check.
-3. Confirm access to update all 13 existing packages. With Rust 1.100.1, run `python3 scripts/registry_status.py --candidate target/glassloom-0.2.0` against the trusted directory created by `prepare`. It verifies public downloads, checks the lockfile and dry-runs Cargo for the remaining packages. Only a match against the reviewed hashes produces a publish command. The check itself uploads nothing. Run the printed command in the indicated workspace after all checks pass. If interrupted, repeat the check before resuming so the next command excludes completed uploads. Investigate any checksum mismatch or yanked version before continuing.
+3. Confirm access to update all 13 existing packages. With Rust 1.100.1, run `python3 scripts/registry_status.py --candidate target/glassloom-0.2.0` against the trusted directory created by `prepare`. It verifies public downloads, checks the lockfile and dry-runs Cargo for the remaining packages. Only a match against the reviewed hashes produces a publish command. The check itself uploads nothing. It uses a fresh Cargo build directory and target directory for the dry run, even if the shell redirects builds to a shared cache. Run the printed command in the indicated workspace after all checks pass. If interrupted, repeat the check before resuming so the next command excludes completed uploads. Investigate any checksum mismatch or yanked version before continuing.
 4. Keep the [hardware and accessibility limits](../../docs/roadmap.md#platform-evidence) visible. The replay results cover software Vulkan, Windows WARP and a virtual Metal device. Physical display timing, fractional scaling, touch and assistive technology coverage remain incomplete.
 
 ### After publication

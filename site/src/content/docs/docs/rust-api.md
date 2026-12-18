@@ -7,7 +7,7 @@ Glassloom exports its controls at the crate root. Import GPUI through `glassloom
 
 Browse the published type signatures, methods and trait implementations in the [Glassloom 0.1.0 API reference](https://docs.rs/glassloom/0.1.0/glassloom/). For a first control, see [`GlassSlider`](https://docs.rs/glassloom/0.1.0/glassloom/struct.GlassSlider.html).
 
-The [0.2 upgrade guide](https://github.com/cloakyard/glassloom/blob/dev/release/0.2.0/README.md) covers renderer dependencies and custom HTTP clients. For the candidate, see [tables](/docs/build-a-table/), [adaptive toolbars](/docs/adapt-a-toolbar-to-available-width/) and [touch targets](/docs/size-controls-for-touch/). These examples use the development sources.
+The [0.2 upgrade guide](/docs/try-glassloom-02/) covers renderer dependencies and custom HTTP clients. For the candidate, see [tables](/docs/build-a-table/), [adaptive toolbars](/docs/adapt-a-toolbar-to-available-width/) and [touch targets](/docs/size-controls-for-touch/). These examples use the development sources.
 
 ## Browse your installed version
 

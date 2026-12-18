@@ -140,6 +140,7 @@ export function readingLinks(html) {
     .replaceAll('href="research.md#standalone-gpui-03"', 'href="https://github.com/cloakyard/glassloom/blob/main/docs/research.md#standalone-gpui-03"')
     .replaceAll('href="../site/public/media/glassloom-0.1-preview.mp4"', 'href="/media/glassloom-0.1-preview.mp4"')
     .replaceAll('href="../site/public/media/glassloom-0.2-preview.mp4"', 'href="/#film"')
+    .replaceAll('href="../release/0.2.0/verification.md"', 'href="https://github.com/cloakyard/glassloom/blob/dev/release/0.2.0/verification.md"')
     .replaceAll('href="../release/0.2.0/README.md"', 'href="https://github.com/cloakyard/glassloom/blob/dev/release/0.2.0/README.md"')
     .replaceAll('href="../site/src/pages/showcase/preview.astro"', 'href="/#film"')
     .replaceAll('href="../crates/glassloom/examples/images/scene.rs"', 'href="/source/bitmap-scene.rs.txt"')
