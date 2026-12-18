@@ -90,14 +90,17 @@ def mac(executable, folder, mode, helper):
         app = subprocess.Popen([executable, *args], stdout=log, stderr=log,
                                env={**os.environ, "TOOLBAR_EDGE": "1", "STUDY_DIR": str(folder)})
         try:
+            # Before activation the app can report the intended Share focus
+            # and all six glyphs without painting the keyboard ring yet.
+            ready = "edge 640 " if native else "edge-active 640 Share"
             for _ in range(150):
                 if app.poll() is not None:
                     raise RuntimeError((executable, app.returncode))
-                if "edge 640 " in (folder / "app.log").read_text(errors="replace"):
+                if ready in (folder / "app.log").read_text(errors="replace"):
                     break
                 time.sleep(.1)
             else:
-                raise RuntimeError("No 640 pt toolbar paint at startup")
+                raise RuntimeError(f"Missing toolbar startup paint {ready!r}")
             time.sleep(.65)
             with subprocess.Popen([helper, str(app.pid), folder], stdin=subprocess.PIPE,
                                   stdout=subprocess.PIPE, text=True) as device:

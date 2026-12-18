@@ -95,6 +95,12 @@ impl Sweep {
                         line.push_str(&format!(" {label}={x}"));
                     }
                     println!("{line}");
+                    // A focus handle can be set before the native window
+                    // becomes key. The ring is painted only in an active window.
+                    #[cfg(target_os = "macos")]
+                    if w.is_window_active() && actual == 640. && focused == "Share" {
+                        println!("edge-active 640 Share");
+                    }
                     let _ = std::io::stdout().flush();
                     return;
                 }
