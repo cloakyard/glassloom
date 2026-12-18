@@ -20,7 +20,7 @@ def apply(directory, patch, reverse=False):
 
 
 def prepare(tree, patches, pristine=False):
-    paths = sorted({line[6:] for patch in patches for line in patch.read_text().splitlines()
+    paths = sorted({line[6:] for patch in patches for line in patch.read_text(encoding="utf-8").splitlines()
                     if line.startswith("+++ b/")})
     with tempfile.TemporaryDirectory(dir=tree.parent) as temp:
         stage = Path(temp)

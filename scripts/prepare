@@ -12,7 +12,7 @@ trap 'rm -rf "$stage"' EXIT
 apply_patches() {
     tree=$1
     shift
-    python3 scripts/renderer-patches.py "$@" "$tree" "$patchfile" "$strength_patch" "$PWD/patches/gpui-0.2.2-glass-appearance.patch" \
+    "${GLASS_PYTHON:-python3}" scripts/renderer-patches.py "$@" "$tree" "$patchfile" "$strength_patch" "$PWD/patches/gpui-0.2.2-glass-appearance.patch" \
         "$PWD/patches/gpui-0.2.2-glass-activation.patch" "$PWD/patches/gpui-0.2.2-glass-contrast.patch" "$PWD/patches/gpui-0.2.2-glass-button.patch" "$PWD/patches/gpui-0.2.2-glass-pair.patch" "$PWD/patches/gpui-0.2.2-glass-group.patch" "$PWD/patches/gpui-0.2.2-glass-layout.patch" "$PWD/patches/gpui-0.2.2-glass-contour.patch" "$PWD/patches/gpui-0.2.2-glass-gaps.patch" "$PWD/patches/gpui-0.2.2-glass-rim.patch" "$PWD/patches/gpui-0.2.2-glass-texture.patch" "$PWD/patches/gpui-0.2.2-glass-content.patch" "$PWD/patches/gpui-0.2.2-glass-shadows.patch" "$PWD/patches/gpui-0.2.2-glass-lines.patch" "$PWD/patches/gpui-0.2.2-glass-switch.patch" "$PWD/patches/gpui-0.2.2-glass-focus.patch" "$PWD/patches/gpui-0.2.2-glass-next.patch" "$PWD/patches/gpui-0.2.2-glass-button-rim.patch" "$PWD/patches/gpui-0.2.2-glass-button-tones.patch" "$PWD/patches/gpui-0.2.2-glass-button-detail.patch" "$PWD/patches/gpui-0.2.2-glass-button-scroll.patch" "$PWD/patches/gpui-0.2.2-glass-button-contrast.patch" "$PWD/patches/gpui-0.2.2-glass-button-chroma.patch" "$PWD/patches/gpui-0.2.2-glass-button-gray.patch" "$PWD/patches/gpui-0.2.2-glass-button-flank.patch" \
         "$PWD/patches/gpui-0.2.2-glass-presentation.patch" \
         "$PWD/patches/gpui-0.2.2-glass-repeats.patch" \
@@ -91,7 +91,7 @@ if [ -z "${GLASS_GPUI_ARCHIVE:-}" ]; then
     curl --fail --location --retry 2 --silent --show-error \
         https://static.crates.io/crates/gpui/gpui-0.2.2.crate -o "$archive"
 fi
-actual=$(python3 -c 'import hashlib, sys; print(hashlib.sha256(sys.stdin.buffer.read()).hexdigest())' < "$archive")
+actual=$("${GLASS_PYTHON:-python3}" -c 'import hashlib, sys; print(hashlib.sha256(sys.stdin.buffer.read()).hexdigest())' < "$archive")
 [ "$actual" = 979b45cfa6ec723b6f42330915a1b3769b930d02b2d505f9697f8ca602bee707 ] || {
     echo "GPUI archive checksum mismatch" >&2
     exit 1

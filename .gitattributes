@@ -1,0 +1,4 @@
+# Git Bash reads these directly. Keep patch context identical to upstream archives.
+/scripts/prepare text eol=lf
+/scripts/prepare-linux text eol=lf
+/patches/*.patch text eol=lf
