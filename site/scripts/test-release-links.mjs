@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {parse} from "ultrahtml";
-import {querySelector} from "ultrahtml/selector";
+import {querySelector, querySelectorAll} from "ultrahtml/selector";
 
 const production = "https://glassloom.cloakyard.com";
 const origin = new URL(process.env.SITE_URL || production).origin;
@@ -20,22 +20,50 @@ async function get(url, headers) {
   return response;
 }
 
-const pages = new Map();
-for (const path of paths) {
+async function page(path) {
   const response = await get(new URL(path, origin));
   assert.match(response.headers.get("content-type") || "", /^text\/html\b/, path);
   const html = await response.text();
-  assert(querySelector(parse(html), "h1"), "Missing heading on " + path);
-  pages.set(path, html);
+  const doc = parse(html);
+  assert(querySelector(doc, "h1"), "Missing heading on " + path);
+  return {html, doc};
 }
+
+const pages = new Map();
+for (const path of paths) pages.set(path, await page(path));
+const starter = pages.get(setup);
 for (const platform of ["macOS", "Windows", "Linux"]) {
-  assert(pages.get(setup).includes(platform), "Missing prerequisites for " + platform);
+  assert(starter.html.includes(platform), "Missing prerequisites for " + platform);
 }
 console.log("Checked", pages.size, "crate README routes on", origin);
 
+// A preview film can ship before the matching crates. Check the commands a
+// reader actually copies against the published version in the install guide.
+const guide = await readFile(new URL("../../docs/integration.md", import.meta.url), "utf8");
+const version = guide.match(/^cargo add glassloom@(\d+\.\d+\.\d+)$/m)?.[1];
+assert(version, "Missing versioned install command in docs/integration.md");
+const install = "cargo add glassloom@" + version;
+const windows = "/docs/try-windows-d3d11/";
+const sample = "/source/registry-slider.rs.txt";
+for (const href of [windows, sample]) {
+  assert(querySelector(starter.doc, `a[href="${href}"]`), "Missing starter link to " + href);
+}
+for (const [doc, command] of [
+  [starter.doc, install],
+  [(await page(windows)).doc, install + " --features windows-glass"],
+]) {
+  const commands = querySelectorAll(doc, "button[data-code]")
+    .flatMap(button => button.attributes["data-code"].split(/[\n\x7f]/));
+  assert(commands.includes(command), "Missing copyable command " + command);
+}
+const source = await get(new URL(sample, origin));
+const slider = await readFile(new URL(`../../release/${version}/slider.rs`, import.meta.url));
+assert(slider.equals(Buffer.from(await source.arrayBuffer())), "Stale starter at " + source.url);
+console.log("Verified", version, "install commands, D3D11 feature and standalone slider");
+
 // An old cut can still return 200 at the same URL. Check both the player
 // attributes and the bytes, including the seek behavior of the film worker.
-const player = querySelector(parse(pages.get(preview)), "video");
+const player = querySelector(pages.get(preview).doc, "video");
 assert(player, "Missing preview player");
 for (const [name, source, type] of [
   ["glassloom-0.2-preview.mp4", querySelector(player, "source")?.attributes.src, "video/mp4"],
