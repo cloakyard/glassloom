@@ -1,0 +1,7 @@
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+Xcode 26.6
+Build version 17F113
+arm64
+34015bf9f3fd7f007bea572b5013f3323d9b8136

@@ -1,0 +1,79 @@
+{
+  "frames": 38,
+  "scale": 1,
+  "reduceTransparency": true,
+  "light": {
+    "solidRGB": [
+      [
+        222,
+        67,
+        95
+      ],
+      [
+        228,
+        69,
+        101
+      ],
+      [
+        234,
+        71,
+        107
+      ],
+      [
+        240,
+        72,
+        113
+      ],
+      [
+        246,
+        74,
+        119
+      ]
+    ],
+    "swiftuiMaxChannelError": 0,
+    "normalStripeContrast": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "dark": {
+    "solidRGB": [
+      [
+        32,
+        232,
+        156
+      ],
+      [
+        38,
+        233,
+        162
+      ],
+      [
+        44,
+        233,
+        168
+      ],
+      [
+        50,
+        234,
+        174
+      ],
+      [
+        56,
+        235,
+        180
+      ]
+    ],
+    "swiftuiMaxChannelError": 0,
+    "normalStripeContrast": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+}

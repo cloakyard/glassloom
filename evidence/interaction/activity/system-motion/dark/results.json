@@ -1,0 +1,1690 @@
+{
+  "x11-1": {
+    "backend": "x11",
+    "scale": 1,
+    "phases": {
+      "startup": {
+        "animations": false,
+        "first": "true",
+        "last": "true",
+        "frames": 3,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      },
+      "resume": {
+        "animations": true,
+        "first": "true",
+        "last": "false",
+        "frames": 62,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      },
+      "stop": {
+        "animations": false,
+        "first": "true",
+        "last": "true",
+        "frames": 63,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      },
+      "app": {
+        "animations": false,
+        "first": "true",
+        "last": "true",
+        "frames": 65,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      },
+      "held": {
+        "animations": true,
+        "first": "true",
+        "last": "true",
+        "frames": 65,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      },
+      "clear": {
+        "animations": true,
+        "first": "true",
+        "last": "false",
+        "frames": 126,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      },
+      "local": {
+        "animations": true,
+        "first": "true",
+        "last": "false",
+        "frames": 128,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      },
+      "release": {
+        "animations": true,
+        "first": "true",
+        "last": "false",
+        "frames": 189,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      },
+      "restored": {
+        "animations": false,
+        "first": "true",
+        "last": "true",
+        "frames": 190,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      }
+    },
+    "appearance": "dark",
+    "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)"
+  },
+  "x11-2": {
+    "backend": "x11",
+    "scale": 2,
+    "phases": {
+      "startup": {
+        "animations": false,
+        "first": "true",
+        "last": "true",
+        "frames": 3,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      },
+      "resume": {
+        "animations": true,
+        "first": "true",
+        "last": "false",
+        "frames": 66,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      },
+      "stop": {
+        "animations": false,
+        "first": "true",
+        "last": "true",
+        "frames": 68,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      },
+      "app": {
+        "animations": false,
+        "first": "true",
+        "last": "true",
+        "frames": 70,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      },
+      "held": {
+        "animations": true,
+        "first": "true",
+        "last": "true",
+        "frames": 70,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      },
+      "clear": {
+        "animations": true,
+        "first": "true",
+        "last": "false",
+        "frames": 136,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      },
+      "local": {
+        "animations": true,
+        "first": "true",
+        "last": "false",
+        "frames": 139,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      },
+      "release": {
+        "animations": true,
+        "first": "true",
+        "last": "false",
+        "frames": 202,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      },
+      "restored": {
+        "animations": false,
+        "first": "true",
+        "last": "true",
+        "frames": 204,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      }
+    },
+    "appearance": "dark",
+    "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)"
+  },
+  "wayland-1": {
+    "backend": "wayland",
+    "scale": 1,
+    "phases": {
+      "startup": {
+        "animations": false,
+        "first": "true",
+        "last": "true",
+        "frames": 6,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      },
+      "resume": {
+        "animations": true,
+        "first": "true",
+        "last": "false",
+        "frames": 64,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      },
+      "stop": {
+        "animations": false,
+        "first": "true",
+        "last": "true",
+        "frames": 65,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      },
+      "app": {
+        "animations": false,
+        "first": "true",
+        "last": "true",
+        "frames": 67,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      },
+      "held": {
+        "animations": true,
+        "first": "true",
+        "last": "true",
+        "frames": 67,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      },
+      "clear": {
+        "animations": true,
+        "first": "true",
+        "last": "false",
+        "frames": 129,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      },
+      "local": {
+        "animations": true,
+        "first": "true",
+        "last": "false",
+        "frames": 130,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      },
+      "release": {
+        "animations": true,
+        "first": "true",
+        "last": "false",
+        "frames": 190,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      },
+      "restored": {
+        "animations": false,
+        "first": "true",
+        "last": "true",
+        "frames": 191,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      }
+    },
+    "appearance": "dark",
+    "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)"
+  },
+  "wayland-2": {
+    "backend": "wayland",
+    "scale": 2,
+    "phases": {
+      "startup": {
+        "animations": false,
+        "first": "true",
+        "last": "true",
+        "frames": 6,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      },
+      "resume": {
+        "animations": true,
+        "first": "true",
+        "last": "false",
+        "frames": 66,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      },
+      "stop": {
+        "animations": false,
+        "first": "true",
+        "last": "true",
+        "frames": 67,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      },
+      "app": {
+        "animations": false,
+        "first": "true",
+        "last": "true",
+        "frames": 69,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      },
+      "held": {
+        "animations": true,
+        "first": "true",
+        "last": "true",
+        "frames": 69,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      },
+      "clear": {
+        "animations": true,
+        "first": "true",
+        "last": "false",
+        "frames": 133,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      },
+      "local": {
+        "animations": true,
+        "first": "true",
+        "last": "false",
+        "frames": 134,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      },
+      "release": {
+        "animations": true,
+        "first": "true",
+        "last": "false",
+        "frames": 200,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      },
+      "restored": {
+        "animations": false,
+        "first": "true",
+        "last": "true",
+        "frames": 202,
+        "nodes": {
+          "Download": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Sync": {
+            "role": "progress bar",
+            "busy": true,
+            "value": null,
+            "interfaces": [
+              "Accessible",
+              "Component"
+            ]
+          },
+          "Capacity": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          },
+          "Reserve": {
+            "role": "level bar",
+            "busy": false,
+            "value": 0.5,
+            "interfaces": [
+              "Accessible",
+              "Component",
+              "Value"
+            ]
+          }
+        }
+      }
+    },
+    "appearance": "dark",
+    "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)"
+  }
+}

@@ -1,0 +1,154 @@
+[
+  {
+    "step": "start",
+    "requested": 640,
+    "actual": 640,
+    "ms": 0,
+    "paints": 7,
+    "observed": "edge 640 Share Previous=377 Next=422 Pin=472 Copy=517 Share=562 Add=614"
+  },
+  {
+    "step": "held-0",
+    "requested": 532,
+    "actual": 532,
+    "ms": 967,
+    "paints": 18,
+    "observed": "edge 532 Share Previous=274 Next=319 Pin=369 Copy=414 Share=459"
+  },
+  {
+    "step": "held-1",
+    "requested": 536,
+    "actual": 536,
+    "ms": 1385,
+    "paints": 20,
+    "observed": "edge 536 Share Previous=274 Next=319 Pin=369 Copy=414 Share=459"
+  },
+  {
+    "step": "held-2",
+    "requested": 537,
+    "actual": 537,
+    "ms": 1800,
+    "paints": 22,
+    "observed": "edge 537 Share Previous=274 Next=319 Pin=369 Copy=414 Share=459 Add=511"
+  },
+  {
+    "step": "held-3",
+    "requested": 538,
+    "actual": 538,
+    "ms": 2215,
+    "paints": 24,
+    "observed": "edge 538 Share Previous=275 Next=320 Pin=370 Copy=415 Share=460 Add=512"
+  },
+  {
+    "step": "held-4",
+    "requested": 539,
+    "actual": 539,
+    "ms": 2631,
+    "paints": 26,
+    "observed": "edge 539 Share Previous=276 Next=321 Pin=371 Copy=416 Share=461 Add=513"
+  },
+  {
+    "step": "held-5",
+    "requested": 540,
+    "actual": 540,
+    "ms": 3053,
+    "paints": 28,
+    "observed": "edge 540 Share Previous=277 Next=322 Pin=372 Copy=417 Share=462 Add=514"
+  },
+  {
+    "step": "held-6",
+    "requested": 541,
+    "actual": 541,
+    "ms": 3468,
+    "paints": 30,
+    "observed": "edge 541 Share Previous=278 Next=323 Pin=373 Copy=418 Share=463 Add=515"
+  },
+  {
+    "step": "held-7",
+    "requested": 542,
+    "actual": 542,
+    "ms": 3882,
+    "paints": 32,
+    "observed": "edge 542 Share Previous=279 Next=324 Pin=374 Copy=419 Share=464 Add=516"
+  },
+  {
+    "step": "held-8",
+    "requested": 543,
+    "actual": 543,
+    "ms": 4294,
+    "paints": 34,
+    "observed": "edge 543 Share Previous=280 Next=325 Pin=375 Copy=420 Share=465 Add=517"
+  },
+  {
+    "step": "held-9",
+    "requested": 544,
+    "actual": 544,
+    "ms": 4718,
+    "paints": 36,
+    "observed": "edge 544 Share Previous=281 Next=326 Pin=376 Copy=421 Share=466 Add=518"
+  },
+  {
+    "step": "held-10",
+    "requested": 545,
+    "actual": 545,
+    "ms": 5176,
+    "paints": 38,
+    "observed": "edge 545 Share Previous=282 Next=327 Pin=377 Copy=422 Share=467 Add=519"
+  },
+  {
+    "step": "held-11",
+    "requested": 546,
+    "actual": 546,
+    "ms": 5596,
+    "paints": 40,
+    "observed": "edge 546 Share Previous=283 Next=328 Pin=378 Copy=423 Share=468 Add=520"
+  },
+  {
+    "step": "held-12",
+    "requested": 547,
+    "actual": 547,
+    "ms": 6024,
+    "paints": 42,
+    "observed": "edge 547 Share Previous=284 Next=329 Pin=379 Copy=424 Share=469 Add=521"
+  },
+  {
+    "step": "held-13",
+    "requested": 548,
+    "actual": 548,
+    "ms": 6441,
+    "paints": 44,
+    "observed": "edge 548 Share Previous=285 Next=330 Pin=380 Copy=425 Share=470 Add=522"
+  },
+  {
+    "step": "held-14",
+    "requested": 549,
+    "actual": 549,
+    "ms": 6857,
+    "paints": 46,
+    "observed": "edge 549 Share Previous=286 Next=331 Pin=381 Copy=426 Share=471 Add=523"
+  },
+  {
+    "step": "held-15",
+    "requested": 552,
+    "actual": 552,
+    "ms": 7303,
+    "paints": 48,
+    "observed": "edge 552 Share Previous=289 Next=334 Pin=384 Copy=429 Share=474 Add=526"
+  },
+  {
+    "step": "release-0",
+    "requested": 552,
+    "actual": 552,
+    "ms": 7463,
+    "paints": 49,
+    "observed": "edge 552 Share Previous=289 Next=334 Pin=384 Copy=429 Share=474 Add=526"
+  },
+  {
+    "step": "settled-0",
+    "requested": 552,
+    "actual": 552,
+    "ms": 8137,
+    "paints": 49,
+    "observed": "edge 552 Share Previous=289 Next=334 Pin=384 Copy=429 Share=474 Add=526"
+  }
+]

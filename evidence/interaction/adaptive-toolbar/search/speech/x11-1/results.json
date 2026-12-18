@@ -1,0 +1,180 @@
+{
+  "backend": "x11",
+  "scale": 1,
+  "appearance": "light",
+  "packages": {
+    "libatspi2.0-0t64:amd64": "2.56.2-1+deb13u2",
+    "libgtk-3-0t64:amd64": "3.24.49-3",
+    "orca": "48.1-1+deb13u2",
+    "pulseaudio": "17.0+dfsg1-2+b1",
+    "speech-dispatcher": "0.12.0-5",
+    "speech-dispatcher-espeak-ng": "0.12.0-5",
+    "sway": "1.10.1-2",
+    "wtype": "0.4-3",
+    "xwayland": "2:24.1.6-1"
+  },
+  "source": "auto_null.monitor",
+  "client": "search",
+  "keyboard": "xdotool",
+  "reader_display": "x11",
+  "reader_keys": {
+    "opened": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "water": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "all": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "last": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "filter-water": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "first": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "second": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "previous": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "submit": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ]
+  },
+  "interrupted": null,
+  "states": {
+    "opened": {
+      "phrases": [
+        "Adaptive toolbar frame",
+        "Find places entry."
+      ],
+      "active_audio_ms": 2154,
+      "focus": {
+        "role": "entry",
+        "name": "Find places"
+      }
+    },
+    "water": {
+      "phrases": [
+        "left control",
+        "page down",
+        "Water selected radio button."
+      ],
+      "active_audio_ms": 1422,
+      "focus": {
+        "role": "radio button",
+        "name": "Water"
+      }
+    },
+    "all": {
+      "phrases": [
+        "left control",
+        "page up",
+        "All selected radio button."
+      ],
+      "active_audio_ms": 1336,
+      "focus": {
+        "role": "radio button",
+        "name": "All"
+      }
+    },
+    "last": {
+      "phrases": [
+        "Lyon."
+      ],
+      "active_audio_ms": 380,
+      "focus": {
+        "role": "list item",
+        "name": "Lyon"
+      }
+    },
+    "filter-water": {
+      "phrases": [
+        "left control",
+        "page down",
+        "Water selected radio button."
+      ],
+      "active_audio_ms": 2004,
+      "focus": {
+        "role": "radio button",
+        "name": "Water"
+      }
+    },
+    "first": {
+      "phrases": [
+        "Lake."
+      ],
+      "active_audio_ms": 261,
+      "focus": {
+        "role": "list item",
+        "name": "Lake"
+      }
+    },
+    "second": {
+      "phrases": [
+        "Lagoon."
+      ],
+      "active_audio_ms": 456,
+      "focus": {
+        "role": "list item",
+        "name": "Lagoon"
+      }
+    },
+    "previous": {
+      "phrases": [
+        "Lake."
+      ],
+      "active_audio_ms": 262,
+      "focus": {
+        "role": "list item",
+        "name": "Lake"
+      }
+    },
+    "submit": {
+      "phrases": [
+        "return",
+        "Find places entry Lake."
+      ],
+      "active_audio_ms": 1629,
+      "focus": {
+        "role": "entry",
+        "name": "Find places"
+      }
+    }
+  },
+  "reader_exit": 0,
+  "shutdown_complete": true,
+  "failures": {}
+}

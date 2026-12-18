@@ -1,0 +1,1890 @@
+{
+  "x11/1": {
+    "scale": 1,
+    "frames": 40,
+    "swatchRects": {
+      "below": [
+        276.0,
+        162.0,
+        208.0,
+        70.0
+      ],
+      "moved": [
+        366.0,
+        162.0,
+        208.0,
+        70.0
+      ],
+      "above": [
+        276.0,
+        244.0,
+        208.0,
+        70.0
+      ],
+      "right": [
+        245.0,
+        203.0,
+        208.0,
+        70.0
+      ],
+      "left": [
+        307.0,
+        203.0,
+        208.0,
+        70.0
+      ],
+      "mirrored": [
+        307.0,
+        203.0,
+        208.0,
+        70.0
+      ],
+      "ltr": [
+        307.0,
+        203.0,
+        208.0,
+        70.0
+      ],
+      "flip": [
+        276.0,
+        244.0,
+        208.0,
+        70.0
+      ],
+      "corner": [
+        36.0,
+        162.0,
+        208.0,
+        70.0
+      ],
+      "again": [
+        276.0,
+        162.0,
+        208.0,
+        70.0
+      ],
+      "reopened": [
+        276.0,
+        162.0,
+        208.0,
+        70.0
+      ]
+    },
+    "previews": {
+      "start": [
+        [
+          34,
+          126,
+          146
+        ],
+        [
+          34,
+          126,
+          146
+        ]
+      ],
+      "red": [
+        [
+          255,
+          126,
+          146
+        ],
+        [
+          255,
+          126,
+          146
+        ]
+      ],
+      "clear": [
+        [
+          255,
+          255,
+          255
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "half": [
+        [
+          255,
+          190,
+          200
+        ],
+        [
+          128,
+          63,
+          73
+        ]
+      ],
+      "cancel": [
+        [
+          34,
+          126,
+          146
+        ],
+        [
+          34,
+          126,
+          146
+        ]
+      ],
+      "accept": [
+        [
+          255,
+          126,
+          146
+        ],
+        [
+          255,
+          126,
+          146
+        ]
+      ],
+      "undo": [
+        [
+          0,
+          126,
+          146
+        ],
+        [
+          0,
+          126,
+          146
+        ]
+      ],
+      "rollback": [
+        [
+          255,
+          126,
+          146
+        ],
+        [
+          255,
+          126,
+          146
+        ]
+      ],
+      "cancel-button": [
+        [
+          255,
+          126,
+          146
+        ],
+        [
+          255,
+          126,
+          146
+        ]
+      ],
+      "reset": [
+        [
+          34,
+          126,
+          146
+        ],
+        [
+          34,
+          126,
+          146
+        ]
+      ]
+    },
+    "focus": {
+      "start": null,
+      "below": "Done",
+      "moved": "Done",
+      "above": "Done",
+      "right": "Done",
+      "left": "Done",
+      "mirrored": "Done",
+      "ltr": "Done",
+      "flip": "Done",
+      "corner": "Done",
+      "dismiss": "Details",
+      "origin": "Details",
+      "again": "Done",
+      "outside": "Details",
+      "reopened": "Done",
+      "removed": "Tint",
+      "restore": "Tint",
+      "edit": "Red",
+      "wrap-back": "Done",
+      "wrap": "Red",
+      "red": "Red",
+      "green": "Green",
+      "blue": "Blue",
+      "opacity": "Opacity",
+      "clear": "Opacity",
+      "half": "Opacity",
+      "cancel": "Tint",
+      "reopen": "Red",
+      "red-again": "Red",
+      "accept": "Tint",
+      "saved": "Red",
+      "undo": "Red",
+      "rollback": "Tint",
+      "cancel-open": "Red",
+      "cancel-edit": "Red",
+      "cancel-button": "Tint",
+      "reset": "Tint",
+      "rgb-mode": "Tint",
+      "rgb": "Red",
+      "closed": "Tint"
+    }
+  },
+  "x11/1.25": {
+    "scale": 1.25,
+    "frames": 40,
+    "swatchRects": {
+      "below": [
+        276.0,
+        161.6,
+        208.0,
+        69.6
+      ],
+      "moved": [
+        365.6,
+        161.6,
+        208.0,
+        69.6
+      ],
+      "above": [
+        276.0,
+        244.0,
+        208.0,
+        69.6
+      ],
+      "right": [
+        244.8,
+        202.4,
+        208.0,
+        69.6
+      ],
+      "left": [
+        307.2,
+        202.4,
+        208.0,
+        69.6
+      ],
+      "mirrored": [
+        307.2,
+        202.4,
+        208.0,
+        69.6
+      ],
+      "ltr": [
+        307.2,
+        202.4,
+        208.0,
+        69.6
+      ],
+      "flip": [
+        276.0,
+        244.0,
+        208.0,
+        69.6
+      ],
+      "corner": [
+        36.0,
+        161.6,
+        208.0,
+        69.6
+      ],
+      "again": [
+        276.0,
+        161.6,
+        208.0,
+        69.6
+      ],
+      "reopened": [
+        276.0,
+        161.6,
+        208.0,
+        69.6
+      ]
+    },
+    "previews": {
+      "start": [
+        [
+          34,
+          126,
+          146
+        ],
+        [
+          34,
+          126,
+          146
+        ]
+      ],
+      "red": [
+        [
+          255,
+          126,
+          146
+        ],
+        [
+          255,
+          126,
+          146
+        ]
+      ],
+      "clear": [
+        [
+          255,
+          255,
+          255
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "half": [
+        [
+          255,
+          190,
+          200
+        ],
+        [
+          128,
+          63,
+          73
+        ]
+      ],
+      "cancel": [
+        [
+          34,
+          126,
+          146
+        ],
+        [
+          34,
+          126,
+          146
+        ]
+      ],
+      "accept": [
+        [
+          255,
+          126,
+          146
+        ],
+        [
+          255,
+          126,
+          146
+        ]
+      ],
+      "undo": [
+        [
+          0,
+          126,
+          146
+        ],
+        [
+          0,
+          126,
+          146
+        ]
+      ],
+      "rollback": [
+        [
+          255,
+          126,
+          146
+        ],
+        [
+          255,
+          126,
+          146
+        ]
+      ],
+      "cancel-button": [
+        [
+          255,
+          126,
+          146
+        ],
+        [
+          255,
+          126,
+          146
+        ]
+      ],
+      "reset": [
+        [
+          34,
+          126,
+          146
+        ],
+        [
+          34,
+          126,
+          146
+        ]
+      ]
+    },
+    "focus": {
+      "start": null,
+      "below": "Done",
+      "moved": "Done",
+      "above": "Done",
+      "right": "Done",
+      "left": "Done",
+      "mirrored": "Done",
+      "ltr": "Done",
+      "flip": "Done",
+      "corner": "Done",
+      "dismiss": "Details",
+      "origin": "Details",
+      "again": "Done",
+      "outside": "Details",
+      "reopened": "Done",
+      "removed": "Tint",
+      "restore": "Tint",
+      "edit": "Red",
+      "wrap-back": "Done",
+      "wrap": "Red",
+      "red": "Red",
+      "green": "Green",
+      "blue": "Blue",
+      "opacity": "Opacity",
+      "clear": "Opacity",
+      "half": "Opacity",
+      "cancel": "Tint",
+      "reopen": "Red",
+      "red-again": "Red",
+      "accept": "Tint",
+      "saved": "Red",
+      "undo": "Red",
+      "rollback": "Tint",
+      "cancel-open": "Red",
+      "cancel-edit": "Red",
+      "cancel-button": "Tint",
+      "reset": "Tint",
+      "rgb-mode": "Tint",
+      "rgb": "Red",
+      "closed": "Tint"
+    }
+  },
+  "x11/1.5": {
+    "scale": 1.5,
+    "frames": 40,
+    "swatchRects": {
+      "below": [
+        276.0,
+        162.0,
+        208.0,
+        70.0
+      ],
+      "moved": [
+        366.0,
+        162.0,
+        208.0,
+        70.0
+      ],
+      "above": [
+        276.0,
+        244.0,
+        208.0,
+        70.0
+      ],
+      "right": [
+        244.67,
+        203.33,
+        208.0,
+        70.0
+      ],
+      "left": [
+        306.67,
+        203.33,
+        208.0,
+        70.0
+      ],
+      "mirrored": [
+        306.67,
+        203.33,
+        208.0,
+        70.0
+      ],
+      "ltr": [
+        306.67,
+        203.33,
+        208.0,
+        70.0
+      ],
+      "flip": [
+        276.0,
+        244.0,
+        208.0,
+        70.0
+      ],
+      "corner": [
+        36.0,
+        162.0,
+        208.0,
+        70.0
+      ],
+      "again": [
+        276.0,
+        162.0,
+        208.0,
+        70.0
+      ],
+      "reopened": [
+        276.0,
+        162.0,
+        208.0,
+        70.0
+      ]
+    },
+    "previews": {
+      "start": [
+        [
+          34,
+          126,
+          146
+        ],
+        [
+          34,
+          126,
+          146
+        ]
+      ],
+      "red": [
+        [
+          255,
+          126,
+          146
+        ],
+        [
+          255,
+          126,
+          146
+        ]
+      ],
+      "clear": [
+        [
+          255,
+          255,
+          255
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "half": [
+        [
+          255,
+          190,
+          200
+        ],
+        [
+          128,
+          63,
+          73
+        ]
+      ],
+      "cancel": [
+        [
+          34,
+          126,
+          146
+        ],
+        [
+          34,
+          126,
+          146
+        ]
+      ],
+      "accept": [
+        [
+          255,
+          126,
+          146
+        ],
+        [
+          255,
+          126,
+          146
+        ]
+      ],
+      "undo": [
+        [
+          0,
+          126,
+          146
+        ],
+        [
+          0,
+          126,
+          146
+        ]
+      ],
+      "rollback": [
+        [
+          255,
+          126,
+          146
+        ],
+        [
+          255,
+          126,
+          146
+        ]
+      ],
+      "cancel-button": [
+        [
+          255,
+          126,
+          146
+        ],
+        [
+          255,
+          126,
+          146
+        ]
+      ],
+      "reset": [
+        [
+          34,
+          126,
+          146
+        ],
+        [
+          34,
+          126,
+          146
+        ]
+      ]
+    },
+    "focus": {
+      "start": null,
+      "below": "Done",
+      "moved": "Done",
+      "above": "Done",
+      "right": "Done",
+      "left": "Done",
+      "mirrored": "Done",
+      "ltr": "Done",
+      "flip": "Done",
+      "corner": "Done",
+      "dismiss": "Details",
+      "origin": "Details",
+      "again": "Done",
+      "outside": "Details",
+      "reopened": "Done",
+      "removed": "Tint",
+      "restore": "Tint",
+      "edit": "Red",
+      "wrap-back": "Done",
+      "wrap": "Red",
+      "red": "Red",
+      "green": "Green",
+      "blue": "Blue",
+      "opacity": "Opacity",
+      "clear": "Opacity",
+      "half": "Opacity",
+      "cancel": "Tint",
+      "reopen": "Red",
+      "red-again": "Red",
+      "accept": "Tint",
+      "saved": "Red",
+      "undo": "Red",
+      "rollback": "Tint",
+      "cancel-open": "Red",
+      "cancel-edit": "Red",
+      "cancel-button": "Tint",
+      "reset": "Tint",
+      "rgb-mode": "Tint",
+      "rgb": "Red",
+      "closed": "Tint"
+    }
+  },
+  "x11/2": {
+    "scale": 2,
+    "frames": 40,
+    "swatchRects": {
+      "below": [
+        276.0,
+        162.0,
+        208.0,
+        70.0
+      ],
+      "moved": [
+        366.0,
+        162.0,
+        208.0,
+        70.0
+      ],
+      "above": [
+        276.0,
+        244.0,
+        208.0,
+        70.0
+      ],
+      "right": [
+        245.0,
+        203.0,
+        208.0,
+        70.0
+      ],
+      "left": [
+        307.0,
+        203.0,
+        208.0,
+        70.0
+      ],
+      "mirrored": [
+        307.0,
+        203.0,
+        208.0,
+        70.0
+      ],
+      "ltr": [
+        307.0,
+        203.0,
+        208.0,
+        70.0
+      ],
+      "flip": [
+        276.0,
+        244.0,
+        208.0,
+        70.0
+      ],
+      "corner": [
+        36.0,
+        162.0,
+        208.0,
+        70.0
+      ],
+      "again": [
+        276.0,
+        162.0,
+        208.0,
+        70.0
+      ],
+      "reopened": [
+        276.0,
+        162.0,
+        208.0,
+        70.0
+      ]
+    },
+    "previews": {
+      "start": [
+        [
+          34,
+          126,
+          146
+        ],
+        [
+          34,
+          126,
+          146
+        ]
+      ],
+      "red": [
+        [
+          255,
+          126,
+          146
+        ],
+        [
+          255,
+          126,
+          146
+        ]
+      ],
+      "clear": [
+        [
+          255,
+          255,
+          255
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "half": [
+        [
+          255,
+          190,
+          200
+        ],
+        [
+          128,
+          63,
+          73
+        ]
+      ],
+      "cancel": [
+        [
+          34,
+          126,
+          146
+        ],
+        [
+          34,
+          126,
+          146
+        ]
+      ],
+      "accept": [
+        [
+          255,
+          126,
+          146
+        ],
+        [
+          255,
+          126,
+          146
+        ]
+      ],
+      "undo": [
+        [
+          0,
+          126,
+          146
+        ],
+        [
+          0,
+          126,
+          146
+        ]
+      ],
+      "rollback": [
+        [
+          255,
+          126,
+          146
+        ],
+        [
+          255,
+          126,
+          146
+        ]
+      ],
+      "cancel-button": [
+        [
+          255,
+          126,
+          146
+        ],
+        [
+          255,
+          126,
+          146
+        ]
+      ],
+      "reset": [
+        [
+          34,
+          126,
+          146
+        ],
+        [
+          34,
+          126,
+          146
+        ]
+      ]
+    },
+    "focus": {
+      "start": null,
+      "below": "Done",
+      "moved": "Done",
+      "above": "Done",
+      "right": "Done",
+      "left": "Done",
+      "mirrored": "Done",
+      "ltr": "Done",
+      "flip": "Done",
+      "corner": "Done",
+      "dismiss": "Details",
+      "origin": "Details",
+      "again": "Done",
+      "outside": "Details",
+      "reopened": "Done",
+      "removed": "Tint",
+      "restore": "Tint",
+      "edit": "Red",
+      "wrap-back": "Done",
+      "wrap": "Red",
+      "red": "Red",
+      "green": "Green",
+      "blue": "Blue",
+      "opacity": "Opacity",
+      "clear": "Opacity",
+      "half": "Opacity",
+      "cancel": "Tint",
+      "reopen": "Red",
+      "red-again": "Red",
+      "accept": "Tint",
+      "saved": "Red",
+      "undo": "Red",
+      "rollback": "Tint",
+      "cancel-open": "Red",
+      "cancel-edit": "Red",
+      "cancel-button": "Tint",
+      "reset": "Tint",
+      "rgb-mode": "Tint",
+      "rgb": "Red",
+      "closed": "Tint"
+    }
+  },
+  "wayland/light/1": {
+    "scale": 1,
+    "frames": 40,
+    "swatchRects": {
+      "below": [
+        276.0,
+        162.0,
+        208.0,
+        70.0
+      ],
+      "moved": [
+        366.0,
+        162.0,
+        208.0,
+        70.0
+      ],
+      "above": [
+        276.0,
+        244.0,
+        208.0,
+        70.0
+      ],
+      "right": [
+        245.0,
+        203.0,
+        208.0,
+        70.0
+      ],
+      "left": [
+        307.0,
+        203.0,
+        208.0,
+        70.0
+      ],
+      "mirrored": [
+        307.0,
+        203.0,
+        208.0,
+        70.0
+      ],
+      "ltr": [
+        307.0,
+        203.0,
+        208.0,
+        70.0
+      ],
+      "flip": [
+        276.0,
+        244.0,
+        208.0,
+        70.0
+      ],
+      "corner": [
+        36.0,
+        162.0,
+        208.0,
+        70.0
+      ],
+      "again": [
+        276.0,
+        162.0,
+        208.0,
+        70.0
+      ],
+      "reopened": [
+        276.0,
+        162.0,
+        208.0,
+        70.0
+      ]
+    },
+    "previews": {
+      "start": [
+        [
+          34,
+          126,
+          146
+        ],
+        [
+          34,
+          126,
+          146
+        ]
+      ],
+      "red": [
+        [
+          255,
+          126,
+          146
+        ],
+        [
+          255,
+          126,
+          146
+        ]
+      ],
+      "clear": [
+        [
+          255,
+          255,
+          255
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "half": [
+        [
+          255,
+          190,
+          200
+        ],
+        [
+          128,
+          63,
+          73
+        ]
+      ],
+      "cancel": [
+        [
+          34,
+          126,
+          146
+        ],
+        [
+          34,
+          126,
+          146
+        ]
+      ],
+      "accept": [
+        [
+          255,
+          126,
+          146
+        ],
+        [
+          255,
+          126,
+          146
+        ]
+      ],
+      "undo": [
+        [
+          0,
+          126,
+          146
+        ],
+        [
+          0,
+          126,
+          146
+        ]
+      ],
+      "rollback": [
+        [
+          255,
+          126,
+          146
+        ],
+        [
+          255,
+          126,
+          146
+        ]
+      ],
+      "cancel-button": [
+        [
+          255,
+          126,
+          146
+        ],
+        [
+          255,
+          126,
+          146
+        ]
+      ],
+      "reset": [
+        [
+          34,
+          126,
+          146
+        ],
+        [
+          34,
+          126,
+          146
+        ]
+      ]
+    },
+    "focus": {
+      "start": null,
+      "below": "Done",
+      "moved": "Done",
+      "above": "Done",
+      "right": "Done",
+      "left": "Done",
+      "mirrored": "Done",
+      "ltr": "Done",
+      "flip": "Done",
+      "corner": "Done",
+      "dismiss": "Details",
+      "origin": "Details",
+      "again": "Done",
+      "outside": "Details",
+      "reopened": "Done",
+      "removed": "Tint",
+      "restore": "Tint",
+      "edit": "Red",
+      "wrap-back": "Done",
+      "wrap": "Red",
+      "red": "Red",
+      "green": "Green",
+      "blue": "Blue",
+      "opacity": "Opacity",
+      "clear": "Opacity",
+      "half": "Opacity",
+      "cancel": "Tint",
+      "reopen": "Red",
+      "red-again": "Red",
+      "accept": "Tint",
+      "saved": "Red",
+      "undo": "Red",
+      "rollback": "Tint",
+      "cancel-open": "Red",
+      "cancel-edit": "Red",
+      "cancel-button": "Tint",
+      "reset": "Tint",
+      "rgb-mode": "Tint",
+      "rgb": "Red",
+      "closed": "Tint"
+    }
+  },
+  "wayland/light/2": {
+    "scale": 2,
+    "frames": 40,
+    "swatchRects": {
+      "below": [
+        276.0,
+        162.0,
+        208.0,
+        70.0
+      ],
+      "moved": [
+        366.0,
+        162.0,
+        208.0,
+        70.0
+      ],
+      "above": [
+        276.0,
+        244.0,
+        208.0,
+        70.0
+      ],
+      "right": [
+        245.0,
+        203.0,
+        208.0,
+        70.0
+      ],
+      "left": [
+        307.0,
+        203.0,
+        208.0,
+        70.0
+      ],
+      "mirrored": [
+        307.0,
+        203.0,
+        208.0,
+        70.0
+      ],
+      "ltr": [
+        307.0,
+        203.0,
+        208.0,
+        70.0
+      ],
+      "flip": [
+        276.0,
+        244.0,
+        208.0,
+        70.0
+      ],
+      "corner": [
+        36.0,
+        162.0,
+        208.0,
+        70.0
+      ],
+      "again": [
+        276.0,
+        162.0,
+        208.0,
+        70.0
+      ],
+      "reopened": [
+        276.0,
+        162.0,
+        208.0,
+        70.0
+      ]
+    },
+    "previews": {
+      "start": [
+        [
+          34,
+          126,
+          146
+        ],
+        [
+          34,
+          126,
+          146
+        ]
+      ],
+      "red": [
+        [
+          255,
+          126,
+          146
+        ],
+        [
+          255,
+          126,
+          146
+        ]
+      ],
+      "clear": [
+        [
+          255,
+          255,
+          255
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "half": [
+        [
+          255,
+          190,
+          200
+        ],
+        [
+          128,
+          63,
+          73
+        ]
+      ],
+      "cancel": [
+        [
+          34,
+          126,
+          146
+        ],
+        [
+          34,
+          126,
+          146
+        ]
+      ],
+      "accept": [
+        [
+          255,
+          126,
+          146
+        ],
+        [
+          255,
+          126,
+          146
+        ]
+      ],
+      "undo": [
+        [
+          0,
+          126,
+          146
+        ],
+        [
+          0,
+          126,
+          146
+        ]
+      ],
+      "rollback": [
+        [
+          255,
+          126,
+          146
+        ],
+        [
+          255,
+          126,
+          146
+        ]
+      ],
+      "cancel-button": [
+        [
+          255,
+          126,
+          146
+        ],
+        [
+          255,
+          126,
+          146
+        ]
+      ],
+      "reset": [
+        [
+          34,
+          126,
+          146
+        ],
+        [
+          34,
+          126,
+          146
+        ]
+      ]
+    },
+    "focus": {
+      "start": null,
+      "below": "Done",
+      "moved": "Done",
+      "above": "Done",
+      "right": "Done",
+      "left": "Done",
+      "mirrored": "Done",
+      "ltr": "Done",
+      "flip": "Done",
+      "corner": "Done",
+      "dismiss": "Details",
+      "origin": "Details",
+      "again": "Done",
+      "outside": "Details",
+      "reopened": "Done",
+      "removed": "Tint",
+      "restore": "Tint",
+      "edit": "Red",
+      "wrap-back": "Done",
+      "wrap": "Red",
+      "red": "Red",
+      "green": "Green",
+      "blue": "Blue",
+      "opacity": "Opacity",
+      "clear": "Opacity",
+      "half": "Opacity",
+      "cancel": "Tint",
+      "reopen": "Red",
+      "red-again": "Red",
+      "accept": "Tint",
+      "saved": "Red",
+      "undo": "Red",
+      "rollback": "Tint",
+      "cancel-open": "Red",
+      "cancel-edit": "Red",
+      "cancel-button": "Tint",
+      "reset": "Tint",
+      "rgb-mode": "Tint",
+      "rgb": "Red",
+      "closed": "Tint"
+    }
+  },
+  "wayland/dark/1": {
+    "scale": 1,
+    "frames": 40,
+    "swatchRects": {
+      "below": [
+        276.0,
+        162.0,
+        208.0,
+        70.0
+      ],
+      "moved": [
+        366.0,
+        162.0,
+        208.0,
+        70.0
+      ],
+      "above": [
+        276.0,
+        244.0,
+        208.0,
+        70.0
+      ],
+      "right": [
+        245.0,
+        203.0,
+        208.0,
+        70.0
+      ],
+      "left": [
+        307.0,
+        203.0,
+        208.0,
+        70.0
+      ],
+      "mirrored": [
+        307.0,
+        203.0,
+        208.0,
+        70.0
+      ],
+      "ltr": [
+        307.0,
+        203.0,
+        208.0,
+        70.0
+      ],
+      "flip": [
+        276.0,
+        244.0,
+        208.0,
+        70.0
+      ],
+      "corner": [
+        36.0,
+        162.0,
+        208.0,
+        70.0
+      ],
+      "again": [
+        276.0,
+        162.0,
+        208.0,
+        70.0
+      ],
+      "reopened": [
+        276.0,
+        162.0,
+        208.0,
+        70.0
+      ]
+    },
+    "previews": {
+      "start": [
+        [
+          34,
+          126,
+          146
+        ],
+        [
+          34,
+          126,
+          146
+        ]
+      ],
+      "red": [
+        [
+          255,
+          126,
+          146
+        ],
+        [
+          255,
+          126,
+          146
+        ]
+      ],
+      "clear": [
+        [
+          255,
+          255,
+          255
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "half": [
+        [
+          255,
+          190,
+          200
+        ],
+        [
+          128,
+          63,
+          73
+        ]
+      ],
+      "cancel": [
+        [
+          34,
+          126,
+          146
+        ],
+        [
+          34,
+          126,
+          146
+        ]
+      ],
+      "accept": [
+        [
+          255,
+          126,
+          146
+        ],
+        [
+          255,
+          126,
+          146
+        ]
+      ],
+      "undo": [
+        [
+          0,
+          126,
+          146
+        ],
+        [
+          0,
+          126,
+          146
+        ]
+      ],
+      "rollback": [
+        [
+          255,
+          126,
+          146
+        ],
+        [
+          255,
+          126,
+          146
+        ]
+      ],
+      "cancel-button": [
+        [
+          255,
+          126,
+          146
+        ],
+        [
+          255,
+          126,
+          146
+        ]
+      ],
+      "reset": [
+        [
+          34,
+          126,
+          146
+        ],
+        [
+          34,
+          126,
+          146
+        ]
+      ]
+    },
+    "focus": {
+      "start": null,
+      "below": "Done",
+      "moved": "Done",
+      "above": "Done",
+      "right": "Done",
+      "left": "Done",
+      "mirrored": "Done",
+      "ltr": "Done",
+      "flip": "Done",
+      "corner": "Done",
+      "dismiss": "Details",
+      "origin": "Details",
+      "again": "Done",
+      "outside": "Details",
+      "reopened": "Done",
+      "removed": "Tint",
+      "restore": "Tint",
+      "edit": "Red",
+      "wrap-back": "Done",
+      "wrap": "Red",
+      "red": "Red",
+      "green": "Green",
+      "blue": "Blue",
+      "opacity": "Opacity",
+      "clear": "Opacity",
+      "half": "Opacity",
+      "cancel": "Tint",
+      "reopen": "Red",
+      "red-again": "Red",
+      "accept": "Tint",
+      "saved": "Red",
+      "undo": "Red",
+      "rollback": "Tint",
+      "cancel-open": "Red",
+      "cancel-edit": "Red",
+      "cancel-button": "Tint",
+      "reset": "Tint",
+      "rgb-mode": "Tint",
+      "rgb": "Red",
+      "closed": "Tint"
+    }
+  },
+  "wayland/dark/2": {
+    "scale": 2,
+    "frames": 40,
+    "swatchRects": {
+      "below": [
+        276.0,
+        162.0,
+        208.0,
+        70.0
+      ],
+      "moved": [
+        366.0,
+        162.0,
+        208.0,
+        70.0
+      ],
+      "above": [
+        276.0,
+        244.0,
+        208.0,
+        70.0
+      ],
+      "right": [
+        245.0,
+        203.0,
+        208.0,
+        70.0
+      ],
+      "left": [
+        307.0,
+        203.0,
+        208.0,
+        70.0
+      ],
+      "mirrored": [
+        307.0,
+        203.0,
+        208.0,
+        70.0
+      ],
+      "ltr": [
+        307.0,
+        203.0,
+        208.0,
+        70.0
+      ],
+      "flip": [
+        276.0,
+        244.0,
+        208.0,
+        70.0
+      ],
+      "corner": [
+        36.0,
+        162.0,
+        208.0,
+        70.0
+      ],
+      "again": [
+        276.0,
+        162.0,
+        208.0,
+        70.0
+      ],
+      "reopened": [
+        276.0,
+        162.0,
+        208.0,
+        70.0
+      ]
+    },
+    "previews": {
+      "start": [
+        [
+          34,
+          126,
+          146
+        ],
+        [
+          34,
+          126,
+          146
+        ]
+      ],
+      "red": [
+        [
+          255,
+          126,
+          146
+        ],
+        [
+          255,
+          126,
+          146
+        ]
+      ],
+      "clear": [
+        [
+          255,
+          255,
+          255
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "half": [
+        [
+          255,
+          190,
+          200
+        ],
+        [
+          128,
+          63,
+          73
+        ]
+      ],
+      "cancel": [
+        [
+          34,
+          126,
+          146
+        ],
+        [
+          34,
+          126,
+          146
+        ]
+      ],
+      "accept": [
+        [
+          255,
+          126,
+          146
+        ],
+        [
+          255,
+          126,
+          146
+        ]
+      ],
+      "undo": [
+        [
+          0,
+          126,
+          146
+        ],
+        [
+          0,
+          126,
+          146
+        ]
+      ],
+      "rollback": [
+        [
+          255,
+          126,
+          146
+        ],
+        [
+          255,
+          126,
+          146
+        ]
+      ],
+      "cancel-button": [
+        [
+          255,
+          126,
+          146
+        ],
+        [
+          255,
+          126,
+          146
+        ]
+      ],
+      "reset": [
+        [
+          34,
+          126,
+          146
+        ],
+        [
+          34,
+          126,
+          146
+        ]
+      ]
+    },
+    "focus": {
+      "start": null,
+      "below": "Done",
+      "moved": "Done",
+      "above": "Done",
+      "right": "Done",
+      "left": "Done",
+      "mirrored": "Done",
+      "ltr": "Done",
+      "flip": "Done",
+      "corner": "Done",
+      "dismiss": "Details",
+      "origin": "Details",
+      "again": "Done",
+      "outside": "Details",
+      "reopened": "Done",
+      "removed": "Tint",
+      "restore": "Tint",
+      "edit": "Red",
+      "wrap-back": "Done",
+      "wrap": "Red",
+      "red": "Red",
+      "green": "Green",
+      "blue": "Blue",
+      "opacity": "Opacity",
+      "clear": "Opacity",
+      "half": "Opacity",
+      "cancel": "Tint",
+      "reopen": "Red",
+      "red-again": "Red",
+      "accept": "Tint",
+      "saved": "Red",
+      "undo": "Red",
+      "rollback": "Tint",
+      "cancel-open": "Red",
+      "cancel-edit": "Red",
+      "cancel-button": "Tint",
+      "reset": "Tint",
+      "rgb-mode": "Tint",
+      "rgb": "Red",
+      "closed": "Tint"
+    }
+  }
+}

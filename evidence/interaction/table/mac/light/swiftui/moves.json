@@ -1,0 +1,77 @@
+[
+  {
+    "active" : true,
+    "appearance" : "NSAppearanceNameAqua",
+    "columns" : [
+      258,
+      419,
+      533
+    ],
+    "commands" : [
+      "Move down"
+    ],
+    "firstCenter" : 109,
+    "pitch" : 24,
+    "rows" : 13,
+    "scale" : 1,
+    "selection" : 2,
+    "state" : "menu-down"
+  },
+  {
+    "active" : true,
+    "appearance" : "NSAppearanceNameAqua",
+    "columns" : [
+      258,
+      419,
+      533
+    ],
+    "commands" : [
+      "Move down",
+      "Move up"
+    ],
+    "firstCenter" : 109,
+    "pitch" : 24,
+    "rows" : 13,
+    "scale" : 1,
+    "selection" : 2,
+    "state" : "menu-up"
+  },
+  {
+    "active" : true,
+    "appearance" : "NSAppearanceNameAqua",
+    "columns" : [
+      258,
+      419,
+      533
+    ],
+    "commands" : [
+      "Move down",
+      "Move up"
+    ],
+    "firstCenter" : 18,
+    "pitch" : 24,
+    "rows" : 13,
+    "scale" : 1,
+    "selection" : 2,
+    "state" : "edge-drop"
+  },
+  {
+    "active" : true,
+    "appearance" : "NSAppearanceNameAqua",
+    "columns" : [
+      258,
+      419,
+      533
+    ],
+    "commands" : [
+      "Move down",
+      "Move up"
+    ],
+    "firstCenter" : 109,
+    "pitch" : 24,
+    "rows" : 13,
+    "scale" : 1,
+    "selection" : 2,
+    "state" : "edge-return"
+  }
+]

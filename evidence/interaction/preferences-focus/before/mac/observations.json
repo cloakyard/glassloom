@@ -1,0 +1,1579 @@
+[
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Show notification previews on the lock screen",
+        "role" : "AXCheckBox",
+        "value" : 1
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Repeat alerts",
+        "role" : "AXIncrementor",
+        "value" : 1
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Notification sound",
+        "role" : "AXRadioGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Bell",
+        "role" : "AXRadioButton",
+        "value" : 1
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Drop",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Ping",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Alert volume",
+        "role" : "AXSlider",
+        "value" : 0.5
+      }
+    ],
+    "events" : [
+
+    ],
+    "focused" : {
+      "focused" : true,
+      "name" : "Preferences",
+      "role" : "AXWindow"
+    },
+    "state" : "open"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : true,
+        "name" : "Show notification previews on the lock screen",
+        "role" : "AXCheckBox",
+        "value" : 1
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Repeat alerts",
+        "role" : "AXIncrementor",
+        "value" : 1
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Notification sound",
+        "role" : "AXRadioGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Bell",
+        "role" : "AXRadioButton",
+        "value" : 1
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Drop",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Ping",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Alert volume",
+        "role" : "AXSlider",
+        "value" : 0.5
+      }
+    ],
+    "events" : [
+      {
+        "enabled" : true,
+        "event" : "AXFocusedUIElementChanged",
+        "focused" : true,
+        "name" : "Show notification previews on the lock screen",
+        "role" : "AXCheckBox",
+        "value" : 1
+      }
+    ],
+    "focused" : {
+      "focused" : true,
+      "name" : "Preferences",
+      "role" : "AXWindow"
+    },
+    "state" : "start"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : true,
+        "name" : "Show notification previews on the lock screen",
+        "role" : "AXCheckBox",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Repeat alerts",
+        "role" : "AXIncrementor",
+        "value" : 1
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Notification sound",
+        "role" : "AXRadioGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Bell",
+        "role" : "AXRadioButton",
+        "value" : 1
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Drop",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Ping",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Alert volume",
+        "role" : "AXSlider",
+        "value" : 0.5
+      }
+    ],
+    "events" : [
+      {
+        "enabled" : true,
+        "event" : "AXValueChanged",
+        "focused" : true,
+        "name" : "Show notification previews on the lock screen",
+        "role" : "AXCheckBox",
+        "value" : 0
+      }
+    ],
+    "focused" : {
+      "focused" : true,
+      "name" : "Preferences",
+      "role" : "AXWindow"
+    },
+    "state" : "off"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Show notification previews on the lock screen",
+        "role" : "AXCheckBox",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "name" : "Repeat alerts",
+        "role" : "AXIncrementor",
+        "value" : 1
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Notification sound",
+        "role" : "AXRadioGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Bell",
+        "role" : "AXRadioButton",
+        "value" : 1
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Drop",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Ping",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Alert volume",
+        "role" : "AXSlider",
+        "value" : 0.5
+      }
+    ],
+    "events" : [
+      {
+        "enabled" : true,
+        "event" : "AXFocusedUIElementChanged",
+        "focused" : true,
+        "name" : "Repeat alerts",
+        "role" : "AXIncrementor",
+        "value" : 1
+      }
+    ],
+    "focused" : {
+      "focused" : true,
+      "name" : "Preferences",
+      "role" : "AXWindow"
+    },
+    "state" : "repeat"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Show notification previews on the lock screen",
+        "role" : "AXCheckBox",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "name" : "Repeat alerts",
+        "role" : "AXIncrementor",
+        "value" : 2
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Notification sound",
+        "role" : "AXRadioGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Bell",
+        "role" : "AXRadioButton",
+        "value" : 1
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Drop",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Ping",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Alert volume",
+        "role" : "AXSlider",
+        "value" : 0.5
+      }
+    ],
+    "events" : [
+      {
+        "enabled" : true,
+        "event" : "AXValueChanged",
+        "focused" : true,
+        "name" : "Repeat alerts",
+        "role" : "AXIncrementor",
+        "value" : 2
+      }
+    ],
+    "focused" : {
+      "focused" : true,
+      "name" : "Preferences",
+      "role" : "AXWindow"
+    },
+    "state" : "twice"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Show notification previews on the lock screen",
+        "role" : "AXCheckBox",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Repeat alerts",
+        "role" : "AXIncrementor",
+        "value" : 2
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "name" : "Notification sound",
+        "role" : "AXRadioGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Bell",
+        "role" : "AXRadioButton",
+        "value" : 1
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Drop",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Ping",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Alert volume",
+        "role" : "AXSlider",
+        "value" : 0.5
+      }
+    ],
+    "events" : [
+      {
+        "enabled" : true,
+        "event" : "AXFocusedUIElementChanged",
+        "focused" : true,
+        "name" : "Notification sound",
+        "role" : "AXRadioGroup"
+      }
+    ],
+    "focused" : {
+      "focused" : true,
+      "name" : "Preferences",
+      "role" : "AXWindow"
+    },
+    "state" : "sound"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Show notification previews on the lock screen",
+        "role" : "AXCheckBox",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Repeat alerts",
+        "role" : "AXIncrementor",
+        "value" : 2
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "name" : "Notification sound",
+        "role" : "AXRadioGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Bell",
+        "role" : "AXRadioButton",
+        "value" : 1
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Drop",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Ping",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Alert volume",
+        "role" : "AXSlider",
+        "value" : 0.5
+      }
+    ],
+    "events" : [
+
+    ],
+    "focused" : {
+      "focused" : true,
+      "name" : "Preferences",
+      "role" : "AXWindow"
+    },
+    "state" : "next"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Show notification previews on the lock screen",
+        "role" : "AXCheckBox",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Repeat alerts",
+        "role" : "AXIncrementor",
+        "value" : 2
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "name" : "Notification sound",
+        "role" : "AXRadioGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Bell",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Drop",
+        "role" : "AXRadioButton",
+        "value" : 1
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Ping",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Alert volume",
+        "role" : "AXSlider",
+        "value" : 0.5
+      }
+    ],
+    "events" : [
+      {
+        "enabled" : true,
+        "event" : "AXSelectedChildrenChanged",
+        "focused" : true,
+        "name" : "Notification sound",
+        "role" : "AXRadioGroup"
+      },
+      {
+        "enabled" : true,
+        "event" : "AXValueChanged",
+        "focused" : false,
+        "name" : "Drop",
+        "role" : "AXRadioButton",
+        "value" : 1
+      }
+    ],
+    "focused" : {
+      "focused" : true,
+      "name" : "Preferences",
+      "role" : "AXWindow"
+    },
+    "state" : "drop"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Show notification previews on the lock screen",
+        "role" : "AXCheckBox",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Repeat alerts",
+        "role" : "AXIncrementor",
+        "value" : 2
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Notification sound",
+        "role" : "AXRadioGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Bell",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Drop",
+        "role" : "AXRadioButton",
+        "value" : 1
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Ping",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "name" : "Alert volume",
+        "role" : "AXSlider",
+        "value" : 0.5
+      }
+    ],
+    "events" : [
+      {
+        "enabled" : true,
+        "event" : "AXFocusedUIElementChanged",
+        "focused" : true,
+        "name" : "Alert volume",
+        "role" : "AXSlider",
+        "value" : 0.5
+      }
+    ],
+    "focused" : {
+      "focused" : true,
+      "name" : "Preferences",
+      "role" : "AXWindow"
+    },
+    "state" : "volume"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Show notification previews on the lock screen",
+        "role" : "AXCheckBox",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Repeat alerts",
+        "role" : "AXIncrementor",
+        "value" : 2
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Notification sound",
+        "role" : "AXRadioGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Bell",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Drop",
+        "role" : "AXRadioButton",
+        "value" : 1
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Ping",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "name" : "Alert volume",
+        "role" : "AXSlider",
+        "value" : 0.60000000000000009
+      }
+    ],
+    "events" : [
+      {
+        "enabled" : true,
+        "event" : "AXValueChanged",
+        "focused" : true,
+        "name" : "Alert volume",
+        "role" : "AXSlider",
+        "value" : 0.60000000000000009
+      }
+    ],
+    "focused" : {
+      "focused" : true,
+      "name" : "Preferences",
+      "role" : "AXWindow"
+    },
+    "state" : "louder"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : true,
+        "name" : "Show notification previews on the lock screen",
+        "role" : "AXCheckBox",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Repeat alerts",
+        "role" : "AXIncrementor",
+        "value" : 2
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Notification sound",
+        "role" : "AXRadioGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Bell",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Drop",
+        "role" : "AXRadioButton",
+        "value" : 1
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Ping",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Alert volume",
+        "role" : "AXSlider",
+        "value" : 0.60000000000000009
+      }
+    ],
+    "events" : [
+      {
+        "enabled" : true,
+        "event" : "AXFocusedUIElementChanged",
+        "focused" : true,
+        "name" : "Show notification previews on the lock screen",
+        "role" : "AXCheckBox",
+        "value" : 0
+      }
+    ],
+    "focused" : {
+      "focused" : true,
+      "name" : "Preferences",
+      "role" : "AXWindow"
+    },
+    "state" : "wrap"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Show notification previews on the lock screen",
+        "role" : "AXCheckBox",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Repeat alerts",
+        "role" : "AXIncrementor",
+        "value" : 2
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Notification sound",
+        "role" : "AXRadioGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Bell",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Drop",
+        "role" : "AXRadioButton",
+        "value" : 1
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Ping",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "name" : "Alert volume",
+        "role" : "AXSlider",
+        "value" : 0.60000000000000009
+      }
+    ],
+    "events" : [
+      {
+        "enabled" : true,
+        "event" : "AXFocusedUIElementChanged",
+        "focused" : true,
+        "name" : "Alert volume",
+        "role" : "AXSlider",
+        "value" : 0.60000000000000009
+      }
+    ],
+    "focused" : {
+      "focused" : true,
+      "name" : "Preferences",
+      "role" : "AXWindow"
+    },
+    "state" : "back"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : true,
+        "name" : "Show notification previews on the lock screen",
+        "role" : "AXCheckBox",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Repeat alerts",
+        "role" : "AXIncrementor",
+        "value" : 2
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Notification sound",
+        "role" : "AXRadioGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Bell",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Drop",
+        "role" : "AXRadioButton",
+        "value" : 1
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Ping",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Alert volume",
+        "role" : "AXSlider",
+        "value" : 0.60000000000000009
+      }
+    ],
+    "events" : [
+      {
+        "enabled" : true,
+        "event" : "AXFocusedUIElementChanged",
+        "focused" : true,
+        "name" : "Show notification previews on the lock screen",
+        "role" : "AXCheckBox",
+        "value" : 0
+      }
+    ],
+    "focused" : {
+      "focused" : true,
+      "name" : "Preferences",
+      "role" : "AXWindow"
+    },
+    "state" : "focus-switch"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Show notification previews on the lock screen",
+        "role" : "AXCheckBox",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Repeat alerts",
+        "role" : "AXIncrementor",
+        "value" : 2
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Notification sound",
+        "role" : "AXRadioGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Bell",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Drop",
+        "role" : "AXRadioButton",
+        "value" : 1
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Ping",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "name" : "Alert volume",
+        "role" : "AXSlider",
+        "value" : 0.60000000000000009
+      }
+    ],
+    "events" : [
+      {
+        "enabled" : true,
+        "event" : "AXFocusedUIElementChanged",
+        "focused" : true,
+        "name" : "Alert volume",
+        "role" : "AXSlider",
+        "value" : 0.60000000000000009
+      }
+    ],
+    "focused" : {
+      "focused" : true,
+      "name" : "Preferences",
+      "role" : "AXWindow"
+    },
+    "state" : "focus-volume"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Show notification previews on the lock screen",
+        "role" : "AXCheckBox",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Repeat alerts",
+        "role" : "AXIncrementor",
+        "value" : 2
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Notification sound",
+        "role" : "AXRadioGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Bell",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Drop",
+        "role" : "AXRadioButton",
+        "value" : 1
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Ping",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "name" : "Alert volume",
+        "role" : "AXSlider",
+        "value" : 0.80000000000000004
+      }
+    ],
+    "events" : [
+      {
+        "enabled" : true,
+        "event" : "AXValueChanged",
+        "focused" : true,
+        "name" : "Alert volume",
+        "role" : "AXSlider",
+        "value" : 0.80000000000000004
+      }
+    ],
+    "focused" : {
+      "focused" : true,
+      "name" : "Preferences",
+      "role" : "AXWindow"
+    },
+    "state" : "set-volume"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Notification sound",
+        "role" : "AXRadioGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Bell",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Drop",
+        "role" : "AXRadioButton",
+        "value" : 1
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Ping",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "name" : "Alert volume",
+        "role" : "AXSlider",
+        "value" : 0.80000000000000004
+      }
+    ],
+    "events" : [
+      {
+        "enabled" : true,
+        "event" : "AXFocusedUIElementChanged",
+        "focused" : true,
+        "name" : "Alert volume",
+        "role" : "AXSlider",
+        "value" : 0.80000000000000004
+      }
+    ],
+    "focused" : {
+      "focused" : true,
+      "name" : "Preferences",
+      "role" : "AXWindow"
+    },
+    "state" : "pane"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Notification sound",
+        "role" : "AXRadioGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Bell",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Drop",
+        "role" : "AXRadioButton",
+        "value" : 1
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Ping",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "name" : "Alert volume",
+        "role" : "AXSlider",
+        "value" : 0.80000000000000004
+      }
+    ],
+    "events" : [
+      {
+        "enabled" : true,
+        "event" : "AXFocusedUIElementChanged",
+        "focused" : true,
+        "name" : "Alert volume",
+        "role" : "AXSlider",
+        "value" : 0.80000000000000004
+      }
+    ],
+    "focused" : {
+      "focused" : true,
+      "name" : "Preferences",
+      "role" : "AXWindow"
+    },
+    "state" : "compact"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Notification sound",
+        "role" : "AXRadioGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Bell",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Drop",
+        "role" : "AXRadioButton",
+        "value" : 1
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Ping",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "name" : "Alert volume",
+        "role" : "AXSlider",
+        "value" : 0.80000000000000004
+      }
+    ],
+    "events" : [
+
+    ],
+    "focused" : {
+      "focused" : true,
+      "name" : "Preferences",
+      "role" : "AXWindow"
+    },
+    "state" : "large"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Notification sound",
+        "role" : "AXRadioGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Bell",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Drop",
+        "role" : "AXRadioButton",
+        "value" : 1
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Ping",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "name" : "Alert volume",
+        "role" : "AXSlider",
+        "value" : 0.80000000000000004
+      }
+    ],
+    "events" : [
+      {
+        "enabled" : true,
+        "event" : "AXFocusedUIElementChanged",
+        "focused" : true,
+        "name" : "Alert volume",
+        "role" : "AXSlider",
+        "value" : 0.80000000000000004
+      }
+    ],
+    "focused" : {
+      "focused" : true,
+      "name" : "Preferences",
+      "role" : "AXWindow"
+    },
+    "state" : "short"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Notification sound",
+        "role" : "AXRadioGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Bell",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Drop",
+        "role" : "AXRadioButton",
+        "value" : 1
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Ping",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "name" : "Alert volume",
+        "role" : "AXSlider",
+        "value" : 0.80000000000000004
+      }
+    ],
+    "events" : [
+
+    ],
+    "focused" : {
+      "focused" : true,
+      "name" : "Preferences",
+      "role" : "AXWindow"
+    },
+    "state" : "mirror"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : true,
+        "name" : "Show notification previews on the lock screen",
+        "role" : "AXCheckBox",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Repeat alerts",
+        "role" : "AXIncrementor",
+        "value" : 2
+      }
+    ],
+    "events" : [
+      {
+        "enabled" : true,
+        "event" : "AXFocusedUIElementChanged",
+        "focused" : true,
+        "name" : "Show notification previews on the lock screen",
+        "role" : "AXCheckBox",
+        "value" : 0
+      }
+    ],
+    "focused" : {
+      "focused" : true,
+      "name" : "Preferences",
+      "role" : "AXWindow"
+    },
+    "state" : "first"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : true,
+        "name" : "Show notification previews on the lock screen",
+        "role" : "AXCheckBox",
+        "value" : 1
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Repeat alerts",
+        "role" : "AXIncrementor",
+        "value" : 2
+      }
+    ],
+    "events" : [
+      {
+        "enabled" : true,
+        "event" : "AXValueChanged",
+        "focused" : true,
+        "name" : "Show notification previews on the lock screen",
+        "role" : "AXCheckBox",
+        "value" : 1
+      }
+    ],
+    "focused" : {
+      "focused" : true,
+      "name" : "Preferences",
+      "role" : "AXWindow"
+    },
+    "state" : "on"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Show notification previews on the lock screen",
+        "role" : "AXCheckBox",
+        "value" : 1
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "name" : "Repeat alerts",
+        "role" : "AXIncrementor",
+        "value" : 2
+      }
+    ],
+    "events" : [
+      {
+        "enabled" : true,
+        "event" : "AXFocusedUIElementChanged",
+        "focused" : true,
+        "name" : "Repeat alerts",
+        "role" : "AXIncrementor",
+        "value" : 2
+      }
+    ],
+    "focused" : {
+      "focused" : true,
+      "name" : "Preferences",
+      "role" : "AXWindow"
+    },
+    "state" : "second"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : true,
+        "name" : "Notification sound",
+        "role" : "AXRadioGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Bell",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Drop",
+        "role" : "AXRadioButton",
+        "value" : 1
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Ping",
+        "role" : "AXRadioButton",
+        "value" : 0
+      }
+    ],
+    "events" : [
+      {
+        "enabled" : true,
+        "event" : "AXFocusedUIElementChanged",
+        "focused" : true,
+        "name" : "Notification sound",
+        "role" : "AXRadioGroup"
+      }
+    ],
+    "focused" : {
+      "focused" : true,
+      "name" : "Preferences",
+      "role" : "AXWindow"
+    },
+    "state" : "third"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Notification sound",
+        "role" : "AXRadioGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Bell",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Drop",
+        "role" : "AXRadioButton",
+        "value" : 1
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Ping",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "name" : "Alert volume",
+        "role" : "AXSlider",
+        "value" : 0.80000000000000004
+      }
+    ],
+    "events" : [
+      {
+        "enabled" : true,
+        "event" : "AXFocusedUIElementChanged",
+        "focused" : true,
+        "name" : "Alert volume",
+        "role" : "AXSlider",
+        "value" : 0.80000000000000004
+      }
+    ],
+    "focused" : {
+      "focused" : true,
+      "name" : "Preferences",
+      "role" : "AXWindow"
+    },
+    "state" : "fourth"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : true,
+        "name" : "Notification sound",
+        "role" : "AXRadioGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Bell",
+        "role" : "AXRadioButton",
+        "value" : 0
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Drop",
+        "role" : "AXRadioButton",
+        "value" : 1
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Ping",
+        "role" : "AXRadioButton",
+        "value" : 0
+      }
+    ],
+    "events" : [
+      {
+        "enabled" : true,
+        "event" : "AXFocusedUIElementChanged",
+        "focused" : true,
+        "name" : "Notification sound",
+        "role" : "AXRadioGroup"
+      }
+    ],
+    "focused" : {
+      "focused" : true,
+      "name" : "Preferences",
+      "role" : "AXWindow"
+    },
+    "state" : "reverse"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : true,
+        "name" : "Repeat alerts",
+        "role" : "AXIncrementor",
+        "value" : 2
+      }
+    ],
+    "events" : [
+      {
+        "enabled" : true,
+        "event" : "AXFocusedUIElementChanged",
+        "focused" : true,
+        "name" : "Repeat alerts",
+        "role" : "AXIncrementor",
+        "value" : 2
+      }
+    ],
+    "focused" : {
+      "focused" : true,
+      "name" : "Preferences",
+      "role" : "AXWindow"
+    },
+    "state" : "previous"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : true,
+        "name" : "Show notification previews on the lock screen",
+        "role" : "AXCheckBox",
+        "value" : 1
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "name" : "Repeat alerts",
+        "role" : "AXIncrementor",
+        "value" : 2
+      }
+    ],
+    "events" : [
+      {
+        "enabled" : true,
+        "event" : "AXFocusedUIElementChanged",
+        "focused" : true,
+        "name" : "Show notification previews on the lock screen",
+        "role" : "AXCheckBox",
+        "value" : 1
+      }
+    ],
+    "focused" : {
+      "focused" : true,
+      "name" : "Preferences",
+      "role" : "AXWindow"
+    },
+    "state" : "return"
+  }
+]

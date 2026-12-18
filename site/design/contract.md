@@ -1,6 +1,6 @@
 # Cloakyard Air design contract
 
-Version: **1.8.13 — artwork visibility and replay** · Direction: **Air** · Updated: **2026-12-04**
+Version: **1.11.4 — Compact menus and drawer motion** · Direction: **Air** · Updated: **2026-12-15**
 
 The detailed Air system is **locked for implementation**. On 2026-10-13 the user
 authorized one final agent review followed by implementation; that review is
@@ -58,9 +58,10 @@ files are generated snapshots, not separate design authorities.
    checks pass. Synchronization updates the candidate reference; it is not runtime
    adoption. Never fetch the live specification or CSS at app startup.
 5. Record changes and migration requirements with the source commit. During design
-   review, content hashes identify exact candidate revisions; `1.0.0` is the target
-   contract version, not a production-release claim. After approval, breaking
-   changes increment major, additive patterns minor, and compatible fixes patch.
+   review, content hashes identify exact candidate revisions. The version at
+   the top of this document identifies the contract independently of product
+   releases. Breaking changes increment major, additive patterns minor, and
+   compatible fixes patch.
 
 A new app starts with the complete portable contract, its own surface inventory
 and product appendix, the same local bundle and the same drift/portability checks.
@@ -461,7 +462,9 @@ No glass blur behind forms, body copy, tables, or document content.
   duplicate pointer, keyboard and programmatic activation. A focused action may
   use `aria-disabled` with a guarded handler to preserve focus; ARIA alone does
   not block execution. `aria-busy` identifies work, with a separate concise live
-  status outside that busy subtree. Keep the label readable at full contrast.
+  status outside that busy subtree. Keep the label readable at full contrast
+  even when the button is disabled during work. A focusable unavailable action
+  keeps its full-strength focus outline.
 - Give successful completion a truthful result and clear next action. Recoverable
   failure keeps input/work intact, explains the failure and offers retry. Do not
   automatically reset a result on a timer or move focus for an ordinary outcome.
@@ -542,14 +545,18 @@ a requirement to replace each editor's established panel ordering.
   established accessible equivalent); all-selected and partial-selected checkbox
   groups accurately reflect their children. Tabs control named panels and retain
   tab semantics; action/toggle groups must not pretend to be tabs.
-- Segments keep the shared neutral selected plane and 2×16px blue marker. Native
+- Segments keep the shared neutral selected plane and a centred 16×2px blue
+  marker along the bottom edge. Use the same marker for button, radio and tab
+  choices, including spatial position grids. Native
   radio inputs inside those segments retain one group Tab stop; focus outlines the
   selected label, without exposing a second invisible-control contour. Buttons
   retain `aria-pressed` only when they truly toggle or act as an existing choice
   adapter. Explicitly test disabled choices and arrow navigation.
 - Selection changes are immediate. No tick drawing, bounce, sliding selection
   pill or delayed state change in frequently used controls. Forced-colour mode
-  uses native checkbox/radio glyphs and system focus/selection colours. Both
+  uses native checkbox/radio glyphs and system focus/selection colours. Keep
+  the selection marker visible when keyboard focus moves elsewhere. A radio
+  group with no choice has empty circles. Only a mixed checkbox shows a dash. Both
   ordinary themes keep the exact same geometry and contrast-tested indicators.
 
 ### Overlay anatomy and acceptance
@@ -782,6 +789,19 @@ document scrolling. Each product uses its own subject, glass pigment and actions
 within this sequence. The directory introduces a family of apps. A product
 landing follows one workflow from the visitor’s starting point to a useful result.
 
+Use the shared `air-hero` composition with `air-hero-lead` and, for a row
+of actions, `air-hero-actions`. Give the introduction and actions 24px gaps,
+16px on phones and short landscape. Use 18px prose at the default text size
+and 16px in the compact layout, with a 1.6 line height. Keep a 32px top
+inset on narrow portrait screens. A product may have a platform label above
+its headline or a file picker in place of a button row. Balance short headlines
+within their available width. Keep deliberate line breaks and let long words wrap.
+
+Inside the header and contents disclosures, pressing a link immediately shows
+the neutral hover fill. On release, clear it over the 120ms press interval.
+Keep the label and hit target still. Reduced motion and forced colours use
+immediate feedback for the press, arrow and disclosure. Keyboard focus must remain visible during a reveal.
+
 1. **Open with the task.** A quiet family header leads to a short promise, the
    real primary action and one product-specific illustration. Place related
    actions with the promise. A browser tool can offer file intake, a new
@@ -867,6 +887,14 @@ illustrates a real operation in an original composition. Show a recognisable
 input, the change the app makes, and a result the visitor can identify in a
 still frame. Carry a detail from that operation into the relevant chapter.
 
+Use Apple Icon Composer’s layered projects for circular web marks and opening
+illustrations. Keep marks square (512 × 512) and scenes 4:3 (1200 × 900) in both
+appearances. Export the native lighting and refraction for each pose. Ship each
+site’s own WebP stills and replay sheets locally. Keep sheets out of the offline
+precache. Only load the current appearance’s sheet on eligible visible playback.
+A failed decode leaves the full-resolution still in place. Alternate folio pages
+and sample jobs keep their own printed content when selected.
+
 Choose materials by the part they play in the object. A page can be matte paper,
 a wrench brushed metal and an arrow partly submerged in water. Use the brand
 master to judge the lighting, silhouette and amount of pigment. The portion of a
@@ -893,7 +921,7 @@ directory. Each product below has its own subject and useful action.
   shadow as the reader passes. Its exploration and source links remain in flow.
   The principles folio has a frosted cover over three matte paper leaves.
   A sealed letter, an unfolded pattern and a stitched binding illustrate
-  privacy, openness and care. Keep the spine fixed as the reader turns pages
+  privacy, openness and care. Keep the spine fixed as the reader changes pages
   by scrolling or choosing a heading. The invitation assembles the same blue
   glass mark used in the site header. Six cubes arrive one by one, with the
   open seventh cell last. The completed mark supports explicit replay.
@@ -907,16 +935,11 @@ directory. Each product below has its own subject and useful action.
   Settle after one unveiling and support explicit replay. The two printed leaves
   fit one binding beside Combine & convert. At the privacy chapter the signed
   page enters a frosted filing sleeve as the reader scrolls.
-- **Drop:** glass pixels descend into file, package, disc and archive forms, with teal on the receiving edge.
-  Show FILE, PKG, ISO and ZIP once per run, then keep the final form still. Use 720ms
-  arrivals, a 3ms bottom-to-top row stagger plus at most 9ms scatter, 180ms
-  dispersal with at most 24ms stagger and a 320ms hold between forms. The complete
-  sequence stays under five seconds (4,764ms maximum active timeline). Use shared
-  spatial/exit curves and linear descent with a gentle landing; never loop.
-  Show the file arriving in a catch tray with a visible completion detail.
+- **Drop:** show PKG, ZIP and ISO files arriving in a teal glass tray over
+  1,630ms. Keep the completion check and the three file types visible at rest.
   Match an engraved file and receipt at the checksum chapter using an illustrative
   digest. The real queue screenshot shows transfer progress.
-- **Resume:** a paper career insert settles 10px into a green frosted sleeve over
+- **Resume:** a paper career insert settles into a green frosted sleeve over
   1,050ms with the shared spatial curve. A reader can select three sample roles. Keep its
   name and content illustrative; do not imply automatic writing or hiring results.
   Settle into a complete static résumé. Keep the headline and real Start
@@ -1080,10 +1103,13 @@ Public shell content follows the same recipe across the family:
 
 - Keep every destination available at every width. A compact header uses a native,
   in-flow disclosure; its links expand below the brand row without covering the
-  page. Opening reserves layout immediately; disclosure contents fade over 180ms,
-  and close over 160ms before releasing their space. Opening visibility must be
-  immediate so newly revealed controls can take focus in the same event turn.
-  Do not tween text or height.
+  page. Header menus and reading-page contents expand and fade in over 180ms,
+  then collapse and fade out over 160ms. Animate a single grid track to its
+  natural height. Keep link sizes and the brand row steady. Opening exposes
+  links immediately for focus. Closing prevents clicks on outgoing links.
+  A second tap reverses the current transition. Reduced motion switches instantly.
+  When a menu link jumps to a section, collapse the menu before the browser
+  calculates the destination so the heading stays in view.
   Native `::details-content` with discrete visibility preserves no-script behavior;
   unsupported engines keep native immediate disclosure. The
   family uses the same 40rem container boundary (compact at or below it), so larger
@@ -1092,8 +1118,8 @@ Public shell content follows the same recipe across the family:
   padding. Each link has 8px block/12px inline padding, at least 44px height and
   left-aligned content with the normal 8px icon gap. Compare menu mode and row
   geometry across apps; product link counts may change the open height.
-  The summary chevron points up while open and down while closed, changing
-  immediately. Use a 44×44px minimum brand/summary target independently of pointer type.
+  The summary chevron turns with the disclosure, pointing up while open and down
+  while closed. Use a 44×44px minimum brand/summary target independently of pointer type.
 - Below 22rem of content width, use the family mark with the complete accessible
   home-link name. Do not fragment the wordmark across lines. The mark and chevron
   render without JavaScript. Native Enter/Space activation and Tab order work;
@@ -1157,7 +1183,7 @@ Public shell content follows the same recipe across the family:
   without JavaScript. Escape may close it and return focus. Anchor targets have
   scroll clearance and are focusable for the next keyboard action. Never hide
   important prose in hover-only content or impose a fixed-height reading area.
-- Page gutters are 32px wide, 24px below 60rem and 16px below 40rem. Header/footer
+- Use `--air-gutter` for public page edges. It resolves to 32px on large screens, 24px at or below 60rem and 16px at or below 40rem. `air-page-width` also adapts to narrow containers. Header/footer
   links wrap without clipping or horizontal scrolling. At enlarged text, switch
   composition earlier; retain readable type and complete destinations.
 - Keep a real product policy's meaning, supported features and revision date.
@@ -1253,7 +1279,8 @@ Public shell content follows the same recipe across the family:
   the track, values aligned at the trailing edge, and units outside the editable
   number in a reserved 20px unit slot. Value fields are 32px high for fine pointers
   and 44px on touch; leave 4px between the value row and track, and 16px between
-  numeric groups. Do not animate a value, thumb or canvas response while editing.
+  numeric groups. Keep the track, fill and thumb distinguishable in forced
+  colours. Do not animate a value, thumb or canvas response while editing.
 - Curves use an undistorted plot, inset endpoints and a quiet identity reference.
   Keep histogram data separate from the editable line; name channels in addition
   to colouring them. Provide selectable points, precise input/output fields,
@@ -1380,13 +1407,13 @@ Never animate routine list navigation or rearrangement.
 
 ## 6. Responsive and accessibility contract
 
-| Class           | Required inspection sizes (CSS pixels) |
-| --------------- | -------------------------------------- |
-| Minimum/phones  | 320×568, 375×812, 390×844, 430×932     |
-| Landscape phone | 844×390 with coarse pointer            |
-| Tablet          | 768×1024, 1024×768                     |
-| Laptop          | 1280×720, 1366×768                     |
-| Desktop         | 1440×900, 1920×1080                    |
+| Class           | Required inspection sizes (CSS pixels)                 |
+| --------------- | ------------------------------------------------------ |
+| Minimum/phones  | 320×568, 375×812, 390×844, 430×932                     |
+| Landscape phone | 536×320, 568×320, 667×375, 844×390 with coarse pointer |
+| Tablet          | 768×1024, 1024×768                                     |
+| Laptop          | 1280×720, 1366×768                                     |
+| Desktop         | 1440×900, 1920×1080                                    |
 
 Use content-driven reflow with shared breakpoints at 640, 768, 1024, and 1280px. Inspect
 one pixel either side of changed breakpoints. A product may add a breakpoint only
@@ -1399,6 +1426,21 @@ composition. Preserve all tools when reflowing. Tablet is designed deliberately,
 not treated as a stretched phone. A writing app may keep a form/preview split
 instead of an image-editor ordering, with the same component geometry.
 
+When a page uses `viewport-fit=cover`, put `air-safe-frame` on the outer
+screen shell, once. Reserve the physical top, left and right insets there.
+Apply the bottom inset at the footer, dock or panel that meets the bottom
+edge. Fixed skip links need their own offsets. Keep print and exported
+content independent of screen insets. Check portrait and landscape with
+asymmetric cutouts, a home indicator, and enlarged text.
+
+The editor header spans the workspace above both rails and the stage. Align
+the Export control at the trailing edge. Keep a minimum 64px header and
+allow larger text to reflow. Four-command mobile bars use
+`air-editor-shortcuts` in an `editor-work` container. Below 19.5rem of
+available width, use two rows of two. The photo editor uses two rows of
+three below 16.5rem. Keep the same reading order and at least 44px targets.
+Do not scroll the dock sideways or add the frame's side insets again.
+
 Mobile tool selection and Apply/Cancel (for transactional tools) stay outside the
 panel's scrolling body. An always-visible second dock is not required; use the
 shared tool picker when it gives the active controls more space. Autosaved writing
@@ -1409,6 +1451,18 @@ At minimum phone width, the editor must reserve space for the document and the
 working control region. Each scrolls intentionally. Expanded preview returns to
 the same tool and input values. A short landscape screen and an open software
 keyboard must not hide the close, apply, export or navigation actions.
+
+Use the local `useAirVisibleViewport` hook once in each web editor app. When a
+software keyboard shrinks only the visible area at normal zoom, align the editor
+and portaled dialogs with its top and height. Keep the focused field in view.
+Use `air-modal-viewport` for the frame so the heading, dismiss action and
+scrollable body clear display cutouts on either side. In short landscape layouts
+leave at least one 44px row for scrolling between the heading and actions.
+Leave pinch zoom to the browser and restore the original layout on dismissal.
+With little height, keep the tool picker and completion actions available while
+giving the active field priority over preview size and repeated shortcuts. Keep
+the preview mounted. Verify draft values, dismissal, rotation and zoom recovery
+separately from physical keyboard and screen reader testing.
 
 No horizontal document overflow, cropped controls, inaccessible tool options, or
 forced orientation as a substitute for responsive design. Editing regions may
@@ -1489,8 +1543,25 @@ pages use the product artwork and chapter behaviour in section 5.
   stale edits or accept a second Apply. Reopening retargets the current pose.
   Switching already-open sections uses at most a short opacity reveal, never
   staggered fields, a moving preview, or delayed typing.
+- The compact shortcut bar enters as one unit from 4px below over 180ms.
+  When a panel replaces it, fade the outgoing bar down over 160ms at the
+  bottom edge. Keep the header, actions and controls together for the
+  entire panel transition. Only the incoming controls accept input. A
+  persistent bar stays put when a tool changes. A newly selected inspector
+  can fade from 70% opacity over 180ms without delaying input or moving focus.
+  At widths from 536px through 1023px and heights below 500px, reveal
+  working panels from the inline edge. Keep the same bottom bar position
+  throughout the handoff, including the full home-indicator inset. Give the
+  controls and heading a single entrance. Only fade the contents separately
+  when changing tools in an open panel. On reversal, continue from the
+  current pose and shorten the return to the distance remaining.
+- Compact Actions menus share a fixed heading, close target and a single
+  scrollable list. Keep the final command clear of the bottom safe area.
+  Use sheet easing for movement on phones and ease-out for the scrim in
+  both directions. Forced colours and reduced motion settle immediately.
 - Animate transform/opacity; scale from 0.98, translate at most 4px for small
-  surfaces (12px for in-flow working panels); modal sheets enter from their edge. No layout-property animation or
+  surfaces (12px for in-flow working panels). Modal sheets enter from their edge.
+  Only the in-flow navigation disclosures in section 5 animate layout. Avoid
   `transition: all`. Hover movement is fine-pointer/hover-capable only.
 - Reduced motion removes spatial/decorative movement, preserves immediate state
   and progress, and uses opacity only when useful. Focus never animates.
@@ -1508,7 +1579,7 @@ pages use the product artwork and chapter behaviour in section 5.
   pending initialization. Reduced motion, Save-Data, unavailable WebGPU, and
   reported memory/core counts of 4 or fewer use the static artwork. These browser
   hints supplement, rather than replace, real-device performance validation.
-- Bundle Shaders locally, pinned to 5.0.0 for this candidate, with no telemetry,
+- Bundle Shaders locally, pinned to 5.0.1 for this candidate, with no telemetry,
   hosted presets or remote assets. The lazy study bundle is approximately 371 kB
   gzip, with a 400 kB build ceiling. This is a measured study budget, not an
   approved production payload. Preserve dependency licenses and asset hashes.

@@ -74,27 +74,35 @@ impl Wake {
         // Repainting the same interval keeps the existing wake. Replacing the
         // control drops the task. No callback owns or changes a progress value.
         let pending = w.use_keyed_state("progress-wake", cx, |_, _| None::<(Instant, Task<()>)>);
-        if pending
-            .read(cx)
-            .as_ref()
-            .is_some_and(|(deadline, _)| *deadline <= at && *deadline > Instant::now())
-        {
-            return;
-        }
-        let view = w.current_view();
-        let task = w.spawn(cx, async move |cx| {
-            // A platform timer can wake just before the monotonic deadline.
-            // An early repaint would keep this same (already completed) task
-            // and leave a stepped, otherwise idle indicator asleep forever.
-            while let Some(remaining) = at.checked_duration_since(Instant::now()) {
-                cx.background_executor()
-                    .timer(remaining.max(Duration::from_millis(1)))
-                    .await;
-            }
-            let _ = cx.update(|_, cx| cx.notify(view));
-        });
-        pending.update(cx, |state, _| *state = Some((at, task)));
+        pending.update(cx, |state, cx| sleep_until(state, at, w, cx));
     }
+}
+
+pub(crate) fn sleep_until(
+    pending: &mut Option<(Instant, Task<()>)>,
+    at: Instant,
+    w: &mut Window,
+    cx: &mut App,
+) {
+    if pending
+        .as_ref()
+        .is_some_and(|(deadline, _)| *deadline <= at && *deadline > Instant::now())
+    {
+        return;
+    }
+    let view = w.current_view();
+    let task = w.spawn(cx, async move |cx| {
+        // A platform timer can wake just before the monotonic deadline.
+        // An early repaint would keep this same (already completed) task
+        // and leave a stepped, otherwise idle indicator asleep forever.
+        while let Some(remaining) = at.checked_duration_since(Instant::now()) {
+            cx.background_executor()
+                .timer(remaining.max(Duration::from_millis(1)))
+                .await;
+        }
+        let _ = cx.update(|_, cx| cx.notify(view));
+    });
+    *pending = Some((at, task));
 }
 
 #[cfg(test)]

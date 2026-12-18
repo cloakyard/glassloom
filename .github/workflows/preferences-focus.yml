@@ -1,0 +1,118 @@
+name: Settings accessibility
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev]
+    paths:
+      - '.github/workflows/preferences-focus.yml'
+      - 'reference/interaction/PreferencesAX.swift'
+      - 'reference/interaction/KeyboardNavigation.swift'
+      - 'scripts/keyboard-navigation.sh'
+      - 'Cargo.lock'
+      - 'crates/glassloom/Cargo.toml'
+      - 'patches/gpui-0.2.2-mac-accessibility-focus.patch'
+      - 'crates/glassloom/src/value_range.rs'
+      - 'scripts/verify-preferences-focus.py'
+      - 'scripts/preferences_access.py'
+      - 'scripts/verify-preferences-availability.py'
+      - 'ports/preferences-availability.steps'
+      - 'scripts/studio_capture.py'
+      - 'ports/preferences-focus.steps'
+      - 'ports/windows/preferences_focus.py'
+      - 'ports/windows/desktop.py'
+      - 'ports/windows/library_workflows.py'
+      - 'ports/windows/read-controls.ps1'
+      - 'ports/windows/window_pixels.py'
+      - 'crates/glassloom/examples/preferences*'
+      - 'crates/glassloom/examples/preferences/**'
+      - 'crates/glassloom/src/*access.*'
+      - 'crates/glassloom/src/form/**'
+      - 'crates/glassloom/src/focus.rs'
+      - 'crates/glassloom/src/search/mac.m'
+      - 'crates/glassloom/src/picker.rs'
+      - 'crates/glassloom/src/slider_control.rs'
+      - 'crates/glassloom/src/stepper.rs'
+      - 'crates/glassloom/src/switch.rs'
+permissions:
+  contents: read
+jobs:
+  focus:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-26
+            platform: mac
+            cache: macos-26-menu-v1-
+          - os: windows-2022
+            platform: windows
+            cache: windows-2022-msvc-glass-v1-
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 18
+    env:
+      CARGO_INCREMENTAL: 0
+    steps:
+      - if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            crates/glassloom
+            src
+            ports
+            patches
+            scripts
+            shaders
+            reference/interaction
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.cargo/registry
+            target/debug
+          key: ${{ matrix.cache }}${{ hashFiles('Cargo.lock', 'patches/*.patch', 'patches/*.rs', 'ports/windows/renderer/*') }}
+          restore-keys: ${{ matrix.cache }}
+      - name: Build Preferences
+        shell: bash
+        run: |
+          set -eo pipefail
+          ./scripts/prepare
+          mkdir -p target/preferences-focus/availability
+          git rev-parse HEAD > target/preferences-focus/revision.txt
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            cargo build --locked -p glassloom --example preferences --features windows-glass
+          else
+            cargo build --locked -p glassloom --example preferences
+          fi
+      - name: Observe focus and value notifications with Keyboard Navigation on
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -eo pipefail
+          run="$RUNNER_TEMP"
+          xcrun swiftc reference/interaction/PreferencesAX.swift -o "$run/preferences-ax"
+          toggle=yes
+          . ./scripts/keyboard-navigation.sh
+          "$control" read > target/preferences-focus/keyboard-navigation.txt
+          "$run/preferences-ax" target/debug/examples/preferences ports/preferences-focus.steps target/preferences-focus
+          "$control" read > target/preferences-focus/availability/keyboard-navigation.txt
+          "$run/preferences-ax" target/debug/examples/preferences ports/preferences-availability.steps target/preferences-focus/availability
+      - name: Observe UI Automation and keyboard focus
+        if: runner.os == 'Windows'
+        run: |
+          python -m pip install Pillow
+          python ports/windows/preferences_focus.py target/debug/examples/preferences.exe target/preferences-focus
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python ports/windows/preferences_focus.py target/debug/examples/preferences.exe target/preferences-focus/availability ports/preferences-availability.steps
+      - name: Check keyboard and assistive edits against the external client
+        shell: bash
+        run: |
+          python=python3
+          if [[ "$RUNNER_OS" == "Windows" ]]; then python=python; fi
+          "$python" scripts/verify-preferences-focus.py --desktop target/preferences-focus
+          "$python" scripts/verify-preferences-availability.py --desktop target/preferences-focus/availability
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ matrix.platform }}-preferences-focus-${{ github.run_attempt }}
+          path: target/preferences-focus/

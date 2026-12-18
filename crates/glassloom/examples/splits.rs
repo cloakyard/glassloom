@@ -1,20 +1,32 @@
-//! A resizable sidebar and a preview with a second divider.
+//! R mirrors the sidebar, E shares space equally, 0 restores the original sizes.
+//! Set GLASSLOOM_PANES_DIR to an existing app directory to remember both axes.
+#[path = "splits/layout.rs"]
+mod layout;
+#[path = "support/pane_file.rs"]
+mod pane_file;
 #[path = "splits/scene.rs"]
 mod scene;
 use glassloom::{
-    GlassButton, GlassLayers, GlassMaterial, GlassSplitView, GlassSurface,
+    GlassButton, GlassLayers, GlassLayoutDirection, GlassMaterial, GlassSplitView, GlassSurface,
     gpui::{
-        App, Application, Bounds, Context, FocusHandle, Render, Window, WindowBounds,
+        App, Application, Bounds, Context, FocusHandle, KeyDownEvent, Render, Window, WindowBounds,
         WindowOptions, div, prelude::*, px, rgb, size,
     },
 };
 
+use layout::Sizes;
+use pane_file::Store;
+
 struct Example {
+    sizes: Sizes,
+    revision: u64,
+    store: Store<Sizes>,
     root: FocusHandle,
     study: bool,
+    rtl: bool,
 }
 impl Render for Example {
-    fn render(&mut self, w: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let content = if self.study {
             scene::study(w)
         } else {
@@ -43,12 +55,38 @@ impl Render for Example {
                         .child(surface)
                         .child(div().text_color(ink).child("Preview")),
                 );
+            let inner = cx.weak_entity();
+            let outer = inner.clone();
             let detail = GlassSplitView::vertical("detail", preview, pane("Notes", 0x344764))
                 .minimums(px(100.), px(60.))
-                .label("Preview height");
+                .label("Preview height")
+                .controlled_size(self.sizes.preview_height.map(px))
+                .resize_revision(self.revision)
+                .on_resize(move |height, _, cx| {
+                    let _ = inner.update(cx, |s, cx| {
+                        s.sizes.preview_height = Some(height.into());
+                        s.store.save(s.sizes);
+                        println!("resized preview {}", f32::from(height));
+                        cx.notify();
+                    });
+                });
             div().size_full().child(
                 GlassSplitView::horizontal("workspace", pane("Library", 0x182940), detail)
-                    .initial_size(px(170.))
+                    .layout_direction(if self.rtl {
+                        GlassLayoutDirection::RightToLeft
+                    } else {
+                        GlassLayoutDirection::LeftToRight
+                    })
+                    .controlled_size(self.sizes.library_width.map(px))
+                    .resize_revision(self.revision)
+                    .on_resize(move |width, _, cx| {
+                        let _ = outer.update(cx, |s, cx| {
+                            s.sizes.library_width = Some(width.into());
+                            s.store.save(s.sizes);
+                            println!("resized library {}", f32::from(width));
+                            cx.notify();
+                        });
+                    })
                     .minimums(px(100.), px(180.))
                     .label("Library width"),
             )
@@ -56,6 +94,25 @@ impl Render for Example {
         content
             .track_focus(&self.root)
             .on_key_down(GlassButton::handle_tab)
+            .on_key_down(cx.listener(|s, e: &KeyDownEvent, _, cx| {
+                if s.study || e.keystroke.modifiers != Default::default() {
+                    return;
+                }
+                match e.keystroke.key.as_str() {
+                    "r" => s.rtl = !s.rtl,
+                    "0" | "e" => {
+                        s.sizes = if e.keystroke.key == "e" {
+                            Sizes::EQUAL
+                        } else {
+                            Sizes::INITIAL
+                        };
+                        s.revision = s.revision.wrapping_add(1);
+                        s.store.save(s.sizes);
+                    }
+                    _ => return,
+                }
+                cx.notify();
+            }))
     }
 }
 fn main() {
@@ -86,7 +143,15 @@ fn main() {
                 window.focus(&root, cx);
                 #[cfg(not(gpui_accesskit))]
                 window.focus(&root);
-                cx.new(|_| Example { root, study })
+                let (store, initial) = Store::<Sizes>::open(cx);
+                cx.new(|_| Example {
+                    store,
+                    sizes: initial.unwrap_or(Sizes::INITIAL),
+                    revision: 0,
+                    root,
+                    study,
+                    rtl: false,
+                })
             },
         );
         #[cfg(gpui_accesskit)]

@@ -11,6 +11,38 @@ include!("../../../.deps/zed-linux/crates/gpui_wgpu/src/liquid_glass.rs");
 
 type Extent = (u32, u32);
 
+#[test]
+fn concurrent_reveals_and_lift_completion_claim_one_surface_draw() {
+    use std::sync::Barrier;
+    use std::thread;
+
+    let warmup = Warmup::new(
+        gpu::TextureFormat::Rgba8Unorm,
+        true,
+        gpui::GlassPreparation::LIFTED,
+    );
+    let slot = warmup.surface.as_ref().unwrap();
+    let start = &Barrier::new(4);
+    let claimed = thread::scope(|scope| {
+        let handles = [true, false, false, false].map(|finish| {
+            scope.spawn(move || {
+                start.wait();
+                if finish {
+                    slot.finish_lift()
+                } else {
+                    slot.request()
+                }
+            })
+        });
+        handles
+            .into_iter()
+            .map(|handle| usize::from(handle.join().unwrap()))
+            .sum::<usize>()
+    });
+    assert_eq!(claimed, 1);
+    assert!(!slot.request());
+}
+
 fn rect(x: f32, y: f32, w: f32, h: f32) -> Bounds<Px> {
     Bounds::new(point(Px(x), Px(y)), size(Px(w), Px(h)))
 }
@@ -33,6 +65,8 @@ fn lens((w, h): Extent, x: f32, y: f32, scale: f32, strength: f32) -> GlassBackd
         frost: frost * scale,
         strength,
         brightness: 0.,
+        finish: Default::default(),
+        group_edge: Default::default(),
         center_offset: 0.,
         spacing: 0.,
         members: 1,
@@ -40,18 +74,10 @@ fn lens((w, h): Extent, x: f32, y: f32, scale: f32, strength: f32) -> GlassBackd
         diameters: [0.; 3],
         button: false,
         dark: false,
+        increased_contrast: false,
         inactive: false,
         opacity: 1.,
     }
-}
-
-fn full((w, h): Extent) -> [Region; MAX_LEVELS] {
-    std::array::from_fn(|i| Region {
-        x: 0,
-        y: 0,
-        right: (w >> i).max(1),
-        bottom: (h >> i).max(1),
-    })
 }
 
 fn pixels(regions: &[Region]) -> u64 {
@@ -68,7 +94,7 @@ struct Probe {
 
 impl Probe {
     fn finish(&self, encoder: gpu::CommandEncoder) {
-        let index = self.queue.submit([encoder.finish()]);
+        let index = self.queue.submit([encoder.finish()]).unwrap();
         self.device
             .poll(gpu::PollType::Wait {
                 submission_index: Some(index),
@@ -127,10 +153,216 @@ impl Probe {
                 sample_count: 1,
                 dimension: gpu::TextureDimension::D2,
                 format,
+                texture_binding_view_dimension: None,
                 view_formats: &[],
-                usage: gpu::TextureUsages::RENDER_ATTACHMENT | gpu::TextureUsages::COPY_SRC,
+                usage: gpu::TextureUsages::RENDER_ATTACHMENT
+                    | gpu::TextureUsages::COPY_SRC
+                    | gpu::TextureUsages::COPY_DST,
             })
             .create_view(&Default::default())
+    }
+
+    // Keep the old bounded, four-level pass as the control. Both paths
+    // render directly, use the same pipeline and wait for queue completion.
+    // Isolate material reuse from the earlier copy and filtering changes.
+    // Both paths use the same regions, textures, pipeline and draw order.
+    fn compare_materials(&self, strength: f32) -> serde_json::Value {
+        let dims = (433, 197);
+        let (w, h) = dims;
+        let format = gpu::TextureFormat::Bgra8Unorm;
+        let mut target = GlassTarget::new(&self.device, dims, format, true, true, None);
+        let scene = self.frame(dims, format);
+        let input: Vec<u8> = (0..w * h)
+            .flat_map(|i| {
+                let x = ((i % w + 3 * (i / w)) % 256) as u8;
+                [x, 255 - x, x, 255]
+            })
+            .collect();
+        let mut lenses: Vec<_> = (0..24)
+            .map(|i| {
+                lens(
+                    dims,
+                    28. + (i % 8) as f32 * 52.,
+                    24. + (i / 8) as f32 * 44.,
+                    1.,
+                    strength,
+                )
+            })
+            .collect();
+        let mut timings = Vec::new();
+        let mut bindings = Vec::new();
+        let mut buffer = None;
+        // Warm up four frames. Measure 32 stationary or single-slider frames,
+        // then cross a page boundary, switch pipeline, reorder and shrink.
+        for frame in 0..40 {
+            match frame {
+                36 => {
+                    for i in 0..10 {
+                        let mut g = lens(dims, 20. + i as f32 * 43., 172., 1., 0.5);
+                        g.button = i == 0;
+                        lenses.push(g);
+                    }
+                }
+                37 => lenses.reverse(),
+                38 => lenses.truncate(3),
+                39 => lenses[0].inactive = true,
+                _ if frame % 2 == 1 => lenses[7].bounds.origin.x.0 += 0.5,
+                _ => {}
+            }
+            let mut result = None;
+            let mut times = [0; 2];
+            for path in [frame % 2, 1 - frame % 2] {
+                self.queue.write_texture(
+                    scene.texture().as_image_copy(),
+                    &input,
+                    gpu::TexelCopyBufferLayout {
+                        offset: 0,
+                        bytes_per_row: Some(4 * w),
+                        rows_per_image: Some(h),
+                    },
+                    scene.texture().size(),
+                );
+                self.finish(self.device.create_command_encoder(&Default::default()));
+                let start = Instant::now();
+                let mut encoder = self.device.create_command_encoder(&Default::default());
+                let uploaded = if path == 1 {
+                    target.prepare_materials(&self.device, &self.queue, &lenses)
+                } else {
+                    0
+                };
+                for (i, g) in lenses.iter().enumerate() {
+                    if path == 0 {
+                        target.draw(&self.device, &mut encoder, &scene, g);
+                    } else {
+                        target.draw_prepared(&mut encoder, &scene, i, g);
+                    }
+                }
+                let commands = encoder.finish();
+                times[path] = start.elapsed().as_micros() as u64;
+                let id = self.queue.submit([commands]).unwrap();
+                self.device
+                    .poll(gpu::PollType::Wait {
+                        submission_index: Some(id),
+                        timeout: Some(Duration::from_secs(30)),
+                    })
+                    .unwrap();
+                if path == 1 {
+                    assert_eq!(target.materials.len(), lenses.len().div_ceil(PAGE_SLOTS));
+                    let page = &target.materials[0];
+                    if frame == 0 {
+                        buffer = Some(page.buffer.clone());
+                        bindings = page.bindings.clone();
+                    } else if frame < 36 {
+                        assert_eq!(uploaded, if frame % 2 == 0 { 0 } else { MATERIAL_BYTES });
+                        assert_eq!(buffer.as_ref().unwrap(), &page.buffer);
+                        assert_eq!(bindings, page.bindings);
+                    }
+                }
+                let pixels = self.read(scene.texture());
+                if let Some(previous) = result {
+                    assert!(pixels == previous, "stale uniform at frame {frame}");
+                } else {
+                    assert!(pixels != input);
+                }
+                result = Some(pixels);
+            }
+            if (4..36).contains(&frame) {
+                timings.push(times);
+            }
+        }
+        json!({"strength":strength, "size":dims,"controls":24,"matching_frames":40,
+            "stationary_bytes":0,"single_change_bytes":MATERIAL_BYTES,"paired_encode_us":timings})
+    }
+
+    fn compare_mips(&self, scale: f32, strength: f32) -> serde_json::Value {
+        let dims = (1920, 1080);
+        let (w, h) = dims;
+        let format = gpu::TextureFormat::Bgra8Unorm;
+        let target = GlassTarget::new(&self.device, dims, format, true, false, None);
+        let view = self.frame(dims, format);
+        let bytes: Vec<u8> = (0..w * h)
+            .flat_map(|i| {
+                let v = ((i % w + 3 * (i / w)) % 256) as u8;
+                [v, 255 - v, v, 255]
+            })
+            .collect();
+        let mut pairs = Vec::new();
+        let mut work = [[0u64; 2]; 2];
+        for frame in 0..36 {
+            let lenses = std::array::from_fn::<_, 8, _>(|i| {
+                let x = 960. + (i as f32 - 3.5) * 56. * scale + (frame % 12) as f32 * 0.5;
+                let mut g = lens(dims, x, 540.25, scale, strength);
+                let r = 24. * scale;
+                g.bounds = rect(x - r, 540.25 - r, 2. * r, 2. * r);
+                g.radius = r;
+                g.bend = 45. * scale;
+                g
+            });
+            let mut elapsed = [0; 2];
+            let mut reference = None;
+            for path in [frame % 2, 1 - frame % 2] {
+                self.queue.write_texture(
+                    view.texture().as_image_copy(),
+                    &bytes,
+                    gpu::TexelCopyBufferLayout {
+                        offset: 0,
+                        bytes_per_row: Some(w * 4),
+                        rows_per_image: None,
+                    },
+                    view.texture().size(),
+                );
+                self.finish(self.device.create_command_encoder(&Default::default()));
+                let start = Instant::now();
+                let mut encoder = self.device.create_command_encoder(&Default::default());
+                for g in &lenses {
+                    if path == 0 {
+                        let params = material(g);
+                        let regions = backdrop_regions(
+                            sampling::Lens::from(&params),
+                            w,
+                            h,
+                            target.mips.len(),
+                        );
+                        target.draw_regions(
+                            &self.device,
+                            &mut encoder,
+                            &view,
+                            g,
+                            &params,
+                            &regions,
+                        );
+                    } else {
+                        target.draw(&self.device, &mut encoder, &view, g);
+                    }
+                }
+                self.finish(encoder);
+                elapsed[path] = start.elapsed().as_micros() as u64;
+                if frame < 4 {
+                    let actual = self.read(view.texture());
+                    assert!(actual != bytes, "invisible lens");
+                    if let Some(expected) = &reference {
+                        assert!(&actual == expected, "depth-dependent pixels");
+                    }
+                    reference = Some(actual);
+                }
+            }
+            if frame >= 4 {
+                for g in &lenses {
+                    let sample = sampling::Lens::from(&material(g));
+                    for (path, depth) in [target.mips.len(), sample.sampled_mip() as usize]
+                        .into_iter()
+                        .enumerate()
+                    {
+                        let levels = backdrop_regions(sample, w, h, depth);
+                        work[path][0] += pixels(&levels[..1]);
+                        work[path][1] += pixels(&levels[1..]);
+                    }
+                }
+                pairs.push(elapsed);
+            }
+        }
+        json!({"size":dims,"scale":scale,"strength":strength,"controls":8,"matching_frames":4,
+               "copied_and_filtered_pixels":work,"paired_us":pairs})
     }
 
     // Serialize all three paths, including queue submission and the CPU wait.
@@ -157,7 +389,7 @@ impl Probe {
         panel.radius = 22. * scale;
         panel.bend = 45. * scale;
         let mut trials = Vec::new();
-        let entire = full(dims);
+        let entire = full_regions(w, h);
         for i in 0..36 {
             let offset = ((i % 12) as f32 - 5.5) * 10.;
             let thumb = lens(
@@ -194,7 +426,14 @@ impl Probe {
                 ));
                 for glass in [&thumb, &panel] {
                     if mode == 0 {
-                        target.draw_regions(&self.device, &mut encoder, scene, glass, &entire);
+                        target.draw_regions(
+                            &self.device,
+                            &mut encoder,
+                            scene,
+                            glass,
+                            &material(glass),
+                            &entire,
+                        );
                     } else {
                         target.draw(&self.device, &mut encoder, scene, glass);
                     }
@@ -204,8 +443,15 @@ impl Probe {
                 times[mode] = start.elapsed().as_micros() as u64;
             }
             if i >= 4 {
-                let regions =
-                    [&thumb, &panel].map(|g| backdrop_regions(g, w, h, fallback.mips.len()));
+                let regions = [&thumb, &panel].map(|g| {
+                    let sample = sampling::Lens::from(&material(g));
+                    backdrop_regions(
+                        sample,
+                        w,
+                        h,
+                        fallback.mips.len().min(sample.sampled_mip() as usize),
+                    )
+                });
                 let boxes = regions.map(|levels| {
                     let r = levels[0];
                     [r.x, r.y, r.right - r.x, r.bottom - r.y]
@@ -220,24 +466,130 @@ impl Probe {
                "full_downsampled":2*pixels(&entire[1..]),"trials":trials})
     }
 
+    fn check_preparation(&self) {
+        use gpui::GlassPreparation as Request;
+        use std::sync::Arc;
+        let format = gpu::TextureFormat::Rgba8Unorm;
+        // The menu can open before the worker publishes the lens, between
+        // its two submissions, or after both. Keep each ordering deterministic.
+        for input in 0..=2 {
+            let warmup = Warmup::new(format, true, Request::LIFTED | Request::SURFACE);
+            let mut live = GlassTarget::new(&self.device, (16, 16), format, false, true, None);
+            warmup.share_pipelines(&mut live);
+            let surface = live.ordinary.as_ref().unwrap();
+            let lifted = live.lifted.as_ref().unwrap();
+            assert!(warmup.ready().is_none() && lifted.get().is_none());
+            if input == 0 {
+                live.submit_probe(&self.device, &self.queue, false);
+            }
+            warmup.prepare(&self.device, &self.queue);
+            let ready = warmup.ready().unwrap();
+            assert!(lifted.get().is_some());
+            assert_eq!(surface.pipeline.get().is_some(), input == 0);
+            let next = GlassTarget::new(&self.device, (48, 32), format, true, true, Some(ready));
+            assert!(Arc::ptr_eq(lifted, next.lifted.as_ref().unwrap()));
+            assert!(Arc::ptr_eq(surface, next.ordinary.as_ref().unwrap()));
+            if input == 1 {
+                live.submit_probe(&self.device, &self.queue, false);
+            }
+            assert_eq!(
+                warmup.prepare_remaining(&self.device, &self.queue),
+                input == 2
+            );
+            if input == 2 {
+                live.submit_probe(&self.device, &self.queue, false);
+            }
+            assert!(surface.pipeline.get().is_some());
+            assert!(live.lens.get().is_none() && ready.lens.get().is_none());
+        }
+    }
+
+    fn check_late_requests(&self) {
+        use gpui::GlassPreparation as Request;
+        use std::sync::Arc;
+        let format = gpu::TextureFormat::Rgba8Unorm;
+        // A newly visible menu can join the worker even after a live frame
+        // has taken its slots. Later requests must reuse those same slots.
+        for before_handoff in [true, false] {
+            let warm = Warmup::new(format, true, Request::LIFTED);
+            let mut live = GlassTarget::new(&self.device, (16, 16), format, false, true, None);
+            warm.share_pipelines(&mut live);
+            if before_handoff {
+                assert!(Warmup::additional_surface(format, Some(&warm), None).is_none());
+            }
+            warm.prepare(&self.device, &self.queue);
+            assert!(Warmup::additional_surface(format, None, Some(&live)).is_none());
+            assert!(warm.prepare_remaining(&self.device, &self.queue));
+            assert!(!warm.prepare_remaining(&self.device, &self.queue));
+            assert!(live.ordinary.as_ref().unwrap().pipeline.get().is_some());
+            assert!(Warmup::additional_surface(format, None, Some(&live)).is_none());
+        }
+        for pending in [true, false] {
+            let warm = Warmup::new(format, true, Request::LIFTED);
+            let first = warm.prepare(&self.device, &self.queue);
+            assert!(!warm.prepare_remaining(&self.device, &self.queue));
+            let live = GlassTarget::new(&self.device, (64, 48), format, true, true, Some(first));
+            let request = |format| {
+                Warmup::additional_surface(
+                    format,
+                    pending.then_some(&warm),
+                    (!pending).then_some(&live),
+                )
+            };
+            assert!(request(gpu::TextureFormat::Bgra8Unorm).is_none());
+            let followup = request(format).unwrap();
+            assert!(request(format).is_none());
+            let resized =
+                GlassTarget::new(&self.device, (32, 64), format, false, true, Some(&live));
+            let target = followup.prepare(&self.device, &self.queue);
+            assert!(target.lifted.is_none() && target.lens.get().is_none());
+            let surface = resized.ordinary.as_ref().unwrap();
+            assert!(Arc::ptr_eq(surface, target.ordinary.as_ref().unwrap()));
+            assert!(surface.pipeline.get().is_some());
+            assert!(Warmup::additional_surface(format, None, Some(&resized)).is_none());
+        }
+    }
+
     fn check(&self, dims: Extent, ordinary: bool) -> serde_json::Value {
         let (w, h) = dims;
         let format = gpu::TextureFormat::Rgba8Unorm;
         let reference = GlassTarget::new(&self.device, dims, format, false, false, None);
-        let warm = GlassTarget::prepare(&self.device, &self.queue, format, true);
-        assert!(warm.lifted.is_some() && warm.lens.get().is_none());
-        let previous = (!ordinary).then_some(&warm);
-        let bounded = GlassTarget::new(&self.device, dims, format, false, true, previous);
-        let direct = GlassTarget::new(&self.device, dims, format, true, true, Some(&bounded));
+        let kind = if ordinary {
+            gpui::GlassPreparation::SURFACE
+        } else {
+            gpui::GlassPreparation::LIFTED
+        };
+        let warmup = Warmup::new(format, true, kind);
+        // Simulate the first ordinary frame arriving before the worker hands
+        // off its target. Its slot must see the same compiled pipeline.
+        let mut early = GlassTarget::new(&self.device, dims, format, false, true, None);
+        warmup.share_pipelines(&mut early);
+        let warm = warmup.prepare(&self.device, &self.queue);
+        assert!(!warmup.prepare_remaining(&self.device, &self.queue));
+        assert_eq!(warm.lifted.is_some(), !ordinary);
+        assert!(warm.lens.get().is_none());
+        assert_eq!(
+            early.ordinary.as_ref().unwrap().pipeline.get().is_some(),
+            ordinary
+        );
+        let mut bounded = if ordinary {
+            early
+        } else {
+            GlassTarget::new(&self.device, dims, format, false, true, Some(warm))
+        };
+        let mut direct = GlassTarget::new(&self.device, dims, format, true, true, Some(&bounded));
         assert_eq!(bounded.lifted.is_some(), !ordinary);
         assert_eq!(direct.lifted.is_some(), !ordinary);
         assert!(reference.lifted.is_none());
         let frame = self.frame(dims, format);
         let blit = self.frame(dims, format);
         let a = reference.target(&blit);
-        let b = bounded.target(&blit);
-        let c = direct.target(&frame);
-        assert!(std::ptr::eq(c, &frame) && !std::ptr::eq(b, &blit));
+        let b = &bounded.target(&blit).clone();
+        let c = &frame;
+        assert!(
+            std::ptr::eq(direct.target(&frame), &frame)
+                && !std::ptr::eq(bounded.target(&blit), &blit)
+        );
         let input = self.device.create_texture(&gpu::TextureDescriptor {
             label: None,
             size: frame.texture().size(),
@@ -245,21 +597,34 @@ impl Probe {
             sample_count: 1,
             dimension: gpu::TextureDimension::D2,
             format,
+            texture_binding_view_dimension: None,
             view_formats: &[],
             usage: gpu::TextureUsages::TEXTURE_BINDING | gpu::TextureUsages::COPY_DST,
         });
         let mut changed = 0;
         let mut comparisons = 0;
-        for i in 0..if ordinary { 24 } else { 16 } {
+        let mut finish_comparisons = 0;
+        let mut inward = 0;
+        let mut transposed = 0;
+        for i in 0..if ordinary { 30 } else { 16 } {
+            let calibrated = (21..27).contains(&i);
             let scale = [1., 1.5, 2.][i % 3];
             let x = [-7.25, w as f32 * 0.38, w as f32 - 11.75, w as f32 * 0.63][i % 4];
             let y = [h as f32 * 0.5, -2.25, h as f32 - 13.25, h as f32 * 0.72][(i / 4) % 4];
+            // Leave the whole reflection visible in the calibration sweep.
+            let (x, y) = if calibrated {
+                (w as f32 * 0.4, h as f32 * 0.45)
+            } else {
+                (x, y)
+            };
             let mut thumb = lens(dims, x, y, scale, [0., 0.5, 1., 0.35][(i / 4 + i) % 4]);
             thumb.dark = i % 2 == 0;
             thumb.bend = -[0.25, 3., 5.25, 2.25][i % 4] * scale;
             thumb.brightness = [0., 0.025, -0.04, 0.][i % 4];
             thumb.opacity = if i % 3 == 0 { 0.7 } else { 1. };
-            let strength = if ordinary {
+            let strength = if calibrated {
+                [0., 0.5, 1.][i % 3]
+            } else if ordinary {
                 (i.min(20) as f32) / 20.
             } else {
                 0.5
@@ -269,7 +634,21 @@ impl Probe {
             panel.bend = 45. * scale;
             // Exercise every standalone strength before switching to a group,
             // a button and an inactive panel on the same target.
-            let fallback = !ordinary || i >= 21;
+            let fallback = !ordinary || i >= 27;
+            // Switch the same target to high contrast while the general
+            // pipeline takes over for grouped, button and inactive lenses.
+            panel.increased_contrast = (27..30).contains(&i);
+            thumb.increased_contrast = panel.increased_contrast;
+            if calibrated {
+                let finish = gpui::GlassFinish {
+                    rim_width: [0.5, 1.5][i % 2],
+                    highlight: [1.25, 0.][i % 2],
+                    halo: [0., 1.4][i % 2],
+                    saturation: [0.6, 1.2][i % 2],
+                };
+                panel.finish = finish;
+                thumb.finish = finish;
+            }
             panel.button = fallback && i % 3 == 1;
             panel.dark = i % 2 == 1;
             if !fallback {
@@ -280,6 +659,14 @@ impl Probe {
             }
             if fallback && i % 3 == 0 {
                 panel.members = 3;
+                panel.group_edge = gpui::GlassGroupEdge::new(1., 1.)
+                    .with_shadow(1.)
+                    .with_diffusion(1.);
+                if i == 6 {
+                    // Shadow support alone determines this snapshot's reach.
+                    panel.bend = 0.;
+                    panel.frost = 0.;
+                }
                 panel.center_offset = 40. * scale;
                 panel.spacing = 12. * scale;
             }
@@ -288,7 +675,7 @@ impl Probe {
                 panel.frost = 32. * scale;
                 panel.bend = 0.;
             }
-            if i % 2 == 1 {
+            if !calibrated && i % 2 == 1 {
                 panel.content_mask.bounds = rect(x - 3., y - 4., 20. * scale, 20. * scale);
             }
             if ordinary {
@@ -339,12 +726,54 @@ impl Probe {
             }
             self.finish(encoder);
             let mut previous = bytes;
-            for glass in [&thumb, &panel] {
+            // A third lens reads the freshly painted pair. Exercise both
+            // directions of the sampling bound at all three display scales.
+            let extra = if calibrated {
+                let mut capsule = lens(dims, x, y, scale, 0.5);
+                capsule.bend = 45. * scale;
+                capsule.bounds = rect(x - 35.25, y - 7.75, 92. * scale, 22. * scale);
+                capsule.finish = panel.finish;
+                capsule.dark = panel.dark;
+                if capsule.dark {
+                    capsule.content_mask.bounds = rect(x - 40., y - 12., 65., 54.);
+                }
+                let params = material(&capsule);
+                let sample = sampling::Lens::from(&params);
+                let levels = backdrop_regions(
+                    sample,
+                    w,
+                    h,
+                    bounded.mips.len().min(sample.sampled_mip() as usize),
+                );
+                assert!(pixels(&levels) < pixels(&full_regions(w, h)));
+                Some(capsule)
+            } else if ordinary && fallback {
+                let mut button = lens(dims, x, y, scale, 0.5);
+                button.vertical = true;
+                button.button = true;
+                button.bend = 6. * scale;
+                button.bounds = rect(w as f32 * 0.61, 4., 22. * scale, h as f32 - 8.);
+                Some(button)
+            } else {
+                None
+            };
+            let mut lenses = vec![thumb, panel];
+            lenses.extend(extra);
+            bounded.prepare_materials(&self.device, &self.queue, &lenses);
+            direct.prepare_materials(&self.device, &self.queue, &lenses);
+            for (index, glass) in lenses.iter().enumerate() {
                 let mut encoder = self.device.create_command_encoder(&Default::default());
-                reference.draw_regions(&self.device, &mut encoder, a, glass, &full(dims));
-                bounded.draw(&self.device, &mut encoder, b, glass);
+                reference.draw_regions(
+                    &self.device,
+                    &mut encoder,
+                    a,
+                    glass,
+                    &material(glass),
+                    &full_regions(w, h),
+                );
+                bounded.draw_prepared(&mut encoder, b, index, glass);
                 bounded.present(&mut encoder, &blit);
-                direct.draw(&self.device, &mut encoder, c, glass);
+                direct.draw_prepared(&mut encoder, c, index, glass);
                 direct.present(&mut encoder, &frame);
                 self.finish(encoder);
                 let expected = self.read(a.texture());
@@ -352,6 +781,17 @@ impl Probe {
                     let actual = self.read(view.texture());
                     let mismatches = expected.iter().zip(&actual).filter(|(x, y)| x != y).count();
                     assert_eq!(mismatches, 0, "{label} {dims:?} trial {i}, {glass:?}");
+                }
+                if index == 2 {
+                    assert!(expected != previous, "invisible sampling check");
+                    if glass.vertical {
+                        transposed += 1;
+                    } else {
+                        inward += 1;
+                    }
+                } else if calibrated {
+                    assert!(expected != previous, "invisible calibrated lens");
+                    finish_comparisons += 1;
                 }
                 if expected != previous {
                     changed += 1;
@@ -369,11 +809,13 @@ impl Probe {
             assert!(bounded.lens.get().is_some() && direct.lens.get().is_some());
         }
         if ordinary {
-            assert!(bounded.ordinary.as_ref().unwrap().get().is_some());
-            assert!(direct.ordinary.as_ref().unwrap().get().is_some());
+            assert!(bounded.ordinary.as_ref().unwrap().pipeline.get().is_some());
+            assert!(direct.ordinary.as_ref().unwrap().pipeline.get().is_some());
         }
         assert!(changed > 0);
-        json!({"size":dims,"comparisons":comparisons,"direct_comparisons":comparisons,"different_channels":0,"changed_images":changed})
+        json!({"size":dims,"comparisons":comparisons,"direct_comparisons":comparisons,
+            "finish_comparisons":finish_comparisons,"inward":inward,"transposed":transposed,
+            "different_channels":0,"changed_images":changed})
     }
 }
 
@@ -388,6 +830,29 @@ fn main() {
     let adapter = pollster::block_on(instance.request_adapter(&Default::default())).unwrap();
     let (device, queue) = pollster::block_on(adapter.request_device(&Default::default())).unwrap();
     let probe = Probe { device, queue };
+    if std::env::args().nth(1).as_deref() == Some("--materials") {
+        let runs = [0.5, 1.].map(|s| probe.compare_materials(s));
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&json!({"adapter":adapter.get_info().name,
+              "backend":format!("{:?}",adapter.get_info().backend),"runs":runs}))
+            .unwrap()
+        );
+        return;
+    }
+    if std::env::args().nth(1).as_deref() == Some("--mips") {
+        let runs = [(1., 0.), (2., 0.), (1., 0.5), (2., 0.5)]
+            .map(|(scale, strength)| probe.compare_mips(scale, strength));
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&json!({"adapter":adapter.get_info().name,
+            "backend":format!("{:?}",adapter.get_info().backend),"runs":runs}))
+            .unwrap()
+        );
+        return;
+    }
+    probe.check_preparation();
+    probe.check_late_requests();
     let views = [
         (1, 67),
         (73, 1),

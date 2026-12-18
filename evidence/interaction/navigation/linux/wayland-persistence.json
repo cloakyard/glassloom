@@ -1,0 +1,119 @@
+{
+  "backend": "wayland",
+  "phases": {
+    "save": {
+      "layout": {
+        "version": 1,
+        "sidebarWidth": 190,
+        "contentWidth": 306
+      },
+      "panes": {
+        "initial": [
+          181,
+          239
+        ],
+        "pending": [
+          229,
+          239
+        ],
+        "same-defaults": [
+          181,
+          239
+        ],
+        "late-release": [
+          181,
+          239
+        ],
+        "step": [
+          189,
+          239
+        ],
+        "committed": [
+          189,
+          305
+        ],
+        "preview": [
+          189,
+          349
+        ],
+        "cancelled": [
+          189,
+          305
+        ]
+      },
+      "runs": {
+        "1": {
+          "maxDividerErrorPixels": 0.0,
+          "centers": 16
+        },
+        "2": {
+          "maxDividerErrorPixels": 0.0,
+          "centers": 16
+        }
+      }
+    },
+    "restore": {
+      "layout": {
+        "version": 1,
+        "sidebarWidth": 182,
+        "contentWidth": 240
+      },
+      "panes": {
+        "initial": [
+          189,
+          305
+        ],
+        "constrained": [
+          159,
+          211
+        ],
+        "compact": [],
+        "wide": [
+          189,
+          305
+        ],
+        "defaults": [
+          181,
+          239
+        ]
+      },
+      "runs": {
+        "1": {
+          "maxDividerErrorPixels": 0.0,
+          "centers": 8
+        },
+        "2": {
+          "maxDividerErrorPixels": 0.0,
+          "centers": 8
+        }
+      }
+    },
+    "future": {
+      "layout": {
+        "version": 2,
+        "sidebarWidth": 215,
+        "contentWidth": 272
+      },
+      "panes": {
+        "initial": [
+          181,
+          239
+        ],
+        "session-only": [
+          181,
+          305
+        ]
+      },
+      "runs": {
+        "1": {
+          "maxDividerErrorPixels": 0.0,
+          "centers": 4
+        },
+        "2": {
+          "maxDividerErrorPixels": 0.0,
+          "centers": 4
+        }
+      }
+    }
+  }
+}

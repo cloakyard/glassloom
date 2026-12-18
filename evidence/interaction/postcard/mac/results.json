@@ -1,0 +1,22 @@
+{
+  "frames": 29,
+  "scale": 1,
+  "artworkAreaPt2": {
+    "image": 4529.0,
+    "icon": 1484.0,
+    "text": 0.0,
+    "url": 0.0
+  },
+  "focus": {},
+  "outcomes": {
+    "declined": "Cancelled",
+    "escaped": "Cancelled",
+    "failed": "Failed",
+    "outside": "Cancelled",
+    "copied": "Copied",
+    "cancelled": "Cancelled",
+    "urlcopy": "Copied",
+    "accepted": "HandedOff"
+  },
+  "clipboardReads": 2
+}

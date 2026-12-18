@@ -1,0 +1,65 @@
+--- a/src/platform/mac/window.rs
++++ b/src/platform/mac/window.rs
+@@ -119,2 +119,6 @@
+                 decl.add_method(sel!(dealloc), dealloc_view as extern "C" fn(&Object, Sel));
++                decl.add_method(
++                    sel!(accessibilityFocusedUIElement),
++                    view_accessibility_focus as extern "C" fn(&Object, Sel) -> id,
++                );
+
+@@ -289,2 +293,6 @@
+         decl.add_method(sel!(dealloc), dealloc_window as extern "C" fn(&Object, Sel));
++        decl.add_method(
++            sel!(accessibilityFocusedUIElement),
++            window_accessibility_focus as extern "C" fn(&Object, Sel) -> id,
++        );
+
+@@ -1649,2 +1657,48 @@
+
++// Virtual controls paint inside GPUIView, which remains first responder
++// for text and keyboard events. Answer AX queries without moving input focus.
++unsafe fn focused_peer(view: &Object) -> id {
++    unsafe {
++        let children: id = msg_send![view, subviews];
++        let count: NSUInteger = msg_send![children, count];
++        for index in 0..count {
++            let child: id = msg_send![children, objectAtIndex: index];
++            let peer: BOOL = msg_send![child, respondsToSelector: sel!(glassloomFocusedElement)];
++            if peer == YES {
++                let target: id = msg_send![child, glassloomFocusedElement];
++                if !target.is_null() {
++                    return target;
++                }
++            }
++        }
++        nil
++    }
++}
++
++extern "C" fn view_accessibility_focus(this: &Object, _: Sel) -> id {
++    unsafe {
++        let target = focused_peer(this);
++        if !target.is_null() {
++            return target;
++        }
++        msg_send![super(this, class!(NSView)), accessibilityFocusedUIElement]
++    }
++}
++
++extern "C" fn window_accessibility_focus(this: &Object, _: Sel) -> id {
++    unsafe {
++        let responder: id = msg_send![this, firstResponder];
++        if !responder.is_null() {
++            let is_gpui: BOOL = msg_send![responder, isKindOfClass: VIEW_CLASS];
++            if is_gpui == YES {
++                let target = focused_peer(&*responder);
++                if !target.is_null() {
++                    return target;
++                }
++            }
++        }
++        msg_send![super(this, class!(NSWindow)), accessibilityFocusedUIElement]
++    }
++}
++
+ extern "C" fn dealloc_window(this: &Object, _: Sel) {

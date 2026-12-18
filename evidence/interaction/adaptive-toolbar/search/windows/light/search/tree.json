@@ -1,0 +1,4424 @@
+[
+  {
+    "step": "start",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "",
+      "selected": "",
+      "start_utf16": 0,
+      "rectangles": [
+        {
+          "x": 34.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Find places"
+    }
+  },
+  {
+    "step": "letter",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lake",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lagoon",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Larch",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Leeds",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lisbon",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lima",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "London",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "l",
+      "selected": "",
+      "start_utf16": 1,
+      "rectangles": [
+        {
+          "x": 37.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Find places"
+    }
+  },
+  {
+    "step": "prefix",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lake",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lagoon",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Larch",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "la",
+      "selected": "",
+      "start_utf16": 2,
+      "rectangles": [
+        {
+          "x": 43.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Find places"
+    }
+  },
+  {
+    "step": "word",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lake",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "lak",
+      "selected": "",
+      "start_utf16": 3,
+      "rectangles": [
+        {
+          "x": 50.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Find places"
+    }
+  },
+  {
+    "step": "typed",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lake",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "lake",
+      "selected": "",
+      "start_utf16": 4,
+      "rectangles": [
+        {
+          "x": 57.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Find places"
+    }
+  },
+  {
+    "step": "partial",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lake",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "lake",
+      "selected": "e",
+      "start_utf16": 3,
+      "rectangles": [
+        {
+          "x": 50.0,
+          "y": 9.0,
+          "w": 6.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Find places"
+    }
+  },
+  {
+    "step": "selected",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lake",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "lake",
+      "selected": "ke",
+      "start_utf16": 2,
+      "rectangles": [
+        {
+          "x": 43.0,
+          "y": 9.0,
+          "w": 13.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Find places"
+    }
+  },
+  {
+    "step": "middle",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "More",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lake",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "lake",
+      "selected": "ke",
+      "start_utf16": 2,
+      "rectangles": [
+        {
+          "x": 43.0,
+          "y": 9.0,
+          "w": 13.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Find places"
+    }
+  },
+  {
+    "step": "compact",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "More",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lake",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "lake",
+      "selected": "ke",
+      "start_utf16": 2,
+      "rectangles": [
+        {
+          "x": 43.0,
+          "y": 9.0,
+          "w": 13.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Find places"
+    }
+  },
+  {
+    "step": "narrow",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "More",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lake",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "lake",
+      "selected": "ke",
+      "start_utf16": 2,
+      "rectangles": [
+        {
+          "x": 43.0,
+          "y": 9.0,
+          "w": 13.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Find places"
+    }
+  },
+  {
+    "step": "restored",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lake",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "lake",
+      "selected": "ke",
+      "start_utf16": 2,
+      "rectangles": [
+        {
+          "x": 43.0,
+          "y": 9.0,
+          "w": 13.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Find places"
+    }
+  },
+  {
+    "step": "replace",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lagoon",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "lag",
+      "selected": "",
+      "start_utf16": 3,
+      "rectangles": [
+        {
+          "x": 51.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Find places"
+    }
+  },
+  {
+    "step": "highlight",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lagoon",
+        "role": "list item",
+        "enabled": true,
+        "focused": true,
+        "chosen": true
+      }
+    ],
+    "editor": {
+      "value": "lag",
+      "selected": "",
+      "start_utf16": 3,
+      "rectangles": [
+        {
+          "x": 51.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Lagoon"
+    }
+  },
+  {
+    "step": "tiny",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "More",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lagoon",
+        "role": "list item",
+        "enabled": true,
+        "focused": true,
+        "chosen": true
+      }
+    ],
+    "editor": {
+      "value": "lag",
+      "selected": "",
+      "start_utf16": 3,
+      "rectangles": [
+        {
+          "x": 29.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Lagoon"
+    }
+  },
+  {
+    "step": "shrink",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "More",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lagoon",
+        "role": "list item",
+        "enabled": true,
+        "focused": true,
+        "chosen": true
+      }
+    ],
+    "editor": {
+      "value": "lag",
+      "selected": "",
+      "start_utf16": 3,
+      "rectangles": [
+        {
+          "x": 51.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Lagoon"
+    }
+  },
+  {
+    "step": "accept",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "More",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "Lagoon",
+      "selected": "",
+      "start_utf16": 6,
+      "rectangles": [
+        {
+          "x": 76.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Find places"
+    }
+  },
+  {
+    "step": "more",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "More",
+        "role": "button",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "Lagoon",
+      "selected": "",
+      "start_utf16": 6,
+      "rectangles": [
+        {
+          "x": 76.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "More"
+    }
+  },
+  {
+    "step": "all",
+    "controls": [
+      {
+        "label": "More",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Previous / Next",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Pin / Copy / Share",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "dismiss",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "More",
+        "role": "button",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      }
+    ],
+    "editor": {
+      "value": "Lagoon",
+      "selected": "",
+      "start_utf16": 6,
+      "rectangles": [
+        {
+          "x": 76.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "More"
+    }
+  },
+  {
+    "step": "return",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "More",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "Lagoon",
+      "selected": "",
+      "start_utf16": 6,
+      "rectangles": [
+        {
+          "x": 76.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Find places"
+    }
+  },
+  {
+    "step": "wide",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "Lagoon",
+      "selected": "",
+      "start_utf16": 6,
+      "rectangles": [
+        {
+          "x": 76.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Find places"
+    }
+  },
+  {
+    "step": "tab",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "Lagoon",
+      "selected": "",
+      "start_utf16": 6,
+      "rectangles": [
+        {
+          "x": 76.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Previous"
+    }
+  },
+  {
+    "step": "back",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "Lagoon",
+      "selected": "",
+      "start_utf16": 6,
+      "rectangles": [
+        {
+          "x": 76.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Find places"
+    }
+  },
+  {
+    "step": "clear",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      }
+    ],
+    "editor": {
+      "value": "",
+      "selected": "",
+      "start_utf16": 0,
+      "rectangles": [
+        {
+          "x": 34.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Adaptive toolbar"
+    }
+  },
+  {
+    "step": "refocus",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "",
+      "selected": "",
+      "start_utf16": 0,
+      "rectangles": [
+        {
+          "x": 34.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Find places"
+    }
+  },
+  {
+    "step": "again",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lake",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lagoon",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Larch",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Leeds",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lisbon",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lima",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "London",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "l",
+      "selected": "",
+      "start_utf16": 1,
+      "rectangles": [
+        {
+          "x": 37.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Find places"
+    }
+  },
+  {
+    "step": "cycle",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": true,
+        "chosen": true
+      },
+      {
+        "label": "Lake",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lagoon",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "l",
+      "selected": "",
+      "start_utf16": 1,
+      "rectangles": [
+        {
+          "x": 37.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Water"
+    }
+  },
+  {
+    "step": "water-end",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Lake",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lagoon",
+        "role": "list item",
+        "enabled": true,
+        "focused": true,
+        "chosen": true
+      }
+    ],
+    "editor": {
+      "value": "l",
+      "selected": "",
+      "start_utf16": 1,
+      "rectangles": [
+        {
+          "x": 37.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Lagoon"
+    }
+  },
+  {
+    "step": "unfilter",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": true,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lake",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lagoon",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Larch",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Leeds",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lisbon",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lima",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "London",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "l",
+      "selected": "",
+      "start_utf16": 1,
+      "rectangles": [
+        {
+          "x": 37.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "All"
+    }
+  },
+  {
+    "step": "bottom",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Lake",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lagoon",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Larch",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Leeds",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lisbon",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lima",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "London",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lyon",
+        "role": "list item",
+        "enabled": true,
+        "focused": true,
+        "chosen": true
+      }
+    ],
+    "editor": {
+      "value": "l",
+      "selected": "",
+      "start_utf16": 1,
+      "rectangles": [
+        {
+          "x": 37.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Lyon"
+    }
+  },
+  {
+    "step": "cycle-back",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": true,
+        "chosen": true
+      },
+      {
+        "label": "Lake",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lagoon",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "l",
+      "selected": "",
+      "start_utf16": 1,
+      "rectangles": [
+        {
+          "x": 37.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Water"
+    }
+  },
+  {
+    "step": "top",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Lake",
+        "role": "list item",
+        "enabled": true,
+        "focused": true,
+        "chosen": true
+      },
+      {
+        "label": "Lagoon",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "l",
+      "selected": "",
+      "start_utf16": 1,
+      "rectangles": [
+        {
+          "x": 37.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Lake"
+    }
+  },
+  {
+    "step": "wrap",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": true,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lake",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lagoon",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Larch",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Leeds",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lisbon",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lima",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "London",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "l",
+      "selected": "",
+      "start_utf16": 1,
+      "rectangles": [
+        {
+          "x": 37.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "All"
+    }
+  },
+  {
+    "step": "first",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lake",
+        "role": "list item",
+        "enabled": true,
+        "focused": true,
+        "chosen": true
+      },
+      {
+        "label": "Lagoon",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Larch",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Leeds",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lisbon",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lima",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "London",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "l",
+      "selected": "",
+      "start_utf16": 1,
+      "rectangles": [
+        {
+          "x": 37.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Lake"
+    }
+  },
+  {
+    "step": "second",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lake",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lagoon",
+        "role": "list item",
+        "enabled": true,
+        "focused": true,
+        "chosen": true
+      },
+      {
+        "label": "Larch",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Leeds",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lisbon",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lima",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "London",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "l",
+      "selected": "",
+      "start_utf16": 1,
+      "rectangles": [
+        {
+          "x": 37.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Lagoon"
+    }
+  },
+  {
+    "step": "third",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lake",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lagoon",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Larch",
+        "role": "list item",
+        "enabled": true,
+        "focused": true,
+        "chosen": true
+      },
+      {
+        "label": "Leeds",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lisbon",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lima",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "London",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "l",
+      "selected": "",
+      "start_utf16": 1,
+      "rectangles": [
+        {
+          "x": 37.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Larch"
+    }
+  },
+  {
+    "step": "fourth",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lake",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lagoon",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Larch",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Leeds",
+        "role": "list item",
+        "enabled": true,
+        "focused": true,
+        "chosen": true
+      },
+      {
+        "label": "Lisbon",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lima",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "London",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "l",
+      "selected": "",
+      "start_utf16": 1,
+      "rectangles": [
+        {
+          "x": 37.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Leeds"
+    }
+  },
+  {
+    "step": "fifth",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lake",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lagoon",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Larch",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Leeds",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lisbon",
+        "role": "list item",
+        "enabled": true,
+        "focused": true,
+        "chosen": true
+      },
+      {
+        "label": "Lima",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "London",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "l",
+      "selected": "",
+      "start_utf16": 1,
+      "rectangles": [
+        {
+          "x": 37.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Lisbon"
+    }
+  },
+  {
+    "step": "sixth",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lake",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lagoon",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Larch",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Leeds",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lisbon",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lima",
+        "role": "list item",
+        "enabled": true,
+        "focused": true,
+        "chosen": true
+      },
+      {
+        "label": "London",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "l",
+      "selected": "",
+      "start_utf16": 1,
+      "rectangles": [
+        {
+          "x": 37.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Lima"
+    }
+  },
+  {
+    "step": "seventh",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lake",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lagoon",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Larch",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Leeds",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lisbon",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lima",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "London",
+        "role": "list item",
+        "enabled": true,
+        "focused": true,
+        "chosen": true
+      }
+    ],
+    "editor": {
+      "value": "l",
+      "selected": "",
+      "start_utf16": 1,
+      "rectangles": [
+        {
+          "x": 37.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "London"
+    }
+  },
+  {
+    "step": "eighth",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Lake",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lagoon",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Larch",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Leeds",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lisbon",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lima",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "London",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lyon",
+        "role": "list item",
+        "enabled": true,
+        "focused": true,
+        "chosen": true
+      }
+    ],
+    "editor": {
+      "value": "l",
+      "selected": "",
+      "start_utf16": 1,
+      "rectangles": [
+        {
+          "x": 37.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Lyon"
+    }
+  },
+  {
+    "step": "last",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "Lyon",
+      "selected": "",
+      "start_utf16": 4,
+      "rectangles": [
+        {
+          "x": 61.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Find places"
+    }
+  },
+  {
+    "step": "reset",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      }
+    ],
+    "editor": {
+      "value": "",
+      "selected": "",
+      "start_utf16": 0,
+      "rectangles": [
+        {
+          "x": 34.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Adaptive toolbar"
+    }
+  },
+  {
+    "step": "reopen",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "",
+      "selected": "",
+      "start_utf16": 0,
+      "rectangles": [
+        {
+          "x": 34.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Find places"
+    }
+  },
+  {
+    "step": "water",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": true,
+        "chosen": true
+      }
+    ],
+    "editor": {
+      "value": "",
+      "selected": "",
+      "start_utf16": 0,
+      "rectangles": [
+        {
+          "x": 34.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Water"
+    }
+  },
+  {
+    "step": "filtered",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Lake",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lagoon",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "l",
+      "selected": "",
+      "start_utf16": 1,
+      "rectangles": [
+        {
+          "x": 37.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Find places"
+    }
+  },
+  {
+    "step": "pointer",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      }
+    ],
+    "editor": {
+      "value": "Lake",
+      "selected": "",
+      "start_utf16": 4,
+      "rectangles": [
+        {
+          "x": 59.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Find places"
+    }
+  },
+  {
+    "step": "act-all",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": true,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      },
+      {
+        "label": "Lake",
+        "role": "list item",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "Lake",
+      "selected": "",
+      "start_utf16": 4,
+      "rectangles": [
+        {
+          "x": 59.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "All"
+    }
+  },
+  {
+    "step": "act-lake",
+    "controls": [
+      {
+        "label": "Find places",
+        "role": "entry",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "button",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "All",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": true
+      },
+      {
+        "label": "Water",
+        "role": "radio button",
+        "enabled": true,
+        "focused": false,
+        "chosen": false
+      }
+    ],
+    "editor": {
+      "value": "Lake",
+      "selected": "",
+      "start_utf16": 4,
+      "rectangles": [
+        {
+          "x": 59.0,
+          "y": 9.0,
+          "w": 0.0,
+          "h": 19.0
+        }
+      ],
+      "focus": "Find places"
+    }
+  }
+]

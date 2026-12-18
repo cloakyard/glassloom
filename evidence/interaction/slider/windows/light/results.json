@@ -1,0 +1,21 @@
+{
+  "windows_dpi": 96,
+  "appearance": "light",
+  "states": {
+    "rest": 50,
+    "snap": 70,
+    "left": 65,
+    "restored": 50
+  },
+  "limits": [
+    0,
+    100,
+    5
+  ],
+  "track_ends_px": {
+    "rest": 169,
+    "snap": 219,
+    "left": 206,
+    "restored": 169
+  }
+}

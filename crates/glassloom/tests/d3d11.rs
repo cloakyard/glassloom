@@ -4,9 +4,14 @@
 
 #[path = "../../../ports/windows/renderer/glass_d3d11.rs"]
 mod glass_d3d11;
+#[path = "../../../patches/glass_region.rs"]
+mod glass_region;
+#[path = "../../../ports/windows/renderer/glass_shader.rs"]
+mod glass_shader;
 
 use anyhow::{Context, Result};
-use glass_d3d11::{GlassPass, Target};
+use glass_d3d11::{Draw, GlassPass, Target};
+use glass_region::Pass;
 use windows::Win32::{
     Foundation::HMODULE,
     Graphics::{Direct3D::*, Direct3D11::*, Dxgi::Common::*},
@@ -103,7 +108,7 @@ impl<'a> Canvas<'a> {
         let texture = target.context("Color texture")?;
         let staging = staging.context("Staging texture")?;
         let views = [view];
-        let pass = GlassPass::new(device, &texture)?;
+        let pass = GlassPass::new(device, &texture, glass_shader::bytecode()?)?;
         let viewport = [D3D11_VIEWPORT {
             Width: w as f32,
             Height: h as f32,
@@ -137,7 +142,17 @@ impl<'a> Canvas<'a> {
             self.context.OMSetRenderTargets(Some(&self.views), None);
         }
     }
-    fn draw(&self, clip: D3D11_VIEWPORT, params: &[f32; 24], opacity: f32) {
+    fn draw(&self, clip: D3D11_VIEWPORT, params: &[f32; 28], opacity: f32) {
+        let draws = [Draw {
+            viewport: clip,
+            params: *params,
+            opacity,
+        }];
+        for pass in glass_d3d11::plan([self.width, self.height], &draws) {
+            self.draw_pass(&draws, &pass).unwrap();
+        }
+    }
+    fn draw_pass(&self, draws: &[Draw], pass: &Pass) -> Result<()> {
         self.pass.draw(
             self.context,
             Target {
@@ -145,10 +160,9 @@ impl<'a> Canvas<'a> {
                 view: &self.views,
                 viewport: &self.viewport,
             },
-            clip,
-            params,
-            opacity,
-        );
+            draws,
+            pass,
+        )
     }
     fn read(&self) -> Result<Vec<u8>> {
         let row_size = self.width as usize * 4;
@@ -167,6 +181,16 @@ impl<'a> Canvas<'a> {
         }
         Ok(data)
     }
+}
+
+#[test]
+fn glass_bytecode_is_shared_across_passes() -> Result<()> {
+    let (vs, ps) = glass_shader::bytecode()?;
+    let (next_vs, next_ps) = glass_shader::bytecode()?;
+    assert!(vs.starts_with(b"DXBC") && ps.starts_with(b"DXBC"));
+    assert_ne!(vs, ps);
+    assert!(std::ptr::eq(vs, next_vs) && std::ptr::eq(ps, next_ps));
+    Ok(())
 }
 
 #[test]
@@ -199,8 +223,8 @@ fn check_target(
         })
         .collect();
 
-    let draw = |clip, strength: f32, opacity| {
-        let mut params = [0.; 24];
+    let draw = |clip, strength: f32, opacity, finish: [f32; 4]| {
+        let mut params = [0.; 28];
         let frost = if strength == 1. { 30. } else { 8. };
         params[..9].copy_from_slice(&[
             w as f32 / 2.,
@@ -214,10 +238,12 @@ fn check_target(
             strength,
         ]);
         params[15] = 1.;
+        params[21..25].copy_from_slice(&finish);
         canvas.draw(clip, &params, opacity);
     };
+    let neutral = [1.; 4];
     canvas.reset(&input);
-    draw(left, 0.5, 1.);
+    draw(left, 0.5, 1., neutral);
     let clipped = canvas.read()?;
     let mut changed = 0;
     for (i, (pixel, source)) in clipped
@@ -232,30 +258,83 @@ fn check_target(
         }
     }
     assert!(changed > 1000, "the lens must alter the stripe pattern");
+    // Confirm that WARP reads the saturation channel and
+    // applies it to the face without desaturating the clipped half.
     canvas.reset(&input);
-    draw(left, 0.5, 0.5);
+    draw(left, 0.5, 1., [1., 1., 1., 0.]);
+    let gray = canvas.read()?;
+    let inside = (h / 2 * w + w / 2 - 4) as usize * 4;
+    assert_eq!(gray[inside], gray[inside + 1]);
+    assert_eq!(gray[inside], gray[inside + 2]);
+    assert_ne!(gray[inside..inside + 3], clipped[inside..inside + 3]);
+    let outside = inside + 8 * 4;
+    assert_eq!(gray[outside..outside + 4], input[outside..outside + 4]);
+
+    canvas.reset(&input);
+    draw(left, 0.5, 0.5, neutral);
     for ((half, original), full) in canvas.read()?.iter().zip(&input).zip(&clipped) {
         assert!((2 * i32::from(*half) - i32::from(*original) - i32::from(*full)).abs() <= 3);
     }
     canvas.reset(&input);
-    draw(canvas.viewport[0], 1., 1.);
+    draw(canvas.viewport[0], 1., 1., neutral);
     let alone = canvas.read()?;
     canvas.reset(&input);
-    draw(left, 0.5, 1.);
-    draw(canvas.viewport[0], 1., 1.);
+    draw(left, 0.5, 1., neutral);
+    draw(canvas.viewport[0], 1., 1., neutral);
     let layered = canvas.read()?;
     assert!(alone != input, "frosted draw had no effect");
     assert!(
         layered.iter().zip(&alone).filter(|(a, b)| a != b).count() > 100,
         "second lens failed to sample the previous one"
     );
+    // Sample the independent group edge channels in the production
+    // uniform. The center of the left circle must remain unchanged.
+    let pair = |falloff, filtering, shadow, diffusion| -> Result<Vec<u8>> {
+        let mut params = [0.; 28];
+        params[..9].copy_from_slice(&[
+            w as f32 / 2.,
+            h as f32 / 2.,
+            48.,
+            22.,
+            22.,
+            1.,
+            45.,
+            8.,
+            0.5,
+        ]);
+        params[13..16].copy_from_slice(&[26., 32., 2.]);
+        params[21..25].copy_from_slice(&neutral);
+        params[20] = diffusion;
+        params[25..28].copy_from_slice(&[falloff, filtering, shadow]);
+        canvas.reset(&input);
+        canvas.draw(canvas.viewport[0], &params, 1.);
+        canvas.read()
+    };
+    let base = pair(0., 0., 0., 0.)?;
+    let center = (h / 2 * w + w / 2 - 26) as usize * 4;
+    for edited in [
+        pair(1., 0., 0., 0.)?,
+        pair(0., 1., 0., 0.)?,
+        pair(0., 0., 0., 1.)?,
+    ] {
+        assert_ne!(base, edited, "group edge uniform had no effect");
+        assert_eq!(base[center..center + 4], edited[center..center + 4]);
+    }
+    let shadow = pair(0., 0., 1., 0.)?;
+    // The shadow reaches below the circle without darkening its face or top.
+    let below = center + w as usize * 4 * 25;
+    let above = center - w as usize * 4 * 25;
+    assert_eq!(base[above..above + 4], shadow[above..above + 4]);
+    assert_eq!(base[center..center + 4], shadow[center..center + 4]);
+    assert!((below..below + 3).any(|i| shadow[i] < base[i]));
+    assert_eq!(shadow[below + 3], 255);
     Ok(())
 }
 
 /// Render the same full backdrop and 2× lens used by the Metal and SwiftUI study.
 /// Saving the crop is optional. Every run checks that Clear, Regular and Frosted draw.
 #[test]
-fn warp_renders_the_six_swiftui_tonal_fixtures() -> Result<()> {
+fn warp_renders_swiftui_contrast_and_focus_fixtures() -> Result<()> {
     use std::path::Path;
 
     let (device, context) = warp()?;
@@ -263,62 +342,383 @@ fn warp_renders_the_six_swiftui_tonal_fixtures() -> Result<()> {
     let output = std::env::var_os("GLASSLOOM_WARP_OUTPUT");
     for theme in ["light", "dark"] {
         let dark = theme == "dark";
-        let path = if dark {
+        let standard = if dark {
             root.join("dark")
         } else {
             root.clone()
         };
-        let backdrop = image::open(path.join("steps-backdrop.png"))?.into_rgba8();
-        let (width, height) = backdrop.dimensions();
-        assert_eq!((width, height), (1400, 794));
-        let canvas = Canvas::new(&device, &context, width, height)?;
-        let mut bgra = backdrop.into_raw();
-        for px in bgra.chunks_exact_mut(4) {
-            px.swap(0, 2);
-        }
-        for (style, strength, frost) in [
-            ("clear", 0., 0.45),
-            ("regular", 0.5, 8.),
-            ("frosted", 1., 30.),
+        let high = root.join("contrast/increased").join(theme);
+        for (state, source) in [
+            ("", standard.join("steps-backdrop.png")),
+            ("increased", high.join("steps-backdrop.png")),
+            ("inactive", high.join("backdrop.png")),
         ] {
-            let mut params = [0.; 24];
-            params[..10].copy_from_slice(&[
-                700.,
-                365.,
-                248.,
-                76.,
-                76.,
-                2.,
-                90.,
-                frost * 2.,
-                strength,
-                if dark { 1. } else { 0. },
-            ]);
-            params[15] = 1.;
-            canvas.reset(&bgra);
-            let clip = D3D11_VIEWPORT {
-                TopLeftX: 452.,
-                TopLeftY: 289.,
-                Width: 496.,
-                Height: 152.,
-                ..canvas.viewport[0]
-            };
-            canvas.draw(clip, &params, 1.);
-            let mut rgba = canvas.read()?;
-            assert!(rgba != bgra, "{theme} {style} did not render");
-            for px in rgba.chunks_exact_mut(4) {
+            let inactive = state == "inactive";
+            let backdrop = image::open(source)?.into_rgba8();
+            let (width, height) = backdrop.dimensions();
+            assert_eq!((width, height), (1400, 794));
+            let canvas = Canvas::new(&device, &context, width, height)?;
+            let mut bgra = backdrop.into_raw();
+            for px in bgra.chunks_exact_mut(4) {
                 px.swap(0, 2);
             }
-            if let Some(out) = &output {
-                let dir = Path::new(out).join(theme);
-                std::fs::create_dir_all(&dir)?;
-                let rendered = image::RgbaImage::from_raw(width, height, rgba)
-                    .context("Invalid WARP readback")?;
-                image::imageops::crop_imm(&rendered, 428, 269, 544, 192)
-                    .to_image()
-                    .save(dir.join(format!("{style}-hlsl.png")))?;
+            for (style, strength, frost, diffuse_frost) in [
+                ("clear", 0., 0.45, 18.),
+                ("regular", 0.5, 8., 12.),
+                ("frosted", 1., 30., 32.),
+            ] {
+                let mut params = [0.; 28];
+                params[..12].copy_from_slice(&[
+                    700.,
+                    365.,
+                    248.,
+                    76.,
+                    76.,
+                    2.,
+                    if inactive { 90. / (1. + strength) } else { 90. },
+                    2. * if inactive { diffuse_frost } else { frost },
+                    strength,
+                    if dark { 1. } else { 0. },
+                    if inactive { 1. } else { 0. },
+                    if state.is_empty() { 0. } else { 1. },
+                ]);
+                params[15] = 1.;
+                params[21..25].fill(1.);
+                canvas.reset(&bgra);
+                let clip = D3D11_VIEWPORT {
+                    TopLeftX: 452.,
+                    TopLeftY: 289.,
+                    Width: 496.,
+                    Height: 152.,
+                    ..canvas.viewport[0]
+                };
+                canvas.draw(clip, &params, 1.);
+                let mut rgba = canvas.read()?;
+                assert!(rgba != bgra, "{theme} {state} {style} did not render");
+                for px in rgba.chunks_exact_mut(4) {
+                    px.swap(0, 2);
+                }
+                if let Some(out) = &output {
+                    let dir = Path::new(out).join(state).join(theme);
+                    std::fs::create_dir_all(&dir)?;
+                    let rendered = image::RgbaImage::from_raw(width, height, rgba)
+                        .context("Invalid WARP readback")?;
+                    image::imageops::crop_imm(&rendered, 428, 269, 544, 192)
+                        .to_image()
+                        .save(dir.join(format!("{style}-hlsl.png")))?;
+                }
             }
         }
+    }
+    Ok(())
+}
+
+/// Move a neutral field by one point per draw under the same 92 × 28 pt
+/// button as the SwiftUI display recording. Reuse the pass across offsets
+/// so a stale mip chain or snapshot is visible on the next readback.
+#[test]
+fn warp_tracks_moving_button_backdrops() -> Result<()> {
+    use image::imageops::{FilterType, crop_imm, replace, resize};
+    use std::path::Path;
+
+    let (device, context) = warp()?;
+    let canvas = Canvas::new(&device, &context, 320, 160)?;
+    let clip = D3D11_VIEWPORT {
+        TopLeftX: 62.,
+        TopLeftY: 50.,
+        Width: 188.,
+        Height: 60.,
+        ..canvas.viewport[0]
+    };
+    let art = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../reference/groups");
+    let output = std::env::var_os("GLASSLOOM_WARP_OUTPUT");
+    for (name, last) in [("stripes", 384), ("camera", 48), ("brick", 48)] {
+        let src = image::open(art.join(format!("{name}.png")))?.into_luma8();
+        let scene = resize(
+            &src,
+            2 * src.width(),
+            2 * src.height(),
+            FilterType::Triangle,
+        );
+        for (theme, strength) in [("light", 0.35), ("dark", 0.5)] {
+            let mut params = [0.; 28];
+            // Start at (384, 384) in the full image to preserve all four mip origins.
+            let frost = 0.45 + (8. - 0.45) * (2. * strength);
+            params[..10].copy_from_slice(&[
+                156.,
+                80.,
+                92.,
+                28.,
+                28.,
+                2.,
+                90.,
+                2. * frost,
+                strength,
+                if theme == "dark" { 1. } else { 0. },
+            ]);
+            params[15] = 1.; // one member
+            params[19] = 2.; // standalone button
+            params[21..25].fill(1.);
+            let mut sheet = image::RgbImage::new(224 * 10, 80 * (last / 10 + 1));
+            for offset in 0..=last {
+                let region = crop_imm(&scene, 384 + offset * 2, 384, 320, 160).to_image();
+                let bgra = image::DynamicImage::ImageLuma8(region).into_rgba8();
+                canvas.reset(bgra.as_raw());
+                canvas.draw(clip, &params, 1.);
+                let mut rendered = canvas.read()?;
+                assert!(
+                    rendered.as_slice() != bgra.as_raw().as_slice(),
+                    "{name} {offset}"
+                );
+                for pixel in rendered.chunks_exact_mut(4) {
+                    pixel.swap(0, 2);
+                }
+                let rgba = image::RgbaImage::from_raw(320, 160, rendered)
+                    .context("Invalid button readback")?;
+                let tile =
+                    image::DynamicImage::ImageRgba8(crop_imm(&rgba, 44, 40, 224, 80).to_image())
+                        .into_rgb8();
+                replace(
+                    &mut sheet,
+                    &tile,
+                    i64::from(offset % 10 * 224),
+                    i64::from(offset / 10 * 80),
+                );
+            }
+            if let Some(out) = &output {
+                let dir = Path::new(out).join("motion").join(theme);
+                std::fs::create_dir_all(&dir)?;
+                sheet.save(dir.join(format!("{name}.png")))?;
+            }
+        }
+    }
+    Ok(())
+}
+
+// Compare the production snapshot/cache path to one full drawable copy per
+// draw. Both use the same shaders, viewports, blend weights and WARP device.
+fn circle(x: f32, y: f32, scale: f32) -> Draw {
+    let mut params = [0.; 28];
+    let r = 24. * scale;
+    params[..9].copy_from_slice(&[x, y, r, r, r, scale, 45. * scale, 8. * scale, 0.5]);
+    params[14] = -1.;
+    params[15] = 1.;
+    params[21..25].fill(1.);
+    let outer = r + scale.ceil();
+    Draw {
+        params,
+        opacity: 1.,
+        viewport: D3D11_VIEWPORT {
+            TopLeftX: (x - outer).floor(),
+            TopLeftY: (y - outer).floor(),
+            Width: (x + outer).ceil() - (x - outer).floor(),
+            Height: (y + outer).ceil() - (y - outer).floor(),
+            MaxDepth: 1.,
+            ..Default::default()
+        },
+    }
+}
+
+fn compare_draws(
+    control: &Canvas,
+    planned: &Canvas,
+    input: &[u8],
+    draws: &[Draw],
+    trials: usize,
+) -> Result<serde_json::Value> {
+    let (w, h) = (control.width, control.height);
+    let full: Vec<_> = (0..draws.len())
+        .map(|i| Pass {
+            copy: [0, 0, w, h],
+            mask: 1 << i,
+            needs_mips: true,
+        })
+        .collect();
+    let batches: Vec<_> = glass_d3d11::plan([w, h], draws).collect();
+    let pixels: u64 = batches
+        .iter()
+        .map(|p| u64::from(p.copy[2]) * u64::from(p.copy[3]))
+        .sum();
+    let full_pixels = u64::from(w) * u64::from(h) * draws.len() as u64;
+    assert!(pixels <= full_pixels);
+    let render = |canvas: &Canvas, passes: &[Pass]| -> Result<Vec<u8>> {
+        canvas.reset(input);
+        for pass in passes {
+            canvas.draw_pass(draws, pass)?;
+        }
+        canvas.read()
+    };
+    let reference = render(control, &full)?;
+    let actual = render(planned, &batches)?;
+    let mut max_error = 0;
+    let mut sum = 0_u64;
+    let mut visible = 0;
+    for ((a, b), src) in reference
+        .chunks_exact(4)
+        .zip(actual.chunks_exact(4))
+        .zip(input.chunks_exact(4))
+    {
+        if a != src {
+            visible += 1;
+        }
+        assert_eq!(a[3], b[3]);
+        for channel in 0..3 {
+            let delta = a[channel].abs_diff(b[channel]);
+            max_error = max_error.max(delta);
+            sum += u64::from(delta);
+        }
+    }
+    assert!(visible > 500);
+    let mean_error = sum as f64 / (3 * visible) as f64;
+    assert!(
+        max_error <= 4 && mean_error < 0.1,
+        "{w}x{h}: max={max_error} mean={mean_error}"
+    );
+    // Include upload, staging and readback in both wall clocks. Keep each
+    // cache warm and reverse the order every pair. No timing gate on CI.
+    let mut elapsed = [Vec::new(), Vec::new()];
+    for trial in 0..trials {
+        for index in [trial % 2, 1 - trial % 2] {
+            let start = std::time::Instant::now();
+            let result = if index == 0 {
+                render(control, &full)?
+            } else {
+                render(planned, &batches)?
+            };
+            elapsed[index].push(start.elapsed().as_micros() as u64);
+            let expected = if index == 0 { &reference } else { &actual };
+            assert!(&result == expected, "unstable WARP readback");
+        }
+    }
+    Ok(serde_json::json!({
+        "lenses":draws.len(), "copies":batches.len(), "full_pixels":full_pixels,
+        "copied_pixels":pixels, "max_error":max_error, "mean_error":mean_error,
+        "full_us":elapsed[0], "planned_us":elapsed[1],
+    }))
+}
+
+#[test]
+fn warp_refreshes_reused_mips_after_clear_frames() -> Result<()> {
+    let (device, context) = warp()?;
+    let (w, h) = (256, 192);
+    let control = Canvas::new(&device, &context, w, h)?;
+    let planned = Canvas::new(&device, &context, w, h)?;
+    // All passes occupy the same cache entry. Change the pattern every frame
+    // so sampling an old blurred image cannot reproduce the reference.
+    for (frame, strength) in [1., 0., 1., 0.].into_iter().enumerate() {
+        let input: Vec<u8> = (0..w * h)
+            .flat_map(|i| {
+                let value = ((i % w + 3 * (i / w) + frame as u32 * 41) % 256) as u8;
+                [value, 255 - value, value, 255]
+            })
+            .collect();
+        let mut draw = circle(128.5, 96.25, 2.);
+        draw.params[7] = if strength == 0. { 0.9 } else { 60. };
+        draw.params[8] = strength;
+        let pass = glass_d3d11::plan([w, h], &[draw]).next().unwrap();
+        assert_eq!(pass.copy, [0, 0, w, h]);
+        assert_eq!(pass.needs_mips, strength > 0.);
+        let result = compare_draws(&control, &planned, &input, &[draw], 0)?;
+        assert_eq!(result["max_error"], 0);
+    }
+    Ok(())
+}
+
+#[test]
+fn warp_matches_ordered_full_snapshots() -> Result<()> {
+    let (device, context) = warp()?;
+    let mut report = std::collections::BTreeMap::new();
+    for (w, h, scale) in [
+        (960, 540, 1.),
+        (1920, 1080, 2.),
+        (3840, 2160, 2.),
+        (960, 720, 1.5),
+        (959, 719, 1.5),
+    ] {
+        let control = Canvas::new(&device, &context, w, h)?;
+        let planned = Canvas::new(&device, &context, w, h)?;
+        // Different patterns in x and y expose an incorrect texture origin.
+        let input: Vec<u8> = (0..w * h)
+            .flat_map(|i| {
+                let (x, y) = (i % w, i / w);
+                [
+                    (x * 3 + y) as u8,
+                    (y * 5) as u8,
+                    if (x + 2 * y) / 15 % 2 == 0 { 230 } else { 18 },
+                    255,
+                ]
+            })
+            .collect();
+        if (w, h) == (1920, 1080) || (w, h) == (959, 719) {
+            let draws = [
+                (w as f32 / 2. + 0.5, h as f32 / 2. + 0.25),
+                (w as f32 - 32.5, h as f32 - 24.25),
+            ]
+            .map(|(x, y)| {
+                let mut draw = circle(x, y, scale);
+                draw.params[7] = 0.45 * scale;
+                draw.params[8] = 0.;
+                draw
+            });
+            assert!(glass_d3d11::plan([w, h], &draws).all(|pass| !pass.needs_mips));
+            let row = compare_draws(&control, &planned, &input, &draws, 2)?;
+            assert!(
+                row["copied_pixels"].as_u64().unwrap() * 5 < row["full_pixels"].as_u64().unwrap()
+            );
+            report.insert(format!("{w}x{h}-clear"), row);
+        }
+        if scale == 1.5 {
+            let mut clipped = circle(351.5, 271.25, scale);
+            clipped.viewport.Width *= 0.65;
+            clipped.opacity = 0.5;
+            let mut button = circle(373.5, 285., scale);
+            button.params[19] = 2.;
+            let mut group = circle(390., 244., scale);
+            group.params[2] = 78.;
+            group.params[13..16].copy_from_slice(&[42., 48., 2.]);
+            group.params[27] = 1.;
+            group.viewport.TopLeftX = 297.;
+            group.viewport.TopLeftY = 193.;
+            group.viewport.Width = 186.;
+            group.viewport.Height = 102.;
+            let mut thumb = circle(335., 288.5, scale);
+            thumb.params[6] = -7.875;
+            let mut stack = [clipped, group, button, thumb];
+            for order in ["forward", "reverse"] {
+                let row = compare_draws(&control, &planned, &input, &stack, 0)?;
+                assert_eq!(row["copies"], 4);
+                report.insert(format!("{w}x{h}-{order}"), row);
+                stack.reverse();
+            }
+            continue;
+        }
+        for count in [1, 8, 24] {
+            let cols = count.min(8);
+            let rows = count / cols;
+            let lenses: Vec<_> = (0..count)
+                .map(|i| {
+                    circle(
+                        w as f32 / 2. + ((i % cols) as f32 - (cols - 1) as f32 / 2.) * 56. * scale,
+                        h as f32 / 2. + ((i / cols) as f32 - (rows - 1) as f32 / 2.) * 84. * scale,
+                        scale,
+                    )
+                })
+                .collect();
+            let row = compare_draws(&control, &planned, &input, &lenses, 6)?;
+            assert_eq!(row["copies"], cols);
+            assert!(
+                row["copied_pixels"].as_u64().unwrap() * 5 < row["full_pixels"].as_u64().unwrap()
+            );
+            report.insert(format!("{w}x{h}-{count}"), row);
+        }
+    }
+    if let Some(path) = std::env::var_os("GLASSLOOM_WARP_OUTPUT") {
+        let root = std::path::PathBuf::from(path);
+        std::fs::create_dir_all(&root)?;
+        std::fs::write(
+            root.join("snapshots.json"),
+            serde_json::to_string_pretty(&report)? + "\n",
+        )?;
     }
     Ok(())
 }

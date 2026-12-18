@@ -1,0 +1,1132 @@
+[
+  {
+    "step": "start",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "middle",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "hard",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "hidden",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "soft",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "end",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "restored",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "select",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "selected",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "covered",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "inspect",
+    "controls": [
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "focused": false,
+        "value": 0.5
+      },
+      {
+        "name": "Opaque",
+        "role": "toggle button",
+        "focused": false
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": true
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Resize inspector",
+        "role": "separator",
+        "focused": false,
+        "width": 200.0,
+        "minimum": 164.0,
+        "maximum": 280.0,
+        "step": 8.0
+      }
+    ]
+  },
+  {
+    "step": "faint",
+    "controls": [
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "focused": true,
+        "value": 0.15000000000000002
+      },
+      {
+        "name": "Opaque",
+        "role": "toggle button",
+        "focused": false
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Resize inspector",
+        "role": "separator",
+        "focused": false,
+        "width": 200.0,
+        "minimum": 164.0,
+        "maximum": 280.0,
+        "step": 8.0
+      }
+    ]
+  },
+  {
+    "step": "dense",
+    "controls": [
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "focused": true,
+        "value": 0.8500000000000001
+      },
+      {
+        "name": "Opaque",
+        "role": "toggle button",
+        "focused": false
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Resize inspector",
+        "role": "separator",
+        "focused": false,
+        "width": 200.0,
+        "minimum": 164.0,
+        "maximum": 280.0,
+        "step": 8.0
+      }
+    ]
+  },
+  {
+    "step": "opaque",
+    "controls": [
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "focused": false,
+        "value": 0.8500000000000001
+      },
+      {
+        "name": "Opaque",
+        "role": "toggle button",
+        "focused": true
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Resize inspector",
+        "role": "separator",
+        "focused": false,
+        "width": 200.0,
+        "minimum": 164.0,
+        "maximum": 280.0,
+        "step": 8.0
+      }
+    ]
+  },
+  {
+    "step": "transparent",
+    "controls": [
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "focused": false,
+        "value": 0.8500000000000001
+      },
+      {
+        "name": "Opaque",
+        "role": "toggle button",
+        "focused": true
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Resize inspector",
+        "role": "separator",
+        "focused": false,
+        "width": 200.0,
+        "minimum": 164.0,
+        "maximum": 280.0,
+        "step": 8.0
+      }
+    ]
+  },
+  {
+    "step": "bounded",
+    "controls": [
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "focused": false,
+        "value": 0.8500000000000001
+      },
+      {
+        "name": "Opaque",
+        "role": "toggle button",
+        "focused": true
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Resize inspector",
+        "role": "separator",
+        "focused": false,
+        "width": 200.0,
+        "minimum": 164.0,
+        "maximum": 280.0,
+        "step": 8.0
+      }
+    ]
+  },
+  {
+    "step": "bare",
+    "controls": [
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "focused": false,
+        "value": 0.8500000000000001
+      },
+      {
+        "name": "Opaque",
+        "role": "toggle button",
+        "focused": true
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Resize inspector",
+        "role": "separator",
+        "focused": false,
+        "width": 200.0,
+        "minimum": 164.0,
+        "maximum": 280.0,
+        "step": 8.0
+      }
+    ]
+  },
+  {
+    "step": "fade",
+    "controls": [
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "focused": false,
+        "value": 0.8500000000000001
+      },
+      {
+        "name": "Opaque",
+        "role": "toggle button",
+        "focused": true
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Resize inspector",
+        "role": "separator",
+        "focused": false,
+        "width": 200.0,
+        "minimum": 164.0,
+        "maximum": 280.0,
+        "step": 8.0
+      }
+    ]
+  },
+  {
+    "step": "reset",
+    "controls": [
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "focused": true,
+        "value": 0.5
+      },
+      {
+        "name": "Opaque",
+        "role": "toggle button",
+        "focused": false
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Resize inspector",
+        "role": "separator",
+        "focused": false,
+        "width": 200.0,
+        "minimum": 164.0,
+        "maximum": 280.0,
+        "step": 8.0
+      }
+    ]
+  },
+  {
+    "step": "drag",
+    "controls": [
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "focused": false,
+        "value": 0.5
+      },
+      {
+        "name": "Opaque",
+        "role": "toggle button",
+        "focused": false
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Resize inspector",
+        "role": "separator",
+        "focused": true,
+        "width": 240.0006103515625,
+        "minimum": 164.0,
+        "maximum": 280.0,
+        "step": 8.0
+      }
+    ]
+  },
+  {
+    "step": "left",
+    "controls": [
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "focused": false,
+        "value": 0.5
+      },
+      {
+        "name": "Opaque",
+        "role": "toggle button",
+        "focused": false
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Resize inspector",
+        "role": "separator",
+        "focused": true,
+        "width": 248.0006103515625,
+        "minimum": 164.0,
+        "maximum": 280.0,
+        "step": 8.0
+      }
+    ]
+  },
+  {
+    "step": "right",
+    "controls": [
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "focused": false,
+        "value": 0.5
+      },
+      {
+        "name": "Opaque",
+        "role": "toggle button",
+        "focused": false
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Resize inspector",
+        "role": "separator",
+        "focused": true,
+        "width": 240.0006103515625,
+        "minimum": 164.0,
+        "maximum": 280.0,
+        "step": 8.0
+      }
+    ]
+  },
+  {
+    "step": "minimum",
+    "controls": [
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "focused": false,
+        "value": 0.5
+      },
+      {
+        "name": "Opaque",
+        "role": "toggle button",
+        "focused": false
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Resize inspector",
+        "role": "separator",
+        "focused": true,
+        "width": 164.0,
+        "minimum": 164.0,
+        "maximum": 280.0,
+        "step": 8.0
+      }
+    ]
+  },
+  {
+    "step": "maximum",
+    "controls": [
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "focused": false,
+        "value": 0.5
+      },
+      {
+        "name": "Opaque",
+        "role": "toggle button",
+        "focused": false
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Resize inspector",
+        "role": "separator",
+        "focused": true,
+        "width": 280.0,
+        "minimum": 164.0,
+        "maximum": 280.0,
+        "step": 8.0
+      }
+    ]
+  },
+  {
+    "step": "dismiss",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": true
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "reopen",
+    "controls": [
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "focused": false,
+        "value": 0.5
+      },
+      {
+        "name": "Opaque",
+        "role": "toggle button",
+        "focused": false
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": true
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Resize inspector",
+        "role": "separator",
+        "focused": false,
+        "width": 280.0,
+        "minimum": 164.0,
+        "maximum": 280.0,
+        "step": 8.0
+      }
+    ]
+  },
+  {
+    "step": "done",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": true
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "mirror",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": true
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "leading",
+    "controls": [
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "focused": false,
+        "value": 0.5
+      },
+      {
+        "name": "Opaque",
+        "role": "toggle button",
+        "focused": false
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": true
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Resize inspector",
+        "role": "separator",
+        "focused": false,
+        "width": 280.0,
+        "minimum": 164.0,
+        "maximum": 280.0,
+        "step": 8.0
+      }
+    ]
+  },
+  {
+    "step": "rtl-drag",
+    "controls": [
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "focused": false,
+        "value": 0.5
+      },
+      {
+        "name": "Opaque",
+        "role": "toggle button",
+        "focused": false
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Resize inspector",
+        "role": "separator",
+        "focused": true,
+        "width": 227.99920654296875,
+        "minimum": 164.0,
+        "maximum": 280.0,
+        "step": 8.0
+      }
+    ]
+  },
+  {
+    "step": "close",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": true
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "ltr",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": true
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "solid",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": true
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "clear",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": true
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "horizontal",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": true
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "across",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": true
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "far",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": true
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "back",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": true
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "vertical",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": true
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "lazy-wheel",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": true
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "lazy-return",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": true
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "eager-start",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": true
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "eager-wheel",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": true
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "eager-return",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": true
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "eager-across-start",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": true
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "eager-across-wheel",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": true
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "eager-across-return",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": true
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  }
+]

@@ -28,6 +28,7 @@ def frame(path, name):
 
 def linux(root, theme):
     receipts = {}
+    original = root.resolve() == Path(__file__).resolve().parents[1]/"evidence/interaction/menu/linux"/theme
     for scale in (1, 2):
         captures = []
         for backend in ("x11", "wayland"):
@@ -36,15 +37,23 @@ def linux(root, theme):
             assert opened["labels"] == ["Depth contours", "Currents", "Soundings", "Reset view"]
             assert opened["roles"] == ["menu item"]*4 and opened["status"] == "None / 0"
             assert opened["actions"] == [["click"], [], ["click"], ["click"]]
+            if not original:
+                assert opened["enabled"] == opened["sensitive"] == [True, False, True, True], path
             selected = read(path/"select.json")
             assert selected == {"closed": True, "status": "Soundings / 1"}
             frames = [frame(path, n) for n in ("rest", "opened", "selected")]
             assert all(im.shape == (340*scale, 360*scale, 3) for im in frames)
-            rest, panel, closed = [im[110*scale:216*scale, 136*scale:256*scale] for im in frames]
+            area = np.s_[110*scale:216*scale, 136*scale:256*scale]
+            rest, panel, closed = [im[area] for im in frames]
             assert np.array_equal(rest, closed) and np.max(abs(panel-rest)) > 70
             assert (panel[60*scale, 100*scale, 1] > 165) == (theme == "light")
             captures.append(frames)
             receipts[path.name] = dict(opened=opened, selected=selected)
+            for name, previous in (("rest", None), ("opened", rest), ("selected", panel)):
+                if (path/f"{name}-first.png").exists():
+                    first = frame(path, name+"-first")[area]
+                    assert not first.any() or np.array_equal(first, previous), (path, name, "unexpected early pixels")
+                    receipts[path.name].setdefault("early", {})[name] = "previous" if first.any() else "black"
         assert np.array_equal(*captures), ("Compositor pixels differ", scale)
     return dict(appearance=theme, receipts=receipts)
 

@@ -1,0 +1,162 @@
+--- a/src/platform/windows.rs
++++ b/src/platform/windows.rs
+@@ -11,6 +11,8 @@
+ mod keyboard;
+ mod platform;
+ mod system_settings;
++mod touch;
++mod touch_input;
+ mod util;
+ mod vsync;
+ mod window;
+--- a/src/platform/windows/window.rs
++++ b/src/platform/windows/window.rs
+@@ -68,6 +68,7 @@
+     pub(super) this: Weak<Self>,
+     drop_target_helper: IDropTargetHelper,
+     pub(crate) state: RefCell<WindowsWindowState>,
++    pub(super) touch: super::touch::Contacts,
+     pub(crate) system_settings: RefCell<WindowsSystemSettings>,
+     pub(crate) handle: AnyWindowHandle,
+     pub(crate) hide_title_bar: bool,
+@@ -225,6 +226,7 @@
+             hwnd,
+             this: this.clone(),
+             drop_target_helper: context.drop_target_helper.clone(),
++            touch: Default::default(),
+             state,
+             handle: context.handle,
+             hide_title_bar: context.hide_title_bar,
+--- a/src/platform/windows/events.rs
++++ b/src/platform/windows/events.rs
+@@ -38,6 +38,9 @@
+         wparam: WPARAM,
+         lparam: LPARAM,
+     ) -> LRESULT {
++        if self.handle_touch_message(handle, msg, wparam) {
++            return LRESULT(0);
++        }
+         let handled = match msg {
+             WM_ACTIVATE => self.handle_activate_msg(wparam),
+             WM_CREATE => self.handle_create_msg(handle),
+--- a/src/interactive.rs
++++ b/src/interactive.rs
+@@ -86,7 +86,33 @@
+     Moved,
+     /// The touch phase has ended
+     Ended,
+-}
++    /// The gesture was interrupted. Discard any uncommitted edit.
++    #[cfg(target_os = "windows")]
++    Cancelled,
++}
++
++/// A direct touch drag, offered to controls before falling back to scrolling.
++#[cfg(target_os = "windows")]
++#[derive(Clone, Debug)]
++pub struct TouchDragEvent {
++    /// The current stage of this gesture.
++    pub phase: TouchPhase,
++    /// Where the contact began in logical window coordinates.
++    pub start_position: Point<Pixels>,
++    /// Where the contact is now, including on release.
++    pub position: Point<Pixels>,
++}
++
++#[cfg(target_os = "windows")]
++impl Sealed for TouchDragEvent {}
++#[cfg(target_os = "windows")]
++impl InputEvent for TouchDragEvent {
++    fn to_platform_input(self) -> PlatformInput {
++        PlatformInput::TouchDrag(self)
++    }
++}
++#[cfg(target_os = "windows")]
++impl MouseEvent for TouchDragEvent {}
+
+ /// A mouse down event from the platform
+ #[derive(Clone, Debug, Default)]
+@@ -561,6 +587,9 @@
+     MouseExited(MouseExitEvent),
+     /// The scroll wheel was used.
+     ScrollWheel(ScrollWheelEvent),
++    /// A touchscreen drag was offered, updated, released or cancelled.
++    #[cfg(target_os = "windows")]
++    TouchDrag(TouchDragEvent),
+     /// Files were dragged and dropped onto the window.
+     FileDrop(FileDropEvent),
+ }
+@@ -576,6 +605,8 @@
+             PlatformInput::MouseMove(event) => Some(event),
+             PlatformInput::MouseExited(event) => Some(event),
+             PlatformInput::ScrollWheel(event) => Some(event),
++            #[cfg(target_os = "windows")]
++            PlatformInput::TouchDrag(event) => Some(event),
+             PlatformInput::FileDrop(event) => Some(event),
+         }
+     }
+@@ -590,6 +621,8 @@
+             PlatformInput::MouseMove(_) => None,
+             PlatformInput::MouseExited(_) => None,
+             PlatformInput::ScrollWheel(_) => None,
++            #[cfg(target_os = "windows")]
++            PlatformInput::TouchDrag(_) => None,
+             PlatformInput::FileDrop(_) => None,
+         }
+     }
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -566,6 +566,13 @@
+     /// container.
+     pub fn is_hovered(&self, window: &Window) -> bool {
+         self.id.is_hovered(window)
++    }
++
++    /// Hit-test a touch origin with clipping and occlusion, independently of the mouse.
++    #[cfg(target_os = "windows")]
++    pub fn is_hovered_at(&self, position: Point<Pixels>, window: &Window) -> bool {
++        let hit = window.rendered_frame.hit_test(position);
++        hit.ids.iter().take(hit.hover_hitbox_count).any(|id| *id == self.id)
+     }
+
+     /// Checks if the hitbox contains the mouse and should handle scroll events. Typically this
+@@ -1944,6 +1951,20 @@
+         self.text_style().line_height_in_pixels(self.rem_size())
+     }
+
++    /// Claim the first movement along the control's axis before a scroll starts.
++    #[cfg(target_os = "windows")]
++    pub fn claim_touch_drag_along(&mut self, drag: &crate::TouchDragEvent, axis: crate::Axis) -> bool {
++        let delta = drag.position - drag.start_position;
++        let horizontal = delta.x.abs() > delta.y.abs();
++        if matches!(drag.phase, crate::TouchPhase::Started)
++            && horizontal == (axis == crate::Axis::Horizontal)
++        {
++            self.prevent_default();
++            return true;
++        }
++        false
++    }
++
+     /// Call to prevent the default action of an event. Currently only used to prevent
+     /// parent elements from becoming focused on mouse down.
+     pub fn prevent_default(&mut self) {
+@@ -4114,6 +4135,8 @@
+                     PlatformInput::FileDrop(FileDropEvent::Exited)
+                 }
+             },
++            #[cfg(target_os = "windows")]
++            PlatformInput::TouchDrag(_) => event,
+             PlatformInput::KeyDown(_) | PlatformInput::KeyUp(_) => event,
+         };
+
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -719,6 +719,7 @@
+     "Win32_UI_Controls",
+     "Win32_UI_HiDpi",
+     "Win32_UI_Input_Ime",
++    "Win32_UI_Input_Pointer",
+     "Win32_UI_Input_KeyboardAndMouse",
+     "Win32_UI_Shell",
+     "Win32_UI_Shell_Common",

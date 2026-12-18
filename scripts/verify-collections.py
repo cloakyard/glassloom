@@ -130,12 +130,31 @@ def linux(root, theme, reference=REFERENCE):
     return report
 
 
+def web(root):
+    scores = {}
+    for theme in ("light", "dark"):
+        native = mac(REFERENCE, theme)["swiftui"]
+        for scale in (1, 2):
+            key = f"{theme}-{scale}"
+            folder = root/key
+            trial = inspect(folder, scale, theme)
+            check_pixels(read(folder/"wheel.png", scale), expected("wheel")[0], theme, scale)
+            assert np.array_equal(read(folder/"initial.png", scale), read(folder/"reverse.png", scale)), key
+            scores[key] = dict(**compare(native, trial), mounted_by_stage=trial["distinct_builds_by_stage"],
+                               grid_wheel_px=48, unchanged_stacks=True, reverse_restored=True)
+    return scores
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--linux", choices=("light", "dark"))
+    parser.add_argument("--web", action="store_true")
     parser.add_argument("--check-recorded", action="store_true")
     args = parser.parse_args()
+    if args.web:
+        print(json.dumps(web(args.root)))
+        raise SystemExit
     report = linux(args.root, args.linux) if args.linux else {t: mac(args.root, t) for t in ("light", "dark")}
     path = args.root/"results.json"
     if args.check_recorded:

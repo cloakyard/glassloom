@@ -4,7 +4,7 @@ import Icon from "../components/Icon.astro";
 import { sources } from "../source";
 import catalog from "../../../docs/swiftui-components.json";
 
-const platforms = ["macOS", "Linux", "Windows"] as const;
+const platforms = ["macOS", "Linux", "Windows", "Web"] as const;
 const priorities = ["Must have", "Good to have", "Post-1.0"] as const;
 type Coverage = { status: string; evidence: string };
 type Item = { name: string; check: string; topic?: string; rust?: string; priority?: string } & Partial<Record<typeof platforms[number], Coverage>>;
@@ -48,8 +48,13 @@ const headings = [{slug: "coverage", text: "Coverage"}, {slug: "release-prioriti
   <section aria-labelledby="coverage">
     <h2 id="coverage" tabindex="-1">Coverage</h2>
     <p><strong>{partial} partial · {targets.length-partial-verified} planned · {verified} verified</strong></p>
-    <p>We track {targets.length} desktop targets separately from the <a href="/roadmap/">release roadmap</a>. Full parity requires visual, motion, input, focus and accessibility checks on macOS, Linux and Windows.</p>
-    <p id="pair-summary"><strong>{open} of {pairs} component–platform pairs still need verification.</strong> {pairs - missing} have evidence ({((pairs - missing) * 100 / pairs).toFixed(1)}%). The other {missing} have no recorded comparison.</p>
+    <p>We track {targets.length} component targets separately from the <a href="/roadmap/">release roadmap</a>. Full parity requires visual, motion, input, focus and accessibility checks on macOS, Linux, Windows and <a href="/roadmap/#web">Web</a>. Each browser implementation counts once across engines.</p>
+    <p id="pair-summary">
+      <strong>{open} of {pairs} component–platform pairs still need verification.</strong>
+      {pairs - missing} have evidence ({((pairs - missing) * 100 / pairs).toFixed(1)}%),
+      including {open - missing} partial and {pairs - open} verified comparisons.
+      {missing > 0 && `${missing} have no recorded comparison.`}
+    </p>
     <div class="table-scroll" role="region" aria-label="Verification by platform" tabindex="0">
       <table id="platform-coverage">
         <thead><tr><th scope="col">Platform</th><th scope="col">Verified</th><th scope="col">Partial</th><th scope="col">Planned</th><th scope="col">Still to verify</th></tr></thead>
@@ -58,7 +63,7 @@ const headings = [{slug: "coverage", text: "Coverage"}, {slug: "release-prioriti
         </tr>)}</tbody>
       </table>
     </div>
-    <p>Partial results stay open. Linux comparisons currently use software Vulkan. Each row counts one check per component, regardless of the engineering time needed.</p>
+    <p>Partial results stay open. Linux comparisons currently use software Vulkan. The <a href="/showcase/web/">Web prototype</a> tries WebGPU, then WebGL 2, with an opaque fallback. Each row counts one check per component, regardless of the engineering time needed.</p>
     <p>Styles are grouped by control. The {references} additional references cover specialized Apple experiences, legacy APIs and companion frameworks.</p>
   </section>
   <section aria-labelledby="release-priorities">

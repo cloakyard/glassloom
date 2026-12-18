@@ -1,0 +1,229 @@
+import {touchActivation} from "./contact.mjs";
+
+// Compose menus without mutating the host's original groups.
+export function placeCommandGroup(groups, anchor, position, group) {
+  const index = groups.findIndex(item => item.id === anchor);
+  if (index < 0 || !["before","after","replace"].includes(position)) throw new RangeError("Invalid command placement");
+  const result = [...groups];
+  result.splice(index + Number(position === "after"), Number(position === "replace"), group);
+  if (new Set(result.map(item => item.id)).size !== result.length) throw new Error("Duplicate command group");
+  return result;
+}
+
+// One private clipboard per command set. The target supplies a text model
+// and mounted editor, so selection and history follow the focused field.
+export function textEditingCommands() {
+  let clipboard = "";
+  const selected = model => model.selection.start !== model.selection.end;
+  function copy(model) {
+    const {start,end} = model.selection;
+    clipboard = model.text.slice(start,end);
+  }
+  function command(id, label, shortcut, available, action) {
+    return {id, label, shortcut,
+      enabled: target => !!target?.model && available(target.model),
+      run: target => target.editor.run(action)};
+  }
+  return [
+    {id:"history", items:[
+      command("undo","Undo","Ctrl+Z", m => m.canUndo, m => m.undo()),
+      command("redo","Redo","Ctrl+Shift+Z", m => m.canRedo, m => m.redo()),
+    ]},
+    {id:"selection", items:[
+      command("cut","Cut","Ctrl+X", selected, m => { copy(m); m.replace(""); }),
+      command("copy","Copy","Ctrl+C", selected, copy),
+      command("paste","Paste","Ctrl+V", () => true, m => { if (clipboard) m.replace(clipboard); }),
+      command("select","Select All","Ctrl+A", m => !!m.text, m => m.select(0,m.text.length)),
+    ]},
+  ];
+}
+
+function chord(event) {
+  return [event.ctrlKey && "Ctrl", event.metaKey && "Meta", event.altKey && "Alt",
+    event.shiftKey && "Shift", event.key.toUpperCase()].filter(Boolean).join("+");
+}
+
+let sequence = 0;
+// Scope all shortcuts, validation and focus restoration to one application.
+// Menu buttons and keyboard equivalents invoke the very same command.
+export function mountCommands(root, {bar, menus, context = () => null,
+  apple = /Mac|iPad|iPhone/.test(navigator.platform)}) {
+  const commands = new Map(), keys = new Map(), bindings = new Map();
+  for (const menu of menus) {
+    const groups = new Set();
+    for (const group of menu.groups) {
+      if (groups.has(group.id)) throw new Error("Duplicate command group");
+      groups.add(group.id);
+      for (const item of group.items) {
+        if (!item.id || commands.has(item.id) || typeof item.run !== "function") {
+          throw new Error("Invalid or duplicate command");
+        }
+        const key = apple ? item.apple ?? item.shortcut?.replace("Ctrl+", "Meta+") : item.shortcut;
+        if (key) {
+          if (keys.has(key)) throw new Error("Duplicate keyboard equivalent");
+          keys.set(key, item.id);
+          bindings.set(item.id, key);
+        }
+        commands.set(item.id, item);
+      }
+    }
+  }
+
+  const events = new AbortController();
+  const listen = (node, name, handler, capture = false) =>
+    node.addEventListener(name, handler, {signal:events.signal, capture});
+  const popup = document.createElement("div");
+  popup.className = "gl-command-popup";
+  popup.setAttribute("popover", "manual");
+  popup.setAttribute("role", "menu");
+  popup.tabIndex = -1;
+  popup.id = "gl-commands-" + ++sequence;
+  root.append(popup);
+  let trigger = null, owner = null, target, prefix = "", typed = 0;
+  const buttons = [];
+  function enabled(id) {
+    const command = commands.get(id);
+    return !!command && (!command.enabled || command.enabled(trigger ? target : context()));
+  }
+  function close(restore = true) {
+    if (!trigger) return;
+    const opener = trigger;
+    trigger = null;
+    opener.setAttribute("aria-expanded", "false");
+    popup.hidePopover();
+    popup.replaceChildren();
+    if (restore) (owner?.isConnected && owner.getClientRects().length ? owner : opener).focus({preventScroll:true});
+    target = owner = null;
+    prefix = "";
+  }
+  function invoke(id) {
+    if (events.signal.aborted || !enabled(id)) return false;
+    const value = trigger ? target : context();
+    close();
+    commands.get(id).run(value);
+    return true;
+  }
+  function position() {
+    if (!trigger) return;
+    const box = trigger.getBoundingClientRect();
+    const top = box.bottom + 5;
+    const x = getComputedStyle(bar).direction === "rtl" ? box.right - popup.offsetWidth : box.left;
+    popup.style.left = Math.max(6,Math.min(innerWidth-popup.offsetWidth-6,x)) + "px";
+    popup.style.top = Math.max(6,top + popup.offsetHeight <= innerHeight ? top :
+      Math.min(box.top-popup.offsetHeight-5,innerHeight-popup.offsetHeight-6)) + "px";
+  }
+  function open(i, touch = false) {
+    const menu = menus[i], button = buttons[i];
+    if (menu.active && !menu.active()) return;
+    if (trigger === button) return close();
+    if (trigger) close();
+    target = context();
+    owner = target?.element ?? (root.contains(document.activeElement) ? document.activeElement : button);
+    trigger = button;
+    button.setAttribute("aria-expanded", "true");
+    popup.setAttribute("aria-label", menu.label);
+    for (const group of menu.groups) {
+      if (!group.items.length) continue;
+      if (popup.childElementCount) {
+        const rule = document.createElement("hr");
+        rule.setAttribute("role", "separator");
+        popup.append(rule);
+      }
+      for (const item of group.items) {
+        const entry = document.createElement("button");
+        entry.type = "button";
+        entry.tabIndex = -1;
+        entry.setAttribute("role","menuitem");
+        entry.setAttribute("aria-label",item.label);
+        entry.textContent = item.label;
+        entry.disabled = !enabled(item.id);
+        const binding = bindings.get(item.id);
+        if (binding) {
+          entry.setAttribute("aria-keyshortcuts", binding.replace("Ctrl+", "Control+"));
+          const hint = document.createElement("kbd");
+          hint.textContent = binding.replace("Meta+", "⌘").replace("Alt+","⌥").replace("Shift+","⇧");
+          entry.append(hint);
+        }
+        entry.onclick = () => invoke(item.id);
+        popup.append(entry);
+      }
+    }
+    popup.toggleAttribute("data-touch",touch);
+    popup.showPopover();
+    position();
+    popup.focus({preventScroll:true});
+  }
+  for (const [index, menu] of menus.entries()) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = menu.label;
+    button.setAttribute("aria-controls", popup.id);
+    button.setAttribute("aria-haspopup", "menu");
+    button.setAttribute("aria-expanded", "false");
+    // Keep the editing target while a pointer moves to the menu bar.
+    button.onmousedown = e => e.preventDefault();
+    const touched = touchActivation(button, events.signal);
+    button.onclick = event => open(index,touched(event));
+    button.onkeydown = e => {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        open(index);
+        popup.querySelector("button:enabled")?.focus();
+      }
+    };
+    buttons.push(button);
+    bar.append(button);
+  }
+  listen(root, "keydown", event => {
+    if (event.isComposing || event.defaultPrevented) return;
+    const id = keys.get(chord(event));
+    if (id) {
+      if (!enabled(id)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (!event.repeat) invoke(id);
+      return;
+    }
+    if (!trigger || event.ctrlKey || event.metaKey || event.altKey) return;
+    const items = [...popup.querySelectorAll("button:enabled")];
+    const i = items.indexOf(document.activeElement);
+    const step = event.key === "ArrowLeft" ? -1 : 1;
+    const dir = getComputedStyle(bar).direction === "rtl" ? -step : step;
+    let next;
+    switch (event.key) {
+      case "Escape": close(); break;
+      case "Tab": close(); return;
+      case "ArrowLeft": case "ArrowRight":
+        open((buttons.indexOf(trigger) + dir + buttons.length) % buttons.length); break;
+      case "Home": next = items[0]; break;
+      case "End": next = items.at(-1); break;
+      case "ArrowDown": next = items[i+1] ?? items[0]; break;
+      case "ArrowUp": next = i <= 0 ? items.at(-1) : items[i-1]; break;
+      default: {
+        if (event.key.length !== 1 || event.key === " ") return;
+        const key = event.key.toLocaleLowerCase();
+        prefix = event.timeStamp - typed > 700 || prefix === key ? key : prefix + key;
+        typed = event.timeStamp;
+        next = [...items.slice(i+1), ...items.slice(0,i+1)]
+          .find(item => item.getAttribute("aria-label").toLocaleLowerCase().startsWith(prefix));
+      }
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    next?.focus();
+  }, true);
+  function outside(event) {
+    if (!popup.contains(event.target) && !bar.contains(event.target)) close(false);
+  }
+  listen(document,"pointerdown",outside,true);
+  listen(document,"focusin",outside,true);
+  listen(window,"resize",position);
+  listen(window,"scroll",position,true);
+  return {invoke, enabled, close, triggers:buttons, shortcut: id => bindings.get(id),
+    destroy() {
+      close(false);
+      events.abort();
+      popup.remove();
+      for (const button of buttons) button.remove();
+    }};
+}

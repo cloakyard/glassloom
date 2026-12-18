@@ -1,0 +1,58 @@
+{
+  "light": {
+    "text": {
+      "steps": 127,
+      "adjacent": 126,
+      "face": 2.856,
+      "face_change": 2.395,
+      "rim": 8.257,
+      "rim_change": 2.954,
+      "highlight": 4.668,
+      "highlight_change": 3.294,
+      "shadow": 0.4,
+      "shadow_change": 0.09,
+      "previous": 6.228
+    },
+    "photo": {
+      "steps": 126,
+      "adjacent": 124,
+      "face": 5.782,
+      "face_change": 2.956,
+      "rim": 9.333,
+      "rim_change": 3.14,
+      "highlight": 11.103,
+      "highlight_change": 3.475,
+      "shadow": 0.263,
+      "shadow_change": 0.375,
+      "previous": 8.594
+    }
+  },
+  "dark": {
+    "text": {
+      "steps": 125,
+      "adjacent": 122,
+      "face": 4.036,
+      "face_change": 3.343,
+      "rim": 6.685,
+      "rim_change": 3.822,
+      "highlight": 9.022,
+      "highlight_change": 5.585,
+      "shadow": 0.32,
+      "shadow_change": 0.085,
+      "previous": 8.58
+    },
+    "photo": {
+      "steps": 128,
+      "adjacent": 128,
+      "face": 7.555,
+      "face_change": 3.573,
+      "rim": 8.203,
+      "rim_change": 3.116,
+      "highlight": 10.584,
+      "highlight_change": 4.316,
+      "shadow": 0.263,
+      "shadow_change": 0.375,
+      "previous": 9.47
+    }
+  }
+}

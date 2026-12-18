@@ -1,0 +1,246 @@
+{
+  "light": {
+    "texture": {
+      "bend_mae_pt": 0.288,
+      "bend_max_pt": 2.118,
+      "layout_mae_pt": [
+        0.37,
+        0.275,
+        0.293,
+        0.215
+      ],
+      "outer_2pt": {
+        "mae_pt": 0.698,
+        "max_pt": 2.118,
+        "layout_mae_pt": [
+          0.695,
+          0.722,
+          0.889,
+          0.486
+        ]
+      },
+      "w16": {
+        "face": {
+          "rgb_mae": 5.993,
+          "change_mae": 2.478
+        },
+        "rim": {
+          "rgb_mae": 8.47,
+          "change_mae": 3.725
+        }
+      },
+      "w10": {
+        "face": {
+          "rgb_mae": 6.38,
+          "change_mae": 8.622
+        },
+        "rim": {
+          "rgb_mae": 8.435,
+          "change_mae": 9.07
+        }
+      },
+      "w20": {
+        "face": {
+          "rgb_mae": 5.753,
+          "change_mae": 4.237
+        },
+        "rim": {
+          "rgb_mae": 9.942,
+          "change_mae": 10.402
+        }
+      },
+      "color": {
+        "face": {
+          "rgb_mae": 9.49,
+          "change_mae": 8.04
+        },
+        "rim": {
+          "rgb_mae": 10.922,
+          "change_mae": 6.891
+        }
+      }
+    },
+    "texture-vertical": {
+      "bend_mae_pt": 0.296,
+      "bend_max_pt": 2.373,
+      "layout_mae_pt": [
+        0.373,
+        0.283,
+        0.293,
+        0.237
+      ],
+      "outer_2pt": {
+        "mae_pt": 0.743,
+        "max_pt": 2.373,
+        "layout_mae_pt": [
+          0.748,
+          0.739,
+          0.895,
+          0.589
+        ]
+      },
+      "w16": {
+        "face": {
+          "rgb_mae": 5.855,
+          "change_mae": 2.446
+        },
+        "rim": {
+          "rgb_mae": 8.592,
+          "change_mae": 3.7
+        }
+      },
+      "w10": {
+        "face": {
+          "rgb_mae": 6.244,
+          "change_mae": 8.571
+        },
+        "rim": {
+          "rgb_mae": 8.539,
+          "change_mae": 9.287
+        }
+      },
+      "w20": {
+        "face": {
+          "rgb_mae": 5.576,
+          "change_mae": 4.423
+        },
+        "rim": {
+          "rgb_mae": 9.894,
+          "change_mae": 10.415
+        }
+      },
+      "color": {
+        "face": {
+          "rgb_mae": 9.334,
+          "change_mae": 8.019
+        },
+        "rim": {
+          "rgb_mae": 10.523,
+          "change_mae": 6.899
+        }
+      }
+    }
+  },
+  "dark": {
+    "texture": {
+      "bend_mae_pt": 0.236,
+      "bend_max_pt": 2.034,
+      "layout_mae_pt": [
+        0.227,
+        0.246,
+        0.224,
+        0.248
+      ],
+      "outer_2pt": {
+        "mae_pt": 0.685,
+        "max_pt": 2.034,
+        "layout_mae_pt": [
+          0.62,
+          0.802,
+          0.769,
+          0.549
+        ]
+      },
+      "w16": {
+        "face": {
+          "rgb_mae": 4.778,
+          "change_mae": 2.026
+        },
+        "rim": {
+          "rgb_mae": 7.818,
+          "change_mae": 3.948
+        }
+      },
+      "w10": {
+        "face": {
+          "rgb_mae": 5.946,
+          "change_mae": 6.223
+        },
+        "rim": {
+          "rgb_mae": 7.87,
+          "change_mae": 8.939
+        }
+      },
+      "w20": {
+        "face": {
+          "rgb_mae": 4.708,
+          "change_mae": 3.626
+        },
+        "rim": {
+          "rgb_mae": 8.919,
+          "change_mae": 10.229
+        }
+      },
+      "color": {
+        "face": {
+          "rgb_mae": 9.033,
+          "change_mae": 6.745
+        },
+        "rim": {
+          "rgb_mae": 11.356,
+          "change_mae": 7.092
+        }
+      }
+    },
+    "texture-vertical": {
+      "bend_mae_pt": 0.233,
+      "bend_max_pt": 1.996,
+      "layout_mae_pt": [
+        0.232,
+        0.241,
+        0.218,
+        0.242
+      ],
+      "outer_2pt": {
+        "mae_pt": 0.679,
+        "max_pt": 1.996,
+        "layout_mae_pt": [
+          0.636,
+          0.784,
+          0.755,
+          0.541
+        ]
+      },
+      "w16": {
+        "face": {
+          "rgb_mae": 4.816,
+          "change_mae": 2.028
+        },
+        "rim": {
+          "rgb_mae": 7.984,
+          "change_mae": 4.041
+        }
+      },
+      "w10": {
+        "face": {
+          "rgb_mae": 5.928,
+          "change_mae": 6.224
+        },
+        "rim": {
+          "rgb_mae": 8.192,
+          "change_mae": 9.255
+        }
+      },
+      "w20": {
+        "face": {
+          "rgb_mae": 4.713,
+          "change_mae": 3.535
+        },
+        "rim": {
+          "rgb_mae": 9.073,
+          "change_mae": 10.28
+        }
+      },
+      "color": {
+        "face": {
+          "rgb_mae": 8.956,
+          "change_mae": 6.741
+        },
+        "rim": {
+          "rgb_mae": 11.449,
+          "change_mae": 7.155
+        }
+      }
+    }
+  }
+}

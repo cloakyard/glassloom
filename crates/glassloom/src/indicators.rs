@@ -1,8 +1,8 @@
 //! Read-only progress and capacity indicators. Values are supplied by the host.
 use crate::{
+    GlassValueRange,
     activity::{self, Activity},
     progress_timer::{Timer, Wake},
-    slider_control::Scale,
 };
 use gpui::{
     App, Bounds, ElementId, Hsla, PathBuilder, Pixels, SharedString, Window, WindowAppearance,
@@ -94,7 +94,7 @@ impl GlassGauge {
     pub fn new(
         id: impl Into<ElementId>,
         label: impl Into<SharedString>,
-        range: RangeInclusive<f64>,
+        range: impl Into<GlassValueRange>,
         value: f64,
     ) -> Self {
         Self(Indicator::new(id.into(), label.into(), range, value, true))
@@ -123,7 +123,7 @@ impl RenderOnce for GlassGauge {
 struct Indicator {
     id: ElementId,
     label: SharedString,
-    scale: Scale,
+    scale: GlassValueRange,
     value: f64,
     gauge: bool,
     circular: bool,
@@ -135,11 +135,11 @@ impl Indicator {
     fn new(
         id: ElementId,
         label: SharedString,
-        range: RangeInclusive<f64>,
+        range: impl Into<GlassValueRange>,
         value: f64,
         gauge: bool,
     ) -> Self {
-        let scale = Scale::for_control(range, "gauge");
+        let scale = range.into();
         Self {
             id,
             label,
@@ -201,6 +201,9 @@ impl Indicator {
                 el.aria_min_numeric_value(scale.min)
                     .aria_max_numeric_value(scale.max)
                     .aria_numeric_value(value)
+                    .when_some(scale.step_size(), |el, step| {
+                        el.aria_numeric_value_step(step)
+                    })
             });
         #[cfg(target_os = "windows")]
         let control = {
@@ -216,6 +219,9 @@ impl Indicator {
                 node.set_min_numeric_value(scale.min);
                 node.set_max_numeric_value(scale.max);
                 node.set_numeric_value(value);
+                if let Some(step) = scale.step_size() {
+                    node.set_numeric_value_step(step);
+                }
             }
             control.relative().child(windows_access::control(
                 None,
@@ -447,7 +453,7 @@ mod access {
             &self,
             name: &str,
             bounds: Bounds<Pixels>,
-            scale: Scale,
+            scale: GlassValueRange,
             value: f64,
             gauge: bool,
             busy: bool,
@@ -503,7 +509,7 @@ mod tests {
         assert_eq!(filled_width(240., 1., true), 240.);
     }
     #[test]
-    #[should_panic(expected = "gauge requires a finite increasing range")]
+    #[should_panic(expected = "finite increasing range")]
     fn rejects_reversed_gauge_bounds() {
         GlassGauge::new("g", "Capacity", 1.0..=0., 0.);
     }

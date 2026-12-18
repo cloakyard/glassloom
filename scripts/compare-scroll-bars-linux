@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Use a private display and accessibility bus for each run.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+example=scroll_bars
+title='Color samples'
+if [[ ${1:-} == --palette ]]; then
+    shift
+    example=palette
+    title='Tint studio'
+    export GLASS_PALETTE=1
+elif [[ ${1:-} == --notebook || ${1:-} == --notebook-tuning ]]; then
+    if [[ $1 == --notebook-tuning ]]; then export GLASS_NOTEBOOK_TUNING=1; fi
+    shift
+    example=notebook
+    title="Field Notes"
+    export GLASS_NOTEBOOK=1
+else
+    export GLASS_SCROLL_BARS=1
+fi
+study=${example//_/-}
+if [[ ${GLASS_NOTEBOOK_TUNING:-0} == 1 ]]; then study=notebook-tuning; fi
+if [[ $# == 0 ]]; then
+    cargo build --locked --manifest-path ports/linux/Cargo.toml --example "$example" --example fixture_pointer
+fi
+examples=${1:-${CARGO_TARGET_DIR:-ports/linux/target}/debug/examples}
+export GLASS_FIXTURE_POINTER
+GLASS_FIXTURE_POINTER=$(realpath "$examples/fixture_pointer")
+unset DISPLAY WAYLAND_DISPLAY SWAYSOCK
+mkdir -p target
+run=$(mktemp -d "$PWD/target/$study.XXXXXX")
+echo "$study: $run"
+homes=$(mktemp -d)
+trap 'rm -rf "$homes"' EXIT
+mkdir "$run/x11"
+./scripts/run-x11-study "$examples/$example" "ports/linux/$example.py" "$title" "$run/x11"
+for theme in light dark; do
+    for scale in 1 2; do
+        out="$run/wayland/$theme/$scale"
+        mkdir -p "$out" "$homes/$theme-$scale"
+        HOME="$homes/$theme-$scale" GLASS_SCALE="$scale" GLASS_APPEARANCE="$theme" \
+            dbus-run-session -- ports/linux/capture wayland "$out" "$examples/$example" \
+            >"$out/session.log" 2>&1 || { tail -20 "$out/session.log"; exit 1; }
+    done
+done
+"${PYTHON:-python3}" "scripts/verify-$study.py" --linux "$run"

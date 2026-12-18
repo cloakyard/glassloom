@@ -1,0 +1,1181 @@
+{
+  "version": "glassloom-600c98880f51b225",
+  "sha256": "1fe0b87783e752aafb95424567e44716637570735e3f4b80f24b6f9bdfb4225c",
+  "reproducible": true,
+  "browsers": {
+    "chromium": {
+      "version": "160.0.8195.19",
+      "webgpu": {
+        "status": "WebGPU · Shared glass shader",
+        "detail": "",
+        "volume": "51%",
+        "shaderRequests": 1
+      },
+      "stale": {
+        "status": "Opaque · WebGPU unavailable",
+        "detail": "The glass shader could not be loaded or verified.",
+        "volume": "51%",
+        "shaderRequests": 1
+      },
+      "table": {
+        "rows": 10000,
+        "positions": {
+          "accepted": 10000,
+          "declined": 2
+        },
+        "group": {
+          "nested": {
+            "rows": [
+              "b",
+              "d"
+            ],
+            "parent": "g",
+            "before": "c"
+          },
+          "expanded": {
+            "rows": [
+              "g",
+              "z"
+            ],
+            "parent": null,
+            "before": "y"
+          }
+        },
+        "columns": {
+          "restored": [
+            "name",
+            "hidden",
+            "count",
+            "code"
+          ],
+          "cursor": "a",
+          "draftRange": [
+            3,
+            6
+          ],
+          "changes": 7
+        },
+        "interruptedDrags": [
+          "release",
+          "edge",
+          "thumb"
+        ],
+        "builtThroughJump": 10,
+        "rowHeights": [
+          44,
+          24
+        ],
+        "editorSelection": [
+          3,
+          6
+        ]
+      },
+      "calendar": {
+        "minYear": 1,
+        "maxYear": 9999,
+        "retainedAcrossPages": [
+          "2024-01-01",
+          "2024-02-29",
+          "2024-05-29"
+        ],
+        "skippedMonth": "2024-04"
+      },
+      "animation": {
+        "phases": [
+          "loading",
+          "loading",
+          "ready",
+          "loading",
+          "failed"
+        ],
+        "reversedFrom": [
+          4.5,
+          5.5
+        ],
+        "automaticEnd": 150,
+        "manual": [
+          10,
+          0
+        ]
+      },
+      "document": {
+        "rejected": [
+          "normalized conflict",
+          "traversal",
+          "batch collision",
+          "size",
+          "cancel",
+          "move collision"
+        ],
+        "independentHistory": true,
+        "restoredFormatting": true,
+        "interruptedComposition": 4,
+        "insertionPoints": {
+          "rtl": [
+            1,
+            5,
+            9,
+            13
+          ],
+          "auto": [
+            1,
+            5,
+            9,
+            13
+          ],
+          "ltr": [
+            1,
+            5,
+            9,
+            13
+          ]
+        }
+      },
+      "editingViewport": {
+        "hidden": true,
+        "zoom": true,
+        "visible": true,
+        "intact": true,
+        "backward": true,
+        "above": true,
+        "innerScroll": true,
+        "beside": true,
+        "searchVisible": true,
+        "blurred": true,
+        "stopped": true,
+        "pageStayed": true
+      },
+      "actions": {
+        "scoped": [
+          true,
+          false,
+          true
+        ],
+        "order": [
+          "Mark",
+          "Take Photo",
+          "Scan Document",
+          "Add Sketch"
+        ],
+        "stale": false,
+        "actions": [
+          "mark",
+          "pin",
+          "choose"
+        ],
+        "results": [
+          "HandedOff",
+          "Failed"
+        ],
+        "locked": true,
+        "returned": true
+      },
+      "windows": {
+        "events": [
+          "mount",
+          "abort",
+          "destroy",
+          "mount",
+          "abort",
+          "destroy"
+        ],
+        "reused": true,
+        "restored": true,
+        "fresh": true,
+        "blocked": true,
+        "values": [
+          true
+        ],
+        "geometry": [
+          [
+            32,
+            16,
+            -1
+          ],
+          [
+            64,
+            32,
+            -2
+          ],
+          [
+            72,
+            32,
+            -2
+          ]
+        ],
+        "radius": "7px"
+      },
+      "columns": {
+        "cases": 17,
+        "initial": [
+          [
+            143,
+            175,
+            379
+          ],
+          [
+            179,
+            223,
+            383
+          ]
+        ],
+        "resized": [
+          [
+            "sidebar",
+            183,
+            183,
+            184
+          ],
+          [
+            "content",
+            375,
+            375,
+            376
+          ],
+          [
+            "sidebar",
+            223,
+            223,
+            224
+          ]
+        ],
+        "preview": [
+          235,
+          176
+        ],
+        "afterCollapse": [
+          "detail",
+          true,
+          2,
+          6,
+          0
+        ],
+        "compact": [
+          "sidebar",
+          true,
+          true,
+          true
+        ],
+        "recovered": true,
+        "restored": [
+          175,
+          223,
+          400
+        ],
+        "rtl": [
+          617,
+          183,
+          223,
+          392,
+          true
+        ],
+        "limits": [
+          375,
+          240,
+          [
+            179,
+            375,
+            375
+          ]
+        ],
+        "touch": [
+          223,
+          335,
+          240
+        ],
+        "reset": [
+          253,
+          219,
+          326
+        ],
+        "invalid": false,
+        "untouched": [
+          253,
+          219,
+          326
+        ],
+        "outside": true,
+        "cleanup": [
+          false,
+          false,
+          3,
+          0,
+          false
+        ],
+        "commits": [
+          [
+            "sidebar",
+            176,
+            224
+          ],
+          [
+            "content",
+            176,
+            224
+          ],
+          [
+            "detail",
+            176,
+            224
+          ],
+          [
+            "content",
+            176,
+            224
+          ],
+          [
+            "content",
+            184,
+            224
+          ],
+          [
+            "content",
+            184,
+            376
+          ],
+          [
+            "content",
+            224,
+            376
+          ]
+        ]
+      },
+      "touch": {
+        "changes": [
+          100,
+          100,
+          35
+        ],
+        "replaced": 35,
+        "detached": 35,
+        "action": "manipulation",
+        "colors": [
+          [
+            255,
+            20,
+            40,
+            255
+          ]
+        ],
+        "returned": true,
+        "reopened": [
+          25,
+          50,
+          75,
+          100
+        ],
+        "refreshed": "2024-05-22",
+        "locked": "2024-05-22",
+        "resumed": "2024-06-22"
+      },
+      "opaque": {
+        "status": "Opaque · WebGPU unavailable",
+        "detail": "This page is secure, but the browser did not expose WebGPU. WebGL 2 is also unavailable.",
+        "volume": "51%",
+        "shaderRequests": 0
+      },
+      "fallbacks": {
+        "insecure": {
+          "adapterRequests": [],
+          "rendered": false,
+          "detail": "This page is not a secure context. Open it over HTTPS to use WebGPU.",
+          "check": "Page needs HTTPS"
+        },
+        "rejected": {
+          "adapterRequests": [
+            "core"
+          ],
+          "rendered": false,
+          "detail": "The browser rejected the WebGPU adapter request.",
+          "check": "Adapter request failed"
+        },
+        "noAdapter": {
+          "adapterRequests": [
+            "core",
+            "compatibility"
+          ],
+          "rendered": true,
+          "detail": "Using WebGL 2 because WebGPU offered no adapter.",
+          "restoredVolume": "52%",
+          "check": "No adapter offered"
+        },
+        "noAPI": {
+          "adapterRequests": [],
+          "rendered": true,
+          "detail": "Using WebGL 2 because WebGPU is unavailable.",
+          "check": "WebGPU API missing"
+        },
+        "unsupported": {
+          "adapterRequests": [
+            "core",
+            "compatibility"
+          ],
+          "rendered": false,
+          "detail": "WebGPU is present, but the browser offered no compatible graphics adapter. WebGL 2 is also unavailable.",
+          "check": "No adapter offered"
+        },
+        "compatibility": {
+          "adapterRequests": [
+            "core",
+            "compatibility"
+          ],
+          "rendered": true,
+          "detail": "Using a WebGPU compatibility adapter.",
+          "check": "Graphics ready"
+        },
+        "canvas": {
+          "adapterRequests": [
+            "core"
+          ],
+          "rendered": false,
+          "detail": "The browser could not create a WebGPU canvas.",
+          "check": "Canvas check failed"
+        },
+        "device": {
+          "adapterRequests": [
+            "core"
+          ],
+          "rendered": false,
+          "detail": "The graphics adapter could not start a WebGPU device.",
+          "check": "Device refused"
+        },
+        "pipeline": {
+          "adapterRequests": [
+            "core"
+          ],
+          "rendered": false,
+          "detail": "WebGPU started, but the glass rendering pipeline could not be created.",
+          "check": "Glass shader failed"
+        },
+        "draw": {
+          "adapterRequests": [
+            "core"
+          ],
+          "rendered": false,
+          "detail": "WebGPU started, but drawing the glass surface failed.",
+          "check": "Canvas check failed"
+        }
+      }
+    },
+    "firefox": {
+      "version": "162.0",
+      "table": {
+        "rows": 10000,
+        "positions": {
+          "accepted": 10000,
+          "declined": 2
+        },
+        "group": {
+          "nested": {
+            "rows": [
+              "b",
+              "d"
+            ],
+            "parent": "g",
+            "before": "c"
+          },
+          "expanded": {
+            "rows": [
+              "g",
+              "z"
+            ],
+            "parent": null,
+            "before": "y"
+          }
+        },
+        "columns": {
+          "restored": [
+            "name",
+            "hidden",
+            "count",
+            "code"
+          ],
+          "cursor": "a",
+          "draftRange": [
+            3,
+            6
+          ],
+          "changes": 7
+        },
+        "interruptedDrags": [
+          "release",
+          "edge",
+          "thumb"
+        ],
+        "builtThroughJump": 10,
+        "rowHeights": [
+          44,
+          24
+        ],
+        "editorSelection": [
+          3,
+          6
+        ]
+      },
+      "calendar": {
+        "minYear": 1,
+        "maxYear": 9999,
+        "retainedAcrossPages": [
+          "2024-01-01",
+          "2024-02-29",
+          "2024-05-29"
+        ],
+        "skippedMonth": "2024-04"
+      },
+      "animation": {
+        "phases": [
+          "loading",
+          "loading",
+          "ready",
+          "loading",
+          "failed"
+        ],
+        "reversedFrom": [
+          4.5,
+          5.5
+        ],
+        "automaticEnd": 150,
+        "manual": [
+          10,
+          0
+        ]
+      },
+      "document": {
+        "rejected": [
+          "normalized conflict",
+          "traversal",
+          "batch collision",
+          "size",
+          "cancel",
+          "move collision"
+        ],
+        "independentHistory": true,
+        "restoredFormatting": true,
+        "interruptedComposition": 4,
+        "insertionPoints": {
+          "rtl": [
+            1,
+            5,
+            9,
+            13
+          ],
+          "auto": [
+            1,
+            5,
+            9,
+            13
+          ],
+          "ltr": [
+            1,
+            5,
+            9,
+            13
+          ]
+        }
+      },
+      "editingViewport": {
+        "hidden": true,
+        "zoom": true,
+        "visible": true,
+        "intact": true,
+        "backward": true,
+        "above": true,
+        "innerScroll": true,
+        "beside": true,
+        "searchVisible": true,
+        "blurred": true,
+        "stopped": true,
+        "pageStayed": true
+      },
+      "actions": {
+        "scoped": [
+          true,
+          false,
+          true
+        ],
+        "order": [
+          "Mark",
+          "Take Photo",
+          "Scan Document",
+          "Add Sketch"
+        ],
+        "stale": false,
+        "actions": [
+          "mark",
+          "pin",
+          "choose"
+        ],
+        "results": [
+          "HandedOff",
+          "Failed"
+        ],
+        "locked": true,
+        "returned": true
+      },
+      "windows": {
+        "events": [
+          "mount",
+          "abort",
+          "destroy",
+          "mount",
+          "abort",
+          "destroy"
+        ],
+        "reused": true,
+        "restored": true,
+        "fresh": true,
+        "blocked": true,
+        "values": [
+          true
+        ],
+        "geometry": [
+          [
+            32,
+            16,
+            -1
+          ],
+          [
+            64,
+            32,
+            -2
+          ],
+          [
+            72,
+            32,
+            -2
+          ]
+        ],
+        "radius": "7px"
+      },
+      "columns": {
+        "cases": 17,
+        "initial": [
+          [
+            143,
+            175,
+            379
+          ],
+          [
+            179,
+            223,
+            383
+          ]
+        ],
+        "resized": [
+          [
+            "sidebar",
+            183,
+            183,
+            184
+          ],
+          [
+            "content",
+            375,
+            375,
+            376
+          ],
+          [
+            "sidebar",
+            223,
+            223,
+            224
+          ]
+        ],
+        "preview": [
+          235,
+          176
+        ],
+        "afterCollapse": [
+          "detail",
+          true,
+          2,
+          6,
+          0
+        ],
+        "compact": [
+          "sidebar",
+          true,
+          true,
+          true
+        ],
+        "recovered": true,
+        "restored": [
+          175,
+          223,
+          400
+        ],
+        "rtl": [
+          617,
+          183,
+          223,
+          392,
+          true
+        ],
+        "limits": [
+          375,
+          240,
+          [
+            179,
+            375,
+            375
+          ]
+        ],
+        "touch": [
+          223,
+          335,
+          240
+        ],
+        "reset": [
+          253,
+          219,
+          326
+        ],
+        "invalid": false,
+        "untouched": [
+          253,
+          219,
+          326
+        ],
+        "outside": true,
+        "cleanup": [
+          false,
+          false,
+          3,
+          0,
+          false
+        ],
+        "commits": [
+          [
+            "sidebar",
+            176,
+            224
+          ],
+          [
+            "content",
+            176,
+            224
+          ],
+          [
+            "detail",
+            176,
+            224
+          ],
+          [
+            "content",
+            176,
+            224
+          ],
+          [
+            "content",
+            184,
+            224
+          ],
+          [
+            "content",
+            184,
+            376
+          ],
+          [
+            "content",
+            224,
+            376
+          ]
+        ]
+      },
+      "touch": {
+        "changes": [
+          100,
+          100,
+          35
+        ],
+        "replaced": 35,
+        "detached": 35,
+        "action": "manipulation",
+        "colors": [
+          [
+            255,
+            20,
+            40,
+            255
+          ]
+        ],
+        "returned": true,
+        "reopened": [
+          25,
+          50,
+          75,
+          100
+        ],
+        "refreshed": "2024-05-22",
+        "locked": "2024-05-22",
+        "resumed": "2024-06-22"
+      },
+      "opaque": {
+        "status": "Opaque · WebGPU unavailable",
+        "detail": "This page is secure, but the browser did not expose WebGPU. WebGL 2 is also unavailable.",
+        "volume": "51%",
+        "shaderRequests": 0
+      }
+    },
+    "webkit": {
+      "version": "27.2",
+      "table": {
+        "rows": 10000,
+        "positions": {
+          "accepted": 10000,
+          "declined": 2
+        },
+        "group": {
+          "nested": {
+            "rows": [
+              "b",
+              "d"
+            ],
+            "parent": "g",
+            "before": "c"
+          },
+          "expanded": {
+            "rows": [
+              "g",
+              "z"
+            ],
+            "parent": null,
+            "before": "y"
+          }
+        },
+        "columns": {
+          "restored": [
+            "name",
+            "hidden",
+            "count",
+            "code"
+          ],
+          "cursor": "a",
+          "draftRange": [
+            3,
+            6
+          ],
+          "changes": 7
+        },
+        "interruptedDrags": [
+          "release",
+          "edge",
+          "thumb"
+        ],
+        "builtThroughJump": 10,
+        "rowHeights": [
+          44,
+          24
+        ],
+        "editorSelection": [
+          3,
+          6
+        ]
+      },
+      "calendar": {
+        "minYear": 1,
+        "maxYear": 9999,
+        "retainedAcrossPages": [
+          "2024-01-01",
+          "2024-02-29",
+          "2024-05-29"
+        ],
+        "skippedMonth": "2024-04"
+      },
+      "animation": {
+        "phases": [
+          "loading",
+          "loading",
+          "ready",
+          "loading",
+          "failed"
+        ],
+        "reversedFrom": [
+          4.5,
+          5.5
+        ],
+        "automaticEnd": 150,
+        "manual": [
+          10,
+          0
+        ]
+      },
+      "document": {
+        "rejected": [
+          "normalized conflict",
+          "traversal",
+          "batch collision",
+          "size",
+          "cancel",
+          "move collision"
+        ],
+        "independentHistory": true,
+        "restoredFormatting": true,
+        "interruptedComposition": 4,
+        "insertionPoints": {
+          "rtl": [
+            1,
+            5,
+            9,
+            13
+          ],
+          "auto": [
+            1,
+            5,
+            9,
+            13
+          ],
+          "ltr": [
+            1,
+            5,
+            9,
+            13
+          ]
+        }
+      },
+      "editingViewport": {
+        "hidden": true,
+        "zoom": true,
+        "visible": true,
+        "intact": true,
+        "backward": true,
+        "above": true,
+        "innerScroll": true,
+        "beside": true,
+        "searchVisible": true,
+        "blurred": true,
+        "stopped": true,
+        "pageStayed": true
+      },
+      "actions": {
+        "scoped": [
+          true,
+          false,
+          true
+        ],
+        "order": [
+          "Mark",
+          "Take Photo",
+          "Scan Document",
+          "Add Sketch"
+        ],
+        "stale": false,
+        "actions": [
+          "mark",
+          "pin",
+          "choose"
+        ],
+        "results": [
+          "HandedOff",
+          "Failed"
+        ],
+        "locked": true,
+        "returned": true
+      },
+      "windows": {
+        "events": [
+          "mount",
+          "abort",
+          "destroy",
+          "mount",
+          "abort",
+          "destroy"
+        ],
+        "reused": true,
+        "restored": true,
+        "fresh": true,
+        "blocked": true,
+        "values": [
+          true
+        ],
+        "geometry": [
+          [
+            32,
+            16,
+            -1
+          ],
+          [
+            64,
+            32,
+            -2
+          ],
+          [
+            72,
+            32,
+            -2
+          ]
+        ],
+        "radius": "7px"
+      },
+      "columns": {
+        "cases": 17,
+        "initial": [
+          [
+            143,
+            175,
+            379
+          ],
+          [
+            179,
+            223,
+            383
+          ]
+        ],
+        "resized": [
+          [
+            "sidebar",
+            183,
+            183,
+            184
+          ],
+          [
+            "content",
+            375,
+            375,
+            376
+          ],
+          [
+            "sidebar",
+            223,
+            223,
+            224
+          ]
+        ],
+        "preview": [
+          235,
+          176
+        ],
+        "afterCollapse": [
+          "detail",
+          true,
+          2,
+          6,
+          0
+        ],
+        "compact": [
+          "sidebar",
+          true,
+          true,
+          true
+        ],
+        "recovered": true,
+        "restored": [
+          175,
+          223,
+          400
+        ],
+        "rtl": [
+          617,
+          183,
+          223,
+          392,
+          true
+        ],
+        "limits": [
+          375,
+          240,
+          [
+            179,
+            375,
+            375
+          ]
+        ],
+        "touch": [
+          223,
+          335,
+          240
+        ],
+        "reset": [
+          253,
+          219,
+          326
+        ],
+        "invalid": false,
+        "untouched": [
+          253,
+          219,
+          326
+        ],
+        "outside": true,
+        "cleanup": [
+          false,
+          false,
+          3,
+          0,
+          false
+        ],
+        "commits": [
+          [
+            "sidebar",
+            176,
+            224
+          ],
+          [
+            "content",
+            176,
+            224
+          ],
+          [
+            "detail",
+            176,
+            224
+          ],
+          [
+            "content",
+            176,
+            224
+          ],
+          [
+            "content",
+            184,
+            224
+          ],
+          [
+            "content",
+            184,
+            376
+          ],
+          [
+            "content",
+            224,
+            376
+          ]
+        ]
+      },
+      "touch": {
+        "changes": [
+          100,
+          100,
+          35
+        ],
+        "replaced": 35,
+        "detached": 35,
+        "action": "manipulation",
+        "colors": [
+          [
+            255,
+            20,
+            40,
+            255
+          ]
+        ],
+        "returned": true,
+        "reopened": [
+          25,
+          50,
+          75,
+          100
+        ],
+        "refreshed": "2024-05-22",
+        "locked": "2024-05-22",
+        "resumed": "2024-06-22"
+      },
+      "opaque": {
+        "status": "Opaque · WebGPU unavailable",
+        "detail": "This page is secure, but the browser did not expose WebGPU. WebGL 2 is also unavailable.",
+        "volume": "51%",
+        "shaderRequests": 0
+      }
+    }
+  }
+}

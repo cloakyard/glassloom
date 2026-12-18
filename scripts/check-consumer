@@ -13,12 +13,12 @@ run=$(mktemp -d "$PWD/target/consumer-$mode.XXXXXX")
 app="$work/relocated app"
 mv "$work/starter" "$app"
 mkdir "$app/tests"
-cp crates/glassloom/tests/api_0_1.rs "$app/tests/"
+cp crates/glassloom/tests/api_0_1.rs crates/glassloom/tests/api_dev.rs "$app/tests/"
 cat > "$app/check.sh" <<'CHECK'
 set -eu
 rustc -V
 cargo build
-cargo test --locked --test api_0_1
+cargo test --locked --test api_0_1 --test api_dev
 cargo tree --locked --prefix none --format '{p}' > tree.txt
 # Reject duplicate versions and mixed registry, git or checkout dependencies.
 for crate in gpui glassloom; do

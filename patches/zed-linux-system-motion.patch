@@ -1,0 +1,191 @@
+--- a/crates/gpui/src/app.rs
++++ b/crates/gpui/src/app.rs
+@@ -1059,4 +1059,5 @@
+     pub(crate) cursor_hide_mode: CursorHideMode,
+     pub(crate) reduce_motion: bool,
++    system_reduce_motion: bool,
+     /// Origin of the shared clock that phase-locks synced repeating animations.
+     pub(crate) synced_animation_epoch: Instant,
+@@ -1178,4 +1179,5 @@
+                 cursor_hide_mode: CursorHideMode::default(),
+                 reduce_motion: false,
++                system_reduce_motion: false,
+                 synced_animation_epoch,
+                 power_mode,
+@@ -1207,4 +1209,19 @@
+                         .clone()
+                         .retain(move |callback| (callback)(cx));
++                }
++            }
++        }));
++
++        platform.on_system_reduce_motion_change(Box::new({
++            let app = Rc::downgrade(&app);
++            move |reduced| {
++                if let Some(app) = app.upgrade() {
++                    app.borrow_mut().update(|cx| {
++                        let previous = cx.reduce_motion();
++                        cx.system_reduce_motion = reduced;
++                        if previous != cx.reduce_motion() {
++                            cx.refresh_windows();
++                        }
++                    });
+                 }
+             }
+@@ -1517,9 +1534,9 @@
+     /// be rendered in a static state instead of animating.
+     pub fn reduce_motion(&self) -> bool {
+-        self.reduce_motion
+-    }
+-
+-    /// Sets whether non-essential animations (e.g. loading spinners) should be
+-    /// rendered in a static state instead of animating.
++        self.reduce_motion || self.system_reduce_motion
++    }
++
++    /// Requests a static pose for non-essential animations. Passing false
++    /// clears the app request and still respects the desktop preference.
+     pub fn set_reduce_motion(&mut self, reduce_motion: bool) {
+         if self.reduce_motion != reduce_motion {
+--- a/crates/gpui/src/platform.rs
++++ b/crates/gpui/src/platform.rs
+@@ -457,4 +457,8 @@
+     fn window_appearance(&self) -> WindowAppearance;
+
++    /// Report the initial desktop preference and subsequent changes, independently
++    /// of the app's own request to suppress decorative motion.
++    fn on_system_reduce_motion_change(&self, _callback: Box<dyn Fn(bool)>) {}
++
+     /// Overrides the appearance (light/dark) applied to the app's windows, independent
+     /// of the OS-wide setting. Pass `None` to clear the override and follow the system
+--- a/crates/gpui_linux/src/linux/platform.rs
++++ b/crates/gpui_linux/src/linux/platform.rs
+@@ -70,4 +70,5 @@
+     pub(crate) validate_app_menu_command: Option<Box<dyn FnMut(&dyn Action) -> bool>>,
+     pub(crate) keyboard_layout_change: Option<Box<dyn FnMut()>>,
++    pub(crate) system_reduce_motion_change: Option<Rc<dyn Fn(bool)>>,
+     pub(crate) text_scale_factor_change: Option<Box<dyn FnMut()>>,
+     pub(crate) system_sleep: Option<Box<dyn FnMut()>>,
+@@ -1160,4 +1161,10 @@
+     fn text_scale_factor(&self) -> f32 {
+         self.with_common(|common| common.text_scale_factor)
++    }
++
++    fn on_system_reduce_motion_change(&self, callback: Box<dyn Fn(bool)>) {
++        self.with_common(|common| {
++            common.callbacks.system_reduce_motion_change = Some(callback.into());
++        });
+     }
+
+--- a/crates/gpui_linux/src/linux/xdg_desktop_portal.rs
++++ b/crates/gpui_linux/src/linux/xdg_desktop_portal.rs
+@@ -11,8 +11,12 @@
+ use super::LinuxCommon;
+ use gpui::{Task, WindowAppearance};
+-use std::{sync::mpsc, time::Duration};
++use std::{
++    sync::mpsc,
++    time::{Duration, Instant},
++};
+
+ pub enum Event {
+     WindowAppearance(WindowAppearance),
++    ReduceMotion(bool),
+     #[cfg_attr(feature = "x11", allow(dead_code))]
+     CursorTheme(String),
+@@ -42,12 +46,21 @@
+             }
+         });
+-        // The app can draw before calloop's first dispatch. Consume only the first
+-        // appearance here. A slow portal keeps its event in the normal queue, and a
+-        // missing portal drops the sender so launch can continue immediately.
+-        if initial.recv_timeout(Duration::from_millis(100)).is_ok() {
+-            let Ok(Event::WindowAppearance(appearance)) = channel.try_recv() else {
+-                unreachable!("the portal signals readiness only after queuing appearance");
+-            };
+-            common.appearance = appearance;
++        // Drain only acknowledged startup events, with one deadline for both
++        // preferences. A slow reply stays queued for calloop. Closing the ready
++        // channel releases the wait even when the portal lacks either setting.
++        let deadline = Instant::now() + Duration::from_millis(100);
++        while initial
++            .recv_timeout(deadline.saturating_duration_since(Instant::now()))
++            .is_ok()
++        {
++            match channel.try_recv() {
++                Ok(Event::WindowAppearance(appearance)) => common.appearance = appearance,
++                Ok(Event::ReduceMotion(reduced)) => {
++                    if let Some(callback) = &common.callbacks.system_reduce_motion_change {
++                        callback(reduced);
++                    }
++                }
++                _ => unreachable!("only initial desktop preferences signal readiness"),
++            }
+         }
+         Self {
+@@ -69,4 +82,13 @@
+         let _ = ready.send(());
+     }
++    const INTERFACE: &str = "org.gnome.desktop.interface";
++    const ANIMATIONS: &str = "enable-animations";
++    let animations_changed = settings
++        .receive_setting_changed_with_args::<bool>(INTERFACE, ANIMATIONS)
++        .await;
++    if let Ok(enabled) = settings.read::<bool>(INTERFACE, ANIMATIONS).await {
++        sender.send(Event::ReduceMotion(!enabled))?;
++        let _ = ready.send(());
++    }
+     drop(ready);
+     if let Ok(initial_theme) = settings
+@@ -156,4 +178,16 @@
+                 if let Some(scale) = text_scale_factor(scale?) {
+                     sender.send(Event::TextScaleFactor(scale))?;
++                }
++            }
++            anyhow::Ok(())
++        }));
++    }
++
++    if let Ok(mut changes) = animations_changed {
++        let sender = sender.clone();
++        listeners.push(Box::pin(async move {
++            while let Some(enabled) = changes.next().await {
++                if let Ok(enabled) = enabled {
++                    sender.send(Event::ReduceMotion(!enabled))?;
+                 }
+             }
+--- a/crates/gpui_linux/src/linux/x11/client.rs
++++ b/crates/gpui_linux/src/linux/x11/client.rs
+@@ -610,4 +610,12 @@
+                     };
+                     match event {
++                        XDPEvent::ReduceMotion(reduced) => {
++                            let callback = client.with_common(|common| {
++                                common.callbacks.system_reduce_motion_change.clone()
++                            });
++                            if let Some(callback) = callback {
++                                callback(reduced);
++                            }
++                        }
+                         XDPEvent::WindowAppearance(appearance) => {
+                             client.with_common(|common| common.appearance = appearance);
+--- a/crates/gpui_linux/src/linux/wayland/client.rs
++++ b/crates/gpui_linux/src/linux/wayland/client.rs
+@@ -1163,4 +1163,17 @@
+                 let client = pointer.clone();
+                 move |event, _, _| match event {
++                    XDPEvent::ReduceMotion(reduced) => {
++                        let callback = client.0.upgrade().and_then(|client| {
++                            let common = client.borrow().common.clone();
++                            common
++                                .borrow()
++                                .callbacks
++                                .system_reduce_motion_change
++                                .clone()
++                        });
++                        if let Some(callback) = callback {
++                            callback(reduced);
++                        }
++                    }
+                     XDPEvent::WindowAppearance(appearance) => {
+                         if let Some(client) = client.0.upgrade() {

@@ -5,7 +5,8 @@ import runpy
 import unittest
 
 scripts = Path(__file__).resolve().parent
-grade = runpy.run_path(str(scripts/"verify-regions.py"))["verify"]
+verifier = runpy.run_path(str(scripts/"verify-regions.py"))
+grade = verifier["verify"]
 
 
 class RegionsTests(unittest.TestCase):
@@ -39,6 +40,31 @@ class RegionsTests(unittest.TestCase):
         self.assertEqual(grade(self.report)["windows"][-1]["faster_pairs"], 0)
 
 
+class FilteringTests(unittest.TestCase):
+    def setUp(self):
+        path = scripts.parent/"evidence/performance/mips"
+        self.runs = [json.loads((path/name).read_text()) for name in ("first.json", "repeat.json")]
+
+    def compare(self):
+        return verifier["compare_mips"](*self.runs, self.runs[0]["adapter"])
+
+    def test_repeated_unnecessary_filtering(self):
+        for run in self.runs:
+            run["runs"][0]["copied_and_filtered_pixels"][1][1] = 1
+        with self.assertRaisesRegex(AssertionError, "Clear"):
+            self.compare()
+
+    def test_fast_but_incomplete_repeat(self):
+        self.runs[1]["runs"][1]["paired_us"].pop()
+        with self.assertRaises(AssertionError):
+            self.compare()
+
+    def test_all_pairs_count_even_if_slower(self):
+        for run in self.runs:
+            run["runs"][2]["paired_us"] = [[10, 20]] * 32
+        self.assertEqual(self.compare()[2]["faster_pairs"], 0)
+
+
 class DirectTests(unittest.TestCase):
     def setUp(self):
         self.report = json.loads((scripts.parent/"evidence/performance/direct/first/regions.json").read_text())
@@ -63,3 +89,25 @@ class DirectTests(unittest.TestCase):
         original = json.loads((scripts.parent/"evidence/performance/regions/first/regions.json").read_text())
         with self.assertRaises(AssertionError):
             grade(original, require_direct=True)
+
+
+class FinishTests(unittest.TestCase):
+    def setUp(self):
+        path = scripts.parent/"evidence/interaction/menu/timing/regions/regions.json"
+        self.report = json.loads(path.read_text())
+        self.row = self.report["ordinary_checks"][1]
+
+    def test_calibrated_pipeline_matches_full(self):
+        summary = grade(self.report, require_direct=True)
+        self.assertEqual(summary["finish_comparisons"], 36)
+        self.assertEqual(summary["ordinary_comparisons"], 180)
+
+    def test_incomplete_calibration_sweep(self):
+        self.row["finish_comparisons"] -= 1
+        with self.assertRaises(AssertionError):
+            grade(self.report)
+
+    def test_unchanged_custom_draws(self):
+        self.row["changed_images"] = 11
+        with self.assertRaises(AssertionError):
+            grade(self.report)

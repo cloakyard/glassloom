@@ -1,0 +1,42 @@
+---
+import WindowStudy from "./WindowStudy.astro";
+import mac from "../../../evidence/interaction/atlas/mac/results.json";
+import EditorComparison from "./EditorComparison.astro";
+const captures = import.meta.glob<string>("../../../evidence/interaction/atlas/{mac,windows,linux/{wayland,x11}/1}/{route,weather,tides,wrap,hide,restore,return,order,narrow,cover,mirror,mini,inline,wide,beside,clear,frost,next,compactweather,compactwrap,padded,desktop,room,fit,undo,undoagain}.png",
+  { eager: true, query: "?url", import: "default" });
+const pairs = [
+  ["Tabs", "route", "weather", "Route in Logbook", "Weather in Forecast", "Right moves into the next section. The selected tab, keyboard focus and chart all change together."],
+  ["Wrap", "tides", "wrap", "Tides at the end", "Notes at the start", "Right wraps to the first tab. The two lines selected before leaving Notes are still selected."],
+  ["Hide", "hide", "restore", "Hide Forecast", "Show Forecast again", "Notes fills the gap while Forecast is hidden. Tides returns as the selection when the section reappears."],
+  ["Reorder", "return", "order", "Route first", "Notes first", "Restoring the original order moves the selected label. The route stays on screen because the host keeps its key."],
+  ["Split", "order", "narrow", "656 pt wide", "316 pt wide", "The chart and detail fit side by side in the wide slot. In the narrow slot the detail moves below the chart."],
+  ["Overlay", "narrow", "cover", "Separate rows", "Cover the trailing edge", "The chart fills the whole slot behind the detail. Watch the position of the sun and the bottom of the waves."],
+  ["Mirror", "cover", "mirror", "Right edge", "Left edge", "Mirroring a horizontal overlay moves the detail to the left and uncovers the sun."],
+  ["Minimize", "mirror", "mini", "Accessory above the tabs", "Accessory beside the tabs", "The bar shrinks by 62 pt. The taller slot changes the overlay from the leading edge to the bottom."],
+  ["Inline", "mini", "inline", "North pier", "Blue cove", "Next stop still works inside the compact row. The counter advances, the sea rises and the route distance changes."],
+  ["Direction", "wide", "beside", "Detail on the left", "Detail on the right", "Both panels move. The main chart keeps the same width, and the stop remains Blue cove."],
+  ["Glass", "clear", "frost", "Clear", "Frosted", "One strength setting changes both the detail pane and the shared glass behind the tabs and accessory. The chart stays in place."],
+  ["Next stop", "frost", "next", "Blue cove", "South steps", "In the expanded bar, Next stop changes the route description, distance and wave heights."],
+  ["Compact", "compactweather", "compactwrap", "Weather in the compact bar", "Wrap to Notes", "Two Right presses visit Tides and return to Notes. The journal still has the same two lines selected."],
+  ["Editor", "padded", "desktop", "Padded note", "Desktop metrics", "The title stays selected. Its inset changes from 11 to 5 pt and the line height drops from 20 to 17 pt."],
+  ["Last line", "room", "fit", "Padded last line", "Compact last line", "The last eight characters stay selected as the viewport changes. Earlier lines come back into view."],
+  ["Undo", "undo", "undoagain", "Undo typing", "Undo the paragraph break", "The first Undo removes both typed letters. The second joins the original paragraphs after the tour of all four tabs."],
+] as const;
+const dimensions = () => [704, 512];
+---
+<WindowStudy id="atlas" title="Adaptive tabs in Atlas" initial="route" {pairs} {captures} {dimensions}>
+  <p slot="intro">Follow a coastal walk through a journal, a route and a forecast. Shrink the tab bar to see where the next stop moves, then return to the journal to check the selection.</p>
+  <EditorComparison study="atlas" states={mac.swiftui}>
+    <p>Both editors show the same note in a 592 × 216 pt area. The desktop preset uses a 5 pt inset and 17 pt rows. The first three lines start at the same positions. The title highlight starts 1 pt farther right in Glassloom. Both recordings used Reduce Transparency and Reduce Motion. The ranges below count UTF-16 units from the start of the note.</p>
+    <p>Title selection bounds in pt, listed as left, top, width and height</p>
+    <ul>
+      <li>SwiftUI · {mac.swiftui.title.swiftuiBoundsPt.join(", ")}</li>
+      <li>Glassloom · {mac.swiftui.title.glassloomBoundsPt.join(", ")}</li>
+    </ul>
+  </EditorComparison>
+  <Fragment slot="links">
+    <a href="/showcase/atlas/">Try Atlas in a browser</a>
+    <a href="/docs/group-tabs-and-arrange-panes/">Build a tab bar</a>
+    <a href="/source/atlas.rs.txt">Atlas source</a>
+  </Fragment>
+</WindowStudy>

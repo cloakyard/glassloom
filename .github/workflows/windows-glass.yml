@@ -7,9 +7,32 @@ on:
     paths:
       - '.github/workflows/windows-glass.yml'
       - 'ports/windows/**'
+      - 'shaders/glass.wgsl'
+      - 'reference/groups/stripes.png'
+      - 'reference/groups/brick.png'
+      - 'reference/groups/camera.png'
+      - 'scripts/button_optics.py'
+      - 'scripts/button_scroll_metrics.py'
+      - 'scripts/windows-shader.py'
       - 'scripts/prepare'
       - 'scripts/renderer-patches.py'
       - 'crates/glassloom/tests/d3d11.rs'
+      - 'crates/glassloom/tests/calibration.rs'
+      - 'crates/glassloom/examples/calibration.rs'
+      - 'crates/glassloom/examples/calibration/**'
+      - 'reference/groups/field-*-srgb.webp'
+      - 'reference/groups/layer-sweep.csv'
+      - 'reference/groups/coffee.png'
+      - 'reference/groups/chelsea.png'
+      - 'reference/groups/rocket.png'
+      - 'reference/groups/page-light.png'
+      - 'reference/groups/page-dark.png'
+      - 'evidence/interaction/refraction/scroll-repeat/**'
+      - 'evidence/interaction/menu/tones/macos/after/tones/*/swiftui/**'
+      - 'evidence/interaction/slider/motion/light/**'
+      - 'evidence/interaction/slider/motion/dark/**'
+      - 'evidence/interaction/switch/interruptions/standard/**'
+      - 'evidence/interaction/switch/interruptions/reduced/**'
       - 'crates/glassloom/examples/fields.rs'
       - 'crates/glassloom/examples/fields/**'
       - 'crates/glassloom/examples/library.rs'
@@ -112,13 +135,35 @@ on:
       - 'crates/glassloom/src/**'
       - 'Cargo.lock'
       - 'evidence/macos/**/steps-*.png'
+      - 'evidence/macos/contrast/increased/*/backdrop.png'
+      - 'evidence/macos/contrast/increased/inactive/*/chart-swiftui-*.png'
       - 'evidence/interaction/library*/light/swiftui/**'
       - 'patches/*.patch'
+      - 'patches/glass.rs'
+      - 'patches/glass_region.rs'
+      - 'patches/glass_sampling.rs'
 
 permissions:
   contents: read
 
 jobs:
+  shader:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/windows-shader.py
+            /shaders/glass.wgsl
+            /ports/windows/renderer/glass.hlsl
+      - name: Check that D3D11 uses the current portable shader
+        run: |
+          cargo install naga-cli --locked --version 31.0.1 --debug
+          python3 scripts/windows-shader.py --check
+
   native:
     runs-on: windows-2022
     timeout-minutes: 55
@@ -147,8 +192,31 @@ jobs:
             /reference/interaction/shapes.points
             /reference/interaction/forms.points
             /reference/interaction/sidebar*.steps
+            /reference/groups/field-*-srgb.webp
+            /reference/groups/layer-sweep.csv
+            /reference/groups/stripes.png
+            /reference/groups/brick.png
+            /reference/groups/camera.png
+            /evidence/interaction/button/scroll/paired/stripes/*/swiftui/
+            /evidence/interaction/button/scroll/paired/stripes/*/gpui/*.crop.png
+            /evidence/interaction/button/scroll/exposure/photos/*/swiftui/
+            /evidence/interaction/button/scroll/exposure/photos/*/gpui/*.crop.png
+            /reference/groups/coffee.png
+            /reference/groups/chelsea.png
+            /reference/groups/rocket.png
+            /reference/groups/page-light.png
+            /reference/groups/page-dark.png
+            /evidence/interaction/refraction/scroll-repeat/
+            /evidence/interaction/menu/tones/macos/after/tones/*/swiftui/
+            /evidence/interaction/slider/motion/light/
+            /evidence/interaction/slider/motion/dark/
+            /evidence/interaction/switch/interruptions/standard/
+            /evidence/interaction/switch/interruptions/reduced/
             /evidence/macos/steps-*.png
             /evidence/macos/dark/steps-*.png
+            /evidence/macos/contrast/increased/*/steps-*.png
+            /evidence/macos/contrast/increased/*/backdrop.png
+            /evidence/macos/contrast/increased/inactive/*/chart-swiftui-*.png
             /evidence/macos/strength/steps-swiftui-frosted.png
             /evidence/macos/dark/strength/steps-swiftui-frosted.png
       - name: Prepare pinned GPUI
@@ -181,10 +249,10 @@ jobs:
             ~/.cargo/registry
             target/debug
           restore-keys: windows-2022-msvc-glass-v1-
-          key: windows-2022-msvc-glass-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'ports/windows/renderer/*') }}
+          key: windows-2022-msvc-glass-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'patches/*.rs', 'ports/windows/renderer/*') }}
       - name: Build native tests and library
         id: build
-        run: cargo build --locked -p glassloom --features windows-glass --test d3d11 --example library --example fields --example surface --example forms --example sidebar --example button_sizes --example stacks --example navigation --example search --example scroll_glass --example menu --example sheet --example images --example gradients --example shapes --example indicators --example toolbar
+        run: cargo build --locked -p glassloom --features windows-glass --test d3d11 --example calibration --example library --example fields --example surface --example forms --example sidebar --example button_sizes --example stacks --example navigation --example search --example scroll_glass --example menu --example sheet --example images --example gradients --example shapes --example indicators --example toolbar
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         if: steps.cargo-cache.outputs.cache-hit != 'true'
         with:
@@ -193,7 +261,9 @@ jobs:
             target/debug
           key: ${{ steps.cargo-cache.outputs.cache-primary-key }}
       - name: Install image tools
-        run: python -m pip install Pillow numpy comtypes==1.4.14
+        run: python -m pip install -r ports/windows/requirements.txt
+      - name: Test the root library and verify calibration against macOS recordings
+        run: cargo test --locked -p glassloom --features windows-glass --lib --example calibration --test calibration
       - name: Run native D3D11 WARP readback
         env:
           GLASSLOOM_WARP_OUTPUT: ${{ github.workspace }}/target/windows-study/warp
@@ -201,9 +271,31 @@ jobs:
         run: |
           set -euo pipefail
           cargo test --locked -p glassloom --features windows-glass --test d3d11 -- --nocapture | tee target/windows-study/warp.txt
+          grep -Fx 'test warp_refreshes_reused_mips_after_clear_frames ... ok' target/windows-study/warp.txt
+          grep -Fx 'test warp_matches_ordered_full_snapshots ... ok' target/windows-study/warp.txt
           grep -Fx 'test warp_reads_prior_paints_and_respects_clip_and_opacity ... ok' target/windows-study/warp.txt
-          grep -Fx 'test warp_renders_the_six_swiftui_tonal_fixtures ... ok' target/windows-study/warp.txt
-          python scripts/verify-windows.py target/windows-study/warp --warp
+          grep -Fx 'test warp_renders_swiftui_contrast_and_focus_fixtures ... ok' target/windows-study/warp.txt
+          grep -Fx 'test warp_tracks_moving_button_backdrops ... ok' target/windows-study/warp.txt
+          python scripts/verify-windows.py target/windows-study/warp --warp --contrast
+          python scripts/button_optics.py target/windows-study/warp/motion
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: windows-optics
+          path: |
+            target/windows-study/environment.json
+            target/windows-study/warp.txt
+            target/windows-study/warp/
+      - name: Compare embedded and runtime glass shader startup
+        shell: bash
+        run: python ports/windows/menu_startup.py target/debug/examples/menu.exe target/windows-study/startup
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: windows-menu-startup
+          path: |
+            target/windows-study/environment.json
+            target/windows-study/startup/
       - name: Record toolbar press, reversal and release in light and dark
         run: python ports/windows/toolbar_motion.py target/debug/examples/library.exe target/windows-study/toolbar-motion
       - name: Replay toolbar drag cancellation and re-entry

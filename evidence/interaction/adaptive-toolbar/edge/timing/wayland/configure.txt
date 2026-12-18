@@ -1,0 +1,28 @@
+[ 943464.446] xdg_toplevel#27.configure(552, 280, array[4])
+[ 943464.568]  -> xdg_surface#26.set_window_geometry(0, 0, 552, 280)
+edge 552 Share Previous=289 Next=334 Pin=384 Copy=429 Share=474 Add=526
+[ 944445.064] xdg_toplevel#27.configure(552, 280, array[8])
+[ 944445.851]  -> xdg_surface#26.set_window_geometry(0, 0, 552, 280)
+edge 552 Share Previous=289 Next=334 Pin=384 Copy=429 Share=474 Add=526
+[ 944525.342] xdg_toplevel#27.configure(528, 280, array[8])
+[ 944527.450]  -> xdg_surface#26.set_window_geometry(0, 0, 528, 280)
+edge 528 More Previous=274 Next=319
+[ 944539.060] xdg_toplevel#27.configure(528, 280, array[8])
+[ 944539.116]  -> xdg_surface#26.set_window_geometry(0, 0, 528, 280)
+edge 528 More Previous=274 Next=319
+[ 944551.473] xdg_toplevel#27.configure(480, 280, array[8])
+[ 944553.118]  -> xdg_surface#26.set_window_geometry(0, 0, 480, 280)
+edge 480 More Previous=274 Next=319
+[ 944563.119] xdg_toplevel#27.configure(480, 280, array[8])
+[ 944563.183]  -> xdg_surface#26.set_window_geometry(0, 0, 480, 280)
+[ 944568.275] xdg_toplevel#27.configure(408, 280, array[8])
+edge 480 More Previous=274 Next=319
+[ 944579.597]  -> xdg_surface#26.set_window_geometry(0, 0, 408, 280)
+edge 408 More Previous=274 Next=319
+[ 944588.742] xdg_toplevel#27.configure(408, 280, array[4])
+[ 944588.789]  -> xdg_surface#26.set_window_geometry(0, 0, 408, 280)
+[ 944588.900] xdg_toplevel#27.configure(408, 280, array[4])
+[ 944588.996]  -> xdg_surface#26.set_window_geometry(0, 0, 408, 280)
+edge 408 More Previous=274 Next=319
+edge 408 More Previous=274 Next=319
+edge 408 More Previous=274 Next=319

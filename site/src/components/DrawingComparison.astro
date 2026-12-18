@@ -8,7 +8,11 @@ const bitmapReports = import.meta.glob<{glass_rim_mae: number; max_edge_error_pt
   "../../../evidence/interaction/images/windows/{light,dark}/results.json", { eager: true, import: "default" });
 const gradientReports = import.meta.glob<{score: {swatches: number; translucent: number; opaque: number}}>(
   "../../../evidence/interaction/gradients/windows/{light,dark}/results.json", { eager: true, import: "default" });
+const priorShapes = import.meta.glob<{
+  open_differences: Record<string, {measured: number; target_at_least: number}>;
+}>("../../../evidence/interaction/shapes/windows/before-path-coverage/{light,dark}/results.json", { eager: true, import: "default" });
 const shapeReports = import.meta.glob<{
+  states: {border: {ellipse: {overlap: number}}};
   score: {hits: number}; clipped: {positions: number}; shifts: {continuous: {changes: {rim: number}}};
   open_differences: Record<string, {measured: number; target_at_least?: number; target_below?: number}>;
   curves: {glass_rim_mean: {continuous: number; circular: number}};
@@ -18,8 +22,13 @@ function measurements(theme: "light" | "dark", key: string) {
   const file = base + study + "/windows/" + theme + "/results.json";
   if (study === "shapes") {
     const report = shapeReports[file];
-    const border = report.open_differences["border/ellipse"];
-    if (key === "border" && border?.target_at_least) return `Ellipse border overlap was ${(100 * border.measured).toFixed(2)}% against a ${(100 * border.target_at_least).toFixed(2)}% target at this scale.`;
+    if (key === "border") {
+      const before = priorShapes[base + "shapes/windows/before-path-coverage/" + theme + "/results.json"];
+      const { measured, target_at_least } = before.open_differences["border/ellipse"];
+      const current = report.states.border.ellipse.overlap;
+      const percent = (value: number) => (100 * value).toFixed(2) + "%";
+      return `Ellipse border overlap rose from ${percent(measured)} to ${percent(current)}. The target at 1× is ${percent(target_at_least)}.`;
+    }
     if (key === "clipped") return `At all ${report.clipped.positions} stops, every sampled pixel on the visible side matched the unclipped Windows trial.`;
     if (key === "shift-2") return `Across the five moves, the average difference from SwiftUI in how the rim changed color was ${report.shifts.continuous.changes.rim.toFixed(2)}/255.`;
     if (key === "curves") {

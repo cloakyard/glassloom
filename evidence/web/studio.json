@@ -1,0 +1,197 @@
+{
+  "chromium": {
+    "version": "160.0.8195.19",
+    "windows": {
+      "steps": 37,
+      "distinct": 9,
+      "maximum": 3,
+      "selections": [
+        "draft",
+        "select",
+        "second",
+        "replace",
+        "undo",
+        "restore",
+        "reuse",
+        "back",
+        "reopen",
+        "clean",
+        "remaining"
+      ],
+      "tools": [
+        0.5,
+        0.5,
+        1,
+        0,
+        1,
+        1
+      ],
+      "saved": "North",
+      "summary": "Reviewed 1 · Cancelled 2 · Glass 100%"
+    },
+    "externalClose": true,
+    "blocked": {
+      "steps": 37,
+      "distinct": 9,
+      "maximum": 3,
+      "selections": [
+        "draft",
+        "select",
+        "second",
+        "replace",
+        "undo",
+        "restore",
+        "reuse",
+        "back",
+        "reopen",
+        "clean",
+        "remaining"
+      ],
+      "tools": [
+        0.5,
+        0.5,
+        1,
+        0,
+        1,
+        1
+      ],
+      "saved": "North",
+      "summary": "Reviewed 1 · Cancelled 2 · Glass 100%"
+    },
+    "touch": {
+      "width": 375,
+      "explicitClear": true,
+      "reopened": "Cedar"
+    }
+  },
+  "firefox": {
+    "version": "162.0",
+    "windows": {
+      "steps": 37,
+      "distinct": 9,
+      "maximum": 3,
+      "selections": [
+        "draft",
+        "select",
+        "second",
+        "replace",
+        "undo",
+        "restore",
+        "reuse",
+        "back",
+        "reopen",
+        "clean",
+        "remaining"
+      ],
+      "tools": [
+        0.5,
+        0.5,
+        1,
+        0,
+        1,
+        1
+      ],
+      "saved": "North",
+      "summary": "Reviewed 1 · Cancelled 2 · Glass 100%"
+    },
+    "externalClose": true,
+    "blocked": {
+      "steps": 37,
+      "distinct": 9,
+      "maximum": 3,
+      "selections": [
+        "draft",
+        "select",
+        "second",
+        "replace",
+        "undo",
+        "restore",
+        "reuse",
+        "back",
+        "reopen",
+        "clean",
+        "remaining"
+      ],
+      "tools": [
+        0.5,
+        0.5,
+        1,
+        0,
+        1,
+        1
+      ],
+      "saved": "North",
+      "summary": "Reviewed 1 · Cancelled 2 · Glass 100%"
+    },
+    "touch": {
+      "width": 375,
+      "explicitClear": true,
+      "reopened": "Cedar"
+    }
+  },
+  "webkit": {
+    "version": "27.2",
+    "windows": {
+      "steps": 37,
+      "distinct": 9,
+      "maximum": 3,
+      "selections": [
+        "draft",
+        "select",
+        "second",
+        "replace",
+        "undo",
+        "restore",
+        "reuse",
+        "back",
+        "reopen",
+        "clean",
+        "remaining"
+      ],
+      "tools": [
+        0.5,
+        0.5,
+        1,
+        0,
+        1,
+        1
+      ],
+      "saved": "North",
+      "summary": "Reviewed 1 · Cancelled 2 · Glass 100%"
+    },
+    "externalClose": true,
+    "blocked": {
+      "steps": 37,
+      "distinct": 9,
+      "maximum": 3,
+      "selections": [
+        "draft",
+        "select",
+        "second",
+        "replace",
+        "undo",
+        "restore",
+        "reuse",
+        "back",
+        "reopen",
+        "clean",
+        "remaining"
+      ],
+      "tools": [
+        0.5,
+        0.5,
+        1,
+        0,
+        1,
+        1
+      ],
+      "saved": "North",
+      "summary": "Reviewed 1 · Cancelled 2 · Glass 100%"
+    },
+    "touch": {
+      "width": 375,
+      "explicitClear": true,
+      "reopened": "Cedar"
+    }
+  }
+}

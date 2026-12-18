@@ -10,7 +10,7 @@ From an empty Rust app, run `cargo add glassloom@0.1.0`. To use D3D11 glass on W
 
 ## Reproduce the candidate
 
-Use Rust 1.100.1, Python 3.11 or newer, Git and the tools used by the [installer](../../scripts/install). Use Python 3.11 or newer for packaging and registry checks. If the macOS system interpreter is older, set `PYTHON` to the newer interpreter. From the repository root, choose a new output directory.
+Use Rust 1.100.1, Python 3.11 or newer, Git and the tools used by the [installer](../../scripts/install). Use Python 3.11 or newer for packaging and registry checks. If the macOS system interpreter is older, set `PYTHON` to the newer interpreter. To match the reviewed 0.1.0 checksums, run these commands from the root of a checkout at [v0.1.0](https://github.com/cloakyard/glassloom/tree/45646293f05b9f3e2e9dc4e56b0a31e4c2622846). Choose a new output directory. Running the same preparation on `dev` rehearses packaging the current source, which produces a different library archive.
 
 ```sh
 python3 scripts/check-registry prepare target/glassloom-0.1.0

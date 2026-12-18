@@ -1,0 +1,386 @@
+{
+  "light/x11-1": {
+    "previous_enabled_errors": {
+      "library": 11,
+      "route": 6,
+      "menu": 1
+    },
+    "library": {
+      "checked": 39,
+      "disabled": [
+        "wide / Previous",
+        "down / Next",
+        "filtered / Previous",
+        "tab / Previous",
+        "pine / Previous",
+        "pine / Next",
+        "second / Previous",
+        "restored / Previous",
+        "restored / Next",
+        "wide-again / Previous",
+        "wide-again / Next"
+      ]
+    },
+    "route": {
+      "checked": 17,
+      "disabled": [
+        "disable",
+        "disable-space",
+        "disable-click",
+        "disable-tab",
+        "disable-tab-space",
+        "disable-back"
+      ]
+    },
+    "menu": {
+      "checked": 4,
+      "disabled": [
+        "Currents"
+      ]
+    },
+    "early": {
+      "library": [
+        "wide"
+      ],
+      "route_startup": "black",
+      "first_disable": "disabled",
+      "menu": {
+        "rest": "black"
+      }
+    }
+  },
+  "light/x11-2": {
+    "previous_enabled_errors": {
+      "library": 11,
+      "route": 6,
+      "menu": 1
+    },
+    "library": {
+      "checked": 39,
+      "disabled": [
+        "wide / Previous",
+        "down / Next",
+        "filtered / Previous",
+        "tab / Previous",
+        "pine / Previous",
+        "pine / Next",
+        "second / Previous",
+        "restored / Previous",
+        "restored / Next",
+        "wide-again / Previous",
+        "wide-again / Next"
+      ]
+    },
+    "route": {
+      "checked": 17,
+      "disabled": [
+        "disable",
+        "disable-space",
+        "disable-click",
+        "disable-tab",
+        "disable-tab-space",
+        "disable-back"
+      ]
+    },
+    "menu": {
+      "checked": 4,
+      "disabled": [
+        "Currents"
+      ]
+    },
+    "early": {
+      "library": [
+        "wide"
+      ],
+      "route_startup": "visible",
+      "first_disable": "enabled",
+      "menu": {}
+    }
+  },
+  "light/wayland-1": {
+    "previous_enabled_errors": {
+      "library": 11,
+      "route": 6,
+      "menu": 1
+    },
+    "library": {
+      "checked": 39,
+      "disabled": [
+        "wide / Previous",
+        "down / Next",
+        "filtered / Previous",
+        "tab / Previous",
+        "pine / Previous",
+        "pine / Next",
+        "second / Previous",
+        "restored / Previous",
+        "restored / Next",
+        "wide-again / Previous",
+        "wide-again / Next"
+      ]
+    },
+    "route": {
+      "checked": 17,
+      "disabled": [
+        "disable",
+        "disable-space",
+        "disable-click",
+        "disable-tab",
+        "disable-tab-space",
+        "disable-back"
+      ]
+    },
+    "menu": {
+      "checked": 4,
+      "disabled": [
+        "Currents"
+      ]
+    },
+    "early": {
+      "library": [],
+      "route_startup": "visible",
+      "first_disable": "disabled",
+      "menu": {}
+    }
+  },
+  "light/wayland-2": {
+    "previous_enabled_errors": {
+      "library": 11,
+      "route": 6,
+      "menu": 1
+    },
+    "library": {
+      "checked": 39,
+      "disabled": [
+        "wide / Previous",
+        "down / Next",
+        "filtered / Previous",
+        "tab / Previous",
+        "pine / Previous",
+        "pine / Next",
+        "second / Previous",
+        "restored / Previous",
+        "restored / Next",
+        "wide-again / Previous",
+        "wide-again / Next"
+      ]
+    },
+    "route": {
+      "checked": 17,
+      "disabled": [
+        "disable",
+        "disable-space",
+        "disable-click",
+        "disable-tab",
+        "disable-tab-space",
+        "disable-back"
+      ]
+    },
+    "menu": {
+      "checked": 4,
+      "disabled": [
+        "Currents"
+      ]
+    },
+    "early": {
+      "library": [],
+      "route_startup": "visible",
+      "first_disable": "disabled",
+      "menu": {}
+    }
+  },
+  "dark/x11-1": {
+    "previous_enabled_errors": {
+      "library": 11,
+      "route": 6,
+      "menu": 1
+    },
+    "library": {
+      "checked": 39,
+      "disabled": [
+        "wide / Previous",
+        "down / Next",
+        "filtered / Previous",
+        "tab / Previous",
+        "pine / Previous",
+        "pine / Next",
+        "second / Previous",
+        "restored / Previous",
+        "restored / Next",
+        "wide-again / Previous",
+        "wide-again / Next"
+      ]
+    },
+    "route": {
+      "checked": 17,
+      "disabled": [
+        "disable",
+        "disable-space",
+        "disable-click",
+        "disable-tab",
+        "disable-tab-space",
+        "disable-back"
+      ]
+    },
+    "menu": {
+      "checked": 4,
+      "disabled": [
+        "Currents"
+      ]
+    },
+    "early": {
+      "library": [
+        "wide"
+      ],
+      "route_startup": "visible",
+      "first_disable": "disabled",
+      "menu": {
+        "rest": "black",
+        "opened": "previous"
+      }
+    }
+  },
+  "dark/x11-2": {
+    "previous_enabled_errors": {
+      "library": 11,
+      "route": 6,
+      "menu": 1
+    },
+    "library": {
+      "checked": 39,
+      "disabled": [
+        "wide / Previous",
+        "down / Next",
+        "filtered / Previous",
+        "tab / Previous",
+        "pine / Previous",
+        "pine / Next",
+        "second / Previous",
+        "restored / Previous",
+        "restored / Next",
+        "wide-again / Previous",
+        "wide-again / Next"
+      ]
+    },
+    "route": {
+      "checked": 17,
+      "disabled": [
+        "disable",
+        "disable-space",
+        "disable-click",
+        "disable-tab",
+        "disable-tab-space",
+        "disable-back"
+      ]
+    },
+    "menu": {
+      "checked": 4,
+      "disabled": [
+        "Currents"
+      ]
+    },
+    "early": {
+      "library": [
+        "wide"
+      ],
+      "route_startup": "black",
+      "first_disable": "disabled",
+      "menu": {
+        "rest": "black",
+        "opened": "previous"
+      }
+    }
+  },
+  "dark/wayland-1": {
+    "previous_enabled_errors": {
+      "library": 11,
+      "route": 6,
+      "menu": 1
+    },
+    "library": {
+      "checked": 39,
+      "disabled": [
+        "wide / Previous",
+        "down / Next",
+        "filtered / Previous",
+        "tab / Previous",
+        "pine / Previous",
+        "pine / Next",
+        "second / Previous",
+        "restored / Previous",
+        "restored / Next",
+        "wide-again / Previous",
+        "wide-again / Next"
+      ]
+    },
+    "route": {
+      "checked": 17,
+      "disabled": [
+        "disable",
+        "disable-space",
+        "disable-click",
+        "disable-tab",
+        "disable-tab-space",
+        "disable-back"
+      ]
+    },
+    "menu": {
+      "checked": 4,
+      "disabled": [
+        "Currents"
+      ]
+    },
+    "early": {
+      "library": [],
+      "route_startup": "visible",
+      "first_disable": "disabled",
+      "menu": {}
+    }
+  },
+  "dark/wayland-2": {
+    "previous_enabled_errors": {
+      "library": 11,
+      "route": 6,
+      "menu": 1
+    },
+    "library": {
+      "checked": 39,
+      "disabled": [
+        "wide / Previous",
+        "down / Next",
+        "filtered / Previous",
+        "tab / Previous",
+        "pine / Previous",
+        "pine / Next",
+        "second / Previous",
+        "restored / Previous",
+        "restored / Next",
+        "wide-again / Previous",
+        "wide-again / Next"
+      ]
+    },
+    "route": {
+      "checked": 17,
+      "disabled": [
+        "disable",
+        "disable-space",
+        "disable-click",
+        "disable-tab",
+        "disable-tab-space",
+        "disable-back"
+      ]
+    },
+    "menu": {
+      "checked": 4,
+      "disabled": [
+        "Currents"
+      ]
+    },
+    "early": {
+      "library": [],
+      "route_startup": "visible",
+      "first_disable": "disabled",
+      "menu": {}
+    }
+  }
+}

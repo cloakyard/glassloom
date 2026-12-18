@@ -1,0 +1,32 @@
+name: Standard materials
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev]
+    paths:
+      - '.github/workflows/material.yml'
+      - 'reference/interaction/MaterialReference.swift'
+      - 'reference/interaction/ControlRecording.swift'
+
+permissions:
+  contents: read
+
+jobs:
+  reference:
+    runs-on: macos-26
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: reference/interaction
+      - name: Compare five SwiftUI backgrounds over a changing color chart
+        run: |
+          mkdir -p target/material
+          xcrun swiftc reference/interaction/{ControlRecording,MaterialReference}.swift -target arm64-apple-macosx26.0 -o target/chart
+          target/chart "$PWD/target/material"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: swiftui-material
+          path: target/material
+          if-no-files-found: error

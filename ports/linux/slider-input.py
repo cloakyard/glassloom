@@ -1,24 +1,37 @@
 """Replay a stepped slider reversal, interruption and the next outside release."""
+from io import BytesIO
 import json
 import os
 import subprocess
 import sys
 import time
 
+from PIL import Image
+
 from atspi_fixture import Atspi, descendants, eventually, example_application
-from pointer_fixture import fixture_pointer, snapshot
+from pointer_fixture import fixture_pointer, read_frame, snapshot
 
 
-def wait_for_paint(log, after, value):
+def wait_for_target(log, after, value, schedule):
+    """Match the paint and its own presentation, ignoring unrelated commits."""
     deadline = time.monotonic() + 2
+    tags, requests = set(), set()
+    partial = ""
     while time.monotonic() < deadline:
-        for line in log.readlines():
+        *lines, partial = (partial + log.read()).split("\n")
+        for line in lines:
             parts = line.split()
             if (len(parts) == 5 and parts[0] == "slider-trace" and parts[2] == "paint"
                     and int(parts[1]) >= after and float(parts[4]) == value):
+                if schedule == "painted":
+                    return
+                tags.add(parts[3])
+            elif parts[:2] == ["glass-presentation", "request"] and parts[3] in tags:
+                requests.add(parts[2])
+            elif parts[:2] == ["glass-presentation", "shown"] and parts[2] in requests:
                 return
         time.sleep(.001)
-    raise TimeoutError(f"missing target paint for {value}%")
+    raise TimeoutError(f"missing {schedule} frame for {value}%")
 
 
 pid, backend, scale, geometry, out = sys.argv[1:]
@@ -69,15 +82,16 @@ with fixture_pointer(backend, int(scale), geometry) as pointer:
     record("idle-move", 60, True)
 
     # Compare the moving silhouette with the same thumb at rest. Keep the
-    # app and AT-SPI out of the timed path until the images are on disk.
+    # app and AT-SPI out of the timed path until each set of frames is captured.
     samples = []
+    captures = {}
     pointer("move", 205, 90)
     pointer("press")
     time.sleep(.4)
     load = os.environ.get("GLASS_SLIDER_LOAD") == "1"
     trace = os.environ.get("GLASS_SLIDER_TRACE") == "1"
     schedule = os.environ.get("GLASS_SLIDER_TRACE_SCHEDULE", "standard")
-    early = schedule in ("early", "painted")
+    early = schedule in ("early", "painted", "presented")
     legs = [("left", 205, 105), ("right", 105, 205)]
     for leg, (direction, start, end) in enumerate(legs * (4 if load else 1)):
         prefix = str(leg) if load else direction
@@ -87,14 +101,18 @@ with fixture_pointer(backend, int(scale), geometry) as pointer:
             pointer("move", start + (end - start) * i // 10, 90,
                     delay=0 if early and i == 10 else .016)
         last = moves[-1]
-        if schedule == "painted":
+        if schedule in ("painted", "presented"):
             with open(f"{out}/window.log") as log:
-                wait_for_paint(log, round(last * 1_000_000_000), 20 if direction == "left" else 60)
+                wait_for_target(log, round(last * 1_000_000_000), 20 if direction == "left" else 60, schedule)
         shots = []
         for offset in (0 if early else .032, .060, .155, .205, .440):
             time.sleep(max(0, last + offset - time.monotonic()))
             before = time.monotonic()
-            snapshot(backend, geometry, f"{out}/{prefix}-{len(shots)}.png")
+            path = f"{out}/{prefix}-{len(shots)}.png"
+            if load:
+                captures[path] = read_frame(backend, geometry)
+            else:
+                snapshot(backend, geometry, path)
             shots.append([round((t-last)*1000, 2) for t in (before, time.monotonic())])
         samples.append(dict(direction=direction, moves=[round((t-last)*1000, 2) for t in moves],
                             shots=shots, value=value.get_current_value()))
@@ -103,12 +121,20 @@ with fixture_pointer(backend, int(scale), geometry) as pointer:
     pointer("release")
     time.sleep(.35)
     snapshot(backend, geometry, f"{out}/settled.png")
+    if load:
+        # Compare the same settled view through both capture paths. Keep the
+        # original PNG as the endpoint control. Only timed frames are deferred.
+        with Image.open(BytesIO(read_frame(backend, geometry))) as raw, Image.open(f"{out}/settled.png") as png:
+            assert raw.size == png.size and raw.tobytes() == png.convert("RGB").tobytes()
+        for path, frame in captures.items():
+            with Image.open(BytesIO(frame)) as image:
+                image.save(path)
     with open(f"{out}/motion.json", "w") as file:
         report = dict(samples=samples, value=value.get_current_value())
         if trace:
             report["schedule"] = schedule
         if load:
-            report.update(cpus=sorted(os.sched_getaffinity(int(pid))),
+            report.update(capture="ppm", cpus=sorted(os.sched_getaffinity(int(pid))),
                           appearance=os.environ["GLASS_APPEARANCE"],
                           focused=slider.get_state_set().contains(Atspi.StateType.FOCUSED))
         json.dump(report, file, indent=2)

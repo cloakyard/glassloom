@@ -1,0 +1,122 @@
+{
+  "960x540-1": {
+    "lenses": 1,
+    "full_pixels": 518400,
+    "copied_pixels": 138240,
+    "passes": 1,
+    "max_error": 0,
+    "mean_error": 0.0
+  },
+  "960x540-8": {
+    "lenses": 8,
+    "full_pixels": 4147200,
+    "copied_pixels": 1105920,
+    "passes": 8,
+    "max_error": 1,
+    "mean_error": 8e-05
+  },
+  "960x540-24": {
+    "lenses": 24,
+    "full_pixels": 12441600,
+    "copied_pixels": 3317760,
+    "passes": 24,
+    "max_error": 1,
+    "mean_error": 4e-05
+  },
+  "1920x1080-1": {
+    "lenses": 1,
+    "full_pixels": 2073600,
+    "copied_pixels": 414720,
+    "passes": 1,
+    "max_error": 1,
+    "mean_error": 4e-05
+  },
+  "1920x1080-8": {
+    "lenses": 8,
+    "full_pixels": 16588800,
+    "copied_pixels": 3317760,
+    "passes": 8,
+    "max_error": 1,
+    "mean_error": 9e-05
+  },
+  "1920x1080-24": {
+    "lenses": 24,
+    "full_pixels": 49766400,
+    "copied_pixels": 9953280,
+    "passes": 24,
+    "max_error": 1,
+    "mean_error": 6e-05
+  },
+  "3840x2160-1": {
+    "lenses": 1,
+    "full_pixels": 8294400,
+    "copied_pixels": 147456,
+    "passes": 1,
+    "max_error": 1,
+    "mean_error": 9e-05
+  },
+  "3840x2160-8": {
+    "lenses": 8,
+    "full_pixels": 66355200,
+    "copied_pixels": 1179648,
+    "passes": 8,
+    "max_error": 1,
+    "mean_error": 6e-05
+  },
+  "3840x2160-24": {
+    "lenses": 24,
+    "full_pixels": 199065600,
+    "copied_pixels": 3538944,
+    "passes": 24,
+    "max_error": 1,
+    "mean_error": 6e-05
+  },
+  "mixed-960x720": {
+    "lenses": 5,
+    "full_pixels": 3456000,
+    "copied_pixels": 901120,
+    "passes": 5,
+    "max_error": 1,
+    "mean_error": 2e-05
+  },
+  "mixed-959x720": {
+    "lenses": 5,
+    "full_pixels": 3452400,
+    "copied_pixels": 1841280,
+    "passes": 5,
+    "max_error": 1,
+    "mean_error": 0.0
+  },
+  "mixed-960x719": {
+    "lenses": 5,
+    "full_pixels": 3451200,
+    "copied_pixels": 1610560,
+    "passes": 5,
+    "max_error": 1,
+    "mean_error": 1e-05
+  },
+  "mixed-959x719": {
+    "lenses": 5,
+    "full_pixels": 3447605,
+    "copied_pixels": 3447605,
+    "passes": 5,
+    "max_error": 0,
+    "mean_error": 0.0
+  },
+  "striped-over": {
+    "lenses": 10,
+    "full_pixels": 10368000,
+    "copied_pixels": 4285440,
+    "passes": 10,
+    "max_error": 1,
+    "mean_error": 5e-05
+  },
+  "striped-under": {
+    "lenses": 10,
+    "full_pixels": 10368000,
+    "copied_pixels": 4285440,
+    "passes": 10,
+    "max_error": 1,
+    "mean_error": 6e-05
+  }
+}

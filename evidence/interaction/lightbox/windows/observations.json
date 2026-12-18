@@ -1,0 +1,589 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "start",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "scanner",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "scan-focus",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "scanned",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "sources",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "details",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "moved",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "moved-click",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "hidden",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "replaced",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "cleared",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "restored",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "close-details",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "panel-mode",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "panel",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "done-focus",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "wrapped",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "tablet",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reverse",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "done",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "menu-mode",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "tablet-menu",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "camera-focus",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "sketch-focus",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "sketch",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "offline",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "unavailable",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "skip",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "escape",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "offline-mode",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "offline-panel",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "outside",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reopen",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "panel-escape",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "camera",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "again",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "camera-menu",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "photo-focus",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "photo",
+      "window": 524460,
+      "title": "Lightbox",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        680,
+        456
+      ]
+    }
+  ]
+}

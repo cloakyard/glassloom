@@ -1,0 +1,218 @@
+{
+  "x11/1": {
+    "frames": 9,
+    "clearRestoredExactly": true,
+    "changedAreaPt2": {
+      "clear-regular": {
+        "menu": 5945.0,
+        "pin": 1887.0,
+        "details": 1598.0,
+        "sidebar": 3847.0,
+        "done": 4032.0
+      },
+      "regular-frosted": {
+        "menu": 8927.0,
+        "pin": 1849.0,
+        "details": 1558.0,
+        "sidebar": 3840.0,
+        "done": 4020.0
+      },
+      "clear-frosted": {
+        "menu": 10143.0,
+        "pin": 1724.0,
+        "details": 1468.0,
+        "sidebar": 3868.0,
+        "done": 4036.0
+      }
+    }
+  },
+  "x11/1.25": {
+    "frames": 9,
+    "clearRestoredExactly": true,
+    "changedAreaPt2": {
+      "clear-regular": {
+        "menu": 6109.44,
+        "pin": 1779.2,
+        "details": 1507.84,
+        "sidebar": 3842.56,
+        "done": 4039.04
+      },
+      "regular-frosted": {
+        "menu": 8645.76,
+        "pin": 1754.88,
+        "details": 1492.48,
+        "sidebar": 3840.0,
+        "done": 4033.28
+      },
+      "clear-frosted": {
+        "menu": 10135.68,
+        "pin": 1668.48,
+        "details": 1427.2,
+        "sidebar": 3851.52,
+        "done": 4040.32
+      }
+    }
+  },
+  "x11/1.5": {
+    "frames": 9,
+    "clearRestoredExactly": true,
+    "changedAreaPt2": {
+      "clear-regular": {
+        "menu": 7051.11,
+        "pin": 1800.89,
+        "details": 1524.89,
+        "sidebar": 3813.33,
+        "done": 3999.56
+      },
+      "regular-frosted": {
+        "menu": 8690.67,
+        "pin": 1780.44,
+        "details": 1509.33,
+        "sidebar": 3808.44,
+        "done": 3994.22
+      },
+      "clear-frosted": {
+        "menu": 10056.0,
+        "pin": 1634.22,
+        "details": 1400.44,
+        "sidebar": 3819.11,
+        "done": 4002.22
+      }
+    }
+  },
+  "x11/2": {
+    "frames": 9,
+    "clearRestoredExactly": true,
+    "changedAreaPt2": {
+      "clear-regular": {
+        "menu": 6216.0,
+        "pin": 1807.25,
+        "details": 1540.0,
+        "sidebar": 3777.75,
+        "done": 3987.0
+      },
+      "regular-frosted": {
+        "menu": 8853.0,
+        "pin": 1750.5,
+        "details": 1498.5,
+        "sidebar": 3773.25,
+        "done": 3978.5
+      },
+      "clear-frosted": {
+        "menu": 10016.5,
+        "pin": 1666.25,
+        "details": 1420.75,
+        "sidebar": 3787.25,
+        "done": 3988.0
+      }
+    }
+  },
+  "wayland/light/1": {
+    "frames": 9,
+    "clearRestoredExactly": true,
+    "changedAreaPt2": {
+      "clear-regular": {
+        "menu": 5945.0,
+        "pin": 1887.0,
+        "details": 1598.0,
+        "sidebar": 3847.0,
+        "done": 4032.0
+      },
+      "regular-frosted": {
+        "menu": 8927.0,
+        "pin": 1849.0,
+        "details": 1558.0,
+        "sidebar": 3840.0,
+        "done": 4020.0
+      },
+      "clear-frosted": {
+        "menu": 10143.0,
+        "pin": 1724.0,
+        "details": 1468.0,
+        "sidebar": 3868.0,
+        "done": 4036.0
+      }
+    }
+  },
+  "wayland/light/2": {
+    "frames": 9,
+    "clearRestoredExactly": true,
+    "changedAreaPt2": {
+      "clear-regular": {
+        "menu": 6216.0,
+        "pin": 1807.25,
+        "details": 1540.0,
+        "sidebar": 3777.75,
+        "done": 3987.0
+      },
+      "regular-frosted": {
+        "menu": 8853.0,
+        "pin": 1750.5,
+        "details": 1498.5,
+        "sidebar": 3773.25,
+        "done": 3978.5
+      },
+      "clear-frosted": {
+        "menu": 10016.5,
+        "pin": 1666.25,
+        "details": 1420.75,
+        "sidebar": 3787.25,
+        "done": 3988.0
+      }
+    }
+  },
+  "wayland/dark/1": {
+    "frames": 9,
+    "clearRestoredExactly": true,
+    "changedAreaPt2": {
+      "clear-regular": {
+        "menu": 10280.0,
+        "pin": 2011.0,
+        "details": 1714.0,
+        "sidebar": 3751.0,
+        "done": 3970.0
+      },
+      "regular-frosted": {
+        "menu": 11351.0,
+        "pin": 2075.0,
+        "details": 1774.0,
+        "sidebar": 3788.0,
+        "done": 3990.0
+      },
+      "clear-frosted": {
+        "menu": 11105.0,
+        "pin": 2100.0,
+        "details": 1789.0,
+        "sidebar": 3813.0,
+        "done": 4008.0
+      }
+    }
+  },
+  "wayland/dark/2": {
+    "frames": 9,
+    "clearRestoredExactly": true,
+    "changedAreaPt2": {
+      "clear-regular": {
+        "menu": 10273.75,
+        "pin": 1972.25,
+        "details": 1694.0,
+        "sidebar": 3690.5,
+        "done": 3931.25
+      },
+      "regular-frosted": {
+        "menu": 11428.0,
+        "pin": 2008.0,
+        "details": 1723.0,
+        "sidebar": 3720.5,
+        "done": 3951.25
+      },
+      "clear-frosted": {
+        "menu": 11181.5,
+        "pin": 2019.5,
+        "details": 1732.0,
+        "sidebar": 3741.0,
+        "done": 3962.0
+      }
+    }
+  }
+}

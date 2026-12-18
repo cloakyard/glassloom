@@ -1,0 +1,486 @@
+[
+  {
+    "controls" : [
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "label" : "More",
+        "role" : "AXMenuButton"
+      }
+    ],
+    "key" : true,
+    "keyboardNavigation" : false,
+    "responder" : "GPUIView",
+    "step" : "collapsed"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "More",
+        "role" : "AXMenuButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Previous",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "label" : "Next",
+        "role" : "AXButton"
+      }
+    ],
+    "key" : true,
+    "keyboardNavigation" : false,
+    "responder" : "GPUIView",
+    "step" : "partial"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Previous",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "label" : "Next",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Pin",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Copy",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Share",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Add",
+        "role" : "AXButton"
+      }
+    ],
+    "key" : true,
+    "keyboardNavigation" : false,
+    "responder" : "GPUIView",
+    "step" : "wide"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Previous",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Next",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "label" : "More",
+        "role" : "AXMenuButton"
+      }
+    ],
+    "key" : true,
+    "keyboardNavigation" : false,
+    "responder" : "GPUIView",
+    "step" : "moved"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Previous",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Next",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "More",
+        "role" : "AXMenuButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Pin \/ Copy \/ Share",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Add",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Pin",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Copy",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "label" : "Share",
+        "role" : "AXMenuItem"
+      }
+    ],
+    "key" : true,
+    "keyboardNavigation" : false,
+    "responder" : "GPUIView",
+    "step" : "same-items"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "label" : "More",
+        "role" : "AXMenuButton"
+      }
+    ],
+    "key" : true,
+    "keyboardNavigation" : false,
+    "responder" : "GPUIView",
+    "step" : "more-items"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Previous",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Next",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Pin",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Copy",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "label" : "Share",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Add",
+        "role" : "AXButton"
+      }
+    ],
+    "key" : true,
+    "keyboardNavigation" : false,
+    "responder" : "GPUIView",
+    "step" : "restored"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Previous",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Next",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "label" : "More",
+        "role" : "AXMenuButton"
+      }
+    ],
+    "key" : true,
+    "keyboardNavigation" : false,
+    "responder" : "GPUIView",
+    "step" : "hide"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "label" : "Library",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Previous",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Next",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Pin",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Copy",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Share",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Add",
+        "role" : "AXButton"
+      }
+    ],
+    "key" : true,
+    "keyboardNavigation" : false,
+    "responder" : "GPUIView",
+    "step" : "outside"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "label" : "More",
+        "role" : "AXMenuButton"
+      }
+    ],
+    "key" : true,
+    "keyboardNavigation" : false,
+    "responder" : "GPUIView",
+    "step" : "everything"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Previous",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Next",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Pin",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Copy",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "label" : "Share",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Add",
+        "role" : "AXButton"
+      }
+    ],
+    "key" : true,
+    "keyboardNavigation" : false,
+    "responder" : "GPUIView",
+    "step" : "promoted"
+  }
+]

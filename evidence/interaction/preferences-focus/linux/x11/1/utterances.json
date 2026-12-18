@@ -1,0 +1,112 @@
+{
+  "reader": "Orca version 48.1, AT-SPI2 version: 2.56.2, Session: x11",
+  "display": "x11",
+  "states": {
+    "open": [],
+    "start": [
+      "1",
+      "Preferences",
+      "Show notification previews on the lock screen toggle button pressed."
+    ],
+    "off": [
+      "space",
+      "not pressed"
+    ],
+    "repeat": [
+      "tab",
+      "Repeat alerts spin button 1."
+    ],
+    "twice": [
+      "2"
+    ],
+    "sound": [
+      "tab",
+      "Notification sound panel",
+      "Notification sound.",
+      "Bell selected radio button."
+    ],
+    "next": [
+      "Notification sound.",
+      "Drop not selected radio button."
+    ],
+    "drop": [
+      "space",
+      "selected"
+    ],
+    "volume": [
+      "tab",
+      "Alert volume horizontal slider 0.5 50 percent."
+    ],
+    "louder": [
+      "0.6"
+    ],
+    "wrap": [
+      "tab",
+      "Show notification previews on the lock screen toggle button not pressed."
+    ],
+    "back": [
+      "left shift",
+      "Alert volume horizontal slider 0.6 60 percent."
+    ],
+    "focus-switch": [
+      "Show notification previews on the lock screen toggle button not pressed."
+    ],
+    "focus-volume": [
+      "Alert volume horizontal slider 0.6 60 percent."
+    ],
+    "set-volume": [
+      "0.8"
+    ],
+    "pane": [
+      "s"
+    ],
+    "compact": [
+      "n"
+    ],
+    "large": [
+      "l"
+    ],
+    "short": [
+      "h"
+    ],
+    "mirror": [
+      "r"
+    ],
+    "first": [
+      "tab",
+      "Show notification previews on the lock screen toggle button not pressed."
+    ],
+    "on": [
+      "space",
+      "pressed"
+    ],
+    "second": [
+      "tab",
+      "Repeat alerts spin button 2."
+    ],
+    "third": [
+      "tab",
+      "Notification sound panel",
+      "Notification sound.",
+      "Drop selected radio button."
+    ],
+    "fourth": [
+      "tab",
+      "Alert volume horizontal slider 0.8 80 percent."
+    ],
+    "reverse": [
+      "left shift",
+      "Notification sound panel",
+      "Notification sound.",
+      "Drop selected radio button."
+    ],
+    "previous": [
+      "left shift",
+      "Repeat alerts spin button 2."
+    ],
+    "return": [
+      "left shift",
+      "Show notification previews on the lock screen toggle button pressed."
+    ]
+  }
+}

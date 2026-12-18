@@ -1,0 +1,24 @@
+{
+  "frames": 39,
+  "scale": 1,
+  "status": "registered",
+  "imports": {
+    "scanned": "Field record",
+    "sketch": "Contour study",
+    "photo": "Delta survey"
+  },
+  "changedAreaPt2": {
+    "sources": 32670.0,
+    "details": 32670.0,
+    "moved-click": 32670.0,
+    "moved": 2992.0,
+    "hidden": 1784.0,
+    "replaced": 2135.0,
+    "cleared": 51939.0,
+    "scan-focus": 2680.0,
+    "sketch-focus": 5366.0,
+    "sketch": 53369.0,
+    "photo": 53435.0
+  },
+  "focus": {}
+}

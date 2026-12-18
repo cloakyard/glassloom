@@ -1,0 +1,364 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "initial",
+      "window": 393328,
+      "title": "Glass splits",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        448,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "miss",
+      "window": 393328,
+      "title": "Glass splits",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        448,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "grip",
+      "window": 393328,
+      "title": "Glass splits",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        448,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reverse",
+      "window": 393328,
+      "title": "Glass splits",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        448,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "miss-vertical",
+      "window": 393328,
+      "title": "Glass splits",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        448,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "grip-vertical",
+      "window": 393328,
+      "title": "Glass splits",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        448,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reverse-vertical",
+      "window": 393328,
+      "title": "Glass splits",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        448,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "wider",
+      "window": 393328,
+      "title": "Glass splits",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        448,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "leading",
+      "window": 393328,
+      "title": "Glass splits",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        448,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "trailing",
+      "window": 393328,
+      "title": "Glass splits",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        448,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "centered",
+      "window": 393328,
+      "title": "Glass splits",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        448,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "taller",
+      "window": 393328,
+      "title": "Glass splits",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        448,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "top",
+      "window": 393328,
+      "title": "Glass splits",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        448,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "bottom",
+      "window": 393328,
+      "title": "Glass splits",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        448,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "restored",
+      "window": 393328,
+      "title": "Glass splits",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        448,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "up",
+      "window": 393328,
+      "title": "Glass splits",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        448,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "wrong-axis",
+      "window": 393328,
+      "title": "Glass splits",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        448,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "end",
+      "window": 393328,
+      "title": "Glass splits",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        448,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "home",
+      "window": 393328,
+      "title": "Glass splits",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        448,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "tab",
+      "window": 393328,
+      "title": "Glass splits",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        448,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "left",
+      "window": 393328,
+      "title": "Glass splits",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        448,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "right",
+      "window": 393328,
+      "title": "Glass splits",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        448,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "ax-column",
+      "window": 393328,
+      "title": "Glass splits",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        448,
+        352
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "ax-row",
+      "window": 393328,
+      "title": "Glass splits",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        448,
+        352
+      ]
+    }
+  ]
+}

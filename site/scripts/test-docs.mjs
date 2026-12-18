@@ -22,7 +22,11 @@ for (const engine of [chromium, webkit, firefox]) {
     assert.equal(new URL(page.url()).pathname, "/docs/add-a-checkbox/");
     await page.getByRole("heading", { name: "Add a checkbox", exact: true }).waitFor();
     await page.getByRole("button", { name: "Search", exact: true }).click();
-    await search.getByRole("textbox").fill("unlikelyglassloomxyz");
+    await search.getByRole("textbox").fill("opaque_backdrop");
+    await search.getByRole("link", { name: /Add a glass menu/i }).first().waitFor();
+    // Pagefind can match a long string containing the project name.
+    // Keep the empty-state query free of words in the guide.
+    await search.getByRole("textbox").fill("zzzzqhzzzgqxxxyz");
     await search.getByText(/no results/i).waitFor();
     await page.keyboard.press("Escape");
     assert.equal(await search.isVisible(), false);
@@ -41,8 +45,30 @@ for (const engine of [chromium, webkit, firefox]) {
     assert.equal(await staticPage.locator("h1").innerText(), "Start a standalone app");
     await staticPage.locator('a[href="/docs/use-the-linux-wgpu-port/"]').filter({ hasText: "Vulkan" }).click();
     assert.equal(await staticPage.locator("h1").innerText(), "Use the Linux wgpu port");
-    await staticPage.goto("/roadmap/#after-01");
+    // Repository-relative paths would resolve on the documentation host.
+    for (const route of ["/guide/", "/roadmap/#after-01"]) {
+      await staticPage.goto(route);
+      const unresolved = staticPage.locator('a[href^="../"], a[href^="integration.md"]');
+      assert.deepEqual(await unresolved.evaluateAll(links => links.map(a => a.getAttribute("href"))), [], route);
+    }
+    for (const anchor of ["replay-linked-range-input", "anchor-a-popover-and-edit-a-color"]) {
+      const link = staticPage.locator(`a[href^="/docs/"][href$="#${anchor}"]`);
+      await link.click();
+      await staticPage.locator(`#${anchor}`).waitFor();
+      assert.equal(new URL(staticPage.url()).hash, "#" + anchor);
+      await staticPage.goBack();
+    }
     assert.equal(await staticPage.locator("#after-01").innerText(), "After 0.1");
+    for (const anchor of ["replay-slider-motion", "replay-switch-motion", "measure-group-refraction", "compare-overlapping-toolbars", "tune-glass-by-appearance", "capture-a-native-layer-sweep"]) {
+      const link = staticPage.locator(`a[href="/docs/give-users-an-appearance-setting/#${anchor}"]`);
+      assert.equal(await link.count(), 1, anchor);
+      await link.click();
+      // The fragment URL can commit before the browser has parsed the heading.
+      await staticPage.waitForLoadState("domcontentloaded");
+      assert.equal(new URL(staticPage.url()).hash, "#" + anchor);
+      assert.equal(await staticPage.locator("#" + anchor).count(), 1, anchor);
+      await staticPage.goBack();
+    }
     console.log(`${engine.name()} passed docs search, navigation, mobile code and no-script checks.`);
   } finally {
     await browser.close();

@@ -1,0 +1,46 @@
+name: SwiftUI notebook commands reference
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev]
+    paths:
+      - 'reference/interaction/NotebookCommands.swift'
+      - '.github/workflows/commands-reference.yml'
+permissions:
+  contents: read
+jobs:
+  swiftui:
+    runs-on: macos-26
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            reference/interaction
+            scripts
+            ports/windows/renderer
+      - name: Exercise standard and custom SwiftUI commands
+        run: |
+          set -eo pipefail
+          app="$RUNNER_TEMP/Notebook.app"
+          mkdir -p target/native "$app/Contents/MacOS"
+          cat > "$app/Contents/Info.plist" <<'PLIST'
+          <plist version="1.0"><dict>
+            <key>CFBundleName</key><string>Notebook</string>
+            <key>CFBundleIdentifier</key><string>com.cloakyard.notebook-study</string>
+            <key>CFBundleExecutable</key><string>Notebook</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>NSPrincipalClass</key><string>NSApplication</string>
+          </dict></plist>
+          PLIST
+          xcrun swiftc reference/interaction/{ControlRecording,NotebookCommands}.swift \
+            -target "$(uname -m)-apple-macos26.0" -o "$app/Contents/MacOS/Notebook"
+          codesign --force --sign - "$app"
+          export STUDY_OUT="$PWD/target/native"
+          "$app/Contents/MacOS/Notebook" -AppleLanguages '(en)' -NSQuitAlwaysKeepsWindows NO | tee target/native/app.log
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: swiftui-commands-${{ github.run_attempt }}
+          path: target/native/

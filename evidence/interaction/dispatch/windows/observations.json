@@ -1,0 +1,949 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "start",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "pinpress",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "pinpull",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "pinopen",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "pinned",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "trailing",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "cancel",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "leading",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "unpin",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "drag",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "armed",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reverse",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "revert",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "vertical",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "downward",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reject",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "pressout",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "pullout",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "outside",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "more",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "later",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "archivepress",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "full",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "archived",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "show",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "middle",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "scroll",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "top",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "small",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "grab",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "lift",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "snap",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "raise",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "limit",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "grabhigh",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "lower",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "interrupt",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "release",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "shrink",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "next",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "closefocus",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "cycle",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "previous",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "readfocus",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reader",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "backfocus",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "backcycle",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "back",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reopen",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "return",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "dismiss",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "pointer",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "backdrop",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "mirror",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "rtlpress",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "rtlpull",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "rtlopen",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "rtllater",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "clear",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "frost",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "frosted",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "closed",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reset",
+      "window": 458854,
+      "title": "Dispatch",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    }
+  ]
+}

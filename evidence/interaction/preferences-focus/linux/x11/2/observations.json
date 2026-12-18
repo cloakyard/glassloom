@@ -1,0 +1,1631 @@
+[
+  {
+    "state": "open",
+    "window": "8388609",
+    "title": "Preferences",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Preferences",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Show notification previews on the lock screen",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Repeat alerts",
+        "role": "spin button",
+        "focused": false,
+        "enabled": true,
+        "value": 1.0
+      },
+      {
+        "name": "Bell",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Drop",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Ping",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Alert volume",
+        "role": "slider",
+        "focused": false,
+        "enabled": true,
+        "value": 0.5
+      }
+    ],
+    "events": [
+      {
+        "name": "Preferences",
+        "role": "frame",
+        "event": "object:state-changed:focused",
+        "detail": 1
+      }
+    ]
+  },
+  {
+    "state": "start",
+    "window": "8388609",
+    "title": "Preferences",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Show notification previews on the lock screen",
+        "role": "toggle button",
+        "focused": true,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Repeat alerts",
+        "role": "spin button",
+        "focused": false,
+        "enabled": true,
+        "value": 1.0
+      },
+      {
+        "name": "Bell",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Drop",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Ping",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Alert volume",
+        "role": "slider",
+        "focused": false,
+        "enabled": true,
+        "value": 0.5
+      }
+    ],
+    "events": [
+      {
+        "name": "Show notification previews on the lock screen",
+        "role": "toggle button",
+        "event": "object:state-changed:focused",
+        "detail": 1
+      }
+    ]
+  },
+  {
+    "state": "off",
+    "window": "8388609",
+    "title": "Preferences",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Show notification previews on the lock screen",
+        "role": "toggle button",
+        "focused": true,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Repeat alerts",
+        "role": "spin button",
+        "focused": false,
+        "enabled": true,
+        "value": 1.0
+      },
+      {
+        "name": "Bell",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Drop",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Ping",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Alert volume",
+        "role": "slider",
+        "focused": false,
+        "enabled": true,
+        "value": 0.5
+      }
+    ],
+    "events": [
+      {
+        "name": "Show notification previews on the lock screen",
+        "role": "toggle button",
+        "event": "object:state-changed:pressed",
+        "detail": 0
+      }
+    ]
+  },
+  {
+    "state": "repeat",
+    "window": "8388609",
+    "title": "Preferences",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Show notification previews on the lock screen",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Repeat alerts",
+        "role": "spin button",
+        "focused": true,
+        "enabled": true,
+        "value": 1.0
+      },
+      {
+        "name": "Bell",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Drop",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Ping",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Alert volume",
+        "role": "slider",
+        "focused": false,
+        "enabled": true,
+        "value": 0.5
+      }
+    ],
+    "events": [
+      {
+        "name": "Repeat alerts",
+        "role": "spin button",
+        "event": "object:state-changed:focused",
+        "detail": 1
+      }
+    ]
+  },
+  {
+    "state": "twice",
+    "window": "8388609",
+    "title": "Preferences",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Show notification previews on the lock screen",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Repeat alerts",
+        "role": "spin button",
+        "focused": true,
+        "enabled": true,
+        "value": 2.0
+      },
+      {
+        "name": "Bell",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Drop",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Ping",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Alert volume",
+        "role": "slider",
+        "focused": false,
+        "enabled": true,
+        "value": 0.5
+      }
+    ],
+    "events": [
+      {
+        "name": "Repeat alerts",
+        "role": "spin button",
+        "event": "object:property-change:accessible-value",
+        "detail": 0
+      }
+    ]
+  },
+  {
+    "state": "sound",
+    "window": "8388609",
+    "title": "Preferences",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Show notification previews on the lock screen",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Repeat alerts",
+        "role": "spin button",
+        "focused": false,
+        "enabled": true,
+        "value": 2.0
+      },
+      {
+        "name": "Bell",
+        "role": "radio button",
+        "focused": true,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Drop",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Ping",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Alert volume",
+        "role": "slider",
+        "focused": false,
+        "enabled": true,
+        "value": 0.5
+      }
+    ],
+    "events": [
+      {
+        "name": "Bell",
+        "role": "radio button",
+        "event": "object:state-changed:focused",
+        "detail": 1
+      }
+    ]
+  },
+  {
+    "state": "next",
+    "window": "8388609",
+    "title": "Preferences",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Show notification previews on the lock screen",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Repeat alerts",
+        "role": "spin button",
+        "focused": false,
+        "enabled": true,
+        "value": 2.0
+      },
+      {
+        "name": "Bell",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Drop",
+        "role": "radio button",
+        "focused": true,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Ping",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Alert volume",
+        "role": "slider",
+        "focused": false,
+        "enabled": true,
+        "value": 0.5
+      }
+    ],
+    "events": [
+      {
+        "name": "Drop",
+        "role": "radio button",
+        "event": "object:state-changed:focused",
+        "detail": 1
+      }
+    ]
+  },
+  {
+    "state": "drop",
+    "window": "8388609",
+    "title": "Preferences",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Show notification previews on the lock screen",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Repeat alerts",
+        "role": "spin button",
+        "focused": false,
+        "enabled": true,
+        "value": 2.0
+      },
+      {
+        "name": "Bell",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Drop",
+        "role": "radio button",
+        "focused": true,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Ping",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Alert volume",
+        "role": "slider",
+        "focused": false,
+        "enabled": true,
+        "value": 0.5
+      }
+    ],
+    "events": [
+      {
+        "name": "Bell",
+        "role": "radio button",
+        "event": "object:state-changed:checked",
+        "detail": 0
+      },
+      {
+        "name": "Drop",
+        "role": "radio button",
+        "event": "object:state-changed:checked",
+        "detail": 1
+      }
+    ]
+  },
+  {
+    "state": "volume",
+    "window": "8388609",
+    "title": "Preferences",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Show notification previews on the lock screen",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Repeat alerts",
+        "role": "spin button",
+        "focused": false,
+        "enabled": true,
+        "value": 2.0
+      },
+      {
+        "name": "Bell",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Drop",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Ping",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Alert volume",
+        "role": "slider",
+        "focused": true,
+        "enabled": true,
+        "value": 0.5
+      }
+    ],
+    "events": [
+      {
+        "name": "Alert volume",
+        "role": "slider",
+        "event": "object:state-changed:focused",
+        "detail": 1
+      }
+    ]
+  },
+  {
+    "state": "louder",
+    "window": "8388609",
+    "title": "Preferences",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Show notification previews on the lock screen",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Repeat alerts",
+        "role": "spin button",
+        "focused": false,
+        "enabled": true,
+        "value": 2.0
+      },
+      {
+        "name": "Bell",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Drop",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Ping",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Alert volume",
+        "role": "slider",
+        "focused": true,
+        "enabled": true,
+        "value": 0.6
+      }
+    ],
+    "events": [
+      {
+        "name": "Alert volume",
+        "role": "slider",
+        "event": "object:property-change:accessible-value",
+        "detail": 0
+      }
+    ]
+  },
+  {
+    "state": "wrap",
+    "window": "8388609",
+    "title": "Preferences",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Show notification previews on the lock screen",
+        "role": "toggle button",
+        "focused": true,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Repeat alerts",
+        "role": "spin button",
+        "focused": false,
+        "enabled": true,
+        "value": 2.0
+      },
+      {
+        "name": "Bell",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Drop",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Ping",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Alert volume",
+        "role": "slider",
+        "focused": false,
+        "enabled": true,
+        "value": 0.6
+      }
+    ],
+    "events": [
+      {
+        "name": "Show notification previews on the lock screen",
+        "role": "toggle button",
+        "event": "object:state-changed:focused",
+        "detail": 1
+      }
+    ]
+  },
+  {
+    "state": "back",
+    "window": "8388609",
+    "title": "Preferences",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Show notification previews on the lock screen",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Repeat alerts",
+        "role": "spin button",
+        "focused": false,
+        "enabled": true,
+        "value": 2.0
+      },
+      {
+        "name": "Bell",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Drop",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Ping",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Alert volume",
+        "role": "slider",
+        "focused": true,
+        "enabled": true,
+        "value": 0.6
+      }
+    ],
+    "events": [
+      {
+        "name": "Alert volume",
+        "role": "slider",
+        "event": "object:state-changed:focused",
+        "detail": 1
+      }
+    ]
+  },
+  {
+    "state": "focus-switch",
+    "window": "8388609",
+    "title": "Preferences",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Show notification previews on the lock screen",
+        "role": "toggle button",
+        "focused": true,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Repeat alerts",
+        "role": "spin button",
+        "focused": false,
+        "enabled": true,
+        "value": 2.0
+      },
+      {
+        "name": "Bell",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Drop",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Ping",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Alert volume",
+        "role": "slider",
+        "focused": false,
+        "enabled": true,
+        "value": 0.6
+      }
+    ],
+    "events": [
+      {
+        "name": "Show notification previews on the lock screen",
+        "role": "toggle button",
+        "event": "object:state-changed:focused",
+        "detail": 1
+      }
+    ]
+  },
+  {
+    "state": "focus-volume",
+    "window": "8388609",
+    "title": "Preferences",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Show notification previews on the lock screen",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Repeat alerts",
+        "role": "spin button",
+        "focused": false,
+        "enabled": true,
+        "value": 2.0
+      },
+      {
+        "name": "Bell",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Drop",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Ping",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Alert volume",
+        "role": "slider",
+        "focused": true,
+        "enabled": true,
+        "value": 0.6
+      }
+    ],
+    "events": [
+      {
+        "name": "Alert volume",
+        "role": "slider",
+        "event": "object:state-changed:focused",
+        "detail": 1
+      }
+    ]
+  },
+  {
+    "state": "set-volume",
+    "window": "8388609",
+    "title": "Preferences",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Show notification previews on the lock screen",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Repeat alerts",
+        "role": "spin button",
+        "focused": false,
+        "enabled": true,
+        "value": 2.0
+      },
+      {
+        "name": "Bell",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Drop",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Ping",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Alert volume",
+        "role": "slider",
+        "focused": true,
+        "enabled": true,
+        "value": 0.8
+      }
+    ],
+    "events": [
+      {
+        "name": "Alert volume",
+        "role": "slider",
+        "event": "object:property-change:accessible-value",
+        "detail": 0
+      }
+    ]
+  },
+  {
+    "state": "pane",
+    "window": "8388609",
+    "title": "Preferences",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Show notification previews on the lock screen",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Repeat alerts",
+        "role": "spin button",
+        "focused": false,
+        "enabled": true,
+        "value": 2.0
+      },
+      {
+        "name": "Bell",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Drop",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Ping",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Alert volume",
+        "role": "slider",
+        "focused": true,
+        "enabled": true,
+        "value": 0.8
+      }
+    ],
+    "events": []
+  },
+  {
+    "state": "compact",
+    "window": "8388609",
+    "title": "Preferences",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Show notification previews on the lock screen",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Repeat alerts",
+        "role": "spin button",
+        "focused": false,
+        "enabled": true,
+        "value": 2.0
+      },
+      {
+        "name": "Bell",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Drop",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Ping",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Alert volume",
+        "role": "slider",
+        "focused": true,
+        "enabled": true,
+        "value": 0.8
+      }
+    ],
+    "events": []
+  },
+  {
+    "state": "large",
+    "window": "8388609",
+    "title": "Preferences",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Show notification previews on the lock screen",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Repeat alerts",
+        "role": "spin button",
+        "focused": false,
+        "enabled": true,
+        "value": 2.0
+      },
+      {
+        "name": "Bell",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Drop",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Ping",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Alert volume",
+        "role": "slider",
+        "focused": true,
+        "enabled": true,
+        "value": 0.8
+      }
+    ],
+    "events": []
+  },
+  {
+    "state": "short",
+    "window": "8388609",
+    "title": "Preferences",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Show notification previews on the lock screen",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Repeat alerts",
+        "role": "spin button",
+        "focused": false,
+        "enabled": true,
+        "value": 2.0
+      },
+      {
+        "name": "Bell",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Drop",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Ping",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Alert volume",
+        "role": "slider",
+        "focused": true,
+        "enabled": true,
+        "value": 0.8
+      }
+    ],
+    "events": []
+  },
+  {
+    "state": "mirror",
+    "window": "8388609",
+    "title": "Preferences",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Show notification previews on the lock screen",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Repeat alerts",
+        "role": "spin button",
+        "focused": false,
+        "enabled": true,
+        "value": 2.0
+      },
+      {
+        "name": "Bell",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Drop",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Ping",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Alert volume",
+        "role": "slider",
+        "focused": true,
+        "enabled": true,
+        "value": 0.8
+      }
+    ],
+    "events": []
+  },
+  {
+    "state": "first",
+    "window": "8388609",
+    "title": "Preferences",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Show notification previews on the lock screen",
+        "role": "toggle button",
+        "focused": true,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Repeat alerts",
+        "role": "spin button",
+        "focused": false,
+        "enabled": true,
+        "value": 2.0
+      },
+      {
+        "name": "Bell",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Drop",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Ping",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Alert volume",
+        "role": "slider",
+        "focused": false,
+        "enabled": true,
+        "value": 0.8
+      }
+    ],
+    "events": [
+      {
+        "name": "Show notification previews on the lock screen",
+        "role": "toggle button",
+        "event": "object:state-changed:focused",
+        "detail": 1
+      }
+    ]
+  },
+  {
+    "state": "on",
+    "window": "8388609",
+    "title": "Preferences",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Show notification previews on the lock screen",
+        "role": "toggle button",
+        "focused": true,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Repeat alerts",
+        "role": "spin button",
+        "focused": false,
+        "enabled": true,
+        "value": 2.0
+      },
+      {
+        "name": "Bell",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Drop",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Ping",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Alert volume",
+        "role": "slider",
+        "focused": false,
+        "enabled": true,
+        "value": 0.8
+      }
+    ],
+    "events": [
+      {
+        "name": "Show notification previews on the lock screen",
+        "role": "toggle button",
+        "event": "object:state-changed:pressed",
+        "detail": 1
+      }
+    ]
+  },
+  {
+    "state": "second",
+    "window": "8388609",
+    "title": "Preferences",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Show notification previews on the lock screen",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Repeat alerts",
+        "role": "spin button",
+        "focused": true,
+        "enabled": true,
+        "value": 2.0
+      },
+      {
+        "name": "Bell",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Drop",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Ping",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Alert volume",
+        "role": "slider",
+        "focused": false,
+        "enabled": true,
+        "value": 0.8
+      }
+    ],
+    "events": [
+      {
+        "name": "Repeat alerts",
+        "role": "spin button",
+        "event": "object:state-changed:focused",
+        "detail": 1
+      }
+    ]
+  },
+  {
+    "state": "third",
+    "window": "8388609",
+    "title": "Preferences",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Show notification previews on the lock screen",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Repeat alerts",
+        "role": "spin button",
+        "focused": false,
+        "enabled": true,
+        "value": 2.0
+      },
+      {
+        "name": "Bell",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Drop",
+        "role": "radio button",
+        "focused": true,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Ping",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Alert volume",
+        "role": "slider",
+        "focused": false,
+        "enabled": true,
+        "value": 0.8
+      }
+    ],
+    "events": [
+      {
+        "name": "Drop",
+        "role": "radio button",
+        "event": "object:state-changed:focused",
+        "detail": 1
+      }
+    ]
+  },
+  {
+    "state": "fourth",
+    "window": "8388609",
+    "title": "Preferences",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Show notification previews on the lock screen",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Repeat alerts",
+        "role": "spin button",
+        "focused": false,
+        "enabled": true,
+        "value": 2.0
+      },
+      {
+        "name": "Bell",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Drop",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Ping",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Alert volume",
+        "role": "slider",
+        "focused": true,
+        "enabled": true,
+        "value": 0.8
+      }
+    ],
+    "events": [
+      {
+        "name": "Alert volume",
+        "role": "slider",
+        "event": "object:state-changed:focused",
+        "detail": 1
+      }
+    ]
+  },
+  {
+    "state": "reverse",
+    "window": "8388609",
+    "title": "Preferences",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Show notification previews on the lock screen",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Repeat alerts",
+        "role": "spin button",
+        "focused": false,
+        "enabled": true,
+        "value": 2.0
+      },
+      {
+        "name": "Bell",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Drop",
+        "role": "radio button",
+        "focused": true,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Ping",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Alert volume",
+        "role": "slider",
+        "focused": false,
+        "enabled": true,
+        "value": 0.8
+      }
+    ],
+    "events": [
+      {
+        "name": "Drop",
+        "role": "radio button",
+        "event": "object:state-changed:focused",
+        "detail": 1
+      }
+    ]
+  },
+  {
+    "state": "previous",
+    "window": "8388609",
+    "title": "Preferences",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Show notification previews on the lock screen",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Repeat alerts",
+        "role": "spin button",
+        "focused": true,
+        "enabled": true,
+        "value": 2.0
+      },
+      {
+        "name": "Bell",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Drop",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Ping",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Alert volume",
+        "role": "slider",
+        "focused": false,
+        "enabled": true,
+        "value": 0.8
+      }
+    ],
+    "events": [
+      {
+        "name": "Repeat alerts",
+        "role": "spin button",
+        "event": "object:state-changed:focused",
+        "detail": 1
+      }
+    ]
+  },
+  {
+    "state": "return",
+    "window": "8388609",
+    "title": "Preferences",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Show notification previews on the lock screen",
+        "role": "toggle button",
+        "focused": true,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Repeat alerts",
+        "role": "spin button",
+        "focused": false,
+        "enabled": true,
+        "value": 2.0
+      },
+      {
+        "name": "Bell",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Drop",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Ping",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Alert volume",
+        "role": "slider",
+        "focused": false,
+        "enabled": true,
+        "value": 0.8
+      }
+    ],
+    "events": [
+      {
+        "name": "Show notification previews on the lock screen",
+        "role": "toggle button",
+        "event": "object:state-changed:focused",
+        "detail": 1
+      }
+    ]
+  }
+]

@@ -1,0 +1,637 @@
+//! Sibling overlays keep child panels out of the parent's scroll clip.
+use super::{model::Item, *};
+use gpui::{Bounds, Pixels, Point};
+
+pub(super) struct Panels {
+    pub direction: GlassLayoutDirection,
+    pub state: Entity<State>,
+    pub width: Pixels,
+    pub trigger_height: Pixels,
+    pub position: Option<Point<Pixels>>,
+    pub dark: bool,
+    pub opaque: bool,
+    pub surface: GlassMenuSurface,
+    pub accent: Hsla,
+}
+
+#[cfg(any(target_os = "windows", gpui_accesskit))]
+fn submenu_description(expanded: bool) -> &'static str {
+    if expanded {
+        "Submenu, expanded"
+    } else {
+        "Submenu, collapsed"
+    }
+}
+
+// Panels can meet across their 5 pt padding. Their interactive rows should
+// remain distinct even when the window is narrower than the two labels.
+const OVERLAP: f32 = 5.;
+const MARGIN: f32 = 4.;
+
+fn hint_width(window: &Window, item: &Item) -> Pixels {
+    item.hint
+        .as_ref()
+        .map_or(px(0.), |s| measure(window, s) + px(20.))
+}
+
+fn intrinsic_width(window: &Window, items: &[Item]) -> Pixels {
+    // AppKit reserves an arrow column even when the widest row is a leaf.
+    let padding = if items.iter().any(|item| item.children().is_some()) {
+        px(63.)
+    } else {
+        px(32.)
+    };
+    items
+        .iter()
+        .map(|item| measure(window, &item.label) + padding + hint_width(window, item))
+        .max()
+        .unwrap_or_default()
+}
+
+fn panel_width(window: &Window, items: &[Item], minimum: Pixels, viewport: Pixels) -> Pixels {
+    let available = (viewport - px(2. * MARGIN)).max(px(1.));
+    let natural = intrinsic_width(window, items).max(minimum).min(available);
+    let pair = available + px(OVERLAP);
+    if natural <= pair * 0.5 {
+        return natural;
+    }
+    // Reserve room before the pointer reaches a branch, so opening it
+    // cannot move the row under the pointer. Only measure direct children.
+    let widest = items
+        .iter()
+        .filter_map(Item::children)
+        .map(|children| intrinsic_width(window, children))
+        .max()
+        .unwrap_or_default();
+    natural.min(pair - widest.min(pair * 0.5))
+}
+
+fn child_position(
+    parent: Bounds<Pixels>,
+    top: Pixels,
+    preferred: Pixels,
+    viewport: Pixels,
+    prefer_left: bool,
+) -> (Point<Pixels>, Pixels, bool) {
+    let overlap = px(OVERLAP);
+    let right = viewport - parent.right() - px(MARGIN) + overlap;
+    let left = parent.left() - px(MARGIN) + overlap;
+    // A centered trigger can leave less than half a window on either side.
+    let width = preferred.min(left.max(right).max(px(1.)));
+    let use_left = if left >= width && right >= width {
+        prefer_left
+    } else {
+        right < width
+    };
+    let x = if use_left {
+        parent.left() - width + overlap
+    } else {
+        parent.right() - overlap
+    };
+    (point(x, top - px(5.)), width, use_left)
+}
+
+impl Panels {
+    pub(super) fn render(
+        self,
+        mut label: SharedString,
+        mut items: &[Item],
+        tracking: &Tracking,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> Vec<gpui::Div> {
+        let mut panels = Vec::with_capacity(tracking.path.len() + 1);
+        let state = &self.state;
+        let (dark, opaque, accent) = (self.dark, self.opaque, self.accent);
+        // Enabled text, disabled text and separators over the panel face.
+        let [foreground, disabled, divider] = match (opaque, dark) {
+            (true, true) => [216, 63, 36],
+            (true, false) => [216, 66, 27],
+            (false, true) => [255, 102, 40],
+            (false, false) => [255, 77, 35],
+        }
+        .map(|alpha| rgba(if dark { 0xffffff00 | alpha } else { alpha }));
+        let viewport = window.viewport_size();
+        let rtl = self.direction.is_rtl();
+        let mut left = rtl;
+        #[cfg(any(target_os = "windows", target_os = "macos", gpui_accesskit))]
+        let focus = state.read(cx).input().clone();
+        let row_height = state.read(cx).row_height();
+        for depth in 0..=tracking.path.len() {
+            let scroll = state.read(cx).scrolls[depth].clone();
+            let minimum = if depth == 0 { self.width } else { px(0.) };
+            let preferred = panel_width(window, items, minimum, viewport.width);
+            let (position, panel_width) = if depth == 0 {
+                (self.position, preferred)
+            } else {
+                let parent = &state.read(cx).scrolls[depth - 1];
+                let Some(row) = parent.bounds_for_item(tracking.path[depth - 1]) else {
+                    // Consecutive key events can arrive before the parent has laid out.
+                    window.request_animation_frame();
+                    break;
+                };
+                let top = row.bottom() + parent.offset().y - row_height;
+                let (origin, width, opens_left) =
+                    child_position(parent.bounds(), top, preferred, viewport.width, left);
+                left = opens_left;
+                (Some(origin), width)
+            };
+            // Child overlays use the last completed layout. When scrolling or
+            // resizing moves the anchor during prepaint, refresh it once.
+            let anchor = tracking.path.get(depth).map(|&i| {
+                (
+                    scroll.clone(),
+                    i,
+                    scroll.bounds(),
+                    scroll.offset(),
+                    scroll.bounds_for_item(i),
+                )
+            });
+            let outside = state.clone();
+            let release = state.clone();
+            let drop_outside = state.clone();
+            let top = position.map_or(state.read(cx).trigger_y, |point| point.y);
+            let height = px(10.)
+                + row_height * items.len() as f32
+                + px(11.) * items.iter().filter(|item| item.divider).count() as f32;
+            let below = window.viewport_size().height
+                - top
+                - if position.is_some() {
+                    px(4.)
+                } else {
+                    self.trigger_height + px(7.)
+                };
+            let above = top - px(7.);
+            let flip = depth == 0 && height > below && above > below;
+            let max_height = (if depth > 0 {
+                viewport.height - px(8.)
+            } else if flip {
+                above
+            } else {
+                below
+            })
+            .max(px(1.));
+            let panel = self
+                .surface
+                .panel(window, cx, move |w| {
+                    if let Some((list, i, bounds, offset, row)) = anchor
+                        && (list.bounds() != bounds
+                            || list.offset() != offset
+                            || list.bounds_for_item(i) != row)
+                    {
+                        // Paint runs after the new scroll bounds are available.
+                        // A synchronous refresh is ignored while drawing.
+                        w.request_animation_frame();
+                    }
+                })
+                .id(("menu-panel", depth))
+                .flex()
+                .flex_col()
+                .occlude()
+                .w(panel_width)
+                .max_h(max_height)
+                .when(depth == 0, |el| {
+                    el.on_mouse_up_out(MouseButton::Left, move |event, _, cx| {
+                        // All panels participate in a single drag, even when a
+                        // child opens outside the root's hitbox.
+                        if !drop_outside.read(cx).inside(&event.position) {
+                            drop_outside.update(cx, |s, _| s.tracking.pressed = false);
+                        }
+                    })
+                })
+                .on_mouse_up(MouseButton::Left, move |_, _, cx| {
+                    release.update(cx, |s, _| s.tracking.pressed = false);
+                })
+                .when(depth == 0, |el| {
+                    el.on_mouse_down_out(move |event, w, cx| {
+                        if !outside.read(cx).inside(&event.position) {
+                            close(&outside, w, cx);
+                            w.prevent_default();
+                            cx.stop_propagation();
+                        }
+                    })
+                })
+                .on_mouse_down(MouseButton::Left, |_, w, cx| {
+                    w.prevent_default();
+                    cx.stop_propagation();
+                });
+            #[cfg(target_os = "windows")]
+            let menu_id = state.update(cx, |s, _| {
+                let ids = &mut s.menu_ids[depth];
+                ids.rows
+                    .resize_with(items.len(), crate::windows_access::fresh_id);
+                ids.panel
+            });
+            #[cfg(target_os = "windows")]
+            let panel = {
+                use crate::windows_access::*;
+                let mut node = Node::new(Role::Menu);
+                node.set_label(label.to_string());
+                // Windows filters the tree to the last modal root. Keep
+                // expanded panels under their own opening command.
+                let parent = if depth == 0 {
+                    node.set_modal();
+                    None
+                } else {
+                    Some(state.read(cx).menu_ids[depth - 1].rows[tracking.path[depth - 1]])
+                };
+                let menu_focus = (depth == tracking.focus_depth()
+                    && tracking.selected(depth).is_none())
+                .then(|| focus.clone());
+                panel.child(control(
+                    Some(menu_id),
+                    parent,
+                    node,
+                    menu_focus,
+                    |_, _, _| {},
+                ))
+            };
+            #[cfg(gpui_accesskit)]
+            let panel = panel
+                .role(gpui::Role::Menu)
+                .aria_label(label.clone())
+                // A deferred panel is a sibling in the accessibility tree.
+                // Associate our one focus handle with the keyboard panel so its
+                // highlighted command can report active descendant focus.
+                .when(depth == tracking.focus_depth(), |el| {
+                    el.track_focus(&focus).tab_stop(false)
+                });
+            let mut list = div()
+                .id("menu-list")
+                .flex()
+                .flex_col()
+                .p(px(5.))
+                .w_full()
+                .overflow_y_scroll()
+                .track_scroll(&scroll);
+            let path: Rc<[usize]> = Rc::from(&tracking.path[..depth]);
+            for (i, item) in items.iter().enumerate() {
+                let selected = tracking.selected(depth) == Some(i);
+                let active = selected && depth == tracking.focus_depth();
+                let held = state.read(cx).held(depth, i);
+                let highlighted = held || (active && state.read(cx).contact.is_none());
+                let enabled = item.enabled();
+                let branch = item.children().is_some();
+                let expanded = tracking.path.get(depth) == Some(&i);
+                let on_move = state.clone();
+                let on_leave = state.clone();
+                let on_down = state.clone();
+                let on_up = state.clone();
+                let action = match &item.command {
+                    Command::Invoke(callback) => {
+                        let callback = callback.clone();
+                        let state = state.clone();
+                        let path = path.clone();
+                        Some(Rc::new(move |w: &mut Window, cx: &mut App| {
+                            if state.read(cx).tracking.path.starts_with(&path) {
+                                activate(&state, &callback, w, cx)
+                            }
+                        }) as PressAction)
+                    }
+                    Command::Branch(children) => {
+                        let first = children.items.iter().position(Item::enabled);
+                        let state = state.clone();
+                        let path = path.clone();
+                        Some(Rc::new(move |_: &mut Window, cx: &mut App| {
+                            state.update(cx, |s, cx| {
+                                if s.tracking.open && s.tracking.path.starts_with(&path) {
+                                    let mut next = s.tracking.clone();
+                                    next.preview = false;
+                                    next.path.truncate(depth);
+                                    next.path.push(i);
+                                    next.active = first;
+                                    s.navigate(next, cx);
+                                }
+                            });
+                        }) as PressAction)
+                    }
+                    Command::Disabled => None,
+                };
+                let choose = if branch { None } else { action.clone() };
+                let color = if highlighted {
+                    rgba(0xffffffff)
+                } else if enabled {
+                    foreground
+                } else {
+                    disabled
+                };
+                let hint_width = hint_width(window, item);
+                let hint = item
+                    .hint
+                    .clone()
+                    .filter(|_| panel_width >= hint_width + px(60.));
+                let trailing = if branch {
+                    px(24.)
+                } else if hint.is_some() {
+                    hint_width + px(8.)
+                } else {
+                    px(8.)
+                };
+                let (start, end) = self.direction.edges(px(11.), trailing);
+                let caption = crate::label::fit_line(
+                    window,
+                    &item.label,
+                    panel_width - px(10.) - start - end,
+                    px(13.),
+                    None,
+                );
+                let mut row = div()
+                    .id(("command", i))
+                    .relative()
+                    .w_full()
+                    .h(row_height)
+                    .flex_none()
+                    .rounded(px(7.))
+                    .pl(start)
+                    .pr(end)
+                    .when(rtl, |el| el.text_right())
+                    .text_size(px(13.))
+                    .line_height(row_height)
+                    .text_color(color)
+                    .when(highlighted || expanded, |el| {
+                        // Only the keyboard owner gets the accent. Keep the
+                        // path legible without implying several focused rows.
+                        let background = if highlighted {
+                            accent
+                        } else {
+                            rgba(if dark { 0x4b4b4bff } else { 0xd7d7d7ff }).into()
+                        };
+                        el.bg(background).when(!expanded, |el| {
+                            el.child(
+                                canvas(
+                                    |_, _, _| (),
+                                    move |bounds, _, w, _| {
+                                        // Windows can send a move at the original click
+                                        // position between press and release. A stationary
+                                        // pointer has not left the highlighted command.
+                                        let mut pointer = w.mouse_position();
+                                        w.on_mouse_event(
+                                            move |event: &gpui::MouseMoveEvent, phase, _, cx| {
+                                                if !phase.capture() || event.position == pointer {
+                                                    return;
+                                                }
+                                                pointer = event.position;
+                                                if !bounds.contains(&event.position) {
+                                                    on_leave.update(cx, |s, cx| {
+                                                        if s.contact.is_none()
+                                                            && s.tracking.path.len() == depth
+                                                            && s.tracking.active == Some(i)
+                                                        {
+                                                            s.set(
+                                                                Tracking {
+                                                                    active: None,
+                                                                    ..s.tracking.clone()
+                                                                },
+                                                                cx,
+                                                            );
+                                                        }
+                                                    });
+                                                }
+                                            },
+                                        );
+                                    },
+                                )
+                                .absolute()
+                                .inset_0()
+                                .size_full(),
+                            )
+                        })
+                    })
+                    .when(branch, |el| {
+                        el.child(
+                            canvas(
+                                |_, _, _| (),
+                                move |bounds, _, w, _| {
+                                    let c = bounds.center();
+                                    let mut arrow = PathBuilder::stroke(px(1.5));
+                                    let tip = px(if rtl { -1.7 } else { 1.7 });
+                                    arrow.move_to(c + point(-tip, px(-3.5)));
+                                    arrow.line_to(c + point(tip, px(0.)));
+                                    arrow.line_to(c + point(-tip, px(3.5)));
+                                    if let Ok(path) = arrow.build() {
+                                        w.paint_path(path, color);
+                                    }
+                                },
+                            )
+                            .absolute()
+                            .map(|el| {
+                                if rtl {
+                                    el.left(px(8.))
+                                } else {
+                                    el.right(px(8.))
+                                }
+                            })
+                            .top_0()
+                            .w(px(9.))
+                            .h_full(),
+                        )
+                    })
+                    .when_some(hint, |el, hint| {
+                        el.child(
+                            div()
+                                .absolute()
+                                .top_0()
+                                .map(|d| {
+                                    if rtl {
+                                        d.left(px(10.))
+                                    } else {
+                                        d.right(px(10.))
+                                    }
+                                })
+                                .whitespace_nowrap()
+                                .child(hint),
+                        )
+                    })
+                    .child(div().overflow_hidden().whitespace_nowrap().child(caption))
+                    .on_mouse_move(move |event, w, cx| {
+                        if on_move.read(cx).contact.is_some() {
+                            return;
+                        }
+                        on_move.update(cx, |s, cx| {
+                            let mut next = s.tracking.clone();
+                            next.point(depth, enabled.then_some(i), branch);
+                            s.hover(depth, next, event.position, w, cx)
+                        })
+                    })
+                    .on_mouse_down(MouseButton::Left, move |event, w, cx| {
+                        w.prevent_default();
+                        cx.stop_propagation();
+                        on_down.update(cx, |s, cx| {
+                            let mut next = s.tracking.clone();
+                            next.point(depth, enabled.then_some(i), branch);
+                            next.pressed = true;
+                            s.set(next, cx);
+                            if branch {
+                                s.aim = Some(aim::Aim::new(depth, event.position));
+                            }
+                        });
+                    })
+                    .on_mouse_up(MouseButton::Left, move |_, w, cx| {
+                        let pressed = on_up.read(cx).tracking.pressed;
+                        on_up.update(cx, |s, _| s.tracking.pressed = false);
+                        if pressed && let Some(action) = &choose {
+                            action(w, cx);
+                        }
+                        cx.stop_propagation();
+                    });
+                #[cfg(target_os = "windows")]
+                {
+                    use crate::windows_access::*;
+                    let mut node = Node::new(Role::MenuItem);
+                    node.set_label(item.label.to_string());
+                    if branch {
+                        node.set_has_popup(gpui::windows_accesskit::HasPopup::Menu);
+                        // AccessKit 0.21 suppresses Invoke on expandable nodes.
+                        // The pinned UIA provider lacks ExpandCollapse, so use
+                        // FullDescription to expose the state and retain Invoke.
+                        node.set_description(submenu_description(expanded));
+                    }
+                    if enabled {
+                        node.add_action(Action::Focus);
+                        node.add_action(Action::Click);
+                    } else {
+                        node.set_disabled();
+                    }
+                    let accessible_action = action.clone();
+                    let menu = state.clone();
+                    row = row.child(control(
+                        Some(state.read(cx).menu_ids[depth].rows[i]),
+                        Some(menu_id),
+                        node,
+                        active.then(|| focus.clone()),
+                        move |request, w, cx| match request.action {
+                            Action::Focus if enabled && menu.read(cx).tracking.open => {
+                                crate::focus::focus(&menu.read(cx).focus.clone(), w, cx);
+                                menu.update(cx, |s, cx| {
+                                    let mut next = s.tracking.clone();
+                                    next.point(depth, Some(i), false);
+                                    s.navigate(next, cx);
+                                });
+                            }
+                            Action::Click => {
+                                if let Some(choose) = &accessible_action {
+                                    choose(w, cx);
+                                }
+                            }
+                            _ => {}
+                        },
+                    ));
+                }
+                #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+                {
+                    row = row.child(peer(
+                        item.label.clone(),
+                        focus.clone(),
+                        action,
+                        true,
+                        expanded,
+                        active,
+                    ));
+                }
+                #[cfg(gpui_accesskit)]
+                {
+                    row = row
+                        .role(gpui::Role::MenuItem)
+                        .aria_label(item.label.clone())
+                        .aria_disabled(!enabled)
+                        .aria_selected(selected)
+                        .when(active, |el| el.aria_active_descendant())
+                        .when(branch, |el| {
+                            // The pinned AT-SPI adapter omits AccessKit's expanded bit.
+                            el.aria_expanded(expanded)
+                                .aria_description(submenu_description(expanded))
+                        })
+                        .when_some(action, |el, action| {
+                            el.on_a11y_action(gpui::AccessibleAction::Click, move |_, w, cx| {
+                                action(w, cx)
+                            })
+                        });
+                }
+                list = list.child(
+                    div()
+                        .w_full()
+                        .flex_none()
+                        .when(item.divider, |el| {
+                            el.child(div().mx(px(11.)).my(px(5.)).h(px(1.)).bg(divider))
+                        })
+                        .child(row),
+                );
+            }
+            // Only the root uses a logical anchor. child_position already
+            // returned a physical top-left point after fitting the window.
+            let popup = anchored()
+                .anchor(match (rtl && depth == 0, flip) {
+                    (false, false) => Anchor::TopLeft,
+                    (false, true) => Anchor::BottomLeft,
+                    (true, false) => Anchor::TopRight,
+                    (true, true) => Anchor::BottomRight,
+                })
+                .snap_to_window_with_margin(px(MARGIN));
+            let popup = match position {
+                Some(point) => popup.position(point),
+                None => popup.offset(point(
+                    if rtl { self.width + px(5.) } else { px(-5.) },
+                    if flip {
+                        px(-3.)
+                    } else {
+                        self.trigger_height + px(3.)
+                    },
+                )),
+            }
+            .child(panel.child(list));
+            panels.push(
+                div()
+                    .absolute()
+                    .top_0()
+                    .left_0()
+                    .child(deferred(popup).with_priority(2 + depth)),
+            );
+            if let Some(&index) = tracking.path.get(depth) {
+                let owner = &items[index];
+                label = owner.label.clone();
+                items = owner.children().expect("validated branch");
+            }
+        }
+        panels
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use gpui::size;
+
+    #[test]
+    fn panels_flip_at_a_window_edge_and_keep_the_open_direction() {
+        let p = |x| Bounds::new(point(px(x), px(78.)), size(px(90.), px(140.)));
+        let origin = |x, left| child_position(p(x), px(123.), px(95.), px(640.), left);
+        assert_eq!(
+            origin(120., false),
+            (point(px(205.), px(118.)), px(95.), false)
+        );
+        assert_eq!(
+            origin(540., false),
+            (point(px(450.), px(118.)), px(95.), true)
+        );
+        assert_eq!(
+            origin(350., true),
+            (point(px(260.), px(118.)), px(95.), true)
+        );
+        assert_eq!(origin(4., true), (point(px(89.), px(118.)), px(95.), false));
+    }
+
+    #[test]
+    fn long_submenu_uses_the_larger_free_side_without_covering_the_parent_rows() {
+        for x in [4., 64., 91., 132., 178.] {
+            let parent = Bounds::new(point(px(x), px(47.)), size(px(178.), px(82.)));
+            let (origin, width, left) = child_position(parent, px(52.), px(300.), px(360.), false);
+            assert!(origin.x >= px(4.) && origin.x + width <= px(356.));
+            assert!(width >= px(92.));
+            if left {
+                assert_eq!(origin.x + width, parent.left() + px(5.));
+            } else {
+                assert_eq!(origin.x, parent.right() - px(5.));
+            }
+        }
+    }
+}

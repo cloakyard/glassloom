@@ -1,0 +1,7017 @@
+[
+  {
+    "active" : true,
+    "count" : 0,
+    "inspector" : false,
+    "menus" : {
+      "Edit" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "z",
+          "option" : false,
+          "shift" : false,
+          "title" : "Undo"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "z",
+          "option" : false,
+          "shift" : true,
+          "title" : "Redo"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "x",
+          "option" : false,
+          "shift" : false,
+          "title" : "Cut"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "c",
+          "option" : false,
+          "shift" : false,
+          "title" : "Copy"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "v",
+          "option" : false,
+          "shift" : false,
+          "title" : "Paste"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Delete"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "a",
+          "option" : false,
+          "shift" : false,
+          "title" : "Select All"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Find"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Spelling and Grammar"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Substitutions"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Transformations"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Speech"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "AutoFill"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "d",
+          "option" : false,
+          "shift" : false,
+          "title" : "Start Dictation…"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : " ",
+          "option" : false,
+          "shift" : false,
+          "title" : "Emoji & Symbols"
+        }
+      ],
+      "File" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "n",
+          "option" : false,
+          "shift" : false,
+          "title" : "New Field Notes Window"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Mark Draft"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "w",
+          "option" : false,
+          "shift" : false,
+          "title" : "Close"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "w",
+          "option" : true,
+          "shift" : false,
+          "title" : "Close All"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "p",
+          "option" : false,
+          "shift" : false,
+          "title" : "Save Snapshot"
+        }
+      ],
+      "Notebook" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "p",
+          "option" : false,
+          "shift" : true,
+          "title" : "Pin Note"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "k",
+          "option" : false,
+          "shift" : true,
+          "title" : "Archive Copy"
+        }
+      ],
+      "View" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "t",
+          "option" : true,
+          "shift" : false,
+          "title" : "Hide Toolbar"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Customize Toolbar…"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : true,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "s",
+          "option" : false,
+          "shift" : false,
+          "title" : "Hide Sidebar"
+        },
+        {
+          "command" : true,
+          "control" : true,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "i",
+          "option" : false,
+          "shift" : false,
+          "title" : "Show Inspector"
+        }
+      ]
+    },
+    "note" : "Lake",
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "pinned" : false,
+    "reduced" : true,
+    "scale" : 1,
+    "selection" : 5,
+    "sidebar" : true,
+    "step" : "start",
+    "title" : "North",
+    "toolbar" : true
+  },
+  {
+    "active" : true,
+    "count" : 0,
+    "inspector" : false,
+    "menus" : {
+      "Edit" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "z",
+          "option" : false,
+          "shift" : false,
+          "title" : "Undo"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "z",
+          "option" : false,
+          "shift" : true,
+          "title" : "Redo"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "x",
+          "option" : false,
+          "shift" : false,
+          "title" : "Cut"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "c",
+          "option" : false,
+          "shift" : false,
+          "title" : "Copy"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "v",
+          "option" : false,
+          "shift" : false,
+          "title" : "Paste"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Delete"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "a",
+          "option" : false,
+          "shift" : false,
+          "title" : "Select All"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Find"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Spelling and Grammar"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Substitutions"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Transformations"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Speech"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "AutoFill"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "d",
+          "option" : false,
+          "shift" : false,
+          "title" : "Start Dictation…"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "e",
+          "option" : false,
+          "shift" : false,
+          "title" : "Emoji & Symbols"
+        }
+      ],
+      "File" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "n",
+          "option" : false,
+          "shift" : false,
+          "title" : "New Field Notes Window"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Mark Draft"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "w",
+          "option" : false,
+          "shift" : false,
+          "title" : "Close"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "w",
+          "option" : true,
+          "shift" : false,
+          "title" : "Close All"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "p",
+          "option" : false,
+          "shift" : false,
+          "title" : "Save Snapshot"
+        }
+      ],
+      "Notebook" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "p",
+          "option" : false,
+          "shift" : true,
+          "title" : "Unpin Note"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "k",
+          "option" : false,
+          "shift" : true,
+          "title" : "Archive Copy"
+        }
+      ],
+      "View" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Show Tab Bar"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "\\",
+          "option" : false,
+          "shift" : true,
+          "title" : "Show All Tabs"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "t",
+          "option" : true,
+          "shift" : false,
+          "title" : "Hide Toolbar"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Customize Toolbar…"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : true,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "s",
+          "option" : false,
+          "shift" : false,
+          "title" : "Hide Sidebar"
+        },
+        {
+          "command" : true,
+          "control" : true,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "i",
+          "option" : false,
+          "shift" : false,
+          "title" : "Show Inspector"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "f",
+          "option" : false,
+          "shift" : false,
+          "title" : "Enter Full Screen"
+        }
+      ]
+    },
+    "note" : "Lake",
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "pinned" : true,
+    "reduced" : true,
+    "scale" : 1,
+    "selection" : 5,
+    "sidebar" : true,
+    "step" : "pinned",
+    "title" : "North",
+    "toolbar" : true
+  },
+  {
+    "active" : true,
+    "count" : 1,
+    "inspector" : false,
+    "menus" : {
+      "Edit" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "z",
+          "option" : false,
+          "shift" : false,
+          "title" : "Undo"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "z",
+          "option" : false,
+          "shift" : true,
+          "title" : "Redo"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "x",
+          "option" : false,
+          "shift" : false,
+          "title" : "Cut"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "c",
+          "option" : false,
+          "shift" : false,
+          "title" : "Copy"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "v",
+          "option" : false,
+          "shift" : false,
+          "title" : "Paste"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Delete"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "a",
+          "option" : false,
+          "shift" : false,
+          "title" : "Select All"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Find"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Spelling and Grammar"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Substitutions"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Transformations"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Speech"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "AutoFill"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "d",
+          "option" : false,
+          "shift" : false,
+          "title" : "Start Dictation…"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "e",
+          "option" : false,
+          "shift" : false,
+          "title" : "Emoji & Symbols"
+        }
+      ],
+      "File" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "n",
+          "option" : false,
+          "shift" : false,
+          "title" : "New Field Notes Window"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Mark Draft"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "w",
+          "option" : false,
+          "shift" : false,
+          "title" : "Close"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "w",
+          "option" : true,
+          "shift" : false,
+          "title" : "Close All"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "p",
+          "option" : false,
+          "shift" : false,
+          "title" : "Save Snapshot"
+        }
+      ],
+      "Notebook" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "p",
+          "option" : false,
+          "shift" : true,
+          "title" : "Unpin Note"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "k",
+          "option" : false,
+          "shift" : true,
+          "title" : "Archive Copy"
+        }
+      ],
+      "View" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Show Tab Bar"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "\\",
+          "option" : false,
+          "shift" : true,
+          "title" : "Show All Tabs"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "t",
+          "option" : true,
+          "shift" : false,
+          "title" : "Hide Toolbar"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Customize Toolbar…"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : true,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "s",
+          "option" : false,
+          "shift" : false,
+          "title" : "Hide Sidebar"
+        },
+        {
+          "command" : true,
+          "control" : true,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "i",
+          "option" : false,
+          "shift" : false,
+          "title" : "Show Inspector"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "f",
+          "option" : false,
+          "shift" : false,
+          "title" : "Enter Full Screen"
+        }
+      ]
+    },
+    "note" : "Lake",
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "pinned" : true,
+    "reduced" : true,
+    "scale" : 1,
+    "selection" : 5,
+    "sidebar" : true,
+    "step" : "sent",
+    "title" : "North",
+    "toolbar" : true
+  },
+  {
+    "active" : true,
+    "count" : 11,
+    "inspector" : false,
+    "menus" : {
+      "Edit" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "z",
+          "option" : false,
+          "shift" : false,
+          "title" : "Undo"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "z",
+          "option" : false,
+          "shift" : true,
+          "title" : "Redo"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "x",
+          "option" : false,
+          "shift" : false,
+          "title" : "Cut"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "c",
+          "option" : false,
+          "shift" : false,
+          "title" : "Copy"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "v",
+          "option" : false,
+          "shift" : false,
+          "title" : "Paste"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Delete"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "a",
+          "option" : false,
+          "shift" : false,
+          "title" : "Select All"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Find"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Spelling and Grammar"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Substitutions"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Transformations"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Speech"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "AutoFill"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "d",
+          "option" : false,
+          "shift" : false,
+          "title" : "Start Dictation…"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "e",
+          "option" : false,
+          "shift" : false,
+          "title" : "Emoji & Symbols"
+        }
+      ],
+      "File" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "n",
+          "option" : false,
+          "shift" : false,
+          "title" : "New Field Notes Window"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Mark Draft"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "w",
+          "option" : false,
+          "shift" : false,
+          "title" : "Close"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "w",
+          "option" : true,
+          "shift" : false,
+          "title" : "Close All"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "p",
+          "option" : false,
+          "shift" : false,
+          "title" : "Save Snapshot"
+        }
+      ],
+      "Notebook" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "p",
+          "option" : false,
+          "shift" : true,
+          "title" : "Unpin Note"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "k",
+          "option" : false,
+          "shift" : true,
+          "title" : "Archive Copy"
+        }
+      ],
+      "View" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Show Tab Bar"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "\\",
+          "option" : false,
+          "shift" : true,
+          "title" : "Show All Tabs"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "t",
+          "option" : true,
+          "shift" : false,
+          "title" : "Hide Toolbar"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Customize Toolbar…"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : true,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "s",
+          "option" : false,
+          "shift" : false,
+          "title" : "Hide Sidebar"
+        },
+        {
+          "command" : true,
+          "control" : true,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "i",
+          "option" : false,
+          "shift" : false,
+          "title" : "Show Inspector"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "f",
+          "option" : false,
+          "shift" : false,
+          "title" : "Enter Full Screen"
+        }
+      ]
+    },
+    "note" : "Lake",
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "pinned" : true,
+    "reduced" : true,
+    "scale" : 1,
+    "selection" : 5,
+    "sidebar" : true,
+    "step" : "insert",
+    "title" : "North",
+    "toolbar" : true
+  },
+  {
+    "active" : true,
+    "count" : 111,
+    "inspector" : false,
+    "menus" : {
+      "Edit" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "z",
+          "option" : false,
+          "shift" : false,
+          "title" : "Undo"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "z",
+          "option" : false,
+          "shift" : true,
+          "title" : "Redo"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "x",
+          "option" : false,
+          "shift" : false,
+          "title" : "Cut"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "c",
+          "option" : false,
+          "shift" : false,
+          "title" : "Copy"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "v",
+          "option" : false,
+          "shift" : false,
+          "title" : "Paste"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Delete"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "a",
+          "option" : false,
+          "shift" : false,
+          "title" : "Select All"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Find"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Spelling and Grammar"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Substitutions"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Transformations"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Speech"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "AutoFill"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "d",
+          "option" : false,
+          "shift" : false,
+          "title" : "Start Dictation…"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "e",
+          "option" : false,
+          "shift" : false,
+          "title" : "Emoji & Symbols"
+        }
+      ],
+      "File" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "n",
+          "option" : false,
+          "shift" : false,
+          "title" : "New Field Notes Window"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Mark Draft"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "w",
+          "option" : false,
+          "shift" : false,
+          "title" : "Close"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "w",
+          "option" : true,
+          "shift" : false,
+          "title" : "Close All"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "p",
+          "option" : false,
+          "shift" : false,
+          "title" : "Save Snapshot"
+        }
+      ],
+      "Notebook" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "p",
+          "option" : false,
+          "shift" : true,
+          "title" : "Unpin Note"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "k",
+          "option" : false,
+          "shift" : true,
+          "title" : "Archive Copy"
+        }
+      ],
+      "View" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Show Tab Bar"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "\\",
+          "option" : false,
+          "shift" : true,
+          "title" : "Show All Tabs"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "t",
+          "option" : true,
+          "shift" : false,
+          "title" : "Hide Toolbar"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Customize Toolbar…"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : true,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "s",
+          "option" : false,
+          "shift" : false,
+          "title" : "Hide Sidebar"
+        },
+        {
+          "command" : true,
+          "control" : true,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "i",
+          "option" : false,
+          "shift" : false,
+          "title" : "Show Inspector"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "f",
+          "option" : false,
+          "shift" : false,
+          "title" : "Enter Full Screen"
+        }
+      ]
+    },
+    "note" : "Lake",
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "pinned" : true,
+    "reduced" : true,
+    "scale" : 1,
+    "selection" : 5,
+    "sidebar" : true,
+    "step" : "replace",
+    "title" : "North",
+    "toolbar" : true
+  },
+  {
+    "active" : true,
+    "count" : 111,
+    "inspector" : false,
+    "menus" : {
+      "Edit" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "z",
+          "option" : false,
+          "shift" : false,
+          "title" : "Undo"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "z",
+          "option" : false,
+          "shift" : true,
+          "title" : "Redo"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "x",
+          "option" : false,
+          "shift" : false,
+          "title" : "Cut"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "c",
+          "option" : false,
+          "shift" : false,
+          "title" : "Copy"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "v",
+          "option" : false,
+          "shift" : false,
+          "title" : "Paste"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Delete"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "a",
+          "option" : false,
+          "shift" : false,
+          "title" : "Select All"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Find"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Spelling and Grammar"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Substitutions"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Transformations"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Speech"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "AutoFill"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "d",
+          "option" : false,
+          "shift" : false,
+          "title" : "Start Dictation…"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "e",
+          "option" : false,
+          "shift" : false,
+          "title" : "Emoji & Symbols"
+        }
+      ],
+      "File" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "n",
+          "option" : false,
+          "shift" : false,
+          "title" : "New Field Notes Window"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Mark Draft"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "w",
+          "option" : false,
+          "shift" : false,
+          "title" : "Close"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "w",
+          "option" : true,
+          "shift" : false,
+          "title" : "Close All"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "p",
+          "option" : false,
+          "shift" : false,
+          "title" : "Save Snapshot"
+        }
+      ],
+      "Notebook" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "p",
+          "option" : false,
+          "shift" : true,
+          "title" : "Unpin Note"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "k",
+          "option" : false,
+          "shift" : true,
+          "title" : "Archive Copy"
+        }
+      ],
+      "View" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Show Tab Bar"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "\\",
+          "option" : false,
+          "shift" : true,
+          "title" : "Show All Tabs"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "t",
+          "option" : true,
+          "shift" : false,
+          "title" : "Hide Toolbar"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Customize Toolbar…"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : true,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "s",
+          "option" : false,
+          "shift" : false,
+          "title" : "Show Sidebar"
+        },
+        {
+          "command" : true,
+          "control" : true,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "i",
+          "option" : false,
+          "shift" : false,
+          "title" : "Show Inspector"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "f",
+          "option" : false,
+          "shift" : false,
+          "title" : "Enter Full Screen"
+        }
+      ]
+    },
+    "note" : "Lake",
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "pinned" : true,
+    "reduced" : true,
+    "scale" : 1,
+    "selection" : 5,
+    "sidebar" : false,
+    "step" : "hide",
+    "title" : "North",
+    "toolbar" : true
+  },
+  {
+    "active" : true,
+    "count" : 111,
+    "inspector" : false,
+    "menus" : {
+      "Edit" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "z",
+          "option" : false,
+          "shift" : false,
+          "title" : "Undo"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "z",
+          "option" : false,
+          "shift" : true,
+          "title" : "Redo"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "x",
+          "option" : false,
+          "shift" : false,
+          "title" : "Cut"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "c",
+          "option" : false,
+          "shift" : false,
+          "title" : "Copy"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "v",
+          "option" : false,
+          "shift" : false,
+          "title" : "Paste"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Delete"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "a",
+          "option" : false,
+          "shift" : false,
+          "title" : "Select All"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Find"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Spelling and Grammar"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Substitutions"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Transformations"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Speech"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "AutoFill"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "d",
+          "option" : false,
+          "shift" : false,
+          "title" : "Start Dictation…"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "e",
+          "option" : false,
+          "shift" : false,
+          "title" : "Emoji & Symbols"
+        }
+      ],
+      "File" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "n",
+          "option" : false,
+          "shift" : false,
+          "title" : "New Field Notes Window"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Mark Draft"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "w",
+          "option" : false,
+          "shift" : false,
+          "title" : "Close"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "w",
+          "option" : true,
+          "shift" : false,
+          "title" : "Close All"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "p",
+          "option" : false,
+          "shift" : false,
+          "title" : "Save Snapshot"
+        }
+      ],
+      "Notebook" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "p",
+          "option" : false,
+          "shift" : true,
+          "title" : "Unpin Note"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "k",
+          "option" : false,
+          "shift" : true,
+          "title" : "Archive Copy"
+        }
+      ],
+      "View" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Show Tab Bar"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "\\",
+          "option" : false,
+          "shift" : true,
+          "title" : "Show All Tabs"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "t",
+          "option" : true,
+          "shift" : false,
+          "title" : "Hide Toolbar"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Customize Toolbar…"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : true,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "s",
+          "option" : false,
+          "shift" : false,
+          "title" : "Hide Sidebar"
+        },
+        {
+          "command" : true,
+          "control" : true,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "i",
+          "option" : false,
+          "shift" : false,
+          "title" : "Show Inspector"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "f",
+          "option" : false,
+          "shift" : false,
+          "title" : "Enter Full Screen"
+        }
+      ]
+    },
+    "note" : "Lake",
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "pinned" : true,
+    "reduced" : true,
+    "scale" : 1,
+    "selection" : 5,
+    "sidebar" : true,
+    "step" : "show",
+    "title" : "North",
+    "toolbar" : true
+  },
+  {
+    "active" : true,
+    "count" : 111,
+    "inspector" : true,
+    "menus" : {
+      "Edit" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "z",
+          "option" : false,
+          "shift" : false,
+          "title" : "Undo"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "z",
+          "option" : false,
+          "shift" : true,
+          "title" : "Redo"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "x",
+          "option" : false,
+          "shift" : false,
+          "title" : "Cut"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "c",
+          "option" : false,
+          "shift" : false,
+          "title" : "Copy"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "v",
+          "option" : false,
+          "shift" : false,
+          "title" : "Paste"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Delete"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "a",
+          "option" : false,
+          "shift" : false,
+          "title" : "Select All"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Find"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Spelling and Grammar"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Substitutions"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Transformations"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Speech"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "AutoFill"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "d",
+          "option" : false,
+          "shift" : false,
+          "title" : "Start Dictation…"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "e",
+          "option" : false,
+          "shift" : false,
+          "title" : "Emoji & Symbols"
+        }
+      ],
+      "File" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "n",
+          "option" : false,
+          "shift" : false,
+          "title" : "New Field Notes Window"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Mark Draft"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "w",
+          "option" : false,
+          "shift" : false,
+          "title" : "Close"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "w",
+          "option" : true,
+          "shift" : false,
+          "title" : "Close All"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "p",
+          "option" : false,
+          "shift" : false,
+          "title" : "Save Snapshot"
+        }
+      ],
+      "Notebook" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "p",
+          "option" : false,
+          "shift" : true,
+          "title" : "Unpin Note"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "k",
+          "option" : false,
+          "shift" : true,
+          "title" : "Archive Copy"
+        }
+      ],
+      "View" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Show Tab Bar"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "\\",
+          "option" : false,
+          "shift" : true,
+          "title" : "Show All Tabs"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "t",
+          "option" : true,
+          "shift" : false,
+          "title" : "Hide Toolbar"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Customize Toolbar…"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : true,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "s",
+          "option" : false,
+          "shift" : false,
+          "title" : "Hide Sidebar"
+        },
+        {
+          "command" : true,
+          "control" : true,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "i",
+          "option" : false,
+          "shift" : false,
+          "title" : "Show Inspector"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "f",
+          "option" : false,
+          "shift" : false,
+          "title" : "Enter Full Screen"
+        }
+      ]
+    },
+    "note" : "Lake",
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "pinned" : true,
+    "reduced" : true,
+    "scale" : 1,
+    "selection" : 5,
+    "sidebar" : true,
+    "step" : "inspect",
+    "title" : "North",
+    "toolbar" : true
+  },
+  {
+    "active" : true,
+    "count" : 111,
+    "inspector" : true,
+    "menus" : {
+      "Edit" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "z",
+          "option" : false,
+          "shift" : false,
+          "title" : "Undo"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "z",
+          "option" : false,
+          "shift" : true,
+          "title" : "Redo"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "x",
+          "option" : false,
+          "shift" : false,
+          "title" : "Cut"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "c",
+          "option" : false,
+          "shift" : false,
+          "title" : "Copy"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "v",
+          "option" : false,
+          "shift" : false,
+          "title" : "Paste"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Delete"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "a",
+          "option" : false,
+          "shift" : false,
+          "title" : "Select All"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Find"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Spelling and Grammar"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Substitutions"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Transformations"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Speech"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "AutoFill"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "d",
+          "option" : false,
+          "shift" : false,
+          "title" : "Start Dictation…"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "e",
+          "option" : false,
+          "shift" : false,
+          "title" : "Emoji & Symbols"
+        }
+      ],
+      "File" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "n",
+          "option" : false,
+          "shift" : false,
+          "title" : "New Field Notes Window"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Mark Draft"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "w",
+          "option" : false,
+          "shift" : false,
+          "title" : "Close"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "w",
+          "option" : true,
+          "shift" : false,
+          "title" : "Close All"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "p",
+          "option" : false,
+          "shift" : false,
+          "title" : "Save Snapshot"
+        }
+      ],
+      "Notebook" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "p",
+          "option" : false,
+          "shift" : true,
+          "title" : "Unpin Note"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "k",
+          "option" : false,
+          "shift" : true,
+          "title" : "Archive Copy"
+        }
+      ],
+      "View" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Show Tab Bar"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "\\",
+          "option" : false,
+          "shift" : true,
+          "title" : "Show All Tabs"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "t",
+          "option" : true,
+          "shift" : false,
+          "title" : "Hide Toolbar"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Customize Toolbar…"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : true,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "s",
+          "option" : false,
+          "shift" : false,
+          "title" : "Hide Sidebar"
+        },
+        {
+          "command" : true,
+          "control" : true,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "i",
+          "option" : false,
+          "shift" : false,
+          "title" : "Show Inspector"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "f",
+          "option" : false,
+          "shift" : false,
+          "title" : "Enter Full Screen"
+        }
+      ]
+    },
+    "note" : "Lake",
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "pinned" : true,
+    "reduced" : true,
+    "scale" : 1,
+    "selection" : 5,
+    "sidebar" : true,
+    "step" : "close",
+    "title" : "North",
+    "toolbar" : true
+  },
+  {
+    "active" : true,
+    "count" : 111,
+    "inspector" : true,
+    "menus" : {
+      "Edit" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "z",
+          "option" : false,
+          "shift" : false,
+          "title" : "Undo"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "z",
+          "option" : false,
+          "shift" : true,
+          "title" : "Redo"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "x",
+          "option" : false,
+          "shift" : false,
+          "title" : "Cut"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "c",
+          "option" : false,
+          "shift" : false,
+          "title" : "Copy"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "v",
+          "option" : false,
+          "shift" : false,
+          "title" : "Paste"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Delete"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "a",
+          "option" : false,
+          "shift" : false,
+          "title" : "Select All"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Find"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Spelling and Grammar"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Substitutions"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Transformations"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Speech"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "AutoFill"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "d",
+          "option" : false,
+          "shift" : false,
+          "title" : "Start Dictation…"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "e",
+          "option" : false,
+          "shift" : false,
+          "title" : "Emoji & Symbols"
+        }
+      ],
+      "File" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "n",
+          "option" : false,
+          "shift" : false,
+          "title" : "New Field Notes Window"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Mark Draft"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "w",
+          "option" : false,
+          "shift" : false,
+          "title" : "Close"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "w",
+          "option" : true,
+          "shift" : false,
+          "title" : "Close All"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "p",
+          "option" : false,
+          "shift" : false,
+          "title" : "Save Snapshot"
+        }
+      ],
+      "Notebook" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "p",
+          "option" : false,
+          "shift" : true,
+          "title" : "Unpin Note"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "k",
+          "option" : false,
+          "shift" : true,
+          "title" : "Archive Copy"
+        }
+      ],
+      "View" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Show Tab Bar"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "\\",
+          "option" : false,
+          "shift" : true,
+          "title" : "Show All Tabs"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "t",
+          "option" : true,
+          "shift" : false,
+          "title" : "Show Toolbar"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Customize Toolbar…"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : true,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "s",
+          "option" : false,
+          "shift" : false,
+          "title" : "Hide Sidebar"
+        },
+        {
+          "command" : true,
+          "control" : true,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "i",
+          "option" : false,
+          "shift" : false,
+          "title" : "Show Inspector"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "f",
+          "option" : false,
+          "shift" : false,
+          "title" : "Enter Full Screen"
+        }
+      ]
+    },
+    "note" : "Lake",
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "pinned" : true,
+    "reduced" : true,
+    "scale" : 1,
+    "selection" : 5,
+    "sidebar" : true,
+    "step" : "bare",
+    "title" : "North",
+    "toolbar" : false
+  },
+  {
+    "active" : true,
+    "count" : 111,
+    "inspector" : true,
+    "menus" : {
+      "Edit" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "z",
+          "option" : false,
+          "shift" : false,
+          "title" : "Undo"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "z",
+          "option" : false,
+          "shift" : true,
+          "title" : "Redo"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "x",
+          "option" : false,
+          "shift" : false,
+          "title" : "Cut"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "c",
+          "option" : false,
+          "shift" : false,
+          "title" : "Copy"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "v",
+          "option" : false,
+          "shift" : false,
+          "title" : "Paste"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Delete"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "a",
+          "option" : false,
+          "shift" : false,
+          "title" : "Select All"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Find"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Spelling and Grammar"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Substitutions"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Transformations"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Speech"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "AutoFill"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "d",
+          "option" : false,
+          "shift" : false,
+          "title" : "Start Dictation…"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "e",
+          "option" : false,
+          "shift" : false,
+          "title" : "Emoji & Symbols"
+        }
+      ],
+      "File" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "n",
+          "option" : false,
+          "shift" : false,
+          "title" : "New Field Notes Window"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Mark Draft"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "w",
+          "option" : false,
+          "shift" : false,
+          "title" : "Close"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "w",
+          "option" : true,
+          "shift" : false,
+          "title" : "Close All"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "p",
+          "option" : false,
+          "shift" : false,
+          "title" : "Save Snapshot"
+        }
+      ],
+      "Notebook" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "p",
+          "option" : false,
+          "shift" : true,
+          "title" : "Unpin Note"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "k",
+          "option" : false,
+          "shift" : true,
+          "title" : "Archive Copy"
+        }
+      ],
+      "View" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Show Tab Bar"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "\\",
+          "option" : false,
+          "shift" : true,
+          "title" : "Show All Tabs"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "t",
+          "option" : true,
+          "shift" : false,
+          "title" : "Hide Toolbar"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Customize Toolbar…"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : true,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "s",
+          "option" : false,
+          "shift" : false,
+          "title" : "Hide Sidebar"
+        },
+        {
+          "command" : true,
+          "control" : true,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "i",
+          "option" : false,
+          "shift" : false,
+          "title" : "Show Inspector"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "f",
+          "option" : false,
+          "shift" : false,
+          "title" : "Enter Full Screen"
+        }
+      ]
+    },
+    "note" : "Lake",
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "pinned" : true,
+    "reduced" : true,
+    "scale" : 1,
+    "selection" : 5,
+    "sidebar" : true,
+    "step" : "tools",
+    "title" : "North",
+    "toolbar" : true
+  },
+  {
+    "active" : true,
+    "count" : 111,
+    "inspector" : true,
+    "menus" : {
+      "Edit" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "z",
+          "option" : false,
+          "shift" : false,
+          "title" : "Undo"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "z",
+          "option" : false,
+          "shift" : true,
+          "title" : "Redo"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "x",
+          "option" : false,
+          "shift" : false,
+          "title" : "Cut"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "c",
+          "option" : false,
+          "shift" : false,
+          "title" : "Copy"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "v",
+          "option" : false,
+          "shift" : false,
+          "title" : "Paste"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Delete"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "a",
+          "option" : false,
+          "shift" : false,
+          "title" : "Select All"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Find"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Spelling and Grammar"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Substitutions"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Transformations"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Speech"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "AutoFill"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "d",
+          "option" : false,
+          "shift" : false,
+          "title" : "Start Dictation…"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "e",
+          "option" : false,
+          "shift" : false,
+          "title" : "Emoji & Symbols"
+        }
+      ],
+      "File" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "n",
+          "option" : false,
+          "shift" : false,
+          "title" : "New Field Notes Window"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Mark Draft"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "w",
+          "option" : false,
+          "shift" : false,
+          "title" : "Close"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "w",
+          "option" : true,
+          "shift" : false,
+          "title" : "Close All"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "p",
+          "option" : false,
+          "shift" : false,
+          "title" : "Save Snapshot"
+        }
+      ],
+      "Notebook" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "p",
+          "option" : false,
+          "shift" : true,
+          "title" : "Unpin Note"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "k",
+          "option" : false,
+          "shift" : true,
+          "title" : "Archive Copy"
+        }
+      ],
+      "View" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Show Tab Bar"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "\\",
+          "option" : false,
+          "shift" : true,
+          "title" : "Show All Tabs"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "t",
+          "option" : true,
+          "shift" : false,
+          "title" : "Hide Toolbar"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Customize Toolbar…"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : true,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "s",
+          "option" : false,
+          "shift" : false,
+          "title" : "Hide Sidebar"
+        },
+        {
+          "command" : true,
+          "control" : true,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "i",
+          "option" : false,
+          "shift" : false,
+          "title" : "Show Inspector"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "f",
+          "option" : false,
+          "shift" : false,
+          "title" : "Enter Full Screen"
+        }
+      ]
+    },
+    "note" : "Lake",
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "pinned" : true,
+    "reduced" : true,
+    "scale" : 1,
+    "selection" : 5,
+    "sidebar" : true,
+    "step" : "select",
+    "title" : "North",
+    "toolbar" : true
+  },
+  {
+    "active" : true,
+    "count" : 111,
+    "inspector" : true,
+    "menus" : {
+      "Edit" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "z",
+          "option" : false,
+          "shift" : false,
+          "title" : "Undo"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "z",
+          "option" : false,
+          "shift" : true,
+          "title" : "Redo"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "x",
+          "option" : false,
+          "shift" : false,
+          "title" : "Cut"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "c",
+          "option" : false,
+          "shift" : false,
+          "title" : "Copy"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "v",
+          "option" : false,
+          "shift" : false,
+          "title" : "Paste"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Delete"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "a",
+          "option" : false,
+          "shift" : false,
+          "title" : "Select All"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Find"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Spelling and Grammar"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Substitutions"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Transformations"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Speech"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "AutoFill"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "d",
+          "option" : false,
+          "shift" : false,
+          "title" : "Start Dictation…"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "e",
+          "option" : false,
+          "shift" : false,
+          "title" : "Emoji & Symbols"
+        }
+      ],
+      "File" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "n",
+          "option" : false,
+          "shift" : false,
+          "title" : "New Field Notes Window"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Mark Draft"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "w",
+          "option" : false,
+          "shift" : false,
+          "title" : "Close"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "w",
+          "option" : true,
+          "shift" : false,
+          "title" : "Close All"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "p",
+          "option" : false,
+          "shift" : false,
+          "title" : "Save Snapshot"
+        }
+      ],
+      "Notebook" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "p",
+          "option" : false,
+          "shift" : true,
+          "title" : "Unpin Note"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "k",
+          "option" : false,
+          "shift" : true,
+          "title" : "Archive Copy"
+        }
+      ],
+      "View" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Show Tab Bar"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "\\",
+          "option" : false,
+          "shift" : true,
+          "title" : "Show All Tabs"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "t",
+          "option" : true,
+          "shift" : false,
+          "title" : "Hide Toolbar"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Customize Toolbar…"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : true,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "s",
+          "option" : false,
+          "shift" : false,
+          "title" : "Hide Sidebar"
+        },
+        {
+          "command" : true,
+          "control" : true,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "i",
+          "option" : false,
+          "shift" : false,
+          "title" : "Show Inspector"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "f",
+          "option" : false,
+          "shift" : false,
+          "title" : "Enter Full Screen"
+        }
+      ]
+    },
+    "note" : "Lake",
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "pinned" : true,
+    "reduced" : true,
+    "scale" : 1,
+    "selection" : 5,
+    "sidebar" : true,
+    "step" : "copy",
+    "title" : "North",
+    "toolbar" : true
+  },
+  {
+    "active" : true,
+    "count" : 111,
+    "inspector" : true,
+    "menus" : {
+      "Edit" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "z",
+          "option" : false,
+          "shift" : false,
+          "title" : "Undo Cut"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "z",
+          "option" : false,
+          "shift" : true,
+          "title" : "Redo"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "x",
+          "option" : false,
+          "shift" : false,
+          "title" : "Cut"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "c",
+          "option" : false,
+          "shift" : false,
+          "title" : "Copy"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "v",
+          "option" : false,
+          "shift" : false,
+          "title" : "Paste"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Delete"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "a",
+          "option" : false,
+          "shift" : false,
+          "title" : "Select All"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Find"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Spelling and Grammar"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Substitutions"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Transformations"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Speech"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "AutoFill"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "d",
+          "option" : false,
+          "shift" : false,
+          "title" : "Start Dictation…"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "e",
+          "option" : false,
+          "shift" : false,
+          "title" : "Emoji & Symbols"
+        }
+      ],
+      "File" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "n",
+          "option" : false,
+          "shift" : false,
+          "title" : "New Field Notes Window"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Mark Draft"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "w",
+          "option" : false,
+          "shift" : false,
+          "title" : "Close"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "w",
+          "option" : true,
+          "shift" : false,
+          "title" : "Close All"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "p",
+          "option" : false,
+          "shift" : false,
+          "title" : "Save Snapshot"
+        }
+      ],
+      "Notebook" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "p",
+          "option" : false,
+          "shift" : true,
+          "title" : "Unpin Note"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "k",
+          "option" : false,
+          "shift" : true,
+          "title" : "Archive Copy"
+        }
+      ],
+      "View" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Show Tab Bar"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "\\",
+          "option" : false,
+          "shift" : true,
+          "title" : "Show All Tabs"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "t",
+          "option" : true,
+          "shift" : false,
+          "title" : "Hide Toolbar"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Customize Toolbar…"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : true,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "s",
+          "option" : false,
+          "shift" : false,
+          "title" : "Hide Sidebar"
+        },
+        {
+          "command" : true,
+          "control" : true,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "i",
+          "option" : false,
+          "shift" : false,
+          "title" : "Show Inspector"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "f",
+          "option" : false,
+          "shift" : false,
+          "title" : "Enter Full Screen"
+        }
+      ]
+    },
+    "note" : "Lake",
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "pinned" : true,
+    "reduced" : true,
+    "scale" : 1,
+    "selection" : 0,
+    "sidebar" : true,
+    "step" : "cut",
+    "title" : "",
+    "toolbar" : true
+  },
+  {
+    "active" : true,
+    "count" : 111,
+    "inspector" : true,
+    "menus" : {
+      "Edit" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "z",
+          "option" : false,
+          "shift" : false,
+          "title" : "Undo"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "z",
+          "option" : false,
+          "shift" : true,
+          "title" : "Redo Cut"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "x",
+          "option" : false,
+          "shift" : false,
+          "title" : "Cut"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "c",
+          "option" : false,
+          "shift" : false,
+          "title" : "Copy"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "v",
+          "option" : false,
+          "shift" : false,
+          "title" : "Paste"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Delete"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "a",
+          "option" : false,
+          "shift" : false,
+          "title" : "Select All"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Find"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Spelling and Grammar"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Substitutions"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Transformations"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Speech"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "AutoFill"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "d",
+          "option" : false,
+          "shift" : false,
+          "title" : "Start Dictation…"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "e",
+          "option" : false,
+          "shift" : false,
+          "title" : "Emoji & Symbols"
+        }
+      ],
+      "File" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "n",
+          "option" : false,
+          "shift" : false,
+          "title" : "New Field Notes Window"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Mark Draft"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "w",
+          "option" : false,
+          "shift" : false,
+          "title" : "Close"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "w",
+          "option" : true,
+          "shift" : false,
+          "title" : "Close All"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "p",
+          "option" : false,
+          "shift" : false,
+          "title" : "Save Snapshot"
+        }
+      ],
+      "Notebook" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "p",
+          "option" : false,
+          "shift" : true,
+          "title" : "Unpin Note"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "k",
+          "option" : false,
+          "shift" : true,
+          "title" : "Archive Copy"
+        }
+      ],
+      "View" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Show Tab Bar"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "\\",
+          "option" : false,
+          "shift" : true,
+          "title" : "Show All Tabs"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "t",
+          "option" : true,
+          "shift" : false,
+          "title" : "Hide Toolbar"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Customize Toolbar…"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : true,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "s",
+          "option" : false,
+          "shift" : false,
+          "title" : "Hide Sidebar"
+        },
+        {
+          "command" : true,
+          "control" : true,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "i",
+          "option" : false,
+          "shift" : false,
+          "title" : "Show Inspector"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "f",
+          "option" : false,
+          "shift" : false,
+          "title" : "Enter Full Screen"
+        }
+      ]
+    },
+    "note" : "Lake",
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "pinned" : true,
+    "reduced" : true,
+    "scale" : 1,
+    "selection" : 5,
+    "sidebar" : true,
+    "step" : "undo",
+    "title" : "North",
+    "toolbar" : true
+  },
+  {
+    "active" : true,
+    "count" : 111,
+    "inspector" : true,
+    "menus" : {
+      "Edit" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "z",
+          "option" : false,
+          "shift" : false,
+          "title" : "Undo Cut"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "z",
+          "option" : false,
+          "shift" : true,
+          "title" : "Redo"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "x",
+          "option" : false,
+          "shift" : false,
+          "title" : "Cut"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "c",
+          "option" : false,
+          "shift" : false,
+          "title" : "Copy"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "v",
+          "option" : false,
+          "shift" : false,
+          "title" : "Paste"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Delete"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "a",
+          "option" : false,
+          "shift" : false,
+          "title" : "Select All"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Find"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Spelling and Grammar"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Substitutions"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Transformations"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Speech"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "AutoFill"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "d",
+          "option" : false,
+          "shift" : false,
+          "title" : "Start Dictation…"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "e",
+          "option" : false,
+          "shift" : false,
+          "title" : "Emoji & Symbols"
+        }
+      ],
+      "File" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "n",
+          "option" : false,
+          "shift" : false,
+          "title" : "New Field Notes Window"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Mark Draft"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "w",
+          "option" : false,
+          "shift" : false,
+          "title" : "Close"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "w",
+          "option" : true,
+          "shift" : false,
+          "title" : "Close All"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "p",
+          "option" : false,
+          "shift" : false,
+          "title" : "Save Snapshot"
+        }
+      ],
+      "Notebook" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "p",
+          "option" : false,
+          "shift" : true,
+          "title" : "Unpin Note"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "k",
+          "option" : false,
+          "shift" : true,
+          "title" : "Archive Copy"
+        }
+      ],
+      "View" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Show Tab Bar"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "\\",
+          "option" : false,
+          "shift" : true,
+          "title" : "Show All Tabs"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "t",
+          "option" : true,
+          "shift" : false,
+          "title" : "Hide Toolbar"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Customize Toolbar…"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : true,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "s",
+          "option" : false,
+          "shift" : false,
+          "title" : "Hide Sidebar"
+        },
+        {
+          "command" : true,
+          "control" : true,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "i",
+          "option" : false,
+          "shift" : false,
+          "title" : "Show Inspector"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "f",
+          "option" : false,
+          "shift" : false,
+          "title" : "Enter Full Screen"
+        }
+      ]
+    },
+    "note" : "Lake",
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "pinned" : true,
+    "reduced" : true,
+    "scale" : 1,
+    "selection" : 0,
+    "sidebar" : true,
+    "step" : "redo",
+    "title" : "",
+    "toolbar" : true
+  },
+  {
+    "active" : true,
+    "count" : 111,
+    "inspector" : true,
+    "menus" : {
+      "Edit" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "z",
+          "option" : false,
+          "shift" : false,
+          "title" : "Undo Paste"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "z",
+          "option" : false,
+          "shift" : true,
+          "title" : "Redo"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "x",
+          "option" : false,
+          "shift" : false,
+          "title" : "Cut"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "c",
+          "option" : false,
+          "shift" : false,
+          "title" : "Copy"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "v",
+          "option" : false,
+          "shift" : false,
+          "title" : "Paste"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Delete"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "a",
+          "option" : false,
+          "shift" : false,
+          "title" : "Select All"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Find"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Spelling and Grammar"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Substitutions"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Transformations"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Speech"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "AutoFill"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "d",
+          "option" : false,
+          "shift" : false,
+          "title" : "Start Dictation…"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "e",
+          "option" : false,
+          "shift" : false,
+          "title" : "Emoji & Symbols"
+        }
+      ],
+      "File" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "n",
+          "option" : false,
+          "shift" : false,
+          "title" : "New Field Notes Window"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Mark Draft"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "w",
+          "option" : false,
+          "shift" : false,
+          "title" : "Close"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "w",
+          "option" : true,
+          "shift" : false,
+          "title" : "Close All"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "p",
+          "option" : false,
+          "shift" : false,
+          "title" : "Save Snapshot"
+        }
+      ],
+      "Notebook" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "p",
+          "option" : false,
+          "shift" : true,
+          "title" : "Unpin Note"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "k",
+          "option" : false,
+          "shift" : true,
+          "title" : "Archive Copy"
+        }
+      ],
+      "View" : [
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Show Tab Bar"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "\\",
+          "option" : false,
+          "shift" : true,
+          "title" : "Show All Tabs"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "t",
+          "option" : true,
+          "shift" : false,
+          "title" : "Hide Toolbar"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : "Customize Toolbar…"
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : false,
+          "divider" : true,
+          "enabled" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false,
+          "title" : ""
+        },
+        {
+          "command" : true,
+          "control" : true,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "s",
+          "option" : false,
+          "shift" : false,
+          "title" : "Hide Sidebar"
+        },
+        {
+          "command" : true,
+          "control" : true,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "i",
+          "option" : false,
+          "shift" : false,
+          "title" : "Show Inspector"
+        },
+        {
+          "command" : false,
+          "control" : false,
+          "divider" : false,
+          "enabled" : true,
+          "key" : "f",
+          "option" : false,
+          "shift" : false,
+          "title" : "Enter Full Screen"
+        }
+      ]
+    },
+    "note" : "Lake",
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "pinned" : true,
+    "reduced" : true,
+    "scale" : 1,
+    "selection" : 0,
+    "sidebar" : true,
+    "step" : "paste",
+    "title" : "North",
+    "toolbar" : true
+  }
+]

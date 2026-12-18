@@ -15,6 +15,23 @@ For a fresh build, use Rust with Cargo, Xcode with the macOS 26 or newer SDK, an
 cargo run --locked
 ```
 
+### Build the calibration workbench
+
+From the repository root, use the command for the host platform. The [workbench](https://github.com/cloakyard/glassloom/blob/dev/crates/glassloom/examples/calibration.rs) reads the original [macOS captures](https://github.com/cloakyard/glassloom/tree/dev/evidence/macos) from this checkout.
+
+```sh
+# macOS
+./scripts/prepare
+cargo run --locked -p glassloom --example calibration
+
+# Linux
+./scripts/prepare-linux
+cargo run --locked --manifest-path ports/linux/Cargo.toml --example calibration
+
+# Windows after preparing the desktop renderer
+cargo run --locked -p glassloom --features windows-glass --example calibration
+```
+
 ## Feasibility test
 
 The [Rust scene](../src/main.rs) lays out a 248 × 76 pt capsule. At its paint position the renderer ends the current Metal render pass, copies the app's color target into a reusable private texture, generates mip levels, and resumes drawing with the previous color attachment contents. The fragment shader computes distance to the rounded edge and samples along its inward normal. The displacement decays toward the center. A weighted filter, color treatment and a directional rim complete the material. GPUI paints the foreground label afterwards. Window capture is used only for measurement.
@@ -85,6 +102,92 @@ The [32 traces and report](../evidence/performance/metal/results.json) came from
 | 4K | 120 Hz | 6.52 ms | 2.35 ms | 40.44 ms | 40.53 ms |
 
 At 4K and a requested 120 Hz the shared rows used 64% less GPU time at p95. Both versions delivered 120 distinct updates per second. Each took about 40 ms from update to presentation at p95. The opaque control also took 37.41 ms. This separates throughput from latency. The next experiment should isolate queueing and presentation before changing the optical model. Each configuration ran once, so small differences need repeat trials.
+
+### Metal backdrop copies
+
+GPUI used to copy the entire drawable and generate four smaller texture levels before each glass draw. The [region calculation](../patches/glass_region.rs) now starts with the full lens bounds, including any part clipped from the final draw. It adds space for refraction in either direction, filtering, shadow and the outer bilinear samples. It aligns the origin to 16 pixels to preserve all four mip levels. Originally every lens reserved four levels and kept the whole axis when its size was not divisible by 16. This kept all 1,080 rows at 1080p. The [current planner](#sampling-only-the-required-levels) checks the levels a lens can read. The renderer keeps at most four reusable textures with a combined base area no larger than the drawable. In the first version it took a fresh copy before every lens.
+
+The [offscreen comparison](https://github.com/cloakyard/glassloom/actions/runs/49076098544) ran on an Apple Paravirtual device with macOS 26.7.3. The probe drew independent 48 pt controls over a photograph using the same GPUI shader and quad layout in both passes. It changed only the snapshot area and texture origin. The table gives the median GPU command buffer time for six samples per method, alternating order after a warm-up pair. [Raw samples and pixel comparisons](../evidence/macos/metal-motion/regions.json)
+
+| Drawable | Lenses | Full copy | Cropped copy | Fewer source pixels |
+| --- | ---: | ---: | ---: | ---: |
+| 1920 × 1080 | 1 | 3.00 ms | 1.74 ms | 80.0% |
+| 1920 × 1080 | 8 | 7.11 ms | 6.12 ms | 80.0% |
+| 1920 × 1080 | 24 | 13.26 ms | 9.86 ms | 80.0% |
+| 3840 × 2160 | 1 | 8.19 ms | 2.43 ms | 98.2% |
+| 3840 × 2160 | 8 | 16.63 ms | 4.49 ms | 98.2% |
+| 3840 × 2160 | 24 | 30.49 ms | 10.53 ms | 98.2% |
+
+With 24 controls at 4K, the base copies fell from 199,065,600 to 3,538,944 pixels per command buffer. The largest channel difference was 1/255 across the six grids and four additional scenes with overlapping groups, shadows, fractional centers, clipped edges, a minifying switch lens and inactive glass. The 959 × 719 fallback kept both axes and matched exactly.
+
+A [second run](https://github.com/cloakyard/glassloom/actions/runs/49077013321) used the same shader and copied the same number of pixels in all ten scenes. With 24 controls the [median GPU times](../evidence/macos/metal-motion/repeat-regions.json) fell from 14.66 to 10.51 ms at 1080p and from 30.83 to 10.32 ms at 4K. The largest difference between full and cropped rendering was again 1/255.
+
+These short virtual GPU measurements exclude CPU readback, window scheduling and presentation. The end-to-end p95 targets still require another [physical display run](integration.md#measure-frame-times).
+
+### Sharing Metal backdrops
+
+The [Metal renderer](../patches/gpui-0.2.2-glass-metal-batches.patch) can draw several independent lenses from one snapshot. In a row of eight 48 pt controls, the gaps are only 8 pt. The next lens can sample a neighbor through its blur, so the renderer keeps their order. The 36 pt gaps between rows allow three controls in the same column to share a copy. For 24 controls that removes 16 copy, mipmap and render passes.
+
+The [planner](../patches/glass_region.rs) works inside runs of at most 32 consecutive glass quads in one GPUI batch. Before bringing a lens forward, it checks whether either lens can read the other’s pixels, including its exterior shadow, or whether both can write to the same pixel. It checks every earlier pending draw, including draws skipped for this pass. It joins two regions only if their bounding rectangle costs no more pixels than copying them separately. A label or other intervening paint ends the run.
+
+The narrower crop uses a property of active Regular capsules. The shader bends rays inward by at most one radius, so their centers stay inside the lens apart from edge coverage. The copy still includes the filter taps and room for bilinear sampling. Buttons with outward reflections, groups, negative bends, inactive surfaces and increased contrast retain the wider bound. At 1080p the entire vertical axis stays in the copy to preserve mip alignment, even when only a few rows can influence a lens.
+
+On an Apple Paravirtual device running macOS 26.7.3 the [first run](https://github.com/cloakyard/glassloom/actions/runs/49084518103) and [repeat](https://github.com/cloakyard/glassloom/actions/runs/49084837609) compared the prior per-lens crops and the new schedule in the same process. Each pair drew the same controls over the same photo. We excluded a warm-up pair and alternated order for 12 pairs. The table shows median GPU time in milliseconds. [First samples](../evidence/macos/metal-motion/batches/batches.json) · [Repeat samples](../evidence/macos/metal-motion/batches/repeat/batches.json)
+
+| Drawable | Lenses | Copies | Source pixels before → after | First run | Repeat |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1920 × 1080 | 1 | 1 | 414,720 → 207,360 | 1.84 → 1.73 | 1.55 → 1.60 |
+| 1920 × 1080 | 8 | 8 | 3,317,760 → 1,658,880 | 2.62 → 2.86 | 4.37 → 4.21 |
+| 1920 × 1080 | 24 | 8 | 9,953,280 → 1,658,880 | 6.09 → 3.02 | 9.73 → 3.99 |
+| 3840 × 2160 | 1 | 1 | 147,456 → 36,864 | 1.84 → 1.82 | 2.15 → 2.18 |
+| 3840 × 2160 | 8 | 8 | 1,179,648 → 294,912 | 2.53 → 2.43 | 4.42 → 4.80 |
+| 3840 × 2160 | 24 | 8 | 3,538,944 → 811,008 | 6.82 → 3.05 | 16.30 → 5.59 |
+
+With 24 controls, sharing cut the number of source pixels by 83.3% at 1080p and 77.1% at 4K. Both runs were faster at that count. With one or eight controls, the smaller copy alone gave mixed timing results. The virtual device varied between runs. These samples exclude the CPU, window system and display.
+
+The largest RGB difference against either ordered reference was 1/255. The checks included a toolbar casting a shadow over nine circles on stripes and the reverse order. Each used four copies for ten lenses. Both runs reproduced all 66,785,280 pixels in the 26 earlier button and toolbar motion images. The repeat added 1× coverage at 960 × 540. Its offscreen tests completed before a separate window check encountered the runner’s Reduce Transparency setting.
+
+#### Sampling only the required levels
+
+The shared Metal and D3D11 planner now checks the deepest texture level an active, standalone surface can sample. A default Clear lens at 2× samples the original pixels. A Regular lens at 1× reads through level three. Both can trim a 1,080-pixel axis. The planner still aligns the origin to 16 pixels so two lenses can safely share a larger copy. Reflections on buttons, joins, inactive windows and increased contrast keep the conservative four-level bound.
+
+The [Metal replay](https://github.com/cloakyard/glassloom/actions/runs/50293953269/job/155130840230) places two 48 pt controls over a photograph, one at a fractional center and one at the lower right. The table compares the [previous planner](https://github.com/cloakyard/glassloom/blob/674685726ed38a66cd4f37dd9c6b5829e2cf7c92/patches/glass_region.rs) with the [new planner](../patches/glass_region.rs) on the same [inputs](../scripts/metal-replay.py). The last column compares the new pixels to ordered, full-frame copies.
+
+| Drawable and material | Source pixels before | Source pixels after | Reduction | Largest channel error |
+| --- | ---: | ---: | ---: | ---: |
+| 1920 × 1080 · Regular 1× | 276,480 | 32,768 | 88.1% | 0/255 |
+| 1920 × 1080 · Clear 2× | 829,440 | 294,912 | 64.4% | 1/255 |
+| 959 × 719 · Clear 1.5× | 1,379,042 | 204,800 | 85.1% | 1/255 |
+
+The replay’s older `cropped` control predates the Regular inward-ray bound. It reads 552,960 pixels in the first row. The 276,480 baseline above comes from running the previous production planner with that bound enabled. All three cases use two copies. Copy area measures memory traffic at the base level. The [physical Mac timings](#metal-frame-times) compare toolbar layouts in a separate experiment.
+
+In the [Apple Paravirtual device recording](../evidence/macos/metal-motion/batches/shallow/batches.json), median GPU time over six alternating samples went from 2.63 to 2.03 ms for 1080p Clear and from 2.16 to 1.85 ms for fractional Clear. Regular went from 2.86 to 3.03 ms against the older `cropped` control. The short runs vary considerably. Repeat on a physical GPU before drawing a conclusion about speed.
+
+The [Windows test](../crates/glassloom/tests/d3d11.rs) compares fractional and edge-clipped Clear draws with an ordered full copy on WARP. The [WARP recording](../evidence/windows/warp/regions/shallow/snapshots.json) matches both Clear copy areas and both maximum errors. Run `python3 scripts/verify-windows-snapshots.py` to check the two pairs, nine control grids and both paint orders. The [browser renderer](../ports/web/README.md#layer-glass-over-scrolling-content) also avoids generating unused levels and lets independent controls share a snapshot.
+
+#### Filtering depth per pass
+
+Metal and D3D11 now skip generating mipmaps when the [planner](../patches/glass_region.rs) proves that every lens in a pass reads level zero. The two Clear copies at 2× above each measure 384 × 384. Skipping the 192, 96, 48 and 24 px square levels saves 97,920 generated pixels per frame. This is a work count. The timings above predate this change. A mixed pass retains full filtering. A later Frosted pass regenerates its levels even when it reuses the same texture.
+
+The [new Metal run](../evidence/macos/metal-motion/batches/mips/batches.json) and [WARP run](../evidence/windows/warp/regions/mips/snapshots.json) retained the previous copy areas and maximum and mean errors in all 18 Metal scenes and 15 Windows scenes. Both Clear cases stayed within 1/255 of the full-window reference on both renderers. Alternating Frosted and Clear on a changing image with a fixed 256 × 192 cache entry matched the full-window draws exactly. Run `python3 scripts/verify-windows-snapshots.py` to compare the archived measurements.
+
+For the two 1080p Clear lenses, median GPU time was 1.27 ms with the new planner and 1.65 ms with the replay’s older `cropped` control on the Apple Paravirtual device. The control both copies a larger region and filters it. These six samples per path cannot isolate the effect of skipping mipmaps. The timing excludes presentation.
+
+Linux can stop at an intermediate level and shrink the source copy as well. In [two paired software Vulkan runs](../evidence/performance/mips/README.md), Clear was faster in 123 of 128 pairs. Regular at 1× generated fewer pixels but its timings varied. Regular at 2× still reads every level. All 399 full-window comparisons matched. [WebGPU and WebGL 2](../ports/web/README.md#layer-glass-over-scrolling-content) also avoid filtering unused levels in mixed stacks.
+
+#### Linux material reuse
+
+The Linux renderer keeps uniform buffers and bind groups across frames. Each lens has a distinct aligned range so later paints cannot overwrite an earlier lens before submission. A stationary 24-control scene uploads zero material bytes after warmup. Moving one thumb updates 112 bytes. Pipeline changes replace the affected binding. New targets get fresh resources.
+
+In the [paired software Vulkan replay](../evidence/performance/materials/README.md), all 320 pairs matched byte for byte, including changes in order and scene size. In two runs without concurrent packaging, median command encoding time fell 24–25% for Regular and 12–25% for Frosted. Both improved at p95 in those runs. The first of two runs during packaging showed higher p95 times for both materials. These timings exclude submission, GPU execution and presentation. The physical display checks remain open.
+
+#### Live window verification
+
+In the [follow-up run](https://github.com/cloakyard/glassloom/actions/runs/49085335340), GPUI counted the glass draws, backdrop copies and source pixels encoded for each successful command buffer. The [four window traces](../evidence/macos/metal-motion/batches/live/window.json) used 960 × 540 pixels at 1×, a scrolling photograph and 24 labeled buttons. Each recorded all 120 distinct updates after warming up. No window submitted a frame in the final second at rest.
+
+The virtual Mac had Reduce Transparency on. The opaque, independent and grouped Glassloom surfaces all took the solid path with zero glass draws and zero copies. A fourth window used explicit GPUI lenses behind the same labels. Its [renderer trace](../evidence/macos/metal-motion/batches/live/window-renderer.json) recorded **24 lenses, eight copies and 552,960 source pixels** on every measured submission, matching the offscreen plan. This verifies encoding on a live renderer. The regular component path with transparency enabled still needs a live run.
+
+The [third offscreen comparison](../evidence/macos/metal-motion/batches/live/batches.json) measured 5.14 → 2.45 ms at 1080p and 8.42 → 3.28 ms at 4K for 24 controls. It reproduced the same motion images. The VM returned no positive presentation timestamps. Keep the physical frame-time checks separate. [Reproduction instructions](integration.md#replay-the-metal-shader)
 
 ### Timing and missed intervals
 
@@ -210,11 +313,39 @@ Run `python3 scripts/check_wgsl.py` with `wgpu==0.33.0`, NumPy and Pillow. Naga 
 
 The [GPUI patch](../patches/gpui-0.2.2-glass-d3d11.patch) adds an opt-in Direct3D 11 pass to the pinned 0.2.2 renderer. The [Windows integration guide](integration.md#try-windows-d3d11) covers the feature and the native test. The standalone installer still targets macOS and Linux.
 
-The [quad handler](../ports/windows/renderer/liquid_glass.rs) submits ordinary quads up to each glass surface. The [D3D11 pass](../ports/windows/renderer/glass_d3d11.rs) unbinds the render target, copies its current pixels into the base level of an independent texture and builds up to four smaller levels before rebinding the destination. This follows Microsoft's [subresource copy](https://learn.microsoft.com/en-us/windows/win32/api/d3d11/nf-d3d11-id3d11devicecontext-copysubresourceregion) and [mipmap generation](https://learn.microsoft.com/en-us/windows/win32/api/d3d11/nf-d3d11-id3d11devicecontext-generatemips) requirements. A clipped viewport bounds writes while the shader can sample across the clip. The blend factor carries element opacity. Each successive lens sees earlier paint, including earlier lenses. GPUI recreates the snapshot with the target after a resize or device change. This first pass copies the full window. The smaller Linux copies are a separate optimization.
+The [quad handler](../ports/windows/renderer/liquid_glass.rs) uses the [same planner as Metal](../patches/glass_region.rs) for up to 32 consecutive glass quads. Ordinary paint ends a run. The [D3D11 pass](../ports/windows/renderer/glass_d3d11.rs) unbinds the render target, copies its current pixels into the base level of an independent texture and builds up to four smaller levels before rebinding the destination. This follows Microsoft's [subresource copy](https://learn.microsoft.com/en-us/windows/win32/api/d3d11/nf-d3d11-id3d11devicecontext-copysubresourceregion) and [mipmap generation](https://learn.microsoft.com/en-us/windows/win32/api/d3d11/nf-d3d11-id3d11devicecontext-generatemips) requirements. A clipped viewport bounds writes while the shader can sample across the clip. The blend factor carries element opacity. Each successive lens sees earlier paint, including earlier lenses. GPUI reuses up to four texture sizes whose combined base area fits in one window. Every pass takes a fresh copy. A resize or device change discards the cache. If allocating a texture fails, only the affected lenses take the solid path.
 
-Ordinary Windows quads and their structured buffer share a 64-byte parameter prefix and a 224-byte stride. Rust checks both at compile time. glslang reflected the same offsets for the GPUI quad shader. The glass pass binds the backdrop at `t0`, a clamped trilinear sampler at `s1` and a 96-byte material at `b2`. Failed initialization logs the error and paints a solid fill until the target is recreated.
+Ordinary Windows quads and their structured buffer share a 64-byte parameter prefix and a 224-byte stride. Rust checks both at compile time. glslang reflected the same offsets for the GPUI quad shader. The glass pass binds the backdrop at `t0`, a clamped trilinear sampler at `s1` and a 128-byte constant buffer at `b2`. The first 112 bytes hold the material including [reflection and color tuning](integration.md#tune-the-reflection-and-color). The final 16 bytes hold the padded copy origin. The renderer translates both the lens center and pixel position into the texture’s coordinate system and keeps the viewport in window coordinates. Failed initialization logs the error and paints a solid fill until the target is recreated.
 
-The [generator](../scripts/windows-shader.py) uses Naga 25.0.0 to translate [the shared material](../shaders/glass.wgsl) into [HLSL](../ports/windows/renderer/glass.hlsl). It replaces descriptor heaps with fixed slots and expands the nine blur samples before translation. The original nested loop translation compiled but rendered solid magenta in the offscreen replay. The switch stripe test caught that failure. The D3D11 path requests `vs_4_1` and `ps_4_1` from D3DCompile.
+The [generator](../scripts/windows-shader.py) uses Naga 31.0.1 to translate [the shared material](../shaders/glass.wgsl) into [HLSL](../ports/windows/renderer/glass.hlsl). It replaces descriptor heaps with fixed slots and expands the nine blur samples before translation. The original nested loop translation compiled but rendered solid magenta in the offscreen replay. The switch stripe test caught that failure. The D3D11 path requests `vs_4_1` and `ps_4_1` from D3DCompile. The [Windows workflow](../.github/workflows/windows-glass.yml) checks the generated file against WGSL and runs WARP readbacks for standard, high-contrast and inactive high-contrast glass.
+
+The two pinned GPUI versions install the same [lens and finish types](../patches/glass.rs). Glassloom resolves the profile once per lens. GPUI converts its lengths from points to device pixels and passes the four dimensionless multipliers through unchanged. The desktop quad packs the appearance and layout flags into smaller integers so the finish fits in the original prefix. Metal reads it at byte 48. WGSL and D3D11 use floats 21 through 24, counting from zero, and three padding floats. The [lifted Linux shader](../ports/linux/renderer/lifted.wgsl) reuses the full shader’s reflection functions.
+
+The [offscreen checks](../scripts/check_wgsl.py) vary each multiplier on a flat colored background, compare the fast thumb path to the full shader and check the stored Increase Contrast tonal captures. The [Linux workbench results](../evidence/linux/calibration/README.md#reflection-and-color) cover actual profile edits and neutral rendering. These tests do not measure a new native Metal build.
+
+#### Windows backdrop copies
+
+The [Windows Server 2022 run](https://github.com/cloakyard/glassloom/actions/runs/49087514440) compared one full-window snapshot per lens to the development renderer on D3D11 WARP. The [test](../crates/glassloom/tests/d3d11.rs) placed 48 pt circles over colored ramps and stripes. In all nine layouts, WARP and [Metal](#sharing-metal-backdrops) chose the same copy counts and areas. With 24 controls, the three controls in each column shared a copy. Adjacent columns still drew in order.
+
+| Drawable | Controls | Copies | Full pixels | Copied pixels | Full median | Planned median |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 960 × 540 | 1 | 1 | 518,400 | 69,120 | 9.69 ms | 3.56 ms |
+| 960 × 540 | 8 | 8 | 4,147,200 | 552,960 | 9.78 ms | 4.12 ms |
+| 960 × 540 | 24 | 8 | 12,441,600 | 552,960 | 26.99 ms | 10.51 ms |
+| 1920 × 1080 | 1 | 1 | 2,073,600 | 207,360 | 7.04 ms | 4.46 ms |
+| 1920 × 1080 | 8 | 8 | 16,588,800 | 1,658,880 | 33.17 ms | 15.36 ms |
+| 1920 × 1080 | 24 | 8 | 49,766,400 | 1,658,880 | 89.98 ms | 29.01 ms |
+| 3840 × 2160 | 1 | 1 | 8,294,400 | 36,864 | 20.20 ms | 10.34 ms |
+| 3840 × 2160 | 8 | 8 | 66,355,200 | 294,912 | 98.93 ms | 17.67 ms |
+| 3840 × 2160 | 24 | 8 | 199,065,600 | 811,008 | 278.81 ms | 28.02 ms |
+
+A [second Windows run](https://github.com/cloakyard/glassloom/actions/runs/49088817304) after extracting the [shared sampling rules](../patches/glass_sampling.rs) reproduced every copy count, pixel area and error, and all 24 optical images. The [repeat](../evidence/windows/warp/regions/repeat/snapshots.json) took 113.36 → 44.09 ms with 24 controls at 1080p and 389.12 → 54.93 ms at 4K. Host load varies between runs, so only compare the two paths within a run.
+
+The [measurements](../evidence/windows/warp/regions/snapshots.json) include upload, mip generation, drawing and CPU readback. They exclude planning and presentation. After warming both paths, the test alternated which ran first in six pairs. Each repeat reproduced its own pixels exactly. These are software rendering times on a [hosted runner](../evidence/windows/warp/regions/environment.json). Hardware frame latency remains open.
+
+The largest RGB change from the full-window reference was 1/255. Mean absolute error per channel, normalized by the number of changed pixels in the reference, stayed below 0.00056/255. Alpha matched exactly. At 1.5× a separate stack included a clipped half-opacity circle, group shadow, reflective button and minifying switch thumb. Both paint orders required four copies. The 960 × 720 target used 299,008 of 2,764,800 source pixels. At 959 × 719 neither dimension permits cropping while keeping mip samples aligned. Both full-window comparisons matched exactly.
+
+All 18 chart readbacks and six moving button strips matched the previous Windows pixels. The [test log](../evidence/windows/warp/regions/warp.txt) covers both the optical tests and the shared planner. Run `python3 scripts/verify-windows-snapshots.py` to compare the saved schedules and recalculate medians.
 
 #### What ran on the Mac
 
@@ -232,7 +363,7 @@ The table compares the Metal-hosted HLSL replay at 2× with SwiftUI. Each entry 
 
 [Light results](../evidence/windows/offscreen/light/results.txt) · [Dark results](../evidence/windows/offscreen/dark/results.txt) · [Crops and scores](../evidence/windows/offscreen)
 
-Run with Naga CLI 25.0.0, glslang and the Python dependencies from the WGSL comparison. The last command regrades the archived pairs without a GPU.
+Run with Naga CLI 31.0.1, glslang and the Python dependencies from the WGSL comparison. The last command regrades the archived pairs without a GPU.
 
 ```sh
 python3 scripts/windows-shader.py --check
@@ -244,7 +375,7 @@ python3 scripts/verify-windows.py evidence/windows/offscreen --check-recorded
 
 #### Native Windows readback
 
-The [Windows runner](https://github.com/cloakyard/glassloom/actions/runs/48271945710) uploaded the original light and dark backdrops to a BGRA8 D3D11 target. WARP sampled the production pass’s mipmaps and returned the following differences from the original SwiftUI captures. The mask, geometry and scale match the Metal-hosted test above. The smallest interior error was Clear in both appearances. Regular had the largest dark rim difference. [Six crops, scores and runner environment](../evidence/windows/warp)
+The [Windows runner](https://github.com/cloakyard/glassloom/actions/runs/48271945710) uploaded the original light and dark backdrops to a BGRA8 D3D11 target. WARP sampled the production pass’s mipmaps and returned the following differences from the original SwiftUI captures. The mask, geometry and scale match the Metal-hosted test above. The smallest interior error was Clear in both appearances. Regular had the largest dark rim difference. [Readback archive](../evidence/windows/warp)
 
 | Treatment | Light interior | Light rim | Dark interior | Dark rim |
 | --- | ---: | ---: | ---: | ---: |
@@ -253,6 +384,17 @@ The [Windows runner](https://github.com/cloakyard/glassloom/actions/runs/4827194
 | Frosted | 3.83 | 11.24 | 3.14 | 8.38 |
 
 A [second Windows run](https://github.com/cloakyard/glassloom/actions/runs/48272422491) reproduced all six PNGs byte for byte. It also opened the GPUI surface example at 96 DPI, enlarged the 370 × 180 client area to 450 × 220 and restored it. The Clear capsule kept the warm stripe visible. Its opaque counterpart returned RGB (229, 233, 235) on both sides of the stripe. The builds differed at 15,481 pixels within the capsule bounds. In each build the pixels there stayed identical through both resizes. GPUI reported Microsoft Basic Render Driver 10.0.20348.5756 on Hyper-V. Physical GPU timing, fractional display scaling and device recovery remain open. [Captured windows, adapter and pixel measurements](../evidence/windows/surface)
+
+The [updated WARP run](https://github.com/cloakyard/glassloom/actions/runs/49068128200) reproduced the same six standard-contrast PNGs byte for byte and added twelve high-contrast readbacks at 2×. Active frames use the held-out steps. Inactive frames use the color chart, which also informed the fit. These are software D3D11 measurements. The [recorded scores](../evidence/windows/warp/summary.json) can be checked with `python3 scripts/verify-windows.py evidence/windows/warp --warp --contrast --check-recorded`.
+
+| High-contrast surface | Light interior | Light rim | Dark interior | Dark rim |
+| --- | ---: | ---: | ---: | ---: |
+| Active Clear | 3.55 | 8.19 | 3.55 | 8.19 |
+| Active Regular | 2.92 | 9.60 | 1.07 | 6.09 |
+| Active Frosted | 2.60 | 8.56 | 1.20 | 5.57 |
+| Inactive Clear | 1.58 | 3.52 | 1.75 | 2.86 |
+| Inactive Regular | 1.36 | 7.49 | 0.81 | 2.59 |
+| Inactive Frosted | 0.83 | 5.62 | 0.64 | 2.30 |
 
 ### Linux software Vulkan
 
@@ -294,6 +436,23 @@ On the two contour chart positions, Regular's material error is 10.05 and 9.34. 
 
 ### Linux backdrop copies
 
+The development renderer uses the [same optical bounds as Metal and D3D11](../patches/glass_sampling.rs). A single active Regular capsule bends its rays inward by at most one cap radius. It still needs room for blur, the keyline and filtering. A minifying thumb can sample outside the control and retains the wider margin. Linux keeps the full texture dimensions and updates a rectangle within each mip level.
+
+In a moving slider and panel scene the panel copy shrank at all 128 positions. The slider thumb’s copy stayed unchanged. The table counts base pixels for both controls per frame, averaged over 32 draws per size. The last column compares the two local copies with each other.
+
+| Window | Scale | Previous pixels | Current pixels | Reduction |
+| --- | ---: | ---: | ---: | ---: |
+| 360 × 200 | 1× | 74,880 | 57,600 | 23.08% |
+| 720 × 400 | 2× | 247,040 | 143,616 | 41.87% |
+| 1280 × 720 | 1× | 103,936 | 50,176 | 51.72% |
+| 1920 × 1080 | 2× | 342,400 | 147,328 | 56.97% |
+
+Both the [first run](../evidence/performance/regions/inward/regions.json) and [repeat](../evidence/performance/regions/inward/repeat/regions.json) on Mesa llvmpipe matched the full reference in all 399 image comparisons. At 1080p the local copy with a final blit took a median 8.84 and 9.04 ms. Direct rendering took 5.08 and 5.00 ms. These clocks include queue completion and exclude display presentation. [Earlier bounds](../evidence/linux/calibration/group-color/regions/regions.json)
+
+The [probe](../ports/linux/examples/backdrop_regions.rs) draws a third control over two fresh paints at 1×, 1.5× and 2×. A tall vertical button uses its long dimension for horizontal contrast samples. For this combination the renderer reads the full backdrop. Replaying the previous bounds for this button at 721 × 401 changed 24,684 channel values on trial 27. With the full backing area the difference was zero.
+
+#### Initial local copy measurements
+
 For a 29 × 22 pt slider thumb and a 280 × 44 pt panel in a 1920 × 1080 window, the [Linux renderer](../ports/linux/renderer/liquid_glass.rs) copied 91.74% fewer pixels per draw. Each lens still samples everything painted before it. The textures keep their full dimensions so neighboring surfaces, content masks and shader coordinates work as before.
 
 The renderer starts with the entire lens, even when only a sliver is visible. Buttons sample the center and both ends to choose their contrast. The bounds include the maximum refraction, blur and contrast offsets, then an extra texel on each side at the coarsest mip for bilinear filtering. Projecting that rectangle back through each finer level with outward rounding covers odd dimensions and one-pixel axes. The base copy uses the resulting rectangle. Each downsampling pass draws only inside its own rectangle. This first optimization kept the color texture and the final full-window blit.
@@ -317,7 +476,7 @@ Run the first command with Docker for a new measurement. The other two verify sa
 
 ```sh
 ./scripts/compare-linux --regions
-python3 scripts/verify-regions.py evidence/performance/regions/first --check-recorded
+python3 scripts/verify-regions.py evidence/performance/regions/inward --direct --ordinary --finish --sampling --check-recorded
 ./scripts/check-preview
 ```
 
@@ -378,13 +537,13 @@ The ramp showed a curved brightness response. At one sample row, native Regular 
 
 The original dark Metal fit measured 5.81 on the shifted chart. The latest software Vulkan run measured 11.08 there at 2×. Regular's rim has the largest remaining error on the tonal steps. The macOS sweep exercised all 21 recorded strengths in both appearances. GPUI owns the glass background. The host control chooses the foreground color, as shown by the white specimen label in Dark Aqua. [Native verification](../evidence/macos/dark/native-results.txt) · [Linux comparison](../evidence/linux/windows/dark/native-comparison.png)
 
-Each Linux dark run starts with a light window, switches the real settings portal to dark, renders all 18 cases and restores light. The suite compares the round-trip pixels and requires identical Wayland and X11 frames at each scale. The 80 dark-suite captures include those transition frames. All 72 light-suite captures reproduced their previous client-area hashes on the measured Mesa software Vulkan adapter. Physical GPU timing and increased contrast remain separate gates. [Linux dark measurements](../evidence/linux/windows/dark/results.json)
+Each Linux dark run starts with a light window, switches the real settings portal to dark, renders all 18 cases and restores light. The suite compares the round-trip pixels and requires identical Wayland and X11 frames at each scale. The 80 dark-suite captures include those transition frames. All 72 light-suite captures reproduced their previous client-area hashes on the measured Mesa software Vulkan adapter. The [desktop contrast replay](#linux-desktop-contrast) covers the separate high-contrast path. Physical GPU timing remains open. [Linux dark measurements](../evidence/linux/windows/dark/results.json)
 
 ### Window activation
 
 On macOS 27.2.1 build 26B131, a second titled AppKit window took keyboard focus while the probe app stayed active. The original fixture lost both key and main status. ScreenCaptureKit captured only that fixture before, during and after the transition. The same SwiftUI hosting view stayed mounted through each triplet. Each frame records AppKit key/main status, app activation, appearance, scale and accessibility settings.
 
-SwiftUI softened Clear sharply on losing focus and removed most of its bright edge. Regular and the Frosted composition also changed. The former GPUI treatment retained the edge and left the center of Regular and Frosted unchanged. The new material samples the unbent backdrop with blur radii of 18, 12 and 32 pt at the three anchors. The original chart and grayscale ramp supplied the color fit. The separate tonal steps below test that fit. [Fitting script](../scripts/fit-inactive.py) · [Previous measurements](../evidence/macos/activation/before/results.json)
+SwiftUI softened Clear sharply on losing focus and removed most of its bright edge. Regular and the Frosted composition also changed. The former GPUI treatment retained the edge and left the center of Regular and Frosted unchanged. The original activation fit sampled the unbent backdrop with blur radii of 18, 12 and 32 pt at the three anchors. The [current surface calibration](#linux-desktop-contrast) retains those radii and adds displacement. The original chart and grayscale ramp supplied the color fit. The separate tonal steps below test that fit. [Fitting script](../scripts/fit-inactive.py) · [Previous measurements](../evidence/macos/activation/before/results.json)
 
 | Inactive 2× tonal steps | Previous Metal interior MAE | Calibrated Metal interior MAE | Calibrated Metal outer 2 pt rim MAE |
 | --- | ---: | ---: | ---: |
@@ -438,7 +597,21 @@ Metal now applies the contrast correction inside the glass fragment pass. It int
 
 These are mean RGB channel errors out of 255 against SwiftUI on macOS 27.2.1, M2 Max, at 2×. The material mask excludes the foreground label and the outer two points, which are scored separately. The largest remaining error on these steps is Clear’s key-window rim. Native inactive Clear retained its standard diffuse appearance. Inactive Regular and Frosted needed their own color corrections. [Aqua comparison](../evidence/macos/contrast/metal/light-contrast.png) · [Dark Aqua comparison](../evidence/macos/contrast/metal/dark-contrast.png) · [Focus results](../evidence/macos/contrast/metal/focus/results.json)
 
-The live comparison used 90 increased-contrast captures and 134 key-to-inactive focus captures. All 21 strength stops produced distinct interiors in both appearances and focus states. Turning Increase Contrast on in an idle Aqua window and off in an idle Dark Aqua window produced identical capsule pixels to freshly opened Regular fixtures at each setting. Each transition fixture kept keyboard focus and received no input. A second 90-frame standard run reproduced all 58 previous GPUI capsule samples exactly. The WGSL counterpart passed active and inactive measurements offscreen on the same Mac. The integrated Linux port still uses standard contrast. [Metal transition and strength results](../evidence/macos/contrast/metal/results.json) · [Aqua WGSL results](../evidence/macos/contrast/metal/light/wgsl.txt) · [Dark Aqua WGSL results](../evidence/macos/contrast/metal/dark/wgsl.txt)
+The live comparison used 90 increased-contrast captures and 134 key-to-inactive focus captures. All 21 strength stops produced distinct interiors in both appearances and focus states. Turning Increase Contrast on in an idle Aqua window and off in an idle Dark Aqua window produced identical capsule pixels to freshly opened Regular fixtures at each setting. Each transition fixture kept keyboard focus and received no input. A second 90-frame standard run reproduced all 58 previous GPUI capsule samples exactly. The WGSL counterpart passed active and inactive measurements offscreen on the same Mac. [Metal transition and strength results](../evidence/macos/contrast/metal/results.json) · [Aqua WGSL results](../evidence/macos/contrast/metal/light/wgsl.txt) · [Dark Aqua WGSL results](../evidence/macos/contrast/metal/dark/wgsl.txt)
+
+### Linux desktop contrast
+
+The [desktop replay](../evidence/interaction/desktop-preferences/README.md) recorded 472 samples in 24 Mesa llvmpipe Vulkan windows. X11 and Wayland produced identical crops in light and dark at 1× and 2×. A second client took focus while the portal changed contrast. All three presets recovered their original pixels on refocus. The joined pair, unequal horizontal trio and vertical trio each responded to the profile, focus and contrast changes. The group checks cover geometry and state changes. Comparable high-contrast SwiftUI group images are still missing.
+
+At increased contrast, the [shared shader](../shaders/glass.wgsl) now preserves the color beneath the Clear crest. The correction fades out by 1.75 pt. We fitted the crest and halo to a 2× SwiftUI color chart. For dark Regular we fitted luminance separately from color detail on that chart and a gray ramp, using interior pixels more than 5 pt from the boundary. The inactive fit uses the same curve with a different offset and color weights from the inactive chart. The tonal steps and shifted chart were held out of the fit.
+
+For light Regular we fitted the strength and color of the narrow crest and the broader reflection separately on the color chart and gray ramp. Both follow the underlying face tint. The reflection fades faster at the shoulders. The outer two points change, and the circular shape stays fixed. On software OpenGL the independent shifted chart gave 10.21/255 rim error for light Regular, down from 11.77. Both WGSL and translated HLSL produced the same scores. The [Metal crest](../patches/gpui-0.2.2-glass-aqua-reflection.patch) and [color fit](../patches/gpui-0.2.2-glass-contrast-optics.patch) use the same coefficients. The earlier Metal captures predate these changes.
+
+On live tonal steps, the largest Clear rim error against SwiftUI fell from 15.98 to 8.09/255. Dark Regular’s worst interior error fell from 7.80 to 1.28/255. The light Regular rim improved from 11.94 to 9.70/255 with circular ends. Changing just the outline to the default continuous capsule brought it to 6.19. The [comparison](../evidence/interaction/desktop-preferences/README.md) keeps both shapes so changes to the reflection can be evaluated separately.
+
+On the inactive SwiftUI color chart the orange road crosses the rim closer to its position inside the lens than on the bare backdrop. We swept the sample position along the normal and compared RGB errors by distance from the edge. The shared calibration now scales the edge displacement by `1 / (1 + strength)` on inactive standalone surfaces. It uses the existing ray and blur taps. The [profile control](integration.md#linux-desktop-preferences) can reduce this effect to zero. On the separate full-size inactive Clear tonal steps, the worst rim error fell from 14.35 to 6.95/255 across both appearances and scales. The reduced high-contrast contact sheets are graded separately.
+
+During each drag we edited saturation and rim width, switched contrast, disabled motion, reversed direction, restored motion and released outside the control. High contrast preserved the original measured finish. Standard contrast recovered the edits. The switch changed its binding once on release. The slider kept focus and reported 75, 30 and 75 through both its host callback and AT-SPI. The [software shader check](../scripts/check_wgsl.py) compares the specialized and full paths at both scales with contrast on and off.
 
 ## Press, drag and release
 
@@ -561,7 +734,7 @@ The canvas clips two translated rectangles, reverses their order and draws a cub
 | [X11 and Wayland at 2×](../evidence/interaction/paths/linux/light/results.json) | 99.76% | 99.78% | 99.85% | 99.20% |
 | [X11 and Wayland at 1×](../evidence/interaction/paths/linux/dark/results.json) | 99.47% | 99.09% | 99.04% | 92.29% |
 
-The 1× dark stroke measured 92.29%. The best possible binary mask on that grid reaches 92.58% when each output pixel must cover a whole 2 × 2 block of reference pixels. That bound describes this measurement only. It does not grade color or antialiasing quality. Linux used software Vulkan. Native Windows, arbitrary masks and animated changes remain open.
+The 1× dark stroke measured 92.29%. The best possible binary mask on that grid reaches 92.58% when each output pixel must cover a whole 2 × 2 block of reference pixels. That bound describes this measurement only. It does not grade color or antialiasing quality. Linux used software Vulkan. For Windows at 96 DPI see the [layout replay](#windows-layout-and-range-controls). Arbitrary masks and animated changes remain open.
 
 Run `./scripts/compare-paths` on a 2× Mac and `./scripts/compare-linux --paths` in both appearances with `GLASS_APPEARANCE=light` and `dark`. Regrade saved captures with `./scripts/check-preview`.
 
@@ -664,7 +837,7 @@ The [20 steps](../reference/interaction/sidebar.steps) replay pointer and arrow 
 
 The [Mac results](../evidence/interaction/sidebar/results.json) and Linux [light](../evidence/interaction/sidebar/linux/light/results.json) and [dark](../evidence/interaction/sidebar/linux/dark/results.json) results cover ten GPUI windows across two appearances, including X11 and Wayland at 1× and 2× on software Vulkan. The [grader](../scripts/verify-sidebar.py) checks each recorded selection, marker identity, 12 pt indentation step, header, visible chevron direction, selection band and count presence. It checks badge width by digit count and the trailing edge. It does not read individual digits. The row markers and highlights landed at the same positions. Badge ink ended within 0.5 pt on Mac and 1 pt on Linux. Header center differences reached 0.25 pt and 0.75 pt respectively.
 
-After each Linux replay, AT-SPI opened Design and selected Icons. Focus and selection followed the new row. The pinned AccessKit adapter reports the expanded flag as false even with Icons visible. The disclosure action therefore changes its name from Expand Design to Collapse Design. The missing state remains an accessibility gap. The Mac run does not test VoiceOver. Expansion timing, editing the selected item itself, multi-selection and non-sidebar uses of these SwiftUI APIs need separate comparisons.
+After each Linux pointer replay, AT-SPI opened Design and selected Icons. Focus and selection followed the new row. The pinned AccessKit adapter reports the expanded flag as false even with Icons visible. The disclosure action therefore changes its name from Expand Design to Collapse Design. The missing state remains an accessibility gap. The Mac run does not test VoiceOver. Expansion timing, renaming the selected item, multi-selection and non-sidebar uses of these SwiftUI APIs need separate comparisons.
 
 #### Keyboard scrolling between sections
 
@@ -674,7 +847,239 @@ In a 192 pt window, keyboard navigation revealed Archive at the bottom of the vi
 
 A fresh Mac replay also exposed an appearance difference. In sRGB, the light sidebar background was (230, 229, 228) in SwiftUI and (223, 223, 224) in Glassloom. The dark values were (75, 74, 73) and (69, 69, 70). Rebuilding the original SwiftUI fixture produced the same new colors. The fixed-background check for the original Mac comparison still fails on these fresh frames. [Original and repeated background samples](../evidence/interaction/sidebar/appearance-repeat/results.json)
 
+The [AppKit replay](https://github.com/cloakyard/glassloom/actions/runs/49152102245) follows a separate pair of 1× sidebar windows with Reduce Transparency and Reduce Motion on. The same accessible Saved row moved through reversal, insertion and removal. The probe invoked eight AppKit actions in each appearance, including selecting Icons two levels deep and folding Projects. A hidden selection left focus on the outline. Reopening the branch restored focus to Design. The two headings stayed separate from the row count.
+
+With Reduce Transparency on, the sidebar uses its own opaque background and shares selection colors with the table. The [first recording](https://github.com/cloakyard/glassloom/actions/runs/49151287236) showed that the ordinary palette missed both native backgrounds. The values below are sRGB samples at the same points in the two appearances. The comparison checks the background at every step and the selection when visible. The ordinary material and a custom system accent retain their existing behavior.
+
+All six sRGB samples now match SwiftUI exactly. Row positions and selection matched in all 20 sidebar states per appearance. Header centers and badge edges differed by at most 1 pt.
+
+| Reduce Transparency | Light in both apps | Dark in both apps |
+| --- | --- | --- |
+| Background | 246, 246, 246 | 56, 56, 56 |
+| Inactive selection | 220, 220, 220 | 70, 70, 70 |
+| Active selection | 0, 100, 225 | 0, 89, 209 |
+
 Use `./scripts/compare-sidebar --scroll` for both native scroll heights. On Windows the workflow builds the sidebar example with `windows-glass` and runs `ports/windows/layouts.py` for each viewport. Regrade all three archived sizes with `scripts/check-preview`.
+
+#### Sidebar speech across a scroll boundary
+
+With no pointer input, the [first X11 recording](https://github.com/cloakyard/glassloom/blob/dev/evidence/interaction/sidebar/speech/before/x11-1.json) left focus on the window for all eleven steps. The sidebar example now gives the window a focus handle at startup so the first Tab can enter the list. AccessKit only reports an active descendant when the control has focus.
+
+We replayed the keys in a 192 pt sidebar with Orca 48.1 and software rendering. At 1× and 2× on both X11 and Wayland, AT-SPI reported the expected focused and selected row at all 44 checkpoints. Orca requested the expected words and the monitor captured audible output at 42. All 40 steps after Tab passed, including scrolling to Archive, inserting Shared and returning to Inbox after deleting the selected row.
+
+| Session | Expected speech at 1× | At 2× | Opening events in order |
+| --- | --- | --- | --- |
+| X11 | 10/11 | 10/11 | Frame focus, selection, Inbox requested, Inbox focus |
+| Wayland | 11/11 | 11/11 | Selection, frame focus, Inbox focus |
+
+On X11, Orca requested Inbox before the first Tab. At Tab it requested only the key name. The live X11 comparison still fails on that omission. The [recordings](https://github.com/cloakyard/glassloom/tree/dev/evidence/interaction/sidebar/speech) include speech requests and lossless monitor audio. The check measures audio activity and the requested phrase separately.
+
+Run `./scripts/compare-linux --sidebar --orca x11` and `./scripts/compare-linux --sidebar --orca wayland` in separate sessions. Use `python3 scripts/verify-sidebar-speech.py --check-recorded --audio` to verify the archived [results](https://github.com/cloakyard/glassloom/blob/dev/evidence/interaction/sidebar/speech/summary.json), including the two misses.
+
+### Table selection and column resizing
+
+The [library table](integration.md#build-a-table) plays the same 24 inputs and resting states in SwiftUI and Glassloom. The macOS 26.7.3 and Windows Server 2022 [recordings](https://github.com/cloakyard/glassloom/actions/runs/49147921147) cover light and dark at 1×. Linux X11 covers light at 1×, 1.25×, 1.5× and 2×. Headless Sway 1.10.1 covers both appearances at 1× and 2× with Xwayland disabled. Each Linux run adds two scroll thumb drags and a Shift range that grows and shrinks.
+
+| Interaction | Measured result |
+| --- | --- |
+| Sort by track count, reverse, then restore title order | Cascade moves from row 2 to 10 to 4 to 2. On Windows, X11 and Wayland the retained accessibility object reports all four positions. |
+| Drag the first divider 36 pt | The column widths change from 242, 172 and 109 pt to 278, 161 and 84 pt. Returning the divider leaves the middle column at 161 pt. |
+| Hide Genre after returning the divider | The first implementation gave Tracks all the spare space. The native grid caps Tracks at 194 pt. Glassloom now respects that maximum and gives Title the remaining 329 pt. |
+| Show Genre again | Title, Genre and Tracks end at 248, 161 and 114 pt respectively. |
+| Close Albums after selecting Blue Hour | The selected ID survives collapse. No visible row takes the highlight. AT-SPI reports focus on the table until the next visible selection. |
+| Advance to Wind | The last row leaves 10 pt below the highlight. The outgoing row clips at the header edge, including the 5 pt area above the first resting row. |
+
+The [edit replay](https://github.com/cloakyard/glassloom/blob/dev/ports/table_edits.steps) adds 37 Glassloom states per configuration. It opens the shared glass menu by secondary click and Shift-F10, dismisses and activates commands, drags a row, moves it with Alt-Up and Alt-Down, swaps siblings and moves an open folder. Windows exposes the popup in UI Automation and restores the table when it closes. Linux AT-SPI retains the table in the tree and moves focus to the popup.
+
+We invoked **Move down** and **Move up** through UI Automation on Windows and AT-SPI on Linux. The Mac probe used the arrow keys and Return. Both upward commands were disabled for the first row. The last row disabled Move down. All three hosts restored the selection on Cascade. This measures accessible actions and focus. Speech output is still untested.
+
+Holding the pointer at y = 325 pt scrolled to the last row and drew a 2 pt insertion line at y = 318 pt. Escape brought the first row back without a move. Repeating the hold and releasing appended Cascade below Wind. A hold at y = 94 pt then moved the viewport to the top and showed a line at y = 97 pt. We check the line across the row, excluding the area under the pointer tip in the upper Wayland capture. The grader checks the cumulative number of requests at each step and all nine destinations. A release over the header, a cross-parent drop and a drag while sorted must send no request.
+
+The [Linux driver](https://github.com/cloakyard/glassloom/blob/dev/ports/linux/table.py) also checks an interruption between recorded steps. It drags Harbor to the bottom and follows the same accessible row through 91 points of scrolling. Shift-F10 opens the menu while the pointer is still held. After release and dismissal, Harbor must regain focus at its original position without a move.
+
+The native reference supplies 15 additional layouts. Two come from invoking enabled commands in a host-supplied AppKit menu on the SwiftUI outline. The others use model changes, column visibility or an explicit scroll to the first or last row. The native table did not expose its SwiftUI context menu through AppKit’s menu lookup. These comparisons cover the resulting row order, indentation, selection, fitted widths and scroll bounds. Native context-menu tracking and the speed of native drag autoscroll remain open.
+
+The 12 configurations add up to 764 Glassloom observations. The two native appearances contribute another 78 reference images. The [comparison script](https://github.com/cloakyard/glassloom/blob/dev/scripts/verify-table.py) checks rendered ID markers, selection bands, column dividers and scrollbar bounds against the native recording. The toolbar uses the shared glass surface. The Mac runner had Reduce Transparency and Reduce Motion enabled. Its optical match and typography are outside this test. Physical display scaling remains open.
+
+A second Mac pass substitutes 17 AppKit actions among the same 61 steps in each appearance. It selects rows, changes disclosure, sorts through the column elements, opens contextual menus and invokes their commands. Cascade kept the same accessibility element while sorting and moving between siblings. When sorting placed it at the bottom edge, the reported row height fell from 24 to 15 pt. Hiding Genre removed its header and its cells. Opening a menu transferred focus away from the outline and dismissal restored the visible selection.
+
+The [outline comparison](https://github.com/cloakyard/glassloom/blob/dev/scripts/verify-outlines.py) reads the public NSAccessibility interface in the fixture process. It checks the visible rows against the captured pixels, the SwiftUI layout and host callbacks. It does not measure VoiceOver speech or external process navigation. Run `python3 scripts/verify-outlines.py --check-recorded` to regrade both controls. The [recordings](https://github.com/cloakyard/glassloom/tree/dev/evidence/interaction/outlines) retain the action target and the accessible hierarchy for every step.
+
+Run `python3 scripts/verify-table.py --check-recorded` to regrade the saved captures. For new Linux measurements run `./scripts/compare-table-linux` with Xvfb, xdotool, ImageMagick and AT-SPI available. For Wayland use `./scripts/compare-table-wayland` with Sway, grim, wtype, jq, Vulkan tools, GTK desktop portal, D-Bus and AT-SPI installed. Both runners start isolated sessions. The [desktop comparison workflow](https://github.com/cloakyard/glassloom/actions/workflows/table.yml) records both macOS implementations and the Windows example.
+
+#### Direct contact in lists and tables
+
+The [Field Recordings view](../crates/glassloom/examples/rows/scene.rs) pairs a list of stations with a table of clips. Each has a branch and a scrollable viewport. The [Wayland](../evidence/interaction/rows/linux/wayland-touch.json) and [X11](../evidence/interaction/rows/linux/x11-touch.json) recordings agree on 208 steps across six scale settings. The first 157 samples also drive the Win32 and AppKit tests. A small motion across a row edge or from a disclosure into its label produced no selection. Panning 88 pt moved two rows. The next tap selected Clip 04.
+
+On Linux, Windows and macOS, holding Station 03 opened its actions while Station 02 stayed selected. A tap over another row dismissed the menu without selecting that row. Holding Clip 03 and releasing over Select Clip 03 left Clip 02 selected. Only a fresh tap changed the selection. Pausing over the grip still allowed a drag. On Linux the replay also waited past the hold deadline after a row replacement and after keyboard navigation in each control. No stale menu appeared.
+
+Adding Clip 03 left both Clip 02 and Clip 03 selected through cancellation of the next contact. Removing Clip 03 kept it as the range anchor. Selecting a range back to Clip 01 included the child, Clip 02. Clear selection then removed all three. After sorting by seconds, the range from Clip 20 through Clip 18 selected the first three rows in display order. The Linux trace records membership separately from the cursor. AppKit and UI Automation report the selected rows visible in the viewport.
+
+The [group replay](../evidence/interaction/table/groups.json) selected Clip 04 first and added Clip 03. Pulling the grip on Clip 04 above the open folder produced a single request for 03 and 04 in that order. Both rows stayed selected when moved back. A mixed selection of 02 and 03, a drop on a child, a cancelled drag and a second contact produced no request. [AppKit](https://github.com/cloakyard/glassloom/actions/runs/50233503622) and [Windows](https://github.com/cloakyard/glassloom/actions/runs/50233503590) produced the same 37 callbacks for 163 inputs. These are simulated contacts.
+
+The [Music Library comparison](https://github.com/cloakyard/glassloom/actions/runs/50233503673) follows Cascade and Dawn through 24 states per appearance on Mac and Windows. A separate SwiftUI table moves the same two IDs with `IndexSet` and reads back the selected rows from AppKit. The six shared states agree on root order and membership. The Glassloom replay also checks the expanded children, cursor, painted highlights, edge scrolling, menu dismissal and a late mouse release after the keyboard changes the selection. The SwiftUI study measures host edits and selection only. It does not exercise a SwiftUI drag recognizer.
+
+The [column study](../evidence/interaction/table/columns.json) tracks the order of stable column keys separately from the row order. The SwiftUI outline’s AppKit table disabled user dragging. Calling `moveColumn(0, toColumn: 2)` directly moved the original column objects from indices 0, 1, 2 to 1, 2, 0 and retained their widths and selected row. Glassloom adds user dragging as an opt-in behavior. The [desktop replay](https://github.com/cloakyard/glassloom/actions/runs/50254615773) checks the rendered row marker and insertion line as well as the state callback. All 21 states agreed across 12 recordings. Those include light and dark on Mac and Windows, four X11 scales and two Wayland scales in both appearances. Windows UI Automation reported Title in position three, then two. After the sort on Tracks, Escape returned focus to Releases. Use `scripts/compare-table-linux --columns` or `scripts/compare-table-wayland --columns` for the [same inputs](../ports/table_columns.steps) on Linux.
+
+On Linux, AT-SPI reported the heading’s new position after each keyboard move. [Simulated touch on Wayland](../evidence/interaction/table/linux/wayland-touch.json) and [X11](../evidence/interaction/table/linux/x11-touch.json) preserved a two-row selection across a drag, cancellation, an intervening host edit, a divider resize and a tap to sort. The [Web consumer](../site/scripts/test-table-consumer.mjs) exercises mirrored layouts, overlapping contacts and a focused text input inside a moving cell. These tests leave physical input and screen reader speech open.
+
+The [exact-width study](../evidence/interaction/table/widths.json) extends the column replay with 30 more states. Each of the 12 configurations matched all 51 states. The recordings cover both appearances on macOS and Windows, four X11 scales and both appearances at two Wayland scales. After moving Tracks to first place, its range was 84–194 points. Entering 195 and pressing Return left the draft open. The partial value `130.` disabled Apply. Committing 130.5 points left Genre at 172 and reduced Title from 242 to 220.5. A secondary click on Genre opened its new range of 114–238.5. Escape discarded the draft. Committing the upper limit left Title at its minimum of 154. The comparison checks both the reported widths and the position of the colored marker in Title.
+
+The Linux touch replay tapped a divider, cancelled a press on Apply, committed 140.5 points, then opened Genre with a stationary hold. A host reorder between pressing and releasing Apply left the new order intact and kept the original two rows selected. The keyboard remained on the headless Wayland seat throughout the replay. Removing the test keyboard during an edit had previously dismissed the field when the window lost focus. Physical touch and pen input and on-screen keyboards still need device checks.
+
+Orca originally reported the heading and its position after Apply without the new width. When the editor is enabled, the focused heading now includes the fitted width. Orca 48.1 generated 11 heading announcements and four field descriptions in order on each of X11 at 1× and 1.25× and Wayland at 1× and 2×. Cancel and Escape restored 109 and 172 points. Apply reported 130.5 and 238.5. These checks use Orca’s generated utterances. Audio playback, VoiceOver and Narrator remain open. Run `scripts/compare-table-linux --columns` or `scripts/compare-table-wayland --columns` with `GLASS_TABLE_ORCA` set to the reader executable to include the speech checks.
+
+The [Mac and Windows position study](https://github.com/cloakyard/glassloom/actions/runs/50247947175) drives the same [27 inputs and checkpoints](../ports/table_positions.steps) in light and dark mode. All four captures agree on order, cursor, membership, sort, widths and requests. Each sent exactly three requests. In the [first recording](https://github.com/cloakyard/glassloom/actions/runs/50244766879), moving back to position 2 restored focus to Dawn but left Cascade partly hidden above it. The revised table reveals the full group when it fits. The comparison now checks 48 pt of continuous selection and both colored row markers after moving down, pressing Escape and moving back. Windows UI Automation reported Cancel when Shift-Tab skipped disabled Move, then Move for a valid draft and Releases after submission. The Mac driver dispatches GPUI keystrokes. VoiceOver and Narrator still need a separate speech check.
+
+The [exact-position replay](../evidence/interaction/table/positions.json) checks draft text, button availability, visible row focus, membership, order and callback count. Moving Cascade and Dawn to 12 placed them last. Escape kept them there. Returning them to 2 restored the original order. Moving Blue Hour inside Albums counted only the two children. The X11 run also gathered two nonadjacent rows after an outside tap dismissed the first attempt.
+
+Orca 48.1 generated one destination string per accepted move at 1× and 1.25× on X11 and at 1× and 2× on Wayland. There were 18 in total, including none for cancellation, invalid entries or mixed parents. On Wayland the table ran in Sway and the reader used a private X display for its keyboard map. These are generated utterances. Their timing and surrounding row names varied. Run `scripts/compare-table-linux --positions` or `scripts/compare-table-wayland --positions` to check the editor. Set `GLASS_TABLE_ORCA` to the Orca executable for the speech assertions.
+
+The touch study tapped outside the visible button faces within the 44 pt targets. A cancelled contact left the draft open. Cancel and an outside tap restored table focus. A host reorder invalidated the next draft. Reopening and confirming moved both rows to position five in the new order. [Wayland](../evidence/interaction/table/linux/wayland-touch.json) at 1× and 2× and [X11](../evidence/interaction/table/linux/x11-touch.json) at 1×, 1.25×, 1.5× and 2× matched all six checkpoints. Use `scripts/compare-touch-wayland --table` and `scripts/compare-touch-x11 --table`. These tests simulate direct contact and use keyboard input for the range and digits. Physical touchscreens and on-screen keyboards still need testing.
+
+With Clip 02 selected, dragging the grip on Clip 01 below Clip 03 moved the open folder and its selected child together. Moving Clip 03 below the folder restored the original order. A cancellation, a second finger and a drop on a child produced no move requests. The [Web table replay](../evidence/web/table.json) checks folder movement in Chromium and selection by range in all three engines. In Chromium, cancelling after the source row left the DOM restored the original scroll position.
+
+In the Linux replay, moving Clip 09 to the beginning during a held touch left Clip 04 selected. A fresh tap selected Clip 05 at the same coordinates. Page Down then advanced five visible rows to Clip 11 and a late release preserved that choice. A mouse drag moved Clip 09 after Clip 03 in the 44 pt layout. Holding the grip 4 pt above the bottom edge scrolled the original folder out of view. Escape restored the starting offset. A second hold at the same coordinates followed by release placed Clip 01 and Clip 02 after Clip 20.
+
+Dragging 24 pt changed the first column from 201 to 225 pt and the second from 122 to 98 pt. Escape discarded a later edit. Changing the preferred width to 235 pt from the host during another drag kept that value after release. The next drag stopped at 275 pt, leaving the second column its 48 pt minimum.
+
+The [earlier AppKit recording](../evidence/interaction/touch/macos/touch.json) matches all 31 callbacks of the Windows run. It shows the first header growing from 201 to 239 pt, then returning to 201 pt on cancellation. A second finger cancelled a 166 pt preview. On the third drag the width reached 249 pt and returned to 225 pt before release. Only the release sent a change to the host.
+
+On Windows, the [first run](https://github.com/cloakyard/glassloom/actions/runs/49794777818) painted Clip 02 as selected while UI Automation exposed no SelectionItem pattern for the table row. AccessKit Windows 0.29.2 supports this pattern on tree items. Glassloom now uses that role with the description “row” and keeps the grid, column cells and row index. The [two readings of Clip 02](../evidence/interaction/touch/windows/rows/selection.json) show the change. The [new Win32 run](https://github.com/cloakyard/glassloom/actions/runs/49813199174) recorded 30 callbacks. The [49 snapshots](../evidence/interaction/touch/windows/rows/rows.json) check selection, complete rows and 44 pt menu commands. After the 88 pt pan, the top inset also showed the bottom 5 pt of Clip 02. Clip 03 was the first complete row. Check how Narrator announces the hierarchy on hardware.
+
+### Touch selection in Trail notes
+
+The [fixture](../crates/glassloom/examples/touch_edit/scene.rs) records the focused field and the endpoints of its selection in UTF-16 units. The title begins with “Café” using a combining accent. Holding the first word selected `0..5`. Dragging across the rest of the title selected `0..11`. Cancelling restored the caret at 11. The multiline drag extended “Visible” to the end of “Return by noon” (`12..42`). A second finger during the next hold restored that range.
+
+The [AppKit](../evidence/interaction/touch/macos/touch.json) and [Win32](../evidence/interaction/touch/windows/touch_edit/ranges.json) recordings agree on 25 selection changes across 54 simulated samples. Windows also checks focus, the title’s TextPattern selection and password protection after 15 releases. Dragging the first handle past the end of “Café” changed the range from `0..5` to `5..11`. Dragging it back restored the word. The pixel check distinguishes the two blue knobs from a caret and verifies their rows after a drag or cancellation. Windows exposed neither TextPattern nor ValuePattern on the masked field. The replay uses a synthetic value. Selection offsets themselves can disclose the length of a password.
+
+[Wayland](../evidence/interaction/edit/linux/wayland-touch.json) at 1× and 2× and [X11](../evidence/interaction/edit/linux/x11-touch.json) at 1×, 1.25×, 1.5× and 2× passed all 256 steps. The 202 steps beyond the shared desktop sequence include injecting Japanese marked text through the GPUI input handler, editing a selection and undoing it, and taking over a search with the keyboard. The initial search test failed because the focus path skipped the touch listener. The focused control now cancels the pending hold itself. A swipe moved the first visible offset from 0 to 8 and left the caret alone. The next hold selected “Three” at `8..13`.
+
+In the long note, dragging the end handle below the editor selected through offset 33. With no further motion or refresh requests from the driver, the editor continued to offset 44. Reversing above the editor reached offset 0. A second contact restored the original selection and 40 pt scroll offset. A separate drag ended before its first animation frame. Its last visible line and selection stayed in place. The search handles could cross and cancel. The same drag on masked text left the entire value selected.
+
+The long title contains 80 UTF-16 units, starting with the same combining accent. Dragging the end handle past the right edge first selected `0..55`. Without another move it reached `0..80`. Reversing the drag passed through `0..25` and reached the start. A second finger restored both `0..5` and the original viewport. On a fresh drag, lifting at the end left the final character visible. Left then returned to the start. The replay checks the caret rectangle and the character under the finger at both limits.
+
+In “A אבג B” the first Hebrew letter sits to the right of the other two. The [geometry checks](../ports/linux/examples/fixture_touch/edit/geometry.rs) query both halves of each letter through the input handler in a field and a note. Holding the word selected `2..5`. Dragging its right handle past the following B selected `5..7`. A tap can reach offset 2 from either side of the word. After a cancelled hold the caret returned to the tapped side. Left from the right edge crossed offsets 3, 4 and 5. Backspace at 3 removed the first Hebrew letter and Undo selected that letter again. The search replay checks the same arrow behavior on a Hebrew query. Moving down and back across a shorter line returned the caret to its original column.
+
+The [selection handle](../crates/glassloom/src/editor/contact.rs) used to count at most 50 ms of elapsed time per frame. On a busy software renderer, dragging to the far end of the title stopped at offset 72 or 78 when the 1.2-second check expected 80. The editor now accounts for up to 125 ms per frame. This keeps the drag moving at the requested speed down to eight frames per second and limits the jump after a stall to 45 pt horizontally or 1.75 rows vertically. The six 256-step traces matched the saved selections with the same gesture deadlines.
+
+The first soft break in the long note fell at offset 48. A tap on the end of the first row and a tap at the start of the second row both returned 48. A Right or Left press crossed the break without consuming a letter. A query for the next character always returned the second row, even with the caret on the first. Cancelling a drag restored the original row.
+
+These checks use simulated Linux contacts and the platform’s shaped glyphs. For mixed text, Glassloom uses Unicode bidirectional levels to find each grapheme’s leading and trailing edges. It divides a shared ligature advance evenly among its graphemes. Check font-specific caret positions and native input method windows on each desktop.
+
+The [Web consumer](../evidence/web/consumer.json) switches a text input and a text area to another document while composition is active. Simulated completion during blur and delayed completion both preserved the old document. The first replacement and undo in the new document restored its original selection. The same consumer simulates a smaller visual viewport, a shifted top edge and a keyboard rectangle over Search. In Chromium, Firefox and WebKit, the active end of a backward selection stayed visible. A long note scrolled inside the field and kept the formatting layer aligned. A keyboard beside the field, pinch zoom, blur and destruction left the surrounding panel in place. These checks do not measure hardware or candidate-window behavior.
+
+### Wrapping and accessibility in mixed text
+
+The [Trail notes check](../crates/glassloom/examples/touch_edit/check.rs) drives a real editor window with simulated pointer and keyboard events. It measures letter bounds through the input handler. In “A אבג B” three Left presses moved from offset 2 to 5 through the Hebrew letters. Three Right presses retraced the same screen positions.
+
+Before the fix, the first line of a repeated Hebrew phrase ended after one letter. The shaper returned glyphs in display order, so the suggested break offsets could decrease. The [wrapping code](../crates/glassloom/src/editor/document/wrap.rs) now fits graphemes in document order, prefers Unicode line breaks and reshapes the result to check the width. An oversized word can break between graphemes. The editor retains the paragraph direction across soft breaks without adding characters to the document.
+
+The [Wayland](../evidence/interaction/edit/linux/wayland-direction.json) and [X11](../evidence/interaction/edit/linux/x11-direction.json) runs agreed at all six scale settings. The 120-unit sample wrapped at UTF-16 offsets 48 and 96. A continuous sequence of 89 Hebrew letters with vowel marks wrapped at 74 and 148. Each mark stayed with its letter. The fractional scales moved the line origin by up to 0.67 pt. Relative caret distances agreed within 0.01 pt.
+
+In a [second paragraph](../crates/glassloom/examples/touch_edit/continuation.rs), the next row started with “ABCDEFG”. Left initially jumped over all seven letters. Entering the row at its first visible edge now lands beside G. The next Left passes G. Two Right presses return to the previous row. In the Arabic field, one arrow crossed lam and its vowel mark together. Backspace removed both and Undo restored them as one selection.
+
+The [AT-SPI client](../ports/linux/direction_access.py) set three selections and three carets in each configuration. Two selections crossed the change in writing direction. The full field stayed in logical order and the password remained protected. On [Windows at 96 DPI](../evidence/interaction/edit/windows/direction.json), the same phrase wrapped at 48 and 96. The continuous sequence wrapped at 72 and 144. DirectWrite had placed the final space outside the left edge, so a click at the end of the first row returned 47. The [renderer](../patches/gpui-0.2.2-windows-rtl-space.patch) includes the trailing advance in the drawing origin.
+
+On macOS, [the previous replay](https://github.com/cloakyard/glassloom/actions/runs/49868773269) reported the same left edge for the final Hebrew letter and its space, even with a directional mark after the space. The [Core Text patch](../patches/gpui-0.2.2-mac-rtl-space.patch) now moves the line origin when trailing whitespace extends left of zero. It leaves ordinary letter overhangs alone. The [editing check](../crates/glassloom/examples/touch_edit/check.rs) also probes both halves of the last letter and two consecutive spaces in a single-line field. All six Linux configurations and [the AppKit replay](https://github.com/cloakyard/glassloom/actions/runs/49879603073/job/153711338642) passed that check. At 1× on macOS 26.7.3, the [recorded row ends](../evidence/interaction/edit/macos/direction.json) were 48, 96 and 120 for the phrase and 72, 144 and 178 for the continuous sequence, matching Windows at 96 DPI. The first row now includes its final space. Three Left presses followed by three Right presses returned to the same caret position.
+
+Fields, search and multiline editors now publish [character positions](../crates/glassloom/src/editor/access_rows.rs) from the same layout they draw. Each visual row contains runs in document order, with positions measured from each run’s leading edge. The layout clips them to the viewport. A fully hidden row has zero height. On Linux the two scalars in “é” share one painted rectangle. On Windows the same grapheme takes one character step and two UTF-16 units.
+
+The Linux client checked both directions of the mapping. It read the bounds of each Hebrew letter and queried the character at the center. In a separate window, the keyboard replay measured the caret on both sides of those letters. All the rounded edges agreed at all six scale settings. In the note, selecting the range `8..86` crossed a soft wrap at 48. At 1× the range measured 300 by 40 pixels across two rows. Moving the caret to the document end hid the first line and made the last character available for hit testing.
+
+On [macOS at 1×](https://github.com/cloakyard/glassloom/actions/runs/50012526865), a separate [Accessibility client](../reference/interaction/TextAX.swift) queried the title, note and password field. Adding the title’s 21-point inset to the [three letter rectangles](../evidence/interaction/edit/macos/text-ax.json) reproduced all six edges from the [keyboard recording](../evidence/interaction/edit/macos/direction.json). The note wrapped at UTF-16 offset 48. Its two visible rows measured 40 points together. Selecting “South” brought the last line into view and hid the first one. The center of each tested rectangle returned the original range, including the two-unit emoji and the combining accent with its base. The client could read the secure role but retrieved no password text.
+
+Setting `AXSelectedText` replaced only the wave emoji in “x🌊éZ”. The caret moved to offset 2 and the combining accent stayed with the following letter. The client also checked the insertion point at the start of a soft-wrapped row, on the empty line after a final newline and in an empty field. The placeholder occupied no part of the accessible value.
+
+On Wayland, GPUI shaped the three letters “ffi” in “office” into a single 12.298-point advance. A query near the right edge of the first “f” returned offset 4 instead of 2. The [editor](../crates/glassloom/src/editor/visual.rs) now looks up caret positions in the font that shaped the glyph, including a fallback font. The [GDEF reader](../crates/glassloom/src/editor/ligature.rs) accepts a complete set of increasing positions inside the advance. It uses the design coordinates of formats 1 and 3. Missing or invalid stops and format 2 outline points fall back to equal spacing between graphemes. Device and variation adjustments remain open.
+
+The [test font](../scripts/make-caret-font.py) puts the first cut in “ff” at 240 of 900 design units. At 13 pt, equal spacing would have placed the caret at 5.85 pt. [CoreText](../evidence/interaction/edit/macos/direction.json), [DirectWrite](../evidence/interaction/edit/windows/direction.json), [Wayland](../evidence/interaction/edit/linux/wayland-direction.json) and [X11](../evidence/interaction/edit/linux/x11-direction.json) all placed it at 3.12 pt. In the 14 pt note, the two interior positions in “ffi” were 3.36 and 11.48 pt. Changing to Noto Sans 2.004 on Linux moved those positions to 4.41 and 8.834 pt. The [input check](../crates/glassloom/examples/touch_edit/check.rs) also probes both sides of each letter in “office” and “éoffice” with the ordinary system font.
+
+In the first X11 input method replay, selecting ב in “A אבג B”, typing Pinyin and pressing Escape deleted the selected letter. The shared editor now preserves the displaced text, formatting and selection while a conversion is pending. A commit creates one undo entry. Cancelling restores the selection and leaves Redo available. The [X11 recording](../evidence/interaction/edit/linux/xim/1/tree.json) covers the title, note, a soft wrap and a selection after scrolling. At four scales, [all 16 Fcitx panels](../scripts/verify-edit-composition.py) started within 1 pt horizontally of the painted underline. The [scrolled example](../evidence/interaction/edit/linux/xim/2/scroll.png) shows the candidate window below the final line.
+
+On Wayland, attaching a pointer after the window gained keyboard focus destroyed the text input object. Sway sent no new focus event. The [seat handler](../patches/zed-linux-wayland-keyboard.patch) now retains the keyboard and its input object across pointer and touch capability changes. The [protocol trace](../evidence/interaction/edit/linux/wayland-ime/1/seat.txt) shows the same object receiving Japanese input after a pointer connects. The [1×](../evidence/interaction/edit/linux/wayland-ime/1/tree.json) and [2×](../evidence/interaction/edit/linux/wayland-ime/2/tree.json) replays checked 64 states and eight committed cursor rectangles. When “🌊東京湾” [wrapped across two lines](../evidence/interaction/edit/linux/wayland-ime/2/wrap.png), the anchor moved to the start of the underline on the caret’s line.
+
+A longer conversion exposed a second problem. Changing “みず” to “🌊東京湾” moved the caret onto the next line, but the editor [kept the old anchor](../evidence/interaction/edit/linux/wayland-ime/before/reflow.json) at (319, 156). A synchronous request could still see the previous layout. The editor now waits for the new glyph positions and retries any missed update. In the [2× recording](../evidence/interaction/edit/linux/wayland-ime/2/reflow.json), the anchor moved to (31, 176) and back as the text grew and shrank. Moving the caret [just past 🌊](../evidence/interaction/edit/linux/wayland-ime/2/reflow-4.png) and [selecting 京](../evidence/interaction/edit/linux/wayland-ime/2/reflow-5.png) moved the anchor between the same two lines without changing the text.
+
+The [Wayland adapter](../patches/zed-linux-wayland-preedit.patch) used to discard both cursor offsets from the input method. It now converts byte offsets in each pending string to UTF-16 units and delivers the selection with that string. In [Fcitx Pinyin](../evidence/interaction/edit/linux/wayland-panel/cursor.json), Left twice, Home, Right and End moved the accessible caret through positions 11, 10, 3, 4 and 12. It [previously stayed at 12](../evidence/interaction/edit/linux/wayland-panel/before/cursor.json). The [cursor visibility patch](../patches/zed-linux-wayland-hidden-cursor.patch) handles the Wayland pair `(-1, -1)` separately. It hides the insertion stroke while keeping the marked text and logical selection. Missing or malformed offsets still use the default position. At 1× and 2× the [hidden caret](../evidence/interaction/edit/linux/wayland-ime/2/wrap-hidden.png) changed only the insertion stroke in both editors. The [restored frame](../evidence/interaction/edit/linux/wayland-ime/2/wrap-convert.png) matched the initial image pixel for pixel.
+
+For the [visible panel comparison](../evidence/interaction/edit/linux/wayland-panel/tree.json), one focused editor moved between two virtual Sway outputs with “zhong guo” still underlined. At 2×, the marked text [ended at pixel 187](../evidence/interaction/edit/linux/wayland-panel/before/title-moved.json). Rounding down the vertical position put the [first row of the panel](../evidence/interaction/edit/linux/wayland-panel/before/title-moved.png) over the last pixel of the underline. [Rounding the bottom edge up](../patches/zed-linux-wayland-anchor.patch) left the [entire underline visible](../evidence/interaction/edit/linux/wayland-panel/title-moved.png). Across four selections and three stops, the panel began within half a point horizontally of the first marked character. The test finds the highlighted candidate in the screenshot and compares it with both the application’s committed rectangle and the character bounds reported by AT-SPI. Physical monitors and direct touch still need separate checks.
+
+The [Windows composition replay](../ports/windows/edit_ime.py) inserts Japanese text in place of a Hebrew letter in a field and a Latin letter in a wrapped document. The example supplies the marked strings and Windows delivers the composition start, clear and end messages. Reading back the Input Method Manager (IMM) forms checks where the application asked Windows to place the candidate and composition windows. In [the Windows run](https://github.com/cloakyard/glassloom/actions/runs/50032283258), all 18 pairs agreed with the painted caret as the text wrapped, the caret moved past an emoji and the window received simulated DPI changes. UI Automation checked focus, value and selection in 32 states. In the [wrapped document](../evidence/interaction/edit/windows/ime/wrap/ime.json), moving from the [end of the mark](../evidence/interaction/edit/windows/ime/wrap/long.png) to [just after the emoji](../evidence/interaction/edit/windows/ime/wrap/inside.png) moved the panel anchor from (187, 196) to (305, 176) in client pixels. Cancelling by clear or by end alone restored the selection and preserved Redo. All 16 comparisons with earlier frames matched pixel for pixel, including the return to 96 DPI.
+
+Both [Apple Pinyin](../reference/interaction/TextCandidates.m) and [Microsoft Pinyin](../ports/windows/edit_pinyin.py) have separate window checks. These compare the set of visible windows before typing, during the conversion and after committing 中国. A candidate must appear near the marked text, move with the field and disappear on commit. This measures the window’s bounds and lifetime. It does not grade candidate glyphs. On [macOS 26.7.3 arm64](https://github.com/cloakyard/glassloom/actions/runs/50056132811), Apple Pinyin hosted the [candidate windows](../evidence/interaction/edit/macos/pinyin.json) inside the editor process on WindowServer layer 20. Filtering out every window owned by the application hid both panels. Both measured 397 × 28 points. The panel moved from (341, 356) to (366, 438) as the conversion moved from the field to the document. Each time, the panel appeared 6 points below “zhong guo” and disappeared when Space replaced the selection with 中国.
+
+The [Windows runner](https://github.com/cloakyard/glassloom/actions/runs/50038139484) reported US English (0x0409), so it recorded no Pinyin popup.
+
+AppKit asks for a screen rectangle and the UTF-16 range it covers. A wrapped request can cover several lines while the first rectangle describes only one. The [AppKit replay](../reference/interaction/TextInput.m) compares that first fragment with Accessibility, including a hard line break, a soft wrap and a caret just after an emoji. It also calls the text client without an output pointer for the adjusted range. On [macOS 26.7.3 on arm64](https://github.com/cloakyard/glassloom/actions/runs/50032283537), [all seven rectangles](../evidence/interaction/edit/macos/text-input.json) matched Accessibility exactly. In the document, the first line covered eight UTF-16 units including the newline. Only six of the 29 marked units fit before the soft wrap. Moving from the end of the mark to just after the emoji returned the caret to the preceding line, 20 points higher. Both desktop replays supply text directly. Measuring a visible candidate panel still needs an installed input method on each platform.
+
+The [Windows client](../ports/windows/direction_access.py) selected six ranges through UI Automation. In the first run, the final Hebrew letter occupied pixels 17 through 22 relative to the field. The reported rectangle began at 16 and ended before 21. The provider now rounds the two screen edges before calculating the width. The [new rectangles](../evidence/interaction/edit/windows/mixed-text/selections.json) matched all eight painted fragments exactly. Selecting the first three characters produced [two highlights](../evidence/interaction/edit/windows/mixed-text/disjoint.png) with the unselected Hebrew letters between them.
+
+The [multiline replay](https://github.com/cloakyard/glassloom/actions/runs/49990574126) added five selections. The [recorded rectangles](../evidence/interaction/edit/windows/mixed-text/document/selections.json) matched eight more fragments at 96 DPI, including a [hard break](../evidence/interaction/edit/windows/mixed-text/document/hard.png), a [soft wrap](../evidence/interaction/edit/windows/mixed-text/document/wrap.png) and the [final word after scrolling](../evidence/interaction/edit/windows/mixed-text/document/scroll.png). The password control exposed no value, text pattern or children. Physical touch accuracy, spoken output and native editor comparisons remain open.
+
+The [Windows DPI replay](https://github.com/cloakyard/glassloom/actions/runs/50002924676) kept the same UI Automation provider and window for each control. It sent `WM_DPICHANGED` to the example at 120, 144, 192 and finally 96 DPI. The [split highlight](../evidence/interaction/edit/windows/text-dpi/120-retained.png) and the [scrolled selection](../evidence/interaction/edit/windows/text-dpi/document/192-retained.png) survived each resize without reselecting. Both returned to their original rectangles at 96 DPI.
+
+At 125%, four pixels at the corners of the focus ring initially counted as selection blue. The ring blended to RGB (184, 208, 244). Sampling within two levels per channel of the solid fill (186, 214, 251) distinguished them. Across [five field observations](../evidence/interaction/edit/windows/text-dpi/selections.json) and [25 document observations](../evidence/interaction/edit/windows/text-dpi/document/selections.json), the fill reached every edge of all 47 reported rectangles and stayed within them. The physical monitor remained at 96 DPI. Moving the window between monitors still needs a separate test.
+
+The [Web editor](../ports/web/text-editor.mjs) uses a native text area for input and an overlaid copy for formatted text. With right-to-left text, a click inside the first Hebrew word could land in the English word. The copy now follows changes to the text area’s `dir` attribute. In automatic mode it determines a separate direction for each paragraph. Firefox kept the earlier paragraph order when switching from `rtl` to `auto` until the editor laid out the formatted runs again.
+
+The [browser checks](../evidence/web/consumer.json) click inside two underlined paragraphs. One starts in Hebrew and the other in English. Chromium, Firefox and WebKit returned UTF-16 offsets 1, 5, 9 and 13 in each of the three modes. The test changes direction with the same field mounted. It exercises native insertion points with a mouse.
+
+### Touch targets in playback settings
+
+The [playback example](../crates/glassloom/examples/touch_targets/scene.rs) puts a mixed checkbox next to a disabled one. It also has a switch, a three-way picker with a disabled middle option, a bounded stepper and a reset button. The same 20 gestures produced 11 changes. Lifting across a boundary, cancelling a switch drag, selecting the current option and tapping an arrow at its limit left the values alone. A held stepper tap produced one change on release.
+
+The [AppKit study](../evidence/interaction/touch/macos/touch.json) checks the initial state and each input sample, including the intermediate press. The [Windows recording](../evidence/interaction/touch/windows/touch_targets/touch_targets.json) checks all 21 settled states through UI Automation. The first checkbox starts indeterminate, goes on and then off, and returns to indeterminate on reset.
+
+[Wayland](../evidence/interaction/targets/linux/wayland-touch.json) and [X11](../evidence/interaction/targets/linux/x11-touch.json) agreed at six scale settings. Each run checked 48 shared samples, then clicked four areas of touch padding and the actual checkbox before moving keyboard focus and pressing Space. Only the face click and Space added callbacks. These tests use simulated contacts. Finger accuracy on a physical display and spoken feedback remain open.
+
+### Touch momentum and nested scrolling
+
+The [Linux fixture](../ports/linux/examples/fixture_touch/nested.rs) measures offsets from the painted cells. A vertical page contains a lazy column and a horizontal strip. A 48 pt movement scrolled the column alone. The next 60 pt brought it to its 88 pt limit. Only the following 24 pt moved the page. Reversing restored the column first. A separate horizontal gesture stayed on the strip when the finger crossed into the column. A precise diagonal wheel step over the strip moved the page by twice the vertical component, as in the [SwiftUI wheel study](#nested-wheel-routing).
+
+A 40 pt flick carried the column to 88 pt and the page to 64 pt. Initially Linux kept consuming taps after reaching both limits. Each viewport now reports whether it actually moved. Once the entire chain stops, the next tap activates the target. Catching a moving page still consumes the contact. [Wayland](../evidence/interaction/nested/linux/wayland-touch.json) at 1× and 2× and [X11](../evidence/interaction/nested/linux/x11-touch.json) at 1×, 1.25×, 1.5× and 2× agree on all 28 samples.
+
+The last six samples check what happens when the view under the finger changes. The test replaces a child with another at the same element ID during a fling, keeps the old reader alive and also changes readers before the drag threshold. Dismissing the child stops the motion before the exposed parent can take it. A new tap and a new swipe work immediately. The implementation tracks the original scroll offsets through weak references. Hitbox numbers change between frames and cannot identify a particular scroll view.
+
+The [Windows test](../evidence/interaction/touch/windows/rows/rows.json) moved 160 pt under the finger. The first complete row changed from Clip 03 to [Clip 17](../evidence/interaction/touch/windows/rows/release-128.png), beyond the reach of the drag alone. A tap over Station 03 caught the reverse fling with [Clip 12](../evidence/interaction/touch/windows/rows/release-129.png) as the first complete row. The [later frame](../evidence/interaction/touch/windows/rows/release-130.png) matched every pixel of the table body. Station 02 remained selected until a fresh tap. The exact stopping row depends on frame timing. The test checks for an intermediate position and a stable frame.
+
+During a [later Windows replay](https://github.com/cloakyard/glassloom/actions/runs/50010032712), rounding the two edges of the thumb independently made it [61 pixels tall](../evidence/interaction/touch/windows/rows/thumb/before.png) between rows. At both ends it measured 60 pixels. The [table](../crates/glassloom/src/table/views.rs) now rounds the height once and uses the same track endpoints for painting and dragging. The [repeat run](https://github.com/cloakyard/glassloom/actions/runs/50012526757) measured [60 pixels after the catch](../evidence/interaction/touch/windows/rows/thumb/after.png) and at both ends. The next frame matched the entire table body.
+
+In the [first AppKit run](https://github.com/cloakyard/glassloom/actions/runs/49818196846) the first complete row was Clip 07 after the flick. The table moved only as far as the finger. The [timestamped replay](https://github.com/cloakyard/glassloom/actions/runs/49821471519) delivered the same positions with 16 ms sample intervals. The table reached Clip 17, stopped with Clip 13 at the top on a reverse fling, then returned to Clip 01. Catching the fling produced no selection callback.
+
+AppKit and Win32 use the native event timestamps for release velocity. A group of samples delivered together after a busy frame retains its original spacing. The frame clock only measures travel after the release. If the Win32 tick count wraps, that sample starts a fresh run.
+
+The desktop recognizer uses the Linux defaults of 50 logical pixels per second to start, a ceiling of 8,000, exponential decay of 0.998 per millisecond and a stop at 10 pixels per second. A gap over 40 ms ends a run of samples. The [portable replay](../crates/glassloom/tests/desktop_touch.rs) compares integrated distances on both axes at 60 and 120 Hz. Simulated contacts exercise app behavior. The physical sampling rate, driver delivery and native deceleration still need device comparisons.
+
+#### AppKit navigation outside the viewport
+
+A [shorter viewport](https://github.com/cloakyard/glassloom/actions/runs/49154521536) puts the last row of each control out of reach of a pointer. The in-app client reads the expanded order three rows at a time. It asks AppKit to reveal a row without selecting it, then uses the original reference to press it. The probe also tries to press Icons after collapse and Shared after deletion. Neither stale action changes the selection.
+
+The [navigation recording](https://github.com/cloakyard/glassloom/tree/dev/evidence/interaction/outlines/navigation) covers 15 table states and 19 sidebar states in each appearance on macOS 26.7.3 at 1× with Reduce Transparency and Reduce Motion. Across 68 states and 52 actions we checked 496 visible and 214 offscreen rows against the host model. The comparison checks visible bounds and selections against the screenshots. Run `python3 scripts/verify-outline-navigation.py --check-recorded` to repeat it.
+
+#### A separate macOS accessibility client
+
+The [Swift client](https://github.com/cloakyard/glassloom/blob/dev/reference/interaction/OutlineAX.swift) has only the app’s process ID. It finds the outline through the accessibility server, requests individual rows, and keeps the original references to the first and last items. That exposed two failures that the in-app comparison could miss.
+
+| Mac implementation | Request the last row | Scroll to it | Press the original first row |
+| --- | --- | --- | --- |
+| [Weak references](https://github.com/cloakyard/glassloom/tree/dev/evidence/interaction/outlines/client/before) | Reference expired before the label read | Invalid element | Success, first row still visible |
+| [Retained views](https://github.com/cloakyard/glassloom/tree/dev/evidence/interaction/outlines/client/scroll-error) | Label available | Viewport moved, error −25205 | Invalid element |
+| [Virtual elements](https://github.com/cloakyard/glassloom/tree/dev/evidence/interaction/outlines/client) | Label available | Success, selection preserved | Success, first row selected |
+
+In a [standalone AppKit experiment](https://github.com/cloakyard/glassloom/blob/43867589e2448a699e9cc3ae4c79c845daa2947e/reference/interaction/OutlineActions.m), a view received `AXScrollToVisible` but the caller got an unsupported attribute error. This happened with the view both attached and detached. With an `NSAccessibilityElement` the same call succeeded. Glassloom now uses virtual children and keeps recently requested rows alive between calls. Only visible rows need cell elements. A range query retains the last 128 requested rows or the latest larger page. Clients working beyond this window should request the range again.
+
+The [macOS 26.7.3 replay](https://github.com/cloakyard/glassloom/actions/runs/49158521700) passed 13 checkpoints and nine actions in light appearance. It expanded Local, scrolled to Wind and Projects, pressed the last and first items and moved focus back to the last item. VoiceOver was off. These results cover the server replies and the observed control state. Spoken navigation still needs a separate test. Regrade the responses with `python3 scripts/verify-outline-client.py --check-recorded`.
+
+The [large outline probe](https://github.com/cloakyard/glassloom/blob/dev/reference/interaction/OutlineRanges.m) isolates the same Objective-C bridge with a synthetic 100,000-row model. An [external process](https://github.com/cloakyard/glassloom/actions/runs/49157851927) read the count, requested the final three items, requested the last one again, then scrolled to it and pressed it. The [trace](https://github.com/cloakyard/glassloom/tree/dev/evidence/interaction/outlines/client/ranges) contains exactly three model reads, at indices 99,997 through 99,999. Both actions reached item 100,000. This measures the cost of answering the range request. The Rust model, GPUI layout and rendering costs are outside that count.
+
+#### Table redraw after a drop
+
+One light [AppKit replay](https://github.com/cloakyard/glassloom/actions/runs/49157504431) failed the pixel check after moving Albums with its children. The [host and accessibility records](https://github.com/cloakyard/glassloom/blob/dev/evidence/interaction/outlines/before/branch/branch.json) put Dawn first and Albums third. The [screenshot](https://github.com/cloakyard/glassloom/blob/dev/evidence/interaction/outlines/before/branch/branch.png) still showed Albums first and the insertion line below Cascade. We have no second sample of that drop before the next input.
+
+The [Mac replay](https://github.com/cloakyard/glassloom/actions/runs/49158521700) now keeps the first sample and takes another 500 ms later after five row moves in each appearance. It sends no intervening input or redraw request. The grader checks the table body, selection, insertion line and scrollbar for changes and still checks the original frame against the SwiftUI layout. A late correct frame cannot hide an earlier miss.
+
+The [first repeat](https://github.com/cloakyard/glassloom/actions/runs/49157851927) matched the expected drop. In the next run the table body matched exactly in all ten pairs. The [initial](https://github.com/cloakyard/glassloom/blob/dev/evidence/interaction/outlines/table/light/gpui/branch.png) and [idle](https://github.com/cloakyard/glassloom/blob/dev/evidence/interaction/outlines/table/light/gpui/branch-idle.png) captures both show Albums in third place. The cause of the earlier mismatch remains open.
 
 ### Scrolling and grid placement
 
@@ -765,13 +1170,56 @@ The original Linux fields exposed roles and focus without a Text interface. The 
 
 Run `./scripts/compare-fields` on a 2× Mac. For Linux run `./scripts/compare-linux --fields` and `GLASS_APPEARANCE=dark ./scripts/compare-linux --fields` against the archived SwiftUI samples.
 
+### Linked range controls
+
+A [single example](../crates/glassloom/examples/ranges.rs) drives a slider, stepper, gauge and glass preview from one stepped range. The [Windows run](https://github.com/cloakyard/glassloom/actions/runs/49099783755) used the D3D11 software renderer in light and dark. The [X11 run](../evidence/interaction/ranges/x11/environment.json) used light appearance with Mesa software Vulkan. Both ran the [same gestures](../ports/linked_ranges.py). Each run kept the original accessibility objects through redraws.
+
+Disabling the slider at 20% ended the drag once and transferred focus to the stepper. A release at the far end, a blocked accessibility write and a click on the disabled track left both the value and focus unchanged. Up moved the stepper to 25%. Pressing its upper arrow moved to 30%. Disabling it transferred focus back to the slider, and re-enabling it during the hold did not resume repeat. On Linux, the disabled spin button also lost the AT-SPI Editable flag. Escape ended a second drag at 80% even when the pointer moved back before release. With both controls disabled, Tab and Up left the value at 50%. The host shortcuts then restored the stepper and slider in turn. Keyboard actions moved to 55% and back to 50%.
+
+The reversal went from 50% to 80% while held, then back to 20% on release. The upper arrow advanced to 25%, and a request for 48% through the stepper rounded to 50%. The [grader](../scripts/verify-ranges.py) checks each accessible value, focus, availability, the order of value and editing callbacks, the gauge fill and the end of the slider’s accent. It also samples the orange stripe behind the material and adjacent glass. Lower mean absolute RGB differences indicate a less visible stripe.
+
+| Renderer at 125% | 50% start | 80% held | 20% released | 50% restored |
+| --- | ---: | ---: | ---: | ---: |
+| [Windows light](../evidence/interaction/ranges/windows/light/results.json) | 75.43 | 33.79 | 93.34 | 75.43 |
+| [Windows dark](../evidence/interaction/ranges/windows/dark/results.json) | 69.33 | 19.82 | 100.06 | 69.33 |
+| [X11 light](../evidence/interaction/ranges/x11/1.25/results.json) | 76.36 | 34.66 | 93.01 | 76.36 |
+
+The replay captured 102 frames and 138 accessibility observations. The measured fill, track and stripe contrast returned to their starting readings at all four scales. Two X11 passes produced identical PNGs, accessibility snapshots and callback logs. X11 started fresh at [100%](../evidence/interaction/ranges/x11/1/results.json), 125%, [150%](../evidence/interaction/ranges/x11/1.5/results.json) and [200%](../evidence/interaction/ranges/x11/2/results.json). Windows received synthetic `WM_DPICHANGED` messages in the same window at 125%, 150%, 200% and back to 100%. The [desktop](../evidence/interaction/ranges/windows/light/observations.json) stayed at 96 DPI. These measurements cover application scaling. Physical monitor transitions, GPU timing, spoken feedback and a matching SwiftUI interruption recording remain open. [Replay instructions](integration.md#replay-linked-range-input)
+
+A separate [Windows touch run](https://github.com/cloakyard/glassloom/actions/runs/49776488230) on [Windows Server 2022](../evidence/interaction/ranges/windows/touch/environment.json) used `InjectTouchInput` in the foreground window. The [three UI Automation elements](../evidence/interaction/ranges/windows/touch/ranges.json) stayed at 50% through contact down and a vertical swipe. A horizontal drag reached 80%, then a cancelled contact restored 50% before the edit ended. Tapping the upper stepper arrow advanced to 55% once. The slider retained focus and received the next Up key, reaching 60%. Clicking the lower arrow returned the value to 55%. During another drag, an automation write of 32 snapped to 30% and survived finger lift. Left Arrow took a 60% preview to 55%. Confirming an 80% preview through automation ended the edit without repeating the value. A late cancellation left both results intact. At a simulated 192 DPI, dragging left ended at 20%. The [host log](../evidence/interaction/ranges/windows/touch/app.log) contains five editing intervals. The desktop stayed at 96 DPI. Physical touch, pen input and transitions between monitors still need separate runs.
+
+The [synthetic pen run](https://github.com/cloakyard/glassloom/actions/runs/50054610226) used the same linked controls. Hover left all three at 50%. A drag advanced them to 80%. The [event log](../evidence/interaction/ranges/windows/pen/app.log) shows the return to 50% and the end of editing before the first pen lift, after the test sent `WM_CANCELMODE`. The late release had no effect. On the next stroke, pressing the barrel button during a drag cancelled the 20% preview. All three controls returned to 50% before lift. Releasing the button and moving the tip again produced no further edits. A pen tap advanced the stepper once, then the keyboard and mouse updated the same [UI Automation elements](../evidence/interaction/ranges/windows/pen/ranges.json). A pen drag at simulated 192 DPI ended at 20%.
+
+The last stroke requested a cancelled lift from `InjectSyntheticPointerInput`. Windows delivered an ordinary release. Neither [the pointer flags nor the high word of the message](../evidence/interaction/ranges/windows/pen/pen.json) contained the cancellation bit. The application committed 80%. This verifies the ordinary release path. A device that delivers a flagged pen cancellation is still needed to check that path end to end.
+
+### Windows layout and range controls
+
+The [six public examples](../ports/windows/components.py) ran on [Windows Server 2022 at 96 DPI](../evidence/interaction/windows-components/environment.json) in light and dark. Each sequence used one foreground window. The [grader](../scripts/verify-windows-components.py) checks the window, scale and pixel alignment before comparing the layout studies with the same 2× SwiftUI references used on Mac and Linux. The numeric controls retain the original UI Automation elements across redraws. All 98 screenshots and 12 measurement reports matched between the [first corrected render](https://github.com/cloakyard/glassloom/actions/runs/49092986003) and the [passing replay](https://github.com/cloakyard/glassloom/actions/runs/49093573219) after accounting for platform-specific focus. The first run failed the shared focus check, so its remaining reports were generated locally from the saved captures.
+
+| Example | Observed in each appearance | Measurements |
+| --- | --- | --- |
+| Collections | 20 correct pointer targets in five positions. At most 56 visible cells across four collections of 1,250 items. No mismatched item pixels. | [Light](../evidence/interaction/collections/windows/light/results.json) · [Dark](../evidence/interaction/collections/windows/dark/results.json) |
+| Adaptive layout | Eight proposals, 28 hits and a one-pixel rule. All measured edges matched. | [Light](../evidence/interaction/adaptive/windows/light/results.json) · [Dark](../evidence/interaction/adaptive/windows/dark/results.json) |
+| Split views | 15 pointer states, seven keyboard states and two external edits. One-point dividers and at most 0.5 pt difference from SwiftUI. | [Light](../evidence/interaction/splits/windows/light/results.json) · [Dark](../evidence/interaction/splits/windows/dark/results.json) |
+| Paths | 32 matching probes across two fill rules and four drawings. Filled contours overlapped by at least 99.05%. | [Light](../evidence/interaction/paths/windows/light/results.json) · [Dark](../evidence/interaction/paths/windows/dark/results.json) |
+| Stepper | 14 reported values. A press changed 10 to 12, a hold reached 20, leaving the arrow stopped repeat, and only the blocked arrow dimmed at either limit. | [Light](../evidence/interaction/stepper/windows/light/results.json) · [Dark](../evidence/interaction/stepper/windows/dark/results.json) |
+| Slider | Requesting 68 snapped to 70. Left selected 65. Restoring 50 returned the track to its initial length. | [Light](../evidence/interaction/slider/windows/light/results.json) · [Dark](../evidence/interaction/slider/windows/dark/results.json) |
+
+Three issues appeared in the [original run](../evidence/interaction/windows-components/before/environment.json).
+
+* The [divider ranges](../evidence/interaction/windows-components/before/splits/light/ranges.json) reported read-only. The pinned AccessKit adapter maps a splitter to a separator. A writable slider with the role description `splitter` now accepts 156 pt for the column and 120 pt for the row. The [Windows focus](../evidence/interaction/splits/windows/light/ranges.json) and the painted indicator follow the edited range. On Linux, AT-SPI leaves focus on the column after the Right key.
+* The [narrow proposal](../evidence/interaction/windows-components/before/adaptive/light/narrow.png) placed the first tile one pixel right of center. The parent and child both rounded a half pixel up. Resolving ties at the final absolute origin with round-to-even centered the [same tile](../evidence/interaction/adaptive/windows/light/narrow.png). A fresh replay on X11 and Wayland at 1× and 2× kept all measured edges aligned.
+* The [original 6 pt curve](../evidence/interaction/windows-components/before/paths/dark/standard.png) scored 90.85% in light and 90.54% in dark. Finer stroke tessellation and [eight samples per pixel](../patches/gpui-0.2.2-windows-path-coverage.patch) brought these to 92.19% and 92.14%. The 1× binary mask ceilings are 92.57% and 92.58%. The original tolerance of 0.6 percentage points below each ceiling still applies. The extra samples apply only to the path surface. It stays at four samples if the eight-sample texture would exceed 64 MiB, the device lacks support or allocation fails.
+
+The slider measures Windows input against the painted track. It has no new matched SwiftUI image comparison. Higher display scales, alternate adapters, four-sample fallback quality, Narrator speech and live drag timing need separate runs. [Replay instructions](integration.md#replay-windows-layout-and-range-controls).
+
 ### Windows text ranges
 
 The public fields example runs at 96 DPI on Windows Server 2022. The SwiftUI reference runs on macOS 27.2.1 at 2× in light appearance. The Windows client reads and selects text through `IUIAutomationTextPattern`. The native Mac replay uses the SwiftUI field editor, mouse and keyboard. The grader compares UTF-16 positions and rendered highlights in the captured windows.
 
 After selecting and replacing the second word in “lake lake”, Undo restores the word and its selection. The Unicode sample combines a wave emoji with a decomposed accented e. The two visible characters occupy four UTF-16 units, starting at offset one. Across six nonempty selections, Windows reported both highlight edges within 1 pt of its own painted pixels. The right edge of the Unicode selection lay 3.5 pt left of SwiftUI’s, measured from the field’s left edge. The Windows provider builds character ranges from grapheme boundaries and places them using the shaped glyphs. A client that sets a new value should wait until its text pattern reports that value before acquiring a range into it. A range from the previous value can expire.
 
-The Windows password control exposes its name and protected state with no text pattern, value pattern or descendant text nodes in the sample. Three dots remained on screen after Cut and Copy. Both commands preserved the previous plain text in the disposable Windows clipboard and the Mac fixture’s private pasteboard. Autofill, IME input, mixed-direction range geometry and higher Windows display scales remain open. [Range measurements](../evidence/interaction/fields/ranges/windows/light/results.json) · [SwiftUI states](../evidence/interaction/fields/ranges/light/swiftui/states.txt)
+The Windows password control exposes its name and protected state with no text pattern, value pattern or descendant text nodes in the sample. Three dots remained on screen after Cut and Copy. Both commands preserved the previous plain text in the disposable Windows clipboard and the Mac fixture’s private pasteboard. The [mixed-text comparison](#wrapping-and-accessibility-in-mixed-text) covers single-line selections at 96 DPI. Autofill, IME input and higher Windows display scales remain open. [Range measurements](../evidence/interaction/fields/ranges/windows/light/results.json) · [SwiftUI states](../evidence/interaction/fields/ranges/light/swiftui/states.txt)
 
 The original .NET Framework UI Automation client exited while reading a range from the empty field on this runner. The native COM client exercises that same empty field and the nonempty selections. Compatibility with the managed reader remains open. [Managed-client test run](https://github.com/cloakyard/glassloom/actions/runs/48286737395)
 
@@ -820,7 +1268,7 @@ Run `./scripts/compare-search` on a 2× Mac and `./scripts/compare-linux --searc
 
 On Windows Server 2022 at 96 DPI, the standalone search example replayed the same 19 steps as the SwiftUI window in light and dark. The result markers and suggestion highlight centers matched to the pixel. The empty-state icon and lettering differed by at most 1 pt vertically. Both filtered Water correctly. SwiftUI kept All highlighted through seven of the filtered frames and delivered three callbacks across the two Returns. Glassloom highlighted Water and delivered two callbacks. [Light search](../evidence/interaction/search/windows/light/results.json) · [Dark search](../evidence/interaction/search/windows/dark/results.json)
 
-The original Windows window exposed only its Reset button to UI Automation, even while the search field showed a focus ring. The search editor now publishes its accessible name, value, text range and selection. The first provider replay then exposed a stale layout. Programmatic focus painted the ring while the scope strip remained hidden. The current action presents search in the same update as focus. The client replay focuses Find places, sets a query containing an emoji, selects the emoji, deletes it, undoes the edit, accepts a completion and regains focus after Escape. Scope and suggestion announcements, IME composition and native toolbar placement remain open. [Original control tree](../evidence/interaction/search/windows/before-focus/light/missing-editor/observations.json) · [Focus before the layout fix](../evidence/interaction/search/windows/before-focus/light/collapsed-scopes/refocused.png) · [Windows input replay](../ports/windows/search_scroll.py)
+The original Windows window exposed only its Reset button to UI Automation, even while the search field showed a focus ring. The search editor now publishes its accessible name, value, text range and selection. The first provider replay then exposed a stale layout. Programmatic focus painted the ring while the scope strip remained hidden. The current action presents search in the same update as focus. The client replay focuses Find places, sets a query containing an emoji, selects the emoji, deletes it, undoes the edit, accepts a completion and regains focus after Escape. The [standalone UI Automation trace](../evidence/interaction/search/windows/light/observations.json) follows Lake, Lagoon and the Water radio button. The original check expected focus to remain on the editor for every open frame. The current comparison checks the active control, selected row, filtered labels and painted scope independently. Narrator announcements, Windows IME composition and native toolbar placement remain open. [Original control tree](../evidence/interaction/search/windows/before-focus/light/missing-editor/observations.json) · [Focus before the layout fix](../evidence/interaction/search/windows/before-focus/light/collapsed-scopes/refocused.png) · [Windows input replay](../ports/windows/search_scroll.py)
 
 The same desktop sent 17 single-detent Win32 wheel events, on vertical and horizontal pages in both appearances. Both Windows wheel settings read 3. The exposed color bands showed 78 pt travel on each axis, matching the 78 pt SwiftUI system event. A child with 2 pt left moved those last 2 pt alone. The next notch moved the parent 60 pt. All 68 settled positions matched across the four runs. Both glass capsules and the background returned to their initial pixels inside the sampled window area. [Vertical light](../evidence/interaction/scroll-glass/windows/vertical/light/results.json) · [Horizontal dark](../evidence/interaction/scroll-glass/windows/horizontal/dark/results.json)
 
@@ -840,7 +1288,7 @@ The [SwiftUI reference](../reference/interaction/LibraryReference.swift) opens a
 
 The [first Metal capture](../evidence/interaction/library/before/gpui/wide.png) placed the toolbar buttons 32 pt below SwiftUI, and the search shortcut missed the field. Giving focus a target on open and drawing into the transparent titlebar corrected both outcomes. The three button centers are now 26 pt from the top in all 12 configurations. The largest horizontal difference from SwiftUI was 9.5 pt on Mac and 14.5 pt on Linux. On Mac, the visible selection text matched SwiftUI’s horizontal origin and height. Its vertical origin and width differed by at most 0.5 pt. The Linux text ran up to 26.5 pt wider. [SwiftUI and Metal measurements](../evidence/interaction/library/results.json) · [Light Linux measurements](../evidence/interaction/library/linux/light/results.json) · [Dark Linux measurements](../evidence/interaction/library/linux/dark/results.json)
 
-The 13-step replay in both appearances produced 156 settled window captures across SwiftUI, Metal, and X11 and Wayland at 1× and 2× on llvmpipe. Vision read the expected selection and count from all 312 screenshot lines independently of the accessibility tree. A fresh replay reproduced all three measurement reports. X11 returned a black first capture in each of its four runs. The archive retains those frames. SwiftUI reported focus moving from the text field to the outline after Tab. Linux reported entry then tree. Mac Glassloom reported the window for both, even though the field accepted typing. On Linux the disabled buttons lost their click action but AT-SPI still exposed the enabled flag. Screen-reader navigation, toolbar overflow and customization, hardware Vulkan and Windows runtime behavior remain open.
+The 13-step replay in both appearances produced 156 settled window captures across SwiftUI, Metal, and X11 and Wayland at 1× and 2× on llvmpipe. Vision read the expected selection and count from all 312 screenshot lines independently of the accessibility tree. A fresh replay reproduced all three measurement reports. X11 returned a black first capture in each of its four runs. The archive retains those frames. SwiftUI reported focus moving from the text field to the outline after Tab. Linux reported entry then tree. Mac Glassloom reported the window for both, even though the field accepted typing. In this recording the disabled Linux buttons lost their click action but AT-SPI still exposed the enabled flag. The [adapter update](#linux-accessibility-cache-and-disabled-controls) corrected that flag. Screen-reader navigation, toolbar overflow and customization, hardware Vulkan and Windows runtime behavior remain open.
 
 Run `./scripts/compare-library` on Mac, then `./scripts/compare-linux --library` and `GLASS_APPEARANCE=dark ./scripts/compare-linux --library` with Docker. The Mac host also runs Vision on the Linux captures. Use the measurement Python environment to run `python3 scripts/verify-library.py --check-recorded` or regrade all three reports with `./scripts/check-preview`.
 
@@ -871,6 +1319,120 @@ ScreenCaptureKit recorded the Mac windows at 2× in sRGB. Two patches either sid
 X11 and Wayland on software Vulkan reproduced the outward rim shift at both scales. The measured shift was one pixel at 1× and three pixels at 2×. Mean settled face error was 2.22 levels in light appearance and 0.44 in dark across all four Linux configurations. A transparent pointer theme kept the Sway software cursor out of the crops while preserving its input events. On the hosted Windows desktop at 96 DPI, UI Automation supplied the bounds for Next and the face error measured 2.22 levels in light appearance and 0.81 in dark. The light rim moved one pixel. In the separate Windows cancellation replay, the light face brightened by 13.5 levels on press and returned to its hovered value after release. Lake stayed selected after an outside release and Lagoon was selected after re-entry. [Calibrated Windows cancellation](../evidence/interaction/library-toolbar-drag/calibrated/windows/light/results.json)
 
 In dark appearance the held rim had no distinct trough at 1×. The recorder waited for a complete late sample at each pointer position. The longest gap between Windows samples was 283 ms in light appearance and 141 ms in dark. The Windows and Linux figures are window readbacks. Display presentation timing, touch input, trackpad pressure, reduced motion and larger toolbar groups need separate comparisons. [Light Linux frames](../evidence/interaction/library-toolbar-motion/linux/light/results.json) · [Dark Linux frames](../evidence/interaction/library-toolbar-motion/linux/dark/results.json) · [Windows frames](../evidence/interaction/library-toolbar-motion/windows/results.json)
+
+#### Adaptive toolbar commands
+
+We resized a SwiftUI window with two `ControlGroup` items, flexible and fixed `ToolbarSpacer` items and a standalone Add button. The [recording](../reference/interaction/AdaptiveToolbar.swift) reads the installed toolbar's visible items and records the menu tree when AppKit sends an action. The [Rust example](../crates/glassloom/examples/adaptive_toolbar/scene.rs) reserves 232 pt for leading content and resizes a pane inside a fixed window. This lets the same input reach all twelve samples on tiling desktops. The results describe these widths and this title budget.
+
+| Sampled width in points | Inline actions | More menu |
+| --- | --- | --- |
+| 640, 560, 540 and back to 640 | Previous, Next, Pin, Copy, Share, Add | Hidden |
+| 520, 440, 400 | Previous, Next | Pin / Copy / Share submenu, Add |
+| 360, 320, 280, 240, 200 | None | Previous / Next submenu, Pin / Copy / Share submenu, Add |
+
+At 520 pt the two Down presses and Return invoked Add. At 360 pt Down, Right, Down and Return opened the second group, skipped disabled Copy and invoked Share. After expanding, six clicks delivered Previous, Next, Pin, Share and Add exactly once each. The [first Windows replay](../evidence/interaction/adaptive-toolbar/before/windows/share.png) picked Next from the wrong submenu. A repeated mouse move at the same location cleared the initial highlight. Ignoring that duplicate preserved the selection in both appearances.
+
+The [SwiftUI reference](../evidence/interaction/adaptive-toolbar/swiftui/results.json) and the [Mac replay](../evidence/interaction/adaptive-toolbar/mac/results.json) used macOS 26.7.3 at 1× with Reduce Motion and Reduce Transparency enabled. Maximum horizontal icon center differences were 2 pt on Mac, 2 pt on [Windows](../evidence/interaction/adaptive-toolbar/windows/results.json) and 2.33 pt on [Linux](../evidence/interaction/adaptive-toolbar/linux/results.json). We measured the visible ink, including the double chevron, inside each button. All twelve desktop runs matched the action sequence. Escape also cleared the menu at 200 pt.
+
+These are partial results for icon placement, grouped overflow and input. The measurements leave live window drag, screen reader announcements, menu sizing, material contrast and motion open. The study covers automatic macOS toolbar overflow. It does not exercise a custom SwiftUI `ToolbarOverflowMenu` declaration. See the [recording notes](../evidence/interaction/adaptive-toolbar/README.md) for the raw files and replay commands.
+
+#### Focus during toolbar resizing
+
+A 34-step keyboard replay changed pane width, reordered hidden commands, moved focus outside the bar and removed a focused button. All 408 settled observations passed across [Mac](../evidence/interaction/adaptive-toolbar/focus/mac/results.json), [Windows](../evidence/interaction/adaptive-toolbar/focus/windows/results.json) and [Linux](../evidence/interaction/adaptive-toolbar/focus/linux/results.json). Each run invoked Next once and Share twice. Copy stayed disabled. We checked the painted focus ring and highlighted row independently of the accessibility tree.
+
+Two regressions needed different checks. Removing Share [lost keyboard focus](../evidence/interaction/adaptive-toolbar/focus/before/removal/tree.json) and prevented the next key from reaching the example. The shared button traversal now moves focus to Add. At 400 pt the [old submenu](../evidence/interaction/adaptive-toolbar/focus/before/overlap/mac/same-items.png) covered the parent while still exposing the correct focused command. Scheduling another frame after layout moves the [child panel](../evidence/interaction/adaptive-toolbar/focus/mac/light/focus/same-items.png) to the free side and keeps Share highlighted.
+
+An external accessibility client asked [SwiftUI](../evidence/interaction/adaptive-toolbar/focus/swiftui/results.json) to focus Next and Share. With Keyboard Navigation off, both requests succeeded in both appearances. Hiding the focused control moved accessibility focus to the window. It stayed there on expansion. Glassloom keeps the keyboard route through More and restores the selected command on expansion. The two experiments use different input paths. The [window resize study](#toolbar-resize-thresholds) repeats the reference with Keyboard Navigation on and tests a host-controlled focus destination.
+
+One of 16 early Linux samples showed the first popup in AT-SPI before it appeared on screen. The settled sample matched without new input. A separate Mac Escape capture still showed the menu once. Both samples on the repeat showed dismissal. See the [recordings and protocol](../evidence/interaction/adaptive-toolbar/focus/README.md) for the earlier failures and the display settings.
+
+#### Toolbar resize thresholds
+
+The twelve original widths missed a state where only Add moved into More. We stepped a SwiftUI Places window from 552 down to 350 pt and back in 1 pt increments. AppKit reported the same groups in light and dark appearances. At 540 pt the previous direction matters. Add is inline while shrinking and still hidden while expanding.
+
+| Inline commands | Shrinking from 552 pt | Expanding from 350 pt |
+| --- | --- | --- |
+| All six | 537–552 | 549–552 |
+| Previous, Next, Pin, Copy, Share | 529–536 | 529–548 |
+| Previous, Next | 388–528 | 388–528 |
+| None | 350–387 | 350–387 |
+
+The [earlier X11 run](../evidence/interaction/adaptive-toolbar/resize/before/resize.log) differed from SwiftUI at 96 of 810 sampled widths across two focus targets. Glassloom now reserves less space next to More and waits for 12 extra points before returning the last group. With the same 232 pt leading budget, all 810 painted command lists on each of macOS, Windows, X11 and Wayland matched the native reference. The default keyboard route through More also preserved Next or Share throughout each sweep. The [results](../evidence/interaction/adaptive-toolbar/resize/results.json) isolate the focus route from the command list.
+
+With Keyboard Navigation enabled, the [external AX client](../evidence/interaction/adaptive-toolbar/resize/swiftui/light/focus/tree.json) again found that SwiftUI moved focus to the window when the focused command disappeared. We supplied a persistent window root via `.focus_on_collapse(&root)` and replayed eight corresponding states on each desktop. Glassloom focused the requested button, then the root on collapse, and kept the root focused through expansion. These 32 checks observed GPUI focus handles. External screen reader announcements remain open.
+
+The [recording protocol](../evidence/interaction/adaptive-toolbar/resize/README.md) covers programmatic client size changes at 1×. See the [window-edge replay](#dragging-the-window-edge) for the corresponding live resize. Custom spacers and transition timing still need separate comparisons.
+
+#### Dragging the window edge
+
+The same 540 pt window can show either Add or More. We dragged the right edge of a SwiftUI Places window, then repeated the widths with `NSWindow.setFrame`. During a drag AppKit restored Add at **537 pt**. The programmed resize restored it at **549 pt**. Direct jumps, one-point steps, and changes to the delay between steps preserved the programmed threshold. Turning Keyboard Navigation on and off preserved both thresholds.
+
+| Expanding after a collapse | 536 pt | 537–548 pt | 549 pt |
+| --- | --- | --- | --- |
+| [Live border drag](../evidence/interaction/adaptive-toolbar/edge/swiftui/fine/trace.json) | More | Add | Add |
+| [Programmed resize](../evidence/interaction/adaptive-toolbar/edge/swiftui/steps.json) | More | More | Add |
+
+Glassloom used to wait the extra 12 pt for both paths. The [older Mac frame](../evidence/interaction/adaptive-toolbar/edge/before/mac/held-8.png) shows More at 540 pt. The current toolbar uses the live threshold for width changes delivered by the window manager. It also holds the first five actions in place as space opens up before More. Compare [SwiftUI](../evidence/interaction/adaptive-toolbar/edge/swiftui/edge/held-8.png) and [Glassloom](../evidence/interaction/adaptive-toolbar/edge/mac/edge/held-8.png).
+
+The [replay protocol](../evidence/interaction/adaptive-toolbar/edge/README.md) checks the actual client width separately from the requested pointer endpoint. On headless Sway, a quick drag to 360 pt delivered a 408 pt window. Glassloom displayed Previous, Next and More at that width. The [early SwiftUI release](../evidence/interaction/adaptive-toolbar/edge/swiftui/edge/release-2.png) also shows why the comparison keeps two observations after mouse-up. AppKit had reported six commands, yet only the navigation icons were visible. They all appeared in the [settled frame](../evidence/interaction/adaptive-toolbar/edge/swiftui/edge/settled-2.png).
+
+#### Right-to-left toolbars
+
+We kept the English commands and physical chevron symbols fixed and changed the process layout direction on macOS 26. The SwiftUI window moved the title and traffic lights to the right. Both the groups and their members changed sides. Compare [left-to-right](../evidence/interaction/adaptive-toolbar/direction/swiftui/ltr/frame-0.png) with [right-to-left](../evidence/interaction/adaptive-toolbar/direction/swiftui/rtl/frame-0.png). The same groups fit at 388, 529 and 537 pt in both directions.
+
+At 360 pt the [native action log](../evidence/interaction/adaptive-toolbar/direction/swiftui/rtl/inputs.json) shows Share after Down, Left, Down and Return. Replacing Left with Right delivered Add. Tab from Next moved to Pin, then to Share. Shift-Tab returned to Pin. Disabled Copy stayed out of this route.
+
+The [desktop replay](../evidence/interaction/adaptive-toolbar/direction/README.md) checks 44 steps in 12 configurations. Across macOS, Windows, X11 and Wayland the largest difference in measured horizontal icon centers was 2 pt. Switching direction with [Share selected](../evidence/interaction/adaptive-toolbar/direction/linux/x11/1/selected.png) moved [the menu](../evidence/interaction/adaptive-toolbar/direction/linux/x11/1/ltr.png). Switching back [restored its position](../evidence/interaction/adaptive-toolbar/direction/linux/x11/1/rtl.png). Expanding the pane restored focus to the inline Share button. The checks cover layout direction, keyboard navigation and action delivery. The next comparison uses real translated captions. Inline arrow behavior remains open.
+
+#### Editing search during toolbar resizing
+
+In a macOS 26 SwiftUI navigation item, a click activated the field editor even though the view’s focus binding stayed false. After typing `lake` and selecting the final two letters, the [live field editor](../evidence/interaction/adaptive-toolbar/search/swiftui/search.json) kept the selection at 520 pt. At 360 pt the item disappeared. Widening the window restored the bound string but left keyboard focus outside the field. Typing `g` left `lake` unchanged.
+
+Glassloom reserves the leading slot for an editor that stays mounted. After the same width changes, including a stop at 240 pt, typing `g` produces `lag`. This is a deliberate difference for content toolbars. The [49-step replay](../evidence/interaction/adaptive-toolbar/search/README.md) follows the query, selected range and painted focus ring. In a 132 pt pane the 64 pt field still accepts the highlighted completion. Tab reaches More, Escape closes its menu and Shift-Tab returns to the editor. In a 240 pt high window the last two suggestions scroll into view. A pointer selection submits Lake under Water. Accessibility actions then select All and submit Lake once under that scope.
+
+On Windows, a new field could draw its focus ring before receiving a focus notification. In [the earlier recording](../evidence/interaction/adaptive-toolbar/search/before/light/highlight.png) pressing Down had no effect and Return submitted the prefix. The editor now checks its focus handle during presentation. [The same input](../evidence/interaction/adaptive-toolbar/search/windows/light/search/highlight.png) highlights Lagoon and submits that completion once.
+
+#### Search composition and accessibility
+
+Across 588 [toolbar observations](../evidence/interaction/adaptive-toolbar/search/README.md#search-across-three-desktops), Ctrl+Page Down narrowed eight matches for `l` to the two in Water. Ctrl+Page Up restored All. Up reached Lagoon or Lyon depending on the active scope. The replay checks the selection against the painted highlight and the accessibility tree on macOS, Windows and Linux.
+
+The toolbar replay changes pane width inside a fixed window. A [separate composition study](../evidence/interaction/adaptive-toolbar/search/README.md#composition-during-window-resizing) resizes the window itself with Japanese text and an emoji still marked. In the 180 pt Mac window the text client originally reported the start of the marked range at −129.4 pt. Clipping the range to the editor viewport moved it to the visible underline at 46 pt. On Wayland the previously reported 56 pt position stayed stale after resizing. Notifying the input method when the painted position changes brought the committed position to 46 pt and back to 56 pt on restoration. The 30 AppKit and 44 Wayland observations use controlled input.
+
+On X11, an early focus event could request an input context before XIM opened the connection. [The Linux adapter](../patches/zed-linux-xim.patch) now waits for the initial context. A second issue left the Fcitx Pinyin candidate window 69 pt from the visible mark at 1×. The adapter had been reporting the selection endpoint and ignoring layout changes during composition. [Both update paths](../patches/zed-linux-xim-position.patch) now use the same marked line and accept updates from the focused window during composition. Across [60 observations](../evidence/interaction/adaptive-toolbar/search/README.md#x11-pinyin-candidates) at four scales, the candidate panel started within 1 pt of the underline. Undo restored the selected text after conversion. Continuous drag resizing and native candidate panels on the other desktops remain open.
+
+[Orca on X11 and Wayland](../evidence/interaction/adaptive-toolbar/search/README.md#orca-speech) requested the selected radio button, read the completion and returned to “Find places entry Lake”. One 2× X11 attempt missed three announcements during an AT-SPI timeout. An isolated retry passed, giving 36 matched focus and speech checkpoints across the four complete runs. The recordings leave VoiceOver and Narrator open.
+
+#### Shared glass through toolbar overflow
+
+[Five strength settings](../evidence/interaction/adaptive-toolbar/search/README.md#shared-material) exposed a mismatch when opacity was enabled. The field and the inline capsule used the neutral toolbar color, while More used the material-specific solid tone. The three surfaces now resolve the same toolbar material. The popup keeps the menu profile. In 168 software-rendered observations, attempting to adjust the disabled slider preserved the saved strength. Restoring transparency returned every pixel in the top 126 pt to the previous Frosted frame at both widths.
+
+The X11 and Wayland light-mode toolbar regions agreed across 40 paired frames after input at 1× and 2×. Before input, the mean absolute channel error was 5.643 and 5.702 respectively. The [activation study](#toolbar-activation) below explains that difference. Native optical calibration still needs a matched SwiftUI backdrop.
+
+#### Toolbar activation
+
+The original light X11 launch frames at 1× and 2× exactly match the inactive toolbar. Their Wayland counterparts match the active toolbar. In [eight focus transfers](../evidence/interaction/adaptive-toolbar/search/README.md#toolbar-activation), the sampler reached its active appearance without a click or keypress. Focusing another window and returning reproduced both states. The field and grouped buttons changed together while the exposed stripes stayed fixed. Material sweeps now wait for an active render. The separate startup recording still captures the transition. In a fresh 168-frame sweep, the active light toolbars matched at 1× and 2× from the initial frame onward.
+
+A separate 1.5× recording logged an inactive render while the window still showed the active rim throughout a 750 ms observation. The recorder now waits for a settled change before restoring focus. In four concurrent X11 replays, two first captured the inactive rim more than 950 ms after focus moved away. All four eventually matched the same inactive pixels. This leaves a first-use delay to investigate on hardware. Software readbacks cannot establish which frame a display presented first.
+
+#### Mixed-script toolbar text
+
+On Windows, [the original toolbar](../evidence/interaction/adaptive-toolbar/bidi/before/light/ar-long.png) put the Arabic city on the left and the ellipsis on the right. The width was plausible. Measuring each word in isolation and locating it inside the mixed title caught the reversal. [Glassloom now uses the origin and direction supplied by DirectWrite](../patches/gpui-0.2.2-windows-bidi.patch). Compare the [corrected title](../evidence/interaction/adaptive-toolbar/bidi/windows/light/bidi/ar-long.png) with [SwiftUI](../evidence/interaction/adaptive-toolbar/bidi/swiftui/ar/0-360.png). Both keep Paris and the digits 24 together in reading order. The same check covers [Hebrew](../evidence/interaction/adaptive-toolbar/bidi/windows/light/bidi/he-long.png).
+
+At 360 pt the long Arabic title in SwiftUI spans x = 120–251 pt. Glassloom spans 126–251 pt on Mac, 119–251 pt on Windows and 119–251 pt on X11 at 1×. The fonts take different amounts of space. All ten SwiftUI title cases admitted groups at the same widths as the English control.
+
+The [28-step replay](../evidence/interaction/adaptive-toolbar/bidi/README.md) checks the full static title separately from the visible line. It follows Share through translation, skips disabled Copy, invokes two different actions and checks that returning from a submenu preserves the parent. The 336 observations cover macOS, Windows, X11 and Wayland. UI Automation exposes only the modal subtree while the menu is open, so the Windows title is checked with the menu closed.
+
+[Orca on Linux](../evidence/interaction/adaptive-toolbar/bidi/README.md#screen-reader-replay) requested the full Arabic and Hebrew command names and produced monitor audio at 36 checkpoints. The four final runs exited cleanly after we separated reader shutdown from app teardown. The audio excerpts cover four seconds per step. Voice selection, pronunciation, VoiceOver and Narrator remain open.
+
+#### Localized toolbar titles and menus
+
+We changed the SwiftUI window title independently of the command captions. Seven titles, including an empty string, Japanese text and two long German titles, ran with English and German commands. All 14 combinations admitted the same groups at 388, 529 and 537 pt when approached from 900 pt. The [long title](../evidence/interaction/adaptive-toolbar/captions/swiftui/de/4-360.png) occupied x=109–242 at 360, 400 and 540 pt. It reached x=404 in the 840 pt window.
+
+At 360 pt Glassloom previously let the title expand when the last inline group disappeared. The trailing layout now puts spare space before More. With 96 pt reserved for window controls inside the 232 pt leading slot, the title ends at x=242 on [Mac](../evidence/interaction/adaptive-toolbar/captions/mac/light/captions/start.png), x=234 on [Windows](../evidence/interaction/adaptive-toolbar/captions/windows/light/captions/start.png) and x=237–238 across the Linux scales. Matching ink bounds does not establish identical typography.
+
+The [original German submenu](../evidence/interaction/adaptive-toolbar/captions/before/share.png) covered the parent even with the right command focused. At 1× on X11 the [new Share selection](../evidence/interaction/adaptive-toolbar/captions/linux/x11/1/share.png) ends at x=178. Its parent row starts at x=183. The shared menu measures direct children before opening, limits each side to the available space and shortens visible captions at grapheme boundaries.
+
+Across [204 settled observations](../evidence/interaction/adaptive-toolbar/captions/results.json), the keyboard selection and accessibility focus agreed. Switching to English and back preserved Share, and disabled Copy stayed out of the keyboard route. The [protocol](../evidence/interaction/adaptive-toolbar/captions/README.md) separates these desktop replays from the native title measurements. Right-to-left placement, system menu geometry and speech output still need comparison.
 
 #### Shared toolbar capsule
 
@@ -989,6 +1551,47 @@ In two earlier runs, the first Off frame after a click was 1 pt left and 1.5 pt 
 
 Run `./scripts/compare-forms` on Mac and `./scripts/compare-linux --forms` with `GLASS_APPEARANCE=light` and `GLASS_APPEARANCE=dark`. Regrade the saved results with `./scripts/check-preview`.
 
+### Grouped settings
+
+The [Preferences example](../crates/glassloom/examples/preferences/scene.rs) uses two sections, a switch, a stepper, a segmented picker and a stepped slider. The [SwiftUI reference](../reference/interaction/GroupedFormReference.swift) uses the grouped form style. We measured the six colored rectangles in the content area, excluding the Mac title bar. Both Mac windows were active at 1× in light mode with Reduce Transparency enabled.
+
+The first Glassloom layout placed content 18 pt too close to the outer edges. The revised form uses a 20 pt outer inset and a 10 pt inner inset. At 500 pt all six marker rectangles matched SwiftUI in both directions on Mac, Windows at 96 DPI and software X11 and Wayland at 1× and 2×. The markers test layout independently of font metrics and control styles.
+
+| At 274 pt | SwiftUI | Glassloom |
+| --- | ---: | ---: |
+| Visible width of second fixed label | 118 pt | 186 pt |
+| Top of its value | 165 pt | 189 pt |
+| Top of the next section's value | 311 pt | 335 pt |
+
+Glassloom preserves the full fixed label and places the value below it with an 8 pt gap. The next section starts 24 pt lower. For an inline switch the text wraps beside the control. The Glassloom switch is 54 × 24 pt and the grouped SwiftUI switch is 36 × 16 pt. They can wrap the same text at different words.
+
+The [61-step recording](../evidence/interaction/preferences/README.md) checks keyboard edits, pointer changes, material restoration and mirrored layout. The Linux accessibility tree retained control names, values and focus during reflow. Tab moved the focus ring from switch to stepper on Windows and Linux. Shift-Tab brought it back. On the hosted Mac those three frames were identical. The SwiftUI comparisons cover layout only.
+
+In a 500 × 192 pt pane the second marker label moved from y = 165 pt to y = 78 pt. At both scroll limits the visible label and value bounds matched SwiftUI on all six configurations. We measured intermediate positions separately because the first wheel step moved 60 pt on Mac and 48 pt on Windows and Linux.
+
+With the switch focused, Page Down revealed Sound without moving focus. Page Up returned to the top. With the slider focused, Page Up instead increased its value from 50% to 100%. The slider stayed visible as the width fell from 500 to 274 pt, the text grew from 13 to 17 pt and the height dropped from 192 to 108 pt. After mirroring the form and applying the Thin material, two clicks on the scrolled switch changed and restored its value.
+
+#### Keyboard and assistive focus in Preferences
+
+In a [separate 28-step replay](../evidence/interaction/preferences-focus/README.md), the Mac runner enabled Keyboard Navigation and restored it on exit. An external client first found a mismatch. The switch reported focus while the application reported the Preferences window. GPUI now asks its visible control peers for the focused element while keeping the view as first responder for keyboard input.
+
+Mac accessibility, Windows UI Automation and Linux AT-SPI agreed on all 16 moves. Tab and Shift-Tab wrapped between the switch and slider. Assistive clients then focused both controls directly and set the slider to 0.8. Making the pane shorter, narrower and mirrored preserved focus. Mac and Linux reported exactly one focus gain per move and none during reflow. Windows exposed the focused control inside the pane even at 108 pt high.
+
+| Action | Earlier Orca output on X11 | Current output on X11 |
+| --- | --- | --- |
+| Tab to the sound picker | Notification sound | Bell selected radio button |
+| Right | No announcement | Drop not selected radio button |
+| Space | Key echo only | selected |
+| Raise the volume by one step | 0.6000000000000001 | 0.6 |
+
+The table omits key echoes and repeated group names. At 1× and 2×, Wayland also exposed the radio cursor separately from selection and read the shorter decimal. On Space, AT-SPI reported Bell unchecked and Drop checked. Orca was silent until later navigation and read “Drop selected radio button” on return. The reader used a separate X display for its keymap. Check immediate feedback on a physical Wayland session. These are Orca debug utterances. VoiceOver, Narrator and audible output still need checking.
+
+#### Unavailable choices and interrupted edits
+
+In the [42-step Preferences replay](../evidence/interaction/preferences-availability/README.md), the same controls stayed mounted while individual options and whole rows became unavailable. The [Mac AX observer](../evidence/interaction/preferences-availability/mac/results.json), [Windows UI Automation at 96 DPI](../evidence/interaction/preferences-availability/windows/results.json) and Linux AT-SPI on X11 and Wayland at 1× and 2× agreed on all 30 focus moves and both selection changes. Escape cancelled an arrow preview and a held press. Disabling the selected sound left its dimmed face visible while the ring moved to an available sound.
+
+Blurring a control before finding its successor produced an extra AT-SPI focus gain on the window on all four runs. Orca also announced “Preferences frame” twice on X11 at 1×. Glassloom now uses the previous tab order to focus the next control during rendering, then checks after layout that the destination still exists. Locking both notification controls moved directly to the selected sound. The [recorded observations](../evidence/interaction/preferences-availability/linux/results.json) distinguish keyboard focus, committed selection and Orca feedback.
+
 ### Stack spacing and layer order
 
 The [SwiftUI reference](../reference/interaction/StackReference.swift) and [Rust scene](../crates/glassloom/examples/stacks/scene.rs) display the same 520 × 352 pt layout. We recorded a wide row, a narrow mirrored row and the restored wide layout in each appearance. The second row changes from bottom to top alignment and the column from trailing to leading. The [grader](../scripts/verify-stacks.py) measures 14 colored tile bounds and visible areas, three one-point dividers and two flexible spaces in every frame. It excludes the window controls and the Mac window’s extra bottom border.
@@ -1025,9 +1628,29 @@ Three probes hit the tile centers. A fourth sits 104 pt to the right of the firs
 
 A second panel moves inside a stage at (32, 208). The green bar takes half the local width. The red and blue widths encode horizontal distance from the stage and window origins. Vertical offsets also affect where those bars start. A line near the bottom uses the reciprocal display scale. The [grader](../scripts/verify-adaptive.py) checks solid areas, coordinates, a one-device-pixel line and restoration after the last resize.
 
-On Linux at 1×, rounding both the parent and a centered offset toward zero initially moved odd proposals one pixel left or up. Snapping the final absolute origin fixed the shift. All measured positions matched SwiftUI in the [Mac captures](../evidence/interaction/adaptive/results.json) and on X11 and Wayland at 1× and 2× in [light](../evidence/interaction/adaptive/linux/light/results.json) and [dark](../evidence/interaction/adaptive/linux/dark/results.json) appearances. The Linux runs use software Vulkan. These results cover fixed alternatives and translated rectangles. Flexible content, safe areas, transforms, accessibility, motion, hardware Linux and Windows remain open.
+On Linux at 1×, rounding both the parent and a centered offset toward zero initially moved odd proposals one pixel left or up. Snapping the final absolute origin fixed the shift. All measured positions matched SwiftUI in the [Mac captures](../evidence/interaction/adaptive/results.json) and on X11 and Wayland at 1× and 2× in [light](../evidence/interaction/adaptive/linux/light/results.json) and [dark](../evidence/interaction/adaptive/linux/dark/results.json) appearances. The Linux runs use software Vulkan. These results cover fixed alternatives and translated rectangles. The [Windows replay](#windows-layout-and-range-controls) also covers these proposals at 96 DPI. Flexible content, safe areas, transforms, accessibility, motion, hardware Linux and fractional Windows scaling remain open.
 
 Run `./scripts/compare-adaptive` on a 2× Mac and `./scripts/compare-linux --adaptive` with `GLASS_APPEARANCE=light` and `dark`. Use `./scripts/check-preview` to regrade the saved captures.
+
+### Anchored popovers and live color
+
+The [SwiftUI reference](../reference/interaction/PalettePopover.swift) records an 88 × 36 pt button slot and a 264 × 216 pt popover in a 760 × 540 pt window. With the anchor centered at (380, 90), AppKit placed the content at (248, 121). The 13 pt gap persisted on the other three sides. Moving the button 90 pt right moved the panel by the same amount. Both Mac recordings used macOS 26.7.3 at 1× with Reduce Transparency enabled.
+
+The [Glassloom example](../crates/glassloom/examples/palette/scene.rs) adds a strength control inside the panel. It uses a shorter swatch to make room. We measure the swatch edges in the image, account for the different insets and check that it follows the expected content origin. The fallback cases exercise a bottom-edge flip and an 8 pt left inset. The anchor can disappear while open. All eight Linux traces moved focus to Tint in that case, and restored Details after Escape or an outside press with the trigger still visible.
+
+SwiftUI’s ColorPicker opened the system color panel. Changing its sRGB value updated the bound sample. Glassloom’s editor stays in the window. At RGBA (255, 126, 146, 128), all fourteen previews had the same median bytes over white (255, 190, 200) and black (128, 63, 73). Individual pixels varied by up to one code value. The Glassloom sequence then tested Escape, Done, Cancel, a press over Reset, a separate Reset click and an RGB-only editor. Linux also reported slider values and focus across both ends of the Tab order.
+
+The [recordings and verifier](../evidence/interaction/palette/README.md) cover 480 Glassloom states and 18 SwiftUI host states. They leave the arrow material, motion, cross-window dismissal, screen-reader speech, wider gamuts and normal-transparency rendering open.
+
+### Pinned bars and inspector resizing
+
+The [SwiftUI palette](../reference/interaction/ScrollBars.swift) and the [Glassloom example](../crates/glassloom/examples/scroll_bars/scene.rs) each contain 48 rows of 40 pt. Two bars reserve 56 and 44 pt in a 400 pt viewport. At the start, the first row begins at 56 pt. A centered jump puts Sample 17 at 186–226 pt. At the end, the last row ends at 356 pt. The [recordings](../evidence/interaction/scroll-bars/README.md) pair the native geometry callbacks with pixels from both appearances.
+
+A divider grab used to select the covered row on Mac, Windows and 1.5× X11. Painting the seven-point hit area after both panes keeps the selection on Sample 17 as the inspector grows from 200 to 240 pt. The mirrored drag narrows the left pane from 280 to 228 pt. The Linux recordings also check the accessible separator against its painted position and follow focus from Details to Done and back.
+
+The macOS 26.7.3 reference had Reduce Transparency and Reduce Motion enabled. In both appearances the soft, hard and hidden backgrounds looked identical over the sampled rows. Glassloom now suppresses the automatic edge background under that setting. The Linux and Windows recordings exercise the regular treatments. Comparing their blur and fade profiles with SwiftUI still requires a Mac with transparency enabled.
+
+Run `./scripts/compare-scroll-bars-linux` for fresh X11 and Wayland recordings. Run `python3 scripts/verify-scroll-bars.py` to repeat the measurements from the saved frames.
 
 ### Resizable split views
 
@@ -1041,9 +1664,67 @@ The [15 pointer states](../reference/interaction/splits.steps) include a miss 6 
 | X11 and Wayland at 2×, [light](../evidence/interaction/splits/linux/light/results.json) and [dark](../evidence/interaction/splits/linux/dark/results.json) | 0 pt | 0 pt |
 | X11 and Wayland at 1×, both appearances | 0.5 pt | 0.5 pt |
 
+On [macOS 26.7.3](https://github.com/cloakyard/glassloom/actions/runs/50077964395), a separate Accessibility client operated the public examples. In the [nested layout](../evidence/interaction/splits/macos/accessibility/splits.json), setting the outer width to 201 pt left focus on the row divider. Mirroring placed the leading pane on the right. An accessibility increment grew it to 209 pt and Left Arrow grew it to 217 pt. The inner divider moved with its parent and still accepted Down Arrow.
+
+The [inspector](../evidence/interaction/splits/macos/accessibility/scroll_bars.json) narrowed from 280 to 199 pt in a 360 pt window. Restoring the window to 720 pt recovered the 280 pt preference. Escape returned focus to Details. Reopening restored the saved 219 pt width and focused Done. Across 40 observations the client checked focus and value notifications, both axes and the seven-point grip positions to within half a point. Screen reader speech requires a separate run.
+
+The same client drove [Waypoints](../evidence/interaction/splits/macos/accessibility/waypoints.json) through 21 more states. It pressed Highlands and Juniper pass in compact mode, then observed focus on Pages for Juniper pass. The button kept focus through expansion to a pair of columns. Focusing and adjusting the divider, then narrowing to one column, returned focus to the same button. Run `scripts/compare-split-access` on a Mac with Accessibility access. Use `python3 scripts/compare-split-access --check-recorded` on any platform to check the saved observations.
+
+The [Wayland](../evidence/interaction/splits/linux/wayland-touch.json) and [X11](../evidence/interaction/splits/linux/x11-touch.json) contact replays include a nested, mirrored split. Changing direction during a 248 pt preview restored the committed 208 pt width. A fresh leftward drag grew the leading pane on the right to 240 pt. Right reduced it to 232 pt. Changing the trailing minimum temporarily constrained the pane to 231 pt. Restoring the previous limit recovered the 232 pt preference. Moving the container during a subsequent drag also discarded the preview. The app received six committed sizes across all 67 steps in each run.
+
 The [grader](../scripts/verify-splits.py) measures each pane boundary and checks that the rule is continuous and one point thick. It excludes the Mac window buttons from the solid panel check. The 252 images include 180 shared pointer frames and 72 additional Linux frames. Linux used llvmpipe. Across all eight Linux runs, AT-SPI exposed two named separators with distinct limits. Up changed the row height by 8 pt, Right left that height alone, Home and End reached the limits, and Tab moved focus to the column divider. Two AT-SPI value changes resized the left pane to 156 pt and the top pane to 120 pt. Both changes appeared in the captured pixels.
 
-Run `./scripts/compare-splits` on a 2× Mac and `./scripts/compare-linux --splits` with `GLASS_APPEARANCE=light` and `dark`. These are settled positions. Live drag timing, native keyboard behavior, spoken output, automatic persistence, resizing the parent, nested interaction and Windows remain open.
+Run `./scripts/compare-splits` on a 2× Mac and `./scripts/compare-linux --splits` with `GLASS_APPEARANCE=light` and `dark`. These image comparisons measure settled positions. Keyboard parity with SwiftUI, spoken output and higher Windows display scales remain open.
+
+#### Pane preferences across six launches
+
+Each [X11](../evidence/interaction/splits/x11-panes.json) scale (1, 1.25, 1.5 and 2) and [Wayland](../evidence/interaction/splits/wayland-panes.json) scale (1 and 2) used a fresh directory. Three launches of the nested example committed a width and height, restored them in a constrained window and switched back to automatic sizes. Three launches of the palette checked the inspector independently in the same directory. The grader compared the saved files with the actual resize callbacks, checked AT-SPI ranges and focus, and measured 372 divider centers across 300 states. The largest error was one physical pixel.
+
+In the mirrored inspector a drag previewed 236 pt. Shrinking to 320 pt removed the divider and focused Done. Releasing and widening the window recovered 200 pt. A second narrow presentation followed by Escape returned focus to Details after the main view reappeared.
+
+The [Windows replay](../evidence/interaction/splits/windows-panes.json) used simulated Win32 contacts, keyboard input and UI Automation at 96 DPI. The [six launches](https://github.com/cloakyard/glassloom/actions/runs/50108050250) checked 50 states and 62 divider centers. The largest error was half a pixel. With a contact still down, a 320 pt window gave the inspector the full region. Release and expansion restored the saved width. Dismissing in compact mode returned focus to Details.
+
+The [macOS Accessibility replay](../evidence/interaction/splits/macos/accessibility/panes.json) checked 34 states in six fresh processes on [macOS 26](https://github.com/cloakyard/glassloom/actions/runs/50108050338). A client set the library width to 226 pt and preview height to 271.5 pt, relaunched the app and restored equal sharing. In the inspector, a 224 pt preference contracted to 165 pt at a window width of 326 pt. At 320 pt the divider disappeared and Done gained focus. Escape focused Details, and reopening and expanding restored 224 pt. This run checked accessible values, notifications and focus. It did not measure display pixels or speech.
+
+For 48 scripted movements, the time from moving the pointer to reading back the first image with the final geometry had a median of 188 ms on X11 and 153 ms on Wayland. The slowest took 1,235 ms. These intervals include input dispatch, software rendering and screenshot capture. They cannot establish physical display latency or frame pacing. The recorder waits for two matching samples and keeps early observations.
+
+With the Linux study tools installed, set `run` to a fresh output directory. Run the following from the repository root. Omit the recording arguments to grade existing captures offline.
+
+```sh
+cargo build --locked --manifest-path ports/linux/Cargo.toml --example splits --example scroll_bars --example fixture_pointer
+bin=ports/linux/target/debug/examples
+for backend in x11 wayland
+do
+  python3 scripts/record-pane-layout.py "$run/$backend" --record "$backend" --examples "$bin"
+  python3 scripts/record-pane-layout.py "$run/$backend"
+done
+```
+
+#### Divider motion and spoken sizes
+
+The [X11](../evidence/interaction/splits/x11-motion.json) and [Wayland](../evidence/interaction/splits/wayland-motion.json) runs used isolated software-rendered desktops at 1× and 2×. Each grab grew the library, preview or inspector by 72 pt and reversed to finish 24 pt above the starting size. One screenshot followed each of 15 input moves. Later moves proceeded even when a screenshot still showed an earlier position.
+
+All 12 traces showed a reversal before release. The 180 moving frames contained 300 measured divider centers. The grader checked them against positions already requested in the same stroke, allowing coalesced moves while preserving input order. Each trace showed 8 to 10 distinct offsets. The largest error relative to a matched position was half a physical pixel. That measures geometry. Some captures lagged several moves behind the pointer. Readback overhead affects the input cadence, so these results cannot establish hardware frame rates or input latency.
+
+Across 108 settled states the grader checked 144 centers and compared focused elements, numeric ranges, callbacks and saved sizes. Orca 48.1 generated the expected target names in 32 focus checks. Each of 20 commits produced one correct numeric announcement. The other 88 actions produced no numeric announcements. Orca also generated 178 bare splitter role utterances across the runs, including repeats during movement. The focused separator exposes its changing value to AT-SPI throughout the drag. Preserve that interface when investigating repeated speech.
+
+With the same binaries as above and Orca on the search path, run the following in a fresh directory. Each recording creates private graphical sessions and stores generated speech text. No audio is recorded. Set `GLASS_PANE_ORCA` to select a different reader executable.
+
+```sh
+for backend in x11 wayland
+do
+  python3 scripts/record-pane-layout.py "$run/$backend-motion" --interaction --record "$backend" --examples "$bin"
+  python3 scripts/record-pane-layout.py "$run/$backend-motion" --interaction
+done
+```
+
+On the [Web inspector](../evidence/web/inspector-access.json), Chromium, Firefox and WebKitGTK exposed 208, 164 and 172 px through the focused separator. Orca announced each size once in Chromium and Firefox. It generated the splitter orientation without the number in WebKitGTK. All three announced Done on compact presentation and Details on dismissal.
+
+#### Editing an exact pane size
+
+The inspector replay also checks an explicit way to hear and change the current size. Enter on the divider selects the number in the labelled width field. Orca 48.1 generated 172 on selection, 173 after Up and 172 after Down in each engine. Escape returned focus to Resize inspector. At each step the grader also compared the field, the accessible separator value and the visible width. This measures generated speech under Xvfb. VoiceOver, Narrator and physical touch devices still need separate runs.
+
+The Chromium event trace showed why some automatic announcements disappeared after adding the number field. Orca discarded a second text insertion within 100 ms from the same application, including a status bar update. A separate generic section with explicit polite live semantics takes Orca’s live region path. It delivered 208, 164 and 172 px in Chromium and Firefox. The field handles its own numeric feedback while focused. WebKitGTK still gives orientation alone when adjusting the separator directly.
 
 ### Desktop glass button
 
@@ -1409,6 +2090,116 @@ We registered the exposed stripes independently in all six streams per condition
 | Dark 120 Hz | 238 | 143 | 0.236 | 1.240 | 2.369 | 2.711 | 1.639 |
 
 The largest errors sit in the first two pixels inside the rim. All four conditions exceeded the 1.50 side-motion limit. Both capture paths also missed that limit when comparing default GPUI directly with SwiftUI. The other four optical checks passed. Both light SwiftUI streams differed from the independent still by 4.885 against the 3.00 limit, so the light interior comparison remains provisional. Both dark streams matched the still.
+
+### Reflection at the button edge
+
+A narrow stripe used to modulate the side shadow and the highlight together. The new shadow estimates transmission from one logical point of the backdrop, then adjusts the opacity over the sharp image. The highlight just inside the edge samples a broader patch outside the button as well as the inward ray. Its outward reach stays within the existing snapshot margin. On the same WGSL renderer, changing only the backdrop 10 pt beyond the left side affected the near edge alone. Doubling `highlight.scale` doubled that response within two RGB levels at 1×, 1.5× and 2×.
+
+We compared [earlier WGSL](https://github.com/cloakyard/glassloom/commit/b3ac18cf42378ee0bc82464ba7299e8742a20e99), [revised WGSL](https://github.com/cloakyard/glassloom/commit/64c0c9ec) and [native Windows D3D11 WARP](https://github.com/cloakyard/glassloom/actions/runs/49071182258) against the same 2× SwiftUI display streams. Each replay renders all 385 offsets of a 92 × 28 pt button. Match by the visible backdrop, keep the first presentation of each new position and measure motion only across adjacent positions. Both WGSL runs used Mesa software OpenGL. The rates are requests for the SwiftUI recordings. None of these replays measures presentation speed.
+
+| Appearance and request | Adjacent pairs | Side error, earlier → revised WGSL | Side motion, earlier → revised WGSL | WARP side motion |
+| --- | ---: | ---: | ---: | ---: |
+| Light 60 Hz | 381 | 6.190 → 2.986 | 1.897 → 1.335 | 1.332 |
+| Light 120 Hz | 301 | 6.177 → 2.967 | 1.912 → 1.331 | 1.329 |
+| Dark 60 Hz | 377 | 5.720 → 3.350 | 1.572 → 1.270 | 1.266 |
+| Dark 120 Hz | 301 | 5.717 → 3.368 | 1.594 → 1.283 | 1.278 |
+
+Across the 1,360 pairs, worst side motion fell 30% and all four runs passed the 1.50 limit. The WGSL face and face motion scores stayed the same to three decimals. These scores exclude label strokes using enabled and disabled captures of both apps. The light interior still needs an independent reference. The earlier live comparison above had fewer pairs because it required both apps to show the same step.
+
+On Camera wheel and drag and Brick wheel recordings, the worst side motion was 0.889 in WGSL and 0.802 in WARP. All ten comparisons passed the four material limits in each renderer. The [archive](../evidence/interaction/button/scroll/reflection/) includes the [WARP scores](../evidence/interaction/button/scroll/reflection/warp/results.json) and Linux desktop replays. X11 and Wayland on software Vulkan produced identical 96 pt button crops at all 383 shared steps out of 384. The 2× light Wayland stream missed step 15 on the outward trip. Both backends returned to their starting pixels. We still need a fresh Metal recording with the label, moving text and physical GPU timings.
+
+### Replaying the Metal shader on moving backdrops
+
+The [Metal replay](../scripts/replay-metal) uses the build's generated GPUI quad layout, vertex and fragment functions, BGRA8 blending and GPU-generated mipmaps. A macOS 26.7.3 runner with an Apple Paravirtual device drew the 2× inputs without displaying a window. The reference is the earlier SwiftUI recording on macOS 27.2.1. Both use the same backdrop positions. Host-drawn labels and symbols are excluded from the material scores.
+
+In the [first run](https://github.com/cloakyard/glassloom/actions/runs/49075852370), all 966 button samples registered to the expected offsets. The worst average side motion error was **1.338** for the stripes and **0.886** for the photographs. Both are below 1.50. The light-mode interior comparison remains provisional because the independent still and recorded window disagree on the face.
+
+We also moved a page of rasterized text and a photograph under a toolbar of two 44 pt circles. Both appearances use the same 8 pt gap and 32 pt joining distance. Each pass renders 129 positions including the starting image. Each of the 64 returning crops must equal the corresponding outgoing crop. Two uncovered strips identify the source position independently. The reference records 506 of 512 requested steps and provides 500 adjacent pairs including the initial transitions. Scores use sRGB mean absolute channel error out of 255.
+
+| Backdrop | Adjacent pairs | Face | Previous frame face | Rim | Upper reflection | Lower shadow |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Light text | 126 | 2.856 | 6.228 | 8.401 | 4.797 | 1.191 |
+| Dark text | 122 | 4.036 | 8.580 | 8.515 | 11.981 | 0.535 |
+| Light photo | 124 | 5.782 | 8.594 | 10.153 | 13.192 | 0.543 |
+| Dark photo | 128 | 7.555 | 9.470 | 9.254 | 13.234 | 0.542 |
+
+The previous frame column compares each SwiftUI position with the preceding Metal position for adjacent pairs only. All four face errors improved when the positions matched. The face limits are 6 for text and 12 for photos. The rim limit is 14. The reflection and shadow columns isolate the outer arcs above and below the circles so the rest of the image cannot hide changes there. They are diagnostic measurements. These offscreen runs cannot establish presentation timing, text rendering or performance on a physical Mac.
+
+The [cropped run](https://github.com/cloakyard/glassloom/actions/runs/49076098544) repeated the [button](../evidence/macos/metal-motion/results.json) and [toolbar](../evidence/macos/metal-motion/toolbar.json) comparisons. Every button pixel matched the full-copy build. The maximum toolbar difference was 2/255 over text and 1/255 over the photograph. Of the rounded scores, only light text rim motion changed, from 3.094 to 3.093.
+
+The second run reproduced every button and toolbar pixel from the cropped run. Enabling `group.shadow=1` on the isolated toolbar [reduced the lower shadow error](../evidence/macos/metal-motion/shadow.json) from 1.191 to 0.400 over light text and from 0.535 to 0.320 over dark text. Over the photo, both errors fell from about 0.54 to 0.263. Frame-to-frame shadow error improved in all four cases. The face and upper reflection stayed pixel-identical. The shadow remains opt-in because [overlapping groups](../evidence/linux/calibration/README.md#group-shadow) can pick up an earlier shadow.
+
+### Reflections on grouped controls
+
+The [earlier Metal shader](https://github.com/cloakyard/glassloom/actions/runs/49078827114) sampled the inside of a toolbar to color its rim. On the outside of a curve the error was often largest in the first half point. The difference followed the color beyond the curve, especially as a photograph moved behind the glass.
+
+The [revised shader](https://github.com/cloakyard/glassloom/actions/runs/49080368263) adds one filtered sample in the outward direction, up to 70% of the local circle radius. The displacement never exceeds the existing snapshot allowance. The reflection uses the difference between that sample and the refracted detail, so flat fills keep their existing color. It fades out 1.1 pt inside a standard rim. The same [portable calculation](../shaders/glass.wgsl) runs on Linux and generates the Windows shader. Both [group controls](integration.md#measure-group-refraction) compose with the shared profile.
+
+The table compares [earlier](../evidence/macos/metal-motion/toolbar.json) and [current](../evidence/macos/metal-motion/reflection/toolbar.json) Metal readbacks with the same SwiftUI positions. Values are mean absolute RGB errors out of 255. The upper arc excludes the join and symbols. Motion compares the changes at adjacent positions in both directions, 500 pairs in total.
+
+| Moving backdrop | Upper arc | Upper arc motion | Whole outer rim |
+| --- | ---: | ---: | ---: |
+| Light text | 4.797 → 4.668 | 3.469 → 3.294 | 8.401 → 8.256 |
+| Dark text | 11.981 → 9.022 | 6.631 → 5.585 | 8.515 → 6.715 |
+| Light photo | 13.192 → 11.103 | 3.799 → 3.475 | 10.153 → 9.349 |
+| Dark photo | 13.234 → 10.584 | 4.510 → 4.316 | 9.254 → 8.245 |
+
+All isolated face pixels and all 966 standalone button samples matched the previous shader. The four moving scenes informed the tuning. Independent moving content and a physical display run remain open. The [side-by-side viewer](../site/src/components/ToolbarReflection.astro) uses the first SwiftUI presentation at each of 65 positions, including the return when the outbound step was missing.
+
+We also rendered Coffee, Chelsea and Rocket at 0, 32 and 64 pt in both appearances. Each [before](../evidence/macos/metal-motion/layers.json) and [after](../evidence/macos/metal-motion/reflection/layers.json) run contains 144 crops. The host places the first pair’s symbols before the next glass draw and adds the center mark last. The order score compares the RGB change from swapping the layers at their crossing. A rear rim can also influence the foreground away from that crossing.
+
+| Default profile | Crossing error | Order error | Interior overlap error |
+| --- | ---: | ---: | ---: |
+| Light | 8.072 → 7.632 | 10.167 → 9.318 | 8.130 → 8.128 |
+| Dark | 8.040 → 7.454 | 7.445 → 6.890 | 7.781 → 7.783 |
+
+The new reflection reduced the error at crossings and when reversing the paint order. Inside the overlap, light error fell by 0.002 and dark error rose by 0.002. Enabling the separate shadow reduced lower arc error from 0.427 to 0.129 in each appearance. It raised dark overlap error from 7.783 to 7.795. The shadow remains opt-in.
+
+The [first experiment](../evidence/linux/calibration/group-reflection/stripes.json) reduced color error but created a second edge where opposing colors met. On WGSL the worst stripe displacement error against SwiftUI climbed from 2.375 to 3.875 pt. The revised shader measures color variance in the existing blur samples. As variance rises it softens the refracted color and reduces the reflection. The peak fell to 2.367 pt. Rim color and motion errors improved over the original shader for all 16 combinations of pattern, orientation and appearance. On [Metal](../evidence/macos/metal-motion/reflection/stripes.json) the peak measured 2.373 pt. The replay now checks mean error below 0.31 pt, mean error in the outer 2 pt below 0.8 pt and peak error below 3 pt.
+
+The [Linux software Vulkan run](../evidence/linux/calibration/group-reflection/regions/summary.json) matched all 372 offscreen comparisons, including 36 with custom finishes. The Mac used an Apple paravirtual GPU. Neither run measures presentation on physical hardware.
+
+### Color through overlapping toolbars
+
+When the front toolbar sampled the glass behind it, warm highlights on a launch tower faded toward gray. The SwiftUI overlap retained more of the bright colors in Aqua and more of the dark colors in Dark Aqua. Increasing blur alone made the light result worse.
+
+The [Metal](../patches/gpui-0.2.2-glass-group-color.patch) and [portable](../shaders/glass.wgsl) shaders measure how brightness and color vary together across the nine existing blur samples. This lets the glass favor the brighter or darker colors of the backdrop without another texture read. The adjustment fades on vivid fields and where opposing colors meet. It is limited to 0.08 per channel. The interior also filters detail over at least one logical point. Both adjustments start 2 pt inside a Regular group and reach full strength at 3 pt. The outer rim of the isolated toolbar and all 966 standalone button samples stayed pixel-identical.
+
+We compared the [previous](../evidence/macos/metal-motion/reflection/layers.json) and [revised](../evidence/macos/metal-motion/color/layers.json) Metal renders against the same SwiftUI captures at 0, 32 and 64 pt. Each entry is mean absolute RGB error out of 255 inside the overlap, averaged over both paint orders. The green foreground square is excluded. The photos informed the tuning.
+
+| Background | Light before → after | Dark before → after |
+| --- | ---: | ---: |
+| Coffee | 5.776 → 5.710 | 6.298 → 6.215 |
+| Cat | 4.797 → 4.783 | 5.304 → 5.328 |
+| Launch | 13.810 → 9.568 | 11.747 → 8.003 |
+| All three | 8.128 → 6.687 | 7.783 → 6.516 |
+
+Launch improved at each position in both orders. On that photo the error in the *difference* between paint orders rose from 11.213 to 11.388 in light mode and 6.910 to 6.993 in dark mode. Across all three photos it fell from 9.318 to 9.245 and 6.890 to 6.771. On the [moving single toolbar](../evidence/macos/metal-motion/color/toolbar.json), face motion error over the coffee photo fell from 2.956 to 2.783 and 3.573 to 3.384. Text motion error rose from 2.395 to 2.403 and 3.343 to 3.348. The [peak stripe error](../evidence/macos/metal-motion/color/stripes.json) held at 2.373 pt.
+
+#### Both paint orders in motion
+
+The [Mac replay](https://github.com/cloakyard/glassloom/actions/runs/49081974746) used GPUI’s glass and solid quad shaders in a single Metal command buffer per view. Each scene moved by 2 pt per step through 33 positions. The gap inside each toolbar went from 8 pt to −8 pt, then to 32 pt and back to 8 pt. We rendered the launch tower, Camera and raster text in both appearances. At each position we drew the two isolated groups and both orders, with and without shadows.
+
+On the return trip we read each group back separately and painted its symbols on the CPU before drawing the next. All 1,584 views matched exactly. The [stored crossings](../evidence/macos/metal-motion/color/travel.json) show a mean change of 0.028–0.038 inside the overlap when enabling shadows. The largest change was seven channel levels over light text. The shadow remains opt-in. These are offscreen samples on an Apple paravirtual GPU. Only the three fixed photo positions have corresponding SwiftUI captures.
+
+The [portable replay](../scripts/check_wgsl.py) checks the 792 stacked views per shader against Metal, including the return-tested symbols and shadow settings. On [Mesa software Vulkan](../evidence/linux/calibration/group-color/travel.txt) the largest mean pixel errors in any one view were 2.151 at the crossing and 2.584 inside the overlap for both WGSL and translated HLSL. The separate [Linux GPUI run](../evidence/linux/calibration/group-color/regions/summary.json) matched all 372 comparisons of rendering paths. Physical hardware and a matched display recording of the moving stack remain open.
+
+### Diffusion at the group edge
+
+The [shared profile](integration.md#measure-group-refraction) can soften fine detail on the inward ray and spread the reflected color up to 2 pt inside the silhouette. The shader compares the broad reflected and refracted colors. It suppresses the spread where opposing hues meet and keeps a narrower highlight over neutral text. The setting requires refraction and leaves standalone buttons alone.
+
+We compared `group.edge.diffusion=0` and `1` in the [2× Metal replay](https://github.com/cloakyard/glassloom/actions/runs/49471606712) on an Apple Paravirtual device. The default matched the previous Metal readbacks pixel for pixel. The [results](../evidence/macos/metal-motion/diffusion/results.json) use mean absolute sRGB error out of 255 against SwiftUI. The change columns compare the RGB differences between consecutive presented steps. We exclude gaps in the reference recording. These scenes informed the tuning.
+
+| Moving backdrop | Adjacent pairs | Outer rim | Rim change | Upper highlight | Highlight change |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Light text | 126 | 8.256 → 8.181 | 2.963 → 2.894 | 4.668 → 4.666 | 3.294 → 3.183 |
+| Light photo | 124 | 9.349 → 8.759 | 3.143 → 2.958 | 11.103 → 9.892 | 3.475 → 3.166 |
+| Dark text | 122 | 6.715 → 5.718 | 3.837 → 3.664 | 9.022 → 7.241 | 5.585 → 5.232 |
+| Dark photo | 128 | 8.245 → 8.062 | 3.122 → 3.000 | 10.584 → 9.972 | 4.316 → 4.072 |
+
+The measured face and exterior shadow stayed identical. The [portable replays](../evidence/linux/calibration/README.md#group-edge-diffusion) agreed on the direction of both rim measurements. Light text highlights barely changed. On the separate horizontal and vertical stripe patterns the mean displacement error fell in both appearances, while the worst individual error grew from 2.373 to 2.408 pt.
+
+For the three stacked photos above, mean error in the difference between paint orders rose from 9.245 to 9.403 in light mode and fell from 6.771 to 6.559 in dark mode. Average overlap error moved from 6.687 to 6.711 and 6.516 to 6.496 respectively. Diffusion stays opt-in. A new moving stack on a physical Mac would test whether this tradeoff persists on unseen content and a real display.
 
 ### Brick redraw order on the display
 
@@ -1794,7 +2585,7 @@ The host calls `GlassButton::prepare_removal` before it removes a tracked button
 
 **Linux.** X11/Openbox and Wayland/Sway at 1× and 2× in both appearances passed all 184 interaction checkpoints on ARM64 llvmpipe. Tab reached the target, and the example’s D, R and E keys changed availability. The verifier checked the label, ring, AT-SPI focus, button count, click action and callback counter. The Wayland cursor can appear in screenshots, so we moved it off the label after each click and sampled the backdrop above it.
 
-AT-SPI dropped the click action while Route was disabled, yet its enabled flag stayed set at all 48 disabled checkpoints. This persisted with the AT-SPI client cache disabled. The reports list that discrepancy separately. Physical GPUs, screen readers and Windows still need validation. [Linux light](../evidence/interaction/button/recovery/linux/light/results.json) · [Linux dark](../evidence/interaction/button/recovery/linux/dark/results.json)
+AT-SPI dropped the click action while Route was disabled, yet its enabled flag stayed set at all 48 disabled checkpoints. This persisted with the AT-SPI client cache disabled. The [updated adapter](#linux-accessibility-cache-and-disabled-controls) cleared the flag at all 48 checkpoints. Physical GPUs, screen readers and Windows still need validation. [Linux light](../evidence/interaction/button/recovery/linux/light/results.json) · [Linux dark](../evidence/interaction/button/recovery/linux/dark/results.json)
 
 ### Focus after removing several buttons
 
@@ -1866,6 +2657,23 @@ All 96 drags reached the endpoint by the second readback, nominally at 60 ms, an
 A later standalone consumer replay on dark X11 at 2× showed a 130 pt thumb center in the first 32–73 ms capture after a drag to 105 pt. On the return to 205 pt, two captures showed 180 and 192.5 pt before the third reached 205 pt. The final released thumb stayed at 205 pt. This consumer used the ordinary slider without a frame tag. [Retained frames and readback intervals](../evidence/interaction/slider/linux/late-consumer/dark/x11-2/motion.json)
 
 The same standalone check also caught a late rightward move on light X11 at 1×. The first readback spanned 60–116 ms after the last command and showed 192.5 pt. The next showed 205 pt and release retained 205 pt. The repeat passed on both compositors. [Light 1× frames and intervals](../evidence/interaction/slider/linux/late-consumer/light/x11-1/motion.json)
+
+#### Wayland slider presentation
+
+A screenshot can show an older thumb position even after GPUI has painted the endpoint. In a new 2× light run, the seventh drag published 20% at 1.525 ms and painted tag 344 at 5.092 ms after the final pointer command. The screenshot ran from 5.80 to 31.56 ms and contained tag 343 at 117.5 pt. Sway reported the target presentation at 35.812 ms and the application received that report at 48.723 ms. The next capture showed the correct 105 pt center. The first capture ended **4.25 ms before presentation**. The [earlier delayed frame](../evidence/linux/calibration/README.md#matching-a-screenshot-to-a-paint) has no presentation timestamp, so its cause remains open.
+
+Each schedule ran eight drags per appearance on headless Sway and software Vulkan with two CPU cores. We used the locked Linux examples in an offline container and pinned the capture sessions to CPUs 0 and 1. All 64 accepted drags reached the endpoint by the second readback and showed stretch and recoil. The [first immediate light run](../evidence/interaction/slider/presentation/early-light-interrupted.json) had a 65.68 ms gap between input commands. We repeated the run with the same settings and kept the limit below 60 ms.
+
+| First screenshot starts | First screenshot at target | Median time to presentation | Longest time to presentation |
+| --- | ---: | ---: | ---: |
+| At nominal 32 ms | 15 / 16 | 27.840 ms | 65.236 ms |
+| Immediately after the final command | 1 / 16 | 27.056 ms | 40.247 ms |
+| After observing the target CPU paint | 15 / 16 | 31.076 ms | 64.541 ms |
+| After receiving target presentation feedback | 16 / 16 | 18.541 ms | 31.209 ms |
+
+Times start at the final pointer command. In the 32 ms schedule the miss spanned 32.27–70.58 ms and overlapped presentation at 65.236 ms. The exact pixel sampling time is unknown. Waiting for feedback moves the screenshot later. These separate runs cannot establish a rendering speedup.
+
+The [probe](../ports/linux/renderer/glass_presentation.rs) requests Wayland presentation feedback for the marked window before each draw. A redraw can reuse a paint tag, so a separate serial identifies each request. The draw timestamps bracket the renderer call. Of 3,690 requests, Sway reported 3,674 presentations and 16 discards. The median delay from target paint to presentation was 15.05 ms, followed by a median 12.06 ms to receive feedback. The virtual output reported no hardware timing or vertical sync flags. Repeat on a physical display before changing redraw policy. [Recordings and timings](../evidence/interaction/slider/presentation/summary.json) · [Generate the interactive viewer](integration.md#linux-renderer-studies) · [Verifier](../scripts/verify-slider-presentation.py)
 
 #### Slider lift, recoil and release
 
@@ -2022,6 +2830,12 @@ Both Mac apps changed from AXProgressIndicator to read-only AXBusyIndicator with
 
 The Linux [light](../evidence/interaction/activity/linux/light/results.json) and [dark](../evidence/interaction/activity/linux/dark/results.json) runs used llvmpipe on X11 and Wayland at 1× and 2×. Each run checked three pictures per state. Waiting, resume and restart changed both controls. The reduced and numeric pictures stayed identical within each state. A persistent AT-SPI client originally retained the Value interface after the application removed it. Giving the waiting node a distinct identity made the persistent client and a fresh connection agree on the indeterminate state, absence of Value and restored fractions. The Linux samples establish changes and pauses, with no estimate of cycle length or hardware pacing.
 
+#### Linux desktop motion
+
+The [portal replay](../evidence/interaction/menu/appearance/README.md#reduced-motion) starts the waiting bar and spinner with desktop animations disabled, then changes the desktop setting while the application is idle. It also sets and clears the GPUI app request and each control’s local override. On X11 and Wayland at 1× and 2× in light and dark, both controls matched the earlier static poses in 48 states and moved in 24. AT-SPI kept the progress bars indeterminate and the gauges at 50%. With the app request active, enabling animations on the desktop produced no extra view render between samples.
+
+The [renderer patch](../patches/zed-linux-system-motion.patch) reads the GTK animation preference through the XDG Settings portal. Other portal providers may omit this setting. The app and control requests work independently. The [drag study](#linux-desktop-contrast) checks switch and slider reversals. Reducing motion clears pending slider travel and recoil without ending the drag. New pointer travel can stretch the thumb again once motion resumes.
+
 ### Timed progress
 
 The [SwiftUI timer](https://developer.apple.com/documentation/swiftui/progressview/init%28timerinterval%3Acountsdown%3A%29) defaults to counting down. The [reference](../reference/interaction/IndicatorsReference.swift) hides the text labels so the test isolates the track and circular style. The [replay](../reference/interaction/ActivityReplay.swift) starts at 25%, fills over two seconds, counts down over a fresh two seconds and interrupts a third interval with a fixed 50% reading. It checks that value again after the old deadline. The Mac capture runs with the window either active or inactive and checks that state at each external accessibility read. A focus change fails the run.
@@ -2052,7 +2866,7 @@ The [SwiftUI Stepper](https://developer.apple.com/documentation/swiftui/stepper)
 
 The [recorded runs](../evidence/interaction/stepper/results.json) matched values and callback counts at all 14 checkpoints in both appearances. A press changed the value before release. A hold repeated up to the bound. Dragging out after pressing Down kept the change from 10 to 8 without another callback. Times reflect observed value changes sampled about every 8 ms. Each median covers three intervals in one hold. Error is the mean absolute difference across the crop’s RGB channels.
 
-An external macOS client found Quantity as an AXIncrementor and changed 10 → 12 → 10. In both apps the client then followed the parent’s increment and decrement links to two 20 × 12 pt AXButton children. It checked their arrow subroles, positions and order, then pressed them to reproduce 10 → 12 → 10. The [light](../evidence/interaction/stepper/linux/light/results.json) and [dark](../evidence/interaction/stepper/linux/dark/results.json) Linux runs exercised an AT-SPI spin button, value snapping, Tab focus, arrow keys, Home, End, pointer repeat and drag cancellation on X11 and Wayland at 1× and 2× with llvmpipe. Spoken announcements, Mac keyboard behavior, Windows, hardware Vulkan and the optional live glass background remain unverified.
+An external macOS client found Quantity as an AXIncrementor and changed 10 → 12 → 10. In both apps the client then followed the parent’s increment and decrement links to two 20 × 12 pt AXButton children. It checked their arrow subroles, positions and order, then pressed them to reproduce 10 → 12 → 10. The [light](../evidence/interaction/stepper/linux/light/results.json) and [dark](../evidence/interaction/stepper/linux/dark/results.json) Linux runs exercised an AT-SPI spin button, value snapping, Tab focus, arrow keys, Home, End, pointer repeat and drag cancellation on X11 and Wayland at 1× and 2× with llvmpipe. The [Windows replay](#windows-layout-and-range-controls) uses UI Automation. Spoken announcements, Mac keyboard behavior, hardware Vulkan and the optional live glass background remain unverified.
 
 ### Desktop checkbox
 
@@ -2334,6 +3148,104 @@ On macOS 27.2.1, [two dark drag recordings](../evidence/interaction/switch/drag-
 
 Run `./scripts/compare-linux --switch --first-press` in both appearances with `--startup`, `--immediate`, `--submit`, `--startup-turn` and no extra flag. Regrade the 40 windows and eight earlier stress cases with `python3 scripts/verify-switch-lift.py evidence/interaction/switch/lens --specialized --check-recorded`. Add `--video` for the [light](../evidence/interaction/switch/lens/light.mp4) and [dark](../evidence/interaction/switch/lens/dark.mp4) quarter-speed clips. These pair the archived SwiftUI press with the earlier and current 2× X11 runs after mapping.
 
+### Commands in Field Notes
+
+The [example](../crates/glassloom/examples/notebook/scene.rs) routes one set of typed actions through the focused GPUI window. Pin Note enables Archive Copy. Mark Draft is inserted after an empty New group and Save Snapshot replaces Print. Removing the pin button leaves its menu and key equivalent active. The preview starts 132 pt down, moves to 80 pt with the toolbar hidden and to 172 pt during customization.
+
+[Recordings and checks](../evidence/interaction/notebook/README.md) cover 46 shared states in eight Linux, two Mac and two Windows configurations. Each Mac run adds 15 AppKit steps. Together they give 582 runtime frames. All Linux accessibility traces show Cut targeting Title, Undo restoring its selection, and Paste replacing Location. Focus moves to Glass strength when the inspector opens and returns to Title on close. Windows checks use the visible result and window observations. The example uses a private clipboard, one window and a single keyboard layout. On macOS 26.7.3, AppKit appended AutoFill, Dictation and Emoji services to Edit. The replay checks all twelve application key equivalents with their modifiers and validates menu availability before each invocation. Paste disappeared from the enabled commands while the inspector slider held focus and returned with editor focus. The 1× Mac used Reduce Transparency and Reduce Motion. Spoken feedback and hardware rendering with transparency remain open.
+
+In the [strength sweep](../evidence/interaction/notebook/README.md#shared-glass-strength), all eight Linux configurations reproduced the complete Clear image exactly after a trip to Frosted and back. At 1× on light Wayland, switching from Clear to Frosted changed 10,143 square points of the menu region, 1,724 of Pin Note and 1,468 of Details. The sidebar and inspector buttons also responded. The note and both text fields stayed identical with the same menu state. These measurements cover software Vulkan.
+
+The [SwiftUI comparison](../evidence/interaction/notebook/README.md#swiftui-comparison) matches 12 keyboard equivalents, including modifiers. SwiftUI offered Show Inspector a second time and kept the inspector open. It allowed toolbar customization while hidden. Glassloom toggled the inspector closed and disabled customization. Verify these differences with physical input and a second keyboard layout before changing defaults.
+
+### Writing Desk windows
+
+A [37-step study](../evidence/interaction/studio/README.md) follows two editors, a shared utility and two application alerts in the [Writing Desk example](../crates/glassloom/examples/studio/scene.rs). Eight runs cover 296 frames. The verifier checks window identity and foreground counts, compares rendered titles independently of the selection, and measures the Tools slider and both alert outcomes. All 222 Linux AT-SPI snapshots have one focused control. The first draft retains its unsaved cut while the second saves a new title. Reopening the second keeps the saved title and resets its edit history.
+
+On Wayland, requesting activation after closing the source window lost the input serial. Sending the request while that surface is live restored automatic return to the desk under Sway's focus policy at 1× and 2×. Under the default policy, the compositor marked four destinations urgent per run and the harness granted focus. X11 needed no assistance. Mac and Windows each ran at 1×. The Mac host reduced transparency. File-backed saves, cross-app stacking, physical title-bar dismissal, spoken feedback and comparisons against native document scenes remain open.
+
+### Standard material thicknesses
+
+The [material chart](../evidence/interaction/material/README.md) compares Ultra thin through Ultra thick over a shared backdrop. The [SwiftUI reference](../evidence/interaction/material/swiftui/light-normal.png) ran with Reduce Transparency enabled. Each row has a background, a primary foreground and a secondary foreground. Across two appearances all 30 solid swatches matched exactly on [Mac](../evidence/interaction/material/mac/results.json), [Windows](../evidence/interaction/material/windows/results.json) and [Linux](../evidence/interaction/material/linux/results.json). The samples avoid antialiased text and curved edges.
+
+A thicker material initially let repeating stripes reappear. At 2× the requested sample spacing exceeded the last available mip level. Half-step samples with separable binomial weights now reduce light stripe contrast from 59 through 23, 12 and 5 to 0 on both Linux displays. The corresponding Windows values at 96 DPI are 59, 23, 9, 1 and 0. Swapping the background color still changes every translucent row. Resetting the profile restores every pixel.
+
+The Glassloom chart selects appearance locally and the Mac stays solid throughout the run. A live SwiftUI reference with Reduce Transparency off is still needed to calibrate the translucent presets and foreground vibrancy.
+
+### Desktop controls in Lightbox
+
+The [Lightbox study](../evidence/interaction/lightbox/README.md) follows a scanner, a tablet, an offline interval and a camera through 39 steps. The host supplies sample images and registers handlers for the actions each source supports. With the scanner active, Down skips Take Photo and selects Scan Document. With no device connected it leaves focus on Capture. The Linux accessibility recordings confirm that all three items remain visible and disabled.
+
+Moving Sidebar to the right preserved its action. Removing it left the scan visible. Replacing it with Clear and clicking the replacement removed the scan on all six runs. The panel uses the same glass popover as other views with its content backing set to 0.72. On Linux both calls from a private status watcher opened the panel. Tab cycled between the two buttons, and dismissal returned focus to Capture.
+
+The Mac and Windows runs registered native status items and activated the controller from the window. Physical clicks in the status area, a detached panel, live device transfer and comparisons with native toolbar behavior still need testing. The Mac ran with Reduce Transparency and Reduce Motion enabled.
+
+### Sharing in Postcard
+
+The [Postcard study](../evidence/interaction/postcard/README.md) uses two payloads across four preview styles. A landscape fills a 68 pt square when both image and icon are available. Removing the image leaves a 40 pt icon. With no custom preview, the row uses a text or URL marker and shows the actual value. The same text and URL each survived six clipboard round trips, including the bullet, ampersand, query parameters and fragment.
+
+The 29 steps on each host include keyboard traversal in both directions, Escape, a click outside the sheet and a failed choice followed by a retry. On Linux, AT-SPI reported the Share button again after every completion. The recordings use a test destination for deterministic outcomes. A separate private D-Bus test checks the Linux portal request. We still need native picker recordings, installed service tests and a SwiftUI preview comparison.
+
+### Swipe actions and sheets in Dispatch
+
+The [Dispatch study](../evidence/interaction/dispatch/README.md) follows the same four messages through 63 states. Dragging across 484 pt arms Archive. Moving back until only 16 pt of red remains cancels the action. A vertical drag and a release outside the row also leave all four senders in place. A full swipe released inside removes the first message. [Linux accessibility observations](../evidence/interaction/dispatch/linux/results.json) place focus on the next message, A field guide to tide pools.
+
+The detail sheet opens at 176 pt. At 350 pt the list consumes the wheel until it returns to the top. The next upward scroll shrinks the sheet. On all six desktop runs the sheet follows a drag to 376 pt and settles at 350 pt. Escape during a drag from the 456 pt stop restores the original height. Closing the reader returns focus to Read full in the sheet, then closing the sheet returns focus to the surviving row.
+
+An early capture showed dark action labels on dark fills and visible sender names behind the sheet text. The action labels now use white ink. The shared glass surface can draw a neutral backing before sampling the backdrop. Dispatch uses the sheet default of 85% and leaves rows unbacked. Switching Frost on changes more than 72,000 square points of the sheet on every run. The [Mac](../evidence/interaction/dispatch/mac/results.json) had Reduce Transparency and Reduce Motion enabled. [Windows](../evidence/interaction/dispatch/windows/results.json) ran at 96 DPI. These desktop results leave native touch, dismissal thresholds, animation timing and spoken feedback open.
+
+### Adaptive tabs in Atlas
+
+The [Atlas study](../evidence/interaction/atlas/README.md) keeps a journal open while a route, weather forecast and tide chart share the same tab bar. The host reduces the bar from 106 pt to 44 pt. That gives the 316 pt wide chart a 344 pt tall slot in place of a 282 pt slot. With overlay enabled the detail moves from a side edge to the bottom. With overlay off it sits in a separate row. A wider slot restores the columns.
+
+The [Linux recordings](../evidence/interaction/atlas/linux/results.json) check focus, selection and saved order as well as pixels on X11 and Wayland at both scales. After hiding the selected section, Notes takes the visible selection. Restoring Forecast brings back Tides. The inline and expanded buttons advance the same stop. Replacing the fixed bar dimensions with public metrics left all 212 Linux frames unchanged at their default values. The [Windows recording](../evidence/interaction/atlas/windows/results.json) follows the same 53 steps at 96 DPI.
+
+The journal keeps its two-line selection while the tab bar changes. At the end of the note, switching between the padded and desktop layouts preserves UTF-16 range 298–306. Undo removes both typed letters together, then removes the inserted paragraph break. The [integration guide](integration.md#group-tabs-and-arrange-panes) describes which state stays in the host.
+
+On the [same Mac as the SwiftUI reference](../evidence/interaction/atlas/mac/results.json), the desktop metrics preset matches all eight text and selection outcomes. The top of the title highlight moved from 8 pt in the padded editor to 0 pt. Height fell from 20 to 17 pt. Both now match SwiftUI. The changed area starts 1 pt farther right and ends at the same right edge. The first three lines of dark text start at x = 6 pt in both captures, so reducing the inset another point would move the letters out of alignment. Reduce Transparency and Reduce Motion were on. Native comparison of the tab bar and arrangement remains open.
+
+### Editing in Quill
+
+The [Quill study](../evidence/interaction/quill/README.md) follows 67 changes to one note, including a mixed selection, an emoji deletion, wrapping, replacement of three matches and a return to the original document. Changing the outline or glass strength keeps the selection. The note and both search fields use the same surface implementation.
+
+The first X11 run reported Bold and Italic in the toolbar without changing any letters. Resolving the default font family before choosing a variant changed 638 and 1,160 pixels respectively in the first two lines at 1×. The [X11 and Wayland checks](../evidence/interaction/quill/linux/results.json) also compare the full text, selection and focus against AT-SPI. The last Blue match occupies UTF-16 units 253–257 and Unicode scalar positions 252–256 because the wave emoji precedes it.
+
+The [Mac recording](../evidence/interaction/quill/mac/results.json) matched SwiftUI’s text and selection across eight edits. Both editors occupied 592 × 216 pt. The title selection changed a 66 × 17 pt rectangle at (4, 0) in SwiftUI and a 65 × 20 pt rectangle at (11, 8) in Glassloom. The inset and row height still differ. The Mac had Reduce Transparency and Reduce Motion on.
+
+The long paragraph wraps at UTF-16 offset 147 on Mac and Linux and 154 on [Windows](../evidence/interaction/quill/windows/results.json). Both positions are valid. At the end of a wrapped row the right arrow moves the caret to the start of the next row without skipping a character. Live composition, bidirectional selections and assistive navigation across wrapped rows remain open.
+
+### Calendar selection in Almanac
+
+The [Almanac study](../evidence/interaction/almanac/README.md) follows one arrival and a set of sessions through leap day. Changing months moves focus without committing a selection. A restricted range, reversed columns and a switch to a smaller layout exercise the same two picker instances. The Help popover and title menu use the same strength setting as the calendars.
+
+The [Mac comparison](../evidence/interaction/almanac/mac/results.json) placed SwiftUI and Glassloom in matching 308 × 328 pt slots. SwiftUI centered a much smaller calendar inside the slot. The Desktop layout follows its 18 pt week spacing. Across six selections the measured centers differed by at most 0.38 pt horizontally and 0.17 pt vertically. SwiftUI painted a gray selection and Glassloom used a blue accent. The 1× Mac had Reduce Motion and Reduce Transparency enabled.
+
+[Windows](../evidence/interaction/almanac/windows/results.json) ran at 96 DPI. [X11 and Wayland](../evidence/interaction/almanac/linux/results.json) ran at 1× and 2×. All six runs checked 60 visible states. The 240 Linux accessibility trees also track focus and the named days, including disabled dates. Native input behavior, speech, multiple selection on iOS and other calendar systems remain open.
+
+In a separate [Wayland](../evidence/interaction/splits/linux/wayland-touch.json) and [X11](../evidence/interaction/splits/linux/x11-touch.json) replay, the large date picker paged twice from January 31. The host received its first change only after Enter confirmed March 31. A reversed swipe, a second finger and changing layout direction mid-swipe left March in place. The next leftward swipe in the mirrored grid moved focus back to February 29. Escape cancelled a subsequent swipe.
+
+The compact multi-date picker excluded February 29. A 40 pt swipe and Enter added February 28 alongside January 3. Losing focus before release cancelled the return swipe. A tap on February 14 then added that date without replacing either selection. The parent received a vertical scroll over the large calendar and a horizontal scroll after month swiping was disabled. The same six Linux runs also checked taps in the margins of the Desktop, Large and Touch cells. A mouse click outside the 30 pt face left the date alone. A tap at the same position selected February 14. A six-point drift between compact cells had previously toggled a neighbor because the release position was used for both hit tests. The press now uses the original contact position. The same drift left the selection unchanged.
+
+The [calendar example](../crates/glassloom/examples/calendar.rs) has a 44 pt grid for arrivals and a compact grid for sessions. The [AppKit replay](../evidence/interaction/touch/macos/touch.json) checks focus, availability and selection for the visible month after each of 56 samples. The cursor reached February 29 and then March 31. The first tap on February 13 changed the arrival. A compact tap then added February 13 alongside January 3. Paging away and back preserved the set until another tap removed February 13. All three callbacks came from releases. The [Win32 run](https://github.com/cloakyard/glassloom/actions/runs/49790116427) produced the same three changes. Its [21 UI Automation snapshots](../evidence/interaction/touch/windows/calendar/calendar.json) show February 14 disabled in both grids and February 29 disabled only for sessions. These checks use simulated contacts and leave native touchscreen accuracy open.
+
+### Daybreak playback
+
+In the [Daybreak study](../evidence/interaction/daybreak/README.md), five paused positions move a mesh vertex and a sun on the same clock. At noon, Back starts a new track at the displayed position. Two steps return through the same middle frame to dawn. The recorder also checks a timed pause, resume, the final redraw and a reduced-motion jump.
+
+The first Linux replay found a strip along the right edge. Returning to the same coordinates changed 304 pixels at 1× and 1,824 at 2×. Of those, 304 and 1,216 respectively changed by more than 12 levels in at least one channel. The scaled sprite was sampling an adjacent atlas entry. Replicating one texel around the mesh and clipping it to the requested bounds removed the difference. All four Linux runs returned to identical sky pixels. The test includes both vertical edges. At five positions, the exposed mesh on Mac, Windows and the four Linux configurations differed from X11 at 1× by at most one channel level out of 255.
+
+The [SwiftUI comparison](../evidence/interaction/daybreak/mac/results.json) used the same Mac at 1× with Reduce Motion and Reduce Transparency. All five disk centers matched. The mean of the largest channel difference per exposed sky pixel ranged from 1.09 to 1.82 out of 255. The 95th percentile reached 7 at noon. A strip inside the label differed by 6.00 to 6.48 on average. Repeat with transparency enabled before calibrating the optical pass.
+
+An image refresh retains the coastline while waiting, after cancellation and after a decoding error. A successful request replaces the coast with peaks. The next request is superseded and its original deadline passes without replacing the peaks. The pointer then travels past the refresh threshold and retreats before release. Only the second pull completes. The comparison measures the progress bar separately from the landscape below the pointer.
+
+At both strength endpoints the same setting feeds the label and all 16 buttons. On Linux and Windows, at least 1,080 of 1,612 square points changed in every ordinary button region, including disabled Cancel. The prominent Reduce button kept its blue accent and changed by at most one channel level. Clear and Frost changed selection. None of the backdrop pixels to the right of the label changed.
+
+### File operations in Folio
+
+The [Folio example](../crates/glassloom/examples/folio/scene.rs) uses the same launch controls and file operations for its sample picker and native dialogs. In [six recordings](../evidence/interaction/folio/README.md), the same 40 actions produced the same files on Mac, Windows, X11 and Wayland. Repeating the export left the first file unchanged. Renaming Plan to 2 and moving it to Archive preserved the bytes. A mixed selection left Recents untouched. Forgetting River removed only the shortcut. Pasting Ridge into a new draft and exporting the clipping reproduced its contents.
+
+The Linux runs include 160 AT-SPI snapshots. In a separate X11 run the GTK portal cancelled all three requests, then completed each kind of operation. The Mac uses Reduce Transparency. These recordings leave native Mac and Windows panel behavior, provider access, persistence across launches and SwiftUI comparisons open.
+
 ### Desktop glass menu
 
 The [SwiftUI reference](../reference/interaction/MenuReference.swift) uses a four-command `Menu` with button menu style and glass button style. It sits over a solid teal background in a 360 × 340 pt window. The trigger draws like a compact rounded rectangle. Opening it darkens the trigger in Aqua and brightens it in Dark Aqua. A separate native popup appears below it. GPUI draws the [same menu](../crates/glassloom/src/menu.rs) in a deferred layer within the app window.
@@ -2343,7 +3255,7 @@ The [shared replay](../reference/interaction/MenuReplay.swift) posts local event
 - Down selected Depth contours and skipped the disabled Currents row on the next press. It crossed the divider to Reset view and stopped there. Up returned to Soundings. Return and a subsequent pointer click each invoked Soundings once.
 - Hovering or clicking Currents left the menu open with no highlight or action. Escape and an outside click dismissed it. Space reopened it and the next keyboard selection invoked Depth contours once.
 - Pressing Depth contours in the open menu, dragging to Reset view and releasing invoked only Reset view. Dragging out cleared the highlight. Releasing outside left the menu open until Escape. The command count stayed at four.
-- A separate exploratory drag starting on the trigger highlighted a command in SwiftUI but the synthetic release did not reliably invoke it. The recorded row-to-row result applies to an already open menu. Physical pointer tracking from the trigger, touch, animated presentation, submenus, VoiceOver and Windows remain unverified.
+- A separate exploratory drag starting on the trigger highlighted a command in SwiftUI but the synthetic release did not reliably invoke it. The recorded row-to-row result applies to an already open menu. This study leaves physical pointer tracking from the trigger, direct touch, animated presentation and VoiceOver open. Separate studies below cover submenus and Windows.
 
 [Light comparison](../evidence/interaction/menu/light.png) · [Dark comparison](../evidence/interaction/menu/dark.png) · [Measurements](../evidence/interaction/menu/results.json)
 
@@ -2355,7 +3267,113 @@ The [shared replay](../reference/interaction/MenuReplay.swift) posts local event
 
 The [verifier](../scripts/verify-menu.py) checks the focus receipt and a ring pixel, measures the highlight at each stop and compares the same 126 × 117 pt panel crop at the native origin. It includes glyphs, dividers and the rim. The three enabled rows had matching centers at 122, 170 and 205 pt from the window top. The light panel is less saturated than SwiftUI’s, and the rim and shadow still differ. These measurements cover Regular on a single backdrop.
 
-Linux runs used the [example](../crates/glassloom/examples/menu.rs) with software Vulkan. X11 and Wayland produced identical pixels at each scale in [light](../evidence/interaction/menu/linux/light/results.json) and [dark](../evidence/interaction/menu/linux/dark/results.json) at 1× and 2×. AT-SPI exposed all four menu items, opened the popup and invoked Soundings once. Currents had no click action. Although GPUI sets its disabled flag, the pinned AccessKit adapter still exports the AT-SPI enabled state. These checks cover accessible actions and settled pixels. They leave keyboard and pointer replay on Linux open.
+Linux runs used the [example](../crates/glassloom/examples/menu.rs) with software Vulkan. X11 and Wayland produced identical pixels at each scale in [light](../evidence/interaction/menu/linux/light/results.json) and [dark](../evidence/interaction/menu/linux/dark/results.json) at 1× and 2×. AT-SPI exposed all four menu items, opened the popup and invoked Soundings once. Currents had no click action. The original adapter exported Currents as enabled. The [new Linux replay](#linux-accessibility-cache-and-disabled-controls) confirmed that the adapter now clears both availability flags. These checks cover accessible actions and settled pixels. They leave keyboard and pointer replay on Linux open.
+
+#### Touch in desktop menus
+
+The [AppKit run](../evidence/interaction/touch/macos/touch.json) sent simulated direct contacts to the public Layers example and inspected its accessibility peers after each of 26 steps. The [Windows driver](https://github.com/cloakyard/glassloom/actions/runs/49786464803) injected the same sequence with Win32 and inspected UI Automation after each completed gesture. The [12 observations](../evidence/interaction/touch/windows/menu/observations.json) produced five distinct images. The disabled row, separator, cancellation and drag all left the open menu pixel-identical to the first opening. Both reported 44 pt command rows and a disabled Currents item. Pressing the separator, dragging from Depth contours to Soundings, cancelling a press and adding a second finger left the menu open. Only the two deliberate taps invoked callbacks, first Soundings and then Depth contours.
+
+The [Wayland](../evidence/interaction/menu/linux/wayland-touch.json) and [X11](../evidence/interaction/menu/linux/x11-touch.json) runs used simulated contacts in focused GPUI windows. A 40-row root panel included a disabled command, a branch and a separator. The test checked commands after each interaction and compared the final callback order at 1× and 2× on both backends and at 1.25× and 1.5× on X11.
+
+All six runs reported `[0, 1, 3, 99, 2, 39]`. The first three callbacks came from the first touch-sized row, a submenu and the fourth row after a 132 pt scroll. The enclosing view received no scroll events. One outside tap dismissed the menu and only the next reached the outside button. After Escape during a held contact, a fresh tap reached the button underneath (99). Reopening by mouse restored the compact submenu (2). End during a held touch followed by Return chose the last command (39) once.
+
+The test also interrupted a press with another finger, replaced a label during a hold, crossed a row boundary within the movement threshold and reversed a horizontal drag. None invoked a command. These observations cover event routing and layout in the preview. Physical touch accuracy and comparison with a native touch menu remain open.
+
+#### Nested menu commands
+
+The [three-level example](../crates/glassloom/examples/menu.rs) opens Style and then Weight from Layers. The [menu model](../crates/glassloom/src/menu/model.rs) keeps one open path and a keyboard owner. A preview can extend one level below that owner. Each [panel](../crates/glassloom/src/menu/panel.rs) has its own scroll position and draws through the same calibrated menu lens. A sibling replaces only the levels below the shared parent. Escape returns to the opening command. A leaf closes the whole menu before running its callback.
+
+The [Linux replay](../evidence/interaction/menu/tree/README.md) passed 160 checkpoints across light and dark X11 and Wayland windows at 1× and 2×. The trigger sits near the right edge in the 2× fixture, forcing both panels to open to its left. All eight windows used one ordinary glass pipeline. Holding the trigger, dragging through Style and Weight and releasing over Fine invoked Fine once. Keyboard navigation, prefix search, Return and accessibility clicks used the same commands.
+
+A pointer moving from Style to Weight can briefly cross Unavailable. In the first X11 replay, that single event closed Style, leaving Weight unreachable. The [pointer handler](../crates/glassloom/src/menu/aim.rs) projects a triangle from the last point on Style to the near edge of its child panel. Movement inside that region toward the child keeps the branch open. Resting on the sibling switches rows after 280 ms at most. This provisional interval starts at the first crossed row. Reversing direction, moving into the child, clicking or navigating with the keyboard supersedes the pending hover. The replay also stops on Soundings inside the same region and checks that Weight disappears.
+
+In the Linux accessibility tree, each deferred panel is separate. Attaching the shared focus handle to the panel that owns the keys lets GPUI report its selected command as the active descendant. The pinned AT-SPI adapter omits the expanded flag. The parent row also supplies a description identifying an expanded or collapsed submenu. The replay checks descriptions, focus, role, click availability and selection. It does not measure speech output.
+
+On Windows, the [first nested replay](https://github.com/cloakyard/glassloom/actions/runs/48996667783) stopped before capturing Style. The pinned AccessKit consumer 0.31.0 excludes nodes with an expanded flag from Invoke. The Windows adapter 0.29.2 lacks an ExpandCollapse provider. The menu now exposes branch state through FullDescription and retains Invoke. A local probe against the locked consumer reproduced the lost action in both states and confirmed that the description preserves it. The [Windows replay](../ports/windows/overlays.py) checks all commands and their Invoke availability before opening Style and at each subsequent level.
+
+The [original Windows comparison](../evidence/interaction/menu/tree/README.md#windows-ui-automation) passed seven checkpoints per appearance. In the first sample the image showed the closed trigger and the subsequent UI Automation query found the root menu. A second capture without input showed the panel. The saved frames distinguish a late first image from a menu that never opens. The three panel origins in the Weight state were (91, 105), (213, 153) and (303, 212) at 96 DPI. Return invoked Heavy once and restored focus to the Layers button.
+
+The [keyboard preview study](../evidence/interaction/menu/tree/previews/README.md) pairs SwiftUI with Glassloom on macOS 26.7.3 at 1× with Reduce Motion and Reduce Transparency on and Keyboard Navigation off. SwiftUI shows the child before the user presses Right. The parent keeps focus and turns gray only after entry. Reserving the arrow column across each panel and overlapping the outer 5 pt aligned all three active row widths at 147, 96 and 71 pt. A temporary popup focus handle lets the user navigate without putting a ring on the trigger. Over the same SwiftUI menu pixels, mean absolute RGB error fell from 45.74 to 14.66 in light mode and from 54.45 to 34.53 in dark mode. The opaque dark panel remains too light on teal.
+
+The [first paired test after those changes](../evidence/interaction/menu/tree/previews/macos/after/results.json) matched 13 of 14 checkpoints in each appearance. When typing “so”, the native menu highlighted Reset view. In an isolated comparison, Quartz-backed events highlighted Soundings. Using those events in both applications matched all [28 focus, action and geometry checks](../evidence/interaction/menu/tree/previews/macos/quartz/results.json). The desktop example also passed 176 checks on Linux and 14 on Windows. Repeat on a 2× Mac with transparency and Keyboard Navigation on. Repeated letters, unmatched prefixes, opening motion, spoken feedback and physical diagonal movement remain open.
+
+In a [later run](https://github.com/cloakyard/glassloom/actions/runs/49076098597) the first Down key produced a screenshot identical to the open menu in light mode. The recorder now retains each exact duplicate and waits 180 ms for another capture, up to twice, without sending another key. A persistent duplicate or an incorrect selection still fails the comparison. The [repeat](https://github.com/cloakyard/glassloom/actions/runs/49076859604) passed all 28 comparisons without retries. This check measures the settled result. It does not establish how long the highlight took to appear.
+
+#### Opaque menu colors
+
+On macOS 26.7.3 with Reduce Transparency, six backgrounds from black through white gave the same SwiftUI menu face in each appearance. Red, green and blue changed the face and edge independently. The [solid panel study](../evidence/interaction/menu/tones/README.md) uses those nine colors to set a neutral tone and a response to chroma. A host with a known uniform color supplies it to `GlassMenu::opaque_backdrop`. The shared renderer uses the current window profile for every panel without reading the backdrop.
+
+On six additional colors, mean absolute error over the full rounded panel fell from 12.266 to 5.496 in light mode and from 33.529 to 5.301 in dark mode, in 8-bit RGB values. The flat face came within one level per channel. Both runs matched the 28 keyboard and focus stops. That first comparison excluded the trigger and desktop shadow.
+
+The [second comparison](../evidence/interaction/menu/finish/README.md) measures both trigger states separately. A 19/255 blend at rest and 42/255 when open brought the mean fill error to 0.5 levels or less in each appearance on the same six validation colors. SwiftUI’s label lost contrast over some extreme colors. Glassloom chooses black or white from the relative luminance of the solid fill. It uses translucent ink only when the quantized result still reaches 4.5∶1. The whole-control measurement includes this deliberate difference, text rasterization and the arrow.
+
+Keeping a 13 pt radius and drawing a continuous outer curve reduced corner error from 6.995 to 5.729 in light mode and 6.954 to 6.008 in dark mode. Adding four RGB levels just inside the light rim reduced the straight inner edge error from 3.944 to 0.167. The dark inner edge stayed at 0.111.
+
+The [workbench](integration.md#try-the-calibration-workbench) places a live nested menu beside SwiftUI. A Linux replay changed both trigger blends, face tint, rim and radius, then restored the default rendering with the edits still loaded. Eight solid menu windows passed 22 interaction and AT-SPI checkpoints each without recorded glass worker or pipeline activity. These checks cover software Vulkan on X11 and Wayland and 1× macOS with reduced transparency. Native 2× edges, live refraction over textures, desktop shadow and physical GPU performance remain open.
+
+#### Textured menu backgrounds
+
+The [menu texture study](../evidence/interaction/menu/textures/README.md) compares the same crop of stripes, shifted stripes, coffee and raster text. SwiftUI and Glassloom record the bare host, an open tree and the result of Escape before changing the scene. A final return to the first pattern checks for stale content. A 7 pt shift gives a separate measure of whether the material responds to a moving pattern. This is a comparison of settled positions.
+
+At 1× with Reduce Transparency, SwiftUI transmitted no stripe movement through the flat face. Over coffee its light and dark faces still carried a warm tint. The sample now uses the mean encoded sRGB value of the source image inside the expected panel bounds. The trigger stays on teal. In the matched Mac replay, mean absolute color error in a clear strip of the coffee panel fell from 7.37 to 0.86 in light mode and 11.79 to 1.13 in dark mode. This is a host-provided hint for the solid material. The live path uses the renderer’s backdrop.
+
+On X11, 104 [paired workbench views](../evidence/interaction/menu/textures/workbench/results.json) check live glass at 1× and 2× in both appearances. The custom preview shares the menu’s renderer. It has a fixed width and no commands. Disabling frost and refraction separately changed the stripe pattern inside both panels while keeping the outer shadow unchanged. Reducing saturation to zero over the photograph changed the interactive panel by 33 to 36 RGB levels. Comparing defaults restored every pixel of the paired sample. Native measurements on a 2× Mac with transparency enabled remain open.
+
+#### First menu opening on Windows
+
+The [Windows build patch](../patches/gpui-0.2.2-windows-glass-bytecode.patch) compiles the vertex and pixel shader with the [same D3DCompile helper](../ports/windows/renderer/glass_shader.rs) used by the WARP tests. The opt-in renderer embeds the resulting DXBC in the application. Changing a window’s size still creates a new backdrop texture and device resources. The shader bytes survive resize. Builds targeting Windows from a different host cache the runtime compiler’s output in the process. The choice of compilation path leaves the shared glass calibration and 112-byte parameter buffer unchanged.
+
+In [eight paired trials](../evidence/interaction/menu/windows-startup/README.md) at 96 DPI, median input to first visible root fell from 619.4 to 95.1 ms. The 509.2 ms median spent preparing bytecode on the first draw fell to 3 µs. The median cost of creating device resources was 2.6 and 2.5 ms respectively. All paired panel crops matched, including the first visible readback and the resized view. Reopening improved in four of eight pairs.
+
+In the [UI Automation repeat](../evidence/interaction/menu/windows-startup/README.md#first-image-after-ui-automation-invoke), the first screenshot now matched the visible root in both appearances. All later screenshots were identical to their earlier counterparts.
+
+The first complete readback includes input delivery and time in PrintWindow. This measures the Windows Server software runner. Display presentation, physical GPUs and other DPI settings remain open.
+
+#### First menu opening on Linux
+
+A closed menu normally paints only its trigger. On software Vulkan the first activation used to compile the ordinary glass pipeline on demand. Visible, enabled glass triggers can now request a private 16 × 16 draw after the first presentation. The switch’s lifted lens has priority if both controls request preparation in the same frame. The renderer skips preparation when an existing pipeline can already draw the control.
+
+In the first experiment, four of twelve prepared X11 windows compiled the pipeline twice when input arrived before the worker finished. The worker and the first real draw now share a single pipeline slot for the same texture format. The renderer takes a finished target if available. An early draw can still wait on compilation of that pipeline, but it can proceed without receiving the worker’s target. All 24 prepared windows built the pipeline once, including two late handoffs.
+
+The [paired capture report](../evidence/interaction/menu/first-open/README.md) measures from the AT-SPI action to the first observed panel, including screenshot overhead. Light and dark medians fell from 832 to 393 ms and 763 to 418 ms on X11, and from 726 to 306 ms and 712 to 257 ms on Wayland. All 144 settled frames matched the preceding build on this host. The median from launch to first panel sample fell from 3,320 to 2,920 ms. Two of 24 matched pairs took longer from launch.
+
+One additional X11 pair began with a light trigger in a dark window. Its prepared opening took 1,291 ms against 739 ms cold. We retained the pair, added a check for the trigger appearance and repeated both launches. Black startup frames remain visible in some captures. The test covers a single menu on llvmpipe. It leaves early physical input, hardware GPU behavior and native opening motion open.
+
+#### Linux window appearance at startup
+
+The [first render study](../evidence/interaction/menu/appearance/README.md) recorded two light draws before dark in each of four baseline windows. All four first nonblack screenshots were already dark. GPUI previously launched the app before dispatching the first queued color scheme. The development renderer now subscribes before reading the preference and consumes timely replies before launch. A single 100 ms deadline bounds startup across the appearance, motion and contrast reads.
+
+All 16 launches with a responsive portal used the requested appearance from the first draw. Eight more opened in light mode while the portal was suspended, then redrew in dark when it resumed. Eight without a session bus drew the light fallback. All 24 connected windows kept their three menu levels open through two appearance changes and selected Fine once. These software Vulkan runs cover X11 and Wayland, 1× and 2×, glass and opaque panels. The earlier first-open timings remain separate.
+
+#### Menus and switches in one window
+
+A menu used to lose its preparation request when a switch painted in the same frame. The switch shader was ready on press, but opening the menu still compiled a second pipeline during input. The [mixed window](../ports/linux/examples/glass_preparation.rs) reproduced this in either paint order.
+
+The scene now collects the distinct shader variants the visible controls request. After presenting the first frame, one worker uses a private 16 × 16 scene to prepare the switch lens. It publishes the prepared target and releases the switch from its temporary tinted face before drawing the menu surface. Each pipeline uses a shared initialization slot. An early menu can build the pipeline itself or reuse the worker’s build. A resize can reuse both slots as long as the texture format matches. The [offscreen replay](../ports/linux/examples/backdrop_regions.rs) checks input before either submission, between them and after both.
+
+The [window replay](../evidence/interaction/menu/mixed/README.md) compares pointer input with the preceding renderer. A window with one glass control and one opaque control requested only one variant. A window with only opaque, disabled, empty, motionless, fully clipped or transparent controls launched no worker. The controls still read calibration and sample the real backdrop at paint time. The worker has no copy of the displayed scene.
+
+#### Controls that appear later
+
+A window may reveal a menu only after the user changes a setting. The first implementation considered the window ready once it had any prepared glass. A switch’s specialized shader handles a lifted lens, so a later menu had to compile its own shader on first use.
+
+On software Vulkan, a newly visible menu now requests the missing surface pipeline. If the switch is still preparing, its worker picks up the request after publishing the lifted lens. Once that worker finishes, a later request can start one separate draw using the same pipeline slot as the live window. The decision to queue or start the draw is synchronized. Shader compilation and submission happen outside the lock. A second reveal reuses the slot. A previously prepared ordinary menu shader also handles a switch, so adding the switch needs no additional work. Hardware GPU drivers continue to use the general pipeline.
+
+The [late control replay](../evidence/interaction/menu/late/README.md) covers windows with a prepared switch, a switch that has already drawn its lifted lens, and a menu followed by a new switch. Offscreen checks exercise requests during preparation and across resizes.
+
+On llvmpipe, a menu that had been hidden and restored opened sooner in all 16 pairs. Median time from pointer press to the first visible panel sample fell from 561 to 259 ms. Clicking as soon as the trigger appeared shortened six of eight openings, with the median falling from 547 to 513 ms. Two openings took 24 and 3 ms longer. These measurements include capture overhead. All 152 paired states matched the previous build pixel for pixel.
+
+#### Immediate menu opening during shader preparation
+
+When the first click arrives during preparation, the live draw can wait for the worker’s pipeline and then spend more time submitting its own commands. The [timing replay](../evidence/interaction/menu/timing/README.md) follows both threads and the pointer from dispatch to the first changed sample inside the panel. All 16 full-source presses arrived while wgpu was creating the pipeline. None overlapped the worker’s private queue submission.
+
+On CPU adapters the renderer now gives wgpu a smaller source for an active standalone surface. The [generator](../scripts/ordinary_shader.py) removes marked blocks from the shared WGSL before parsing. The original specialization constant still applies. Continuous corners, the lifted switch lens and the finish controls use the same formulas. The general shader remains available for buttons, groups and inactive glass.
+
+In 16 llvmpipe pairs the median pipeline build fell from 213 to 82 ms. Median time inside the first live pipeline lookup fell from 168 to 36 ms. The menu appeared sooner in 15 pairs, with median time from press to first observed change falling from 540 to 407 ms. One light X11 2× opening rose from 521 to 886 ms. The smaller source still spent a median 310 ms inside the live queue submission. The private and live submissions overlapped in 12 of 16 windows, so their durations cannot be added.
+
+All 32 first visible panel crops matched the settled panel. The [offscreen sweep](../evidence/interaction/menu/timing/regions/summary.json) matched all 372 full-snapshot comparisons, including 36 with custom finish settings. Physical input, hardware Vulkan and SwiftUI opening motion need separate measurements.
+
+A [follow-up experiment](../evidence/interaction/menu/handoff/README.md) skipped the private draw when an ordinary live draw arrived during compilation. Nine of 16 openings were faster, but only six of the 13 actual handoffs were faster. For those 13 the median within-pair change was an 18 ms delay. Overlapping submissions disappeared while the live submit cost persisted. The renderer keeps its existing scheduling.
 
 #### Windows bitmap, color and shape comparisons
 
@@ -2377,7 +3395,7 @@ All 21 presses in each appearance hit the same named shape or background as Swif
 
 Across five backdrop positions and a return, clipping 24 pt from each upper lens preserved every compared pixel on its visible side. The exposed strip showed the backdrop, the green foreground stripe remained intact and the moving colors inside each lens followed the SwiftUI reference in the same direction. At rest, continuous corners reduced average rim error across six glass samples from 14.61 to 11.43 in light and from 9.74 to 7.35 in dark. These captures measure settled geometry and color. Frame timing on Windows remains open.
 
-Two differences remain explicit in the grader. The ellipse border reached 88.45% against an 88.58% target in light and 88.03% against 88.89% in dark. The compact dark gray sample had a rim error of 5.04 with continuous corners and 4.43 with circular corners. Each report retains the target and observation, and `--require-targets` fails while a target is missed. Fractional display scaling and physical GPU runs remain open. [SwiftUI shape fixture](../reference/interaction/ShapeReference.swift) · [Clipping check](../scripts/verify-shape-motion.py)
+The [Windows path coverage change](#windows-layout-and-range-controls) improved the light ellipse border from [88.45%](../evidence/interaction/shapes/windows/before-path-coverage/light/results.json) to 88.75%, clearing the 88.58% target. Dark improved from [88.03%](../evidence/interaction/shapes/windows/before-path-coverage/dark/results.json) to 88.81%, still below the 88.89% target. The six clipped frames in each appearance were unchanged. The compact dark gray sample had a rim error of 5.04 with continuous corners and 4.43 with circular corners. Each report retains the target and observation, and `--require-targets` fails while a target is missed. Fractional display scaling and physical GPU runs remain open. [SwiftUI shape fixture](../reference/interaction/ShapeReference.swift) · [Clipping check](../scripts/verify-shape-motion.py)
 
 #### Windows menu and sheet focus
 
@@ -2713,6 +3731,8 @@ The previous shader bent detail too far into small buttons. At 0.25 pt inside an
 
 For active Regular groups at standard contrast, the [Metal patch](../patches/gpui-0.2.2-glass-texture.patch) and [WGSL](../shaders/glass.wgsl) now use a common radius for refraction. Equal-size groups use the member radius. Mixed trios use half the smallest diameter. The bend is capped at 1.07 times that radius or the original 45 pt, whichever is smaller. It falls to zero over 0.48 radii. We spread the existing blur taps farther apart and gave the sharp displaced sample more weight on detailed backgrounds. The effect fades toward Clear and Frosted. These coefficients were fitted to the captured toolbars. They do not describe an Apple implementation.
 
+The development [group edge profile](../evidence/linux/calibration/README.md#group-edge-control) adds two optional adjustments. One changes the ray near the edge, the other changes the mip level of the detail sample. The original formula remains the default. The new 1 pt study measures both starting phases of the earlier 2 pt sweep. Its measurements come from archived SwiftUI frames and software rendering on Linux.
+
 #### Settled positions
 
 We recorded the [same 33 positions](../reference/groups/texture.csv) in SwiftUI and both GPUI builds on macOS 27.2.1 (26B131), M2 Max Metal at 2×. For each axis and appearance, the first 16 frames move 16 pt orange and blue stripes in 2 pt increments through a 32 pt cycle. The [verifier](../scripts/verify-texture.py) measures the phase of red minus blue relative to an uncovered scanline. It follows the phase from the inside out to distinguish displacements greater than half a cycle. Each exposed end contributes 20 samples from 0.25 to 9.75 pt inside the glass. Across all 640 samples the mean absolute displacement error fell from **8.58 to 0.27 pt**. The outermost sample in some mixed-size groups still differs by about 2 pt.
@@ -2769,6 +3789,12 @@ Two separate pairs sit 72 pt apart horizontally and 16 pt apart vertically. We s
 The [interior scores](../evidence/interaction/content/layers/results.json) tell a different story. One [light](../evidence/interaction/content/layers/light.png) order regressed from 5.04 to 5.46. On the shifted [dark photo](../evidence/interaction/content/layers/dark.png), overlap error fell from 17.23 to 13.29 with the right pair in front and from 19.74 to 14.82 with the left pair in front. In four of eight comparisons, the reversed image was closer in interior color. The crossing rim establishes paint order. Interior color alone cannot establish how SwiftUI samples a layer beneath another.
 
 The [offscreen checks](../evidence/interaction/content/offscreen.txt) compare five positions per scene in sRGB on M2 Max Metal and Mesa llvmpipe Vulkan. Text face error stayed below 4.3 and photo face error below 9.2. These samples cover the portable shader. Continuous Linux scrolling and hardware Vulkan still need testing.
+
+The [Layers workbench](integration.md#compare-overlapping-toolbars) uses the [field photographs](../reference/groups/field.csv) for the same two paint orders. The [Linux comparison](../evidence/linux/calibration/README.md#overlapping-toolbars) tests the edge controls separately. In light mode the filter alone increased the mean error in the difference between paint orders from 10.130 to 10.434 channel levels. In dark mode it reduced that error from 7.547 to 7.309. The moving gap checks use paused positions and do not establish the native animation curve.
+
+The [paired layer sweep](../evidence/linux/calibration/README.md#paired-layer-sweep) also checks the first 6 pt below the isolated right group. Across the nine original positions in each appearance, SwiftUI darkened this band more than Glassloom on either backend. This is a difference from each renderer’s own bare control. The [native capture sequence](../reference/groups/layer-sweep.csv) adds matching raster text, negative gaps and return positions for a follow-up on a 2× Mac.
+
+The [group shadow study](../evidence/linux/calibration/README.md#group-shadow) separates the outer arcs from the first point of edge coverage. On the same photos, the shadow-only profile reduced mean absolute error in the change from the bare backdrop from 0.427 to 0.128 out of 255 in both appearances. Isolated faces were unchanged. The two paint orders expose a tradeoff. The next group samples the earlier shadow, and overlap error rose slightly in both appearances. The [Metal replay](#reflections-on-grouped-controls) confirmed the tradeoff in dark mode. The [moving Metal sweep](#both-paint-orders-in-motion) checks for bleed into the second toolbar. Keep the shadow opt-in pending a live SwiftUI comparison.
 
 ### Live type and layered glass
 
@@ -2841,7 +3867,7 @@ The disposable iOS simulator reported Reduce Motion through UIKit before each re
 | Button focus | [Click and Space](#button-focus-after-a-click) and [removal and restoration](#disabling-and-removing-a-focused-button) cover pointer, keyboard, rings and action delivery. GPUI blocks Space on disabled buttons | [Several removals](#focus-after-removing-several-buttons) cover wraparound, explicit host focus and an empty grid. Linux still reports disabled controls as enabled |
 | Switch travel and release | [Paired desktop recordings](#desktop-glass-switch) cover midpoint preview, reversal, release, overshoot and settling. Mac and Linux accessibility actions changed the value | [Rapid turns and Reduce Motion](#switch-reversals-and-reduce-motion) exposed different Mac and iPhone behavior. [First press on Linux](#first-switch-press-on-linux) still depends on startup timing. Check physical touch and late turns across displays |
 | Sheet focus and dismissal | [Mac comparison](#desktop-confirmation-sheet) covers standard and Regular glass sheets. Linux verifies accessible controls and keyboard traversal | [Mac motion](#sheet-motion-and-focus) covers entry, exit and Reduce Motion. [Interrupted presentation](#interrupted-sheet-presentation) covers early keys and one surviving tab stop. [Nested sheets](#nested-review-and-confirmation) cover two levels and two surviving buttons. [Nested motion](#nested-sheet-motion) covers four transitions on Mac. [Interrupted confirmations](#interrupted-nested-sheets) cover two delays on Mac. [Focus recovery](#focus-after-multiple-removals) covers two missing controls with two survivors |
-| Menu selection and dismissal | [Mac comparison](#desktop-glass-menu) covers keyboard, pointer, disabled rows, drag cancellation and focus retention. Linux checks cover command dispatch and dismissal | Native opening motion, trigger-origin drag, submenus and disabled announcement on Linux |
+| Menu selection and dismissal | [Mac comparison](#desktop-glass-menu) covers keyboard, pointer, disabled rows, drag cancellation and focus retention. Linux also checks [three-level menus](#nested-menu-commands), trigger drags and command focus | Native opening motion, physical trigger-origin drag, submenus and disabled announcement on Linux |
 | Materialization, merging and morphing | Rows and columns share a backdrop. Mixed-size trios support unequal gaps and partial overlaps. Timed pair recordings cover a full merge, separation and mid-merge reversal. Separate groups reverse their paint order | Color inside overlapping groups, animated identities and menu or popover transitions |
 | Light, shadow, vibrancy and tint | Dark Aqua, standard contrast and increased contrast were measured on static specimens | Adaptive foreground over moving content, tinted controls, content-sensitive shadows, directional highlights and device motion where applicable |
 | Placement and hierarchy | Paint-order and clipping fixtures keep foreground content sharp | Concentric geometry, scroll-edge legibility and transitions between toolbar, sidebar, sheet and content |
@@ -2873,6 +3899,17 @@ Reproduce with `./scripts/compare-library --settings` on Mac and `GLASS_APPEARAN
 
 ### Keyboard focus when returning to a library window
 
+On a prepared Linux desktop, run the two Library studies directly from the checkout. Each run starts isolated X11 and Wayland sessions at 1× and 2×. The first checks four preference edits and window reuse. The second checks the filtered places and the AT-SPI focus role before and after each close. Set `ATSPI_PYTHON` to a Python interpreter with PyGObject, AT-SPI and Pillow if these are separate from your grading environment.
+
+```sh
+for theme in light dark; do
+    GLASS_APPEARANCE="$theme" scripts/compare-studio-linux --library-settings
+    GLASS_APPEARANCE="$theme" scripts/compare-studio-linux --library-settings-return
+done
+```
+
+To reuse a build, pass the directory containing `library` and `fixture_pointer` after the option. The live check uses the accessibility tree. The archived checks also verify the text read from each screenshot and its hash.
+
 On macOS 27.2.1 with Keyboard Navigation off, the first window showed Pine for `p` and the second showed Lake, Lagoon and Larch for `la`. Opening Settings from the second window and pressing ⌘W returned to its three results. Typing `z` did nothing until the next Find command. After filtering the second window to Lake, another ⌘W returned to Pine in the first window. A bare `z` left Pine visible. [SwiftUI and Glassloom observations](../evidence/interaction/library-settings-return/results.json)
 
 The earlier Glassloom example ignored ⌘W outside Settings. Adding the library close shortcut alone exposed a second difference. The first window still accepted typing into its previous search, reducing Pine to zero results. Opening a sibling now moves focus off an active search field and preserves a focused list. In the separate list replay, SwiftUI restored its Sidebar outline to Pine. Linux restored the tree item. Mac GPUI kept the selection but reported window focus through Accessibility. Both apps matched at eight checkpoints in each appearance. The verifier checks window identities, counts and accessibility focus on return, then reads the result names from the captured pixels. SwiftUI reported a text field during editing. Mac GPUI reported its window even while editing. VoiceOver announcements and other keyboard settings remain open. [Replay](../scripts/compare-library) · [Verifier](../scripts/verify-library-settings-return.py)
@@ -2883,13 +3920,63 @@ Windows Server 2022 passed all eight checkpoints at 96 DPI. Ctrl+W returned to t
 
 ### Orca speech in the Place Library
 
-On Debian 13, Orca 48.1 announced “Find places entry,” the selected row “Pine,” and “Profile entry Home selected” after opening Settings. The X11 replay passed at 1× and 2×. After Tab, Orca announced only “tree.” At the corresponding Tab and selection steps, SwiftUI exposed a Sidebar outline and selected Pine. VoiceOver wording still needs a recording. [X11 at 1×](../evidence/interaction/library-speech/linux/x11-1/results.json) · [X11 at 2×](../evidence/interaction/library-speech/linux/x11-2/results.json) · [SwiftUI accessibility observations](../evidence/interaction/library/light/swiftui/observations.json)
+After filtering with “p”, Tab now announces “Places tree” and Down announces “Pine” on X11 and Wayland. The [SwiftUI reference](../evidence/interaction/library/light/swiftui/observations.json) exposed a Sidebar outline and the selected Pine row. VoiceOver speech remains open. The [earlier X11 capture](../evidence/interaction/library-speech/linux/x11-1/list.flac) announced only “tree”. The Linux AccessKit tree now takes its name from the single nonblank section title, just as the Windows tree does. Lists with multiple sections retain the headings for each section.
 
-The replay records Orca’s own speech requests and captures the PulseAudio output alongside each keyboard action. Each X11 checkpoint required the expected words and at least 50 ms of non-silent output. The speech text comes from Orca’s log. The recordings let a listener hear which announcements completed. [List focus audio](../evidence/interaction/library-speech/linux/x11-1/list.flac) · [Selected row audio](../evidence/interaction/library-speech/linux/x11-1/selected.flac) · [Settings audio](../evidence/interaction/library-speech/linux/x11-1/settings.flac)
+The Linux window replay passed all 13 states in light and dark at 1× and 2× on both backends. [AT-SPI focus](../evidence/interaction/library-speech/named/navigation.json) moved from the search field to Places, then Pine, and returned to Pine after closing the second window. This run used Mesa software Vulkan on Debian 13 x86-64. It checked the accessible state and window captures without a new Vision text readback.
 
-On the headless Sway desktop, the native Wayland app received the filter. Orca requested “tree,” “Pine” and “Find places entry p selected” with audio at both scales. The bare `p` produced no key echo. Opening Settings ended Orca with SIGSEGV during modifier registration and left the library process running. The captured audio at that step belongs to the Place Library frame announcement. The Settings announcement remains unverified on Wayland. [Wayland at 1×](../evidence/interaction/library-speech/linux/wayland-1/results.json) · [Wayland at 2×](../evidence/interaction/library-speech/linux/wayland-2/results.json)
+The separate light-mode Orca 48.1 replay records the focused role and name, the reader’s speech requests and PulseAudio monitor output for each keyboard action. A passing checkpoint requires matching focus, the expected words and at least 50 ms of active audio. A missing key echo and an interrupted reader each fail the replay, even if the other steps pass.
 
-Run `scripts/compare-linux --library --orca x11` or `scripts/compare-linux --library --orca wayland` to capture both scales on a disposable desktop.
+| Client and reader display | Results at both scales | Recordings at 1× |
+| --- | --- | --- |
+| X11 | All six checkpoints passed, including “Library Settings frame” and “Profile entry Home selected”. [1×](../evidence/interaction/library-speech/named/x11-1/results.json) · [2×](../evidence/interaction/library-speech/named/x11-2/results.json) | [Places](../evidence/interaction/library-speech/named/x11-1/list.flac) · [Settings](../evidence/interaction/library-speech/named/x11-1/settings.flac) |
+| Native Wayland with Orca on Xwayland | The filter key lacked echo. At Settings, Orca exited with SIGSEGV during modifier registration while the app stayed open. The audio captured the Place Library frame. [1×](../evidence/interaction/library-speech/named/wayland-1/results.json) · [2×](../evidence/interaction/library-speech/named/wayland-2/results.json) | [Places](../evidence/interaction/library-speech/named/wayland-1/list.flac) · [Interrupted Settings](../evidence/interaction/library-speech/named/wayland-1/settings.flac) |
+| Native Wayland with Orca on a separate Xvfb display | Orca stayed alive, announced Settings and the selected Home value, and AT-SPI reported focus on Profile. The filter key still lacked echo. [1×](../evidence/interaction/library-speech/named/isolated-wayland-1/results.json) · [2×](../evidence/interaction/library-speech/named/isolated-wayland-2/results.json) | [Places](../evidence/interaction/library-speech/named/isolated-wayland-1/list.flac) · [Settings](../evidence/interaction/library-speech/named/isolated-wayland-1/settings.flac) |
+
+To reproduce the original input method, run `scripts/compare-linux --library --orca wayland --wtype` on a disposable desktop. For the separate display control, run `scripts/compare-linux --library --orca wayland --isolated-keymap`. Only Orca gets a separate X display for keyboard mapping. The app and wtype stay on Sway and share the accessibility bus with the reader. The control isolates a difference in the test environment. The [original Wayland interruption](../evidence/interaction/library-speech/linux/wayland-1/results.json) remains reproducible with shared Xwayland. Regrade the saved reports with `python3 -m unittest discover -s scripts -p test_library_speech.py`.
+
+#### Wayland keyboard mapping and echo
+
+We repeated the speech test on Debian 13 with Orca 48.1, Sway 1.10.1 and software Vulkan. Glassloom and a small GTK 3 control each opened a second window titled Library Settings. Both used native Wayland while Orca read the shared Xwayland keyboard map. We checked which modifier symbols the reader could see after each action. Each row combines 1× and 2×. [Recordings and reproduction steps](../evidence/interaction/library-speech/keymap/README.md) · [Results](../evidence/interaction/library-speech/keymap/summary.json)
+
+| Application and Settings action | Keyboard | Filter key echoed | Settings announced with Profile and Home |
+| --- | --- | ---: | ---: |
+| Glassloom, shortcut and accessible button | One temporary wtype device per gesture | 0 / 4 | 0 / 4 |
+| Glassloom, shortcut and accessible button | One persistent US keyboard | 0 / 4 | 4 / 4 |
+| GTK, shortcut | Temporary devices | 2 / 2 | 0 / 2 |
+| GTK, shortcut | Persistent keyboard | 2 / 2 | 2 / 2 |
+| Glassloom on X11, shortcut | Xvfb with xdotool | 2 / 2 | 2 / 2 |
+
+At startup the reader’s display exposed Insert, keypad Insert, Caps Lock and left Control. All four disappeared from its keymap after the first wtype gesture. At Settings, Orca exited with SIGSEGV in all six temporary-device runs. Both applications stayed open with Profile focused. The button reproduced the interruption without a Ctrl-comma event. With a [persistent keyboard](../ports/linux/examples/fixture_keyboard.rs), all four symbols remained available and the reader announced Settings in all six runs. This isolates the failure to the tested input setup. It does not establish which change to the map or device lifetime caused it.
+
+Key echo varied by toolkit. For GTK on Wayland and Glassloom on X11, Orca processed a key press, spoke “p” and classified the insertion as typing. In all eight Glassloom runs on Wayland, Orca saw the text insertion, classified its cause as unknown and made no speech request during that step. Find later announced the selected query. The fixture keeps the missing echo open. Compare AT-SPI key delivery in ordinary fields on a physical desktop and check that secure and composed input stay protected before changing the input path.
+
+#### Orca key delivery and focus after Settings
+
+What lets Orca distinguish a typed letter from a text change? We compared the same Glassloom binary with a persistent keyboard on Sway. We varied the app’s connection and whether the reader process could see `WAYLAND_DISPLAY`. In every Sway run Orca still used XWayland for its modifier map. The [probe](../ports/linux/orca_delivery.py) checked the focused surface with Sway and the window owner on X11. During the synthetic “p” step it recorded AT-SPI message names and their order without message bodies.
+
+| App | Reader setup | Orca recognized typing and spoke “p” |
+| --- | --- | ---: |
+| Glassloom on native Wayland | Wayland visible | 0 / 2 |
+| Glassloom on XWayland | Wayland visible | 0 / 2 |
+| Glassloom on native Wayland | X11 only | 0 / 2 |
+| Glassloom on XWayland | X11 only | 2 / 2 |
+| GTK on native Wayland | Wayland visible | 2 / 2 |
+| Glassloom on X11 | Default device | 2 / 2 |
+| Glassloom on X11 | Legacy device | 0 / 2 |
+
+All fourteen runs reported `TextChanged`. In GTK, `NotifyListenersSync` and the registry’s `NotifyEvent` came before the text change. Glassloom reported only the text change on all tested backends. In the separate Xvfb comparison, changing only Orca’s `ATSPI_USE_LEGACY_DEVICE` setting to `1` removed the echo. The default X11 reader recognized a printable key without any notification from the app. The tested reader needs that key context to classify the edit as typing. Switching just the application to XWayland did not restore it.
+
+All twelve Glassloom runs announced the Profile field with Home selected. Ctrl-W returned focus to the Place Library frame and Ctrl-F announced the selected query in Find places. The GTK control ends at Settings. We graded the original key echo, selection and return separately. [Recordings and offline player](../evidence/interaction/library-speech/delivery/README.md) · [Results at both scales](../evidence/interaction/library-speech/delivery/summary.json)
+
+These observations cover headless Sway and Xvfb with Orca 48.1 and AT-SPI 2.56.2. The [library example](../crates/glassloom/examples/library.rs) can opt into X11 through GPUI’s windowing modes. The default app and reader settings are unchanged. Check a physical Wayland session with compositor support for assistive keyboard access next. Include secure input, composition, paste and disabled key echo before considering any change to the toolkit input path.
+
+#### Linux accessibility cache and disabled controls
+
+The Linux development build moved from `accesskit_unix` 0.22.1 to 0.24.2. The [control comparison](../evidence/interaction/atspi/README.md) covered 480 observations across two appearances, two scales, X11 and Wayland. The earlier adapter exposed all 144 disabled observations as enabled. The new adapter cleared both `ENABLED` and `SENSITIVE` each time and removed the click action. All 336 enabled observations had both flags and a click action.
+
+During the original 2× XWayland replay the library emitted 31 additions and five removals with flattened arguments. Two clients reported 72 signature warnings. A probe scoped to the library’s bus name now requires one structured argument per signal. Across six new sessions, all 114 additions and 30 removals passed. No signature warnings remained. Orca still missed the typed letter in both native Wayland sessions. All six announced Settings, returned to the library and read the selected query. [Signals, speech and focus](../evidence/interaction/atspi/speech.json)
+
+The [early frames](../evidence/interaction/atspi/README.md#early-frames) show that a control can report its new state before its pixels change. The settled checks use the original action once, retain the first sample and grade the later frame separately. Initial display timing remains open.
 
 ### Assistive editing in Settings
 

@@ -1,0 +1,83 @@
+name: Glass profiles and browser optics
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev]
+    paths:
+      - '.github/workflows/glass-profiles.yml'
+      - 'crates/glassloom/src/calibration.rs'
+      - 'ports/linux/examples/web_profiles.rs'
+      - 'ports/web/*.mjs'
+      - 'shaders/glass.wgsl'
+      - 'site/package-lock.json'
+      - 'site/scripts/capture-web-glass.mjs'
+      - 'site/scripts/test-profiles.mjs'
+      - 'scripts/fixture.py'
+      - 'scripts/verify-web-glass.py'
+      - 'evidence/linux/calibration/**/*.calibration'
+
+permissions:
+  contents: read
+
+jobs:
+  profiles:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      RUSTUP_TOOLCHAIN: 1.100.1
+      CARGO_INCREMENTAL: '0'
+      RUST_FONTCONFIG_DLOPEN: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            crates/glassloom
+            evidence/linux/calibration
+            patches
+            ports/linux
+            ports/web
+            scripts
+            shaders
+            site/scripts
+      - name: Check profile keys, file validation and the portable shader digest
+        run: |
+          node site/scripts/test-profiles.mjs
+          node ports/web/build.mjs "$RUNNER_TEMP/volume"
+      - name: Prepare the pinned Linux renderer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-x11-dev libwayland-dev libfontconfig-dev libasound2-dev libudev-dev \
+            libxcb-xkb-dev libxcb-xinput-dev libx11-xcb-dev libvulkan-dev
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          ./scripts/prepare-linux
+      - name: Compare browser uniforms against the native Rust resolver
+        run: node site/scripts/test-profiles.mjs --native
+
+  optics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            evidence/macos/dark
+            evidence/macos/contrast/increased/light
+            evidence/macos/contrast/increased/dark
+            evidence/macos/contrast/metal
+            evidence/web/glass
+            ports/web
+            scripts
+            shaders
+            site/scripts
+      - name: Install Chromium with the locked Playwright version
+        run: |
+          npm ci --prefix site --ignore-scripts --no-audit --no-fund
+          site/node_modules/.bin/playwright install --with-deps --only-shell chromium
+          sudo apt-get install -y python3-numpy python3-pil
+      - name: Compare WebGPU and WebGL 2 with the SwiftUI and Metal captures
+        run: |
+          /usr/bin/python3 scripts/verify-web-glass.py --capture
+          /usr/bin/python3 scripts/verify-web-glass.py --capture --webgl

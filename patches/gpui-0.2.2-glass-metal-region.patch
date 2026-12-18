@@ -1,0 +1,98 @@
+--- a/src/platform/mac/metal_renderer.rs
++++ b/src/platform/mac/metal_renderer.rs
+@@ -0,0 +1,3 @@
++#[path = "glass_region.rs"]
++mod glass_region;
++
+@@ -111 +114 @@
+-    glass_backdrop: Option<metal::Texture>,
++    glass_backdrops: Vec<metal::Texture>,
+@@ -286 +289 @@
+-            glass_backdrop: None,
++            glass_backdrops: Vec::new(),
+@@ -337 +340 @@
+-            self.glass_backdrop = None;
++            self.glass_backdrops.clear();
+@@ -535 +538,2 @@
+-                            let backdrop = self.snapshot_backdrop(source, command_buffer);
++                            let (backdrop, origin) =
++                                self.snapshot_backdrop(source, command_buffer, &quads[0]);
+@@ -544,0 +549,5 @@
++                            command_encoder.set_fragment_bytes(
++                                0,
++                                mem::size_of_val(&origin) as u64,
++                                origin.as_ptr() as *const c_void,
++                            );
+@@ -810,7 +819,27 @@
+-    ) -> &metal::TextureRef {
+-        let (width, height) = (source.width(), source.height());
+-        if self
+-            .glass_backdrop
+-            .as_ref()
+-            .is_none_or(|t| t.width() != width || t.height() != height)
+-        {
++        q: &Quad,
++    ) -> (&metal::TextureRef, [f32; 2]) {
++        let b = q.bounds;
++        let viewport = [source.width() as u32, source.height() as u32];
++        // A custom vertical button transposes its contrast probes. Keep the
++        // full source for that combination of flags.
++        let [x, y, w, h] = if q.glass_flags & 3 == 3 {
++            [0, 0, viewport[0], viewport[1]]
++        } else {
++            glass_region::region(
++                viewport,
++                [b.origin.x.0, b.origin.y.0, b.size.width.0, b.size.height.0],
++                q.glass_scale,
++                q.glass_bend,
++                q.glass_frost,
++            )
++        };
++        let (width, height) = (u64::from(w), u64::from(h));
++        // Reuse common sizes as mixed controls alternate in paint order.
++        // Never keep more than one full drawable worth of scratch pixels.
++        let pool = &mut self.glass_backdrops;
++        let hit = pool.iter().position(|t| {
++            t.width() == width && t.height() == height && t.pixel_format() == source.pixel_format()
++        });
++        let texture = if let Some(index) = hit {
++            pool.remove(index)
++        } else {
+@@ -825,3 +854,9 @@
+-            self.glass_backdrop = Some(self.device.new_texture(&descriptor));
+-        }
+-        let backdrop = self.glass_backdrop.as_ref().unwrap();
++            self.device.new_texture(&descriptor)
++        };
++        let mut pixels = width * height + pool.iter().map(|t| t.width() * t.height()).sum::<u64>();
++        while !pool.is_empty() && (pool.len() >= 4 || pixels > source.width() * source.height()) {
++            let old = pool.remove(0);
++            pixels -= old.width() * old.height();
++        }
++        pool.push(texture);
++        let backdrop = pool.last().unwrap();
+@@ -834 +869 @@
+-            origin,
++            metal::MTLOrigin { x: u64::from(x), y: u64::from(y), z: 0 },
+@@ -843 +878 @@
+-        backdrop
++        (backdrop, [x as f32, y as f32])
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1312,0 +1313 @@
++                               constant float2 &origin [[buffer(0)]],
+@@ -1317,0 +1319,2 @@
++  // Geometry stays in window pixels. Translate all texture lookups together.
++  float2 pixel = input.position.xy - origin;
+@@ -1391 +1394 @@
+-      float2 uv = input.position.xy / float2(backdrop.get_width(), backdrop.get_height());
++      float2 uv = pixel / float2(backdrop.get_width(), backdrop.get_height());
+@@ -1467 +1470 @@
+-  float2 sampleAt = input.position.xy - ray * q.glass_bend;
++  float2 sampleAt = pixel - ray * q.glass_bend;
+@@ -1610 +1613 @@
+-      float2 center = input.position.xy - local;
++      float2 center = pixel - local;
+@@ -1679 +1682 @@
+-        float3 reflected = backdrop.sample(linear, (input.position.xy + normal * outward) / textureSize, level(broad)).rgb;
++        float3 reflected = backdrop.sample(linear, (pixel + normal * outward) / textureSize, level(broad)).rgb;

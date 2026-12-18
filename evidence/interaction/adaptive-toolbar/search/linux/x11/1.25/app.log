@@ -1,0 +1,11 @@
+resize f6 520
+resize f5 360
+resize f8 240
+resize f7 640
+resize f1 132
+resize f8 240
+submit 0 Lagoon
+resize f7 640
+submit 0 Lyon
+submit 1 Lake
+submit 0 Lake

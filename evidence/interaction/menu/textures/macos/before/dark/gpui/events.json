@@ -1,0 +1,109 @@
+{
+  "dark" : true,
+  "events" : [
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "rest",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "closed-stripes",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "open-stripes",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "dismiss-stripes",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "closed-shift",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "open-shift",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "dismiss-shift",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "closed-coffee",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "open-coffee",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "dismiss-coffee",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "closed-text",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "open-text",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "dismiss-text",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "closed-return",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "open-return",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "dismiss-return",
+      "selection" : 0
+    }
+  ],
+  "increaseContrast" : false,
+  "key" : true,
+  "keyboardNavigation" : false,
+  "os" : "Version 26.7.3 (Build 25G342)",
+  "reduceMotion" : true,
+  "reduceTransparency" : true,
+  "scale" : 1,
+  "sweep" : "menu-textures"
+}

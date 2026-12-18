@@ -1,0 +1,32 @@
+---
+import WindowStudy from "./WindowStudy.astro";
+const captures = import.meta.glob<string>("../../../evidence/interaction/studio/{mac,windows,linux/{wayland,x11}/1}/{draft,cut,second,paste,undo,save,first,restore,back,reopen,minimum,maximum,shown,review,confirm,destructive,blocked}.png",
+  { eager: true, query: "?url", import: "default" });
+const pairs = [
+  ["Cut", "draft", "cut", "Draft 1 · Saved", "Draft 1 · Edited", "Cut North. The title preview falls back to Untitled and the green header turns brown."],
+  ["Paste", "second", "paste", "Draft 2 · Lake", "Draft 2 · North", "New Draft opens a separate editor. Paste replaces its selected title with the text cut from Draft 1."],
+  ["Undo", "paste", "undo", "Draft 2 · Edited", "Draft 2 · Saved", "Undo restores Lake and the original selection. Draft 1 still has its own undo history."],
+  ["Switch", "save", "first", "Draft 2 · Saved", "Draft 1 · Edited", "Save North in Draft 2, then switch back. Draft 1 still has the unsaved cut."],
+  ["Restore", "first", "restore", "Draft 1 · Edited", "Draft 1 · Saved", "Undo in Draft 1 restores North. Its title was saved before either edit."],
+  ["Reopen", "back", "reopen", "Draft 2 · Before closing", "Draft 2 · Reopened", "The editor is rebuilt with the saved title. Undo in this fresh editor leaves North unchanged."],
+  ["Strength", "minimum", "maximum", "Tools · Clear", "Tools · Frosted", "Home and End move the slider between 0% and 100%. Compare the glass on Done."],
+  ["Tools", "maximum", "shown", "Before hiding Tools", "After reopening Tools", "The panel reads the shared strength from the desk. Reopening preserves 100%."],
+  ["Review", "review", "confirm", "Review drafts", "Writing Desk", "Escape cancels the first prompt. Return accepts the next one. The desk counts one of each."],
+  ["Destructive", "destructive", "blocked", "Clear reviews", "After Return", "Return leaves the prompt open. Clearing the count requires an explicit choice."],
+] as const;
+function dimensions(step: string) {
+  if (step === "confirm") return [540, 340];
+  if (["minimum", "maximum", "shown"].includes(step)) return [360, 222];
+  if (["review", "destructive", "blocked"].includes(step)) return [420, 260];
+  return [480, 300];
+}
+---
+<WindowStudy id="studio" title="Windows in Writing Desk" initial="save" {pairs} {captures} {dimensions}>
+  <p slot="intro">Follow two drafts through an edit, then try the shared Tools panel and the two alert actions. These recordings use light appearance at 1×. The Mac retains its title bar and uses Reduce Transparency.</p>
+  <p>On Wayland, Sway granted the activation requests in these frames. With its default policy four switches needed an explicit focus grant. The Linux results include both policies at 1× and 2×.</p>
+  <Fragment slot="links">
+    <a href="/showcase/studio/">Try Writing Desk</a>
+    <a href="/docs/share-a-settings-window/#manage-document-and-utility-windows">Use window scenes</a>
+    <a href="/source/studio.rs.txt">Writing Desk source</a>
+  </Fragment>
+</WindowStudy>

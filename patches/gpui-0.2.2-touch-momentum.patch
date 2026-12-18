@@ -1,0 +1,69 @@
+--- a/src/interactive.rs
++++ b/src/interactive.rs
+@@ -601,4 +601,6 @@
+     /// The scroll wheel was used.
+     ScrollWheel(ScrollWheelEvent),
++    /// A direct pan, distinct from trackpad and wheel input until dispatch.
++    TouchScroll(ScrollWheelEvent),
+     /// A touchscreen drag was offered, updated, released or cancelled.
+     TouchDrag(TouchDragEvent),
+@@ -623,5 +625,5 @@
+             PlatformInput::MouseMove(event) => Some(event),
+             PlatformInput::MouseExited(event) => Some(event),
+-            PlatformInput::ScrollWheel(event) => Some(event),
++            PlatformInput::ScrollWheel(event) | PlatformInput::TouchScroll(event) => Some(event),
+             PlatformInput::TouchDrag(event) => Some(event),
+             PlatformInput::LongPress(event) => Some(event),
+@@ -639,5 +641,5 @@
+             PlatformInput::MouseMove(_) => None,
+             PlatformInput::MouseExited(_) => None,
+-            PlatformInput::ScrollWheel(_) => None,
++            PlatformInput::ScrollWheel(_) | PlatformInput::TouchScroll(_) => None,
+             PlatformInput::LongPress(_) => None,
+             PlatformInput::TouchDrag(_) | PlatformInput::TouchMouseDown(_) | PlatformInput::TouchMouseUp(_) => None,
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -55,4 +55,6 @@
+
+ mod prompts;
++mod touch_momentum;
++mod touch_scroll;
+
+ use crate::util::atomic_incr_if_not_zero;
+@@ -882,4 +884,5 @@
+     pub(crate) focus_lost_listeners: SubscriberSet<(), AnyObserver>,
+     default_prevented: bool,
++    pan: touch_scroll::Pan,
+     touch_tap: bool,
+     touch_hold: bool,
+@@ -1289,4 +1292,5 @@
+             focus_lost_listeners: SubscriberSet::new(),
+             default_prevented: true,
++            pan: touch_scroll::Pan::default(),
+             touch_tap: false,
+             touch_hold: false,
+@@ -1733,4 +1737,5 @@
+
+     fn bounds_changed(&mut self, cx: &mut App) {
++        self.interrupt_pan(cx);
+         self.scale_factor = self.platform_window.scale_factor();
+         let size = self.platform_window.content_size();
+@@ -4072,4 +4077,11 @@
+     #[profiling::function]
+     pub fn dispatch_event(&mut self, event: PlatformInput, cx: &mut App) -> DispatchEventResult {
++        if let Some(result) = self.handle_pan_input(&event, cx) {
++            return result;
++        }
++        self.dispatch_input(event, cx)
++    }
++
++    fn dispatch_input(&mut self, event: PlatformInput, cx: &mut App) -> DispatchEventResult {
+         self.last_input_timestamp.set(Instant::now());
+         // Handlers may set this to false by calling `stop_propagation`.
+@@ -4109,5 +4121,5 @@
+                 PlatformInput::ModifiersChanged(modifiers_changed)
+             }
+-            PlatformInput::ScrollWheel(scroll_wheel) => {
++            PlatformInput::ScrollWheel(scroll_wheel) | PlatformInput::TouchScroll(scroll_wheel) => {
+                 self.mouse_position = scroll_wheel.position;
+                 self.modifiers = scroll_wheel.modifiers;

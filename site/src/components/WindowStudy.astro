@@ -1,0 +1,77 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  initial: string;
+  captures: Record<string, string>;
+  dimensions: (step: string) => number[];
+  pairs: readonly (readonly [string, string, string, string, string, string])[];
+}
+const { id, title, initial, captures, dimensions, pairs } = Astro.props;
+const hosts = [
+  ["mac", "Mac", "mac"], ["windows", "Windows", "windows"],
+  ["wayland", "Wayland", "linux/wayland/1"], ["x11", "X11", "linux/x11/1"],
+] as const;
+// Derive the CSS from the same step names as the radio buttons so a new
+// comparison cannot leave an extra figure visible. The page works without JS.
+const actions = pairs.map(([, before]) => before);
+if (![id, ...actions].every(name => /^[a-z0-9-]+$/.test(name))
+  || !actions.includes(initial) || new Set(actions).size !== actions.length) {
+  throw new Error("Invalid recording keys for " + id);
+}
+const selectors = actions.map(key =>
+  `#${id}:not(:has([name="${id}-action"][value="${key}"]:checked)) [data-pair="${key}"]`);
+---
+<style is:inline set:html={selectors.join(", ") + " { display: none; }"}></style>
+<section id={id} tabindex="-1" class="measurement-study">
+  <h2>{title}</h2>
+  <slot name="intro" />
+  <fieldset class="picker">
+    <legend>Action</legend>
+    <div class="air-segments">
+      {pairs.map(([title, key]) => <label class="air-segment">
+        <input type="radio" name={id + "-action"} value={key} checked={key === initial} /><span>{title}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  <fieldset class="picker">
+    <legend>Recorded on</legend>
+    <div class="air-segments">
+      {hosts.map(([key, title]) => <label class="air-segment">
+        <input type="radio" name={id + "-host"} value={key} checked={key === "mac"} /><span>{title}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  {pairs.map(([, before, after, left, right, detail]) => <figure data-pair={before}>
+    <div class="window-pair">
+      {[before, after].map((step, i) => <div>
+        <strong>{i ? right : left}</strong>
+        {hosts.map(([key, host, folder]) => {
+          const [width, height] = dimensions(step);
+          const src = captures["../../../evidence/interaction/" + id + "/" + folder + "/" + step + ".png"];
+          if (!src) throw new Error("Missing " + id + " capture " + folder + "/" + step);
+          return <img width={width} height={height + (key === "mac" ? 32 : 0)} data-host={key} data-step={step}
+            loading="lazy" src={src} alt={host + " · " + (i ? right : left) + ". " + detail} />;
+        })}
+      </div>)}
+    </div>
+    <figcaption>{detail}</figcaption>
+  </figure>)}
+  <slot />
+  <div class="study-links">
+    <slot name="links" />
+    <a href={`/source/${id}-mac.txt`}>Mac results</a>
+    <a href={`/source/${id}-windows.txt`}>Windows results</a>
+    <a href={`/source/${id}-linux.txt`}>Linux results</a>
+  </div>
+</section>
+<style>
+  .air-segment { flex: 1 0 auto; }
+  .window-pair { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+  .window-pair strong { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); }
+  .window-pair img { display: block; max-width: 100%; height: auto; border-radius: var(--air-radius-control); }
+  .measurement-study:not(:has([value="mac"]:checked)) [data-host="mac"],
+  .measurement-study:not(:has([value="wayland"]:checked)) [data-host="wayland"],
+  .measurement-study:not(:has([value="windows"]:checked)) [data-host="windows"],
+  .measurement-study:not(:has([value="x11"]:checked)) [data-host="x11"] { display: none; }
+</style>

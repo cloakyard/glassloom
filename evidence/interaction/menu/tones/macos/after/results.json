@@ -1,0 +1,1242 @@
+{
+  "light": {
+    "os": "Version 26.7.3 (Build 25G342)",
+    "scale": 1,
+    "reduced": true,
+    "typing": "quartz",
+    "matching_stops": 14,
+    "mean_open_rgb_mae": 5.636,
+    "stages": {
+      "rest": {
+        "swiftui": {
+          "actions": 0,
+          "focused": false,
+          "name": "rest",
+          "selection": 0
+        },
+        "gpui": {
+          "actions": 0,
+          "focused": false,
+          "name": "rest",
+          "selection": 0
+        },
+        "swiftui_ring": false,
+        "gpui_ring": false,
+        "swiftui_boxes_pt": [],
+        "gpui_boxes_pt": [],
+        "swiftui_parents_pt": [],
+        "gpui_parents_pt": [],
+        "panels": [
+          0,
+          0
+        ],
+        "changed_rgb_mae": 0.0,
+        "differences": []
+      },
+      "opened": {
+        "swiftui": {
+          "actions": 0,
+          "focused": false,
+          "name": "opened",
+          "selection": 0
+        },
+        "gpui": {
+          "actions": 0,
+          "focused": false,
+          "name": "opened",
+          "selection": 0
+        },
+        "swiftui_ring": false,
+        "gpui_ring": false,
+        "swiftui_boxes_pt": [],
+        "gpui_boxes_pt": [],
+        "swiftui_parents_pt": [],
+        "gpui_parents_pt": [],
+        "panels": [
+          1,
+          1
+        ],
+        "changed_rgb_mae": 5.511,
+        "differences": []
+      },
+      "first": {
+        "swiftui": {
+          "actions": 0,
+          "focused": false,
+          "name": "first",
+          "selection": 0
+        },
+        "gpui": {
+          "actions": 0,
+          "focused": false,
+          "name": "first",
+          "selection": 0
+        },
+        "swiftui_ring": false,
+        "gpui_ring": false,
+        "swiftui_boxes_pt": [
+          [
+            98.0,
+            110.0,
+            147.0,
+            24.0
+          ]
+        ],
+        "gpui_boxes_pt": [
+          [
+            98.0,
+            110.0,
+            147.0,
+            24.0
+          ]
+        ],
+        "swiftui_parents_pt": [],
+        "gpui_parents_pt": [],
+        "panels": [
+          1,
+          1
+        ],
+        "changed_rgb_mae": 5.143,
+        "differences": []
+      },
+      "style": {
+        "swiftui": {
+          "actions": 0,
+          "focused": false,
+          "name": "style",
+          "selection": 0
+        },
+        "gpui": {
+          "actions": 0,
+          "focused": false,
+          "name": "style",
+          "selection": 0
+        },
+        "swiftui_ring": false,
+        "gpui_ring": false,
+        "swiftui_boxes_pt": [
+          [
+            98.0,
+            158.0,
+            147.0,
+            24.0
+          ]
+        ],
+        "gpui_boxes_pt": [
+          [
+            98.0,
+            158.0,
+            147.0,
+            24.0
+          ]
+        ],
+        "swiftui_parents_pt": [],
+        "gpui_parents_pt": [],
+        "panels": [
+          2,
+          2
+        ],
+        "changed_rgb_mae": 5.848,
+        "differences": []
+      },
+      "child": {
+        "swiftui": {
+          "actions": 0,
+          "focused": false,
+          "name": "child",
+          "selection": 0
+        },
+        "gpui": {
+          "actions": 0,
+          "focused": false,
+          "name": "child",
+          "selection": 0
+        },
+        "swiftui_ring": false,
+        "gpui_ring": false,
+        "swiftui_boxes_pt": [
+          [
+            250.0,
+            182.0,
+            96.0,
+            24.0
+          ]
+        ],
+        "gpui_boxes_pt": [
+          [
+            250.0,
+            182.0,
+            96.0,
+            24.0
+          ]
+        ],
+        "swiftui_parents_pt": [
+          [
+            98.0,
+            158.0,
+            147.0,
+            24.0
+          ]
+        ],
+        "gpui_parents_pt": [
+          [
+            98.0,
+            158.0,
+            147.0,
+            24.0
+          ]
+        ],
+        "panels": [
+          2,
+          2
+        ],
+        "changed_rgb_mae": 5.849,
+        "differences": []
+      },
+      "weight": {
+        "swiftui": {
+          "actions": 0,
+          "focused": false,
+          "name": "weight",
+          "selection": 0
+        },
+        "gpui": {
+          "actions": 0,
+          "focused": false,
+          "name": "weight",
+          "selection": 0
+        },
+        "swiftui_ring": false,
+        "gpui_ring": false,
+        "swiftui_boxes_pt": [
+          [
+            250.0,
+            217.0,
+            96.0,
+            24.0
+          ]
+        ],
+        "gpui_boxes_pt": [
+          [
+            250.0,
+            217.0,
+            96.0,
+            24.0
+          ]
+        ],
+        "swiftui_parents_pt": [
+          [
+            98.0,
+            158.0,
+            147.0,
+            24.0
+          ]
+        ],
+        "gpui_parents_pt": [
+          [
+            98.0,
+            158.0,
+            147.0,
+            24.0
+          ]
+        ],
+        "panels": [
+          3,
+          3
+        ],
+        "changed_rgb_mae": 5.817,
+        "differences": []
+      },
+      "grandchild": {
+        "swiftui": {
+          "actions": 0,
+          "focused": false,
+          "name": "grandchild",
+          "selection": 0
+        },
+        "gpui": {
+          "actions": 0,
+          "focused": false,
+          "name": "grandchild",
+          "selection": 0
+        },
+        "swiftui_ring": false,
+        "gpui_ring": false,
+        "swiftui_boxes_pt": [
+          [
+            351.0,
+            217.0,
+            71.0,
+            24.0
+          ]
+        ],
+        "gpui_boxes_pt": [
+          [
+            351.0,
+            217.0,
+            71.0,
+            24.0
+          ]
+        ],
+        "swiftui_parents_pt": [
+          [
+            98.0,
+            158.0,
+            147.0,
+            24.0
+          ],
+          [
+            250.0,
+            217.0,
+            96.0,
+            24.0
+          ]
+        ],
+        "gpui_parents_pt": [
+          [
+            98.0,
+            158.0,
+            147.0,
+            24.0
+          ],
+          [
+            250.0,
+            217.0,
+            96.0,
+            24.0
+          ]
+        ],
+        "panels": [
+          3,
+          3
+        ],
+        "changed_rgb_mae": 5.807,
+        "differences": []
+      },
+      "back": {
+        "swiftui": {
+          "actions": 0,
+          "focused": false,
+          "name": "back",
+          "selection": 0
+        },
+        "gpui": {
+          "actions": 0,
+          "focused": false,
+          "name": "back",
+          "selection": 0
+        },
+        "swiftui_ring": false,
+        "gpui_ring": false,
+        "swiftui_boxes_pt": [
+          [
+            250.0,
+            217.0,
+            96.0,
+            24.0
+          ]
+        ],
+        "gpui_boxes_pt": [
+          [
+            250.0,
+            217.0,
+            96.0,
+            24.0
+          ]
+        ],
+        "swiftui_parents_pt": [
+          [
+            98.0,
+            158.0,
+            147.0,
+            24.0
+          ]
+        ],
+        "gpui_parents_pt": [
+          [
+            98.0,
+            158.0,
+            147.0,
+            24.0
+          ]
+        ],
+        "panels": [
+          2,
+          2
+        ],
+        "changed_rgb_mae": 5.714,
+        "differences": []
+      },
+      "again": {
+        "swiftui": {
+          "actions": 0,
+          "focused": false,
+          "name": "again",
+          "selection": 0
+        },
+        "gpui": {
+          "actions": 0,
+          "focused": false,
+          "name": "again",
+          "selection": 0
+        },
+        "swiftui_ring": false,
+        "gpui_ring": false,
+        "swiftui_boxes_pt": [
+          [
+            351.0,
+            217.0,
+            71.0,
+            24.0
+          ]
+        ],
+        "gpui_boxes_pt": [
+          [
+            351.0,
+            217.0,
+            71.0,
+            24.0
+          ]
+        ],
+        "swiftui_parents_pt": [
+          [
+            98.0,
+            158.0,
+            147.0,
+            24.0
+          ],
+          [
+            250.0,
+            217.0,
+            96.0,
+            24.0
+          ]
+        ],
+        "gpui_parents_pt": [
+          [
+            98.0,
+            158.0,
+            147.0,
+            24.0
+          ],
+          [
+            250.0,
+            217.0,
+            96.0,
+            24.0
+          ]
+        ],
+        "panels": [
+          3,
+          3
+        ],
+        "changed_rgb_mae": 5.807,
+        "differences": []
+      },
+      "skip": {
+        "swiftui": {
+          "actions": 0,
+          "focused": false,
+          "name": "skip",
+          "selection": 0
+        },
+        "gpui": {
+          "actions": 0,
+          "focused": false,
+          "name": "skip",
+          "selection": 0
+        },
+        "swiftui_ring": false,
+        "gpui_ring": false,
+        "swiftui_boxes_pt": [
+          [
+            351.0,
+            265.0,
+            71.0,
+            24.0
+          ]
+        ],
+        "gpui_boxes_pt": [
+          [
+            351.0,
+            265.0,
+            71.0,
+            24.0
+          ]
+        ],
+        "swiftui_parents_pt": [
+          [
+            98.0,
+            158.0,
+            147.0,
+            24.0
+          ],
+          [
+            250.0,
+            217.0,
+            96.0,
+            24.0
+          ]
+        ],
+        "gpui_parents_pt": [
+          [
+            98.0,
+            158.0,
+            147.0,
+            24.0
+          ],
+          [
+            250.0,
+            217.0,
+            96.0,
+            24.0
+          ]
+        ],
+        "panels": [
+          3,
+          3
+        ],
+        "changed_rgb_mae": 5.79,
+        "differences": []
+      },
+      "chosen": {
+        "swiftui": {
+          "actions": 1,
+          "focused": false,
+          "name": "chosen",
+          "selection": 7
+        },
+        "gpui": {
+          "actions": 1,
+          "focused": false,
+          "name": "chosen",
+          "selection": 7
+        },
+        "swiftui_ring": false,
+        "gpui_ring": false,
+        "swiftui_boxes_pt": [],
+        "gpui_boxes_pt": [],
+        "swiftui_parents_pt": [],
+        "gpui_parents_pt": [],
+        "panels": [
+          0,
+          0
+        ],
+        "changed_rgb_mae": 0.0,
+        "differences": []
+      },
+      "reopen": {
+        "swiftui": {
+          "actions": 1,
+          "focused": false,
+          "name": "reopen",
+          "selection": 7
+        },
+        "gpui": {
+          "actions": 1,
+          "focused": false,
+          "name": "reopen",
+          "selection": 7
+        },
+        "swiftui_ring": false,
+        "gpui_ring": false,
+        "swiftui_boxes_pt": [],
+        "gpui_boxes_pt": [],
+        "swiftui_parents_pt": [],
+        "gpui_parents_pt": [],
+        "panels": [
+          1,
+          1
+        ],
+        "changed_rgb_mae": 5.511,
+        "differences": []
+      },
+      "prefix": {
+        "swiftui": {
+          "actions": 1,
+          "focused": false,
+          "name": "prefix",
+          "selection": 7
+        },
+        "gpui": {
+          "actions": 1,
+          "focused": false,
+          "name": "prefix",
+          "selection": 7
+        },
+        "swiftui_ring": false,
+        "gpui_ring": false,
+        "swiftui_boxes_pt": [
+          [
+            98.0,
+            206.0,
+            147.0,
+            24.0
+          ]
+        ],
+        "gpui_boxes_pt": [
+          [
+            98.0,
+            206.0,
+            147.0,
+            24.0
+          ]
+        ],
+        "swiftui_parents_pt": [],
+        "gpui_parents_pt": [],
+        "panels": [
+          1,
+          1
+        ],
+        "changed_rgb_mae": 5.204,
+        "differences": []
+      },
+      "cancel": {
+        "swiftui": {
+          "actions": 1,
+          "focused": false,
+          "name": "cancel",
+          "selection": 7
+        },
+        "gpui": {
+          "actions": 1,
+          "focused": false,
+          "name": "cancel",
+          "selection": 7
+        },
+        "swiftui_ring": false,
+        "gpui_ring": false,
+        "swiftui_boxes_pt": [],
+        "gpui_boxes_pt": [],
+        "swiftui_parents_pt": [],
+        "gpui_parents_pt": [],
+        "panels": [
+          0,
+          0
+        ],
+        "changed_rgb_mae": 0.0,
+        "differences": []
+      }
+    }
+  },
+  "dark": {
+    "os": "Version 26.7.3 (Build 25G342)",
+    "scale": 1,
+    "reduced": true,
+    "typing": "quartz",
+    "matching_stops": 14,
+    "mean_open_rgb_mae": 5.319,
+    "stages": {
+      "rest": {
+        "swiftui": {
+          "actions": 0,
+          "focused": false,
+          "name": "rest",
+          "selection": 0
+        },
+        "gpui": {
+          "actions": 0,
+          "focused": false,
+          "name": "rest",
+          "selection": 0
+        },
+        "swiftui_ring": false,
+        "gpui_ring": false,
+        "swiftui_boxes_pt": [],
+        "gpui_boxes_pt": [],
+        "swiftui_parents_pt": [],
+        "gpui_parents_pt": [],
+        "panels": [
+          0,
+          0
+        ],
+        "changed_rgb_mae": 0.0,
+        "differences": []
+      },
+      "opened": {
+        "swiftui": {
+          "actions": 0,
+          "focused": false,
+          "name": "opened",
+          "selection": 0
+        },
+        "gpui": {
+          "actions": 0,
+          "focused": false,
+          "name": "opened",
+          "selection": 0
+        },
+        "swiftui_ring": false,
+        "gpui_ring": false,
+        "swiftui_boxes_pt": [],
+        "gpui_boxes_pt": [],
+        "swiftui_parents_pt": [],
+        "gpui_parents_pt": [],
+        "panels": [
+          1,
+          1
+        ],
+        "changed_rgb_mae": 5.465,
+        "differences": []
+      },
+      "first": {
+        "swiftui": {
+          "actions": 0,
+          "focused": false,
+          "name": "first",
+          "selection": 0
+        },
+        "gpui": {
+          "actions": 0,
+          "focused": false,
+          "name": "first",
+          "selection": 0
+        },
+        "swiftui_ring": false,
+        "gpui_ring": false,
+        "swiftui_boxes_pt": [
+          [
+            98.0,
+            110.0,
+            147.0,
+            24.0
+          ]
+        ],
+        "gpui_boxes_pt": [
+          [
+            98.0,
+            110.0,
+            147.0,
+            24.0
+          ]
+        ],
+        "swiftui_parents_pt": [],
+        "gpui_parents_pt": [],
+        "panels": [
+          1,
+          1
+        ],
+        "changed_rgb_mae": 5.126,
+        "differences": []
+      },
+      "style": {
+        "swiftui": {
+          "actions": 0,
+          "focused": false,
+          "name": "style",
+          "selection": 0
+        },
+        "gpui": {
+          "actions": 0,
+          "focused": false,
+          "name": "style",
+          "selection": 0
+        },
+        "swiftui_ring": false,
+        "gpui_ring": false,
+        "swiftui_boxes_pt": [
+          [
+            98.0,
+            158.0,
+            147.0,
+            24.0
+          ]
+        ],
+        "gpui_boxes_pt": [
+          [
+            98.0,
+            158.0,
+            147.0,
+            24.0
+          ]
+        ],
+        "swiftui_parents_pt": [],
+        "gpui_parents_pt": [],
+        "panels": [
+          2,
+          2
+        ],
+        "changed_rgb_mae": 5.497,
+        "differences": []
+      },
+      "child": {
+        "swiftui": {
+          "actions": 0,
+          "focused": false,
+          "name": "child",
+          "selection": 0
+        },
+        "gpui": {
+          "actions": 0,
+          "focused": false,
+          "name": "child",
+          "selection": 0
+        },
+        "swiftui_ring": false,
+        "gpui_ring": false,
+        "swiftui_boxes_pt": [
+          [
+            250.0,
+            182.0,
+            96.0,
+            24.0
+          ]
+        ],
+        "gpui_boxes_pt": [
+          [
+            250.0,
+            182.0,
+            96.0,
+            24.0
+          ]
+        ],
+        "swiftui_parents_pt": [
+          [
+            98.0,
+            158.0,
+            147.0,
+            24.0
+          ]
+        ],
+        "gpui_parents_pt": [
+          [
+            98.0,
+            158.0,
+            147.0,
+            24.0
+          ]
+        ],
+        "panels": [
+          2,
+          2
+        ],
+        "changed_rgb_mae": 5.302,
+        "differences": []
+      },
+      "weight": {
+        "swiftui": {
+          "actions": 0,
+          "focused": false,
+          "name": "weight",
+          "selection": 0
+        },
+        "gpui": {
+          "actions": 0,
+          "focused": false,
+          "name": "weight",
+          "selection": 0
+        },
+        "swiftui_ring": false,
+        "gpui_ring": false,
+        "swiftui_boxes_pt": [
+          [
+            250.0,
+            217.0,
+            96.0,
+            24.0
+          ]
+        ],
+        "gpui_boxes_pt": [
+          [
+            250.0,
+            217.0,
+            96.0,
+            24.0
+          ]
+        ],
+        "swiftui_parents_pt": [
+          [
+            98.0,
+            158.0,
+            147.0,
+            24.0
+          ]
+        ],
+        "gpui_parents_pt": [
+          [
+            98.0,
+            158.0,
+            147.0,
+            24.0
+          ]
+        ],
+        "panels": [
+          3,
+          3
+        ],
+        "changed_rgb_mae": 5.406,
+        "differences": []
+      },
+      "grandchild": {
+        "swiftui": {
+          "actions": 0,
+          "focused": false,
+          "name": "grandchild",
+          "selection": 0
+        },
+        "gpui": {
+          "actions": 0,
+          "focused": false,
+          "name": "grandchild",
+          "selection": 0
+        },
+        "swiftui_ring": false,
+        "gpui_ring": false,
+        "swiftui_boxes_pt": [
+          [
+            351.0,
+            217.0,
+            71.0,
+            24.0
+          ]
+        ],
+        "gpui_boxes_pt": [
+          [
+            351.0,
+            217.0,
+            71.0,
+            24.0
+          ]
+        ],
+        "swiftui_parents_pt": [
+          [
+            98.0,
+            158.0,
+            147.0,
+            24.0
+          ],
+          [
+            250.0,
+            217.0,
+            96.0,
+            24.0
+          ]
+        ],
+        "gpui_parents_pt": [
+          [
+            98.0,
+            158.0,
+            147.0,
+            24.0
+          ],
+          [
+            250.0,
+            217.0,
+            96.0,
+            24.0
+          ]
+        ],
+        "panels": [
+          3,
+          3
+        ],
+        "changed_rgb_mae": 5.279,
+        "differences": []
+      },
+      "back": {
+        "swiftui": {
+          "actions": 0,
+          "focused": false,
+          "name": "back",
+          "selection": 0
+        },
+        "gpui": {
+          "actions": 0,
+          "focused": false,
+          "name": "back",
+          "selection": 0
+        },
+        "swiftui_ring": false,
+        "gpui_ring": false,
+        "swiftui_boxes_pt": [
+          [
+            250.0,
+            217.0,
+            96.0,
+            24.0
+          ]
+        ],
+        "gpui_boxes_pt": [
+          [
+            250.0,
+            217.0,
+            96.0,
+            24.0
+          ]
+        ],
+        "swiftui_parents_pt": [
+          [
+            98.0,
+            158.0,
+            147.0,
+            24.0
+          ]
+        ],
+        "gpui_parents_pt": [
+          [
+            98.0,
+            158.0,
+            147.0,
+            24.0
+          ]
+        ],
+        "panels": [
+          2,
+          2
+        ],
+        "changed_rgb_mae": 5.21,
+        "differences": []
+      },
+      "again": {
+        "swiftui": {
+          "actions": 0,
+          "focused": false,
+          "name": "again",
+          "selection": 0
+        },
+        "gpui": {
+          "actions": 0,
+          "focused": false,
+          "name": "again",
+          "selection": 0
+        },
+        "swiftui_ring": false,
+        "gpui_ring": false,
+        "swiftui_boxes_pt": [
+          [
+            351.0,
+            217.0,
+            71.0,
+            24.0
+          ]
+        ],
+        "gpui_boxes_pt": [
+          [
+            351.0,
+            217.0,
+            71.0,
+            24.0
+          ]
+        ],
+        "swiftui_parents_pt": [
+          [
+            98.0,
+            158.0,
+            147.0,
+            24.0
+          ],
+          [
+            250.0,
+            217.0,
+            96.0,
+            24.0
+          ]
+        ],
+        "gpui_parents_pt": [
+          [
+            98.0,
+            158.0,
+            147.0,
+            24.0
+          ],
+          [
+            250.0,
+            217.0,
+            96.0,
+            24.0
+          ]
+        ],
+        "panels": [
+          3,
+          3
+        ],
+        "changed_rgb_mae": 5.279,
+        "differences": []
+      },
+      "skip": {
+        "swiftui": {
+          "actions": 0,
+          "focused": false,
+          "name": "skip",
+          "selection": 0
+        },
+        "gpui": {
+          "actions": 0,
+          "focused": false,
+          "name": "skip",
+          "selection": 0
+        },
+        "swiftui_ring": false,
+        "gpui_ring": false,
+        "swiftui_boxes_pt": [
+          [
+            351.0,
+            265.0,
+            71.0,
+            24.0
+          ]
+        ],
+        "gpui_boxes_pt": [
+          [
+            351.0,
+            265.0,
+            71.0,
+            24.0
+          ]
+        ],
+        "swiftui_parents_pt": [
+          [
+            98.0,
+            158.0,
+            147.0,
+            24.0
+          ],
+          [
+            250.0,
+            217.0,
+            96.0,
+            24.0
+          ]
+        ],
+        "gpui_parents_pt": [
+          [
+            98.0,
+            158.0,
+            147.0,
+            24.0
+          ],
+          [
+            250.0,
+            217.0,
+            96.0,
+            24.0
+          ]
+        ],
+        "panels": [
+          3,
+          3
+        ],
+        "changed_rgb_mae": 5.276,
+        "differences": []
+      },
+      "chosen": {
+        "swiftui": {
+          "actions": 1,
+          "focused": false,
+          "name": "chosen",
+          "selection": 7
+        },
+        "gpui": {
+          "actions": 1,
+          "focused": false,
+          "name": "chosen",
+          "selection": 7
+        },
+        "swiftui_ring": false,
+        "gpui_ring": false,
+        "swiftui_boxes_pt": [],
+        "gpui_boxes_pt": [],
+        "swiftui_parents_pt": [],
+        "gpui_parents_pt": [],
+        "panels": [
+          0,
+          0
+        ],
+        "changed_rgb_mae": 0.0,
+        "differences": []
+      },
+      "reopen": {
+        "swiftui": {
+          "actions": 1,
+          "focused": false,
+          "name": "reopen",
+          "selection": 7
+        },
+        "gpui": {
+          "actions": 1,
+          "focused": false,
+          "name": "reopen",
+          "selection": 7
+        },
+        "swiftui_ring": false,
+        "gpui_ring": false,
+        "swiftui_boxes_pt": [],
+        "gpui_boxes_pt": [],
+        "swiftui_parents_pt": [],
+        "gpui_parents_pt": [],
+        "panels": [
+          1,
+          1
+        ],
+        "changed_rgb_mae": 5.465,
+        "differences": []
+      },
+      "prefix": {
+        "swiftui": {
+          "actions": 1,
+          "focused": false,
+          "name": "prefix",
+          "selection": 7
+        },
+        "gpui": {
+          "actions": 1,
+          "focused": false,
+          "name": "prefix",
+          "selection": 7
+        },
+        "swiftui_ring": false,
+        "gpui_ring": false,
+        "swiftui_boxes_pt": [
+          [
+            98.0,
+            206.0,
+            147.0,
+            24.0
+          ]
+        ],
+        "gpui_boxes_pt": [
+          [
+            98.0,
+            206.0,
+            147.0,
+            24.0
+          ]
+        ],
+        "swiftui_parents_pt": [],
+        "gpui_parents_pt": [],
+        "panels": [
+          1,
+          1
+        ],
+        "changed_rgb_mae": 5.199,
+        "differences": []
+      },
+      "cancel": {
+        "swiftui": {
+          "actions": 1,
+          "focused": false,
+          "name": "cancel",
+          "selection": 7
+        },
+        "gpui": {
+          "actions": 1,
+          "focused": false,
+          "name": "cancel",
+          "selection": 7
+        },
+        "swiftui_ring": false,
+        "gpui_ring": false,
+        "swiftui_boxes_pt": [],
+        "gpui_boxes_pt": [],
+        "swiftui_parents_pt": [],
+        "gpui_parents_pt": [],
+        "panels": [
+          0,
+          0
+        ],
+        "changed_rgb_mae": 0.0,
+        "differences": []
+      }
+    }
+  }
+}

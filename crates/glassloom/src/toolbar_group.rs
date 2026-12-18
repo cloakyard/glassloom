@@ -1,5 +1,5 @@
 //! A row or column of equal circular buttons sharing one glass surface.
-use crate::{GlassButton, GlassMaterial, GlassSurface};
+use crate::{GlassButton, GlassLayoutDirection, toolbar::ToolbarMaterial};
 use gpui::{App, Axis, ElementId, Pixels, Window, div, prelude::*, px};
 
 /// Groups circular actions without merging their hit areas, focus or labels.
@@ -15,8 +15,8 @@ pub struct GlassToolbarGroup {
     spacing: Pixels,
     capsule_thickness: Option<Pixels>,
     axis: Axis,
-    strength: f32,
-    opaque: bool,
+    direction: GlassLayoutDirection,
+    pub(crate) material: ToolbarMaterial,
     toolbar_highlight: bool,
     buttons: Vec<GlassButton>,
 }
@@ -35,11 +35,17 @@ impl GlassToolbarGroup {
             spacing: px(32.),
             capsule_thickness: None,
             axis: Axis::Horizontal,
-            strength: GlassMaterial::Regular.strength(),
-            opaque: false,
+            direction: GlassLayoutDirection::default(),
+            material: ToolbarMaterial::default(),
             toolbar_highlight: false,
             buttons: Vec::new(),
         }
+    }
+
+    /// Place horizontal buttons in reading order. Vertical groups keep their order.
+    pub fn layout_direction(mut self, direction: GlassLayoutDirection) -> Self {
+        self.direction = direction;
+        self
     }
 
     pub fn axis(mut self, axis: Axis) -> Self {
@@ -76,12 +82,12 @@ impl GlassToolbarGroup {
     }
 
     pub fn strength(mut self, value: f32) -> Self {
-        self.strength = value;
+        self.material.strength = Some(value);
         self
     }
 
     pub fn opaque(mut self, opaque: bool) -> Self {
-        self.opaque = opaque;
+        self.material.opaque = opaque;
         self
     }
 
@@ -125,14 +131,17 @@ impl RenderOnce for GlassToolbarGroup {
             return row.size(px(0.));
         }
         let axis = self.axis;
+        let reverse = axis == Axis::Horizontal && self.direction.is_rtl();
         let lift = (self.toolbar_highlight && count == 2)
             .then(crate::toolbar_highlight::PairLift::default);
         let thickness = self.capsule_thickness.unwrap_or(self.diameter);
         let cross = thickness.max(self.diameter);
-        let surface =
-            GlassSurface::at_strength(self.strength, self.diameter * 0.5).opaque(self.opaque);
+        let surface = self.material.face(self.diameter);
         row = match axis {
-            Axis::Horizontal => row.w(length).h(cross),
+            Axis::Horizontal => row
+                .w(length)
+                .h(cross)
+                .when(reverse, |el| el.flex_row_reverse()),
             Axis::Vertical => row.flex_col().w(cross).h(length),
         };
         let surface = match (self.capsule_thickness, axis) {
@@ -144,7 +153,7 @@ impl RenderOnce for GlassToolbarGroup {
         let capsule = self.capsule_thickness.is_some();
         let backdrop = gpui::canvas(
             |_, _, _| (),
-            move |bounds, _, window, _| {
+            move |bounds, _, window, cx| {
                 let bounds = paint_lift
                     .as_ref()
                     .map_or(bounds, |lift| lift.bounds(bounds, axis));
@@ -152,7 +161,11 @@ impl RenderOnce for GlassToolbarGroup {
                 if capsule {
                     surface.radius = bounds.size.width.min(bounds.size.height) * 0.5;
                 }
-                surface.paint(bounds, window);
+                surface.paint_with_calibration(
+                    bounds,
+                    window,
+                    crate::GlassCalibration::for_window(window, cx),
+                );
             },
         )
         .absolute();
@@ -163,9 +176,14 @@ impl RenderOnce for GlassToolbarGroup {
         });
         for (index, mut button) in self.buttons.into_iter().enumerate() {
             button.toolbar_highlight = self.toolbar_highlight;
-            button.toolbar_lift = lift.clone().map(|lift| (lift, index));
+            // GPUI traverses children in insertion order. Only the shared
+            // lens needs a physical index to lift the pressed edge.
+            button.toolbar_lift = lift
+                .clone()
+                .map(|lift| (lift, if reverse { 1 - index } else { index }));
             let before = if index == 0 { px(0.) } else { self.gap };
             let slot = match self.axis {
+                Axis::Horizontal if reverse => div().mr(before),
                 Axis::Horizontal => div().ml(before),
                 Axis::Vertical => div().mt(before),
             };

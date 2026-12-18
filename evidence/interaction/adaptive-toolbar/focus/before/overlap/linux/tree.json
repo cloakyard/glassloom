@@ -1,0 +1,144 @@
+[
+  {
+    "step": "selected",
+    "controls": [
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "More",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "More",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin / Copy / Share",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin / Copy / Share",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      }
+    ]
+  },
+  {
+    "step": "same-items",
+    "controls": [
+      {
+        "label": "Previous",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Next",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "More",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "More",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin / Copy / Share",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin / Copy / Share",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      }
+    ]
+  }
+]

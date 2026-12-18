@@ -1,4 +1,5 @@
 """Check that plausible logs cannot hide stale search pixels."""
+import json
 import runpy
 import unittest
 from pathlib import Path
@@ -12,6 +13,22 @@ def read(name):
 
 
 class SearchTest(unittest.TestCase):
+    def test_windows_focus_must_follow_the_painted_suggestion(self):
+        windows = runpy.run_path(str(Path(__file__).with_name("verify-windows-search-scroll.py")))
+        folder = study["REFERENCE"]/"windows/light"
+        states = json.loads((folder/"observations.json").read_text())["states"]
+        reports = {s["state"]: s["automation"] for s in states}
+        frame = study["measure"](study["read"](folder/"second.png", 1), 1, "second", False)
+        report = reports["second"]
+        windows["search_focus"]("second", report, frame)
+        # Keeping focus on the edit, or reporting the previous row, can both
+        # leave the screenshots and the typed query unchanged.
+        for stale in ("prefix", "next"):
+            with self.subTest(focus=stale), self.assertRaises(AssertionError):
+                windows["search_focus"]("second", {**report, "focused": reports[stale]["focused"]}, frame)
+        with self.assertRaises(AssertionError):
+            windows["search_focus"]("second", {**report, "controls": reports["next"]["controls"]}, frame)
+
     def test_stale_focus_or_results(self):
         for expected, stale in [("cancel", "focus"), ("second", "next"),
                                 ("submit", "narrow"), ("complete", "prefix"), ("miss", "clear")]:

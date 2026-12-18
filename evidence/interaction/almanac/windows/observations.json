@@ -1,0 +1,904 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "winter",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "browse",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "march",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "return",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "leap",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "leave",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reenter",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "blocked",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "back",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "earlier",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "forward",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "cross",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "first",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "last",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "limit",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "commit",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "previous",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "home",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "february",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "remove",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "add",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "unavailable",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "skip",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "extra",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "next",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "session",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "retained",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "week",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "mirror",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "mirrored",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "toggle",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "narrow",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "clear",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "frost",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "help",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "dismiss",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "keyboard",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "outside",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "menu",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "cancel",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reopen",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "find",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "spring",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reset",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "desktop",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "smallBrowse",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "smallLeap",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "smallBack",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "smallEarlier",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "smallHome",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "smallFebruary",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "smallEdge",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "smallMarch",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "smallFirst",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "smallLast",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "smallCommit",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "today",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "pickToday",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "smallRemove",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "expand",
+      "window": 262370,
+      "title": "Almanac",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        688,
+        484
+      ]
+    }
+  ]
+}

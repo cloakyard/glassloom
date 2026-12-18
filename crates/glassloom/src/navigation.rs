@@ -5,6 +5,12 @@ use gpui::{
     div, linear_color_stop, linear_gradient, prelude::*, px, rgb, rgba,
 };
 use std::rc::Rc;
+mod columns;
+mod dock;
+mod metrics;
+pub use columns::{GlassNavigationColumn, GlassNavigationSplitView, GlassNavigationVisibility};
+pub use dock::{GlassTabAccessoryPlacement, GlassTabSection};
+pub use metrics::{GlassTabBarLayout, GlassTabBarMetrics};
 
 /// A typed path above an implicit root. Repeated destinations are valid.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -78,73 +84,6 @@ impl RenderOnce for GlassNavigationLink {
     }
 }
 
-/// Two columns with host-controlled visibility. Width includes the divider.
-#[derive(IntoElement)]
-pub struct GlassNavigationSplitView {
-    sidebar: AnyElement,
-    detail: AnyElement,
-    width: Pixels,
-    detail_only: bool,
-}
-
-impl GlassNavigationSplitView {
-    pub fn new(sidebar: impl IntoElement, detail: impl IntoElement) -> Self {
-        Self {
-            sidebar: sidebar.into_any_element(),
-            detail: detail.into_any_element(),
-            width: px(176.),
-            detail_only: false,
-        }
-    }
-    pub fn sidebar_width(mut self, width: Pixels) -> Self {
-        self.width = width.max(px(0.));
-        self
-    }
-    pub fn detail_only(mut self, value: bool) -> Self {
-        self.detail_only = value;
-        self
-    }
-}
-
-impl RenderOnce for GlassNavigationSplitView {
-    fn render(self, window: &mut Window, _: &mut App) -> impl IntoElement {
-        let line = if dark(window) { 0xffffff15 } else { 0x0000000a };
-        div()
-            .size_full()
-            .flex()
-            .overflow_hidden()
-            .when(!self.detail_only && self.width > px(0.), |d| {
-                d.child(
-                    div()
-                        .relative()
-                        .flex_none()
-                        .w(self.width)
-                        .h_full()
-                        .overflow_hidden()
-                        .child(self.sidebar)
-                        .child(
-                            div()
-                                .absolute()
-                                .right_0()
-                                .top_0()
-                                .bottom_0()
-                                .w(px(1.))
-                                .bg(rgba(line)),
-                        ),
-                )
-            })
-            .child(
-                div()
-                    .relative()
-                    .flex_1()
-                    .min_w(px(0.))
-                    .h_full()
-                    .overflow_hidden()
-                    .child(self.detail),
-            )
-    }
-}
-
 fn dark(w: &Window) -> bool {
     matches!(
         w.appearance(),
@@ -157,9 +96,16 @@ pub struct GlassTab<K> {
     key: K,
     title: SharedString,
     build: Box<dyn FnOnce() -> AnyElement>,
+    visible: bool,
 }
 
 impl<K> GlassTab<K> {
+    /// A hidden tab contributes neither a destination nor a keyboard stop.
+    pub fn visible(mut self, visible: bool) -> Self {
+        self.visible = visible;
+        self
+    }
+
     pub fn new<E: IntoElement>(
         key: K,
         title: impl Into<SharedString>,
@@ -169,6 +115,7 @@ impl<K> GlassTab<K> {
             key,
             title: title.into(),
             build: Box::new(move || build().into_any_element()),
+            visible: true,
         }
     }
 }
@@ -176,13 +123,15 @@ impl<K> GlassTab<K> {
 type Select<K> = Rc<dyn Fn(K, &mut Window, &mut App)>;
 
 /// Centered desktop tabs. The first occurrence of each key wins. An absent
-/// selection leaves the body empty until the host supplies a valid key.
+/// selection leaves the body empty in the standard view. Adding sections or a
+/// bottom accessory opts into the glass tab bar and its visible-key fallback.
 #[derive(IntoElement)]
 pub struct GlassTabView<K: Eq + Clone + Into<ElementId> + 'static> {
     id: ElementId,
     selected: K,
     tabs: Vec<GlassTab<K>>,
     select: Select<K>,
+    dock: Option<dock::Dock>,
 }
 
 impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
@@ -196,11 +145,12 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
             selected,
             tabs: Vec::new(),
             select: Rc::new(select),
+            dock: None,
         }
     }
 
     pub fn tab(mut self, tab: GlassTab<K>) -> Self {
-        if !self.tabs.iter().any(|other| other.key == tab.key) {
+        if tab.visible && !self.tabs.iter().any(|other| other.key == tab.key) {
             self.tabs.push(tab);
         }
         self
@@ -209,6 +159,9 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
 
 impl<K: Eq + Clone + Into<ElementId> + 'static> RenderOnce for GlassTabView<K> {
     fn render(self, w: &mut Window, _cx: &mut App) -> impl IntoElement {
+        if self.dock.is_some() {
+            return self.render_dock(w, _cx).into_any_element();
+        }
         let night = dark(w);
         let mut body = div()
             .absolute()
@@ -333,6 +286,7 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> RenderOnce for GlassTabView<K> {
                     .justify_center()
                     .child(bar),
             )
+            .into_any_element()
     }
 }
 

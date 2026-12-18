@@ -1,0 +1,123 @@
+--- a/crates/gpui/src/scene.rs
++++ b/crates/gpui/src/scene.rs
+@@ -49,11 +49,13 @@
+ }
+
+-/// The first kind of glass a visible control expects to need on interaction.
+-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+-pub enum GlassPreparation {
+-    /// An ordinary single surface, such as a popup.
+-    Surface,
+-    /// A minifying lens that needs to animate immediately on press.
+-    Lifted,
++bitflags::bitflags! {
++    /// Shader variants requested by visible controls in one frame.
++    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
++    pub struct GlassPreparation: u8 {
++        /// An ordinary single surface, such as a popup.
++        const SURFACE = 1;
++        /// A minifying lens that needs to animate immediately on press.
++        const LIFTED = 2;
++    }
+ }
+
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -6095,5 +6095,5 @@
+     /// whose glass appears only during interaction. Call during paint.
+     pub fn prepare_interactive_glass(&mut self, bounds: Bounds<Pixels>) {
+-        self.prepare_glass(bounds, crate::GlassPreparation::Lifted);
++        self.prepare_glass(bounds, crate::GlassPreparation::LIFTED);
+     }
+
+@@ -6102,9 +6102,11 @@
+     pub fn prepare_glass(&mut self, bounds: Bounds<Pixels>, kind: crate::GlassPreparation) {
+         self.invalidator.debug_assert_paint();
+-        if self.element_opacity() > 0.0
++        if !kind.is_empty()
++            && self.element_opacity() > 0.0
+             && !bounds.intersect(&self.content_mask().bounds).is_empty()
+-            && !matches!(self.next_frame.scene.prepare_glass, Some((crate::GlassPreparation::Lifted, _)))
+         {
+-            self.next_frame.scene.prepare_glass = Some((kind, Arc::downgrade(&self.glass_worker)));
++            let (requested, _) = self.next_frame.scene.prepare_glass
++                .get_or_insert_with(|| (kind, Arc::downgrade(&self.glass_worker)));
++            requested.insert(kind);
+         }
+     }
+--- a/crates/gpui_wgpu/src/wgpu_renderer.rs
++++ b/crates/gpui_wgpu/src/wgpu_renderer.rs
+@@ -239,8 +239,5 @@
+     adapter_info: wgpu::AdapterInfo,
+     glass: Option<crate::liquid_glass::GlassTarget>,
+-    glass_preparation: Option<(
+-        crate::liquid_glass::Warmup,
+-        std::sync::mpsc::Receiver<crate::liquid_glass::GlassTarget>,
+-    )>,
++    glass_preparation: Option<Arc<crate::liquid_glass::Warmup>>,
+     depth_texture: Option<DepthTexture>,
+     /// Read by the headless renderer to create its render target.
+@@ -1282,12 +1279,13 @@
+         if prepare
+             && let Some((kind, worker)) = &scene.prepare_glass
+-            && (software || *kind == gpui::GlassPreparation::Lifted)
++            && (software || kind.contains(gpui::GlassPreparation::LIFTED))
+             && let Some(worker) = worker.upgrade()
+         {
+-            let warmup = crate::liquid_glass::Warmup::new(self.surface_config.format, *kind);
++            let warmup = Arc::new(crate::liquid_glass::Warmup::new(
++                self.surface_config.format, software, *kind,
++            ));
+             let device = core.resources.device.clone();
+             let queue = core.resources.queue.clone();
+-            let (tx, rx) = std::sync::mpsc::channel();
+-            core.glass_preparation = Some((warmup.clone(), rx));
++            core.glass_preparation = Some(warmup.clone());
+             #[cfg(feature = "glass-recovery-probe")]
+             let start = std::time::Instant::now();
+@@ -1295,13 +1293,14 @@
+                 .name("gpui-glass".into())
+                 .spawn(move || {
+-                    let ready = crate::liquid_glass::GlassTarget::prepare(
+-                        &device, &queue, software, &warmup,
+-                    );
++                    warmup.prepare(&device, &queue);
+                     #[cfg(feature = "glass-recovery-probe")]
+                     eprintln!("glass-prepared 16x16 submit_us={}", start.elapsed().as_micros());
+-                    let _ = tx.send(ready);
+-                    // Release after sending. Failed spawn or unwind also drops
+-                    // this token, so an interactive fallback cannot get stuck.
++                    // Publish the lifted lens before warming a popup. A press
++                    // must not stay on the temporary face during the second draw.
+                     drop(worker);
++                    if warmup.prepare_remaining(&device, &queue) {
++                        #[cfg(feature = "glass-recovery-probe")]
++                        eprintln!("glass-surface-prepared 16x16");
++                    }
+                 })
+             {
+@@ -1566,8 +1565,8 @@
+             // A late reply cannot replace live resources or retain the window.
+             let pending = self.glass_preparation.take();
+-            if let Some((_, receiver)) = &pending {
+-                self.glass = receiver.try_recv().ok();
+-                #[cfg(feature = "glass-recovery-probe")]
+-                eprintln!("glass-ready {}", self.glass.is_some());
++            let prepared = pending.as_ref().and_then(|warmup| warmup.ready());
++            #[cfg(feature = "glass-recovery-probe")]
++            if pending.is_some() {
++                eprintln!("glass-ready {}", prepared.is_some());
+             }
+             if self
+@@ -1591,8 +1590,8 @@
+                     direct,
+                     ordinary,
+-                    self.glass.as_ref(),
++                    self.glass.as_ref().or(prepared),
+                 );
+-                if let Some((warmup, _)) = pending {
+-                    warmup.share_surface(&mut target);
++                if let Some(warmup) = pending {
++                    warmup.share_pipelines(&mut target);
+                 }
+                 self.glass = Some(target);

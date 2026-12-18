@@ -1,0 +1,145 @@
+--- a/src/platform/mac/metal_renderer.rs
++++ b/src/platform/mac/metal_renderer.rs
+@@ -30,4 +30,20 @@
+
+ use std::{cell::Cell, ffi::c_void, mem, ptr, sync::Arc};
++
++fn glass_lens(q: &Quad) -> glass_region::Lens {
++    let b = q.bounds;
++    glass_region::Lens {
++        bounds: [b.origin.x.0, b.origin.y.0, b.size.width.0, b.size.height.0],
++        scale: q.glass_scale,
++        bend: q.glass_bend,
++        frost: q.glass_frost,
++        strength: q.glass_strength,
++        radius: q.corner_radii.top_left.0,
++        flags: q.glass_flags,
++        single: q.glass_members == 1 && q.glass_center_offset == 0. && q.glass_diameters[0] == 0.,
++        active: q.glass_inactive == 0 && q.glass_increased_contrast == 0,
++        shadow: q.glass_group_edge.shadow != 0,
++    }
++}
+
+ // Exported to metal
+@@ -530,42 +546,63 @@
+                     command_encoder,
+                 ),
+-                PrimitiveBatch::Quads(mut quads) => {
++                PrimitiveBatch::Quads(quads) => {
+                     let mut ok = true;
+-                    while !quads.is_empty() && ok {
+-                        let count = if quads[0].glass_scale > 0. {
+-                            command_encoder.end_encoding();
+-                            let source = drawable.texture();
+-                            let (backdrop, origin) =
+-                                self.snapshot_backdrop(source, command_buffer, &quads[0]);
+-                            command_encoder = new_command_encoder(
+-                                command_buffer,
+-                                drawable,
++                    let mut instances = Vec::new();
++                    // Never move a lens across a non-glass paint or a scene batch.
++                    'runs: for run in quads.chunk_by(|a, b| (a.glass_scale > 0.) == (b.glass_scale > 0.)) {
++                        if !(run[0].glass_scale > 0.) {
++                            ok = self.draw_quads(
++                                run,
++                                instance_buffer,
++                                &mut instance_offset,
+                                 viewport_size,
+-                                |attachment| {
+-                                    attachment.set_load_action(metal::MTLLoadAction::Load);
+-                                },
++                                command_encoder,
+                             );
+-                            command_encoder.set_fragment_texture(0, Some(backdrop));
+-                            command_encoder.set_fragment_bytes(
+-                                0,
+-                                mem::size_of_val(&origin) as u64,
+-                                origin.as_ptr() as *const c_void,
+-                            );
+-                            1
+-                        } else {
+-                            quads
+-                                .iter()
+-                                .position(|q| q.glass_scale > 0.)
+-                                .unwrap_or(quads.len())
+-                        };
+-                        let (run, remaining) = quads.split_at(count);
+-                        ok = self.draw_quads(
+-                            run,
+-                            instance_buffer,
+-                            &mut instance_offset,
+-                            viewport_size,
+-                            command_encoder,
+-                        );
+-                        quads = remaining;
++                            if !ok {
++                                break;
++                            }
++                            continue;
++                        }
++                        let source = drawable.texture();
++                        let viewport = [source.width() as u32, source.height() as u32];
++                        for window in run.chunks(glass_region::WINDOW) {
++                            for pass in glass_region::plan(viewport, window.iter().map(glass_lens)) {
++                                command_encoder.end_encoding();
++                                let (backdrop, origin) =
++                                    self.snapshot_backdrop(source, command_buffer, pass.copy);
++                                command_encoder = new_command_encoder(
++                                    command_buffer,
++                                    drawable,
++                                    viewport_size,
++                                    |attachment| {
++                                        attachment.set_load_action(metal::MTLLoadAction::Load);
++                                    },
++                                );
++                                command_encoder.set_fragment_texture(0, Some(backdrop));
++                                command_encoder.set_fragment_bytes(
++                                    0,
++                                    mem::size_of_val(&origin) as u64,
++                                    origin.as_ptr() as *const c_void,
++                                );
++                                let first = pass.mask.trailing_zeros() as usize;
++                                let batch = if pass.mask.is_power_of_two() {
++                                    &window[first..=first]
++                                } else {
++                                    instances.clear();
++                                    instances.extend(pass.indices().map(|i| window[i].clone()));
++                                    &instances[..]
++                                };
++                                ok = self.draw_quads(
++                                    batch,
++                                    instance_buffer,
++                                    &mut instance_offset,
++                                    viewport_size,
++                                    command_encoder,
++                                );
++                                if !ok {
++                                    break 'runs;
++                                }
++                            }
++                        }
+                     }
+                     ok
+@@ -817,21 +854,6 @@
+         source: &metal::TextureRef,
+         commands: &metal::CommandBufferRef,
+-        q: &Quad,
++        [x, y, w, h]: [u32; 4],
+     ) -> (&metal::TextureRef, [f32; 2]) {
+-        let b = q.bounds;
+-        let viewport = [source.width() as u32, source.height() as u32];
+-        // A custom vertical button transposes its contrast probes. Keep the
+-        // full source for that combination of flags.
+-        let [x, y, w, h] = if q.glass_flags & 3 == 3 {
+-            [0, 0, viewport[0], viewport[1]]
+-        } else {
+-            glass_region::region(
+-                viewport,
+-                [b.origin.x.0, b.origin.y.0, b.size.width.0, b.size.height.0],
+-                q.glass_scale,
+-                q.glass_bend,
+-                q.glass_frost,
+-            )
+-        };
+         let (width, height) = (u64::from(w), u64::from(h));
+         // Reuse common sizes as mixed controls alternate in paint order.

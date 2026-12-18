@@ -1,0 +1,12 @@
+running 9 tests
+test glass_region::tests::full_window_keeps_every_draw_once_and_bounds_the_copy_cost ... ok
+test glass_region::tests::cannot_overtake_a_pending_reflection_or_shadow ... ok
+test glass_region::tests::frame_study_keeps_neighbors_in_order_and_shares_across_rows ... ok
+test glass_region::tests::moving_region_covers_all_taps_and_preserves_mip_phase ... ok
+test glass_bytecode_is_shared_across_passes ... ok
+test warp_reads_prior_paints_and_respects_clip_and_opacity ... ok
+test warp_renders_swiftui_contrast_and_focus_fixtures ... ok
+test warp_matches_ordered_full_snapshots ... ok
+test warp_tracks_moving_button_backdrops ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.66s

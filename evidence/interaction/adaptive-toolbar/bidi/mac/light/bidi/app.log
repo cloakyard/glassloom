@@ -1,0 +1,30 @@
+frame start
+frame ar-city
+frame trip
+frame ar-mixed
+frame dots
+frame change
+frame he-mixed
+frame he-city
+frame he-long
+frame ar-long
+frame all
+frame tools
+frame pin
+frame share
+frame he-share
+frame ar-share
+action 360 Share
+frame invoke
+frame hebrew
+frame open
+frame previous
+frame next
+action 360 Next
+frame second
+frame again
+frame organize
+frame pin-again
+frame last
+frame return
+frame dismiss

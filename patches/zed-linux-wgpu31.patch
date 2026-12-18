@@ -1,0 +1,51 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -1017,5 +1017,3 @@
+ webrtc-sys = "0.3.23"
+-# 30.0.2 includes WebGPU transparency (wgpu#10507), but not the Vulkan surface-drop
+-# fix (wgpu#10230). Keep that fix and the WebGL resize fix (wgpu#10348) when updating.
+-wgpu = { git = "https://github.com/gfx-rs/wgpu", rev = "40f4aac8ab1a6c7830f869a4eefd643322a897d5", default-features = false }
++wgpu = { version = "=31.0.1", default-features = false }
+ which = "8"
+--- a/crates/gpui_wgpu/Cargo.toml
++++ b/crates/gpui_wgpu/Cargo.toml
+@@ -60,2 +60,2 @@
+ # Validate shaders with the same Naga revision that wgpu uses at runtime.
+-naga = { git = "https://github.com/gfx-rs/wgpu", rev = "40f4aac8ab1a6c7830f869a4eefd643322a897d5", features = ["wgsl-in"] }
++naga = { version = "=31.0.1", features = ["wgsl-in"] }
+--- a/crates/gpui_wgpu/src/wgpu_atlas.rs
++++ b/crates/gpui_wgpu/src/wgpu_atlas.rs
+@@ -450,2 +450,3 @@
+             usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
++            texture_binding_view_dimension: None,
+             view_formats: &[],
+--- a/crates/gpui_wgpu/src/wgpu_renderer.rs
++++ b/crates/gpui_wgpu/src/wgpu_renderer.rs
+@@ -734,2 +734,3 @@
+             usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
++            texture_binding_view_dimension: None,
+             view_formats: &[],
+@@ -1529,3 +1530,3 @@
+                 // Queue writes are staged before encoding; flush them even if the frame fails.
+-                self.resources.queue.submit(std::iter::empty());
++                let _ = self.resources.queue.submit(std::iter::empty());
+             })
+@@ -1816,3 +1817,3 @@
+         }
+-        Ok(submission)
++        submission.context("wgpu rejected the frame submission")
+     }
+@@ -1848,2 +1849,3 @@
+                 usage,
++                texture_binding_view_dimension: None,
+                 view_formats: &[],
+@@ -2604,2 +2606,3 @@
+                 usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
++                texture_binding_view_dimension: None,
+                 view_formats: &[],
+@@ -2705,3 +2708,4 @@
+             .queue
+-            .submit(std::iter::once(encoder.finish()));
++            .submit(std::iter::once(encoder.finish()))
++            .context("wgpu rejected the headless readback submission")?;
+         let (sender, receiver) = std::sync::mpsc::channel();

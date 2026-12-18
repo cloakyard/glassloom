@@ -1,0 +1,141 @@
+name: Scroll bar and inspector runtime
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev]
+    paths:
+      - 'crates/glassloom/examples/support/pane_file.rs'
+      - 'ports/windows/requirements.txt'
+      - '.github/workflows/scroll-bars-runtime.yml'
+      - 'src/bars_study.rs'
+      - 'reference/interaction/ScrollBars.swift'
+      - 'scripts/verify-scroll-bars.py'
+      - 'scripts/record-scroll-bars-windows.py'
+      - 'ports/scroll_bars.steps'
+      - 'crates/glassloom/examples/scroll_bars*'
+      - 'crates/glassloom/examples/scroll_bars/**'
+      - 'crates/glassloom/src/split/inspector.rs'
+      - 'crates/glassloom/src/collection.rs'
+      - 'crates/glassloom/src/collection/**'
+      - 'crates/glassloom/src/split*.rs'
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    runs-on: macos-26
+    timeout-minutes: 25
+    env:
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            crates/glassloom
+            src
+            patches
+            ports
+            reference
+            scripts
+            shaders
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: cargo-cache
+        with:
+          path: |
+            ~/.cargo/registry
+            target/debug
+          restore-keys: macos-26-menu-v1-
+          key: macos-26-menu-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'patches/*.rs') }}
+      - name: Build the macOS probe and its Swift bridge
+        run: |
+          ./scripts/prepare
+          cargo build --locked -p glassloom-probe
+      - name: Play shared pointer and keyboard steps
+        run: |
+          set -eo pipefail
+          mkdir -p target/bars
+          { sw_vers; xcodebuild -version; uname -m; git rev-parse HEAD; } >target/bars/host.txt
+          for theme in light dark; do
+            mkdir -p "target/bars/$theme"
+            target/debug/glassloom-probe --capture-scroll-bars "$PWD/target/bars/$theme" "$theme" | tee "target/bars/$theme/window.log"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: mac-bars-${{ github.run_attempt }}
+          path: target/bars/
+      - name: Capture safe area bars, edge treatments and inspector
+        run: |
+          set -eu
+          xcrun swiftc reference/interaction/{ControlRecording,ScrollBars}.swift \
+            -target "$(uname -m)-apple-macos26.0" -o "$RUNNER_TEMP/native"
+          for theme in light dark; do
+            mkdir -p "target/native/$theme"
+            "$RUNNER_TEMP/native" "$PWD/target/native/$theme" "$theme" -NSQuitAlwaysKeepsWindows NO
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: swiftui-bars-${{ github.run_attempt }}
+          path: target/native/
+      - name: Verify palette and inspector pixels
+        run: |
+          python3 -m venv "$RUNNER_TEMP/check"
+          "$RUNNER_TEMP/check/bin/pip" install pillow numpy
+          "$RUNNER_TEMP/check/bin/python" scripts/verify-scroll-bars.py --desktop target/bars
+          "$RUNNER_TEMP/check/bin/python" scripts/verify-scroll-bars.py --swiftui target/native
+      - name: Compare existing collections and split views on Retina hosts
+        run: |
+          if [ "$(sips -g pixelWidth target/bars/light/start.png | awk '/pixelWidth/{print $2}')" = 1440 ]; then
+            export PYTHON="$RUNNER_TEMP/check/bin/python"
+            ./scripts/compare-collections target/debug/glassloom-probe
+            ./scripts/compare-splits target/debug/glassloom-probe
+          fi
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      CARGO_INCREMENTAL: '0'
+      CARGO_TERM_COLOR: never
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /crates/glassloom/
+            /patches/
+            /ports/windows/
+            /ports/scroll_bars.steps
+            /scripts/
+            /src/
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.cargo/registry
+            target/debug
+          restore-keys: windows-2022-msvc-glass-v1-
+          key: windows-2022-msvc-glass-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'patches/*.rs', 'ports/windows/renderer/*') }}
+      - name: Build the palette example
+        shell: bash
+        run: |
+          ./scripts/prepare
+          cargo build --locked -p glassloom --features windows-glass --example scroll_bars
+      - name: Play shared pointer and keyboard steps
+        shell: pwsh
+        run: |
+          python -m pip install -r ports/windows/requirements.txt
+          New-Item -ItemType Directory -Force target/bars | Out-Null
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption, BuildNumber | ConvertTo-Json | Set-Content target/bars/host.json
+          python scripts/record-scroll-bars-windows.py target/debug/examples/scroll_bars.exe target/bars
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: windows-bars-${{ github.run_attempt }}
+          path: target/bars/
+      - name: Verify palette and inspector pixels
+        run: python scripts/verify-scroll-bars.py --desktop target/bars

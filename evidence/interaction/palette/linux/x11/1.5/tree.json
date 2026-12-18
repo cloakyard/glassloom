@@ -1,0 +1,1591 @@
+[
+  {
+    "step": "start",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "below",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint details",
+        "role": "dialog",
+        "focused": false
+      },
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "focused": false,
+        "value": 0.5
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": true
+      }
+    ]
+  },
+  {
+    "step": "moved",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint details",
+        "role": "dialog",
+        "focused": false
+      },
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "focused": false,
+        "value": 0.5
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": true
+      }
+    ]
+  },
+  {
+    "step": "above",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint details",
+        "role": "dialog",
+        "focused": false
+      },
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "focused": false,
+        "value": 0.5
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": true
+      }
+    ]
+  },
+  {
+    "step": "right",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint details",
+        "role": "dialog",
+        "focused": false
+      },
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "focused": false,
+        "value": 0.5
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": true
+      }
+    ]
+  },
+  {
+    "step": "left",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint details",
+        "role": "dialog",
+        "focused": false
+      },
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "focused": false,
+        "value": 0.5
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": true
+      }
+    ]
+  },
+  {
+    "step": "mirrored",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint details",
+        "role": "dialog",
+        "focused": false
+      },
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "focused": false,
+        "value": 0.5
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": true
+      }
+    ]
+  },
+  {
+    "step": "ltr",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint details",
+        "role": "dialog",
+        "focused": false
+      },
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "focused": false,
+        "value": 0.5
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": true
+      }
+    ]
+  },
+  {
+    "step": "flip",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint details",
+        "role": "dialog",
+        "focused": false
+      },
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "focused": false,
+        "value": 0.5
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": true
+      }
+    ]
+  },
+  {
+    "step": "corner",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint details",
+        "role": "dialog",
+        "focused": false
+      },
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "focused": false,
+        "value": 0.5
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": true
+      }
+    ]
+  },
+  {
+    "step": "dismiss",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": true
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "origin",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": true
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "again",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint details",
+        "role": "dialog",
+        "focused": false
+      },
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "focused": false,
+        "value": 0.5
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": true
+      }
+    ]
+  },
+  {
+    "step": "outside",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": true
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "reopened",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint details",
+        "role": "dialog",
+        "focused": false
+      },
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "focused": false,
+        "value": 0.5
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": true
+      }
+    ]
+  },
+  {
+    "step": "removed",
+    "controls": [
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": true
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "restore",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": true
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "edit",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "dialog",
+        "focused": false
+      },
+      {
+        "name": "Red",
+        "role": "slider",
+        "focused": true,
+        "value": 34.0
+      },
+      {
+        "name": "Green",
+        "role": "slider",
+        "focused": false,
+        "value": 126.0
+      },
+      {
+        "name": "Blue",
+        "role": "slider",
+        "focused": false,
+        "value": 146.0
+      },
+      {
+        "name": "Opacity",
+        "role": "slider",
+        "focused": false,
+        "value": 255.0
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "wrap-back",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "dialog",
+        "focused": false
+      },
+      {
+        "name": "Red",
+        "role": "slider",
+        "focused": false,
+        "value": 34.0
+      },
+      {
+        "name": "Green",
+        "role": "slider",
+        "focused": false,
+        "value": 126.0
+      },
+      {
+        "name": "Blue",
+        "role": "slider",
+        "focused": false,
+        "value": 146.0
+      },
+      {
+        "name": "Opacity",
+        "role": "slider",
+        "focused": false,
+        "value": 255.0
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": true
+      }
+    ]
+  },
+  {
+    "step": "wrap",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "dialog",
+        "focused": false
+      },
+      {
+        "name": "Red",
+        "role": "slider",
+        "focused": true,
+        "value": 34.0
+      },
+      {
+        "name": "Green",
+        "role": "slider",
+        "focused": false,
+        "value": 126.0
+      },
+      {
+        "name": "Blue",
+        "role": "slider",
+        "focused": false,
+        "value": 146.0
+      },
+      {
+        "name": "Opacity",
+        "role": "slider",
+        "focused": false,
+        "value": 255.0
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "red",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "dialog",
+        "focused": false
+      },
+      {
+        "name": "Red",
+        "role": "slider",
+        "focused": true,
+        "value": 255.0
+      },
+      {
+        "name": "Green",
+        "role": "slider",
+        "focused": false,
+        "value": 126.0
+      },
+      {
+        "name": "Blue",
+        "role": "slider",
+        "focused": false,
+        "value": 146.0
+      },
+      {
+        "name": "Opacity",
+        "role": "slider",
+        "focused": false,
+        "value": 255.0
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "green",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "dialog",
+        "focused": false
+      },
+      {
+        "name": "Red",
+        "role": "slider",
+        "focused": false,
+        "value": 255.0
+      },
+      {
+        "name": "Green",
+        "role": "slider",
+        "focused": true,
+        "value": 126.0
+      },
+      {
+        "name": "Blue",
+        "role": "slider",
+        "focused": false,
+        "value": 146.0
+      },
+      {
+        "name": "Opacity",
+        "role": "slider",
+        "focused": false,
+        "value": 255.0
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "blue",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "dialog",
+        "focused": false
+      },
+      {
+        "name": "Red",
+        "role": "slider",
+        "focused": false,
+        "value": 255.0
+      },
+      {
+        "name": "Green",
+        "role": "slider",
+        "focused": false,
+        "value": 126.0
+      },
+      {
+        "name": "Blue",
+        "role": "slider",
+        "focused": true,
+        "value": 146.0
+      },
+      {
+        "name": "Opacity",
+        "role": "slider",
+        "focused": false,
+        "value": 255.0
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "opacity",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "dialog",
+        "focused": false
+      },
+      {
+        "name": "Red",
+        "role": "slider",
+        "focused": false,
+        "value": 255.0
+      },
+      {
+        "name": "Green",
+        "role": "slider",
+        "focused": false,
+        "value": 126.0
+      },
+      {
+        "name": "Blue",
+        "role": "slider",
+        "focused": false,
+        "value": 146.0
+      },
+      {
+        "name": "Opacity",
+        "role": "slider",
+        "focused": true,
+        "value": 255.0
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "clear",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "dialog",
+        "focused": false
+      },
+      {
+        "name": "Red",
+        "role": "slider",
+        "focused": false,
+        "value": 255.0
+      },
+      {
+        "name": "Green",
+        "role": "slider",
+        "focused": false,
+        "value": 126.0
+      },
+      {
+        "name": "Blue",
+        "role": "slider",
+        "focused": false,
+        "value": 146.0
+      },
+      {
+        "name": "Opacity",
+        "role": "slider",
+        "focused": true,
+        "value": 0.0
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "half",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "dialog",
+        "focused": false
+      },
+      {
+        "name": "Red",
+        "role": "slider",
+        "focused": false,
+        "value": 255.0
+      },
+      {
+        "name": "Green",
+        "role": "slider",
+        "focused": false,
+        "value": 126.0
+      },
+      {
+        "name": "Blue",
+        "role": "slider",
+        "focused": false,
+        "value": 146.0
+      },
+      {
+        "name": "Opacity",
+        "role": "slider",
+        "focused": true,
+        "value": 128.0
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "cancel",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": true
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "reopen",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "dialog",
+        "focused": false
+      },
+      {
+        "name": "Red",
+        "role": "slider",
+        "focused": true,
+        "value": 34.0
+      },
+      {
+        "name": "Green",
+        "role": "slider",
+        "focused": false,
+        "value": 126.0
+      },
+      {
+        "name": "Blue",
+        "role": "slider",
+        "focused": false,
+        "value": 146.0
+      },
+      {
+        "name": "Opacity",
+        "role": "slider",
+        "focused": false,
+        "value": 255.0
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "red-again",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "dialog",
+        "focused": false
+      },
+      {
+        "name": "Red",
+        "role": "slider",
+        "focused": true,
+        "value": 255.0
+      },
+      {
+        "name": "Green",
+        "role": "slider",
+        "focused": false,
+        "value": 126.0
+      },
+      {
+        "name": "Blue",
+        "role": "slider",
+        "focused": false,
+        "value": 146.0
+      },
+      {
+        "name": "Opacity",
+        "role": "slider",
+        "focused": false,
+        "value": 255.0
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "accept",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": true
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "saved",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "dialog",
+        "focused": false
+      },
+      {
+        "name": "Red",
+        "role": "slider",
+        "focused": true,
+        "value": 255.0
+      },
+      {
+        "name": "Green",
+        "role": "slider",
+        "focused": false,
+        "value": 126.0
+      },
+      {
+        "name": "Blue",
+        "role": "slider",
+        "focused": false,
+        "value": 146.0
+      },
+      {
+        "name": "Opacity",
+        "role": "slider",
+        "focused": false,
+        "value": 255.0
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "undo",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "dialog",
+        "focused": false
+      },
+      {
+        "name": "Red",
+        "role": "slider",
+        "focused": true,
+        "value": 0.0
+      },
+      {
+        "name": "Green",
+        "role": "slider",
+        "focused": false,
+        "value": 126.0
+      },
+      {
+        "name": "Blue",
+        "role": "slider",
+        "focused": false,
+        "value": 146.0
+      },
+      {
+        "name": "Opacity",
+        "role": "slider",
+        "focused": false,
+        "value": 255.0
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "rollback",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": true
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "cancel-open",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "dialog",
+        "focused": false
+      },
+      {
+        "name": "Red",
+        "role": "slider",
+        "focused": true,
+        "value": 255.0
+      },
+      {
+        "name": "Green",
+        "role": "slider",
+        "focused": false,
+        "value": 126.0
+      },
+      {
+        "name": "Blue",
+        "role": "slider",
+        "focused": false,
+        "value": 146.0
+      },
+      {
+        "name": "Opacity",
+        "role": "slider",
+        "focused": false,
+        "value": 255.0
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "cancel-edit",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "dialog",
+        "focused": false
+      },
+      {
+        "name": "Red",
+        "role": "slider",
+        "focused": true,
+        "value": 0.0
+      },
+      {
+        "name": "Green",
+        "role": "slider",
+        "focused": false,
+        "value": 126.0
+      },
+      {
+        "name": "Blue",
+        "role": "slider",
+        "focused": false,
+        "value": 146.0
+      },
+      {
+        "name": "Opacity",
+        "role": "slider",
+        "focused": false,
+        "value": 255.0
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "cancel-button",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": true
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "reset",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": true
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "rgb-mode",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": true
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "rgb",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "dialog",
+        "focused": false
+      },
+      {
+        "name": "Red",
+        "role": "slider",
+        "focused": true,
+        "value": 34.0
+      },
+      {
+        "name": "Green",
+        "role": "slider",
+        "focused": false,
+        "value": 126.0
+      },
+      {
+        "name": "Blue",
+        "role": "slider",
+        "focused": false,
+        "value": 146.0
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "closed",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Tint",
+        "role": "button",
+        "focused": true
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  }
+]

@@ -1,0 +1,66 @@
+---
+import WindowStudy from "./WindowStudy.astro";
+import mac from "../../../evidence/interaction/almanac/mac/results.json";
+const native = import.meta.glob<string>("../../../evidence/interaction/almanac/mac/**/{winter,february,earlier,leap,first,commit,desktop,smallFebruary,smallEarlier,smallLeap,smallFirst,smallCommit}.png",
+  { eager: true, query: "?url", import: "default" });
+const captures = import.meta.glob<string>("../../../evidence/interaction/almanac/{mac,windows,linux/{wayland,x11}/1}/{reset,desktop,winter,browse,return,leap,leave,reenter,back,earlier,first,commit,remove,add,session,retained,week,mirror,mirrored,toggle,narrow,clear,frost,help,dismiss,keyboard,outside,find,spring,today,pickToday}.png",
+  { eager: true, query: "?url", import: "default" });
+const pairs = [
+  ["Size", "reset", "desktop", "Large", "Desktop", "The same two calendars switch from 308 × 328 to 138 × 148 points. January 31 and the two February sessions stay selected."],
+  ["Browse", "winter", "browse", "January 31 selected", "Focus on February 29", "The next-month arrow reveals the last day of February. The arrival label still says January 31 until the user commits a new date."],
+  ["Leap day", "return", "leap", "February 29 focused", "February 29 selected", "Page back from March. The grid remembers the preferred day of 31 and lands on leap day. Return selects it."],
+  ["Tab", "leave", "reenter", "Tab to the next calendar", "Shift Tab back", "Tab leaves the day grid in one step. Shift Tab returns to February 29. The selection is unchanged."],
+  ["Skip", "back", "earlier", "Skip February 28", "Select February 27", "Left skips an unavailable Wednesday. Space commits the 27th."],
+  ["Bounds", "first", "commit", "March 1", "Last available day", "End stops on March 15. Moving farther right has no effect. Space commits the last available day."],
+  ["Sessions", "remove", "add", "Remove February 6", "Add February 13", "Clicking a selected session removes only that day. The 21st remains selected when the 13th is added."],
+  ["Keep", "session", "retained", "Add March 15", "Page back to February", "Three dates are highlighted in February. The count of four also includes March 15."],
+  ["Mirror", "week", "mirror", "Monday first", "Right to left", "Monday moves from the left edge to the right. The title and arrows swap sides and the same dates remain selected."],
+  ["Direction", "mirrored", "toggle", "Left moves to the 16th", "Select the 16th", "With the columns mirrored, Left moves forward from the 15th to the 16th. Space adds that session."],
+  ["Limit", "toggle", "narrow", "Five sessions", "February 5–24 only", "The host moves the arrival to the new lower bound and removes the March session. Both calendars disable navigation outside February."],
+  ["Glass", "clear", "frost", "Clear · 0%", "Frosted · 100%", "Both grids use one strength setting. Compare the same strip of the gradient behind each calendar. Focus and selected days stay in place."],
+  ["Help", "help", "dismiss", "Click Help", "Press Escape", "The question mark opens instructions. Escape closes the popover and returns focus to Calendar help."],
+  ["Outside", "keyboard", "outside", "Space opens Help", "Click outside", "Clicking over Limit closes Help. The underlying action stays selected and the date range stays restricted."],
+  ["Title", "find", "spring", "Type S in the title menu", "Choose Spring studio", "Return changes the term, the arrival and the available sessions together."],
+  ["Today", "today", "pickToday", "Jump to February 12", "Commit February 12", "The dot visits the date supplied by the host. The arrival stays on March 15 until Return selects February 12."],
+] as const;
+const dimensions = () => [688, 484];
+---
+<WindowStudy id="almanac" title="Choosing dates in Almanac" initial="reset" {pairs} {captures} {dimensions}>
+  <p slot="intro">Choose an arrival on the left and several sessions on the right. Compare the two sizes, follow the keyboard ring across a month boundary or see what happens when the available dates change.</p>
+  <details class="native-study">
+    <summary>Compare six dates with SwiftUI on Mac</summary>
+    <p>Each image shows the same 308 × 328 pt space on the same Mac at 1× with reduced transparency and motion. The offset measures the horizontal and vertical distance from SwiftUI’s selection center to Glassloom’s Desktop selection center in points. Positive values mean right or down.</p>
+    {Object.entries(mac.swiftui).map(([step, report]) => <div class="native-step">
+      {["SwiftUI", "Desktop", "Large"].map((renderer, side) => {
+        const key = ["swiftui/" + step, report.desktopFrame, step][side];
+        const src = native["../../../evidence/interaction/almanac/mac/" + key + ".png"];
+        if (!src) throw new Error("Missing calendar " + key);
+        return <div>
+          <strong>{renderer} · {report.date}</strong>
+          <svg viewBox={side ? "24 120 308 328" : "0 0 308 328"} overflow="hidden" role="img" aria-label={renderer + " · " + report.date}>
+            <image href={src} width={side ? 688 : 308} height={side ? 516 : 328} />
+          </svg>
+        </div>;
+      })}
+      <small>Desktop offset · {report.desktopOffsetPt[0]} pt horizontally · {report.desktopOffsetPt[1]} pt vertically</small>
+    </div>)}
+  </details>
+  <Fragment slot="links">
+    <a href="/showcase/almanac/">Try Almanac</a>
+    <a href="/docs/choose-calendar-dates/">Use the calendars</a>
+    <a href="/source/almanac.rs.txt">Almanac source</a>
+  </Fragment>
+</WindowStudy>
+<style>
+  .native-study { margin-block-end: var(--air-space-16); }
+  .native-step {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: var(--air-space-8) var(--air-space-16);
+    margin-block: var(--air-space-16);
+    font-size: var(--air-text-label);
+  }
+  .native-step svg { display: block; width: 100%; margin-block-start: var(--air-space-8); }
+  .native-step small { grid-column: 1 / -1; font-size: inherit; }
+  .native-study summary { cursor: pointer; font-weight: 600; }
+</style>

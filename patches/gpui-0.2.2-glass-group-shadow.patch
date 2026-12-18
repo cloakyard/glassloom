@@ -1,0 +1,114 @@
+--- a/src/scene.rs
++++ b/src/scene.rs
+@@ -67,5 +67,13 @@
+     pub fn insert_primitive(&mut self, primitive: impl Into<Primitive>) {
+         let mut primitive = primitive.into();
+-        let clipped_bounds = primitive
+-            .bounds()
+-            .intersect(&primitive.content_mask().bounds);
++        let bounds = *primitive.bounds();
++        // Include the optional shadow when ordering later paints and testing
++        // the clip, without changing the lens's dimensions in the shader.
++        #[cfg(glass_quads)]
++        let bounds = match &primitive {
++            Primitive::Quad(q) if q.glass_group_edge.shadow != 0 => {
++                bounds.dilate(ScaledPixels(q.glass_group_edge.shadow_outset(q.glass_scale)))
++            }
++            _ => bounds,
++        };
++        let clipped_bounds = bounds.intersect(&primitive.content_mask().bounds);
+@@ -471,5 +479,6 @@
+     pub glass_increased_contrast: u8,
+     #[cfg(glass_quads)]
+-    pub glass_vertical: u8,
++    // Bit 0 selects a vertical layout and bit 1 selects the button rim.
++    pub glass_flags: u8,
+     #[cfg(glass_quads)]
+     pub glass_brightness: f32,
+@@ -480,6 +489,4 @@
+     #[cfg(glass_quads)]
+     pub glass_members: u8,
+-    #[cfg(glass_quads)]
+-    pub glass_button: u8,
+     #[cfg(glass_quads)]
+     pub glass_group_edge: crate::GlassGroupEdge,
+@@ -500,5 +507,7 @@
+ #[cfg(glass_quads)]
+ const _: () = {
+-    assert!(std::mem::offset_of!(Quad, glass_group_edge) == 34);
++    assert!(std::mem::offset_of!(Quad, glass_flags) == 19);
++    assert!(std::mem::offset_of!(Quad, glass_group_edge) == 33);
++    assert!(std::mem::offset_of!(Quad, glass_diameters) == 36);
+     assert!(std::mem::offset_of!(Quad, glass_finish) == 48);
+     assert!(std::mem::offset_of!(Quad, order) == 64);
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -2944,7 +2944,5 @@
+             glass_members: 1,
+             #[cfg(glass_quads)]
+-            glass_vertical: 0,
+-            #[cfg(glass_quads)]
+-            glass_button: 0,
++            glass_flags: 0,
+             #[cfg(glass_quads)]
+             glass_group_edge: Default::default(),
+@@ -3155,6 +3153,5 @@
+             glass_spacing: f32::from(spacing) * scale,
+             glass_members: members,
+-            glass_vertical: u8::from(vertical),
+-            glass_button: u8::from(button),
++            glass_flags: u8::from(vertical) | (u8::from(button) << 1),
+             glass_group_edge: group_edge,
+             glass_diameters: diameters.map(|d| d * scale),
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -75,6 +75,6 @@
+   Quad quad = quads[quad_id];
+   // Leave room for the thin outside edge without moving the lens or its content mask.
+-  if ((quad.glass_members > 1 || quad.glass_button || quad.glass_spacing < 0.0) && !quad.glass_inactive && !quad.glass_increased_contrast) {
+-    float pad = ceil(quad.glass_scale);
++  if ((quad.glass_members > 1 || (quad.glass_flags & 2) || quad.glass_spacing < 0.0) && !quad.glass_inactive && !quad.glass_increased_contrast) {
++    float pad = ceil(quad.glass_scale * (quad.glass_group_edge.shadow ? 10.0 : 1.0));
+     quad.bounds.origin.x -= pad;
+     quad.bounds.origin.y -= pad;
+@@ -1307,5 +1307,5 @@
+   float2 local = input.position.xy - float2(q.bounds.origin.x, q.bounds.origin.y) - halfSize;
+   float radius = min(q.corner_radii.top_left, min(halfSize.x, halfSize.y));
+-  if (q.glass_vertical != 0) {
++  if ((q.glass_flags & 1) != 0) {
+     local = local.yx;
+     halfSize = halfSize.yx;
+@@ -1346,5 +1346,5 @@
+   }
+   float distance = member.z;
+-  float2 normal = q.glass_vertical != 0 ? member.yx : member.xy;
++  float2 normal = (q.glass_flags & 1) != 0 ? member.yx : member.xy;
+   if (q.glass_center_offset > 0.0 || trio) {
+     float3 other = glass_member(relative - float2(pitch, 0), otherHalf, otherRadius);
+@@ -1366,5 +1366,5 @@
+   bool group = q.glass_members > 1 && !q.glass_inactive && !q.glass_increased_contrast;
+   float groupWeight = group ? saturate(1.0 - abs(2.0 * q.glass_strength - 1.0)) : 0.0;
+-  bool button = q.glass_button && !q.glass_inactive && !q.glass_increased_contrast;
++  bool button = (q.glass_flags & 2) && !q.glass_inactive && !q.glass_increased_contrast;
+   // Continuous Regular glass keeps the backdrop hue in the narrow crest.
+   float rimWeight = button ? 1.0 : groupWeight;
+@@ -1381,4 +1381,13 @@
+     }
+     shadow = rimWeight * edge * saturate(0.5 + 0.55 * q.glass_scale - distance);
++    if (groupWeight > 0.0 && q.glass_group_edge.shadow > 0 && distance > 0.0) {
++      // Screen-space normal keeps the cast below a vertical group too.
++      float d = distance / q.glass_scale;
++      float lower = smoothstep(0.1, 0.8, normal.y);
++      float fade = 1.0 - smoothstep(-2.0, 5.0, d - 5.0 * normal.y);
++      float amount = float(q.glass_group_edge.shadow) / 255.0;
++      float dropShadow = 0.0125 * amount * groupWeight * lower * fade * smoothstep(0.0, 1.0, d);
++      shadow += (1.0 - shadow) * dropShadow;
++    }
+   }
+   if (coverage == 0.0) {
+@@ -1427,4 +1436,4 @@
+   bool minify = q.glass_bend < 0.0;
+   float2 ray = minify ? local / max(halfSize, float2(1.0)) : normal * reach;
+-  if (minify && q.glass_vertical != 0) ray = ray.yx;
++  if (minify && (q.glass_flags & 1) != 0) ray = ray.yx;
+   float2 sampleAt = input.position.xy - ray * q.glass_bend;

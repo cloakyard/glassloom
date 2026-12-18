@@ -1,0 +1,258 @@
+{
+  "chromium": {
+    "version": "160.0.8195.19",
+    "slider": {
+      "tap": 80,
+      "cancelled": [
+        "cancel",
+        "lost",
+        "second",
+        "escape",
+        "resize"
+      ],
+      "ends": [
+        0,
+        100
+      ],
+      "mirroredKey": 90,
+      "mouse": 50,
+      "handedToKey": 70,
+      "confirmedLimit": 100,
+      "pen": 40,
+      "palmDuringPen": 70,
+      "barrelCancelled": true
+    },
+    "picker": {
+      "minimumTarget": 44,
+      "interrupted": [
+        "second",
+        "lost",
+        "escape",
+        "resize",
+        "cancel"
+      ],
+      "boundaryCancelled": true,
+      "disabledDuringPress": true,
+      "keyboard": "Drop",
+      "assistiveClick": "Bell",
+      "penDrag": "Drop"
+    },
+    "calendar": {
+      "cell": [
+        44,
+        44
+      ],
+      "marker": 30,
+      "edgeTap": true,
+      "mirrored": true,
+      "bounded": true
+    },
+    "menus": {
+      "titleRows": [
+        44,
+        24
+      ],
+      "outside": true,
+      "commandSwitch": true
+    },
+    "dividers": {
+      "cancelled": [
+        "second",
+        "escape",
+        "lost",
+        "cancel",
+        "blur",
+        "resize",
+        "reverse"
+      ],
+      "mirroredColumn": 165,
+      "handedToKey": 173,
+      "penToKey": 181,
+      "inspector": 224,
+      "table": [
+        206,
+        172,
+        145
+      ],
+      "screen": {
+        "gripOffset": 19,
+        "columns": 145,
+        "rows": 328,
+        "pageScroll": true
+      }
+    },
+    "emulated": {
+      "pickerAfterInterruptions": "Ping",
+      "sliderCommits": [
+        80,
+        30,
+        80,
+        40,
+        90,
+        50
+      ],
+      "penTookOver": true,
+      "scrollPreserved": true,
+      "month": "2024-02",
+      "selected": "2024-02-29",
+      "interruptions": [
+        "second",
+        "cancel"
+      ]
+    }
+  },
+  "firefox": {
+    "version": "162.0",
+    "slider": {
+      "tap": 80,
+      "cancelled": [
+        "cancel",
+        "lost",
+        "second",
+        "escape",
+        "resize"
+      ],
+      "ends": [
+        0,
+        100
+      ],
+      "mirroredKey": 90,
+      "mouse": 50,
+      "handedToKey": 70,
+      "confirmedLimit": 100,
+      "pen": 40,
+      "palmDuringPen": 70,
+      "barrelCancelled": true
+    },
+    "picker": {
+      "minimumTarget": 44,
+      "interrupted": [
+        "second",
+        "lost",
+        "escape",
+        "resize",
+        "cancel"
+      ],
+      "boundaryCancelled": true,
+      "disabledDuringPress": true,
+      "keyboard": "Drop",
+      "assistiveClick": "Bell",
+      "penDrag": "Drop"
+    },
+    "calendar": {
+      "cell": [
+        44,
+        44
+      ],
+      "marker": 30,
+      "edgeTap": true,
+      "mirrored": true,
+      "bounded": true
+    },
+    "menus": {
+      "titleRows": [
+        44,
+        24
+      ],
+      "outside": true,
+      "commandSwitch": true
+    },
+    "dividers": {
+      "cancelled": [
+        "second",
+        "escape",
+        "lost",
+        "cancel",
+        "blur",
+        "resize",
+        "reverse"
+      ],
+      "mirroredColumn": 165,
+      "handedToKey": 173,
+      "penToKey": 181,
+      "inspector": 224,
+      "table": [
+        206,
+        172,
+        145
+      ]
+    }
+  },
+  "webkit": {
+    "version": "27.2",
+    "slider": {
+      "tap": 80,
+      "cancelled": [
+        "cancel",
+        "lost",
+        "second",
+        "escape",
+        "resize"
+      ],
+      "ends": [
+        0,
+        100
+      ],
+      "mirroredKey": 90,
+      "mouse": 50,
+      "handedToKey": 70,
+      "confirmedLimit": 100,
+      "pen": 40,
+      "palmDuringPen": 70,
+      "barrelCancelled": true
+    },
+    "picker": {
+      "minimumTarget": 44,
+      "interrupted": [
+        "second",
+        "lost",
+        "escape",
+        "resize",
+        "cancel"
+      ],
+      "boundaryCancelled": true,
+      "disabledDuringPress": true,
+      "keyboard": "Drop",
+      "assistiveClick": "Bell",
+      "penDrag": "Drop"
+    },
+    "calendar": {
+      "cell": [
+        44,
+        44
+      ],
+      "marker": 30,
+      "edgeTap": true,
+      "mirrored": true,
+      "bounded": true
+    },
+    "menus": {
+      "titleRows": [
+        44,
+        24
+      ],
+      "outside": true,
+      "commandSwitch": true
+    },
+    "dividers": {
+      "cancelled": [
+        "second",
+        "escape",
+        "lost",
+        "cancel",
+        "blur",
+        "resize",
+        "reverse"
+      ],
+      "mirroredColumn": 165,
+      "handedToKey": 173,
+      "penToKey": 181,
+      "inspector": 224,
+      "table": [
+        206,
+        172,
+        145
+      ]
+    }
+  }
+}

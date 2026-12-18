@@ -1,0 +1,671 @@
+//! Modal content over a bounded host. The sheet and cover share one focus
+//! scope, return path and glass surface. Only sheets negotiate height.
+use crate::{
+    GlassGeometryReader, GlassMaterialSurface, GlassMaterialThickness, GlassSurface,
+    focus::{ReturnFocus, focus, snapshot},
+    pair_motion::reduced_motion,
+};
+#[cfg(gpui_accesskit)]
+use gpui::ScrollEvent as Wheel;
+#[cfg(not(gpui_accesskit))]
+use gpui::ScrollWheelEvent as Wheel;
+use gpui::{
+    AnyElement, App, ElementId, FocusHandle, KeyDownEvent, MouseButton, MouseMoveEvent,
+    MouseUpEvent, Pixels, SharedString, Size, Window, canvas, div, prelude::*, px, rgba, size,
+};
+use std::{
+    cell::{Cell, RefCell},
+    rc::Rc,
+    time::Instant,
+};
+
+const GRIP: f32 = 28.;
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum GlassPresentationDetent {
+    Medium,
+    Large,
+    Fraction(f32),
+    Height(Pixels),
+}
+
+impl GlassPresentationDetent {
+    /// Invalid heights and fractions outside (0, 1] are ignored. The grab
+    /// handle always fits unless the entire host is shorter than the handle.
+    pub fn resolve(self, available: Pixels) -> Option<Pixels> {
+        let h = f32::from(available);
+        if !h.is_finite() || h <= 0. {
+            return None;
+        }
+        let raw = match self {
+            Self::Medium => h * 0.5,
+            Self::Large => h,
+            Self::Fraction(f) if f > 0. && f <= 1. => h * f,
+            Self::Height(v) if f32::from(v).is_finite() && v > px(0.) => f32::from(v),
+            _ => return None,
+        };
+        Some(px(raw.max(GRIP).min(h)))
+    }
+}
+
+type Detent = GlassPresentationDetent;
+type Stops = Vec<(Detent, Pixels)>;
+
+fn stops(detents: &[Detent], height: Pixels) -> Stops {
+    let mut stops: Stops = detents
+        .iter()
+        .filter_map(|&d| Some((d, d.resolve(height)?)))
+        .collect();
+    stops.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap());
+    stops.dedup_by_key(|s| s.1);
+    if stops.is_empty() {
+        stops.push((Detent::Large, px(0.)));
+    }
+    stops
+}
+
+fn nearest(stops: &Stops, at: Pixels) -> Detent {
+    stops
+        .iter()
+        .min_by(|a, b| (a.1 - at).abs().partial_cmp(&(b.1 - at).abs()).unwrap())
+        .unwrap()
+        .0
+}
+
+/// Geometry in the host's local coordinate system. The content excludes the
+/// grab handle. During a drag the selected detent remains the last committed one.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct GlassPresentationLayout {
+    pub height: Pixels,
+    pub content: Size<Pixels>,
+    pub selected: GlassPresentationDetent,
+    pub full_screen: bool,
+    /// Foreground paired with the resolved glass, including solid fallbacks.
+    pub foreground: gpui::Rgba,
+}
+
+#[derive(Clone, Copy)]
+enum Travel {
+    Rest,
+    Drag {
+        down: Pixels,
+        start: Pixels,
+        y: Pixels,
+    },
+    Settle {
+        start: Pixels,
+        since: Instant,
+    },
+}
+
+impl Travel {
+    fn sample(self, target: Pixels, stops: &Stops, now: Instant, reduced: bool) -> (Pixels, bool) {
+        match self {
+            Self::Rest => (target, false),
+            Self::Drag { down, start, y } => (
+                (start + down - y).clamp(stops[0].1, stops.last().unwrap().1),
+                false,
+            ),
+            Self::Settle { start, since } => {
+                let t = (now.saturating_duration_since(since).as_secs_f32() / 0.18).min(1.);
+                if reduced || t >= 1. {
+                    return (target, false);
+                }
+                let value = target + (start - target) * (1. - t).powi(3);
+                (value.clamp(stops[0].1, stops.last().unwrap().1), true)
+            }
+        }
+    }
+}
+
+struct Session {
+    restore: ReturnFocus,
+    scope: FocusHandle,
+    travel: Cell<Travel>,
+    height: Cell<Pixels>,
+}
+
+type Callback = Rc<dyn Fn(&mut Window, &mut App)>;
+type Change = Rc<dyn Fn(Detent, &mut Window, &mut App)>;
+
+/// Retain one per presentation in the host. Place overlay last in a bounded
+/// relative container. Clones share the presentation and selected detent.
+#[derive(Clone)]
+pub struct GlassPresentation {
+    label: SharedString,
+    detents: Rc<[Detent]>,
+    selected: Rc<Cell<Detent>>,
+    session: Rc<RefCell<Option<Rc<Session>>>>,
+    full_screen: bool,
+    interactive: bool,
+    strength: f32,
+    material: Option<GlassMaterialThickness>,
+    backing: f32,
+    radius: Pixels,
+    opaque: bool,
+    reduce: bool,
+    changed: Option<Change>,
+    dismissed: Option<Callback>,
+}
+
+impl GlassPresentation {
+    /// The first valid entry is initially selected. Up and Down traverse the
+    /// distinct heights in physical order even when supplied out of order.
+    pub fn sheet(
+        label: impl Into<SharedString>,
+        detents: impl IntoIterator<Item = GlassPresentationDetent>,
+    ) -> Self {
+        let mut detents: Vec<_> = detents
+            .into_iter()
+            .filter(|d| d.resolve(px(512.)).is_some())
+            .collect();
+        if detents.is_empty() {
+            detents.push(Detent::Large);
+        }
+        Self {
+            label: label.into(),
+            selected: Rc::new(Cell::new(detents[0])),
+            detents: detents.into(),
+            session: Default::default(),
+            full_screen: false,
+            interactive: true,
+            strength: 0.5,
+            material: None,
+            backing: 0.85,
+            radius: px(20.),
+            opaque: false,
+            reduce: false,
+            changed: None,
+            dismissed: None,
+        }
+    }
+
+    /// Cover the host's entire content area without changing window mode.
+    pub fn full_screen_cover(label: impl Into<SharedString>) -> Self {
+        Self {
+            full_screen: true,
+            ..Self::sheet(label, [Detent::Large])
+        }
+    }
+
+    /// Use a flat material instead of the default backed Liquid Glass surface.
+    pub fn material(mut self, thickness: GlassMaterialThickness) -> Self {
+        self.material = Some(thickness);
+        self
+    }
+
+    /// Select Liquid Glass and tune its strength.
+    pub fn strength(mut self, value: f32) -> Self {
+        self.material = None;
+        self.strength = value;
+        self
+    }
+    /// Defaults to 0.85 to keep text readable over the presenting content.
+    pub fn content_backing(mut self, opacity: f32) -> Self {
+        self.backing = opacity;
+        self
+    }
+
+    pub fn opaque(mut self, value: bool) -> Self {
+        self.opaque = value;
+        self
+    }
+    pub fn corner_radius(mut self, value: Pixels) -> Self {
+        if f32::from(value).is_finite() {
+            self.radius = value.max(px(0.));
+        }
+        self
+    }
+    pub fn reduce_motion(mut self, value: bool) -> Self {
+        self.reduce = value;
+        self
+    }
+    /// Gate Escape and backdrop presses. Explicit dismiss calls still work.
+    pub fn interactive_dismissal(mut self, enabled: bool) -> Self {
+        self.interactive = enabled;
+        self
+    }
+    pub fn on_change(
+        mut self,
+        f: impl Fn(GlassPresentationDetent, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.changed = Some(Rc::new(f));
+        self
+    }
+    pub fn on_dismiss(mut self, f: impl Fn(&mut Window, &mut App) + 'static) -> Self {
+        self.dismissed = Some(Rc::new(f));
+        self
+    }
+    pub fn is_presented(&self) -> bool {
+        self.session.borrow().is_some()
+    }
+    pub fn selected(&self) -> GlassPresentationDetent {
+        self.selected.get()
+    }
+
+    /// Change to an offered detent, including while closed. No callback fires
+    /// for repeated selections, but a repeated request cancels an active drag.
+    pub fn select(&self, next: GlassPresentationDetent, w: &mut Window, cx: &mut App) -> bool {
+        if !self.detents.contains(&next) {
+            return false;
+        }
+        let changed = self.selected.replace(next) != next;
+        if let Some(active) = self.session.borrow().as_ref()
+            && (changed || matches!(active.travel.get(), Travel::Drag { .. }))
+        {
+            active.travel.set(Travel::Settle {
+                start: active.height.get(),
+                since: Instant::now(),
+            });
+            w.refresh();
+        }
+        if changed && let Some(handler) = &self.changed {
+            handler(next, w, cx);
+        }
+        changed
+    }
+
+    pub fn present(&self, opener: &FocusHandle, w: &mut Window, cx: &mut App) {
+        if self.is_presented() {
+            return;
+        }
+        let scope = cx.focus_handle().tab_stop(!self.full_screen);
+        self.session.replace(Some(Rc::new(Session {
+            restore: ReturnFocus::capture(opener, w),
+            scope: scope.clone(),
+            travel: Cell::new(Travel::Rest),
+            height: Cell::new(px(0.)),
+        })));
+        focus(&scope, w, cx);
+        w.refresh();
+    }
+
+    /// Close once, returning focus before the callback so the host can
+    /// deliberately move it or present a replacement.
+    pub fn dismiss(&self, w: &mut Window, cx: &mut App) {
+        let Some(active) = self.session.take() else {
+            return;
+        };
+        active.restore.clone().restore(w, cx);
+        w.refresh();
+        if let Some(handler) = &self.dismissed {
+            handler(w, cx);
+        }
+    }
+
+    fn step(&self, up: bool, available: Pixels, w: &mut Window, cx: &mut App) {
+        let values = stops(&self.detents, available);
+        let Some(current) = self.selected().resolve(available) else {
+            return;
+        };
+        let next = if up {
+            values.iter().find(|v| v.1 > current)
+        } else {
+            values.iter().rev().find(|v| v.1 < current)
+        };
+        if let Some((d, _)) = next {
+            self.select(*d, w, cx);
+        }
+    }
+
+    /// Build only the active presentation, from the live size of its host.
+    pub fn overlay<E: IntoElement>(
+        &self,
+        id: impl Into<ElementId>,
+        build: impl FnOnce(GlassPresentationLayout) -> E + 'static,
+    ) -> AnyElement {
+        let Some(active) = self.session.borrow().clone() else {
+            return div().absolute().into_any_element();
+        };
+        let panel = self.clone();
+        let id = id.into();
+        div()
+            .absolute()
+            .inset_0()
+            .child(GlassGeometryReader::new(move |g| Panel {
+                id,
+                panel,
+                active,
+                size: g.frame.size,
+                build: Box::new(move |l| build(l).into_any_element()),
+            }))
+            .into_any_element()
+    }
+}
+
+#[derive(IntoElement)]
+struct Panel {
+    id: ElementId,
+    panel: GlassPresentation,
+    active: Rc<Session>,
+    size: Size<Pixels>,
+    build: Box<dyn FnOnce(GlassPresentationLayout) -> AnyElement>,
+}
+
+impl RenderOnce for Panel {
+    fn render(self, w: &mut Window, cx: &mut App) -> impl IntoElement {
+        let Self {
+            id,
+            panel,
+            active,
+            size: extent,
+            build,
+        } = self;
+        let scope = active.scope.clone();
+        let watch = active.clone();
+        w.use_keyed_state(&scope, cx, move |w, cx| {
+            cx.observe_window_activation(w, move |_: &mut (), w, cx| {
+                if !w.is_window_active() && matches!(watch.travel.get(), Travel::Drag { .. }) {
+                    watch.travel.set(Travel::Rest);
+                    cx.notify();
+                }
+            })
+            .detach();
+        });
+        let full = panel.full_screen;
+        let available = extent.height;
+        let selected = panel.selected();
+        let target = selected.resolve(available).unwrap_or(px(0.));
+        let values = stops(&panel.detents, available);
+        let (height, moving) = active.travel.get().sample(
+            target,
+            &values,
+            Instant::now(),
+            panel.reduce || reduced_motion(cx),
+        );
+        if moving {
+            w.request_animation_frame();
+        } else if matches!(active.travel.get(), Travel::Settle { .. }) {
+            active.travel.set(Travel::Rest);
+        }
+        active.height.set(height);
+        let grip = if full { px(0.) } else { px(GRIP).min(height) };
+        let radius = if full { px(0.) } else { panel.radius };
+        let (surface, ink) = if let Some(thickness) = panel.material {
+            let surface = GlassMaterialSurface::new(thickness, radius).opaque(panel.opaque);
+            (surface.into_any_element(), surface.foreground(w).primary)
+        } else {
+            let (surface, ink) = GlassSurface::at_strength(panel.strength, radius)
+                .content_backing(panel.backing)
+                .opaque(panel.opaque)
+                .with_adaptive_foreground(w);
+            (surface.into_any_element(), ink)
+        };
+        let body = build(GlassPresentationLayout {
+            height,
+            content: size(extent.width, height - grip),
+            selected,
+            full_screen: full,
+            foreground: ink,
+        });
+        let mut face = div()
+            .id("panel")
+            .absolute()
+            .bottom_0()
+            .w_full()
+            .h(height)
+            .occlude()
+            .rounded(radius)
+            .overflow_hidden()
+            .text_color(ink)
+            .child(surface)
+            .child(
+                div()
+                    .absolute()
+                    .top(grip)
+                    .bottom_0()
+                    .w_full()
+                    .overflow_hidden()
+                    .child(body),
+            );
+        if !full {
+            let start = active.clone();
+            let focused = scope.is_focused(w);
+            face = face.child(
+                div()
+                    .absolute()
+                    .top_0()
+                    .w_full()
+                    .h(grip)
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .child(div().w(px(46.)).h(px(5.)).rounded_full().bg(if focused {
+                        rgba(0x187efaff)
+                    } else {
+                        rgba(0x808080b0)
+                    }))
+                    .on_mouse_down(MouseButton::Left, move |e, w, cx| {
+                        focus(&start.scope, w, cx);
+                        start.travel.set(Travel::Drag {
+                            down: e.position.y,
+                            start: start.height.get(),
+                            y: e.position.y,
+                        });
+                        w.prevent_default();
+                        cx.stop_propagation();
+                        w.refresh();
+                    }),
+            );
+            let drag = active.clone();
+            let release = panel.clone();
+            face = face.child(
+                canvas(
+                    |_, _, _| (),
+                    move |_, _, w, _| {
+                        w.on_mouse_event(move |e: &MouseMoveEvent, phase, w, cx| {
+                            if phase.capture()
+                                && let Travel::Drag { down, start, .. } = drag.travel.get()
+                            {
+                                drag.travel
+                                    .set(if e.pressed_button == Some(MouseButton::Left) {
+                                        Travel::Drag {
+                                            down,
+                                            start,
+                                            y: e.position.y,
+                                        }
+                                    } else {
+                                        Travel::Rest
+                                    });
+                                cx.stop_propagation();
+                                w.refresh();
+                            }
+                        });
+                        w.on_mouse_event(move |e: &MouseUpEvent, phase, w, cx| {
+                            if phase.capture()
+                                && e.button == MouseButton::Left
+                                && let Travel::Drag { down, start, .. } = active.travel.get()
+                            {
+                                let (to, _) = Travel::Drag {
+                                    down,
+                                    start,
+                                    y: e.position.y,
+                                }
+                                .sample(
+                                    target,
+                                    &values,
+                                    Instant::now(),
+                                    true,
+                                );
+                                active.height.set(to);
+                                release.select(nearest(&values, to), w, cx);
+                                cx.stop_propagation();
+                                w.refresh();
+                            }
+                        });
+                    },
+                )
+                .absolute()
+                .size_full(),
+            );
+        }
+        let wheel = panel.clone();
+        let scroll = move |e: &Wheel, w: &mut Window, cx: &mut App| {
+            let d = e.delta.pixel_delta(w.line_height());
+            if !full && d.y.abs() > d.x.abs() {
+                wheel.step(d.y < px(0.), available, w, cx);
+            }
+            cx.stop_propagation();
+        };
+        #[cfg(gpui_accesskit)]
+        let face = face.on_scroll(scroll);
+        #[cfg(not(gpui_accesskit))]
+        let face = face.on_scroll_wheel(scroll);
+        let outside = panel.clone();
+        let root = div()
+            .id(id)
+            .relative()
+            .size_full()
+            .occlude()
+            .track_focus(&scope)
+            .child(
+                div()
+                    .absolute()
+                    .inset_0()
+                    .bg(rgba(0x18243566))
+                    .on_mouse_down(MouseButton::Left, move |_, w, cx| {
+                        w.prevent_default();
+                        cx.stop_propagation();
+                        if !full && outside.interactive {
+                            outside.dismiss(w, cx);
+                        }
+                    }),
+            )
+            .child(face);
+        #[cfg(gpui_accesskit)]
+        let root = root
+            .role(gpui::Role::Dialog)
+            .aria_label(panel.label.clone());
+        #[cfg(target_os = "windows")]
+        let root = {
+            use crate::windows_access::*;
+            let mut node = Node::new(Role::Dialog);
+            node.set_modal();
+            node.set_label(panel.label.to_string());
+            root.child(control(
+                Some(node_id(&scope, w, cx)),
+                None,
+                node,
+                Some(scope.clone()),
+                |_, _, _| {},
+            ))
+        };
+        let _ = &panel.label;
+        root.on_key_down(move |event: &KeyDownEvent, w, cx| {
+            let key = &event.keystroke;
+            let mut mods = key.modifiers;
+            if key.key == "tab" {
+                mods.shift = false;
+            }
+            if mods != Default::default() {
+                return;
+            }
+            match key.key.as_str() {
+                "escape" => {
+                    if !event.is_held {
+                        let drag = panel
+                            .session
+                            .borrow()
+                            .clone()
+                            .filter(|s| matches!(s.travel.get(), Travel::Drag { .. }));
+                        if let Some(s) = drag {
+                            s.travel.set(Travel::Rest);
+                            w.refresh();
+                        } else if panel.interactive {
+                            panel.dismiss(w, cx);
+                        }
+                    }
+                }
+                "tab" => {
+                    if let Some(current) = w.focused(cx) {
+                        let order = snapshot(&current, w);
+                        let mut inside = order
+                            .iter()
+                            .filter_map(|h| h.upgrade())
+                            .filter(|h| scope.contains(h, w) || (*h == scope && !full));
+                        let next = if key.modifiers.shift {
+                            inside.next_back()
+                        } else {
+                            inside.next()
+                        };
+                        if let Some(next) = next {
+                            focus(&next, w, cx);
+                        }
+                    }
+                }
+                "up" | "down" if !full && scope.is_focused(w) => {
+                    panel.step(key.key == "up", available, w, cx)
+                }
+                _ => return,
+            }
+            w.prevent_default();
+            cx.stop_propagation();
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use GlassPresentationDetent::*;
+    use std::time::Duration;
+
+    #[test]
+    fn resize_merges_and_restores_stops_in_height_order() {
+        let values = [
+            Large,
+            Fraction(0.75),
+            Height(px(300.)),
+            Medium,
+            Fraction(0.5),
+        ];
+        let compact = stops(&values, px(400.));
+        assert_eq!(
+            compact,
+            [
+                (Medium, px(200.)),
+                (Fraction(0.75), px(300.)),
+                (Large, px(400.))
+            ]
+        );
+        let wide = stops(&values, px(800.));
+        assert_eq!(wide[0], (Height(px(300.)), px(300.)));
+        assert_eq!(nearest(&wide, px(350.)), Height(px(300.)));
+        assert_eq!(nearest(&wide, px(350.25)), Medium);
+        assert_eq!(stops(&values, px(20.)).len(), 1);
+    }
+
+    #[test]
+    fn grabbing_mid_settle_uses_the_painted_height_and_respects_limits() {
+        let values = stops(&[Height(px(120.)), Large], px(520.));
+        let since = Instant::now();
+        let travel = Travel::Settle {
+            start: px(120.),
+            since,
+        };
+        let sample = |ms, reduced| {
+            travel.sample(
+                px(520.),
+                &values,
+                since + Duration::from_millis(ms),
+                reduced,
+            )
+        };
+        let (start, moving) = sample(90, false);
+        assert!(moving);
+        assert_eq!(start, px(470.));
+        let grab = |y| {
+            Travel::Drag {
+                down: px(50.),
+                start,
+                y: px(y),
+            }
+            .sample(px(520.), &values, since, false)
+        };
+        assert_eq!(grab(50.), (start, false));
+        assert_eq!(grab(495.), (px(120.), false));
+        assert_eq!(grab(-24.), (px(520.), false));
+        assert_eq!(sample(180, false), (px(520.), false));
+        assert_eq!(sample(0, true), (px(520.), false));
+    }
+}

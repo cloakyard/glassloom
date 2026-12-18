@@ -1,0 +1,133 @@
+{
+  "reader": "Orca version 48.1, AT-SPI2 version: 2.56.2, Session: wayland",
+  "display": "isolated-xvfb",
+  "shutdown_complete": true,
+  "states": {
+    "open": [],
+    "start": [
+      "Show notification previews on the lock screen toggle button pressed."
+    ],
+    "lock-previews": [
+      "Repeat alerts spin button 1."
+    ],
+    "wrap-back": [
+      "Alert volume horizontal slider 0.5 50 percent."
+    ],
+    "wrap-forward": [
+      "Repeat alerts spin button 1."
+    ],
+    "unlock-previews": [],
+    "previous": [
+      "Show notification previews on the lock screen toggle button pressed."
+    ],
+    "sound": [
+      "Notification sound panel",
+      "Notification sound.",
+      "Bell selected radio button."
+    ],
+    "preview": [
+      "Notification sound.",
+      "Drop not selected radio button."
+    ],
+    "cancel": [
+      "Notification sound.",
+      "Bell selected radio button."
+    ],
+    "pending": [
+      "Notification sound.",
+      "Drop not selected radio button."
+    ],
+    "remove-drop": [
+      "Notification sound.",
+      "Bell selected radio button."
+    ],
+    "blocked-click": [],
+    "skip": [
+      "Notification sound.",
+      "Ping not selected radio button."
+    ],
+    "wrap": [
+      "Notification sound.",
+      "Bell selected radio button."
+    ],
+    "reverse": [
+      "Notification sound.",
+      "Ping not selected radio button."
+    ],
+    "back": [
+      "Notification sound.",
+      "Bell selected radio button."
+    ],
+    "hold": [],
+    "cancel-hold": [],
+    "release": [],
+    "drag": [],
+    "blocked-release": [],
+    "choose-ping": [
+      "Notification sound.",
+      "Ping selected radio button."
+    ],
+    "skip-back": [
+      "Notification sound.",
+      "Bell not selected radio button."
+    ],
+    "skip-forward": [
+      "Notification sound.",
+      "Ping selected radio button."
+    ],
+    "restore-drop": [],
+    "preview-drop": [
+      "Notification sound.",
+      "Drop not selected radio button."
+    ],
+    "choose-drop": [],
+    "unavailable-selection": [
+      "Notification sound.",
+      "Bell not selected radio button."
+    ],
+    "away": [
+      "Notification sound.",
+      "Ping not selected radio button."
+    ],
+    "cancel-away": [
+      "Notification sound.",
+      "Bell not selected radio button."
+    ],
+    "restore-selection": [
+      "Notification sound.",
+      "Drop selected radio button."
+    ],
+    "lock-sound": [
+      "Alert volume horizontal slider 0.5 50 percent."
+    ],
+    "skip-locked-back": [
+      "Repeat alerts spin button 1."
+    ],
+    "skip-locked": [
+      "Alert volume horizontal slider 0.5 50 percent."
+    ],
+    "unlock-sound": [],
+    "return": [
+      "Notification sound panel",
+      "Notification sound.",
+      "Drop selected radio button."
+    ],
+    "section-start": [
+      "Show notification previews on the lock screen toggle button pressed."
+    ],
+    "section-lock": [
+      "Notification sound panel",
+      "Notification sound.",
+      "Drop selected radio button."
+    ],
+    "section-back": [
+      "Alert volume horizontal slider 0.5 50 percent."
+    ],
+    "section-forward": [
+      "Notification sound panel",
+      "Notification sound.",
+      "Drop selected radio button."
+    ],
+    "section-unlock": []
+  }
+}

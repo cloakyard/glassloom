@@ -1,0 +1,138 @@
+#!/usr/bin/env bash
+# Run the same controls on a fresh X server or private Wayland seat for each scale.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+example=adaptive_toolbar
+title="Adaptive toolbar"
+driver=adaptive_toolbar.py
+mode=--study
+verify=verify-adaptive-toolbar.py
+if [[ ${1:-} == --composition ]]; then
+    shift
+    verify=verify-toolbar-composition.py
+elif [[ ${1:-} == --xim ]]; then
+    shift
+    driver=toolbar_xim.py
+    verify=verify-toolbar-xim.py
+elif [[ ${1:-} == --material || ${1:-} == --activation || ${1:-} == --activation-load ]]; then
+    study=$1
+    shift
+    export GLASS_TOOLBAR_MATERIAL=1
+    example=search_toolbar
+    title="Glass sampler"
+    driver=toolbar_material.py
+    verify=verify-toolbar-material.py
+    if [[ $study == --activation || $study == --activation-load ]]; then
+        export GLASS_TOOLBAR_ACTIVATION=1
+        driver=toolbar_activation.py
+        verify=verify-toolbar-activation.py
+    fi
+elif [[ ${1:-} == --edge ]]; then
+    shift
+    export GLASS_TOOLBAR_EDGE=1
+    verify=verify-toolbar-edge.py
+elif [[ ${1:-} == --resize ]]; then
+    shift
+    export GLASS_TOOLBAR_RESIZE=1
+    verify=verify-toolbar-resize.py
+elif [[ ${1:-} == --direction ]]; then
+    shift
+    export GLASS_TOOLBAR_DIRECTION=1 GLASS_TOOLBAR_FOCUS=1
+    driver=toolbar_focus.py
+    mode=--direction-study
+    verify=verify-toolbar-direction.py
+elif [[ ${1:-} == --search ]]; then
+    shift
+    export GLASS_TOOLBAR_SEARCH=1 GLASS_TOOLBAR_FOCUS=1
+    driver=toolbar_focus.py
+    mode=--search-study
+    verify=verify-toolbar-search.py
+elif [[ ${1:-} == --bidi ]]; then
+    shift
+    export GLASS_TOOLBAR_BIDI=1 GLASS_TOOLBAR_FOCUS=1
+    driver=toolbar_focus.py
+    mode=--bidi-study
+    verify=verify-toolbar-bidi.py
+elif [[ ${1:-} == --captions ]]; then
+    shift
+    export GLASS_TOOLBAR_CAPTIONS=1 GLASS_TOOLBAR_FOCUS=1
+    driver=toolbar_focus.py
+    mode=--caption-study
+    verify=verify-toolbar-captions.py
+elif [[ ${1:-} == --focus ]]; then
+    shift
+    export GLASS_TOOLBAR_FOCUS=1
+    driver=toolbar_focus.py
+    mode=--focus-study
+    verify=verify-toolbar-focus.py
+fi
+if [[ $# == 0 ]]; then
+    ./scripts/prepare-linux
+    helper=(--example fixture_pointer)
+    if [[ $verify == verify-toolbar-composition.py ]]; then helper=(--example fixture_ime); fi
+    if [[ $verify == verify-toolbar-xim.py ]]; then helper=(); fi
+    cargo build --locked --manifest-path ports/linux/Cargo.toml --example "$example" "${helper[@]}"
+fi
+examples=${1:-${CARGO_TARGET_DIR:-ports/linux/target}/debug/examples}
+export GLASS_ADAPTIVE_TOOLBAR=1 GLASS_FIXTURE_POINTER
+if [[ $verify == verify-toolbar-composition.py ]]; then
+    export GLASS_FIXTURE_IME
+    GLASS_FIXTURE_IME=$(realpath "$examples/fixture_ime")
+elif [[ $verify != verify-toolbar-xim.py ]]; then
+    GLASS_FIXTURE_POINTER=$(realpath "$examples/fixture_pointer")
+fi
+unset DISPLAY WAYLAND_DISPLAY SWAYSOCK
+mkdir -p target
+run=$(mktemp -d "$PWD/target/adaptive-toolbar.XXXXXX")
+echo "Adaptive toolbar: $run"
+homes=$(mktemp -d)
+trap 'rm -rf "$homes"' EXIT
+if [[ ${GLASS_TOOLBAR_RESIZE:-0} == 1 || ${GLASS_TOOLBAR_EDGE:-0} == 1 ]]; then
+    studies=("")
+    if [[ ${GLASS_TOOLBAR_EDGE:-0} == 1 ]]; then studies=(edge fine); fi
+    for backend in x11 wayland; do
+        for study in "${studies[@]}"; do
+            out="$run/$backend/$study"
+            mkdir -p "$out" "$homes/$backend/$study"
+            HOME="$homes/$backend/$study" dbus-run-session -- ports/linux/capture "$backend" "$out" \
+                "$examples/$example" >"$out/session.log" 2>&1 || { tail -20 "$out/session.log"; exit 1; }
+        done
+    done
+    "${PYTHON:-python3}" "scripts/$verify" --linux "$run"
+    exit
+fi
+if [[ ${study:-} == --activation-load ]]; then
+    # Exercise the same focus transfer on four private displays in parallel.
+    jobs=()
+    for trial in 1 2 3 4; do
+        out="$run/$trial"
+        mkdir "$out"
+        ./scripts/run-x11-study "$examples/$example" "ports/linux/$driver" "$title" "$out" "$mode" 1.5 \
+            >"$out/session.log" 2>&1 &
+        jobs+=("$!")
+        sleep .2
+    done
+    status=0
+    for job in "${jobs[@]}"; do wait "$job" || status=1; done
+    if [[ $status != 0 ]]; then tail -n 15 "$run"/*/session.log; exit 1; fi
+    "${PYTHON:-python3}" "scripts/$verify" --load "$run"
+    exit
+fi
+if [[ -z ${GLASS_FIXTURE_IME:-} ]]; then
+    mkdir "$run/x11"
+    ./scripts/run-x11-study "$examples/$example" "ports/linux/$driver" "$title" "$run/x11" "$mode"
+fi
+if [[ $verify == verify-toolbar-xim.py ]]; then
+    "${PYTHON:-python3}" "scripts/$verify" --linux "$run"
+    exit
+fi
+for theme in light dark; do
+    for scale in 1 2; do
+        out="$run/wayland/$theme/$scale"
+        mkdir -p "$out" "$homes/$theme-$scale"
+        HOME="$homes/$theme-$scale" GLASS_SCALE="$scale" GLASS_APPEARANCE="$theme" \
+            dbus-run-session -- ports/linux/capture wayland "$out" "$examples/$example" \
+            >"$out/session.log" 2>&1 || { tail -20 "$out/session.log"; exit 1; }
+    done
+done
+"${PYTHON:-python3}" "scripts/$verify" --linux "$run"

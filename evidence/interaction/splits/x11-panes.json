@@ -1,0 +1,337 @@
+{
+  "backend": "x11",
+  "examples": {
+    "splits": {
+      "save": {
+        "runs": {
+          "1": {
+            "states": 10,
+            "centers": 20,
+            "maxErrorPixels": 0.5,
+            "layout": {
+              "version": 1,
+              "libraryWidth": 226.00085,
+              "previewHeight": 247.5
+            },
+            "dragReadbackMs": {
+              "preview": 1116.08,
+              "library": 99.87,
+              "height": 1234.64
+            }
+          },
+          "1.25": {
+            "states": 10,
+            "centers": 20,
+            "maxErrorPixels": 0.625,
+            "layout": {
+              "version": 1,
+              "libraryWidth": 226.00085,
+              "previewHeight": 247.5
+            },
+            "dragReadbackMs": {
+              "preview": 140.44,
+              "library": 115.14,
+              "height": 113.4
+            }
+          },
+          "1.5": {
+            "states": 10,
+            "centers": 20,
+            "maxErrorPixels": 1.0,
+            "layout": {
+              "version": 1,
+              "libraryWidth": 226.00087,
+              "previewHeight": 247.5
+            },
+            "dragReadbackMs": {
+              "preview": 226.78,
+              "library": 323.08,
+              "height": 225.33
+            }
+          },
+          "2": {
+            "states": 10,
+            "centers": 20,
+            "maxErrorPixels": 0.0,
+            "layout": {
+              "version": 1,
+              "libraryWidth": 226.00085,
+              "previewHeight": 247.5
+            },
+            "dragReadbackMs": {
+              "preview": 179.24,
+              "library": 190.19,
+              "height": 286.17
+            }
+          }
+        }
+      },
+      "restore": {
+        "runs": {
+          "1": {
+            "states": 7,
+            "centers": 14,
+            "maxErrorPixels": 0.5,
+            "layout": {
+              "version": 1,
+              "libraryWidth": null,
+              "previewHeight": null
+            },
+            "dragReadbackMs": {
+              "mirrored": 130.14
+            }
+          },
+          "1.25": {
+            "states": 7,
+            "centers": 14,
+            "maxErrorPixels": 0.5,
+            "layout": {
+              "version": 1,
+              "libraryWidth": null,
+              "previewHeight": null
+            },
+            "dragReadbackMs": {
+              "mirrored": 193.24
+            }
+          },
+          "1.5": {
+            "states": 7,
+            "centers": 14,
+            "maxErrorPixels": 0.5,
+            "layout": {
+              "version": 1,
+              "libraryWidth": null,
+              "previewHeight": null
+            },
+            "dragReadbackMs": {
+              "mirrored": 194.93
+            }
+          },
+          "2": {
+            "states": 7,
+            "centers": 14,
+            "maxErrorPixels": 0.0,
+            "layout": {
+              "version": 1,
+              "libraryWidth": null,
+              "previewHeight": null
+            },
+            "dragReadbackMs": {
+              "mirrored": 185.36
+            }
+          }
+        }
+      },
+      "automatic": {
+        "runs": {
+          "1": {
+            "states": 4,
+            "centers": 8,
+            "maxErrorPixels": 0.5,
+            "layout": {
+              "version": 1,
+              "libraryWidth": 170.0,
+              "previewHeight": null
+            },
+            "dragReadbackMs": {}
+          },
+          "1.25": {
+            "states": 4,
+            "centers": 8,
+            "maxErrorPixels": 0.625,
+            "layout": {
+              "version": 1,
+              "libraryWidth": 170.0,
+              "previewHeight": null
+            },
+            "dragReadbackMs": {}
+          },
+          "1.5": {
+            "states": 4,
+            "centers": 8,
+            "maxErrorPixels": 0.5,
+            "layout": {
+              "version": 1,
+              "libraryWidth": 170.0,
+              "previewHeight": null
+            },
+            "dragReadbackMs": {}
+          },
+          "2": {
+            "states": 4,
+            "centers": 8,
+            "maxErrorPixels": 0.0,
+            "layout": {
+              "version": 1,
+              "libraryWidth": 170.0,
+              "previewHeight": null
+            },
+            "dragReadbackMs": {}
+          }
+        }
+      }
+    },
+    "scroll_bars": {
+      "save": {
+        "runs": {
+          "1": {
+            "states": 10,
+            "centers": 8,
+            "maxErrorPixels": 0.0,
+            "layout": {
+              "version": 1,
+              "width": 248.00061
+            },
+            "dragReadbackMs": {
+              "pending": 137.63,
+              "preview": 158.32
+            }
+          },
+          "1.25": {
+            "states": 10,
+            "centers": 8,
+            "maxErrorPixels": 0.125,
+            "layout": {
+              "version": 1,
+              "width": 248.00055
+            },
+            "dragReadbackMs": {
+              "pending": 747.75,
+              "preview": 328.79
+            }
+          },
+          "1.5": {
+            "states": 10,
+            "centers": 8,
+            "maxErrorPixels": 0.75,
+            "layout": {
+              "version": 1,
+              "width": 248.00064
+            },
+            "dragReadbackMs": {
+              "pending": 129.89,
+              "preview": 127.39
+            }
+          },
+          "2": {
+            "states": 10,
+            "centers": 8,
+            "maxErrorPixels": 0.0,
+            "layout": {
+              "version": 1,
+              "width": 248.00061
+            },
+            "dragReadbackMs": {
+              "pending": 351.9,
+              "preview": 248.19
+            }
+          }
+        }
+      },
+      "restore": {
+        "runs": {
+          "1": {
+            "states": 9,
+            "centers": 7,
+            "maxErrorPixels": 0.0,
+            "layout": {
+              "version": 1,
+              "width": 200.0
+            },
+            "dragReadbackMs": {
+              "preview": 163.98
+            }
+          },
+          "1.25": {
+            "states": 9,
+            "centers": 7,
+            "maxErrorPixels": 0.125,
+            "layout": {
+              "version": 1,
+              "width": 200.0
+            },
+            "dragReadbackMs": {
+              "preview": 551.76
+            }
+          },
+          "1.5": {
+            "states": 9,
+            "centers": 7,
+            "maxErrorPixels": 0.75,
+            "layout": {
+              "version": 1,
+              "width": 200.0
+            },
+            "dragReadbackMs": {
+              "preview": 167.11
+            }
+          },
+          "2": {
+            "states": 9,
+            "centers": 7,
+            "maxErrorPixels": 0.0,
+            "layout": {
+              "version": 1,
+              "width": 200.0
+            },
+            "dragReadbackMs": {
+              "preview": 166.93
+            }
+          }
+        }
+      },
+      "compact": {
+        "runs": {
+          "1": {
+            "states": 10,
+            "centers": 5,
+            "maxErrorPixels": 0.0,
+            "layout": {
+              "version": 1,
+              "width": 200.0
+            },
+            "dragReadbackMs": {
+              "dragging": 85.85
+            }
+          },
+          "1.25": {
+            "states": 10,
+            "centers": 5,
+            "maxErrorPixels": 0.125,
+            "layout": {
+              "version": 1,
+              "width": 200.0
+            },
+            "dragReadbackMs": {
+              "dragging": 356.58
+            }
+          },
+          "1.5": {
+            "states": 10,
+            "centers": 5,
+            "maxErrorPixels": 0.25,
+            "layout": {
+              "version": 1,
+              "width": 200.0
+            },
+            "dragReadbackMs": {
+              "dragging": 119.69
+            }
+          },
+          "2": {
+            "states": 10,
+            "centers": 5,
+            "maxErrorPixels": 0.0,
+            "layout": {
+              "version": 1,
+              "width": 200.0
+            },
+            "dragReadbackMs": {
+              "dragging": 358.95
+            }
+          }
+        }
+      }
+    }
+  }
+}

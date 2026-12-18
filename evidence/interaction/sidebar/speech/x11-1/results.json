@@ -1,0 +1,551 @@
+{
+  "backend": "x11",
+  "scale": 1,
+  "appearance": "light",
+  "packages": {
+    "libatspi2.0-0t64:amd64": "2.56.2-1+deb13u2",
+    "libgtk-3-0t64:amd64": "3.24.49-3",
+    "orca": "48.1-1+deb13u2",
+    "pulseaudio": "17.0+dfsg1-2+b1",
+    "speech-dispatcher": "0.12.0-5",
+    "speech-dispatcher-espeak-ng": "0.12.0-5",
+    "sway": "1.10.1-2",
+    "wtype": "0.4-3",
+    "xwayland": "2:24.1.6-1"
+  },
+  "source": "auto_null.monitor",
+  "client": "sidebar",
+  "keyboard": "xdotool",
+  "reader_display": "x11",
+  "reader_keys": {
+    "inbox": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "shared": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "removed": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "saved": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "local": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "recent": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "archive": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "projects": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "design": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "icons": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "parent": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ]
+  },
+  "interrupted": null,
+  "states": {
+    "inbox": {
+      "phrases": [
+        "tab"
+      ],
+      "active_audio_ms": 260,
+      "focus": {
+        "role": "tree item",
+        "name": "Inbox"
+      }
+    },
+    "shared": {
+      "phrases": [
+        "Shared.",
+        "103."
+      ],
+      "active_audio_ms": 1277,
+      "focus": {
+        "role": "tree item",
+        "name": "Shared"
+      }
+    },
+    "removed": {
+      "phrases": [
+        "d",
+        "Inbox.",
+        "12."
+      ],
+      "active_audio_ms": 988,
+      "focus": {
+        "role": "tree item",
+        "name": "Inbox"
+      }
+    },
+    "saved": {
+      "phrases": [
+        "Saved."
+      ],
+      "active_audio_ms": 348,
+      "focus": {
+        "role": "tree item",
+        "name": "Saved"
+      }
+    },
+    "local": {
+      "phrases": [
+        "Local."
+      ],
+      "active_audio_ms": 375,
+      "focus": {
+        "role": "tree item",
+        "name": "Local"
+      }
+    },
+    "recent": {
+      "phrases": [
+        "Recent.",
+        "5."
+      ],
+      "active_audio_ms": 782,
+      "focus": {
+        "role": "tree item",
+        "name": "Recent"
+      }
+    },
+    "archive": {
+      "phrases": [
+        "Archive."
+      ],
+      "active_audio_ms": 386,
+      "focus": {
+        "role": "tree item",
+        "name": "Archive"
+      }
+    },
+    "projects": {
+      "phrases": [
+        "Projects."
+      ],
+      "active_audio_ms": 441,
+      "focus": {
+        "role": "tree item",
+        "name": "Projects"
+      }
+    },
+    "design": {
+      "phrases": [
+        "Design."
+      ],
+      "active_audio_ms": 456,
+      "focus": {
+        "role": "tree item",
+        "name": "Design"
+      }
+    },
+    "icons": {
+      "phrases": [
+        "Icons.",
+        "3."
+      ],
+      "active_audio_ms": 697,
+      "focus": {
+        "role": "tree item",
+        "name": "Icons"
+      }
+    },
+    "parent": {
+      "phrases": [
+        "Design."
+      ],
+      "active_audio_ms": 456,
+      "focus": {
+        "role": "tree item",
+        "name": "Design"
+      }
+    }
+  },
+  "before_tab": {
+    "role": "frame",
+    "name": "Glass sidebar"
+  },
+  "rows": {
+    "inbox": [
+      {
+        "name": "Inbox",
+        "y": 32,
+        "height": 32,
+        "selected": true
+      },
+      {
+        "name": "Saved",
+        "y": 64,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Local",
+        "y": 128,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Projects",
+        "y": 160,
+        "height": 32,
+        "selected": false
+      }
+    ],
+    "shared": [
+      {
+        "name": "Shared",
+        "y": 32,
+        "height": 32,
+        "selected": true
+      },
+      {
+        "name": "Inbox",
+        "y": 64,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Saved",
+        "y": 96,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Local",
+        "y": 160,
+        "height": 32,
+        "selected": false
+      }
+    ],
+    "removed": [
+      {
+        "name": "Inbox",
+        "y": 32,
+        "height": 32,
+        "selected": true
+      },
+      {
+        "name": "Saved",
+        "y": 64,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Local",
+        "y": 128,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Projects",
+        "y": 160,
+        "height": 32,
+        "selected": false
+      }
+    ],
+    "saved": [
+      {
+        "name": "Inbox",
+        "y": 32,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Saved",
+        "y": 64,
+        "height": 32,
+        "selected": true
+      },
+      {
+        "name": "Local",
+        "y": 128,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Projects",
+        "y": 160,
+        "height": 32,
+        "selected": false
+      }
+    ],
+    "local": [
+      {
+        "name": "Inbox",
+        "y": 32,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Saved",
+        "y": 64,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Local",
+        "y": 128,
+        "height": 32,
+        "selected": true
+      },
+      {
+        "name": "Projects",
+        "y": 160,
+        "height": 32,
+        "selected": false
+      }
+    ],
+    "recent": [
+      {
+        "name": "Inbox",
+        "y": 32,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Saved",
+        "y": 64,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Local",
+        "y": 128,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Recent",
+        "y": 160,
+        "height": 32,
+        "selected": true
+      }
+    ],
+    "archive": [
+      {
+        "name": "Inbox",
+        "y": 0,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Saved",
+        "y": 32,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Local",
+        "y": 96,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Recent",
+        "y": 128,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Archive",
+        "y": 160,
+        "height": 32,
+        "selected": true
+      }
+    ],
+    "projects": [
+      {
+        "name": "Saved",
+        "y": -10,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Local",
+        "y": 54,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Recent",
+        "y": 86,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Archive",
+        "y": 118,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Projects",
+        "y": 150,
+        "height": 32,
+        "selected": true
+      }
+    ],
+    "design": [
+      {
+        "name": "Local",
+        "y": 32,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Recent",
+        "y": 64,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Archive",
+        "y": 96,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Projects",
+        "y": 128,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Design",
+        "y": 160,
+        "height": 32,
+        "selected": true
+      }
+    ],
+    "icons": [
+      {
+        "name": "Local",
+        "y": 0,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Recent",
+        "y": 32,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Archive",
+        "y": 64,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Projects",
+        "y": 96,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Design",
+        "y": 128,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Icons",
+        "y": 160,
+        "height": 32,
+        "selected": true
+      }
+    ],
+    "parent": [
+      {
+        "name": "Local",
+        "y": 0,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Recent",
+        "y": 32,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Archive",
+        "y": 64,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Projects",
+        "y": 96,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Design",
+        "y": 128,
+        "height": 32,
+        "selected": true
+      },
+      {
+        "name": "Icons",
+        "y": 160,
+        "height": 32,
+        "selected": false
+      }
+    ]
+  },
+  "failures": {
+    "inbox": [
+      "missing Inbox"
+    ]
+  },
+  "opening": [
+    "frame focus",
+    "selection",
+    "Inbox requested",
+    "Inbox focus"
+  ]
+}

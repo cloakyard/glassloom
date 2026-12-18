@@ -1,0 +1,3 @@
+Pillow
+numpy
+comtypes==1.5.0

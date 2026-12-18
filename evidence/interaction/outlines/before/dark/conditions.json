@@ -1,0 +1,222 @@
+{
+  "collapsed.png" : {
+    "appearance" : "NSAppearanceNameDarkAqua",
+    "applicationActive" : true,
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "mainWindow" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduceMotion" : true,
+    "reduceTransparency" : true,
+    "scale" : 1
+  },
+  "design.png" : {
+    "appearance" : "NSAppearanceNameDarkAqua",
+    "applicationActive" : true,
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "mainWindow" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduceMotion" : true,
+    "reduceTransparency" : true,
+    "scale" : 1
+  },
+  "expanded.png" : {
+    "appearance" : "NSAppearanceNameDarkAqua",
+    "applicationActive" : true,
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "mainWindow" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduceMotion" : true,
+    "reduceTransparency" : true,
+    "scale" : 1
+  },
+  "folded.png" : {
+    "appearance" : "NSAppearanceNameDarkAqua",
+    "applicationActive" : true,
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "mainWindow" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduceMotion" : true,
+    "reduceTransparency" : true,
+    "scale" : 1
+  },
+  "hidden.png" : {
+    "appearance" : "NSAppearanceNameDarkAqua",
+    "applicationActive" : true,
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "mainWindow" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduceMotion" : true,
+    "reduceTransparency" : true,
+    "scale" : 1
+  },
+  "icons.png" : {
+    "appearance" : "NSAppearanceNameDarkAqua",
+    "applicationActive" : true,
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "mainWindow" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduceMotion" : true,
+    "reduceTransparency" : true,
+    "scale" : 1
+  },
+  "initial.png" : {
+    "appearance" : "NSAppearanceNameDarkAqua",
+    "applicationActive" : true,
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "mainWindow" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduceMotion" : true,
+    "reduceTransparency" : true,
+    "scale" : 1
+  },
+  "inserted.png" : {
+    "appearance" : "NSAppearanceNameDarkAqua",
+    "applicationActive" : true,
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "mainWindow" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduceMotion" : true,
+    "reduceTransparency" : true,
+    "scale" : 1
+  },
+  "local.png" : {
+    "appearance" : "NSAppearanceNameDarkAqua",
+    "applicationActive" : true,
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "mainWindow" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduceMotion" : true,
+    "reduceTransparency" : true,
+    "scale" : 1
+  },
+  "moved.png" : {
+    "appearance" : "NSAppearanceNameDarkAqua",
+    "applicationActive" : true,
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "mainWindow" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduceMotion" : true,
+    "reduceTransparency" : true,
+    "scale" : 1
+  },
+  "original.png" : {
+    "appearance" : "NSAppearanceNameDarkAqua",
+    "applicationActive" : true,
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "mainWindow" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduceMotion" : true,
+    "reduceTransparency" : true,
+    "scale" : 1
+  },
+  "parent.png" : {
+    "appearance" : "NSAppearanceNameDarkAqua",
+    "applicationActive" : true,
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "mainWindow" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduceMotion" : true,
+    "reduceTransparency" : true,
+    "scale" : 1
+  },
+  "previous.png" : {
+    "appearance" : "NSAppearanceNameDarkAqua",
+    "applicationActive" : true,
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "mainWindow" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduceMotion" : true,
+    "reduceTransparency" : true,
+    "scale" : 1
+  },
+  "projects.png" : {
+    "appearance" : "NSAppearanceNameDarkAqua",
+    "applicationActive" : true,
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "mainWindow" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduceMotion" : true,
+    "reduceTransparency" : true,
+    "scale" : 1
+  },
+  "recent.png" : {
+    "appearance" : "NSAppearanceNameDarkAqua",
+    "applicationActive" : true,
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "mainWindow" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduceMotion" : true,
+    "reduceTransparency" : true,
+    "scale" : 1
+  },
+  "removed.png" : {
+    "appearance" : "NSAppearanceNameDarkAqua",
+    "applicationActive" : true,
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "mainWindow" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduceMotion" : true,
+    "reduceTransparency" : true,
+    "scale" : 1
+  },
+  "reopened.png" : {
+    "appearance" : "NSAppearanceNameDarkAqua",
+    "applicationActive" : true,
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "mainWindow" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduceMotion" : true,
+    "reduceTransparency" : true,
+    "scale" : 1
+  },
+  "repeat.png" : {
+    "appearance" : "NSAppearanceNameDarkAqua",
+    "applicationActive" : true,
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "mainWindow" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduceMotion" : true,
+    "reduceTransparency" : true,
+    "scale" : 1
+  },
+  "saved.png" : {
+    "appearance" : "NSAppearanceNameDarkAqua",
+    "applicationActive" : true,
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "mainWindow" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduceMotion" : true,
+    "reduceTransparency" : true,
+    "scale" : 1
+  },
+  "sibling.png" : {
+    "appearance" : "NSAppearanceNameDarkAqua",
+    "applicationActive" : true,
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "mainWindow" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduceMotion" : true,
+    "reduceTransparency" : true,
+    "scale" : 1
+  }
+}

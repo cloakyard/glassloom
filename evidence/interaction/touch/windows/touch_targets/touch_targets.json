@@ -1,0 +1,926 @@
+{
+  "initial": {
+    "Normalize audio": {
+      "role": "CheckBox",
+      "enabled": true,
+      "toggle": "Indeterminate"
+    },
+    "Lossless": {
+      "role": "CheckBox",
+      "enabled": false,
+      "toggle": "Off"
+    },
+    "Autoplay": {
+      "role": "Button",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Low": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": true
+    },
+    "Auto": {
+      "role": "RadioButton",
+      "enabled": false,
+      "selected": false
+    },
+    "High": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": false
+    },
+    "Repeats": {
+      "role": "Spinner",
+      "enabled": true,
+      "range": {
+        "value": 1,
+        "step": 1,
+        "readOnly": false,
+        "min": 0,
+        "max": 3,
+        "page": 3
+      }
+    }
+  },
+  "release-2": {
+    "Normalize audio": {
+      "role": "CheckBox",
+      "enabled": true,
+      "toggle": "On"
+    },
+    "Lossless": {
+      "role": "CheckBox",
+      "enabled": false,
+      "toggle": "Off"
+    },
+    "Autoplay": {
+      "role": "Button",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Low": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": true
+    },
+    "Auto": {
+      "role": "RadioButton",
+      "enabled": false,
+      "selected": false
+    },
+    "High": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": false
+    },
+    "Repeats": {
+      "role": "Spinner",
+      "enabled": true,
+      "range": {
+        "value": 1,
+        "step": 1,
+        "readOnly": false,
+        "min": 0,
+        "max": 3,
+        "page": 3
+      }
+    }
+  },
+  "release-4": {
+    "Normalize audio": {
+      "role": "CheckBox",
+      "enabled": true,
+      "toggle": "On"
+    },
+    "Lossless": {
+      "role": "CheckBox",
+      "enabled": false,
+      "toggle": "Off"
+    },
+    "Autoplay": {
+      "role": "Button",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Low": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": true
+    },
+    "Auto": {
+      "role": "RadioButton",
+      "enabled": false,
+      "selected": false
+    },
+    "High": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": false
+    },
+    "Repeats": {
+      "role": "Spinner",
+      "enabled": true,
+      "range": {
+        "value": 1,
+        "step": 1,
+        "readOnly": false,
+        "min": 0,
+        "max": 3,
+        "page": 3
+      }
+    }
+  },
+  "release-7": {
+    "Normalize audio": {
+      "role": "CheckBox",
+      "enabled": true,
+      "toggle": "On"
+    },
+    "Lossless": {
+      "role": "CheckBox",
+      "enabled": false,
+      "toggle": "Off"
+    },
+    "Autoplay": {
+      "role": "Button",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Low": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": true
+    },
+    "Auto": {
+      "role": "RadioButton",
+      "enabled": false,
+      "selected": false
+    },
+    "High": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": false
+    },
+    "Repeats": {
+      "role": "Spinner",
+      "enabled": true,
+      "range": {
+        "value": 1,
+        "step": 1,
+        "readOnly": false,
+        "min": 0,
+        "max": 3,
+        "page": 3
+      }
+    }
+  },
+  "release-9": {
+    "Normalize audio": {
+      "role": "CheckBox",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Lossless": {
+      "role": "CheckBox",
+      "enabled": false,
+      "toggle": "Off"
+    },
+    "Autoplay": {
+      "role": "Button",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Low": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": true
+    },
+    "Auto": {
+      "role": "RadioButton",
+      "enabled": false,
+      "selected": false
+    },
+    "High": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": false
+    },
+    "Repeats": {
+      "role": "Spinner",
+      "enabled": true,
+      "range": {
+        "value": 1,
+        "step": 1,
+        "readOnly": false,
+        "min": 0,
+        "max": 3,
+        "page": 3
+      }
+    }
+  },
+  "release-11": {
+    "Normalize audio": {
+      "role": "CheckBox",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Lossless": {
+      "role": "CheckBox",
+      "enabled": false,
+      "toggle": "Off"
+    },
+    "Autoplay": {
+      "role": "Button",
+      "enabled": true,
+      "toggle": "On"
+    },
+    "Low": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": true
+    },
+    "Auto": {
+      "role": "RadioButton",
+      "enabled": false,
+      "selected": false
+    },
+    "High": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": false
+    },
+    "Repeats": {
+      "role": "Spinner",
+      "enabled": true,
+      "range": {
+        "value": 1,
+        "step": 1,
+        "readOnly": false,
+        "min": 0,
+        "max": 3,
+        "page": 3
+      }
+    }
+  },
+  "release-14": {
+    "Normalize audio": {
+      "role": "CheckBox",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Lossless": {
+      "role": "CheckBox",
+      "enabled": false,
+      "toggle": "Off"
+    },
+    "Autoplay": {
+      "role": "Button",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Low": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": true
+    },
+    "Auto": {
+      "role": "RadioButton",
+      "enabled": false,
+      "selected": false
+    },
+    "High": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": false
+    },
+    "Repeats": {
+      "role": "Spinner",
+      "enabled": true,
+      "range": {
+        "value": 1,
+        "step": 1,
+        "readOnly": false,
+        "min": 0,
+        "max": 3,
+        "page": 3
+      }
+    }
+  },
+  "release-17": {
+    "Normalize audio": {
+      "role": "CheckBox",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Lossless": {
+      "role": "CheckBox",
+      "enabled": false,
+      "toggle": "Off"
+    },
+    "Autoplay": {
+      "role": "Button",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Low": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": true
+    },
+    "Auto": {
+      "role": "RadioButton",
+      "enabled": false,
+      "selected": false
+    },
+    "High": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": false
+    },
+    "Repeats": {
+      "role": "Spinner",
+      "enabled": true,
+      "range": {
+        "value": 1,
+        "step": 1,
+        "readOnly": false,
+        "min": 0,
+        "max": 3,
+        "page": 3
+      }
+    }
+  },
+  "release-20": {
+    "Normalize audio": {
+      "role": "CheckBox",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Lossless": {
+      "role": "CheckBox",
+      "enabled": false,
+      "toggle": "Off"
+    },
+    "Autoplay": {
+      "role": "Button",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Low": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": true
+    },
+    "Auto": {
+      "role": "RadioButton",
+      "enabled": false,
+      "selected": false
+    },
+    "High": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": false
+    },
+    "Repeats": {
+      "role": "Spinner",
+      "enabled": true,
+      "range": {
+        "value": 1,
+        "step": 1,
+        "readOnly": false,
+        "min": 0,
+        "max": 3,
+        "page": 3
+      }
+    }
+  },
+  "release-22": {
+    "Normalize audio": {
+      "role": "CheckBox",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Lossless": {
+      "role": "CheckBox",
+      "enabled": false,
+      "toggle": "Off"
+    },
+    "Autoplay": {
+      "role": "Button",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Low": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": true
+    },
+    "Auto": {
+      "role": "RadioButton",
+      "enabled": false,
+      "selected": false
+    },
+    "High": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": false
+    },
+    "Repeats": {
+      "role": "Spinner",
+      "enabled": true,
+      "range": {
+        "value": 1,
+        "step": 1,
+        "readOnly": false,
+        "min": 0,
+        "max": 3,
+        "page": 3
+      }
+    }
+  },
+  "release-25": {
+    "Normalize audio": {
+      "role": "CheckBox",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Lossless": {
+      "role": "CheckBox",
+      "enabled": false,
+      "toggle": "Off"
+    },
+    "Autoplay": {
+      "role": "Button",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Low": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": true
+    },
+    "Auto": {
+      "role": "RadioButton",
+      "enabled": false,
+      "selected": false
+    },
+    "High": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": false
+    },
+    "Repeats": {
+      "role": "Spinner",
+      "enabled": true,
+      "range": {
+        "value": 1,
+        "step": 1,
+        "readOnly": false,
+        "min": 0,
+        "max": 3,
+        "page": 3
+      }
+    }
+  },
+  "release-27": {
+    "Normalize audio": {
+      "role": "CheckBox",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Lossless": {
+      "role": "CheckBox",
+      "enabled": false,
+      "toggle": "Off"
+    },
+    "Autoplay": {
+      "role": "Button",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Low": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": false
+    },
+    "Auto": {
+      "role": "RadioButton",
+      "enabled": false,
+      "selected": false
+    },
+    "High": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": true
+    },
+    "Repeats": {
+      "role": "Spinner",
+      "enabled": true,
+      "range": {
+        "value": 1,
+        "step": 1,
+        "readOnly": false,
+        "min": 0,
+        "max": 3,
+        "page": 3
+      }
+    }
+  },
+  "release-29": {
+    "Normalize audio": {
+      "role": "CheckBox",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Lossless": {
+      "role": "CheckBox",
+      "enabled": false,
+      "toggle": "Off"
+    },
+    "Autoplay": {
+      "role": "Button",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Low": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": false
+    },
+    "Auto": {
+      "role": "RadioButton",
+      "enabled": false,
+      "selected": false
+    },
+    "High": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": true
+    },
+    "Repeats": {
+      "role": "Spinner",
+      "enabled": true,
+      "range": {
+        "value": 1,
+        "step": 1,
+        "readOnly": false,
+        "min": 0,
+        "max": 3,
+        "page": 3
+      }
+    }
+  },
+  "release-31": {
+    "Normalize audio": {
+      "role": "CheckBox",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Lossless": {
+      "role": "CheckBox",
+      "enabled": false,
+      "toggle": "Off"
+    },
+    "Autoplay": {
+      "role": "Button",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Low": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": true
+    },
+    "Auto": {
+      "role": "RadioButton",
+      "enabled": false,
+      "selected": false
+    },
+    "High": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": false
+    },
+    "Repeats": {
+      "role": "Spinner",
+      "enabled": true,
+      "range": {
+        "value": 1,
+        "step": 1,
+        "readOnly": false,
+        "min": 0,
+        "max": 3,
+        "page": 3
+      }
+    }
+  },
+  "release-34": {
+    "Normalize audio": {
+      "role": "CheckBox",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Lossless": {
+      "role": "CheckBox",
+      "enabled": false,
+      "toggle": "Off"
+    },
+    "Autoplay": {
+      "role": "Button",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Low": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": true
+    },
+    "Auto": {
+      "role": "RadioButton",
+      "enabled": false,
+      "selected": false
+    },
+    "High": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": false
+    },
+    "Repeats": {
+      "role": "Spinner",
+      "enabled": true,
+      "range": {
+        "value": 2,
+        "step": 1,
+        "readOnly": false,
+        "min": 0,
+        "max": 3,
+        "page": 3
+      }
+    }
+  },
+  "release-37": {
+    "Normalize audio": {
+      "role": "CheckBox",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Lossless": {
+      "role": "CheckBox",
+      "enabled": false,
+      "toggle": "Off"
+    },
+    "Autoplay": {
+      "role": "Button",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Low": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": true
+    },
+    "Auto": {
+      "role": "RadioButton",
+      "enabled": false,
+      "selected": false
+    },
+    "High": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": false
+    },
+    "Repeats": {
+      "role": "Spinner",
+      "enabled": true,
+      "range": {
+        "value": 2,
+        "step": 1,
+        "readOnly": false,
+        "min": 0,
+        "max": 3,
+        "page": 3
+      }
+    }
+  },
+  "release-39": {
+    "Normalize audio": {
+      "role": "CheckBox",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Lossless": {
+      "role": "CheckBox",
+      "enabled": false,
+      "toggle": "Off"
+    },
+    "Autoplay": {
+      "role": "Button",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Low": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": true
+    },
+    "Auto": {
+      "role": "RadioButton",
+      "enabled": false,
+      "selected": false
+    },
+    "High": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": false
+    },
+    "Repeats": {
+      "role": "Spinner",
+      "enabled": true,
+      "range": {
+        "value": 3,
+        "step": 1,
+        "readOnly": false,
+        "min": 0,
+        "max": 3,
+        "page": 3
+      }
+    }
+  },
+  "release-41": {
+    "Normalize audio": {
+      "role": "CheckBox",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Lossless": {
+      "role": "CheckBox",
+      "enabled": false,
+      "toggle": "Off"
+    },
+    "Autoplay": {
+      "role": "Button",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Low": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": true
+    },
+    "Auto": {
+      "role": "RadioButton",
+      "enabled": false,
+      "selected": false
+    },
+    "High": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": false
+    },
+    "Repeats": {
+      "role": "Spinner",
+      "enabled": true,
+      "range": {
+        "value": 3,
+        "step": 1,
+        "readOnly": false,
+        "min": 0,
+        "max": 3,
+        "page": 3
+      }
+    }
+  },
+  "release-43": {
+    "Normalize audio": {
+      "role": "CheckBox",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Lossless": {
+      "role": "CheckBox",
+      "enabled": false,
+      "toggle": "Off"
+    },
+    "Autoplay": {
+      "role": "Button",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Low": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": true
+    },
+    "Auto": {
+      "role": "RadioButton",
+      "enabled": false,
+      "selected": false
+    },
+    "High": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": false
+    },
+    "Repeats": {
+      "role": "Spinner",
+      "enabled": true,
+      "range": {
+        "value": 2,
+        "step": 1,
+        "readOnly": false,
+        "min": 0,
+        "max": 3,
+        "page": 3
+      }
+    }
+  },
+  "release-45": {
+    "Normalize audio": {
+      "role": "CheckBox",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Lossless": {
+      "role": "CheckBox",
+      "enabled": false,
+      "toggle": "Off"
+    },
+    "Autoplay": {
+      "role": "Button",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Low": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": true
+    },
+    "Auto": {
+      "role": "RadioButton",
+      "enabled": false,
+      "selected": false
+    },
+    "High": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": false
+    },
+    "Repeats": {
+      "role": "Spinner",
+      "enabled": true,
+      "range": {
+        "value": 3,
+        "step": 1,
+        "readOnly": false,
+        "min": 0,
+        "max": 3,
+        "page": 3
+      }
+    }
+  },
+  "release-47": {
+    "Normalize audio": {
+      "role": "CheckBox",
+      "enabled": true,
+      "toggle": "Indeterminate"
+    },
+    "Lossless": {
+      "role": "CheckBox",
+      "enabled": false,
+      "toggle": "Off"
+    },
+    "Autoplay": {
+      "role": "Button",
+      "enabled": true,
+      "toggle": "Off"
+    },
+    "Low": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": true
+    },
+    "Auto": {
+      "role": "RadioButton",
+      "enabled": false,
+      "selected": false
+    },
+    "High": {
+      "role": "RadioButton",
+      "enabled": true,
+      "selected": false
+    },
+    "Repeats": {
+      "role": "Spinner",
+      "enabled": true,
+      "range": {
+        "value": 1,
+        "step": 1,
+        "readOnly": false,
+        "min": 0,
+        "max": 3,
+        "page": 3
+      }
+    }
+  }
+}

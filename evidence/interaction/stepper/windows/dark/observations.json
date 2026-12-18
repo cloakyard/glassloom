@@ -1,0 +1,64 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "rest",
+      "window": 1180036,
+      "title": "Glass stepper",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        200
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "repeat-end",
+      "window": 1180036,
+      "title": "Glass stepper",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        200
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "minimum",
+      "window": 1180036,
+      "title": "Glass stepper",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        200
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "restored",
+      "window": 1180036,
+      "title": "Glass stepper",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        200
+      ]
+    }
+  ]
+}

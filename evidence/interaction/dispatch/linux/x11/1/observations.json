@@ -1,0 +1,2639 @@
+[
+  {
+    "state": "start",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Ferries to the outer islands",
+        "role": "panel",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "pinpress",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Ferries to the outer islands",
+        "role": "panel",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "pinpull",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Ferries to the outer islands",
+        "role": "panel",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "pinopen",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Ferries to the outer islands",
+        "role": "panel",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Pin",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "pinned",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Ferries to the outer islands",
+        "role": "panel",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "trailing",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Ferries to the outer islands",
+        "role": "panel",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Archive",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Later",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "cancel",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Ferries to the outer islands",
+        "role": "panel",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "leading",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Ferries to the outer islands",
+        "role": "panel",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Unpin",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "unpin",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Ferries to the outer islands",
+        "role": "panel",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "drag",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Ferries to the outer islands",
+        "role": "panel",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "armed",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Ferries to the outer islands",
+        "role": "panel",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "reverse",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Ferries to the outer islands",
+        "role": "panel",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "revert",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Ferries to the outer islands",
+        "role": "panel",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "vertical",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Ferries to the outer islands",
+        "role": "panel",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "downward",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Ferries to the outer islands",
+        "role": "panel",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "reject",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Ferries to the outer islands",
+        "role": "panel",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "pressout",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Ferries to the outer islands",
+        "role": "panel",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "pullout",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Ferries to the outer islands",
+        "role": "panel",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "outside",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Ferries to the outer islands",
+        "role": "panel",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "more",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Ferries to the outer islands",
+        "role": "panel",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Archive",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Later",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "later",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Ferries to the outer islands",
+        "role": "panel",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "archivepress",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Ferries to the outer islands",
+        "role": "panel",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "full",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Ferries to the outer islands",
+        "role": "panel",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "archived",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "A field guide to tide pools",
+        "role": "panel",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "show",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Trip details",
+        "role": "dialog",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Read full",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Close",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "middle",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Trip details",
+        "role": "dialog",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Read full",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Close",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "scroll",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Trip details",
+        "role": "dialog",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Read full",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Close",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "top",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Trip details",
+        "role": "dialog",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Read full",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Close",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "small",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Trip details",
+        "role": "dialog",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Read full",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Close",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "grab",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Trip details",
+        "role": "dialog",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Read full",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Close",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "lift",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Trip details",
+        "role": "dialog",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Read full",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Close",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "snap",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Trip details",
+        "role": "dialog",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Read full",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Close",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "raise",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Trip details",
+        "role": "dialog",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Read full",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Close",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "limit",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Trip details",
+        "role": "dialog",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Read full",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Close",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "grabhigh",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Trip details",
+        "role": "dialog",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Read full",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Close",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "lower",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Trip details",
+        "role": "dialog",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Read full",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Close",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "interrupt",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Trip details",
+        "role": "dialog",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Read full",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Close",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "release",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Trip details",
+        "role": "dialog",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Read full",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Close",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "shrink",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Trip details",
+        "role": "dialog",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Read full",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Close",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "next",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Trip details",
+        "role": "dialog",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Read full",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Close",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "closefocus",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Trip details",
+        "role": "dialog",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Read full",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Close",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "cycle",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Trip details",
+        "role": "dialog",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Read full",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Close",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "previous",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Trip details",
+        "role": "dialog",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Read full",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Close",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "readfocus",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Trip details",
+        "role": "dialog",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Read full",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Close",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "reader",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Trip details",
+        "role": "dialog",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Read full",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Close",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Trip reader",
+        "role": "dialog",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "backfocus",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Trip details",
+        "role": "dialog",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Read full",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Close",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Trip reader",
+        "role": "dialog",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "backcycle",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Trip details",
+        "role": "dialog",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Read full",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Close",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Trip reader",
+        "role": "dialog",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "back",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Trip details",
+        "role": "dialog",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Read full",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Close",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "reopen",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Trip details",
+        "role": "dialog",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Read full",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Close",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Trip reader",
+        "role": "dialog",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "return",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Trip details",
+        "role": "dialog",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Read full",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Close",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "dismiss",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "A field guide to tide pools",
+        "role": "panel",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "pointer",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Trip details",
+        "role": "dialog",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Read full",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Close",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "backdrop",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "A field guide to tide pools",
+        "role": "panel",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "mirror",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "A field guide to tide pools",
+        "role": "panel",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "rtlpress",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "A field guide to tide pools",
+        "role": "panel",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "rtlpull",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "A field guide to tide pools",
+        "role": "panel",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "rtlopen",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "A field guide to tide pools",
+        "role": "panel",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Archive",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Later",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "rtllater",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "A field guide to tide pools",
+        "role": "panel",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "clear",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "A field guide to tide pools",
+        "role": "panel",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "frost",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "A field guide to tide pools",
+        "role": "panel",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "frosted",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Trip details",
+        "role": "dialog",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Read full",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Close",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "closed",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "A field guide to tide pools",
+        "role": "panel",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "reset",
+    "window": "8388609",
+    "title": "Dispatch",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Mirror",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Reset",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Ferries to the outer islands",
+        "role": "panel",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  }
+]

@@ -1,0 +1,2927 @@
+[
+  {
+    "state": "start",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Use panel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "scanner",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Use panel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "menu",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Take Photo",
+        "role": "menu item",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Scan Document",
+        "role": "menu item",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Add Sketch",
+        "role": "menu item",
+        "focused": false,
+        "enabled": false
+      }
+    ]
+  },
+  {
+    "state": "scan-focus",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Use panel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Take Photo",
+        "role": "menu item",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Scan Document",
+        "role": "menu item",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Add Sketch",
+        "role": "menu item",
+        "focused": false,
+        "enabled": false
+      }
+    ]
+  },
+  {
+    "state": "scanned",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Use panel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "sources",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Use panel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "details",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Use panel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "moved",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Use panel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "moved-click",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Use panel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "hidden",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Use panel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "replaced",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Use panel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "cleared",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Use panel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "restored",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Use panel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "close-details",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Use panel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "panel-mode",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Use menu",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "panel",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Use menu",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "dialog",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Next device",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "done-focus",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Use menu",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "dialog",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Next device",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "wrapped",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Use menu",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "dialog",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Next device",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "tablet",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Use menu",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "dialog",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Next device",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "reverse",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Use menu",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "dialog",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Next device",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "done",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Use menu",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "menu-mode",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Use panel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "tablet-menu",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Use panel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "menu",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Take Photo",
+        "role": "menu item",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scan Document",
+        "role": "menu item",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Add Sketch",
+        "role": "menu item",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "camera-focus",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Use panel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Take Photo",
+        "role": "menu item",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Scan Document",
+        "role": "menu item",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Add Sketch",
+        "role": "menu item",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "sketch-focus",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Use panel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Take Photo",
+        "role": "menu item",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scan Document",
+        "role": "menu item",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Add Sketch",
+        "role": "menu item",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "sketch",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Use panel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "offline",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Use panel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "unavailable",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Use panel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "menu",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Take Photo",
+        "role": "menu item",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Scan Document",
+        "role": "menu item",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Add Sketch",
+        "role": "menu item",
+        "focused": false,
+        "enabled": false
+      }
+    ]
+  },
+  {
+    "state": "skip",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Use panel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "menu",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Take Photo",
+        "role": "menu item",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Scan Document",
+        "role": "menu item",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Add Sketch",
+        "role": "menu item",
+        "focused": false,
+        "enabled": false
+      }
+    ]
+  },
+  {
+    "state": "escape",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Use panel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "offline-mode",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Use menu",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "offline-panel",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Use menu",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "dialog",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Next device",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "outside",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Use menu",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "reopen",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Use menu",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "dialog",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Next device",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "panel-escape",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Use menu",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "camera",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Use menu",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "again",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Use panel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "camera-menu",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Use panel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "menu",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Take Photo",
+        "role": "menu item",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scan Document",
+        "role": "menu item",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Add Sketch",
+        "role": "menu item",
+        "focused": false,
+        "enabled": false
+      }
+    ]
+  },
+  {
+    "state": "photo-focus",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Use panel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Take Photo",
+        "role": "menu item",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Scan Document",
+        "role": "menu item",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Add Sketch",
+        "role": "menu item",
+        "focused": false,
+        "enabled": false
+      }
+    ]
+  },
+  {
+    "state": "photo",
+    "window": "5",
+    "title": "Lightbox",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Sidebar",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Capture",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Inspector",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Scanner",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Tablet",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Offline",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Camera",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Use panel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Layout",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  }
+]

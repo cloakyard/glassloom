@@ -1,0 +1,37 @@
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -854,4 +854,5 @@
+     rem_size_override_stack: SmallVec<[Pixels; 8]>,
+     pub(crate) viewport_size: Size<Pixels>,
++    requested_width: Option<Pixels>,
+     layout_engine: Option<TaffyLayoutEngine>,
+     pub(crate) root: Option<AnyView>,
+@@ -1258,4 +1259,5 @@
+             rem_size_override_stack: SmallVec::new(),
+             viewport_size: content_size,
++            requested_width: None,
+             layout_engine: Some(TaffyLayoutEngine::new()),
+             root: None,
+@@ -1720,4 +1722,8 @@
+     fn bounds_changed(&mut self, cx: &mut App) {
+         self.scale_factor = self.platform_window.scale_factor();
+-        self.viewport_size = self.platform_window.content_size();
++        let size = self.platform_window.content_size();
++        if size.width != self.viewport_size.width && self.requested_width != Some(size.width) {
++            self.requested_width = None;
++        }
++        self.viewport_size = size;
+         self.display_id = self.platform_window.display().map(|display| display.id());
+@@ -1737,4 +1743,12 @@
+     /// Set the content size of the window.
+     pub fn resize(&mut self, size: Size<Pixels>) {
++        self.requested_width = Some(size.width);
+         self.platform_window.resize(size);
++    }
++
++    /// Whether the current logical width matches the application's resize
++    /// request. A different delivered width clears the request. This does
++    /// not imply a mouse is down for other changes (e.g. window tiling).
++    pub fn viewport_width_was_requested(&self) -> bool {
++        self.requested_width == Some(self.viewport_size.width)
+     }

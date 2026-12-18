@@ -7,6 +7,16 @@ static NSMutableArray *frames;
 static NSMutableArray *buffers;
 static CFTimeInterval epoch;
 
+// Both hooks run synchronously on the encoding thread for the same drawable.
+static _Thread_local uint32_t lensCount, copyCount;
+static _Thread_local uint64_t copyPixels;
+
+void probe_frame_backdrops(uint32_t lenses, uint32_t copies, uint64_t pixels) {
+    lensCount = lenses;
+    copyCount = copies;
+    copyPixels = pixels;
+}
+
 static double now_ms(void) {
     return (CACurrentMediaTime() - epoch) * 1000;
 }
@@ -26,6 +36,7 @@ void probe_frame_drawable(void *raw, void *commands, bool transaction, float ima
     id<MTLCommandBuffer> buffer = (__bridge id<MTLCommandBuffer>)commands;
     // Image X is the identity of the encoded scene, even if a newer frame has begun.
     NSMutableDictionary *row = [@{@"x": @(imageX), @"encoded": @(now_ms()),
+        @"lenses": @(lensCount), @"copies": @(copyCount), @"copied_pixels": @(copyPixels),
         @"width": @(drawable.texture.width), @"height": @(drawable.texture.height),
         @"transaction": @(transaction), @"limit": @(drawable.layer.maximumDrawableCount),
         @"synchronized": @(drawable.layer.displaySyncEnabled)} mutableCopy];

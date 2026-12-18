@@ -1,0 +1,6 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -379,2 +379,2 @@
+ [dependencies.stacksafe]
+-version = "0.1"
++version = "1.0.3"

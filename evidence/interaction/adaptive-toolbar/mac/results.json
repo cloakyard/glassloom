@@ -1,0 +1,302 @@
+{
+  "light": {
+    "scale": 1.0,
+    "actions": [
+      [
+        520,
+        "Add"
+      ],
+      [
+        360,
+        "Share"
+      ],
+      [
+        640,
+        "Previous"
+      ],
+      [
+        640,
+        "Next"
+      ],
+      [
+        640,
+        "Pin"
+      ],
+      [
+        640,
+        "Share"
+      ],
+      [
+        640,
+        "Add"
+      ]
+    ],
+    "compact_menu_changed_pixels": [
+      2948,
+      0
+    ],
+    "max_delta_pt": 2.0,
+    "frames": [
+      {
+        "width": 640,
+        "icons": {
+          "Previous": 375.0,
+          "Next": 420.0,
+          "Pin": 472.0,
+          "Copy": 517.0,
+          "Share": 562.0,
+          "Add": 614.0
+        },
+        "max_delta_pt": 2.0
+      },
+      {
+        "width": 560,
+        "icons": {
+          "Previous": 295.0,
+          "Next": 340.0,
+          "Pin": 392.0,
+          "Copy": 437.0,
+          "Share": 482.0,
+          "Add": 534.0
+        },
+        "max_delta_pt": 2.0
+      },
+      {
+        "width": 540,
+        "icons": {
+          "Previous": 275.0,
+          "Next": 320.0,
+          "Pin": 372.0,
+          "Copy": 417.0,
+          "Share": 462.0,
+          "Add": 514.0
+        },
+        "max_delta_pt": 2.0
+      },
+      {
+        "width": 520,
+        "icons": {
+          "Previous": 274.0,
+          "Next": 319.0,
+          "More": 494.5
+        },
+        "max_delta_pt": 1.0
+      },
+      {
+        "width": 440,
+        "icons": {
+          "Previous": 274.0,
+          "Next": 319.0,
+          "More": 414.5
+        },
+        "max_delta_pt": 1.0
+      },
+      {
+        "width": 400,
+        "icons": {
+          "Previous": 274.0,
+          "Next": 319.0,
+          "More": 374.5
+        },
+        "max_delta_pt": 1.0
+      },
+      {
+        "width": 360,
+        "icons": {
+          "More": 334.5
+        },
+        "max_delta_pt": 1.0
+      },
+      {
+        "width": 320,
+        "icons": {
+          "More": 294.5
+        },
+        "max_delta_pt": 1.0
+      },
+      {
+        "width": 280,
+        "icons": {
+          "More": 254.5
+        },
+        "max_delta_pt": 1.0
+      },
+      {
+        "width": 240,
+        "icons": {
+          "More": 214.5
+        },
+        "max_delta_pt": 1.0
+      },
+      {
+        "width": 200,
+        "icons": {
+          "More": 174.5
+        },
+        "max_delta_pt": 1.0
+      },
+      {
+        "width": 640,
+        "icons": {
+          "Previous": 375.0,
+          "Next": 420.0,
+          "Pin": 472.0,
+          "Copy": 517.0,
+          "Share": 562.0,
+          "Add": 614.0
+        },
+        "max_delta_pt": 2.0
+      }
+    ]
+  },
+  "dark": {
+    "scale": 1.0,
+    "actions": [
+      [
+        520,
+        "Add"
+      ],
+      [
+        360,
+        "Share"
+      ],
+      [
+        640,
+        "Previous"
+      ],
+      [
+        640,
+        "Next"
+      ],
+      [
+        640,
+        "Pin"
+      ],
+      [
+        640,
+        "Share"
+      ],
+      [
+        640,
+        "Add"
+      ]
+    ],
+    "compact_menu_changed_pixels": [
+      3001,
+      0
+    ],
+    "max_delta_pt": 2.0,
+    "frames": [
+      {
+        "width": 640,
+        "icons": {
+          "Previous": 375.0,
+          "Next": 420.0,
+          "Pin": 472.0,
+          "Copy": 517.0,
+          "Share": 562.0,
+          "Add": 614.0
+        },
+        "max_delta_pt": 2.0
+      },
+      {
+        "width": 560,
+        "icons": {
+          "Previous": 295.0,
+          "Next": 340.0,
+          "Pin": 392.0,
+          "Copy": 437.0,
+          "Share": 482.0,
+          "Add": 534.0
+        },
+        "max_delta_pt": 2.0
+      },
+      {
+        "width": 540,
+        "icons": {
+          "Previous": 275.0,
+          "Next": 320.0,
+          "Pin": 372.0,
+          "Copy": 417.0,
+          "Share": 462.0,
+          "Add": 514.0
+        },
+        "max_delta_pt": 2.0
+      },
+      {
+        "width": 520,
+        "icons": {
+          "Previous": 274.0,
+          "Next": 319.0,
+          "More": 494.5
+        },
+        "max_delta_pt": 1.0
+      },
+      {
+        "width": 440,
+        "icons": {
+          "Previous": 274.0,
+          "Next": 319.0,
+          "More": 414.5
+        },
+        "max_delta_pt": 1.0
+      },
+      {
+        "width": 400,
+        "icons": {
+          "Previous": 274.0,
+          "Next": 319.0,
+          "More": 374.5
+        },
+        "max_delta_pt": 1.0
+      },
+      {
+        "width": 360,
+        "icons": {
+          "More": 334.5
+        },
+        "max_delta_pt": 1.0
+      },
+      {
+        "width": 320,
+        "icons": {
+          "More": 294.5
+        },
+        "max_delta_pt": 1.0
+      },
+      {
+        "width": 280,
+        "icons": {
+          "More": 254.5
+        },
+        "max_delta_pt": 1.0
+      },
+      {
+        "width": 240,
+        "icons": {
+          "More": 214.5
+        },
+        "max_delta_pt": 1.0
+      },
+      {
+        "width": 200,
+        "icons": {
+          "More": 174.5
+        },
+        "max_delta_pt": 1.0
+      },
+      {
+        "width": 640,
+        "icons": {
+          "Previous": 375.0,
+          "Next": 420.0,
+          "Pin": 472.0,
+          "Copy": 517.0,
+          "Share": 562.0,
+          "Add": 614.0
+        },
+        "max_delta_pt": 2.0
+      }
+    ]
+  }
+}

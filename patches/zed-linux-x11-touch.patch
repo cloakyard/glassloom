@@ -1,0 +1,147 @@
+--- a/crates/gpui_linux/src/linux.rs
++++ b/crates/gpui_linux/src/linux.rs
+@@ -1,6 +1,10 @@
+ mod dispatcher;
+ mod display_connection;
+ mod headless;
++#[cfg(any(feature = "wayland", feature = "x11"))]
++mod glass_contacts;
++#[cfg(feature = "x11")]
++mod x11_touch;
+ mod keyboard;
+ mod platform;
+ #[cfg(any(feature = "wayland", feature = "x11"))]
+--- a/crates/gpui_linux/src/linux/wayland/client.rs
++++ b/crates/gpui_linux/src/linux/wayland/client.rs
+@@ -2076,8 +2076,7 @@
+     }
+ }
+
+-#[path = "glass_touch.rs"]
+-mod glass_touch;
++use crate::linux::glass_contacts as glass_touch;
+
+ type TouchDelivery = (WaylandWindowStatePtr, gpui::TouchEvent);
+
+--- a/crates/gpui_linux/src/linux/x11/client.rs
++++ b/crates/gpui_linux/src/linux/x11/client.rs
+@@ -182,6 +182,7 @@
+ }
+
+ pub struct X11ClientState {
++    touch: Option<crate::linux::x11_touch::Touchscreens>,
+     /// A weak pointer to this state, for event-loop callbacks registered by its methods.
+     this: X11ClientStatePtr,
+     pub(crate) loop_handle: LoopHandle<'static, ()>,
+@@ -257,6 +258,9 @@
+         };
+         let mut state = client.0.borrow_mut();
+
++        if let Some(touch) = state.touch.as_mut() {
++            touch.forget(x_window);
++        }
+         if let Some(window_ref) = state.windows.remove(&x_window)
+             && let Some(RefreshState::PeriodicRefresh {
+                 event_loop_token, ..
+@@ -549,6 +553,10 @@
+                 invisible_cursor_cache: None,
+
+                 pointer_device_states,
++                touch: crate::linux::x11_touch::Touchscreens::new(
++                    xinput_version.major_version,
++                    xinput_version.minor_version,
++                ),
+
+                 supports_xinput_gestures,
+
+@@ -897,7 +905,47 @@
+             .map(|window_reference| window_reference.window.clone())
+     }
+
++    fn deliver_touch(&self, delivery: Option<(xproto::Window, gpui::TouchEvent)>) {
++        // Dispatch can reenter the client or drop a window.
++        if let Some((id, event)) = delivery
++            && let Some(window) = self.get_window(id)
++        {
++            window.handle_input(PlatformInput::Touch(event));
++        }
++    }
++
++    fn interrupt_touch(&self, window: xproto::Window) {
++        let delivery = self.0.borrow_mut().touch.as_mut().and_then(|t| t.interrupt(window));
++        self.deliver_touch(delivery);
++    }
++
+     fn handle_event(&self, event: Event) -> Option<()> {
++        match &event {
++            Event::XinputButtonPress(e) | Event::XinputButtonRelease(e) | Event::XinputMotion(e)
++                if self.0.borrow().touch.as_ref().is_some_and(|t| t.duplicate(e)) =>
++            {
++                return Some(());
++            }
++            Event::XinputTouchBegin(e) | Event::XinputTouchUpdate(e) | Event::XinputTouchEnd(e) => {
++                let mut state = self.0.borrow_mut();
++                let scale = state.scale_factor;
++                let delivery = state.touch.as_mut()?.event(e, scale);
++                drop(state);
++                self.deliver_touch(delivery);
++                return Some(());
++            }
++            Event::FocusOut(e) => self.interrupt_touch(e.event),
++            Event::UnmapNotify(e) => self.interrupt_touch(e.window),
++            Event::XinputHierarchy(_) => {
++                let delivery = self.0.borrow_mut().refresh_touchscreens(None);
++                self.deliver_touch(delivery);
++            }
++            Event::XinputDeviceChanged(e) if e.reason == xinput::ChangeReason::DEVICE_CHANGE => {
++                let delivery = self.0.borrow_mut().refresh_touchscreens(None);
++                self.deliver_touch(delivery);
++            }
++            _ => {}
++        }
+         match event {
+             Event::UnmapNotify(event) => {
+                 let mut state = self.0.borrow_mut();
+@@ -1748,6 +1796,7 @@
+         };
+
+         state.windows.insert(x_window, window_ref);
++        state.refresh_touchscreens(Some(x_window));
+         Ok(Box::new(window))
+     }
+
+@@ -2457,6 +2506,34 @@
+     )
+     .log_err();
+     xcb_connection.flush().log_err();
++}
++
++impl X11ClientState {
++    fn refresh_touchscreens(
++        &mut self,
++        only: Option<xproto::Window>,
++    ) -> Option<(xproto::Window, gpui::TouchEvent)> {
++        let touch = self.touch.as_mut()?;
++        let xcb = &self.xcb_connection;
++        let devices = get_reply(
++            || "Failed to query XInput touchscreens",
++            xcb.xinput_xi_query_device(XINPUT_ALL_DEVICES),
++        ).log_err()?;
++        let mut cancelled = None;
++        for &window in self.windows.keys() {
++            if only.is_some_and(|id| id != window) {
++                continue;
++            }
++            let lost = touch.select(window, &devices.infos, |mask| {
++                check_reply(
++                    || "Failed to select XInput touchscreen",
++                    xcb.xinput_xi_select_events(window, &[mask]),
++                ).log_err().is_some()
++            });
++            cancelled = cancelled.or(lost);
++        }
++        cancelled
++    }
+ }
+
+ /// Recomputes `pointer_device_states` by querying all pointer devices.

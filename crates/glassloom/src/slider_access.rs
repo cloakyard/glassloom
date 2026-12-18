@@ -1,6 +1,6 @@
 //! Main-thread AppKit accessibility peer for the pinned 0.2.2 GPUI view.
-use crate::slider_control::{Adjust, Input, Scale};
-use gpui::{App, AsyncWindowContext, Bounds, FocusHandle, Pixels, Window};
+use crate::value_range::{Adjust, GlassValueRange, Input};
+use gpui::{App, AsyncWindowContext, Axis, Bounds, FocusHandle, Pixels, Window};
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use std::{ffi::c_void, ptr::NonNull};
 
@@ -24,6 +24,8 @@ unsafe extern "C" {
         value: f64,
         enabled: bool,
         focused: bool,
+        splitter: bool,
+        vertical: bool,
     );
     fn gpg_slider_drop(peer: *mut c_void);
 
@@ -50,6 +52,23 @@ extern "C" fn perform(context: *mut c_void, operation: i32, value: f64) {
         3 if value.is_finite() => adjust(Input::Set(value), window, cx),
         _ => (),
     });
+}
+
+// A divider's limits can coincide during layout. Its accessible value is
+// still meaningful, even though it has no adjustable span at that size.
+pub(super) enum Scale {
+    Control(GlassValueRange),
+    Splitter {
+        min: Pixels,
+        max: Pixels,
+        travel: Axis,
+    },
+}
+
+impl From<GlassValueRange> for Scale {
+    fn from(value: GlassValueRange) -> Self {
+        Self::Control(value)
+    }
 }
 
 pub(super) struct Peer {
@@ -104,7 +123,7 @@ impl Peer {
         &mut self,
         label: &str,
         bounds: Bounds<Pixels>,
-        scale: Scale,
+        scale: impl Into<Scale>,
         value: f64,
         enabled: bool,
         focused: bool,
@@ -112,6 +131,13 @@ impl Peer {
     ) {
         self.action.adjust = adjust;
         let number = |px: Pixels| f64::from(f32::from(px));
+        let (min, max, splitter, vertical) = match scale.into() {
+            Scale::Control(range) => (range.min, range.max, false, false),
+            // AppKit describes the direction of the rule, perpendicular to travel.
+            Scale::Splitter { min, max, travel } => {
+                (number(min), number(max), true, travel == Axis::Horizontal)
+            }
+        };
         unsafe {
             gpg_slider_update(
                 self.view.as_ptr(),
@@ -121,11 +147,13 @@ impl Peer {
                 number(bounds.origin.y),
                 number(bounds.size.width),
                 number(bounds.size.height),
-                scale.min,
-                scale.max,
+                min,
+                max,
                 value,
                 enabled,
                 focused,
+                splitter,
+                vertical,
             )
         }
     }

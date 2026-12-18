@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Run each scale on a fresh X11 server and accessibility bus.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+if [[ $# == 0 ]]; then
+    ./scripts/prepare-linux
+    cargo build --locked --manifest-path ports/linux/Cargo.toml --example ranges
+fi
+example=${1:-${CARGO_TARGET_DIR:-ports/linux/target}/debug/examples/ranges}
+mkdir -p target
+run=$(mktemp -d "$PWD/target/linked-ranges.XXXXXX")
+echo "X11 linked ranges: $run"
+./scripts/run-x11-study "$example" ports/linux/ranges.py "Glass ranges" "$run"
+"${PYTHON:-python3}" scripts/verify-ranges.py --x11 "$run"

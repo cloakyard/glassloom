@@ -1,0 +1,431 @@
+import assert from "node:assert/strict";
+
+// Exercise the installed ESM directory without importing any showcase code.
+export async function checkTableConsumer(page, src) {
+  const result = await page.evaluate(async src => {
+    const {mountTable, moveTableRow} = await import(src);
+    const host = document.body.appendChild(document.createElement("div"));
+    host.style.cssText = "position:fixed;inset:0 auto auto 0;width:337px;height:153px;background:white;z-index:10";
+    const rows = Array.from({length: 10000}, (_, i) => ({id: "row/" + i, label: "Row " + i, n: i}));
+    let built = 0;
+    const changes = [], moves = [];
+    const sizeInput = document.body.appendChild(document.createElement("input"));
+    sizeInput.id = "item-width";
+    sizeInput.type = "number";
+    const moveForm = document.body.appendChild(document.createElement("form"));
+    moveForm.innerHTML = '<label>Move to <input type="number" name="position" min="4" value="8"></label><button type="submit">Move</button>';
+    const table = mountTable(host, {label: "Inventory", multiple: true, items: rows, moveForm,
+      columns: [{id: "label", label: "Item", sizeInput, width: 160, min: 80, max: 225},
+        {id: "n", label: "Count", width: 140, min: 100, max: 220, create() {
+          built++;
+          return document.createElement("input");
+        }, patch(el, item) { el.setAttribute("aria-label", item.label); }}],
+      onChange: state => changes.push(state.columns.map(c => c.width)),
+      onMove: request => {
+        moves.push(request);
+        if (request.row === "row/0") table.update(moveTableRow(rows, request));
+      }});
+    const grid = host.querySelector('[role="treegrid"]');
+    const key = key => grid.dispatchEvent(new KeyboardEvent("keydown", {key, bubbles: true, cancelable: true}));
+    const mounted = () => [...host.querySelectorAll('[role="rowgroup"] [role="row"]')];
+    const start = built;
+    grid.focus();
+    key("End");
+    const jump = [table.value.cursor, built, mounted().length, mounted().at(-1).id === grid.getAttribute("aria-activedescendant")];
+    key("Home");
+    // Changing density must keep the live editor even when the last
+    // compact row would be outside the new virtualized viewport.
+    const editing = mounted().at(-1).querySelector("input");
+    editing.value = "Draft";
+    editing.focus();
+    editing.setSelectionRange(1,4);
+    table.setDensity("comfortable");
+    const density = [editing.closest('[role="row"]')?.offsetHeight,
+      document.activeElement === editing,editing.selectionStart,editing.selectionEnd];
+    grid.focus();
+    key("PageDown");
+    density.push(table.value.cursor);
+    table.setDensity("auto");
+    density.push(mounted()[0].offsetHeight,grid.getAttribute("aria-activedescendant") ===
+      mounted().find(el => el.dataset.key === table.value.cursor)?.id);
+    // An unselected viewport keeps its leading row and partial offset.
+    const body = host.querySelector('[role="rowgroup"]');
+    body.scrollTop = 5+20*24+12;
+    body.dispatchEvent(new Event("scroll"));
+    table.setDensity("comfortable");
+    density.push(mounted()[0].dataset.key,body.scrollTop);
+    table.setDensity("compact");
+    density.push(body.scrollTop);
+    key("Home");
+    const editor = host.querySelector("input");
+    editor.value = "unfinished";
+    editor.focus();
+    editor.setSelectionRange(3, 6);
+    editor.dispatchEvent(new KeyboardEvent("keydown", {key: "End", bubbles: true}));
+    const inserted = [{id: "new", label: "New"}, ...rows];
+    table.update(inserted);
+    const retained = [document.activeElement === editor, editor.value, editor.selectionStart, editor.selectionEnd, table.value.cursor];
+    let rejected = false;
+    try { table.update([{id: "invalid", children: [rows[0]]}, ...rows]); }
+    catch (error) { rejected = error instanceof TypeError; }
+    const unchanged = [rejected, table.ids.length, editor.isConnected, document.activeElement === editor];
+    table.update(rows.slice(1));
+    const removed = [table.value.selection, document.activeElement === grid, grid.hasAttribute("aria-activedescendant")];
+    const group = [{id: "g", label: "Group", children: [{id: "c", n: 3}, {id: "d", n: 2}]},
+      {id: "z", n: 12}, {id: "a", n: 2}, {id: "b", n: 2}];
+    table.update(group, {sort: {id: "n"}});
+    const asc = table.ids;
+    table.update(group, {sort: {id: "n", descending: true}});
+    const desc = table.ids;
+    const moved = moveTableRow(group, {row: "c", parent: "g", before: null});
+    const immutable = [group[0].children[0].id, moved[0].children[0].id, group[1] === moved[1],
+      moveTableRow(group, {row: "c", parent: "g", before: "a"}) === group];
+    table.update(group, {sort: null});
+    changes.length = 0;
+    window.inventory = {table, changes, host, moves, rows, group, moveForm};
+    return {start, jump, density, retained, unchanged, removed, asc, desc, immutable};
+  }, src);
+  assert.deepEqual(result, {start: 5, jump: ["row/9999", 10, 5, true],
+    density: [44,true,1,4,"row/2",24,true,"row/20",907,497],
+    retained: [true, "unfinished", 3, 6, "row/0"], unchanged: [true, 10001, true, true],
+    removed: [[], true, false], asc: ["a", "b", "z", "g"], desc: ["z", "a", "b", "g"],
+    immutable: ["c", "d", true, true]});
+  const grid = page.getByRole("treegrid", {name: "Inventory"});
+  await interruptDrags(page, grid);
+  const positions = await checkPositions(page, grid);
+  const divider = grid.getByRole("separator", {name: "Resize Item"});
+  const box = await divider.boundingBox();
+  await page.mouse.move(box.x + 4, box.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 110, box.y + 10);
+  assert.equal(await divider.getAttribute("aria-valuenow"), "200");
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  assert.equal(await divider.getAttribute("aria-valuenow"), "160");
+  // Hit the neighbour's minimum and reverse without lifting. The cell
+  // changes width on every sample but the table itself hasn't moved.
+  await page.mouse.move(box.x + 4, box.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 66, box.y + 10, {steps: 4});
+  assert.equal(await divider.getAttribute("aria-valuenow"), "200");
+  await page.mouse.move(box.x + 28, box.y + 10, {steps: 3});
+  assert.equal(await divider.getAttribute("aria-valuenow"), "184");
+  assert.deepEqual(await page.evaluate(() => window.inventory.changes), []);
+  await page.mouse.up();
+  assert.equal(await divider.getAttribute("aria-valuenow"), "184");
+  const width = page.locator("#item-width");
+  await divider.press("Enter");
+  assert(await width.evaluate(el => el === document.activeElement));
+  assert.equal(await width.inputValue(), "184");
+  await width.fill("172.5");
+  await width.press("Enter");
+  assert.equal(await divider.getAttribute("aria-valuenow"), "172.5");
+  assert(await divider.evaluate(el => el === document.activeElement));
+  await divider.press("End");
+  await divider.press("Home");
+  assert.deepEqual(await page.evaluate(() => window.inventory.changes), [[184, 116], [172.5, 127.5], [200, 100], [80, 220]]);
+  await grid.getByRole("row", {name: "Group"}).getByRole("gridcell").first().click();
+  await grid.getByRole("row", {name: "z"}).getByRole("gridcell").first().click({modifiers: ["Control"]});
+  assert.deepEqual(await page.evaluate(() => window.inventory.table.value.selection), ["g", "z"]);
+  await page.keyboard.press("Alt+ArrowDown");
+  // The scrollbar gutter is outside the drop area. Even a valid request
+  // leaves the order intact when the host declines to publish a snapshot.
+  const source = await grid.getByRole("row", {name: "z"}).boundingBox();
+  await page.mouse.move(source.x + 50, source.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(source.x + source.width - 5, source.y + 42);
+  await page.mouse.up();
+  assert.deepEqual(await page.evaluate(() => window.inventory.moves), []);
+  await page.keyboard.press("Alt+ArrowDown");
+  assert.deepEqual(await page.evaluate(() => [window.inventory.moves, window.inventory.table.ids]),
+    [[{row: "z", parent: null, before: "b"}], ["g", "z", "a", "b"]]);
+  assert.deepEqual(await page.evaluate(() => {
+    const {table, host, moveForm} = window.inventory;
+    const rejected = !table.select("c",{extend:true}) && !table.select("removed",{toggle:true});
+    const preserved = table.value.selection;
+    const hidden = table.toggleColumn("label"), last = table.toggleColumn("n");
+    const field = document.querySelector("#item-width");
+    const disabled = field.disabled && !field.value;
+    table.destroy();
+    const input = moveForm.elements.position;
+    const clean = host.childElementCount === 0 && disabled && !field.disabled && !field.value &&
+      input.value === "8" && input.min === "4" && !input.max && !input.disabled && !input.required &&
+      !table.moveTo("z", 1);
+    moveForm.remove();
+    field.remove();
+    host.remove();
+    delete window.inventory;
+    return [rejected, preserved, hidden, last, clean, table.select("g")];
+  }), [true, ["z"], true, false, true, false]);
+  const group = await checkGroupMoves(page, src);
+  return {rows: 10000, positions, group, columns: await checkColumnMoves(page, src), interruptedDrags: ["release", "edge", "thumb"],
+    builtThroughJump: result.jump[1], rowHeights: [result.density[0],result.density[5]],
+    editorSelection: result.retained.slice(2, 4)};
+}
+
+async function interruptDrags(page, grid) {
+  await page.evaluate(() => {
+    const {table, rows} = window.inventory;
+    table.update(rows);
+  });
+  const body = grid.getByRole("rowgroup"), line = grid.locator(".gl-table-line");
+  const {x, y, height} = await body.boundingBox();
+  const drag = async end => {
+    await page.mouse.move(x + 63, y + 18);
+    await page.mouse.down();
+    await page.mouse.move(x + 63, end);
+    assert(await line.isVisible());
+  };
+  // Simulate an ancestor reflow between the last move and the release.
+  // No resize notification can reach the table in this interval.
+  await drag(y + 69);
+  await page.evaluate(() => window.addEventListener("pointerup", () => {
+    window.inventory.host.style.top = "8px";
+  }, {capture:true, once:true}));
+  await page.mouse.up();
+  assert.deepEqual(await page.evaluate(() => window.inventory.moves), []);
+  await page.evaluate(() => { window.inventory.host.style.top = "0"; });
+
+  // A shrinking pane must stop edge scrolling even without another event.
+  await drag(y + height - 3);
+  await page.waitForFunction(() => document.querySelector(".gl-table-body").scrollTop > 30);
+  await page.evaluate(() => { window.inventory.host.style.height = "140px"; });
+  await line.waitFor({state:"hidden"});
+  await page.mouse.up();
+  assert.equal(await body.evaluate(el => el.scrollTop), 0);
+
+  const thumb = await grid.locator(".gl-table-thumb").boundingBox();
+  await page.mouse.move(thumb.x + 5, thumb.y + 5);
+  await page.mouse.down();
+  await page.mouse.move(thumb.x + 5, thumb.y + 30);
+  assert(await body.evaluate(el => el.scrollTop > 100));
+  await page.evaluate(() => { window.inventory.host.style.height = "153px"; });
+  await page.mouse.up();
+  assert.equal(await body.evaluate(el => el.scrollTop), 0);
+  assert.deepEqual(await page.evaluate(() => {
+    const {table, group, moves, changes} = window.inventory;
+    table.update(group);
+    changes.length = 0;
+    return moves;
+  }), []);
+}
+
+async function checkPositions(page, grid) {
+  const field = page.getByRole("spinbutton", {name: "Move to"});
+  const requests = () => page.evaluate(() => window.inventory.moves);
+  assert(await field.isDisabled());
+  await page.evaluate(() => window.inventory.table.select("z"));
+  await grid.press("Enter");
+  assert(await field.evaluate(el => el === document.activeElement));
+  assert.equal(await field.inputValue(), "2");
+  await field.fill("3");
+  await field.press("Escape");
+  assert.equal(await field.inputValue(), "2");
+  await field.fill("3");
+  await field.press("Tab");
+  assert.deepEqual(await requests(), []);
+  await page.keyboard.press("Enter");
+  // The host declined a valid request, so the field must revert too.
+  assert.deepEqual(await requests(), [{row: "z", parent: null, before: "b"}]);
+  assert.equal(await field.inputValue(), "2");
+  await field.fill("4");
+  assert.deepEqual(await page.evaluate(() => {
+    const {table, group, moves} = window.inventory;
+    moves.length = 0;
+    const invalid = [0, 2, 3.5, "4", 5, NaN].some(n => table.moveTo("z", n));
+    const hidden = table.moveTo("c", 2);
+    table.select("a", {toggle:true});
+    const multiple = document.querySelector('[name="position"]').disabled;
+    table.select("g");
+    table.update(group, {sort: {id: "n"}});
+    return [invalid, hidden, multiple, table.moveTo("g", 2)];
+  }), [false, false, true, false]);
+  assert(await field.isDisabled());
+  assert.equal(await field.inputValue(), "");
+  assert.deepEqual(await requests(), []);
+  await page.evaluate(() => {
+    const {table, rows} = window.inventory;
+    table.update(rows, {sort:null});
+    table.select("row/0");
+  });
+  await grid.press("Enter");
+  await field.fill("10000");
+  await field.press("Enter");
+  assert.deepEqual(await requests(), [{row:"row/0", parent:null, before:null}]);
+  const position = await grid.evaluate(el => {
+    const row = document.getElementById(el.getAttribute("aria-activedescendant"));
+    return [row?.dataset.key, row?.getAttribute("aria-posinset"), row?.getAttribute("aria-selected"),
+      el === document.activeElement];
+  });
+  assert.deepEqual(position, ["row/0", "10000", "true", true]);
+  assert.equal(await field.inputValue(), "10000");
+  await page.evaluate(() => {
+    const {table, group, moves, changes} = window.inventory;
+    table.update(group);
+    moves.length = changes.length = 0;
+  });
+  return {accepted: Number(position[1]), declined: 2};
+}
+
+async function checkGroupMoves(page, src) {
+  const invalid = await page.evaluate(async src => {
+    const {mountTable, moveTableRows} = await import(src);
+    const host = document.body.appendChild(document.createElement("div"));
+    host.style.cssText = "position:fixed;inset:0 auto auto 0;width:337px;height:300px;background:white;z-index:10";
+    const row = id => ({id});
+    const children = ["a","b","c","d"].map(row);
+    let items = [{id:"g",children}, row("z"), row("x"), row("y")];
+    const requests = [];
+    const table = mountTable(host, {label:"Groups", multiple:true, expanded:["g"], items,
+      columns:[{id:"id"}], onMoveRows(request) {
+        requests.push(request);
+        items = moveTableRows(items,request);
+        table.update(items);
+      }});
+    const rejected = [["a","a"],["a","x"],["a","missing"]].every(rows =>
+      moveTableRows(items,{rows,parent:"g"}) === items);
+    table.select("a");
+    table.select("z",{toggle:true});
+    const mixed = !table.selectionPosition() && !table.moveSelectionTo(2);
+    table.select("d");
+    table.select("b",{toggle:true});
+    const scattered = table.selectionPosition();
+    table.moveSelectionTo(2);
+    window.groups = {table, host, requests};
+    return [rejected, mixed, scattered, table.ids, requests.slice()];
+  }, src);
+  assert.deepEqual(invalid, [true, true, {current:null,count:3,parent:"g"},
+    ["g","a","b","d","c","z","x","y"], [{rows:["b","d"],parent:"g",before:"c"}]]);
+  const grid = page.getByRole("treegrid",{name:"Groups"});
+  const at = async id => {
+    const box = await grid.locator('.gl-table-row[data-key="' + id + '"]').boundingBox();
+    return [box.x + 110, box.y + 15];
+  };
+  await page.mouse.click(...await at("z"));
+  await grid.locator('[data-key="g"].gl-table-row').click({modifiers:["Control"],position:{x:100,y:10}});
+  const start = await at("g"), end = await at("x");
+  for (const cancel of [true,false]) {
+    await page.mouse.move(...start);
+    await page.mouse.down();
+    await page.mouse.move(...end);
+    assert(await grid.locator(".gl-table-line").isVisible());
+    if (cancel) await page.keyboard.press("Escape");
+    await page.mouse.up();
+    assert.deepEqual(await page.evaluate(() => window.groups.table.value.selection), ["z","g"]);
+    assert.equal(await page.evaluate(() => window.groups.requests.length), cancel ? 1 : 2);
+  }
+  const moved = await page.evaluate(() => {
+    const {table,host,requests} = window.groups;
+    const result = [requests.at(-1), table.ids, table.value.cursor, table.selectionPosition()];
+    table.destroy();
+    host.remove();
+    delete window.groups;
+    return result;
+  });
+  assert.deepEqual(moved, [{rows:["g","z"],parent:null,before:"y"},
+    ["x","g","a","b","d","c","z","y"], "g", {current:2,count:3,parent:null}]);
+  return {nested: invalid[4][0], expanded: moved[0]};
+}
+
+// This fixture deliberately gives the first column an editable value.
+// A layout change must keep its DOM node, selection range and unsubmitted text.
+async function checkColumnMoves(page, src) {
+  const retained = await page.evaluate(async src => {
+    const {mountTable} = await import(src);
+    const host = document.body.appendChild(document.createElement("div"));
+    host.id = "column-test";
+    host.style.cssText = "position:fixed;inset:0 auto auto 0;width:337px;height:156px;background:white;z-index:10";
+    const items = [{id:"a", name:"Aspen", count:8, code:"x", children:[{id:"child",name:"Spruce"}]},
+      {id:"b", name:"Beech", count:3, code:"y"}];
+    const changes = [];
+    const table = mountTable(host, {label:"Inventory", reorderableColumns:true, items, selection:["a"],
+      columnOrder:["name","hidden","removed","name"], sort:{id:"name"},
+      columns:[{id:"name", width:120, create:() => document.createElement("input")},
+        {id:"hidden", hidden:true, width:80}, {id:"count", width:80}, {id:"code", width:100, sortable:false}],
+      onChange:state => changes.push(state.columnOrder)});
+    const editor = host.querySelector("input");
+    editor.value = "unfinished";
+    editor.focus();
+    editor.setSelectionRange(3, 6);
+    const invalid = [table.moveColumn("hidden",2), table.moveColumn("name",4), table.moveColumn("name",1)];
+    const before = changes.length;
+    table.moveColumn("name",3);
+    const result = [invalid, before, editor === document.activeElement, editor.selectionStart, editor.selectionEnd,
+      editor.value, table.value.columnOrder, table.value.columns.map(c => c.width), table.value.cursor,
+      editor.parentElement.contains(host.querySelector(".gl-table-disclosure"))];
+    table.restoreColumnOrder([]);
+    changes.length = 0;
+    window.columnTest = {host,table,changes,items};
+    return result;
+  }, src);
+  assert.deepEqual(retained, [[false,false,false],0,true,3,6,"unfinished",
+    ["count","hidden","code","name"],[80,100,120],"a",true]);
+  const grid = page.locator("#column-test .gl-table-grid");
+  const heading = id => grid.locator('.gl-table-heading[data-key="'+id+'"] .gl-table-title');
+  const state = () => page.evaluate(() => {
+    const {table,changes,host} = window.columnTest;
+    return [[...host.querySelectorAll(".gl-table-heading")].map(c => c.dataset.key).join(","),
+      document.activeElement.closest(".gl-table-heading")?.dataset.key ?? null,
+      table.value.sort.id, table.value.cursor, changes.length];
+  });
+  const press = key => page.keyboard.press(key);
+  await grid.focus();
+  await press("F6");
+  await press("Alt+ArrowRight");
+  assert.deepEqual(await state(), ["count,name,code","name","name","a",1]);
+  await press("ArrowLeft");
+  await press("Enter");
+  await press("Alt+End");
+  assert.deepEqual(await state(), ["name,code,count","count","count","a",3]);
+  await press("Escape");
+  assert(await grid.evaluate(el => el === document.activeElement));
+  await grid.evaluate(el => el.dir = "rtl");
+  await grid.focus();
+  await press("F6");
+  await press("Alt+ArrowRight");
+  assert.deepEqual(await state(), ["name,count,code","count","count","a",4]);
+  const at = async id => {
+    const {x,y,width,height} = await heading(id).boundingBox();
+    return [x+width/2, y+height/2];
+  };
+  const start = await at("name"), [x,y] = await at("code");
+  for (const cancel of [true,false]) {
+    await page.mouse.move(...start);
+    await page.mouse.down();
+    await page.mouse.move(x-24,y,{steps:4});
+    assert.equal(await grid.locator("[data-drop=end]").count(), 1);
+    assert.equal((await state())[4],4);
+    if (cancel) await press("Escape");
+    await page.mouse.up();
+    assert.equal(await grid.locator("[data-drop]").count(), 0);
+  }
+  const after = await state();
+  assert.equal(after[0],"count,code,name");
+  assert.deepEqual(after.slice(2), ["count","a",5]);
+  const [from] = await at("name"), [first] = await at("count");
+  const touch = async (type, id = 1) => heading("name").dispatchEvent(type, {
+    pointerType:"touch",pointerId:id,isPrimary:id === 1,bubbles:true,cancelable:true,
+    clientX:type === "pointerdown" ? from : first+18,clientY:y,button:0,buttons:1});
+  for (const interrupt of ["second","cancel","host","drop"]) {
+    await touch("pointerdown");
+    await touch("pointermove");
+    assert.equal(await grid.locator('[data-key="count"][data-drop=start]').count(), 1);
+    if (interrupt === "second") await touch("pointerdown",2);
+    if (interrupt === "cancel") await touch("pointercancel");
+    if (interrupt === "host") await page.evaluate(() => window.columnTest.table.update(window.columnTest.items));
+    await touch("pointerup");
+    assert.equal(await grid.locator("[data-drop]").count(), 0);
+    assert.equal((await state())[4], interrupt === "drop" ? 6 : 5);
+  }
+  const result = await page.evaluate(() => {
+    const {host,table,changes} = window.columnTest;
+    table.toggleColumn("hidden");
+    const answer = [table.value.columnOrder, table.value.columns.map(c => c.id), table.value.selection, changes.length];
+    table.destroy();
+    host.remove();
+    delete window.columnTest;
+    return answer;
+  });
+  assert.deepEqual(result, [["name","hidden","count","code"],["name","hidden","count","code"],["a"],7]);
+  return {restored:result[0], cursor:result[2][0], draftRange:retained.slice(3,5), changes:result[3]};
+}

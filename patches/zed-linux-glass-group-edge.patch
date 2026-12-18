@@ -1,0 +1,38 @@
+--- a/crates/gpui/src/gpui.rs
++++ b/crates/gpui/src/gpui.rs
+@@ -49,5 +49,5 @@
+ mod platform_scheduler;
+ mod glass;
+-pub use glass::{GlassFinish, GlassLens};
++pub use glass::{GlassFinish, GlassGroupEdge, GlassLens};
+ mod scene;
+ mod shared_uri;
+--- a/crates/gpui/src/scene.rs
++++ b/crates/gpui/src/scene.rs
+@@ -1255,4 +1255,5 @@
+     pub brightness: f32,
+     pub finish: crate::GlassFinish,
++    pub group_edge: crate::GlassGroupEdge,
+     pub center_offset: f32,
+     pub spacing: f32,
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -6129,4 +6129,5 @@
+             spacing, members, vertical, diameters, button,
+             finish: crate::GlassFinish::default(),
++            group_edge: crate::GlassGroupEdge::default(),
+         })
+     }
+@@ -6140,5 +6141,5 @@
+         let crate::GlassLens {
+             radius, frost, bend, strength, brightness, center_offset,
+-            spacing, members, vertical, diameters, button, finish,
++            spacing, members, vertical, diameters, button, finish, group_edge,
+         } = lens;
+         if !cfg!(target_os = "linux") {
+@@ -6164,4 +6165,5 @@
+                     brightness,
+                     finish,
++                    group_edge,
+                     center_offset: f32::from(center_offset) * scale,
+                     spacing: f32::from(spacing) * scale,

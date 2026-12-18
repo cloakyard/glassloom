@@ -1,0 +1,919 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "initial",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "parent",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "expanded",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "child",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "sibling",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "ancestor",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "collapsed",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "next",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "numeric",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reverse",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "restored",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "wider",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reset",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "open-click",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "choose",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "close-click",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "near",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "nine",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "ten",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "eleven",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "twelve",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "last",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "limit",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "back",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "home",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "context",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "dismiss",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "selected",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "keyboard",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "first",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "hidden",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reopen",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "show",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "shown",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "move-menu",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "move-first",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "move-command",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "manual",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "command-top",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "menu-down",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "command-middle",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "menu-up",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "edge-pending",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "edge-cancel",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "edge-bottom",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "edge-drop",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "command-bottom",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "command-dismiss",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "edge-top",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "edge-return",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "drag",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "key-up",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "key-down",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "outside",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "cancel",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "open",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "nested",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "cross-parent",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "branch",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "sorted",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "blocked",
+      "window": 262606,
+      "title": "Glass table",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        328
+      ]
+    }
+  ]
+}

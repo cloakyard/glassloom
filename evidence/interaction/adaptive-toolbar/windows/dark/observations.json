@@ -1,0 +1,439 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "wide",
+      "window": 262748,
+      "title": "Adaptive toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        280
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "at560",
+      "window": 262748,
+      "title": "Adaptive toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        280
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "at540",
+      "window": 262748,
+      "title": "Adaptive toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        280
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "at520",
+      "window": 262748,
+      "title": "Adaptive toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        280
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "more",
+      "window": 262748,
+      "title": "Adaptive toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        280
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "first",
+      "window": 262748,
+      "title": "Adaptive toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        280
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "second",
+      "window": 262748,
+      "title": "Adaptive toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        280
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "selected",
+      "window": 262748,
+      "title": "Adaptive toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        280
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "at440",
+      "window": 262748,
+      "title": "Adaptive toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        280
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "at400",
+      "window": 262748,
+      "title": "Adaptive toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        280
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "at360",
+      "window": 262748,
+      "title": "Adaptive toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        280
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "all",
+      "window": 262748,
+      "title": "Adaptive toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        280
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "organize",
+      "window": 262748,
+      "title": "Adaptive toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        280
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "pin",
+      "window": 262748,
+      "title": "Adaptive toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        280
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "share",
+      "window": 262748,
+      "title": "Adaptive toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        280
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "chosen",
+      "window": 262748,
+      "title": "Adaptive toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        280
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "at320",
+      "window": 262748,
+      "title": "Adaptive toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        280
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "at280",
+      "window": 262748,
+      "title": "Adaptive toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        280
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "at240",
+      "window": 262748,
+      "title": "Adaptive toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        280
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "at200",
+      "window": 262748,
+      "title": "Adaptive toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        280
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "compact",
+      "window": 262748,
+      "title": "Adaptive toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        280
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "cancel",
+      "window": 262748,
+      "title": "Adaptive toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        280
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "restored",
+      "window": 262748,
+      "title": "Adaptive toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        280
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "press-previous",
+      "window": 262748,
+      "title": "Adaptive toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        280
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "press-next",
+      "window": 262748,
+      "title": "Adaptive toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        280
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "press-pin",
+      "window": 262748,
+      "title": "Adaptive toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        280
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "press-copy",
+      "window": 262748,
+      "title": "Adaptive toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        280
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "press-share",
+      "window": 262748,
+      "title": "Adaptive toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        280
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "press-add",
+      "window": 262748,
+      "title": "Adaptive toolbar",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        280
+      ]
+    }
+  ]
+}

@@ -1,0 +1,253 @@
+#!/usr/bin/env python3
+"""Send simulated direct contacts to the AppKit views of the public examples."""
+import argparse
+import json
+import os
+from pathlib import Path
+import platform
+import subprocess
+import tempfile
+
+import calendar_touch
+import rows_touch
+import targets_touch
+import edit_touch
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "target/appkit-touch"
+COLUMN, ROW = "Column width", "Row height"
+
+# Each row has the input, the accessible value(s) after the frame and every
+# expected callback in order. Include frames that should produce no change.
+RANGES = [
+    (("initial",), 50),
+    (("down", 105, 77), 50),
+    (("move", 105, 25), 50),
+    (("up", 105, 25), 50),
+    (("down", 350, 70), 50),
+    (("cancel", 350, 70), 50),
+    (("down", 180, 77), 50),
+    (("move", 255, 77), 80, "edit true", "slider 80"),
+    (("cancel", 255, 77), 50, "slider 50", "edit false"),
+    (("down", 180, 77), 50),
+    (("move", 105, 77), 20, "edit true", "slider 20"),
+    (("down", 350, 70, 2), 50, "slider 50", "edit false"),
+    (("up", 105, 77), 50),
+    (("up", 350, 70, 2), 50),
+    (("down", 180, 77), 50),
+    (("move", 105, 77), 20, "edit true", "slider 20"),
+    (("up", 105, 77), 20, "edit false"),
+    (("down", 350, 70), 20),
+    (("up", 350, 70), 25, "stepper 25"),
+    (("down", 117, 77), 25),
+    (("move", 255, 77), 80, "edit true", "slider 80"),
+    (("resize", 408, 260), 25, "slider 25", "edit false"),
+    (("up", 255, 77), 25),
+    (("down", 117, 77), 25),
+    (("move", 255, 77), 80, "edit true", "slider 80"),
+    (("ax-set", "Glass strength", 32), 30, "edit false", "slider 30"),
+    (("move", 105, 77), 30),
+    (("up", 105, 77), 30),
+    (("down", 130, 77), 30),
+    (("move", 205, 77), 60, "edit true", "slider 60"),
+    (("ax-inc", "Glass strength"), 65, "edit false", "slider 65"),
+    (("cancel", 205, 77), 65),
+    (("down", 217, 77), 65),
+    (("move", 255, 77), 80, "edit true", "slider 80"),
+    (("ax-set", "Glass strength", 80), 80, "edit false"),
+    (("cancel", 255, 77), 80),
+]
+
+SWITCH = [
+    (("initial",), 0),
+    (("down", 168, 100), 0),
+    (("move", 168, 150), 0),
+    (("up", 168, 150), 0),
+    (("down", 168, 100), 0),
+    (("move", 192, 100), 0),
+    (("move", 168, 100), 0),
+    (("up", 168, 100), 0),
+    (("down", 168, 100), 0),
+    (("move", 192, 100), 0),
+    (("down", 230, 125, 2), 0),
+    (("up", 230, 125, 2), 0),
+    (("up", 192, 100), 0),
+    (("down", 168, 100), 0),
+    (("move", 192, 100), 0),
+    (("up", 192, 100), 1, "switch change true"),
+    (("down", 180, 100), 1),
+    (("up", 180, 100), 0, "switch change false"),
+    (("down", 168, 100), 0),
+    (("move", 192, 100), 0),
+    (("ax-press", "Soundings"), 1, "switch change true"),
+    (("move", 168, 100), 1),
+    (("up", 168, 100), 1),
+]
+
+SPLITS = [
+    (("initial",), (199.5, 103.5)),
+    (("down", 250, 60), (199.5, 103.5)),
+    (("move", 280, 60), (199.5, 103.5)),
+    (("up", 280, 60), (199.5, 103.5)),
+    (("down", 242, 60), (199.5, 103.5)),
+    (("move", 274, 60), (231.5, 103.5)),
+    (("cancel", 274, 60), (199.5, 103.5)),
+    (("down", 242, 60), (199.5, 103.5)),
+    (("move", 400, 60), (287, 103.5)),
+    (("move", 274, 60), (231.5, 103.5)),
+    (("up", 274, 60), (231.5, 103.5), "column 231.5"),
+    (("down", 224, 248), (231.5, 103.5)),
+    (("move", 224, 150), (231.5, 48)),
+    (("up", 224, 213), (231.5, 68.5), "row 68.5"),
+    (("down", 256, 60), (231.5, 68.5)),
+    (("move", 216, 60), (191.5, 68.5)),
+    (("down", 300, 230, 2), (231.5, 68.5)),
+    (("up", 300, 230, 2), (231.5, 68.5)),
+    (("up", 216, 60), (231.5, 68.5)),
+    (("down", 256, 60), (231.5, 68.5)),
+    (("move", 216, 60), (191.5, 68.5)),
+    (("ax-set", COLUMN, 220), (220, 68.5), "column 220"),
+    (("up", 216, 60), (220, 68.5)),
+    (("ax-set", COLUMN, 231.5), (231.5, 68.5), "column 231.5"),
+    (("ax-focus", ROW), (231.5, 68.5)),
+    (("ax-inc", ROW), (231.5, 76.5), "row 76.5"),
+    (("ax-dec", ROW), (231.5, 68.5), "row 68.5"),
+    (("ax-set", COLUMN, 400), (287, 68.5), "column 287"),
+    (("ax-set", ROW, -1), (287, 48), "row 48"),
+]
+
+
+MENU = json.loads((ROOT / "reference/interaction/menu-touch.json").read_text())
+STUDIES = {"ranges": RANGES, "switch": SWITCH, "splits": SPLITS, "menu": MENU,
+           "touch_edit": list(edit_touch.samples()), "touch_targets": list(targets_touch.samples()),
+           "calendar": list(calendar_touch.samples()), "rows": list(rows_touch.samples(desktop=True))}
+
+
+def parse_log(name, steps, lines):
+    frames = []
+    events = []
+    for line in lines:
+        if line.startswith(("sample ", "edit ", "slider ", "stepper ", "column ", "row ", "switch change ", "menu choose ", "selection ", "playback ", "calendar ", "rows ")):
+            events.append(line)
+        elif line.startswith("ax "):
+            index = len(frames)
+            if index >= len(steps) or (index and events[:1] != [f"sample {index - 1}"]):
+                raise ValueError((name, "unexpected sample", index, events))
+            nodes = json.loads(line[3:])
+            if name == "calendar":
+                nodes = calendar_touch.snapshot(
+                    (label, item["enabled"], item["value"], item["focused"])
+                    for label, item in nodes.items() if item["role"] == "AXCheckBox")
+            frames.append(dict(action=list(steps[index][0]), callbacks=events[1:] if index else events,
+                               accessibility=nodes))
+            events = []
+    if events or "replay complete" not in lines:
+        raise ValueError((name, "incomplete replay", len(frames), events))
+    return frames
+
+
+def verify(name, frames):
+    steps = STUDIES[name]
+    if len(frames) != len(steps):
+        raise ValueError((name, "expected frames", len(steps), "got", len(frames)))
+    roles = {"ranges": {"Glass strength": "AXSlider", "Fine adjustment": "AXIncrementor",
+                        "Current strength": "AXLevelIndicator"},
+             "switch": {"Soundings": "AXCheckBox"},
+             "splits": {COLUMN: "AXSplitter", ROW: "AXSplitter"},
+             "menu": {"Layers": "AXMenuButton"}, "calendar": {}, "rows": {}, "touch_targets": {}, "touch_edit": {}}[name]
+    for index, (frame, step) in enumerate(zip(frames, steps)):
+        action, value, *callbacks = step
+        if frame["action"] != list(action) or frame["callbacks"] != callbacks:
+            raise ValueError((name, index, action, callbacks, frame))
+        nodes = frame["accessibility"]
+        if name == "touch_edit":
+            # GPUI supplies input handlers for these editors. Verify the
+            # UTF-16 selection changes printed by the app at each sample.
+            continue
+        if name == "touch_targets":
+            targets_touch.verify_mac(index, nodes, value)
+            continue
+        if name == "rows":
+            rows_touch.verify(index, nodes, value)
+            if action[0] == "still" and nodes != frames[index-1]["accessibility"]:
+                raise ValueError((name, index, "scroll continued after catch", nodes))
+            continue
+        if name == "calendar":
+            calendar_touch.verify(index, nodes, value)
+            continue
+        expected = roles.copy()
+        if name == "menu" and value:
+            expected.update(dict.fromkeys(("Depth contours", "Currents", "Soundings", "Reset view"), "AXMenuItem"))
+        if {label: node["role"] for label, node in nodes.items()} != expected:
+            raise ValueError((name, index, "accessibility roles", nodes))
+        if name == "menu":
+            for label, node in nodes.items():
+                if node["role"] == "AXMenuItem" and (
+                        node["height"] != 44 or node["enabled"] != (label != "Currents")):
+                    raise ValueError((action, label, node))
+            continue
+        if name == "splits":
+            for label, low, high, vertical in [(COLUMN, 88, 287, True), (ROW, 48, 143, False)]:
+                node = nodes[label]
+                size = [7, 88] if vertical else [400, 7]
+                if node["size"] != size:
+                    raise ValueError((action, label, size, node))
+                if (node["min"], node["max"], node["vertical"], node["enabled"]) != (low, high, vertical, True):
+                    raise ValueError((action, label, node))
+            actual = (nodes[COLUMN]["value"], nodes[ROW]["value"])
+            if action[0] == "ax-focus" and not nodes[action[1]]["focused"]:
+                raise ValueError((action, nodes))
+        elif name == "ranges":
+            actual = [nodes[key]["value"] for key in ("Glass strength", "Fine adjustment", "Current strength")]
+            value = [value] * 3
+        else:
+            actual = nodes["Soundings"]["value"]
+        if actual != value:
+            raise ValueError((name, index, action, value, actual))
+    print(name, len(frames), "frames,", sum(len(f["callbacks"]) for f in frames), "callbacks")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check-recorded", action="store_true", help="grade saved observations without a Mac")
+    args = parser.parse_args()
+    os.chdir(ROOT)
+    if args.check_recorded:
+        archive = ROOT / "evidence/interaction/touch/macos/touch.json"
+        recording = json.loads(archive.read_text())
+        for name in STUDIES:
+            verify(name, recording["studies"][name])
+        return
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "touch.json").unlink(missing_ok=True)
+    subprocess.run(["scripts/prepare"], check=True)
+    studies = {}
+    with tempfile.TemporaryDirectory() as scratch:
+        obj = str(Path(scratch) / "DirectTouch.o")
+        subprocess.run(["xcrun", "clang", "-fobjc-arc", "-fmodules", "-c",
+                        "reference/interaction/DirectTouch.m", "-o", obj], check=True)
+        for name, steps in STUDIES.items():
+            subprocess.run(["cargo", "rustc", "--locked", "-p", "glassloom", "--example",
+                            name, "--", "-C", f"link-arg={obj}"], check=True)
+            path = OUT / f"{name}.log"
+            actions = [step[0] for step in steps[1:]]
+            sequence = json.dumps(actions)
+            # Allow the extra travel time in the fast scrolling study.
+            # Budget separately for startup, rendering and AX snapshots.
+            delay = sum({"hold": 0.6, "still": 0.6, "fling": 1.4}.get(action[0], 0.2)
+                        for action in actions)
+            timeout = max(35, 20 + delay)
+            with path.open("w") as log:
+                subprocess.run([f"target/debug/examples/{name}", "--study"], stdout=log, timeout=timeout,
+                               env=dict(os.environ, GLASSLOOM_APPKIT_REPLAY=sequence, GLASS_TRACE_TOUCH_SCROLL="1"), check=True)
+            studies[name] = parse_log(name, steps, path.read_text().splitlines())
+            verify(name, studies[name])
+    result = dict(source="Simulated direct contacts sent to GPUIView", macOS=platform.mac_ver()[0],
+                  arch=platform.machine(), revision=subprocess.check_output(
+                      ["git", "rev-parse", "HEAD"], text=True).strip(),
+                  run=os.getenv("GITHUB_RUN_ID"), studies=studies)
+    (OUT / "touch.json").write_text(json.dumps(result, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    main()

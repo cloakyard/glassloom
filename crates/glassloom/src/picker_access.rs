@@ -48,9 +48,15 @@ unsafe extern "C" {
         count: usize,
         selected: usize,
         enabled: bool,
-        focused: bool,
     );
-    fn gpg_picker_choice_label(peer: *mut c_void, index: usize, name: *const u8, len: usize);
+    fn gpg_picker_commit(peer: *mut c_void, focused: bool, cursor: usize);
+    fn gpg_picker_choice(
+        peer: *mut c_void,
+        index: usize,
+        name: *const u8,
+        len: usize,
+        enabled: bool,
+    );
     fn gpg_picker_drop(peer: *mut c_void);
 }
 struct Action {
@@ -105,7 +111,8 @@ impl Peer {
         label: &str,
         labels: &[SharedString],
         selected: usize,
-        enabled: bool,
+        cursor: usize,
+        enabled: &[bool],
         focused: bool,
         bounds: Bounds<Pixels>,
         visible: Bounds<Pixels>,
@@ -121,12 +128,12 @@ impl Peer {
                 visible.into(),
                 labels.len(),
                 selected,
-                enabled,
-                focused,
+                enabled.iter().any(|&value| value),
             );
             for (i, name) in labels.iter().enumerate() {
-                gpg_picker_choice_label(self.view.as_ptr(), i, name.as_ptr(), name.len());
+                gpg_picker_choice(self.view.as_ptr(), i, name.as_ptr(), name.len(), enabled[i]);
             }
+            gpg_picker_commit(self.view.as_ptr(), focused, cursor);
         }
     }
 }

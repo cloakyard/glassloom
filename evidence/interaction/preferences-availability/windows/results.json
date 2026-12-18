@@ -1,0 +1,73 @@
+{
+  "focus": {
+    "open": "Preferences",
+    "start": "Show notification previews on the lock screen",
+    "lock-previews": "Repeat alerts",
+    "wrap-back": "Alert volume",
+    "wrap-forward": "Repeat alerts",
+    "unlock-previews": "Repeat alerts",
+    "previous": "Show notification previews on the lock screen",
+    "sound": "Bell",
+    "preview": "Drop",
+    "cancel": "Bell",
+    "pending": "Drop",
+    "remove-drop": "Bell",
+    "blocked-click": "Bell",
+    "skip": "Ping",
+    "wrap": "Bell",
+    "reverse": "Ping",
+    "back": "Bell",
+    "hold": "Bell",
+    "cancel-hold": "Bell",
+    "release": "Bell",
+    "drag": "Bell",
+    "blocked-release": "Bell",
+    "choose-ping": "Ping",
+    "skip-back": "Bell",
+    "skip-forward": "Ping",
+    "restore-drop": "Ping",
+    "preview-drop": "Drop",
+    "choose-drop": "Drop",
+    "unavailable-selection": "Bell",
+    "away": "Ping",
+    "cancel-away": "Bell",
+    "restore-selection": "Drop",
+    "lock-sound": "Alert volume",
+    "skip-locked-back": "Repeat alerts",
+    "skip-locked": "Alert volume",
+    "unlock-sound": "Alert volume",
+    "return": "Drop",
+    "section-start": "Show notification previews on the lock screen",
+    "section-lock": "Drop",
+    "section-back": "Alert volume",
+    "section-forward": "Drop",
+    "section-unlock": "Drop"
+  },
+  "moves": 30,
+  "commits": {
+    "choose-ping": "Ping",
+    "choose-drop": "Drop"
+  },
+  "faceRGB": {
+    "pressed": [
+      180,
+      180,
+      181
+    ],
+    "cancelled": [
+      216,
+      217,
+      218
+    ],
+    "selected": [
+      2,
+      119,
+      248
+    ],
+    "unavailable": [
+      66,
+      148,
+      239
+    ]
+  }
+}

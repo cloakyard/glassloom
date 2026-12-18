@@ -9,45 +9,103 @@
 //! renderer for each platform. Pixel calibration and timing can change.
 
 mod activity;
+mod animation;
+pub use animation::{
+    GlassInterpolation, GlassKeyframeAnimator, GlassPhaseAnimator, GlassTimelineFrame,
+    GlassTimelineView,
+};
+mod alert_scene;
+pub use alert_scene::GlassAlertScene;
 mod adaptive;
+mod arrangement;
 pub use adaptive::{GlassGeometry, GlassGeometryReader, GlassViewThatFits};
+pub use arrangement::{GlassArrangementFrames, GlassArrangementPlacement, GlassArrangementView};
+mod calendar;
+pub use calendar::{
+    GlassCalendarLabels, GlassCalendarPicker, GlassCalendarSize, GlassDate, GlassDatePicker,
+    GlassDateRange, GlassMultiDatePicker,
+};
+mod calibration;
+use calibration::{Environment, Lens};
+pub use calibration::{GlassCalibration, GlassParameter, GlassProfiles};
 mod button;
 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
 mod button_access;
 mod checkbox;
 mod collection;
+mod color_picker;
+mod document;
+pub use document::GlassDocumentGroup;
+pub mod commands;
 pub use checkbox::{CheckState, GlassCheckbox};
 pub use collection::{
-    GlassGrid, GlassGridRow, GlassScrollAnchor, GlassScrollReader, GlassScrollView,
+    GlassGrid, GlassGridRow, GlassRowSize, GlassSafeAreaBar, GlassScrollAnchor,
+    GlassScrollEdgeStyle, GlassScrollReader, GlassScrollView,
 };
+pub use color_picker::GlassColorPicker;
+pub use commands::{
+    GlassCommand, GlassCommandError, GlassCommandGroup, GlassCommandMenu, GlassCommandPlacement,
+    GlassCommands,
+};
+mod direction;
+pub use direction::GlassLayoutDirection;
 mod drawing;
 pub use drawing::{GlassCanvas, GlassContainerShape, GlassDrawing, GlassPath};
 mod editor;
-mod field;
-pub use field::{
-    GlassField, GlassFieldClipboard, GlassFieldSubmit, GlassSecureField, GlassTextField,
+pub use editor::{
+    GlassTextAttributes, GlassTextDocument, GlassTextDocumentError, GlassTextEditorMetrics,
+    GlassTextFormattingCommand, GlassTextSpan,
 };
+mod extra;
+mod field;
+pub use extra::{GlassMenuBarExtra, GlassMenuBarStyle, GlassStatusItem};
+mod share;
+pub use share::{GlassShareItem, GlassShareLink, GlassSharePreview, GlassShareResult};
+mod files;
+pub use field::{
+    GlassField, GlassFieldClipboard, GlassFieldSubmit, GlassSecureField, GlassTextEditor,
+    GlassTextField, GlassTextInputBorderShape,
+};
+pub use files::{GlassFileExporter, GlassFileImporter, GlassFileMover, GlassFileResult};
 mod focus;
 mod form;
-pub use form::{GlassForm, GlassGroup, GlassGroupBox, GlassLabeledContent};
+pub use form::{
+    GlassForm, GlassFormSection, GlassGroup, GlassGroupBox, GlassGroupedForm, GlassLabeledContent,
+};
 mod bitmap;
-pub use bitmap::GlassImage;
+pub use bitmap::{GlassAsyncImage, GlassImage, GlassImageData, GlassImagePhase};
+mod refresh;
+pub use refresh::GlassRefreshable;
 mod gradient;
-pub use gradient::{GlassColor, GlassGradient};
+pub use gradient::{GlassColor, GlassGradient, GlassMeshError, GlassMeshGradient};
 mod indicators;
 mod progress_timer;
 pub use indicators::{GlassGauge, GlassProgressView};
 mod frame;
 pub use frame::{GlassBuffering, request_glass_frame};
 mod label;
+mod launch;
 pub use label::{GlassLabel, GlassLabelStyle, GlassText};
+pub use launch::{GlassDocumentLaunchView, GlassRenameButton, GlassRenameEvent};
 mod list;
+#[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+mod outline_access;
+mod table;
 pub use list::{GlassList, GlassListRow, GlassListSection, GlassListState};
+pub use table::{
+    EditTablePosition, GlassDisclosureTableRow, GlassTable, GlassTableColumn, GlassTableData,
+    GlassTableGroupMove, GlassTableMove, GlassTableMoveDirection, GlassTablePosition,
+    GlassTableRow, GlassTableSelection, GlassTableState, GlassTableWidthRange,
+};
+mod material;
 mod menu;
+pub use material::{GlassMaterialForeground, GlassMaterialSurface, GlassMaterialThickness};
 mod navigation;
-pub use menu::GlassMenu;
+pub use menu::{GlassMenu, GlassMenuItems, GlassMenuSurface};
 pub use navigation::{
-    GlassNavigationLink, GlassNavigationSplitView, GlassNavigationStack, GlassTab, GlassTabView,
+    GlassNavigationColumn, GlassNavigationLink, GlassNavigationSplitView, GlassNavigationStack,
+    GlassNavigationVisibility, GlassTab, GlassTabAccessoryPlacement, GlassTabBarLayout,
+    GlassTabBarMetrics, GlassTabSection, GlassTabView,
 };
 mod pair_motion;
 pub use pair_motion::GlassPairMotion;
@@ -55,20 +113,28 @@ mod picker;
 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
 mod picker_access;
 pub use picker::GlassSegmentedPicker;
+mod popover;
+pub use popover::{GlassPopover, GlassPopoverDismissal, GlassPopoverEdge};
 mod search;
 pub use search::{GlassContentUnavailableView, GlassSearch, GlassSearchSubmit};
 mod shape;
 pub use shape::GlassShape;
+mod swipe;
+pub use swipe::{GlassSwipeAction, GlassSwipeActions};
+mod presentation;
+pub use presentation::{GlassPresentation, GlassPresentationDetent, GlassPresentationLayout};
 mod sheet;
 mod sheet_motion;
 pub use sheet::{GlassSheet, SheetAction};
 mod slider;
 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
 mod slider_access;
+mod value_range;
+pub use value_range::GlassValueRange;
 mod slider_control;
 pub use slider_control::GlassSlider;
 mod split;
-pub use split::GlassSplitView;
+pub use split::{GlassInspector, GlassSplitView};
 mod stack;
 pub use stack::{GlassLayers, GlassStack};
 mod stepper;
@@ -78,16 +144,20 @@ mod switch;
 mod toolbar;
 mod toolbar_group;
 mod toolbar_highlight;
+mod touch;
 mod window_group;
 #[cfg(target_os = "windows")]
 mod windows_access;
-pub use button::{GlassButton, GlassButtonSize, GlassButtonStyle, GlassLink};
+pub use button::{GlassButton, GlassButtonSize, GlassButtonStyle, GlassHelpLink, GlassLink};
 pub use gpui;
 use gpui::{Axis, Bounds, Canvas, IntoElement, Pixels, Styled, Window, canvas, fill, px, rgb};
-pub use settings_window::GlassSettingsWindow;
-pub use slider::GlassSliderThumb;
-pub use switch::GlassSwitch;
-pub use toolbar::GlassToolbar;
+pub use settings_window::{GlassSettingsWindow, GlassWindow};
+pub use slider::{GlassSliderThumb, GlassSliderThumbFrame};
+pub use switch::{GlassSwitch, GlassSwitchFrame, GlassSwitchMotion, GlassSwitchThumb};
+pub use toolbar::{
+    GlassAdaptiveToolbar, GlassControlGroup, GlassDefaultToolbarItem, GlassToolbar,
+    GlassToolbarAction, GlassToolbarMetrics, GlassToolbarPlacement, GlassToolbarSpacer,
+};
 pub use toolbar_group::GlassToolbarGroup;
 pub use window_group::GlassWindowGroup;
 
@@ -146,12 +216,12 @@ impl GlassMaterial {
 /// A decorative background. Input and accessibility belong to its host control.
 #[derive(Clone, Copy, Debug)]
 pub struct GlassSurface {
+    backing: f32,
     strength: f32,
     radius: Pixels,
     opaque: bool,
     paired_tones: Option<[u8; 2]>,
     refracts: bool,
-    button_rim: bool,
     continuous: bool,
     axis: Axis,
     diameters: [Pixels; 3],
@@ -184,12 +254,12 @@ impl GlassSurface {
             value.clamp(0., 1.)
         };
         Self {
+            backing: 0.,
             strength,
             radius,
             opaque: false,
             paired_tones: None,
             refracts: true,
-            button_rim: false,
             continuous: false,
             axis: Axis::Horizontal,
             diameters: [Pixels::ZERO; 3],
@@ -198,6 +268,19 @@ impl GlassSurface {
             gap: Pixels::ZERO,
             spacing: Pixels::ZERO,
         }
+    }
+
+    /// Attenuate busy content behind a single surface before sampling it.
+    /// The backing follows the window appearance and leaves the lens and rim
+    /// intact. Zero (default) preserves the backdrop. Solid fallbacks and
+    /// multi-member groups ignore this setting.
+    pub fn content_backing(mut self, opacity: f32) -> Self {
+        self.backing = if opacity.is_nan() {
+            0.
+        } else {
+            opacity.clamp(0., 1.)
+        };
+        self
     }
 
     /// Select a solid background matching the window appearance, for example for reduced transparency.
@@ -239,9 +322,11 @@ impl GlassSurface {
                 }
             })
         });
-        // Black has the higher contrast from sRGB gray 118 upward.
-        let white = self.paired_tones.map_or(dark, |[tone, _]| tone < 118);
-        (self, rgb(if white { 0xffffff } else { 0 }))
+        let ink = match self.paired_tones {
+            Some([tone, _]) => calibration::contrasting_ink(rgb(u32::from(tone) * 0x010101), 1.),
+            None => rgb(if dark { 0xffffff } else { 0 }),
+        };
+        (self, ink)
     }
 
     /// Fill a horizontal pair of equal members inside the host bounds, sampling the backdrop once.
@@ -375,72 +460,106 @@ impl GlassSurface {
         })
     }
 
-    /// Toggle edge displacement in active windows. Inactive glass uses an unbent backdrop.
+    /// Enable or disable edge displacement in both active and inactive windows.
+    /// To adjust only the unfocused surface, tune
+    /// [`GlassParameter::InactiveRefractionScale`]. Inactive groups stay flat.
     pub fn refraction(mut self, enabled: bool) -> Self {
         self.refracts = enabled;
         self
     }
 
-    /// Draw at the current paint position, sampling the scene painted so far.
+    /// Draw manually with the built-in calibration. As a GPUI child, a surface
+    /// automatically uses the app profile. In a custom canvas use
+    /// [paint_with_calibration](Self::paint_with_calibration) to select a profile.
     pub fn paint(self, bounds: Bounds<Pixels>, window: &mut Window) {
-        self.paint_with_brightness(bounds, 0., window);
+        self.paint_with_calibration(bounds, window, &GlassCalibration::default());
     }
 
-    pub(crate) fn paint_with_brightness(
+    /// Draw at the current paint position using an explicit profile, e.g.
+    /// `GlassCalibration::for_window(window, cx)` in a canvas paint callback.
+    pub fn paint_with_calibration(
         self,
         bounds: Bounds<Pixels>,
-        brightness: f32,
         window: &mut Window,
+        calibration: &GlassCalibration,
     ) {
-        self.paint_lens(bounds, brightness, 45., window);
+        let lens = if self.members > 1 {
+            Lens::Group
+        } else {
+            Lens::Surface
+        };
+        self.paint_lens(bounds, lens, window, calibration);
     }
 
-    // A negative edge displacement contracts the image under a lifted switch.
     fn paint_lens(
         self,
         bounds: Bounds<Pixels>,
-        brightness: f32,
-        bend: f32,
+        lens: Lens,
         window: &mut Window,
+        calibration: &GlassCalibration,
     ) -> bool {
         let Some(geometry) = self.geometry(bounds) else {
             return false;
         };
         let bounds = geometry.bounds;
-        let active = window.is_window_active();
-        let [clear_frost, regular_frost, frosted_frost] = if active {
-            [0.45, 8., 30.]
-        } else {
-            [18., 12., 32.]
-        };
-        let frost = if self.strength <= 0.5 {
-            clear_frost + (regular_frost - clear_frost) * (self.strength * 2.)
-        } else {
-            regular_frost + (frosted_frost - regular_frost) * (self.strength * 2. - 1.)
-        };
-        let bend = if self.refracts && active { bend } else { 0. };
+        let dark = matches!(
+            window.appearance(),
+            gpui::WindowAppearance::Dark | gpui::WindowAppearance::VibrantDark
+        );
         let reduced = reduced_transparency(window);
+        if (self.opaque || reduced)
+            && let Lens::Menu { backdrop } = lens
+        {
+            let [face, rim] = calibration.opaque_menu(dark, backdrop);
+            let inner = calibration.menu_inner_edge(dark, face);
+            shape::paint_menu_panel(bounds, geometry.radius, face, rim, inner, window);
+            return false;
+        }
+        let env = Environment {
+            active: window.is_window_active(),
+            dark,
+            refracts: self.refracts,
+            short_side: f32::from(bounds.size.width.min(bounds.size.height)),
+        };
+        if self.backing > 0.
+            && self.members == 1
+            && !reduced
+            && !self.opaque
+            && matches!(lens, Lens::Surface)
+        {
+            let mut base = rgb(if dark { 0x19191c } else { 0xf8f8fa });
+            base.a = self.backing;
+            window.paint_quad(gpui::fill(bounds, base).corner_radii(geometry.radius));
+        }
+        let optics = calibration.resolve(self.strength, lens, env);
         if self.opaque
             || reduced
-            || !window.try_paint_glass_layout_with_rim(
+            || !window.try_paint_glass_surface(
                 bounds,
-                geometry.radius,
-                px(frost),
-                px(bend),
-                self.strength,
-                brightness,
-                geometry.offset,
-                self.join_spacing(),
-                self.members,
-                self.axis == Axis::Vertical,
-                self.diameters.map(f32::from),
-                self.button_rim,
+                gpui::GlassLens {
+                    radius: geometry.radius,
+                    frost: px(optics.frost),
+                    bend: px(optics.bend),
+                    strength: self.strength,
+                    brightness: optics.brightness,
+                    center_offset: geometry.offset,
+                    spacing: self.join_spacing(),
+                    members: self.members,
+                    vertical: self.axis == Axis::Vertical,
+                    diameters: self.diameters.map(f32::from),
+                    button: optics.button_rim,
+                    finish: optics.finish,
+                    group_edge: optics.group_edge,
+                },
             )
         {
-            let dark = matches!(
-                window.appearance(),
-                gpui::WindowAppearance::Dark | gpui::WindowAppearance::VibrantDark
-            );
+            // Optical tuning must never override the solid contrast pairs.
+            // A paired button already resolved its pressed tone with its ink.
+            let brightness = if (self.opaque || reduced) && !matches!(lens, Lens::Button { .. }) {
+                0.
+            } else {
+                GlassCalibration::default().brightness(self.strength, lens, env)
+            };
             // Leave the appearance-based fallback intact for hosts that
             // own their label colors and haven't requested the pair.
             let solid = match (self.paired_tones, reduced, dark) {
@@ -516,7 +635,13 @@ impl IntoElement for GlassSurface {
     fn into_element(self) -> Self::Element {
         canvas(
             |_, _, _| (),
-            move |bounds, _, window, _| self.paint(bounds, window),
+            move |bounds, _, window, cx| {
+                self.paint_with_calibration(
+                    bounds,
+                    window,
+                    GlassCalibration::for_window(window, cx),
+                )
+            },
         )
         .absolute()
         .inset_0()

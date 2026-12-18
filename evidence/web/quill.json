@@ -1,0 +1,1824 @@
+{
+  "chromium": {
+    "version": "160.0.8195.19",
+    "light": {
+      "states": 67,
+      "native": [
+        "start",
+        "title",
+        "lineend",
+        "newline",
+        "typex",
+        "typexy",
+        "two",
+        "cut"
+      ],
+      "selections": {
+        "start": [
+          0,
+          0
+        ],
+        "title": [
+          0,
+          10
+        ],
+        "bold": [
+          0,
+          10
+        ],
+        "mixed": [
+          0,
+          19
+        ],
+        "uniform": [
+          0,
+          19
+        ],
+        "undoformat": [
+          0,
+          19
+        ],
+        "redoformat": [
+          0,
+          19
+        ],
+        "italic": [
+          0,
+          19
+        ],
+        "underline": [
+          0,
+          19
+        ],
+        "center": [
+          0,
+          19
+        ],
+        "right": [
+          0,
+          19
+        ],
+        "left": [
+          0,
+          19
+        ],
+        "plain": [
+          0,
+          19
+        ],
+        "restart": [
+          0,
+          0
+        ],
+        "lineend": [
+          10,
+          10
+        ],
+        "newline": [
+          11,
+          11
+        ],
+        "typex": [
+          12,
+          12
+        ],
+        "typexy": [
+          13,
+          13
+        ],
+        "undotype": [
+          11,
+          11
+        ],
+        "redotype": [
+          13,
+          13
+        ],
+        "top": [
+          0,
+          0
+        ],
+        "across": [
+          0,
+          11
+        ],
+        "two": [
+          0,
+          13
+        ],
+        "cut": [
+          0,
+          0
+        ],
+        "uncut": [
+          0,
+          13
+        ],
+        "recut": [
+          0,
+          0
+        ],
+        "paste": [
+          13,
+          13
+        ],
+        "restore": [
+          0,
+          0
+        ],
+        "first": [
+          11,
+          15
+        ],
+        "second": [
+          28,
+          32
+        ],
+        "third": [
+          253,
+          257
+        ],
+        "wrapped": [
+          11,
+          15
+        ],
+        "previous": [
+          253,
+          257
+        ],
+        "replace": [
+          257,
+          257
+        ],
+        "unreplace": [
+          11,
+          257
+        ],
+        "rereplace": [
+          257,
+          257
+        ],
+        "last": [
+          303,
+          303
+        ],
+        "lastline": [
+          295,
+          303
+        ],
+        "page": [
+          61,
+          61
+        ],
+        "begin": [
+          0,
+          0
+        ],
+        "wheel": [
+          0,
+          0
+        ],
+        "backwheel": [
+          0,
+          0
+        ],
+        "reset": [
+          0,
+          0
+        ],
+        "press": [
+          0,
+          0
+        ],
+        "drag": [
+          0,
+          26
+        ],
+        "release": [
+          0,
+          26
+        ],
+        "unicode": [
+          46,
+          46
+        ],
+        "emoji": [
+          60,
+          60
+        ],
+        "grapheme": [
+          58,
+          60
+        ],
+        "removeemoji": [
+          58,
+          58
+        ],
+        "undoemoji": [
+          58,
+          60
+        ],
+        "paragraph": [
+          61,
+          61
+        ],
+        "wrapend": [
+          127,
+          127
+        ],
+        "wrapnext": [
+          128,
+          128
+        ],
+        "wrapstart": [
+          127,
+          127
+        ],
+        "wrapselect": [
+          127,
+          189
+        ],
+        "find": [
+          127,
+          189
+        ],
+        "replacebox": [
+          127,
+          189
+        ],
+        "backfield": [
+          127,
+          189
+        ],
+        "square": [
+          127,
+          189
+        ],
+        "round": [
+          127,
+          189
+        ],
+        "capsule": [
+          127,
+          189
+        ],
+        "clear": [
+          127,
+          189
+        ],
+        "frost": [
+          127,
+          189
+        ],
+        "nomatch": [
+          127,
+          189
+        ],
+        "queryundo": [
+          127,
+          189
+        ],
+        "finish": [
+          0,
+          0
+        ]
+      },
+      "fieldRadii": [
+        "0px",
+        "10px",
+        "24px"
+      ],
+      "glass": true
+    },
+    "composition": {
+      "committed": "中国",
+      "groupedUndo": true
+    },
+    "dark": {
+      "states": 67,
+      "native": [
+        "start",
+        "title",
+        "lineend",
+        "newline",
+        "typex",
+        "typexy",
+        "two",
+        "cut"
+      ],
+      "selections": {
+        "start": [
+          0,
+          0
+        ],
+        "title": [
+          0,
+          10
+        ],
+        "bold": [
+          0,
+          10
+        ],
+        "mixed": [
+          0,
+          19
+        ],
+        "uniform": [
+          0,
+          19
+        ],
+        "undoformat": [
+          0,
+          19
+        ],
+        "redoformat": [
+          0,
+          19
+        ],
+        "italic": [
+          0,
+          19
+        ],
+        "underline": [
+          0,
+          19
+        ],
+        "center": [
+          0,
+          19
+        ],
+        "right": [
+          0,
+          19
+        ],
+        "left": [
+          0,
+          19
+        ],
+        "plain": [
+          0,
+          19
+        ],
+        "restart": [
+          0,
+          0
+        ],
+        "lineend": [
+          10,
+          10
+        ],
+        "newline": [
+          11,
+          11
+        ],
+        "typex": [
+          12,
+          12
+        ],
+        "typexy": [
+          13,
+          13
+        ],
+        "undotype": [
+          11,
+          11
+        ],
+        "redotype": [
+          13,
+          13
+        ],
+        "top": [
+          0,
+          0
+        ],
+        "across": [
+          0,
+          11
+        ],
+        "two": [
+          0,
+          13
+        ],
+        "cut": [
+          0,
+          0
+        ],
+        "uncut": [
+          0,
+          13
+        ],
+        "recut": [
+          0,
+          0
+        ],
+        "paste": [
+          13,
+          13
+        ],
+        "restore": [
+          0,
+          0
+        ],
+        "first": [
+          11,
+          15
+        ],
+        "second": [
+          28,
+          32
+        ],
+        "third": [
+          253,
+          257
+        ],
+        "wrapped": [
+          11,
+          15
+        ],
+        "previous": [
+          253,
+          257
+        ],
+        "replace": [
+          257,
+          257
+        ],
+        "unreplace": [
+          11,
+          257
+        ],
+        "rereplace": [
+          257,
+          257
+        ],
+        "last": [
+          303,
+          303
+        ],
+        "lastline": [
+          295,
+          303
+        ],
+        "page": [
+          61,
+          61
+        ],
+        "begin": [
+          0,
+          0
+        ],
+        "wheel": [
+          0,
+          0
+        ],
+        "backwheel": [
+          0,
+          0
+        ],
+        "reset": [
+          0,
+          0
+        ],
+        "press": [
+          0,
+          0
+        ],
+        "drag": [
+          0,
+          26
+        ],
+        "release": [
+          0,
+          26
+        ],
+        "unicode": [
+          46,
+          46
+        ],
+        "emoji": [
+          60,
+          60
+        ],
+        "grapheme": [
+          58,
+          60
+        ],
+        "removeemoji": [
+          58,
+          58
+        ],
+        "undoemoji": [
+          58,
+          60
+        ],
+        "paragraph": [
+          61,
+          61
+        ],
+        "wrapend": [
+          127,
+          127
+        ],
+        "wrapnext": [
+          128,
+          128
+        ],
+        "wrapstart": [
+          127,
+          127
+        ],
+        "wrapselect": [
+          127,
+          189
+        ],
+        "find": [
+          127,
+          189
+        ],
+        "replacebox": [
+          127,
+          189
+        ],
+        "backfield": [
+          127,
+          189
+        ],
+        "square": [
+          127,
+          189
+        ],
+        "round": [
+          127,
+          189
+        ],
+        "capsule": [
+          127,
+          189
+        ],
+        "clear": [
+          127,
+          189
+        ],
+        "frost": [
+          127,
+          189
+        ],
+        "nomatch": [
+          127,
+          189
+        ],
+        "queryundo": [
+          127,
+          189
+        ],
+        "finish": [
+          0,
+          0
+        ]
+      },
+      "fieldRadii": [
+        "0px",
+        "10px",
+        "24px"
+      ],
+      "glass": false
+    },
+    "drafts": {
+      "titles": {
+        "draft": "North",
+        "select": "North",
+        "cut": "",
+        "second": "Lake",
+        "replace": "Lake",
+        "paste": "North",
+        "undo": "Lake",
+        "redo": "North",
+        "save": "North",
+        "first": "",
+        "restore": "North",
+        "reuse": "North",
+        "back": "North",
+        "reopen": "North",
+        "clean": "North",
+        "remaining": "North"
+      },
+      "cancelledClose": true,
+      "reopenedWithoutHistory": true
+    },
+    "touch": {
+      "doubleTap": [
+        11,
+        15
+      ],
+      "formatted": "Blue",
+      "synchronizedScroll": true,
+      "undo": true
+    }
+  },
+  "firefox": {
+    "version": "162.0",
+    "light": {
+      "states": 67,
+      "native": [
+        "start",
+        "title",
+        "lineend",
+        "newline",
+        "typex",
+        "typexy",
+        "two",
+        "cut"
+      ],
+      "selections": {
+        "start": [
+          0,
+          0
+        ],
+        "title": [
+          0,
+          10
+        ],
+        "bold": [
+          0,
+          10
+        ],
+        "mixed": [
+          0,
+          19
+        ],
+        "uniform": [
+          0,
+          19
+        ],
+        "undoformat": [
+          0,
+          19
+        ],
+        "redoformat": [
+          0,
+          19
+        ],
+        "italic": [
+          0,
+          19
+        ],
+        "underline": [
+          0,
+          19
+        ],
+        "center": [
+          0,
+          19
+        ],
+        "right": [
+          0,
+          19
+        ],
+        "left": [
+          0,
+          19
+        ],
+        "plain": [
+          0,
+          19
+        ],
+        "restart": [
+          0,
+          0
+        ],
+        "lineend": [
+          10,
+          10
+        ],
+        "newline": [
+          11,
+          11
+        ],
+        "typex": [
+          12,
+          12
+        ],
+        "typexy": [
+          13,
+          13
+        ],
+        "undotype": [
+          11,
+          11
+        ],
+        "redotype": [
+          13,
+          13
+        ],
+        "top": [
+          0,
+          0
+        ],
+        "across": [
+          0,
+          11
+        ],
+        "two": [
+          0,
+          13
+        ],
+        "cut": [
+          0,
+          0
+        ],
+        "uncut": [
+          0,
+          13
+        ],
+        "recut": [
+          0,
+          0
+        ],
+        "paste": [
+          13,
+          13
+        ],
+        "restore": [
+          0,
+          0
+        ],
+        "first": [
+          11,
+          15
+        ],
+        "second": [
+          28,
+          32
+        ],
+        "third": [
+          253,
+          257
+        ],
+        "wrapped": [
+          11,
+          15
+        ],
+        "previous": [
+          253,
+          257
+        ],
+        "replace": [
+          257,
+          257
+        ],
+        "unreplace": [
+          11,
+          257
+        ],
+        "rereplace": [
+          257,
+          257
+        ],
+        "last": [
+          303,
+          303
+        ],
+        "lastline": [
+          295,
+          303
+        ],
+        "page": [
+          46,
+          46
+        ],
+        "begin": [
+          0,
+          0
+        ],
+        "wheel": [
+          0,
+          0
+        ],
+        "backwheel": [
+          0,
+          0
+        ],
+        "reset": [
+          0,
+          0
+        ],
+        "press": [
+          0,
+          0
+        ],
+        "drag": [
+          0,
+          26
+        ],
+        "release": [
+          0,
+          26
+        ],
+        "unicode": [
+          46,
+          46
+        ],
+        "emoji": [
+          60,
+          60
+        ],
+        "grapheme": [
+          58,
+          60
+        ],
+        "removeemoji": [
+          58,
+          58
+        ],
+        "undoemoji": [
+          58,
+          60
+        ],
+        "paragraph": [
+          61,
+          61
+        ],
+        "wrapend": [
+          127,
+          127
+        ],
+        "wrapnext": [
+          127,
+          127
+        ],
+        "wrapstart": [
+          127,
+          127
+        ],
+        "wrapselect": [
+          127,
+          189
+        ],
+        "find": [
+          127,
+          189
+        ],
+        "replacebox": [
+          127,
+          189
+        ],
+        "backfield": [
+          127,
+          189
+        ],
+        "square": [
+          127,
+          189
+        ],
+        "round": [
+          127,
+          189
+        ],
+        "capsule": [
+          127,
+          189
+        ],
+        "clear": [
+          127,
+          189
+        ],
+        "frost": [
+          127,
+          189
+        ],
+        "nomatch": [
+          127,
+          189
+        ],
+        "queryundo": [
+          127,
+          189
+        ],
+        "finish": [
+          0,
+          0
+        ]
+      },
+      "fieldRadii": [
+        "0px",
+        "10px",
+        "24px"
+      ],
+      "glass": false
+    },
+    "dark": {
+      "states": 67,
+      "native": [
+        "start",
+        "title",
+        "lineend",
+        "newline",
+        "typex",
+        "typexy",
+        "two",
+        "cut"
+      ],
+      "selections": {
+        "start": [
+          0,
+          0
+        ],
+        "title": [
+          0,
+          10
+        ],
+        "bold": [
+          0,
+          10
+        ],
+        "mixed": [
+          0,
+          19
+        ],
+        "uniform": [
+          0,
+          19
+        ],
+        "undoformat": [
+          0,
+          19
+        ],
+        "redoformat": [
+          0,
+          19
+        ],
+        "italic": [
+          0,
+          19
+        ],
+        "underline": [
+          0,
+          19
+        ],
+        "center": [
+          0,
+          19
+        ],
+        "right": [
+          0,
+          19
+        ],
+        "left": [
+          0,
+          19
+        ],
+        "plain": [
+          0,
+          19
+        ],
+        "restart": [
+          0,
+          0
+        ],
+        "lineend": [
+          10,
+          10
+        ],
+        "newline": [
+          11,
+          11
+        ],
+        "typex": [
+          12,
+          12
+        ],
+        "typexy": [
+          13,
+          13
+        ],
+        "undotype": [
+          11,
+          11
+        ],
+        "redotype": [
+          13,
+          13
+        ],
+        "top": [
+          0,
+          0
+        ],
+        "across": [
+          0,
+          11
+        ],
+        "two": [
+          0,
+          13
+        ],
+        "cut": [
+          0,
+          0
+        ],
+        "uncut": [
+          0,
+          13
+        ],
+        "recut": [
+          0,
+          0
+        ],
+        "paste": [
+          13,
+          13
+        ],
+        "restore": [
+          0,
+          0
+        ],
+        "first": [
+          11,
+          15
+        ],
+        "second": [
+          28,
+          32
+        ],
+        "third": [
+          253,
+          257
+        ],
+        "wrapped": [
+          11,
+          15
+        ],
+        "previous": [
+          253,
+          257
+        ],
+        "replace": [
+          257,
+          257
+        ],
+        "unreplace": [
+          11,
+          257
+        ],
+        "rereplace": [
+          257,
+          257
+        ],
+        "last": [
+          303,
+          303
+        ],
+        "lastline": [
+          295,
+          303
+        ],
+        "page": [
+          46,
+          46
+        ],
+        "begin": [
+          0,
+          0
+        ],
+        "wheel": [
+          0,
+          0
+        ],
+        "backwheel": [
+          0,
+          0
+        ],
+        "reset": [
+          0,
+          0
+        ],
+        "press": [
+          0,
+          0
+        ],
+        "drag": [
+          0,
+          26
+        ],
+        "release": [
+          0,
+          26
+        ],
+        "unicode": [
+          46,
+          46
+        ],
+        "emoji": [
+          60,
+          60
+        ],
+        "grapheme": [
+          58,
+          60
+        ],
+        "removeemoji": [
+          58,
+          58
+        ],
+        "undoemoji": [
+          58,
+          60
+        ],
+        "paragraph": [
+          61,
+          61
+        ],
+        "wrapend": [
+          127,
+          127
+        ],
+        "wrapnext": [
+          127,
+          127
+        ],
+        "wrapstart": [
+          127,
+          127
+        ],
+        "wrapselect": [
+          127,
+          189
+        ],
+        "find": [
+          127,
+          189
+        ],
+        "replacebox": [
+          127,
+          189
+        ],
+        "backfield": [
+          127,
+          189
+        ],
+        "square": [
+          127,
+          189
+        ],
+        "round": [
+          127,
+          189
+        ],
+        "capsule": [
+          127,
+          189
+        ],
+        "clear": [
+          127,
+          189
+        ],
+        "frost": [
+          127,
+          189
+        ],
+        "nomatch": [
+          127,
+          189
+        ],
+        "queryundo": [
+          127,
+          189
+        ],
+        "finish": [
+          0,
+          0
+        ]
+      },
+      "fieldRadii": [
+        "0px",
+        "10px",
+        "24px"
+      ],
+      "glass": false
+    },
+    "drafts": {
+      "titles": {
+        "draft": "North",
+        "select": "North",
+        "cut": "",
+        "second": "Lake",
+        "replace": "Lake",
+        "paste": "North",
+        "undo": "Lake",
+        "redo": "North",
+        "save": "North",
+        "first": "",
+        "restore": "North",
+        "reuse": "North",
+        "back": "North",
+        "reopen": "North",
+        "clean": "North",
+        "remaining": "North"
+      },
+      "cancelledClose": true,
+      "reopenedWithoutHistory": true
+    }
+  },
+  "webkit": {
+    "version": "27.2",
+    "light": {
+      "states": 67,
+      "native": [
+        "start",
+        "title",
+        "lineend",
+        "newline",
+        "typex",
+        "typexy",
+        "two",
+        "cut"
+      ],
+      "selections": {
+        "start": [
+          0,
+          0
+        ],
+        "title": [
+          0,
+          10
+        ],
+        "bold": [
+          0,
+          10
+        ],
+        "mixed": [
+          0,
+          19
+        ],
+        "uniform": [
+          0,
+          19
+        ],
+        "undoformat": [
+          0,
+          19
+        ],
+        "redoformat": [
+          0,
+          19
+        ],
+        "italic": [
+          0,
+          19
+        ],
+        "underline": [
+          0,
+          19
+        ],
+        "center": [
+          0,
+          19
+        ],
+        "right": [
+          0,
+          19
+        ],
+        "left": [
+          0,
+          19
+        ],
+        "plain": [
+          0,
+          19
+        ],
+        "restart": [
+          0,
+          0
+        ],
+        "lineend": [
+          10,
+          10
+        ],
+        "newline": [
+          11,
+          11
+        ],
+        "typex": [
+          12,
+          12
+        ],
+        "typexy": [
+          13,
+          13
+        ],
+        "undotype": [
+          11,
+          11
+        ],
+        "redotype": [
+          13,
+          13
+        ],
+        "top": [
+          0,
+          0
+        ],
+        "across": [
+          0,
+          11
+        ],
+        "two": [
+          0,
+          13
+        ],
+        "cut": [
+          0,
+          0
+        ],
+        "uncut": [
+          0,
+          13
+        ],
+        "recut": [
+          0,
+          0
+        ],
+        "paste": [
+          13,
+          13
+        ],
+        "restore": [
+          0,
+          0
+        ],
+        "first": [
+          11,
+          15
+        ],
+        "second": [
+          28,
+          32
+        ],
+        "third": [
+          253,
+          257
+        ],
+        "wrapped": [
+          11,
+          15
+        ],
+        "previous": [
+          253,
+          257
+        ],
+        "replace": [
+          257,
+          257
+        ],
+        "unreplace": [
+          11,
+          257
+        ],
+        "rereplace": [
+          257,
+          257
+        ],
+        "last": [
+          303,
+          303
+        ],
+        "lastline": [
+          295,
+          303
+        ],
+        "page": [
+          61,
+          61
+        ],
+        "begin": [
+          0,
+          0
+        ],
+        "wheel": [
+          0,
+          0
+        ],
+        "backwheel": [
+          0,
+          0
+        ],
+        "reset": [
+          0,
+          0
+        ],
+        "press": [
+          0,
+          0
+        ],
+        "drag": [
+          0,
+          26
+        ],
+        "release": [
+          0,
+          26
+        ],
+        "unicode": [
+          46,
+          46
+        ],
+        "emoji": [
+          60,
+          60
+        ],
+        "grapheme": [
+          58,
+          60
+        ],
+        "removeemoji": [
+          58,
+          58
+        ],
+        "undoemoji": [
+          58,
+          60
+        ],
+        "paragraph": [
+          61,
+          61
+        ],
+        "wrapend": [
+          147,
+          147
+        ],
+        "wrapnext": [
+          148,
+          148
+        ],
+        "wrapstart": [
+          147,
+          147
+        ],
+        "wrapselect": [
+          147,
+          230
+        ],
+        "find": [
+          147,
+          230
+        ],
+        "replacebox": [
+          147,
+          230
+        ],
+        "backfield": [
+          147,
+          230
+        ],
+        "square": [
+          147,
+          230
+        ],
+        "round": [
+          147,
+          230
+        ],
+        "capsule": [
+          147,
+          230
+        ],
+        "clear": [
+          147,
+          230
+        ],
+        "frost": [
+          147,
+          230
+        ],
+        "nomatch": [
+          147,
+          230
+        ],
+        "queryundo": [
+          147,
+          230
+        ],
+        "finish": [
+          0,
+          0
+        ]
+      },
+      "fieldRadii": [
+        "0px",
+        "10px",
+        "24px"
+      ],
+      "glass": false
+    },
+    "dark": {
+      "states": 67,
+      "native": [
+        "start",
+        "title",
+        "lineend",
+        "newline",
+        "typex",
+        "typexy",
+        "two",
+        "cut"
+      ],
+      "selections": {
+        "start": [
+          0,
+          0
+        ],
+        "title": [
+          0,
+          10
+        ],
+        "bold": [
+          0,
+          10
+        ],
+        "mixed": [
+          0,
+          19
+        ],
+        "uniform": [
+          0,
+          19
+        ],
+        "undoformat": [
+          0,
+          19
+        ],
+        "redoformat": [
+          0,
+          19
+        ],
+        "italic": [
+          0,
+          19
+        ],
+        "underline": [
+          0,
+          19
+        ],
+        "center": [
+          0,
+          19
+        ],
+        "right": [
+          0,
+          19
+        ],
+        "left": [
+          0,
+          19
+        ],
+        "plain": [
+          0,
+          19
+        ],
+        "restart": [
+          0,
+          0
+        ],
+        "lineend": [
+          10,
+          10
+        ],
+        "newline": [
+          11,
+          11
+        ],
+        "typex": [
+          12,
+          12
+        ],
+        "typexy": [
+          13,
+          13
+        ],
+        "undotype": [
+          11,
+          11
+        ],
+        "redotype": [
+          13,
+          13
+        ],
+        "top": [
+          0,
+          0
+        ],
+        "across": [
+          0,
+          11
+        ],
+        "two": [
+          0,
+          13
+        ],
+        "cut": [
+          0,
+          0
+        ],
+        "uncut": [
+          0,
+          13
+        ],
+        "recut": [
+          0,
+          0
+        ],
+        "paste": [
+          13,
+          13
+        ],
+        "restore": [
+          0,
+          0
+        ],
+        "first": [
+          11,
+          15
+        ],
+        "second": [
+          28,
+          32
+        ],
+        "third": [
+          253,
+          257
+        ],
+        "wrapped": [
+          11,
+          15
+        ],
+        "previous": [
+          253,
+          257
+        ],
+        "replace": [
+          257,
+          257
+        ],
+        "unreplace": [
+          11,
+          257
+        ],
+        "rereplace": [
+          257,
+          257
+        ],
+        "last": [
+          303,
+          303
+        ],
+        "lastline": [
+          295,
+          303
+        ],
+        "page": [
+          61,
+          61
+        ],
+        "begin": [
+          0,
+          0
+        ],
+        "wheel": [
+          0,
+          0
+        ],
+        "backwheel": [
+          0,
+          0
+        ],
+        "reset": [
+          0,
+          0
+        ],
+        "press": [
+          0,
+          0
+        ],
+        "drag": [
+          0,
+          26
+        ],
+        "release": [
+          0,
+          26
+        ],
+        "unicode": [
+          46,
+          46
+        ],
+        "emoji": [
+          60,
+          60
+        ],
+        "grapheme": [
+          58,
+          60
+        ],
+        "removeemoji": [
+          58,
+          58
+        ],
+        "undoemoji": [
+          58,
+          60
+        ],
+        "paragraph": [
+          61,
+          61
+        ],
+        "wrapend": [
+          147,
+          147
+        ],
+        "wrapnext": [
+          148,
+          148
+        ],
+        "wrapstart": [
+          147,
+          147
+        ],
+        "wrapselect": [
+          147,
+          230
+        ],
+        "find": [
+          147,
+          230
+        ],
+        "replacebox": [
+          147,
+          230
+        ],
+        "backfield": [
+          147,
+          230
+        ],
+        "square": [
+          147,
+          230
+        ],
+        "round": [
+          147,
+          230
+        ],
+        "capsule": [
+          147,
+          230
+        ],
+        "clear": [
+          147,
+          230
+        ],
+        "frost": [
+          147,
+          230
+        ],
+        "nomatch": [
+          147,
+          230
+        ],
+        "queryundo": [
+          147,
+          230
+        ],
+        "finish": [
+          0,
+          0
+        ]
+      },
+      "fieldRadii": [
+        "0px",
+        "10px",
+        "24px"
+      ],
+      "glass": false
+    },
+    "drafts": {
+      "titles": {
+        "draft": "North",
+        "select": "North",
+        "cut": "",
+        "second": "Lake",
+        "replace": "Lake",
+        "paste": "North",
+        "undo": "Lake",
+        "redo": "North",
+        "save": "North",
+        "first": "",
+        "restore": "North",
+        "reuse": "North",
+        "back": "North",
+        "reopen": "North",
+        "clean": "North",
+        "remaining": "North"
+      },
+      "cancelledClose": true,
+      "reopenedWithoutHistory": true
+    }
+  }
+}

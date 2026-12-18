@@ -1,0 +1,130 @@
+--- a/src/interactive.rs
++++ b/src/interactive.rs
+@@ -94,4 +94,5 @@
+ #[derive(Clone, Debug)]
+ pub struct TouchDragEvent {
++    pub(crate) pending_press: std::sync::Weak<std::sync::atomic::AtomicBool>,
+     /// The current stage of this gesture.
+     pub phase: TouchPhase,
+@@ -109,4 +110,21 @@
+ }
+ impl MouseEvent for TouchDragEvent {}
++
++/// A stationary contact offered to the current hit targets after 500 ms.
++/// Prevent the default action to consume this contact through release.
++#[derive(Clone, Debug)]
++pub struct LongPressEvent {
++    /// Only the initial offer is dispatched by this backend.
++    pub phase: TouchPhase,
++    /// Window coordinates of the initial contact.
++    pub start_position: Point<Pixels>,
++}
++impl Sealed for LongPressEvent {}
++impl InputEvent for LongPressEvent {
++    fn to_platform_input(self) -> PlatformInput {
++        PlatformInput::LongPress(self)
++    }
++}
++impl MouseEvent for LongPressEvent {}
+
+ /// A mouse down event from the platform
+@@ -585,4 +603,6 @@
+     /// A touchscreen drag was offered, updated, released or cancelled.
+     TouchDrag(TouchDragEvent),
++    /// A pending touch reached its long-press deadline.
++    LongPress(LongPressEvent),
+     /// The press half of a resolved direct tap.
+     TouchMouseDown(MouseDownEvent),
+@@ -605,4 +625,5 @@
+             PlatformInput::ScrollWheel(event) => Some(event),
+             PlatformInput::TouchDrag(event) => Some(event),
++            PlatformInput::LongPress(event) => Some(event),
+             PlatformInput::FileDrop(event) => Some(event),
+         }
+@@ -619,4 +640,5 @@
+             PlatformInput::MouseExited(_) => None,
+             PlatformInput::ScrollWheel(_) => None,
++            PlatformInput::LongPress(_) => None,
+             PlatformInput::TouchDrag(_) | PlatformInput::TouchMouseDown(_) | PlatformInput::TouchMouseUp(_) => None,
+             PlatformInput::FileDrop(_) => None,
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -883,4 +883,6 @@
+     default_prevented: bool,
+     touch_tap: bool,
++    touch_hold: bool,
++    hold_timer: Option<Task<()>>,
+     mouse_position: Point<Pixels>,
+     mouse_hit_test: HitTest,
+@@ -1288,4 +1290,6 @@
+             default_prevented: true,
+             touch_tap: false,
++            touch_hold: false,
++            hold_timer: None,
+             mouse_position,
+             mouse_hit_test: HitTest::default(),
+@@ -1957,4 +1961,9 @@
+     pub fn is_touch_tap(&self) -> bool {
+         self.touch_tap
++    }
++
++    /// True during dispatch of a direct long press.
++    pub fn is_touch_hold(&self) -> bool {
++        self.touch_hold
+     }
+
+@@ -4071,4 +4080,6 @@
+         let tap = matches!(event, PlatformInput::TouchMouseDown(_) | PlatformInput::TouchMouseUp(_));
+         let previous = std::mem::replace(&mut self.touch_tap, tap);
++        let hold = matches!(event, PlatformInput::LongPress(_));
++        let previous_hold = std::mem::replace(&mut self.touch_hold, hold);
+         let event = match event {
+             // Track the mouse position with our own state, since accessing the platform
+@@ -4145,5 +4156,5 @@
+                 }
+             },
+-            PlatformInput::TouchDrag(_) => event,
++            PlatformInput::LongPress(_) | PlatformInput::TouchDrag(_) => event,
+             PlatformInput::KeyDown(_) | PlatformInput::KeyUp(_) => event,
+         };
+@@ -4156,9 +4167,40 @@
+
+         self.touch_tap = previous;
++        self.touch_hold = previous_hold;
++        if let PlatformInput::TouchDrag(drag) = event {
++            if matches!(drag.phase, crate::TouchPhase::Started) {
++                self.hold_timer.take();
++                if !self.default_prevented && drag.pending_press.strong_count() != 0 {
++                    self.schedule_touch_hold(drag, cx);
++                }
++            }
++        }
+         DispatchEventResult {
+             propagate: cx.propagate_event,
+             default_prevented: self.default_prevented,
+         }
++    }
++
++    fn schedule_touch_hold(&mut self, drag: crate::TouchDragEvent, cx: &mut App) {
++        let timer = cx.background_executor().timer(Duration::from_millis(500));
++        self.hold_timer = Some(self.spawn(cx, async move |cx| {
++            timer.await;
++            let _ = cx.update(move |window, cx| {
++                // The recognizer revokes the weak reference on a tap, pan,
++                // drag or interruption. Reusing a contact ID cannot revive it.
++                let Some(claimed) = drag.pending_press.upgrade() else { return };
++                if !window.is_window_active() {
++                    return;
++                }
++                let event = PlatformInput::LongPress(crate::LongPressEvent {
++                    phase: crate::TouchPhase::Started,
++                    start_position: drag.start_position,
++                });
++                if window.dispatch_event(event, cx).default_prevented {
++                    claimed.store(true, std::sync::atomic::Ordering::Relaxed);
++                }
++            });
++        }));
+     }
+
+     fn dispatch_mouse_event(&mut self, event: &dyn Any, cx: &mut App) {

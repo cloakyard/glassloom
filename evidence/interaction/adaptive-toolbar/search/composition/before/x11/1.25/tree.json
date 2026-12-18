@@ -1,0 +1,175 @@
+[
+  {
+    "step": "seed",
+    "window": [
+      0,
+      72,
+      800,
+      300
+    ],
+    "candidate": null,
+    "text": "la",
+    "caret": 2,
+    "focused": true,
+    "options": [
+      "Lake",
+      "Lagoon",
+      "Larch"
+    ]
+  },
+  {
+    "step": "mark",
+    "window": [
+      0,
+      72,
+      800,
+      300
+    ],
+    "candidate": [
+      143,
+      126,
+      364,
+      34
+    ],
+    "text": "lazhong guo",
+    "caret": 11,
+    "focused": true,
+    "options": []
+  },
+  {
+    "step": "compact",
+    "window": [
+      0,
+      72,
+      300,
+      300
+    ],
+    "candidate": [
+      143,
+      126,
+      364,
+      34
+    ],
+    "text": "lazhong guo",
+    "caret": 11,
+    "focused": true,
+    "options": []
+  },
+  {
+    "step": "narrow",
+    "window": [
+      0,
+      72,
+      225,
+      300
+    ],
+    "candidate": [
+      143,
+      126,
+      364,
+      34
+    ],
+    "text": "lazhong guo",
+    "caret": 11,
+    "focused": true,
+    "options": []
+  },
+  {
+    "step": "restore",
+    "window": [
+      0,
+      72,
+      800,
+      300
+    ],
+    "candidate": [
+      143,
+      126,
+      364,
+      34
+    ],
+    "text": "lazhong guo",
+    "caret": 11,
+    "focused": true,
+    "options": []
+  },
+  {
+    "step": "commit",
+    "window": [
+      0,
+      72,
+      800,
+      300
+    ],
+    "candidate": null,
+    "text": "la中国",
+    "caret": 4,
+    "focused": true,
+    "options": []
+  },
+  {
+    "step": "cancel",
+    "window": [
+      0,
+      72,
+      800,
+      300
+    ],
+    "candidate": [
+      131,
+      126,
+      322,
+      34
+    ],
+    "text": "la中国shui",
+    "caret": 8,
+    "focused": true,
+    "options": []
+  },
+  {
+    "step": "discard",
+    "window": [
+      0,
+      72,
+      800,
+      300
+    ],
+    "candidate": null,
+    "text": "la中国",
+    "caret": 4,
+    "focused": true,
+    "options": []
+  },
+  {
+    "step": "undo",
+    "window": [
+      0,
+      72,
+      800,
+      300
+    ],
+    "candidate": null,
+    "text": "la",
+    "caret": 2,
+    "focused": true,
+    "options": [
+      "Lake",
+      "Lagoon",
+      "Larch"
+    ]
+  },
+  {
+    "step": "redo",
+    "window": [
+      0,
+      72,
+      800,
+      300
+    ],
+    "candidate": null,
+    "text": "la中国",
+    "caret": 4,
+    "focused": true,
+    "options": []
+  }
+]

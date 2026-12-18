@@ -1,0 +1,544 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "dawn",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "rising",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "noon",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "falling",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "dusk",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "center",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reverse",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "midway",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "returned",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "playing",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "paused",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "held",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "resume",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "settled",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reset",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reduce",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "jump",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "manual",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "coast",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "loading",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "cancelled",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "broken",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "retry",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "pending",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "replaced",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "late",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "press",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "partial",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "armed",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "retreat",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "aborted",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "again",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "ready",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "pulled",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "clear",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "frost",
+      "window": 589868,
+      "title": "Daybreak",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        484
+      ]
+    }
+  ]
+}

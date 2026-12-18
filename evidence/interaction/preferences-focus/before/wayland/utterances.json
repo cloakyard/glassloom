@@ -1,0 +1,74 @@
+{
+  "reader": "Orca version 48.1, AT-SPI2 version: 2.56.2, Session: wayland",
+  "display": "isolated-xvfb",
+  "states": {
+    "open": [],
+    "start": [
+      "Show notification previews on the lock screen toggle button pressed."
+    ],
+    "off": [
+      "not pressed"
+    ],
+    "repeat": [
+      "Repeat alerts spin button 1."
+    ],
+    "twice": [
+      "2"
+    ],
+    "sound": [
+      "Notification sound"
+    ],
+    "next": [],
+    "drop": [],
+    "volume": [
+      "Alert volume horizontal slider 0.5 50 percent."
+    ],
+    "louder": [
+      "0.6000000000000001"
+    ],
+    "wrap": [
+      "Show notification previews on the lock screen toggle button not pressed."
+    ],
+    "back": [
+      "Alert volume horizontal slider 0.6000000000000001 60 percent."
+    ],
+    "focus-switch": [
+      "Show notification previews on the lock screen toggle button not pressed."
+    ],
+    "focus-volume": [
+      "Alert volume horizontal slider 0.6000000000000001 60 percent."
+    ],
+    "set-volume": [
+      "0.8"
+    ],
+    "pane": [],
+    "compact": [],
+    "large": [],
+    "short": [],
+    "mirror": [],
+    "first": [
+      "Show notification previews on the lock screen toggle button not pressed."
+    ],
+    "on": [
+      "pressed"
+    ],
+    "second": [
+      "Repeat alerts spin button 2."
+    ],
+    "third": [
+      "Notification sound"
+    ],
+    "fourth": [
+      "Alert volume horizontal slider 0.8 80 percent."
+    ],
+    "reverse": [
+      "Notification sound"
+    ],
+    "previous": [
+      "Repeat alerts spin button 2."
+    ],
+    "return": [
+      "Show notification previews on the lock screen toggle button pressed."
+    ]
+  }
+}

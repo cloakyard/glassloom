@@ -1,0 +1,36 @@
+{
+  "windows_dpi": 96,
+  "appearance": "dark",
+  "swiftui_os": "Version 27.2.1 (Build 26B131)",
+  "states": {
+    "rest": 10.0,
+    "pressed": 12.0,
+    "released": 12.0,
+    "down": 10.0,
+    "repeat-end": 20.0,
+    "blocked-high": 20.0,
+    "outside": 18.0,
+    "snap": 12.0,
+    "Up": 14.0,
+    "Down": 12.0,
+    "End": 20.0,
+    "Home": 0.0,
+    "blocked-low": 0.0,
+    "restored": 10.0
+  },
+  "limits": [
+    0,
+    20,
+    2
+  ],
+  "half_changes": {
+    "repeat-end": [
+      -12.82,
+      0.0
+    ],
+    "minimum": [
+      -0.33,
+      -13.21
+    ]
+  }
+}

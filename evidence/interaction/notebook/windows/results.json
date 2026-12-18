@@ -1,0 +1,44 @@
+{
+  "light": {
+    "changedAreaPt2": {
+      "archive": 53.0,
+      "append": 42.0,
+      "snapshot": 719.0,
+      "customize": 646.0,
+      "cut": 764.0,
+      "paste": 183.0,
+      "availability": 602.0
+    },
+    "scale": 1,
+    "frames": 46,
+    "previewTopPt": {
+      "start": 132.0,
+      "hidden": 132.0,
+      "inspect": 132.0,
+      "bare": 80.0,
+      "custom": 172.0,
+      "done": 132.0
+    }
+  },
+  "dark": {
+    "changedAreaPt2": {
+      "archive": 53.0,
+      "append": 42.0,
+      "snapshot": 719.0,
+      "customize": 2020.0,
+      "cut": 764.0,
+      "paste": 183.0,
+      "availability": 602.0
+    },
+    "scale": 1,
+    "frames": 46,
+    "previewTopPt": {
+      "start": 132.0,
+      "hidden": 132.0,
+      "inspect": 132.0,
+      "bare": 80.0,
+      "custom": 172.0,
+      "done": 132.0
+    }
+  }
+}

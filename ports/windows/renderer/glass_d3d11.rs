@@ -1,12 +1,8 @@
 // Shared by GPUI and the offscreen Direct3D 11 WARP readback test.
+use super::glass_region::{self, Lens, Pass};
 use anyhow::{Context, Result};
-use windows::{
-    Win32::Graphics::{
-        Direct3D::{Fxc::D3DCompile, *},
-        Direct3D11::*,
-    },
-    core::PCSTR,
-};
+use std::sync::Mutex;
+use windows::Win32::Graphics::{Direct3D::D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST, Direct3D11::*};
 
 pub(super) struct Target<'a> {
     pub texture: &'a ID3D11Texture2D,
@@ -14,9 +10,27 @@ pub(super) struct Target<'a> {
     pub viewport: &'a [D3D11_VIEWPORT; 1],
 }
 
-pub(crate) struct GlassPass {
-    snapshot: ID3D11Texture2D,
+#[derive(Clone, Copy)]
+pub(super) struct Draw {
+    pub viewport: D3D11_VIEWPORT,
+    pub params: [f32; 28],
+    pub opacity: f32,
+}
+
+pub(super) fn plan(size: [u32; 2], draws: &[Draw]) -> impl Iterator<Item = Pass> {
+    glass_region::plan(size, draws.iter().map(|d| Lens::from(&d.params)))
+}
+
+struct Snapshot {
+    size: [u32; 2],
+    texture: ID3D11Texture2D,
     view: ID3D11ShaderResourceView,
+}
+
+pub(crate) struct GlassPass {
+    device: ID3D11Device,
+    desc: D3D11_TEXTURE2D_DESC,
+    snapshots: Mutex<Vec<Snapshot>>,
     sampler: ID3D11SamplerState,
     params: ID3D11Buffer,
     vertex: ID3D11VertexShader,
@@ -24,41 +38,12 @@ pub(crate) struct GlassPass {
     blend: ID3D11BlendState,
 }
 
-fn compile(entry: &std::ffi::CStr, profile: &std::ffi::CStr) -> Result<Vec<u8>> {
-    let source = include_bytes!("glass.hlsl");
-    let mut blob = None;
-    let mut errors = None;
-    // D3DCompile takes the explicit source length. Entry and profile are nul terminated.
-    unsafe {
-        let result = D3DCompile(
-            source.as_ptr().cast(),
-            source.len(),
-            PCSTR::null(),
-            None,
-            None,
-            PCSTR(entry.as_ptr().cast()),
-            PCSTR(profile.as_ptr().cast()),
-            0,
-            0,
-            &mut blob,
-            Some(&mut errors),
-        );
-        let bytes = |blob: &ID3DBlob| {
-            std::slice::from_raw_parts(blob.GetBufferPointer().cast::<u8>(), blob.GetBufferSize())
-                .to_vec()
-        };
-        result.with_context(|| {
-            errors
-                .as_ref()
-                .map(|b| String::from_utf8_lossy(&bytes(b)).into_owned())
-                .unwrap_or_else(|| "Compiling Glassloom".into())
-        })?;
-        Ok(bytes(&blob.context("D3DCompile returned no shader")?))
-    }
-}
-
 impl GlassPass {
-    pub(super) fn new(device: &ID3D11Device, target: &ID3D11Texture2D) -> Result<Self> {
+    pub(super) fn new(
+        device: &ID3D11Device,
+        target: &ID3D11Texture2D,
+        (vs, ps): (&[u8], &[u8]),
+    ) -> Result<Self> {
         // Snapshot is independent of the swap chain and never aliases an active RTV.
         let mut desc = D3D11_TEXTURE2D_DESC::default();
         unsafe { target.GetDesc(&mut desc) };
@@ -76,8 +61,6 @@ impl GlassPass {
         desc.BindFlags = (D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_RENDER_TARGET).0 as u32;
         desc.CPUAccessFlags = 0;
         desc.MiscFlags = D3D11_RESOURCE_MISC_GENERATE_MIPS.0 as u32;
-        let mut snapshot = None;
-        let mut view = None;
         let mut sampler = None;
         let mut params = None;
         let mut blend = None;
@@ -92,9 +75,6 @@ impl GlassPass {
         rt.BlendOpAlpha = rt.BlendOp;
         rt.RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL.0 as u8;
         unsafe {
-            device.CreateTexture2D(&desc, None, Some(&mut snapshot))?;
-            let snapshot = snapshot.context("Creating glass texture")?;
-            device.CreateShaderResourceView(&snapshot, None, Some(&mut view))?;
             device.CreateSamplerState(
                 &D3D11_SAMPLER_DESC {
                     Filter: D3D11_FILTER_MIN_MAG_MIP_LINEAR,
@@ -110,7 +90,7 @@ impl GlassPass {
             )?;
             device.CreateBuffer(
                 &D3D11_BUFFER_DESC {
-                    ByteWidth: std::mem::size_of::<[f32; 24]>() as u32,
+                    ByteWidth: std::mem::size_of::<[f32; 32]>() as u32,
                     Usage: D3D11_USAGE_DEFAULT,
                     BindFlags: D3D11_BIND_CONSTANT_BUFFER.0 as u32,
                     ..Default::default()
@@ -121,11 +101,12 @@ impl GlassPass {
             device.CreateBlendState(&blend_desc, Some(&mut blend))?;
             let mut vertex = None;
             let mut pixel = None;
-            device.CreateVertexShader(&compile(c"vertex", c"vs_4_1")?, None, Some(&mut vertex))?;
-            device.CreatePixelShader(&compile(c"fragment", c"ps_4_1")?, None, Some(&mut pixel))?;
+            device.CreateVertexShader(vs, None, Some(&mut vertex))?;
+            device.CreatePixelShader(ps, None, Some(&mut pixel))?;
             Ok(Self {
-                snapshot,
-                view: view.context("Creating glass texture view")?,
+                device: device.clone(),
+                desc,
+                snapshots: Mutex::new(Vec::new()),
                 sampler: sampler.context("Creating glass sampler")?,
                 params: params.context("Creating glass parameters")?,
                 vertex: vertex.context("Creating glass vertex shader")?,
@@ -135,35 +116,109 @@ impl GlassPass {
         }
     }
 
+    fn snapshot(&self, [w, h]: [u32; 2]) -> Result<Snapshot> {
+        let desc = D3D11_TEXTURE2D_DESC {
+            Width: w,
+            Height: h,
+            MipLevels: w.max(h).ilog2().min(4) + 1,
+            ..self.desc
+        };
+        let mut texture = None;
+        let mut view = None;
+        unsafe {
+            self.device
+                .CreateTexture2D(&desc, None, Some(&mut texture))?;
+            let texture = texture.context("Creating glass texture")?;
+            self.device
+                .CreateShaderResourceView(&texture, None, Some(&mut view))?;
+            Ok(Snapshot {
+                size: [w, h],
+                texture,
+                view: view.context("Creating glass texture view")?,
+            })
+        }
+    }
+
+    // Cache by dimensions, never by content. Resize and device replacement
+    // already discard the entire pass. Bound retained base pixels to one target.
+    fn acquire<'a>(&self, cache: &'a mut Vec<Snapshot>, size: [u32; 2]) -> Result<&'a Snapshot> {
+        if let Some(i) = cache.iter().position(|s| s.size == size) {
+            let hit = cache.remove(i);
+            cache.push(hit);
+        } else {
+            let area = |[w, h]: [u32; 2]| u64::from(w) * u64::from(h);
+            let budget = area([self.desc.Width, self.desc.Height]);
+            let mut pixels = area(size) + cache.iter().map(|s| area(s.size)).sum::<u64>();
+            while !cache.is_empty() && (cache.len() >= 4 || pixels > budget) {
+                pixels -= area(cache.remove(0).size);
+            }
+            cache.push(self.snapshot(size)?);
+        }
+        Ok(cache.last().unwrap())
+    }
+
     pub(super) fn draw(
         &self,
         context: &ID3D11DeviceContext,
         target: Target<'_>,
-        viewport: D3D11_VIEWPORT,
-        params: &[f32; 24],
-        opacity: f32,
-    ) {
-        // Keep this sequence infallible after unbinding the current target.
+        draws: &[Draw],
+        pass: &Pass,
+    ) -> Result<()> {
+        let [x, y, w, h] = pass.copy;
+        let mut cache = self.snapshots.lock().unwrap();
+        let snapshot = self.acquire(&mut cache, [w, h])?;
+        let source = D3D11_BOX {
+            left: x,
+            top: y,
+            front: 0,
+            right: x + w,
+            bottom: y + h,
+            back: 1,
+        };
+        // Allocation can fail. Do all fallible work before unbinding the RTV.
         unsafe {
             context.OMSetRenderTargets(None, None);
             context.PSSetShaderResources(0, Some(&[None]));
-            context.CopySubresourceRegion(&self.snapshot, 0, 0, 0, 0, target.texture, 0, None);
-            context.GenerateMips(&self.view);
+            context.CopySubresourceRegion(
+                &snapshot.texture,
+                0,
+                0,
+                0,
+                0,
+                target.texture,
+                0,
+                Some(&source),
+            );
+            if pass.needs_mips && w.max(h) > 1 {
+                context.GenerateMips(&snapshot.view);
+            }
             context.OMSetRenderTargets(Some(target.view), None);
-            context.UpdateSubresource(&self.params, 0, None, params.as_ptr().cast(), 0, 0);
             context.IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-            context.RSSetViewports(Some(&[viewport]));
             context.VSSetShader(&self.vertex, None);
             context.PSSetShader(&self.pixel, None);
-            context.PSSetShaderResources(0, Some(&[Some(self.view.clone())]));
+            context.PSSetShaderResources(0, Some(&[Some(snapshot.view.clone())]));
             context.PSSetSamplers(1, Some(&[Some(self.sampler.clone())]));
             context.PSSetConstantBuffers(2, Some(&[Some(self.params.clone())]));
-            context.OMSetBlendState(&self.blend, Some(&[opacity; 4]), u32::MAX);
-            context.Draw(3, 0);
+            for i in pass.indices() {
+                let draw = &draws[i];
+                // Translate the lens center and SV_Position by the same
+                // origin. Scissoring stays in swap-chain coordinates.
+                let mut constants = [0_f32; 32];
+                constants[..28].copy_from_slice(&draw.params);
+                constants[0] -= x as f32;
+                constants[1] -= y as f32;
+                constants[28] = x as f32;
+                constants[29] = y as f32;
+                context.UpdateSubresource(&self.params, 0, None, constants.as_ptr().cast(), 0, 0);
+                context.RSSetViewports(Some(&[draw.viewport]));
+                context.OMSetBlendState(&self.blend, Some(&[draw.opacity; 4]), u32::MAX);
+                context.Draw(3, 0);
+            }
             context.PSSetShaderResources(0, Some(&[None]));
             context.PSSetSamplers(1, Some(&[None]));
             context.PSSetConstantBuffers(2, Some(&[None]));
             context.RSSetViewports(Some(target.viewport));
         }
+        Ok(())
     }
 }

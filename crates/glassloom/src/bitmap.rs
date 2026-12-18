@@ -1,10 +1,10 @@
 //! Decoded sRGB artwork with independent asset density and display scale.
 use gpui::{
-    App, AppContext, Bounds, ContentMask, Entity, ObjectFit, Pixels, Point, RenderImage, Rgba,
-    Size, Window, canvas, point, prelude::*, px, size,
+    App, AppContext, Bounds, ContentMask, Context, Entity, ObjectFit, Pixels, Point, RenderImage,
+    Rgba, Size, Task, Window, canvas, point, prelude::*, px, size,
 };
 use image::{Frame, RgbaImage};
-use std::sync::Arc;
+use std::{io, sync::Arc};
 
 struct Bitmap(Arc<RenderImage>);
 
@@ -67,14 +67,11 @@ impl GlassImage {
         bytes: Vec<u8>,
         cx: &mut App,
     ) -> Option<Self> {
-        let (natural, pixels) = decode(width, height, scale, bytes)?;
-        Some(Self {
-            data: bitmap(pixels, cx),
-            natural,
-            fit: None,
-            anchor: point(0.5, 0.5),
-            clip: false,
-        })
+        Some(
+            GlassImageData::from_rgba8(width, height, scale, bytes)
+                .ok()?
+                .into_image(cx),
+        )
     }
 
     pub fn intrinsic_size(&self) -> Size<Pixels> {
@@ -166,6 +163,158 @@ impl RenderOnce for GlassImage {
                 .w(self.natural.width)
                 .h(self.natural.height)
         }
+    }
+}
+
+/// Decoded and validated pixels ready to move from a worker to the UI.
+pub struct GlassImageData {
+    natural: Size<Pixels>,
+    pixels: RgbaImage,
+}
+
+impl GlassImageData {
+    pub fn from_rgba8(width: u32, height: u32, scale: f32, bytes: Vec<u8>) -> io::Result<Self> {
+        let (natural, pixels) = decode(width, height, scale, bytes).ok_or_else(|| {
+            io::Error::new(
+                io::ErrorKind::InvalidData,
+                "Invalid image dimensions, scale or RGBA data",
+            )
+        })?;
+        Ok(Self { natural, pixels })
+    }
+
+    /// Decode the first frame using the image formats enabled by the app.
+    /// Reject oversized dimensions before allocating the full output.
+    pub fn from_encoded(bytes: &[u8], scale: f32) -> io::Result<Self> {
+        let mut reader = image::ImageReader::new(io::Cursor::new(bytes)).with_guessed_format()?;
+        let mut limits = image::Limits::default();
+        limits.max_image_width = Some(4096);
+        limits.max_image_height = Some(4096);
+        limits.max_alloc = Some(128 * 1024 * 1024);
+        reader.limits(limits);
+        let pixels = reader
+            .decode()
+            .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?
+            .into_rgba8();
+        Self::from_rgba8(pixels.width(), pixels.height(), scale, pixels.into_raw())
+    }
+
+    pub fn into_image(self, cx: &mut App) -> GlassImage {
+        GlassImage {
+            data: bitmap(self.pixels, cx),
+            natural: self.natural,
+            fit: None,
+            anchor: point(0.5, 0.5),
+            clip: false,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum GlassImagePhase {
+    #[default]
+    Empty,
+    Loading,
+    Ready,
+    Failed,
+    Cancelled,
+}
+
+/// A latest-request-wins image loader. Observe the entity for phase changes.
+/// The default view draws the retained image fitted to its parent. For custom
+/// placeholders or cropping, read the phase and clone [Self::image] instead.
+#[derive(Default)]
+pub struct GlassAsyncImage {
+    image: Option<GlassImage>,
+    phase: GlassImagePhase,
+    error: Option<io::Error>,
+    generation: u64,
+    pending: Option<Task<()>>,
+}
+
+impl GlassAsyncImage {
+    pub fn phase(&self) -> GlassImagePhase {
+        self.phase
+    }
+    pub fn image(&self) -> Option<&GlassImage> {
+        self.image.as_ref()
+    }
+    pub fn error(&self) -> Option<&io::Error> {
+        self.error.as_ref()
+    }
+
+    /// Replace any previous request and clear its image. Supply a future
+    /// that reads or generates pixels on the background executor.
+    pub fn load(
+        &mut self,
+        source: impl Future<Output = io::Result<GlassImageData>> + Send + 'static,
+        cx: &mut Context<Self>,
+    ) {
+        self.image = None;
+        self.start(source, cx);
+    }
+
+    /// Keep the previous image until a replacement succeeds. Ignore a
+    /// second refresh while busy. Use load for an explicit replacement.
+    pub fn refresh(
+        &mut self,
+        source: impl Future<Output = io::Result<GlassImageData>> + Send + 'static,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        if self.pending.is_some() {
+            return false;
+        }
+        self.start(source, cx);
+        true
+    }
+
+    pub fn cancel(&mut self, cx: &mut Context<Self>) {
+        if self.pending.take().is_some() {
+            self.generation = self.generation.wrapping_add(1);
+            self.phase = GlassImagePhase::Cancelled;
+            cx.notify();
+        }
+    }
+
+    fn start(
+        &mut self,
+        source: impl Future<Output = io::Result<GlassImageData>> + Send + 'static,
+        cx: &mut Context<Self>,
+    ) {
+        self.generation = self.generation.wrapping_add(1);
+        let request = self.generation;
+        self.phase = GlassImagePhase::Loading;
+        self.error = None;
+        let work = cx.background_executor().spawn(source);
+        self.pending = Some(cx.spawn(async move |weak, cx| {
+            let result = work.await;
+            let _ = weak.update(cx, |s, cx| {
+                if s.generation != request {
+                    return;
+                }
+                s.pending = None;
+                match result {
+                    Ok(data) => {
+                        s.image = Some(data.into_image(cx));
+                        s.phase = GlassImagePhase::Ready;
+                    }
+                    Err(err) => {
+                        s.error = Some(err);
+                        s.phase = GlassImagePhase::Failed;
+                    }
+                }
+                cx.notify();
+            });
+        }));
+        cx.notify();
+    }
+}
+
+impl Render for GlassAsyncImage {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        gpui::div()
+            .size_full()
+            .children(self.image.clone().map(GlassImage::scaled_to_fit))
     }
 }
 

@@ -35,7 +35,7 @@ def count(markdown):
 
 
 def remaining(groups, platform="all", priority=None):
-    """List each unfinished component once, even when multiple OS checks remain."""
+    """List each unfinished component once, even when multiple platform checks remain."""
     platforms = components.PLATFORMS if platform == "all" else (platform,)
     for group in groups:
         if group.get("reference"):
@@ -55,7 +55,7 @@ def main():
     parser.add_argument("--sdk", action="store_true", help="check component names against installed Apple SDKs")
     parser.add_argument("--tier", choices=components.PRIORITIES, help="show component work in one release priority")
     parser.add_argument("--remaining", nargs="?", const="all", choices=("all", *components.PLATFORMS),
-                        help="list open release checks and unfinished components, optionally for one OS")
+                        help="list open release checks and unfinished components, optionally for one platform")
     args = parser.parse_args()
     groups = components.load_catalog()
     if args.sdk:

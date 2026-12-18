@@ -1,0 +1,298 @@
+---
+import Frame from "../../layouts/Frame.astro";
+import GroupScene from "../../components/GroupScene.astro";
+import "../../../../ports/web/layout.css";
+const indicators = [
+  ["Download", "progress"], ["Sync", "ring"], ["Capacity", "meter"], ["Reserve", "gauge"],
+];
+---
+<Frame title="Folder browser" description="Try nested folders, change the order of favorites and follow a selection through a filter.">
+  <header class="air-page-intro">
+    <h1>Folder browser</h1>
+    <p class="air-page-lede">Choose a folder and rearrange your favorites. Close a branch or filter the list to see which selection the browser remembers.</p>
+  </header>
+  <noscript>Enable JavaScript to try the folder browser. <a href="/showcase/studies/#sidebar-selection">See the desktop recording.</a></noscript>
+  <div id="folders" hidden>
+    <section class="workspace" aria-label="Folder library">
+      <div class="sidebar">
+        <input type="search" aria-label="Filter folders" placeholder="Filter folders" aria-controls="tree" />
+        <div id="tree" aria-label="Folders" aria-describedby="keys"></div>
+        <p id="empty" hidden>No matching folders</p>
+      </div>
+      <div class="scene">
+        <canvas aria-hidden="true"></canvas>
+        <canvas aria-hidden="true" hidden></canvas>
+        <div class="inspector gl-column gl-material">
+          <div class="heading gl-row">
+            <svg viewBox="0 0 32 26" width="32" height="26" aria-hidden="true">
+              <path d="M1 5Q1 2 4 2H12L16 6H28Q31 6 31 9V21Q31 24 28 24H4Q1 24 1 21Z" fill="currentColor"/>
+              <path d="M1 11H31V21Q31 24 28 24H4Q1 24 1 21Z" fill="#fff" opacity=".24"/>
+            </svg>
+            <h2 id="title"></h2>
+            <span class="gl-spacer"></span>
+            <span id="count"></span>
+          </div>
+          <span class="gl-divider"></span>
+          <div class="actions gl-row">
+            <button id="move">Reverse favorites</button>
+            <button id="insert">Add Shared</button>
+            <button id="reset" aria-haspopup="dialog">Reset view</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="readout gl-row">
+      <span role="status" aria-live="polite" aria-atomic="true" id="selection"></span><span class="gl-spacer"></span><span id="renderer"></span>
+    </div>
+    <p id="keys">Use Up and Down to select. Right opens a folder, and Left closes it or moves to its parent. Filtering shows matching paths. Hold or right-click a folder for actions, or press Shift + F10.</p>
+    <dialog aria-labelledby="prompt" aria-describedby="effect">
+      <h2 id="prompt">Reset view?</h2>
+      <p id="effect">Restore the original folders and clear the filter. This removes the Shared note. Return resets the view.</p>
+      <div class="actions gl-row">
+        <button id="cancel" autofocus>Cancel</button>
+        <button id="confirm">Reset</button>
+      </div>
+    </dialog>
+    <div class="columns">
+      <section aria-labelledby="favorites-title">
+        <h2 id="favorites-title">Favorite notes</h2>
+        <p>Type a note, then reverse the favorites. Each note moves with its folder and stays in this tab until you reload.</p>
+        <div id="notes" class="gl-form"></div>
+        <template id="note"><label class="gl-field"><span></span><input type="text" autocomplete="off" placeholder="Add a note" /></label></template>
+      </section>
+      <section aria-labelledby="sync-title">
+        <h2 id="sync-title">Sync preview</h2>
+        <p>Move the slider to compare progress bars and gauges at the same value. This preview runs locally.</p>
+        <label class="gl-row" for="level">Level<span class="gl-spacer"></span><output for="level" id="percent"></output></label>
+        <input type="range" id="level" value="73" />
+        <div class="meters">
+          {indicators.map(([name, type]) =>
+            <div class="gl-row">
+              <span>{name}</span><span class="gl-spacer"></span>
+              <span class:list={{"gl-ring": type === "ring" || type === "gauge", "bar": type === "meter" || type === "progress"}}>
+                {type === "meter" || type === "gauge" ? <meter aria-label={name} min="0" max="1" value="0"></meter>
+                  : <progress aria-label={name} max="1" value="0"></progress>}
+              </span>
+            </div>)}
+        </div>
+      </section>
+    </div>
+    <section class="example" aria-labelledby="sample">
+      <h2 class="gl-box-title" id="sample">Masked input</h2>
+      <div class="gl-box-body">
+        <p id="advice">Use sample text only. Try selecting, copying and cutting. Enter selects the contents again. Nothing is submitted.</p>
+        <div class="gl-form">
+          <label class="gl-field"><span>Test code</span>
+            <input type="password" autocomplete="off" spellcheck="false" aria-describedby="advice" />
+          </label>
+        </div>
+      </div>
+    </section>
+    <GroupScene />
+    <div class="air-page-actions">
+      <a href="/showcase/studies/#sidebar-selection">Sidebar recording</a>
+      <a href="/showcase/studies/#settings-form">Form recording</a>
+      <a href="/showcase/studies/#glass-sheet">Sheet recording</a>
+      <a href="/showcase/studies/#glass-indicators">Indicators</a>
+      <a href="/source/web-folders.txt">Browser measurements</a>
+    </div>
+  </div>
+</Frame>
+<script>
+  import {mountTree, mountForEach} from "../../../../ports/web/collections.mjs";
+  import {mountConfirmation, mountSecureField, setIndicator} from "../../../../ports/web/controls.mjs";
+  import {materialLayer, mountSurface, shapeLayer} from "../../../../ports/web/surface.mjs";
+  import shader from "../../../../shaders/glass.wgsl?raw";
+  import {landscape} from "../../places";
+
+  const root = document.querySelector<HTMLElement>("#folders")!;
+  const get = (selector: string) => root.querySelector<HTMLElement>(selector)!;
+  const field = (selector: string) => root.querySelector<HTMLInputElement>(selector)!;
+  const search = field('[type="search"]');
+  const code = field('[type="password"]');
+  const level = field("#level");
+  const folder = (id: string, name: string, badge = 0) => ({id, name, badge});
+  const inbox = folder("1", "Inbox", 12), saved = folder("2", "Saved"), shared = folder("10", "Shared", 103);
+  let favorites = [inbox, saved];
+  const recent = folder("4", "Recent", 5), archive = folder("5", "Archive");
+  const local = {...folder("3", "Local"), children: [recent, archive]};
+  const icons = folder("8", "Icons", 3), notes = folder("9", "Notes");
+  const design = {...folder("7", "Design"), children: [icons]};
+  const projects = {...folder("6", "Projects"), children: [design, notes]};
+  const all = [inbox, saved, local, recent, archive, projects, design, icons, notes, shared];
+  const sections = () => [
+    {id: "favorites", name: "Favorites", items: favorites},
+    {id: "library", name: "Library", items: [local, projects]},
+  ];
+  const template = root.querySelector<HTMLTemplateElement>("#note")!;
+  const drafts = mountForEach(get("#notes"), (item: typeof inbox) => {
+    const label = template.content.firstElementChild!.cloneNode(true) as HTMLLabelElement;
+    label.querySelector("span")!.textContent = item.name;
+    label.querySelector("input")!.setAttribute("aria-label", item.name + " note");
+    return label;
+  });
+  let place = 0;
+  const [art, canvas] = root.querySelectorAll("canvas");
+  const surface = mountSurface({art, canvas, shader,
+    layers: [materialLayer(get(".inspector"), "regular"),
+      ...["#insert", "#reset"].map(id => shapeLayer(get(id), () => ({strength: .55, continuous: true})))],
+    paintBackdrop(el: HTMLCanvasElement, dark: boolean) { landscape(el, place, dark); },
+    onState({mode}: {mode: string}) { get("#renderer").textContent = mode; },
+  });
+  function show({selection, visible}: {selection: string, visible: string[]}) {
+    const current = all.find(item => item.id === selection)!;
+    get("#title").textContent = current.name;
+    get("#count").textContent = current.badge ? current.badge + " items" : "";
+    const status = get("#selection");
+    const message = current.name + (visible.includes(selection) ? " selected" : " selected · hidden in list");
+    if (status.textContent !== message) status.textContent = message;
+    get("#empty").hidden = !!visible.length;
+    const index = (Number(selection) - 1) % 4;
+    if (index !== place) { place = index; surface.invalidate(); }
+  }
+  const tree = mountTree(get("#tree"), {sections: sections(), selection: inbox.id, onChange: show,
+    actions(item: typeof inbox) {
+      const select = {label: "Select " + item.name, run() {
+        tree.update(sections(), {selection: item.id});
+        show(tree.value);
+      }};
+      if (!favorites.includes(item)) return [select];
+      return [select, {label: "Move to top", disabled: favorites[0] === item, run() {
+        favorites = [item, ...favorites.filter(other => other !== item)];
+        refresh();
+      }}];
+    },
+    branchLabel({name, count, expanded}: {name: string, count: number, expanded: boolean}) {
+      return name + ", " + count + (count === 1 ? " subfolder" : " subfolders") + (expanded ? " visible" : " hidden");
+    },
+  });
+  function refresh(reset = false) {
+    tree.update(sections(), {filter: search.value, ...(reset ? {selection: inbox.id, expanded: []} : {})});
+    drafts.update(favorites);
+    get("#insert").textContent = favorites.includes(shared) ? "Remove Shared" : "Add Shared";
+    show(tree.value);
+  }
+  get("#move").addEventListener("click", () => { favorites.reverse(); refresh(); });
+  get("#insert").addEventListener("click", () => {
+    favorites = favorites.includes(shared) ? favorites.filter(item => item !== shared) : [shared, ...favorites];
+    refresh();
+  });
+  search.addEventListener("input", event => { if (!(event as InputEvent).isComposing) refresh(); });
+  search.addEventListener("compositionend", () => refresh());
+  mountConfirmation({opener: get("#reset"), dialog: get("dialog"), cancel: get("#cancel"), confirm: get("#confirm"),
+    defaultReturn: true,
+    onClose(accepted: boolean) {
+      if (!accepted) return;
+      favorites = [inbox, saved];
+      search.value = "";
+      get("#tree").scrollTop = 0;
+      refresh(true);
+    },
+  });
+  mountSecureField(code);
+  code.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.isComposing) { event.preventDefault(); code.select(); }
+  });
+  function updateLevel() {
+    get("#percent").textContent = level.value + "%";
+    root.querySelectorAll("progress, meter").forEach(item => setIndicator(item, level.valueAsNumber / 100));
+  }
+  level.addEventListener("input", updateLevel);
+  const layout = root.querySelector<HTMLSelectElement>("#arrangement")!;
+  function arrange() {
+    get("#markers").dir = layout.value === "mirrored" ? "rtl" : "ltr";
+    get("#markers").toggleAttribute("data-compact", layout.value === "compact");
+  }
+  layout.addEventListener("change", arrange);
+  get("#markers").addEventListener("click", event => {
+    const button = (event.target as Element).closest("button");
+    if (button) get("#marker-hit").textContent = button.getAttribute("aria-label");
+  });
+  root.hidden = false;
+  refresh();
+  arrange();
+  updateLevel();
+</script>
+<style>
+  .air-page-intro { padding-block: clamp(16px, 3vw, 36px); }
+  #folders { overflow-wrap: anywhere; padding-bottom: 64px; color: var(--air-ink); }
+  .workspace {
+    display: grid; grid-template-columns: 248px minmax(0, 1fr); align-items: stretch;
+    border-radius: var(--air-radius-panel); overflow: hidden; background: var(--air-surface-soft);
+    border: 1px solid var(--air-line);
+  }
+  .sidebar { min-width: 0; font-size: var(--air-text-body); }
+  #tree { height: 352px; outline-offset: -3px; }
+  #tree :global(.gl-name) { display: flex; align-items: center; gap: 8px; }
+  #tree :global(.gl-name::before) {
+    content: ""; width: 14px; height: 12px; flex: none; background: var(--air-accent);
+    clip-path: polygon(0 0, 37% 0, 50% 22%, 100% 22%, 100% 100%, 0 100%); border-radius: 2px;
+  }
+  #tree:focus-within :global([aria-selected="true"] .gl-name::before) { background: currentColor; }
+  #empty { margin: -320px 18px 0; pointer-events: none; }
+  .scene {
+    isolation: isolate; position: relative; display: grid; grid-template-columns: minmax(0, 1fr);
+    place-items: end center; padding: 190px clamp(12px, 3vw, 32px) clamp(12px, 3vw, 32px);
+    min-height: clamp(410px, 38vw, 540px); background: #16466e;
+  }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+  .gl-column.inspector {
+    width: min(100%, 502px); gap: 14px; align-items: stretch;
+    border-radius: 26px; padding: clamp(14px, 2vw, 22px);
+    box-shadow: 0 8px 30px #02172c35, inset 0 0 0 1px #ffffff48;
+  }
+  canvas:not([hidden]) + .inspector .actions button:where(:not(#move)):not(:hover) { background: light-dark(#ffffff50, #07102444); }
+  .gl-row { flex-wrap: wrap; }
+  .gl-row.heading { gap: 12px; }
+  svg { color: var(--air-accent); }
+  h2 { margin-block: 0; font-size: 1.35rem; font-weight: 550; line-height: 1.3; }
+  .heading h2 { font-size: 1.6rem; }
+  #count, .readout, #keys, .meters, .gl-form, .example p { font-size: var(--air-text-body); }
+  .readout { margin-top: 14px; }
+  #renderer, p { color: var(--air-ink-secondary); }
+  .actions button, .sidebar input, .columns input, .example input {
+    font: inherit; font-size: var(--air-text-body); color: inherit;
+    border-radius: 10px; border: 1px solid var(--air-line-control); padding: 10px; min-width: 0; max-width: 100%;
+  }
+  .sidebar input, .columns input, .example input { width: 100%; background: var(--air-surface); font-size: 1rem; }
+  .sidebar input { margin: 12px; width: calc(100% - 24px); }
+  .actions button {
+    flex: auto; cursor: pointer; border-color: transparent; font-weight: 550;
+    border-radius: 22px; min-height: 42px; background: light-dark(#ffffffa8, #ffffff20);
+  }
+  .actions button:hover { background: var(--air-surface-hover); }
+  #move, #confirm { color: var(--air-on-action); background: var(--air-action); }
+  dialog {
+    background: var(--air-surface); color: inherit; border: 1px solid var(--air-line); padding: 22px;
+    width: min(342px, 92vw); border-radius: var(--air-radius-panel); font-size: var(--air-text-body);
+  }
+  dialog::backdrop { background: #07101e77; }
+  #cancel { background: var(--air-surface-soft); }
+  .columns {
+    display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: clamp(24px, 5vw, 68px);
+    margin: 32px 0; border-top: 1px solid var(--air-line); padding-top: 32px;
+  }
+  #notes { align-items: center; gap: 12px; }
+  #level { margin: 8px 0; padding: 0; accent-color: var(--air-accent); }
+  .meters { display: grid; gap: 12px; margin-top: 14px; }
+  .meters > div { min-height: 32px; }
+  .bar { flex: 1 1 100px; max-width: 240px; }
+  .bar :is(meter, progress) { display: block; width: 100%; accent-color: var(--air-accent); }
+  .gl-ring { color: var(--air-accent); }
+  .gl-ring:has(meter) { --gl-diameter: 58px; color: light-dark(#17843f, #54df85); }
+  .example { max-width: 34rem; }
+  .example .gl-box-body { padding: 16px; border-radius: 14px; }
+  .example .gl-form { align-items: center; }
+  .example p { margin-top: 0; }
+  @media (max-width: 50rem) {
+    .workspace, .columns { grid-template-columns: minmax(0, 1fr); }
+    #tree { height: 215px; }
+    #empty { margin-top: -185px; }
+    .scene { min-height: 320px; padding-top: 126px; }
+    .actions button { min-height: 44px; }
+  }
+  @media (forced-colors: active) {
+    .actions button { border-color: ButtonText; }
+    #tree :global(.gl-name::before) { background: CanvasText; forced-color-adjust: none; }
+  }
+</style>

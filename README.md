@@ -1,125 +1,166 @@
 # Glassloom
 
-**Liquid Glass surfaces and controls for native Rust apps built with GPUI.**
+**Liquid Glass for Rust apps.**
 
-[Get started](#getting-started) · [Documentation](https://glassloom.cloakyard.com/docs/) · [Integration guide](docs/integration.md) · [Showcase](https://glassloom.cloakyard.com/) · [0.1.0 developer preview](release/0.1.0) · [Rust API](https://docs.rs/glassloom/0.1.0/glassloom/) · [GPUI upstream](https://github.com/zed-industries/gpui) · [Cloakyard](https://cloakyard.com/) · [Support](https://ko-fi.com/sumitsahoo21)
+[Website](https://glassloom.cloakyard.com/) · [Source](https://github.com/cloakyard/glassloom) · [Support](https://ko-fi.com/sumitsahoo21)
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow.svg" alt="MIT license"></a>
-  <img src="https://img.shields.io/badge/renderer-macOS%20Metal-blue" alt="Verified renderer on macOS Metal">
-  <img src="https://img.shields.io/badge/release-developer%20preview-555" alt="Developer preview">
+  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux%20%7C%20Web-blue" alt="macOS, Windows, Linux and Web">
+  <a href="https://crates.io/crates/glassloom"><img src="https://img.shields.io/crates/v/glassloom.svg" alt="Published crate version"></a>
 </p>
 
 <p align="center">
-  <img src="evidence/comparison.png" alt="Matched native window crops showing GPUI and SwiftUI rendering Clear, Regular, and the custom Frosted composition over the same chart" width="860">
+  <a href="https://github.com/cloakyard/glassloom/raw/refs/heads/dev/site/public/media/glassloom-0.2-preview.mp4">
+    <img src="site/public/media/glassloom-0.2-poster.webp" alt="Watch Orbit play Afterglow. Glass playback controls catch the sunset over a lake." width="800" height="450">
+  </a>
 </p>
 
 ## Overview
 
-<!-- progress:start -->
-**[SwiftUI component parity](docs/components.md)** · 0 of 134 verified on all three platforms. 77 partial and 57 planned.
+Glassloom is a Rust UI library for GPUI. A glass surface samples the content behind it as you scroll or drag. Lines bend at the rim, the backdrop softens, and the text and controls above it stay sharp.
 
-402 of 402 component–platform pairs still need verification (100.0% pending). 215 have evidence (53.5%), including 0 verified. 187 have no recorded comparison.
+[Watch the 44-second 0.2 film](https://github.com/cloakyard/glassloom/raw/refs/heads/dev/site/public/media/glassloom-0.2-preview.mp4) · [18-second vertical cut](https://github.com/cloakyard/glassloom/raw/refs/heads/dev/artwork/film/vertical.mp4) · [Compare materials](https://glassloom.cloakyard.com/#compare) · [Documentation](https://glassloom.cloakyard.com/docs/)
 
-**1.0 must-haves** · 0 of 45 components verified on all three platforms. 135/135 pairs have evidence (100.0%). 135 pairs still need verification.
+### How close is it to macOS Liquid Glass?
 
-[6 of 30 release checks remain open](docs/roadmap.md#release-milestones). These checks cover different amounts of work and overlap with component testing.
-<!-- progress:end -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="artwork/film/comparison-dark.webp">
+  <img src="artwork/film/comparison-light.webp" alt="Regular glass over the same contour map. Glassloom on the left, SwiftUI on the right." width="800" height="450">
+</picture>
 
-Glassloom is an open-source UI library by Cloakyard. Its controls refract the content behind them as you scroll, drag and change selections. We compare them with native SwiftUI controls on the same backdrops.
+I compare Glassloom with native SwiftUI over the same backdrop. On a 248 × 76 pt capsule captured at 2× on macOS 27.2.1, the largest visible differences are near the rim. Follow the orange line as it crosses the top edge.
 
-The macOS preview uses Metal. An experimental Linux port runs the same surface API in Wayland and X11 windows using wgpu. Windows defaults to an opaque fill. The [experimental D3D11 pass](docs/integration.md#try-windows-d3d11) has passed native Windows software-rendered comparisons against SwiftUI. [Research and measurements](docs/research.md) · [Phased roadmap](docs/roadmap.md)
+| Light contour chart | Interior error | Outer 2 pt before tuning | Outer 2 pt after tuning |
+| --- | ---: | ---: | ---: |
+| [Clear](docs/research.md#clear-rim-calibration) | 5.00 | 22.44 | 16.37 |
+| [Regular](docs/research.md#regular-capsule-calibration) | 6.37 | 20.60 | 16.02 |
+
+Each number is the mean absolute difference per RGB channel out of 255. Lower is closer to SwiftUI. The interior excludes the foreground label and rim. Across [16 scroll positions](evidence/interaction/scroll-glass/regular-rim/results.json) the average Regular rim error fell from 21.53 to 13.02. Results vary with geometry, appearance and content. Frosted is a custom composition.
+
+[Tune the same capsule in a browser](ports/web/README.md#tune-a-shared-glass-profile). Compare the pixels from WebGPU or WebGL 2 with SwiftUI, isolate the rim and take both appearance profiles into a Rust app.
+
+### What does a glass toolbar cost?
+
+In a [Metal test on an M2 Max](docs/research.md#metal-frame-times) I moved a photograph behind 24 buttons. Giving each row of eight buttons one shared surface reduced p95 GPU time by **64%**. Each button kept its own action and hit area. Sharing changes how the glass blends at the edges.
+
+| 4K drawable, 120 Hz requested | GPU time at p95 | Update to screen at p95 |
+| --- | ---: | ---: |
+| 24 individual surfaces | 6.52 ms | 40.44 ms |
+| 3 shared rows | 2.35 ms | 40.53 ms |
+
+Both layouts delivered 120 distinct updates per second. Each ran once on the built-in display, which clipped the outer edges of the 4K window. [See all 32 measurements](evidence/performance/metal/results.json) · [Build a shared toolbar](crates/glassloom/README.md#give-three-buttons-one-surface)
+
+### Platform support
+
+| Platform | Rendering | What has been checked |
+| --- | --- | --- |
+| [macOS](docs/integration.md#prepare-the-macos-metal-preview) | Metal | Live windows, matched SwiftUI captures, motion and input |
+| [Windows](docs/integration.md#try-windows-d3d11) | Opaque by default, opt in to D3D11 with `windows-glass` | WARP software rendering, keyboard, touch injection and UI Automation |
+| [Linux](docs/integration.md#use-the-linux-wgpu-port) | Experimental wgpu on X11 and Wayland | Mesa software Vulkan, desktop scaling and AT-SPI |
+| [Web](ports/web/README.md) | Separate experimental browser module with WebGPU, WebGL 2 and opaque fallback | App-supplied backdrops, HTML controls and browser input |
+
+Physical GPU, touchscreen and assistive technology coverage varies by platform. [Current checks and gaps](docs/roadmap.md#platform-evidence)
 
 ## Features
 
-- Open a searchable list and detail view in independent windows with `GlassWindowGroup`. On Windows, assistive clients can edit the search, select a row and invoke review or removal. [Integration example](docs/integration.md#open-a-searchable-library-window) · [Row commands and confirmation](docs/integration.md#act-on-a-library-row) · [SwiftUI, Linux and Windows comparisons](docs/research.md#searchable-library-windows) · [Windows assistive controls](docs/research.md#windows-assistive-controls)
-- Share app preferences across windows with `GlassSettingsWindow`. The library example adjusts toolbar glass strength, label size and previews while keeping each window’s search independent. [Integration](docs/integration.md#share-a-settings-window) · [SwiftUI comparison](docs/research.md#the-settings-window)
-- Use [`GlassToolbarGroup`](docs/integration.md#group-two-toolbar-buttons) for a row or column of circular buttons with one shared backdrop. Each button keeps its own action and focus. Use `.capsule(px(36.))` for a continuous toolbar background and `.toolbar_highlight(true)` for press and recoil. [Measured outline](docs/research.md#shared-toolbar-capsule) · [Measured press and recoil](docs/research.md#toolbar-press-and-recoil) · [SwiftUI comparison](docs/research.md#shared-toolbar-buttons) · [Eight-button accessibility check](evidence/interaction/toolbar-group/ax.json)
-- Use the lower-level surface for three circles with different diameters and independent gaps. [Overlapping buttons](docs/integration.md#set-each-gap-independently) keep their own actions. All 15 click and drag paths matched SwiftUI on macOS. [Toolbar example](crates/glassloom/examples/toolbar.rs) · [Quarter-speed comparison](evidence/interaction/group-motion/retarget/light.mp4) · [Rim comparison](evidence/interaction/rim/light.png) · [Scrolling comparison](evidence/interaction/refraction/scroll/dark.mp4) · [Refraction study](docs/research.md#refraction-under-moving-content)
-- Present a `GlassSheet` for confirmation. Tab stays between the two actions. Use `GlassSheet::review` to open a second sheet. If controls disappear, [focus skips to the next surviving button](docs/research.md#focus-after-multiple-removals). [Sheet guide](docs/integration.md#present-a-confirmation-sheet) · [Standard and glass comparison](evidence/interaction/sheet/light.png) · [Half-speed focus replay](evidence/interaction/sheet/motion/light.mp4) · [Interrupted dismissal](docs/research.md#interrupted-sheet-presentation) · [Nested sheets](docs/integration.md#nest-a-confirmation-inside-a-review-sheet) · [Nested motion](evidence/interaction/sheet/nested/motion/light.mp4) · [Early Escape and reopening](docs/research.md#interrupted-nested-sheets)
-- Open a `GlassMenu` with a click or Space. Arrow keys skip disabled commands. Drag between rows to choose a command on release. [Menu guide](docs/integration.md#add-a-glass-menu) · [SwiftUI comparison](evidence/interaction/menu/light.png)
-- Use [`GlassButton::toggle`](docs/integration.md#add-a-toggle-button) to keep a selected setting highlighted. A mixed group turns on with one click.
-- Use [`GlassCheckbox`](docs/integration.md#add-a-checkbox) for one option or a group. A dash means only some items are checked. Click it to select the entire group.
-- [Draw shapes](docs/integration.md#draw-shapes) with fills, inside borders and pointer tests. Choose continuous glass corners or circular ends. [Rust example](crates/glassloom/examples/shapes.rs)
-- [Build a sidebar](docs/integration.md#build-a-sidebar) with sections, nested folders and unread counts. Selection follows the folder when favorites move. [Rust example](crates/glassloom/examples/sidebar.rs)
-- [Browse 1,250 swatches](crates/glassloom/examples/collections.rs) with a virtualized grid. Jump to the selected color or move with the arrow keys. [Collection guide](docs/integration.md#scroll-through-a-collection)
-- [Edit a name and a masked value](docs/integration.md#edit-single-line-fields) with keyboard selection, clipboard shortcuts and Return. Masking is a preview without OS secure entry.
-- [Search a collection](docs/integration.md#search-a-collection) with keyboard suggestions, filters and an empty state. [Rust example](crates/glassloom/examples/search.rs)
-- [Keep your place across tabs](docs/integration.md#navigate-between-views) with a typed path, glass links and a collapsible sidebar. [Rust example](crates/glassloom/examples/navigation.rs)
-- [Build a settings form](docs/integration.md#build-a-settings-form) with aligned labels, nested boxes and a working switch. [Rust example](crates/glassloom/examples/forms.rs)
-- [Lay out a glass panel](docs/integration.md#lay-out-a-glass-panel) with `GlassStack` rows, columns, spacers and dividers. Use `GlassLayers` to place controls above a surface. [Preferences example](crates/glassloom/examples/stacks.rs) · [SwiftUI comparison](docs/research.md#stack-spacing-and-layer-order)
-- Use `GlassSwitch` for an on/off setting. The thumb lifts into glass, [stretches through quick turns](docs/research.md#switch-stretch-through-a-turn) and [settles on release](docs/research.md#switch-release-and-final-pixels). On Linux, a temporary fill keeps the thumb moving while the [lens shader](docs/research.md#faster-switch-refraction-on-software-vulkan) loads. [Compare interrupted drags with SwiftUI](docs/research.md#switch-release-and-interruption). [Switch guide](docs/integration.md#add-a-glass-switch) · [Half-speed replay](evidence/interaction/switch/light.mp4) · [Rapid turns and Reduce Motion](docs/research.md#switch-reversals-and-reduce-motion) · [SwiftUI comparison](docs/research.md#desktop-glass-switch)
-- Select Clear, Regular or Frosted with the desktop segmented picker. Drag across choices to preview them, release to select, or use the arrow keys and Space. In the Mac fixture the selected face measured 53 pt throughout the drag in both GPUI and SwiftUI. [Picker guide](docs/integration.md#add-a-segmented-picker) · [Native comparison](docs/research.md#desktop-segmented-picker)
-- Use [`GlassLink` and `GlassLabel`](docs/integration.md#add-links-and-labels) to open a destination or present a name with an optional icon. Links can route within your app.
-- Use `GlassButton` for desktop actions. [Choose a bordered or plain style and bind Return](docs/integration.md#choose-a-default-action) within a dialog. Add [`.prominent(true)`](docs/integration.md#emphasize-an-action) to emphasize the primary action. It handles [rounded corners, drag-out and re-entry](docs/research.md#button-corners-and-drag-tracking), supports [keyboard focus after a click](docs/research.md#button-focus-after-a-click) and accessibility activation, and accepts your app's glass strength. Choose one of [five sizes](docs/research.md#glass-button-sizes) with `.control_size(GlassButtonSize::Regular)`. The default is Large. [Disabled text](docs/research.md#disabled-labels-and-button-rims) follows the color of the glass. Compare [edge refraction](docs/research.md#button-refraction-over-photographs-and-lines), [scrolling](docs/research.md#continuous-scrolling-behind-a-button), [high-contrast photos](docs/research.md#contrast-across-a-button-and-redraw-timing), [drag and wheel timing](docs/research.md#drag-and-wheel-events-behind-a-button) and [moving stripes at 60 and 120 Hz requests](docs/research.md#moving-grayscale-stripes-and-display-cadence). [Button guide](docs/integration.md#add-a-glass-button) · [Button availability](docs/research.md#disabling-and-removing-a-focused-button) · [Focus after removing several buttons](docs/research.md#focus-after-removing-several-buttons) · [Native comparison](docs/research.md#desktop-glass-button)
-- Follow macOS Increase Contrast automatically on Metal, including in an idle window. Clear’s mean interior error against SwiftUI on held-out tonal steps fell from 99.18 to 3.50 out of 255. [Measured contrast response](docs/research.md#live-metal-contrast)
-- Show a moving bar or spinner with `GlassProgressView::indeterminate`, switch to a fraction when the total arrives and use `GlassGauge` for capacity. Use [a timer](docs/integration.md#show-a-timer) to fill or count down over an interval. The [download example](docs/integration.md#show-progress-and-capacity) combines a bar, a capacity ring and a Stepper on adjustable glass.
-- Use [`GlassStepper`](docs/integration.md#add-a-stepper) to adjust a quantity. Hold either arrow to repeat, drag away to stop or use the keyboard.
-- Use `GlassSlider` for continuous or stepped values. Its thumb lifts into glass, stretches during a drag and gently recoils when you stop. On macOS, opt into `.smooth_tracking(true)` for continuous drags. [Watch the SwiftUI comparison](evidence/interaction/slider/travel/light.mp4). [Slider guide](docs/integration.md#add-a-glass-slider) · [Runnable example](crates/glassloom/examples/slider.rs) · [SwiftUI comparison](docs/research.md#desktop-glass-slider)
-- Follow window focus on Metal and Linux wgpu. On macOS, switching apps and focusing another window produced identical inactive capsule pixels within each renderer for all three presets. [Window-focus comparisons](docs/research.md#window-activation) · [App-switch study](docs/research.md#switching-to-another-app)
-- Follow the window's light or dark appearance on Metal and Linux wgpu. On held-out Dark Aqua tonal steps, the calibrated Metal material scored 3.59/255 for Regular and 3.26/255 for Frosted against SwiftUI. [Dark comparisons and measurements](docs/research.md#dark-aqua-calibration)
-
-- Add `GlassSurface` behind existing GPUI content. Choose Clear, Regular, Frosted or any strength in between. On macOS, Reduce Transparency switches idle windows to a solid fill. The optional [tint curve](docs/integration.md#give-users-an-appearance-setting) uses measurements from five SwiftUI Regular settings in each appearance.
-- Keep toolbar symbols sharp while text and photographs scroll behind them. [Live text replay](evidence/interaction/live-text/dark.mp4) · [Photo replay](evidence/interaction/content/photo/light.mp4) · [Overlapping groups](docs/research.md#live-type-and-layered-glass) · [Fine lines through two layers](docs/research.md#fine-lines-through-two-layers)
-- Switch between custom Metal, native SwiftUI and native AppKit in the same window. Move the backdrop to inspect live refraction while the label stays sharp.
-- Rerun the image and geometry checks for each material change. On the original chart the mean interior RGB error against SwiftUI was **5.00/255 for Clear and 6.10/255 for Regular**. On tonal steps, [Clear rim error](docs/research.md#clear-rim-calibration) fell from 31.10 to 7.99/255. [Native evidence](evidence/macos)
-- Render live glass on Linux. The window tests compare Wayland and X11 pixels at 1× and 2× against each other and against SwiftUI fixtures. The measured adapter is Mesa software Vulkan. [Linux window comparisons](evidence/linux/windows/native-comparison.png) · [Measurements](evidence/linux/windows/results.json)
-- Switch between light and dark and drag through 21 real GPUI captures per appearance in the Astro showcase. Compare Clear and Regular against the corresponding SwiftUI styles and Frosted against our thick-material SwiftUI composition. [Showcase source](site)
+- **Tune glass once.** Set a shared [appearance profile](docs/integration.md#calibrate-a-shared-glass-profile) for controls, or put a `GlassSurface` behind your own content. Move continuously from Clear through Regular to Frosted.
+- **Build a window.** Combine [adaptive toolbars](docs/integration.md#adapt-a-toolbar-to-available-width), navigation, menus, settings and confirmation sheets. Preserve actions and focus as space changes.
+- **Work with data.** [Tables](docs/integration.md#build-a-table) support sorting, selection, column moves, exact widths and saved layouts. Try the [Music Library](https://glassloom.cloakyard.com/showcase/table/) in your browser.
+- **Support different inputs.** Use keyboard navigation, [touch targets](docs/integration.md#size-controls-for-touch) and platform accessibility bridges. [Touch coverage](docs/roadmap.md#touch-support-across-platforms)
 
 ## Privacy
 
-The Rust material samples its own window on the GPU. The native comparison tool captures the fixture window to disk when run in capture mode. The static showcase serves recorded images and has no analytics or uploads.
+The renderer samples content in the app’s own window. Capture tools save fixture images locally when you run them. The showcase uses recorded comparisons and runs browser demos on your device. [Privacy details](https://glassloom.cloakyard.com/privacy/)
 
 ## Getting started
 
-Add the Glassloom 0.1.0 developer preview to your Rust app from crates.io.
+The published developer preview is **0.1.0**. From a Rust app, run
 
 ```sh
 cargo add glassloom@0.1.0
 ```
 
-Import the controls and their renderer with `use glassloom::{GlassSlider, gpui};`. Cargo selects Metal on macOS and wgpu on Linux. On Windows, add `--features windows-glass` for D3D11 refraction.
+Copy the [standalone slider](release/0.1.0/slider.rs) to `src/main.rs` in a new project and run `cargo run`. Use `glassloom::gpui` for matching window and element types. [Platform prerequisites](docs/integration.md#start-a-standalone-app) · [Rust API](https://docs.rs/glassloom/)
 
-Build a [first app](docs/integration.md#start-a-standalone-app) with the [standalone slider](release/0.1.0/slider.rs), or [add Glassloom to an existing window](docs/integration.md#install-into-an-existing-app). [Platform prerequisites](docs/integration.md#platform-support) · [0.1 API compatibility](docs/integration.md#api-compatibility) · [Release status](docs/roadmap.md#cratesio-release)
+**0.2.0 is an unpublished candidate.** To try the new controls, run the following from a checkout of `dev` with Python 3, Git, Rust and the platform build tools installed. Choose a new output directory.
+
+```sh
+python3 scripts/install ../glassloom-demo
+cd ../glassloom-demo
+cargo run
+```
+
+[What changed and how to migrate](release/0.2.0/README.md) · [Examples](crates/glassloom/examples)
 
 ## Development
 
-For renderer development, run `./scripts/prepare` in the repository (`./scripts/prepare-linux` for the Linux lab). Run `cargo run --locked -p glassloom-probe` for the interactive lab. On macOS 26 or later, compare both styles against real SwiftUI. [Measurement instructions](docs/integration.md#compare-a-change-against-swiftui)
+Prepare the pinned renderer after cloning or updating. Use `scripts/prepare` on macOS and Windows, or `scripts/prepare-linux` on Linux.
 
-Run the showcase from this checkout with Node.js 22.23.4 or newer and npm. The site uses the same capture files as the native verifier.
+```sh
+# macOS or Windows
+cargo run --locked -p glassloom-probe
+
+# Linux
+cargo test --locked --manifest-path ports/linux/Cargo.toml --lib --test api_0_1 --test api_dev
+```
+
+### Windows touchscreen example
+
+In Git Bash with MSVC and the Windows SDK installed, run `python scripts/install --platform windows ../glassloom-touch`. From the new app directory, compare `cargo run` with `cargo run --features windows-glass`. Both builds use the same input path.
+
+### Showcase
+
+Use Node.js 22.23.4 or newer and npm.
 
 ```sh
 npm --prefix site ci
 npm --prefix site run dev
 ```
 
+Open [Glass calibration](http://localhost:4321/showcase/calibration/) on the local server. Try **Regular** over the contour map, switch on **Show difference ×4** and move **Refraction**. Swap to **Tonal steps** to check the same edits on an independent backdrop.
+
+<details>
+<summary>Component evidence and release checks</summary>
+
+<!-- progress:start -->
+**[SwiftUI component parity](docs/components.md)** · 0 of 134 verified on all 4 platforms. 134 partial and 0 planned.
+
+536 of 536 component–platform pairs still need verification (100.0% pending). 536 have evidence (100.0%), including 536 partial and 0 verified comparisons.
+
+**1.0 must-haves** · 0 of 45 components verified on all 4 platforms. 180/180 pairs have evidence (100.0%). 180 pairs still need verification.
+
+[8 of 34 release checks remain open](docs/roadmap.md#release-milestones). These checks cover different amounts of work and overlap with component testing.
+<!-- progress:end -->
+
+</details>
+
 ## Design and assets
 
-Glassloom’s [layered glass mark](artwork/Glassloom.icon) and [social preview](site/public/og.png) follow Cloakyard Air 1.8.13. The illustrated contour map introduces refraction. The comparison below it uses recorded GPUI and SwiftUI windows. Open `/showcase/` for four paired motion studies or `/showcase/studies/` for the full test recordings. The site build verifies the pinned family stylesheet, contract and marks. [Showcase design and browser checks](site/DESIGN.md)
+The [layered glass mark](artwork/Glassloom.icon) and [showcase](site/DESIGN.md) follow Cloakyard Air. The [film sources](artwork/film/README.md) include the animated album artwork, player choreography, comparison inputs, music credits and rebuild instructions.
 
 ## Project structure
 
 | Path | Contents |
 | --- | --- |
-| [ports/linux](ports/linux) | Linux wgpu integration, interactive fixture and compositor capture tools |
-| [crates/glassloom](crates/glassloom) | Rust surface API and consuming example |
-| [src](src) and [reference](reference) | GPUI fixture, SwiftUI and AppKit implementations |
-| [patches](patches) and [shaders](shaders) | Pinned GPUI Metal changes and portable WGSL |
-| [scripts](scripts) and [evidence](evidence) | Preparation, measurement tools, captures and scores |
-| [site](site) | Astro showcase and developer guide |
-| [.agents/skills](.agents/skills) | Repository-local agent skill for building and checking glass |
-| [docs](docs) | Integration, research and phase gates |
+| [crates/glassloom](crates/glassloom) | Rust controls, material API, examples and consumer tests |
+| [src](src) and [reference](reference) | GPUI fixture, SwiftUI and AppKit references |
+| [patches](patches) and [shaders](shaders) | Renderer changes and glass shaders |
+| [ports](ports) | Linux, Windows and Web integrations |
+| [scripts](scripts) and [evidence](evidence) | Build tools, recorded comparisons and measurements |
+| [site](site) and [artwork](artwork) | Astro showcase, artwork and film |
+| [docs](docs) and [release](release) | Integration guide, research, roadmap and release records |
 
 ## Deployment and releases
 
-The [0.1.0 release notes](release/0.1.0/README.md) include the standalone example, platform coverage and checksums for the [published crate](https://crates.io/crates/glassloom/0.1.0). Build the static showcase with `npm --prefix site run build`, then serve `site/dist/`. The roadmap defines the Windows, Linux, accessibility and performance gates for a public framework release. [Roadmap](docs/roadmap.md)
+[0.2.0 candidate](release/0.2.0/README.md) · [0.1.0 release](release/0.1.0/README.md) · [Roadmap](docs/roadmap.md)
+
+Run `npm --prefix site run verify` to build the site and check the Worker without deploying. The Worker handles video seeking. Rust releases use the [candidate workflow](.github/workflows/release-candidate.yml) to test the reviewed package archives.
 
 ## Contributing
 
-Ongoing work lands on [`dev`](https://github.com/cloakyard/glassloom/tree/dev). Target contributions there. When a [release milestone](docs/roadmap.md#release-milestones) passes its checks, open a pull request from `dev` into `main` with the measurements and remaining gaps.
-
-Start from the matching native SwiftUI component or fixture. Include the change in visual metrics, foreground behavior and tested OS, and keep each phase independently reproducible. Agents working in the checkout can use `$build-glassloom`. [Contributor skill](.agents/skills/build-glassloom/SKILL.md)
+Target [dev](https://github.com/cloakyard/glassloom/tree/dev). For rendering changes, include the reference, before and after captures, measurements, OS and renderer. For controls, include the input sequence and expected focus or selection. [Measurement guide](docs/integration.md#compare-a-change-against-swiftui) · [Contributor skill](.agents/skills/build-glassloom/SKILL.md)
 
 ## License
 
-Original project code is available under the [MIT license](LICENSE). The modified upstream GPUI sources retain Apache-2.0. [Third-party notices](THIRD_PARTY.md)
+Glassloom is available under the [MIT license](LICENSE). Modified GPUI sources retain Apache-2.0. [Third-party notices](THIRD_PARTY.md)

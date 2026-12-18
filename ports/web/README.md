@@ -1,0 +1,1061 @@
+# Glassloom in a browser
+
+This experimental JavaScript port shares [glass.wgsl](../../shaders/glass.wgsl) with the desktop renderer. Try [Settings](../../site/src/pages/showcase/web.astro) at `/showcase/web/` and [Place Library](../../site/src/pages/showcase/library.astro) at `/showcase/library/`. It has no runtime package dependencies. Use a secure context such as HTTPS or localhost. The released GPUI crate targets desktop applications.
+
+## Build a standalone app
+
+From the repository root, choose a new output directory. The [builder](build.mjs) uses Node built-ins. The recorded build used Node 24. The output contains plain HTML, CSS, ES modules, the untouched WGSL file and the MIT license. No npm install is needed for this build.
+
+```sh
+node ports/web/build.mjs ./volume-demo
+python3 -m http.server 4321 --bind 127.0.0.1 --directory ./volume-demo
+```
+
+Open [the volume slider](http://127.0.0.1:4321/). To integrate it, copy the generated `glassloom-<hash>` folder beside your application. Follow the import in the generated `app.mjs`. The [example](example/app.mjs) imports `mountSurface` and `loadShader`. The builder fills in the versioned path. Serve the directory over HTTPS or localhost with `text/css` for `.css` and a JavaScript MIME type for `.mjs`. Keep all files together. The folder name changes when a module, stylesheet or shader changes. The loader resolves the shader relative to the module and checks its full SHA-256 digest using Fetch integrity.
+
+[The host](surface.mjs) accepts separate background and output canvases, a DOM target, a drawing function and a material function. Pass `shader: loadShader` to load the file only after acquiring a rendering context. A material supplies at least a radius in CSS pixels. Call `invalidate()` after a backdrop, position or finish change and `destroy()` when removing the view. Size and appearance changes update automatically. The host keeps the output hidden on failure. Give the foreground an opaque default fill.
+
+### Tune a shared glass profile
+
+Run the showcase and open [Glass calibration](http://localhost:4321/showcase/calibration/) or open `calibration.html` from the offline build below. Start with Regular. Follow the orange line while you vary refraction. Use tonal steps to check the brightness change on neutral colors. The inactive window uses the steps capture automatically. Frosted compares against thick material over Regular glass.
+
+**Show difference ×4** displays four times the absolute difference in each color channel. Black pixels match. The areas outside the capsule and behind its text are excluded. The two numbers always use the original values out of 255. Check both the interior and the outer 2 pt. Scores are hidden for opaque output and when the browser requests increased contrast. Color management can change the readings. The [automated shader replay](../../scripts/verify-web-glass.py) uses raw capture bytes.
+
+**Save profiles** writes `glassloom.calibration`. Rust can read it with `text.parse::<GlassProfiles>()?.apply(cx)`. The desktop [calibration workbench](../../docs/integration.md#try-the-calibration-workbench) can edit it further. Load either a single v1 profile or paired v2 profiles. Invalid files leave both appearances untouched. Missing values take the framework defaults. The eight sliders edit only the selected appearance. Other settings, including those used only on desktop, survive the round trip.
+
+In the [standalone app](example/app.mjs), add `GlassProfiles` to the existing module import. Pass the same object to every surface in the window. Each subscriber schedules a draw when a value changes.
+
+```js
+const profiles = new GlassProfiles();
+const surface = mountSurface({
+  art, canvas, target, shader: loadShader, paintBackdrop, profiles,
+  active: () => document.hasFocus(),
+  material: () => ({radius: 38, strength: .5}),
+});
+profiles.set("rim.width.scale", 1.05, "light");
+profiles.set("frost.scale", .99); // Both appearances
+const text = profiles.toString();
+profiles.load(text);
+surface.destroy(); // When the host view is removed
+```
+
+| Option | Behavior |
+| --- | --- |
+| `profiles` | The surface uses the selected appearance for all layers. Explicit finish values override the resolved values. The exported `glassParameters` lists each key, default and range. |
+| `active` | Defaults to true. Supply a boolean or a callback. A callback also listens to window focus and blur. |
+| `appearance`, `pixelRatio` | Defaults follow the browser. The comparison sets the appearance callback to return `"light"` or `"dark"` and fixes the scale to 2. The scale is capped at 3. Call `invalidate()` when changing an external input. |
+| `role` in a material | Choose `surface`, `button`, `menu`, `slider` or `switch`. A group uses the surface role. The host supplies button `pressed` state and thumb `lift` from 0 to 1. Set `refracts: false` to disable displacement. |
+
+The [parameter generator](profile-schema.mjs) checks the Rust catalog whenever the standalone app builds. Run `node ports/web/profile-schema.mjs --write` after editing the catalog. The [native comparison](../../site/scripts/test-profiles.mjs) exercises 2,592 shader inputs across nine profiles, including group edge rounding and inactive windows. Run it on Linux with the prepared renderer checkout. For the browser replay, build and serve the showcase on port 4321 and run the last command from the repository root.
+
+```sh
+node site/scripts/test-profiles.mjs --native
+npm --prefix site run test:calibration
+```
+
+#### Measure a saved profile
+
+The [workbench replay](../../evidence/web/calibration.json) measures the browser’s decoded pixels in Chromium on SwiftShader. For the light Regular contour chart at 2× it recorded interior and rim errors of 6.39 and 16.09 on WebGPU, and 6.38 and 16.07 on WebGL 2. The [Mac comparison](../../README.md#how-close-is-it-to-macos-liquid-glass) measured 6.37 and 16.02 for GPUI. Each pair compares one rendering with SwiftUI. These scores do not measure frame time.
+
+For a repeatable test with the original RGB bytes, run the command below from the repository root with the site dependencies, Playwright Chromium, Pillow and NumPy installed. Substitute a saved profile to check your own changes. The tool renders the same 24 frames on each backend, checks the existing thresholds and writes the settings and both sets of measurements to a new file. It refuses to overwrite recorded results.
+
+```sh
+python3 scripts/verify-web-glass.py --calibration evidence/web/profiles/regular.calibration --report regular-results.json
+```
+
+The optional [Regular profile](../../evidence/web/profiles/regular.calibration) adjusts the light halo and saturation, and the dark rim width, highlight and halo. The fit used the contour map and tonal steps. The shifted map was held out. These [WebGPU results](../../evidence/web/profiles/regular.json) use the same masks as the [defaults](../../evidence/web/glass/results.json).
+
+| Regular at 2× with standard contrast | Default interior | Edited interior | Default rim | Edited rim |
+| --- | ---: | ---: | ---: | ---: |
+| Light, shifted contours | 5.392 | 5.060 | 15.223 | 14.689 |
+| Dark, shifted contours | 5.352 | 5.344 | 11.883 | 11.827 |
+| Mean of all six Regular frames | 4.761 | 4.656 | 12.755 | 12.533 |
+
+Both scores improved on every standard-contrast Regular frame on both backends. On Clear, the dark tonal-step rim error rose from 8.000 to 8.156 on WebGPU. Keep this preset opt-in. Check your other materials and window states before applying it across an app.
+
+### Take the demos offline
+
+After installing the pinned site tools, build a fresh copy of the showcase. Choose an output directory that does not exist yet.
+
+```sh
+cd site
+npm run build
+npm run build:offline -- ../touch-demos
+npm run test:offline
+```
+
+Each HTML file includes the controls, styles, shaders and license. The eighteen standalone demos include Glass calibration (`calibration.html`), Waypoints (`waypoints.html`), Dispatch (`dispatch.html`), Daybreak (`daybreak.html`), Atlas (`atlas.html`), Quill (`quill.html`), Place Search (`search.html`), Settings (`web.html`), Place Library (`library.html`), Glass shapes, Almanac, Folder browser (`folders.html`), Music library (`table.html`), Writing Desk, Field Notes, Palette, the split notebook (`splits.html`) and the scrolling inspector (`scroll-bars.html`). A file previewer may block scripts. Open the file in a browser that permits local JavaScript. The [offline test](../../site/scripts/test-offline.mjs) runs with the network disabled at a 390-pixel viewport. Chromium simulates two declined WebGPU requests and checks WebGL 2. Firefox and WebKit use the opaque fallback. Device policies for local downloads can differ from these tests.
+
+### Browser support
+
+| Recorded engine | Tested behaviour |
+| --- | --- |
+| Chromium 160 | WebGPU and WebGL 2 on SwiftShader, opaque mode, shader integrity failure, WebGPU device replacement and recovery from WebGL context loss. |
+| Firefox 162 and WebKit 27.2 | Opaque controls with both GPU APIs disabled. Hardware acceleration on these engines remains unverified. |
+
+The [consumer test](../../site/scripts/test-web-consumer.mjs) builds twice in a fresh temporary directory and compares every output byte. It serves only the generated files under a nested path. On Chromium the test adds a newline to otherwise valid WGSL. Integrity checking rejects the response, the panel stays opaque and ArrowRight still changes 50% to 51%. The three forced opaque runs issue zero shader requests. [Recorded versions and results](../../evidence/web/consumer.json)
+
+### Renderer selection and recovery
+
+On secure pages, `mountSurface` requests the default WebGPU adapter and tries the compatibility level once if the first request returns null. When both return null or the browser has no WebGPU API, the host loads [WebGL 2](webgl.mjs) on demand. A rejected adapter request, shader integrity failure or failed WebGPU device setup leaves the controls opaque. Set `webgl: false` to disable the additional renderer. The lower-level `createGlassRenderer` uses WebGPU only.
+
+Both renderers use the same material bytes, clipping and layer order. WebGL 2 requires the exact shared shader. The builder checks its SHA-256 against [the generated GLSL](glass-glsl.mjs) and the browser checks the loaded source again before compiling. To change the optics, edit [glass.wgsl](../../shaders/glass.wgsl), install `naga-cli` 31.0.1 and run `python3 scripts/webgl-shader.py` from the repository root. Use `--check` to verify the generated file. Consumers need only the built files.
+
+Read `onState.backend` for the active renderer (`"WebGPU"`, `"WebGL 2"` or `null` while opaque or starting). `webgpuReason` records why the host tried WebGL 2. When the browser loses the WebGL context the host shows the opaque controls until the restore event. The host rebuilds the renderer from the current control values.
+
+### Diagnose an opaque surface
+
+Open the generated `check-gpu.html` on the affected device in the same way as the demo. It works offline and checks WebGPU only. “No adapter offered” can appear here while the demo renders glass through WebGL 2. The first rows report the address scheme, secure context and API availability. The check then requests an adapter and device, draws a green pixel into a WebGPU canvas, reads it back and compiles the embedded glass shader. A dash means the step was skipped. A successful check still leaves the app’s texture copies, layer composition and visible output to verify.
+
+Music library, Almanac, Settings and the standalone example display the reason below the renderer status. To show the same message in another app, pass a dedicated, initially hidden element such as `<small id="diagnostic" role="status" hidden></small>` to `mountSurface` as `diagnostic: document.getElementById("diagnostic")`. For a custom or translated message, read `reason` and `detail` in `onState`. A successful draw, a user-selected opaque surface and reduced transparency all have a null failure reason.
+
+| Reason | What to check |
+| --- | --- |
+| `insecure-context` | Use HTTPS or loopback on the device running the browser. A phone viewing a laptop’s plain HTTP LAN address is outside loopback. |
+| `missing-api` | The context is secure but the browser has no `navigator.gpu`. Check browser support and device policies. |
+| `no-adapter`, `adapter-request` | The API exists. Chrome can still decline to expose a compatible graphics adapter. Keep driver safety checks enabled. |
+| `canvas`, `device-request` | Use a separate output canvas and check device availability. |
+| `shader-load`, `pipeline` | Check the versioned shader response and digest, then the browser’s shader compilation messages. |
+| `draw`, `gpu-error`, `device-lost` | Check texture dimensions, the backdrop source and the device error in the console. |
+| `webgl-context`, `webgl-pipeline`, `webgl-draw` | Check WebGL 2 availability, shader compilation and texture limits. Use a fresh output canvas for each surface. |
+| `webgl-source` | Rebuild the generated GLSL and ship it with its matching WGSL. A custom WGSL shader needs a matching translation. |
+| `webgl-lost` | Continue using the opaque controls while the browser restores the context. |
+
+On Android, a downloaded HTML page may open under `content://`. Glassloom checks the browser’s actual secure-context flag. A secure page with the WebGPU API can still receive two null adapter responses. That happens before the glass shader runs.
+
+The [standalone checks](../../site/scripts/test-gpu-fallbacks.mjs) exercise an HTTP origin and simulated failures on a phone-sized Chromium viewport. For the [compatibility result](../../evidence/web/consumer.json), the test withholds the first adapter and passes the compatibility request to Chromium on SwiftShader. With both adapter responses withheld, the slider rendered through WebGL 2 and retained an edit across a simulated context loss. Hardware and mobile browsers still need device runs.
+
+## Lay out a glass control
+
+Try [Glass layout](../../site/src/pages/showcase/layout.astro) at `/showcase/layout/`. Load [layout.css](layout.css) from the versioned directory in the generated HTML. The [standalone example](example/index.html) uses the same styles as the field guide.
+
+```html
+<div class="gl-column">
+  <div class="gl-row" style="width:100%">
+    <span class="gl-text" data-truncate>Selected: Lake</span>
+    <span class="gl-spacer" style="min-inline-size:12px"></span>
+    <span>4 places</span>
+  </div>
+  <span class="gl-divider"></span>
+  <a href="#notes" id="field">Field notes</a>
+</div>
+```
+
+Rows and columns center their children across the short axis. Set `gap` to override the 8 CSS pixel spacing and `align-items: baseline` to align mixed text sizes in a row. Each spacer shares the remaining space. Give it a minimum inline size in a row or block size in a column. Set `dir="rtl"` to reverse inline flow. A divider stretches across the stack. Use `.gl-layers` to center children in one grid cell, with later children in front. Set `overflow: hidden` on a sized group when clipping should also limit pointer hits.
+
+`.gl-text` wraps by default. Add `data-truncate` to show an ellipsis on one line. Inside a `.gl-label`, give the decorative icon `aria-hidden="true"` and the title `class="gl-text"`. Set `data-style="title"` or `data-style="icon"` on the label to show one part. The icon-only style keeps the title available to assistive technology.
+
+Import [setLinkDestination](link.mjs) from the generated entry module. Call `setLinkDestination(anchor, null)` to remove the URL and expose a disabled link. Pass a trusted destination to restore native navigation. Web links open with Enter. In the SwiftUI recording with Keyboard Navigation enabled, Space activates the link. The example uses local fragments so navigation and Back work offline.
+
+## Fit controls and read geometry
+
+Open [Adaptive layout](../../site/src/pages/showcase/adaptive.astro) at `/showcase/adaptive/`. Give the container a bounded size. Each immediate child wraps one alternative. The first alternative that fits wins. The last can extend beyond the container when none fits.
+
+```html
+<div id="actions" style="width:100%;height:52px">
+  <div><button data-fit-focus="save">Save document</button></div>
+  <div><button data-fit-focus="save">Save</button></div>
+</div>
+```
+
+```js
+import {mountViewThatFits, mountGeometryReader} from "./glassloom/index.mjs";
+
+const slot = document.querySelector("#actions");
+const fit = mountViewThatFits(slot, {axis: "horizontal"});
+const reader = mountGeometryReader(slot, (geometry, parent) => {
+  const offset = geometry.relativeTo(parent);
+  console.log(offset.x, offset.y, geometry.local.width, geometry.scaleFactor);
+}, {relativeTo: slot.parentElement});
+```
+
+Use `horizontal`, `vertical` or the default `both`. Give the candidates intrinsic or fixed sizes on the tested axes. Keep the wrappers free of margins and padding. The wrappers keep the same DOM nodes mounted. Rejected branches are inert, clipped and invisible. An edit stays on its original control. For equivalent actions in other branches, repeat a `data-fit-focus` key to move focus on resize. The first enabled tab stop is the fallback. Bind shared values in the host if both editors must show the same text. Remount if replacing the set of alternatives.
+
+`readGeometry(node)` returns the current border box in viewport CSS pixels. `local` resets the origin to zero and `relativeTo` subtracts another snapshot’s origin. Read both in the same pass. These are axis-aligned visual bounds. The reader observes element sizes and scroll events, including nested scrolling. Call `reader.refresh()` after moving an element without resizing or scrolling, for example after a translation. Use `fit.refresh()` to resolve a change immediately and read `fit.selected`. Call both controllers’ `destroy()` methods on removal.
+
+Register each candidate’s glass layers with the shared surface. Pass `onChange: surface.invalidate` to the fit controller. Only the active alternative contributes to the shader. The [comparison](../../evidence/web/adaptive.json) checks eight sizes, 28 accepted clicks and a single physical pixel for the rule in both appearances at 1× and 2×. To repeat the pixel check, run the Web suite. The [grader](../../scripts/verify-adaptive.py) reads the SwiftUI images and hit log directly.
+
+## Group commands in a toolbar
+
+Try [Adaptive toolbar](../../site/src/pages/showcase/toolbar.astro) at `/showcase/toolbar/`. Use a named group of native buttons for each unit that should move together. The same `.gl-control-group` styles work outside a toolbar.
+
+```html
+<div id="tools" class="gl-toolbar" role="group" aria-label="Photo commands">
+  <strong data-toolbar-title>Places</strong>
+  <div class="gl-control-group" role="group" aria-label="Navigation" data-priority="1">
+    <button type="button" aria-label="Previous">←</button><button type="button" aria-label="Next">→</button>
+  </div>
+  <div class="gl-control-group" role="group" aria-label="Create" data-spacer="flexible">
+    <button type="button" aria-label="Add">+</button>
+  </div>
+  <button type="button" data-more aria-label="More" hidden>…</button>
+</div>
+```
+
+```js
+import {mountToolbar} from "./glassloom/index.mjs";
+
+const tools = document.querySelector("#tools");
+const toolbar = mountToolbar(tools, {titleWidth: 232, trailing: true, backLabel: "Back"});
+```
+
+Set the label of each icon button with `aria-label`. Attach action listeners to the original buttons. More calls those same buttons, skips disabled commands and uses the group’s name for a submenu. The menu uses a native modal dialog with one menu level visible at a time. Left and Right change levels, reversed under `dir="rtl"`. Escape returns to the parent or closes the menu. When a highlighted action returns inline during resize, it regains focus.
+
+Groups with a higher `data-priority` stay inline longer. At equal priority, the last group moves first. Put `data-spacer="16"` on a group for a fixed gap before it. Set `trailing: false` to divide spare space among flexible gaps. The leading and orphaned gaps drop out. The optional `metrics` object overrides sizes in CSS pixels. The defaults match the desktop toolbar with a diameter of 36 and an action gap of 9.
+
+Call `toolbar.refresh()` after changing direction, order or group membership. During a pointer drag call `toolbar.refresh({live: true})` immediately after each change of width. The default `liveRestoreMargin` is zero. Programmed resizes use a `restoreMargin` of 12 to avoid repeatedly collapsing and restoring near the threshold. Use `toolbar.destroy()` on removal. The [replay](../../evidence/web/toolbar.json) checks SwiftUI command visibility, Mac focus routes and mirrored clicks. It applies recorded widths to the DOM and does not time native window resizing.
+
+## Fit the default glass shape
+
+Use `defaultGlassLayer(button, () => ({strength: .5}))` in the surface’s `layers` array. It reads half the shorter side on every draw, requests continuous corners from the same shader as desktop and gives the solid control a CSS capsule. Destroying the surface restores the original inline radius. The callback can change bend, strength, saturation and lighting independently. Use `shapeLayer` for explicit radii.
+
+[Glass shapes](../../site/src/pages/showcase/shapes.astro) switches one lens between 128 × 64, 64 × 88 and 76 × 72 CSS pixels. In the [measurements](../../evidence/web/shapes.json), `iou` is silhouette intersection divided by union against the SwiftUI tile. For live glass, `interior` and `rim` are mean absolute RGB differences on a 0–255 scale. The `shift` and circular `control` runs move a blue and cream boundary through six positions. The `change` score measures error in the frame-to-frame response inside the lens. Both runs must return to the original pixels. Opaque mode measures the outline only.
+
+Choose **All nine** for the 520 × 352 board. Move the three boundaries together and watch the stationary bottom row. The `board` scores use the desktop verifier. The compact lens in the middle right should match its isolated crop. Expand **Rim and lighting** to vary `rim`, `highlight` and `halo` independently. At the center position, the `lighting` scores compare 50%, 100% and 150% of each default with SwiftUI. They report the mean rim error across all nine lenses and separately for the compact blue and cream sample. **Reset lighting** restores the three defaults and leaves glass strength and position alone.
+
+## Match CSS and glass corners
+
+Give a `.gl-shape-frame` a width and height. Inside it, use `.gl-shape` and set `data-shape` to `rectangle`, `rounded`, `uneven`, `circle`, `ellipse` or `capsule`. A circle fits the shorter dimension. For an inside stroke, set a CSS border and a transparent background. Set `--gl-radius` for rounded corners. Uneven corners use `--gl-top-leading`, `--gl-top-trailing`, `--gl-bottom-leading` and `--gl-bottom-trailing` and follow text direction.
+
+```js
+// Import shapeLayer and mountSurface from the versioned index.mjs.
+const panel = document.querySelector(".panel");
+const surface = mountSurface({
+  art, canvas, shader, paintBackdrop,
+  layers: [shapeLayer(panel, () => ({strength: 0.6, continuous: true}))],
+});
+panel.style.borderRadius = "1.5rem";
+surface.invalidate();
+```
+
+[shapeLayer](surface.mjs) reads the computed CSS radius on each draw, clamps it to half the shorter side and passes the finish to the shared renderer. It works with any element with a uniform circular radius specified as a length. The shader supports one radius per lens. Keep ellipses and uneven corners in CSS. An unsupported radius triggers the surface’s opaque fallback. Changes to the radius alone need `invalidate()`. The library and photo browser use this helper for their controls.
+
+The [2× replay](../../evidence/web/layout.json) checks stack masks, divider contrast, clipped hits, 21 shape clicks, text baselines, link routing and the accessible text of all three labels. Across both appearances and three engines, the lowest SwiftUI silhouette overlap was 99.7% for fills and 95.5% for inside borders. Chromium rounded some painted edges by half a CSS pixel. The two measured lines matched SwiftUI heights, with width differences up to 5.5 CSS pixels. These comparisons use system fonts and browser accessibility snapshots. Spoken labels and hardware WebGPU remain open.
+
+## Keep folders and edits together
+
+Try the [folder browser](../../site/src/pages/showcase/folders.astro) at `/showcase/folders/`. Give the tree an empty container with an accessible label. Include the versioned stylesheet and import `mountTree` and `mountForEach` from the generated entry module.
+
+```js
+const inbox = {id: "inbox", name: "Inbox", badge: 12};
+const saved = {id: "saved", name: "Saved"};
+const local = {id: "local", name: "Local", children: [inbox, saved]};
+const sections = [{id: "library", name: "Library", items: [local]}];
+const tree = mountTree(document.querySelector("#folders"), {
+  sections, expanded: ["local"], selection: "saved",
+  actions(item) {
+    return [{label: "Show details", run: () => showDetails(item.id)}];
+  },
+  onChange({selection}) { showFolder(selection); },
+});
+filter.addEventListener("input", () => tree.update(sections, {filter: filter.value}));
+```
+
+Use unique string IDs across the tree. An update validates the whole hierarchy before changing rows. Each section owns its keyed elements. Filtering shows matching paths and preserves the expansion set for when the filter clears. Closing a branch retains the bound selection and moves the active descendant to a visible ancestor. Removing the selected item selects the first visible row, falling back to the first remaining item if the filter hides everything. `tree.value` returns the selection, expanded IDs and visible IDs. A host update is silent. Call `destroy()` when removing the tree.
+
+Pass `actions(item, {touch})` to offer commands on a hold, right-click or Shift+F10. Each command has a label, a `run` callback and an optional `disabled` flag. The item is the original object supplied by the app. Opening the menu preserves selection. Touch commands are at least 44 CSS pixels tall. Tap one to run it or use the arrow keys and Enter. Escape closes the menu and restores focus. Updating the tree cancels a pending hold and closes the menu.
+
+For editable lists, `mountForEach(container, create, patch)` creates each element once and calls the optional patch function on every update. Use `list.update(items)` to reconcile the order, `list.get(id)` for the existing node and `list.destroy()` to remove the rows. Set draft values in `create` so a later patch does not overwrite an edit. In a `.gl-form`, a `.gl-field` contains a label and a value. A `.gl-group` lets multiple fields share a grid with their siblings. Use `--gl-group-inset` for per-child inline margins.
+
+The active row is the tree's single tab stop. Real focus follows the keyboard cursor across filtering and removal. The optional `branchLabel({id, name, count, expanded})` callback supplies a localized accessible name. The folder example includes the number of visible or hidden subfolders so the change is audible even when a reader skips the expansion state. A badge is appended to the name.
+
+## Browse thousands of items
+
+Try [Color collection](../../site/src/pages/showcase/collections.astro) at `/showcase/collections/`. Load the generated stylesheet and import `mountLazyPicker` from the versioned entry module. Start with an empty, labeled viewport with a bounded height.
+
+```html
+<div id="samples" aria-label="Samples" style="height: 320px"></div>
+```
+
+```js
+const items = Array.from({length: 5000}, (_, i) => ({id: String(i + 1)}));
+const viewport = document.querySelector("#samples");
+const picker = mountLazyPicker(viewport, {
+  items, cellWidth: 96, cellHeight: 44, lanes: "auto", gap: 8,
+  create: () => document.createElement("div"),
+  patch(node, item) { node.textContent = "Sample " + item.id; },
+});
+picker.select("2500", "center");
+picker.update(items.slice().reverse());
+```
+
+Give each item a unique nonempty string ID. Selection follows that ID through a reorder. The listbox keeps focus while the arrow keys, Page Up, Page Down, Home and End move the selection. Style `[aria-selected=true]` to distinguish it. Read `picker.selection` or pass `onChange(id)`. Call `picker.destroy()` when removing the view.
+
+For custom cells with interactive children, use `mountLazyCollection` directly. Its return value is also available as `picker.reader` on the picker. `reader.visibleRange` includes the first partially visible item and excludes the index at `end`. `reader.get(id)` returns a mounted node or `undefined`. Store drafts by ID in your application so they survive scrolling out of view. Use `reader.scrollTo(id, "nearest")` to reveal a cell without selecting it. Other anchors are `"start"`, `"center"` and `"end"`. A hidden viewport remembers the last request until it has space.
+
+When a parent hides the collection, the reader remembers the leading item and the offset within its track. It returns to that item after a resize or reorder. A `scrollTo` request made while hidden takes priority when the viewport returns. Use `reader.update(items, {preserveOffset: true})` to keep the absolute offset through a sort.
+
+Set `lanes: 1` and `cellWidth: "fill"` for a vertical stack. For a horizontal stack use `axis: "horizontal"` and `cellHeight: "fill"`. The scrolling dimension is fixed in CSS pixels. For small, fully mounted grids, set `--gl-columns: repeat(3, 1fr)` on `.gl-grid`. Its `.gl-grid-row` children share those tracks through CSS subgrid. Set `--gl-span: 2` on a cell to span two columns and use `--gl-row-gap` and `--gl-column-gap` on the grid to adjust spacing.
+
+### Edit a pane or column size without dragging
+
+Supply a labelled native number field to let people tap or type a size. Keep the field outside the resizable track so that it remains reachable when the track is narrow. The same field shows the size during a drag. Use the optional `gl-pane-size` class for a wrapping label and a larger touch target.
+
+```html
+<label class="gl-pane-size">List width (px)
+  <input id="list-width" type="number" inputmode="decimal" disabled>
+</label>
+```
+
+```js
+const split = mountSplitPanes(workspace, {
+  label: "List width", min: 90, secondMin: 160,
+  sizeInput: document.querySelector("#list-width"),
+  onResize: width => saveWidth(width)
+});
+```
+
+Use `sizeInput` on a split, an inspector or a table column. For navigation, use `sidebarSizeInput` and `contentSizeInput`. Give each divider its own input. The binding manages the field's limits, disabled state, step, required flag and value until teardown. It disables fields for unavailable dividers, including hidden columns, the last visible table column and compact inspectors.
+
+Press Enter on a divider to select its current size. Up and Down adjust the native field in single pixels. Type a fractional CSS pixel value and press Enter to apply it, or Escape to discard the uncommitted text. Both keys return focus to the divider. Leaving the field applies a valid edit. Blank, invalid or out-of-range entries cannot overwrite a saved width. Each accepted edit follows the divider's existing commit callback. In navigation the field excludes the one-pixel rule. The stored footprint includes it.
+
+For spoken feedback, keep the label stable and use a separate `aria-live="polite"` region for committed divider changes. Avoid repeating the number while the field itself has focus. See the [inspector example](../../site/src/pages/showcase/scroll-bars.astro) and [reader replay](../../evidence/web/inspector-access.json).
+
+### Pin controls and open an inspector
+
+In [Glass at the scroll edge](../../site/src/pages/showcase/scroll-bars.astro), bars sit over the viewport as siblings. Pass the bar elements as `startBar` and `endBar` when creating the collection. It measures them again after a resize so jumps land clear of the controls.
+
+```js
+const layers = [
+  scrollEdgeLayer(startBar, viewport, {edge: "start",
+    profile: () => ({style: "soft", strength: 0.5})}),
+  scrollEdgeLayer(endBar, viewport, {edge: "end"}),
+  shapeLayer(button), // Uses the button's uniform CSS border radius.
+];
+const surface = mountSurface({art, canvas, layers, scrollSource: viewport,
+  paintBackdrop, shader: loadShader});
+```
+
+Redraw the visible content in `paintBackdrop` using the art canvas's 2D context. Edge layers run before the glass controls. Set the same `axis` as the collection. Choose `"soft"` for a fade, `"hard"` for glass with a solid fallback, or `"hidden"` to skip the effect. Reduce Transparency suppresses both effects. Set `opaque: true` in the profile to explicitly paint a solid edge. Call `surface.invalidate()` after changing the profile and `surface.destroy()` on teardown.
+
+Use `.gl-inspector-layout` around the main content and a trailing `.gl-inspector` panel. Give the panel an ID and place a named divider and a Done button inside it. Call `mountInspector(layout, {opener, panel, divider, done, min: 164, width: 200, max: 280, contentMin: 160})`. Drag the divider or focus it and press the arrow keys to resize. By default the panel stacks below the content when both minimum widths no longer fit. Pass `replaceOnCompact: main` to let the inspector fill the region instead, where `main` is the main content element alongside the panel. Keep the Done button inside the panel. The hidden content stays mounted, preserving its form controls. Focus moves to `initialFocus` (Done by default) if the focused divider or main control disappears. Escape or Done restores the main content before returning focus to the opener. Widening the layout recovers the preferred width. Call the inspector's `destroy()` on teardown.
+
+A drag preview only changes the visible width. Use `onResize(width)` for persistent updates or for an app-localized live announcement. The [palette](../../site/src/pages/showcase/scroll-bars.astro) announces committed widths and keeps the status outside the collapsing region. If the parent moves or changes size along the resize axis, the shared divider discards that drag even if the release precedes the browser's next resize notification.
+
+Use `onChange` for live layout and `onResize(width)` for committed user edits. Read `inspector.preferred` to keep an unconstrained width. Restore it with `inspector.update(width)`. A valid update within the configured minimum and maximum ends a drag silently, including when it restores the same value. Invalid widths return `false`.
+
+The [collection comparison](../../evidence/web/collections.json) checks clipped tiles, grid spans, clicks and wheel reversal in light and dark appearances at 1× and 2×. The [edge comparison](../../evidence/web/scroll-bars.json) checks 31 states at 1× in each appearance, including right-to-left resizing. SwiftUI had Reduce Transparency enabled, so the native comparison covers row boundaries. The normal fades use the desktop checks. Run the Web suite to repeat both comparisons.
+
+## Choose calendar dates
+
+Try [Almanac](../../site/src/pages/showcase/almanac.astro) at `/showcase/almanac/`. Load the package’s `layout.css` and import the two mount functions from `index.mjs`. Give each calendar an empty host.
+
+```js
+const days = {min: "2024-01-24", max: "2024-03-15", today: "2024-02-12",
+  excluded: ["2024-02-14", "2024-02-28"], firstWeekday: 1};
+const arrival = mountDatePicker(document.querySelector("#arrival"), {
+  ...days, label: "Arrival", value: "2024-01-31",
+  onChange(date) { console.log(date); }
+});
+const sessions = mountMultiDatePicker(document.querySelector("#sessions"), {
+  ...days, label: "Sessions", anchor: "2024-02-06", value: ["2024-02-06", "2024-02-21"],
+  onChange(dates) { console.log(dates); }
+});
+```
+
+Supply Gregorian days as `YYYY-MM-DD` in years 1 through 9999. The host decides which day counts as today. The inclusive range and excluded days govern navigation. When narrowing a range, pass the values to keep in the same `update` call. An empty range disables the calendar. For multiple selection, supply an array or Set. Reading `value` returns a sorted copy, including offscreen dates.
+
+Tab visits one day per month grid. Arrows move by day or week. Home and End find the first and last available days of the month. Page Up and Page Down remember the preferred day across short months. Hold Shift to move by year. Return or Space commits. Read `cursor` for the focused day or call `reveal(date)` to focus an available day without selecting it. Pass `update(patch, {resetPage: true})` to return to the selection or multi-date anchor even if its value is unchanged. Call `destroy()` on unmount.
+
+On a touchscreen, tap anywhere in the day cell. With a coarse pointer and enough room the large grid uses 44 × 44 CSS pixel cells around 30-pixel date markers. Swipe horizontally to page through available months without committing a date. Swipes mirror in right-to-left layouts. Vertical movement and pinch zoom stay with the browser. Pass `swipe: false` to leave horizontal gestures to an enclosing view. A second contact, capture loss or a calendar update cancels a pending swipe.
+
+Set `size` to `"large"` (308 × 328 CSS pixels, up to 336 × 366 with a coarse pointer) or `"desktop"` (138 × 148 with a jump to today). Set `locale` for Intl formatting, `labels` for translated `previous`, `next` and `today` actions, `firstWeekday` from 0 (Sunday) to 6 and `dir: "rtl"` to mirror columns and horizontal keys. Pass `layers: [arrival.layer(profile), sessions.layer(profile)]` to `mountSurface` with a shared function such as `const profile = () => ({strength: 0.6})`. Each calendar draws one lens behind its buttons and keeps a solid face when the renderer is unavailable. Invalidate the surface after changing the profile.
+
+`mountToolbarTitleMenu(button, {label, items, value, onChange})` takes a list of unique `{id, label, disabled?}` entries and an enabled ID. Type to find an entry or navigate with arrows. Escape cancels. `mountHelpLink({opener, dialog, label, done})` uses a named button and a caller-owned dialog containing the dismissal button. Both support the popover's optional `boundary` and return focus to the opener. Allow space above and below it so the panel can flip near a viewport edge.
+
+The [browser replay](../../evidence/web/almanac.json) follows the 60 [desktop actions](../almanac.steps) and compares six selected day centres with recorded SwiftUI frames. This covers graphical Gregorian selection. Time fields, wheels, other calendar systems and system Help routing remain open.
+
+The [Orca replay](../../evidence/web/almanac-access.json) checks focus, date names and pressed states on Linux. Firefox and WebKitGTK matched all 16 speech intervals. In Chromium, Orca skipped February 29 after a month change and the second Next month button. AT-SPI exposed the correct focused controls. WebKitGTK announced the two dialog openers as combo boxes.
+
+## Edit a table
+
+Try the [music library](../../site/src/pages/showcase/table.astro) at `/showcase/table/`. Give the empty host a height and set `overflow-x: auto` if it can be narrower than the visible column minimums plus 37 CSS pixels. Load the package’s `layout.css` and import `mountTable` and `moveTableRows` from its `index.mjs`. The optional form gives touch and keyboard users a direct move command.
+
+```html
+<div id="music" style="height: 320px; overflow-x: auto"></div>
+<form id="move" class="gl-pane-size">
+  <label>Starting position <input name="position" type="number" inputmode="numeric" disabled></label>
+  <button type="submit" disabled>Move</button>
+</form>
+```
+
+```js
+let items = [
+  {id: "albums", label: "Albums", children: [
+    {id: "blue", label: "Blue Hour", tracks: 11},
+    {id: "echo", label: "Echo", tracks: 7},
+  ]},
+  {id: "dawn", label: "Dawn", tracks: 8},
+  {id: "wind", label: "Wind", tracks: 5},
+];
+const table = mountTable(document.querySelector("#music"), {
+  label: "Releases", items, expanded: ["albums"], multiple: true, reorderableColumns: true,
+  branchLabel: ({name, expanded}) => name + (expanded ? ", expanded" : ", collapsed"),
+  columns: [
+    {id: "label", label: "Title", width: 200, min: 100},
+    {id: "tracks", label: "Tracks", width: 100, min: 80, trailing: true},
+  ],
+  moveForm: document.querySelector("#move"),
+  onMoveRows(request) {
+    items = moveTableRows(items, request);
+    table.update(items);
+  },
+});
+```
+
+Use permanent nonempty string IDs, unique across the whole tree. Give each row a readable `label` or supply it through the first column. Columns read the property named by their ID unless you pass `value(item)`. Click a header to sort siblings, or call `table.update(items, {sort: {id: "tracks", descending: true}})`. Missing values stay last. Pass `{sort: null}` to restore the source order. Set `sortable: false` to omit a sort action. Use `min` and `max` to constrain pointer and keyboard resizing. `table.toggleColumn("tracks")` redistributes the width and keeps at least one column visible.
+
+`table.ids` returns every expanded ID in display order. `table.value` reports selection, cursor, expanded IDs, sort and fitted columns. Use `onChange(state)` for user changes. Shift extends a range and Control or Command toggles a row in multiple selection mode. A collapsed child remains selected. Replacing the data drops deleted IDs. `create(item)` builds a custom cell element and `patch(element, item)` updates it. A mounted cell keeps its element across moves. Store drafts in the app if they must survive scrolling out of view. The table mounts only rows that intersect the viewport.
+
+Enable `reorderableColumns` to drag headings with a mouse, pen or finger. A tap still sorts. Tab to a heading, or press F6 from the grid if the browser delivers it. Left and Right follow the display direction. Hold Alt with either arrow, Home or End to move the focused column. Escape returns to the rows or cancels a drag. The heading and divider are separate targets.
+
+For a custom command, call `table.moveColumn("tracks", 1)`. The final position counts visible columns from one. A hidden column keeps its slot. Invalid or unchanged moves return `false` without calling `onChange`. Save `table.value.columnOrder` for all keys, including hidden ones. Pass the saved array as `columnOrder` when mounting or call `table.restoreColumnOrder(keys)` later. Removed and repeated keys are ignored. New keys follow in declaration order. Pass an empty array to restore declaration order. `table.value.columns` still reports only visible columns and their fitted widths.
+
+The default `density: "auto"` uses 44-pixel rows, headers and disclosure buttons when any pointer is coarse, including on a hybrid laptop. Otherwise it uses 24-pixel rows. Call `table.setDensity("comfortable")`, `table.setDensity("compact")` or `table.setDensity("auto")` to change this without replacing the table. Keyboard paging and drop positions use the current height. The underlying collection’s `setCellSize(pixels)` changes the dimension along the scrolling axis. It keeps the leading row and fraction scrolled, giving priority to a focused editor.
+
+Touch a row and lift to select it. With row actions enabled, a half-second hold opens the menu without changing selection. A native context menu request can open it sooner. Touch actions have a minimum height of 44 CSS pixels. Moving off the row, scrolling, a second contact, capture loss or a data update cancels a pending tap. Ordinary touch movement remains available to the browser for panning and zooming. In comfortable spacing, a manual table with `onMove` shows a 44-pixel grip on rows with siblings when the last visible column is at least 84 pixels wide. Only this grip claims a touch drag. Moving an expanded folder keeps its children in order and preserves the selection. Lifting outside the grid, a second contact or Escape cancels the move and restores the original scroll position.
+
+The Music Library lets you hold a row to add it to your selection, remove it or select a range. With `multiple: true`, use `table.select(id, {toggle: true})` to toggle a row and set the anchor. Use `table.select(id, {extend: true})` to select the range from that anchor in the displayed order. Combine both options to add the range to the current selection. A plain `table.select(id)` selects one row. These calls send `onChange` and return true. An unknown ID, a row inside a collapsed branch or a destroyed table returns false without changing the selection.
+
+#### Move rows in manual order
+
+Select rows in one folder. Drag a selected row with the mouse, or use the grip with a pen or finger. The table keeps the source order even when you picked the rows in reverse. Each folder brings its entire subtree. Hold near an edge to scroll. Escape, keyboard navigation, a viewport shift detected on release or a resize cancels the drag and restores the scroll offset. The same rollback applies to the scroll thumb.
+
+- **Enter a position.** Pass a dedicated form with a labelled number input named `position` and a submit button as shown above. Press Enter on the grid or tap the field. Type the first position the selection should occupy and submit to move. Positions start at 1 within the parent. Three rows in a list of 13 can start anywhere from 1 to 11. Escape discards the draft. Leaving the field alone never submits it.
+- **Move one step.** Alt + Up or Down shifts a contiguous selection. Supply `actions(item, {touch})` returning `{label, disabled, run}` entries for a context menu. For a single row, use `table.adjacentMove(id, direction)` to check availability and `table.moveBy(id, direction)` to request a move, with −1 for up or 1 for down.
+- **Build custom controls.** Read `table.selectionPosition()` or `table.rowPosition(id)` for `{current, count, parent}`. The maximum starting position is `count`. A scattered selection has `current: null` until you group the rows by entering a position or dragging them. A sorted view, a hidden row, mixed parents or a selection of every sibling has no available range. Use `table.moveSelectionTo(position)` or `table.moveTo(id, position)`. These return true when a request was sent. The app decides whether to accept it.
+
+With `multiple: true`, `onMoveRows` enables group moves. It receives one `{rows, parent, before}` request with stable IDs in source order. A null parent means the root and a null anchor means the end. If you also supply `onMove`, it receives single moves as `{row, parent, before}` just as before. Apps that only need single moves can keep using `onMove` with `moveTableRow(items, request)`.
+
+Publish the new order with `table.update(items)` in the callback, or ignore the request to reject it. The helpers copy only the affected path and leave the original tree unchanged for a no-op, duplicate IDs in a request, missing IDs or a cross-folder move. Call `table.destroy()` when replacing the view to release the form and restore its original values.
+
+The [replay](../../evidence/web/table.json) uses the desktop step files and [table verifier](../../scripts/verify-table.py). It compares cell markers, selection, header dividers and scroll thumb bounds with SwiftUI, checks nine move callbacks, and compares the body immediately after five drops with a later frame. The [package test](../../site/scripts/test-table-consumer.mjs) checks a 10,000-row jump, editor focus, duplicate IDs, deletion, divider rollback and stable sorting. It also moves an expanded folder alongside a sibling, checks a rejected position and interrupts the custom scroll thumb. The visual comparisons cover single-row moves at two integer scales with a solid grid under a separate glass toolbar. Physical touch drags, column reordering, fractional scale and hardware WebGPU still need comparison.
+
+The grid keeps DOM focus while its active row changes. Each disclosure button exposes its expanded state. As in the folder browser, `branchLabel({id, name, expanded, count})` lets the host include a localized state or child count in the row name. The [Orca replay](../../evidence/web/table-access.json) compares generated speech with the selected row through disclosure, a jump to the last row and a return to the first. Chromium and Firefox also check the selected AT-SPI row at both ends. Orca can miss a name after a jump. In WebKitGTK it can defer the state until returning to the folder. The replay checks the native row and disclosure control before moving away.
+
+After moving Albums from first to last, press Enter on the grid to hear the position again. Orca read 1 before the move and 13 afterward in all three Linux browsers. Chromium also spoke “Albums moved to 13 of 13” on submission. Firefox and WebKitGTK read the row name on return to the grid. Chromium and Firefox exposed the range through AT-SPI. WebKitGTK exposed a focused text entry, so the test checks that text and verifies the limits separately in the page.
+
+## Resize two panes
+
+Try [Split workspace](../../site/src/pages/showcase/splits.astro) at `/showcase/splits/`. Import `mountSplitPanes` from the versioned module and load its stylesheet. Give a bounded container two children. The controller inserts a named, focusable separator between them. Nest another split in either child to build a workspace with more than two panes.
+
+```html
+<div id="workspace" style="height: 420px">
+  <nav>Library</nav>
+  <div id="detail"><div>Preview</div><div>Notes</div></div>
+</div>
+```
+
+```js
+const list = mountSplitPanes(document.querySelector("#workspace"), {
+  label: "Library width", min: 100, secondMin: 180, initial: 170,
+});
+const preview = mountSplitPanes(document.querySelector("#detail"), {
+  axis: "vertical", label: "Preview height", min: 100, secondMin: 60,
+});
+```
+
+Sizes are in CSS pixels and exclude the one-pixel rule. Arrow keys move it by `step` (8 by default). Left and Right follow the physical direction in a mirrored layout. Home and End select the limits. Escape cancels a drag. A parent smaller than both minima plus the divider clips the trailing pane.
+
+`list.value` follows the displayed width during a drag. `list.preferred` keeps the last accepted size through previews and temporary constraints. Store `null` to preserve equal shares as the window changes. Pass `onResize(size)` to save committed edits in the host. Restore with `list.update(size)` or return to equal shares with `list.update(null)`. Both are silent. Call `destroy()` on each split at teardown. Use `mountSplitView` for navigation with a collapsible sidebar.
+
+On touchscreens the split rule keeps its one-pixel width with a 44 × 44 CSS pixel grip in the middle. Drag across the rule to resize. A swipe along the rule leaves the page free to scroll. The split view, inspector and column headers share [divider handling](panes.mjs). A second finger, lost capture, window blur or a resize cancels the preview without calling `onResize`. During a touch drag, an arrow along the resize axis starts from the saved size. Home and End go straight to the limits. Lifting the finger cannot commit another resize. An app update also ends the gesture and takes precedence over any late release. See the [touch checks](../../evidence/web/touch.json).
+
+The [replay](../../evidence/web/splits.json) uses the same pointer steps and pixel grader as SwiftUI. It checks two scales in both appearances. The last two absolute changes use browser form fields. They do not measure an assistive API setting a value.
+
+Give each separator a descriptive label. The notebook writes the committed size to a polite status region in `onResize`, so a drag produces one update on release. In the [Orca replay](../../evidence/web/splits-access.json), Chromium and Firefox announced all four size changes. WebKitGTK exposed the updated value and both limits over AT-SPI. Orca repeated the orientation without the size.
+
+## Group tabs and arrange panes
+
+Try [Atlas](../../site/src/pages/showcase/atlas.astro) at `/showcase/atlas/`. Give each direct section a unique `data-gl-section` key, `role="tablist"` and an accessible name. Its direct buttons use `role="tab"`, unique IDs and `aria-controls` pointing to distinct tab panels. The optional direct child with `data-gl-accessory` stays mounted when the layout changes.
+
+```js
+const tabs = mountTabDock(dock, {selection: "route", onChange: saveTab});
+tabs.update({order: ["route", "notes"], hiddenSections: ["Forecast"], minimized: true});
+const layout = mountArrangement(chart, {
+  primary: {width: 300, height: 158}, secondary: {width: 160, height: 92},
+  gap: 12, fraction: .32, onChange: surface.invalidate,
+});
+```
+
+The dock keeps `tabs.selection` when a section is hidden. `tabs.value` gives the visible tab. An explicit choice replaces the remembered key. Ordering applies within each section. Unknown IDs are ignored and unlisted tabs keep their relative order. Use `order: []` to restore the original order. Arrow keys wrap across sections. The host controls minimization. Set `--gl-tab-height`, `--gl-tab-gap`, `--gl-header-height` and `--gl-accessory-height` on the dock to adjust spacing.
+
+For a bounded pair of children, `layout.frames` reports the two local rectangles and placement. When both splits fit, the longer axis wins. If neither fits, the secondary pane overlays the trailing or bottom edge. Set `dir="rtl"` to mirror the horizontal placement. Use `layout.update({overlay: true})` to force an overlay. Call `arrangementFrames({width, height}, options)` to query the layout before mounting. Destroy the dock and each arrangement when removing the view.
+
+The [Atlas comparison](../../evidence/web/atlas.json) uses desktop Glassloom recordings for tab positions, chart boundaries and the four placements. The [Orca run](../../evidence/web/atlas-access.json) checks generated speech for grouped navigation and the accessory in a separate session per browser.
+
+## Confirm changes and show progress
+
+The [controls module](controls.mjs) exports three helpers.
+
+- `mountConfirmation({opener, dialog, cancel, confirm, onClose})` uses a native modal dialog with two buttons. Tab and Shift+Tab cycle between the buttons. Escape cancels, and the result callback receives a boolean after focus returns to the opener. The optional `defaultReturn: true` sends Return to Confirm even when Cancel has focus. Use this only for a clearly documented, safe action.
+- `mountSecureField(input)` keeps a native password editor and prevents copy, cut and dragging out. The helper never reads the value. The host is responsible for secure transport, storage and autocomplete settings. Both mount helpers return a `destroy()` method.
+- `setIndicator(control, value)` updates a native progress or meter element. Wrap it in a `.gl-ring` to draw its normalized value as a ring. Keep an accessible name on the native control.
+
+The [folder replay](../../evidence/web/folders.json) checks 20 sidebar states, 12 narrow scrolling states, 15 form hits, 18 sheet states, 11 masked editing states and 12 levels of four indicators. The form markers matched SwiftUI bounds at 2× in both appearances. The browser checks measure selection ranges and control values. Screen reader speech, system clipboard contents, password managers and touch hardware remain unverified.
+
+## Draw artwork behind glass
+
+Try [Images and gradients](../../site/src/pages/showcase/drawing.astro) at `/showcase/drawing/`. The [drawing helpers](drawing.mjs) work on an app-owned canvas in `paintBackdrop`.
+
+```js
+const tint = tintBitmap(image, "#8946bd80");
+const rasterize = createGradient([[0, 0x2454ed], [.36, 0x17beb7, .85], [1, 0xff6040]]);
+const pixels = rasterize(160, 112, 2, {type: "radial", center: [.5, .5], outer: 76});
+ctx.putImageData(pixels, 0, 0);
+drawBitmap(ctx, tint, {x: 0, y: 0, width: 320, height: 224}, {mode: "fill", anchor: [.5, .5]});
+```
+
+The source scale in `original` mode is independent of the canvas scale. Other modes are `fit`, `fill` and `stretch`. The two anchor fractions allocate horizontal and vertical free space or overflow. Clipping defaults to on. Tinting retains the source alpha mask.
+
+Each gradient stop supplies a position, an sRGB integer and optional opacity. Reuse the ramp across sizes and shapes. Linear gradients use normalized `from` and `to` points. Radial gradients take a normalized center and logical `inner` and `outer` radii. Angular gradients use clockwise `start` and `sweep` degrees in unit coordinates. Rasterization returns straight-alpha ImageData. Composite it on an opaque backdrop before handing the result to the shader.
+
+The [drawing replay](../../evidence/web/drawing.json) checks the desktop coastal bitmap and gradient fixtures. Across three engines, crop edges were within 0.5 CSS pixels and the worst image tile mean absolute channel error was 0.888 on a 0–255 scale. Chromium used SwiftShader for the lens. Firefox and WebKit used an opaque substitute, so their face and rim errors measure the visible fallback difference. Wide gamut and hardware rendering remain open.
+
+## Tune a standard material
+
+Try [Background materials](../../site/src/pages/showcase/materials.astro) at `/showcase/materials/`. Place a `.gl-material` element with a uniform corner radius over the canvas and use `.gl-material-secondary` for secondary ink. Import `materialLayer`, `shapeLayer`, `loadShader` and `mountSurface` from the generated entry module.
+
+```js
+const light = {blurScale: 1.1, tintScale: .95};
+const night = {brightness: 8, saturation: 1.2};
+const surface = mountSurface({
+  art, canvas, shader: loadShader, paintBackdrop,
+  layers: [
+    materialLayer(panel, "regular", dark => dark ? night : light),
+    shapeLayer(button, () => ({strength: .55, continuous: true})),
+  ],
+});
+light.blurScale = 1.25;
+surface.invalidate();
+```
+
+The exported `thicknesses` are `ultraThin`, `thin`, `regular`, `thick` and `ultraThick`. The shader samples the layers in order. A button can refract the material below it. Its strength is independent of the material profile. Set `blurScale`, `tintScale` and `saturation` from 0 to 2 and `brightness` from −64 to 64. The defaults are 1, 1, 1.3 and 0. For direct draws, pass `standard: {thickness: "thin", blurScale: 1.5}` with the rectangle and radius.
+
+Reduce Transparency, forced colors and GPU loss select the opaque treatment. Increased contrast uses neutral ink, a black or white tint and at least 84% tint opacity on live materials. The [recording](../../evidence/web/material.json) compares all 30 solid samples to SwiftUI. The Mac reference had Reduce Transparency enabled. The live patch comparisons use Glassloom on Linux at the same scale. Browser preference emulation and software rendering leave native vibrancy, system transitions and physical GPUs open.
+
+## Anchor a panel and edit a color
+
+Open the [tint studio](../../site/src/pages/showcase/palette.astro) at `/showcase/palette/`. Use `mountPopover({opener, dialog, initial, boundary, edge, fallbackFocus, onClose})` with a button and a labeled native dialog. The optional boundary limits placement inside the viewport. The default edge is `bottom`. Pass `top`, `leading`, `trailing` or a callback returning an edge. If space runs out the panel flips sides, then tries the other axis. For a very small viewport it fits inside the available area and scrolls. Open and dismiss with `open()` and `dismiss()`. The optional `onClose` receives the dismissal reason. Supply a fallback focus target if the opener can disappear.
+
+```js
+const picker = mountColorPicker({
+  opener: editButton, label: "Tint", edge: "top", value: [34, 126, 146, 255],
+  onChange: bytes => preview(bytes),
+  onCommit: bytes => save(bytes),
+});
+```
+
+Each array holds red, green, blue and opacity as integer bytes. `picker.value` returns a copy of the saved color. Pass `supportsOpacity: false` for RGB only. Escape, Cancel, an outside click or loss of the opener rolls back a live preview. The outside click is consumed. `picker.setValue(bytes)` replaces the saved color and closes an open dialog. It ends any slider preview silently, so an old color cannot reach `onChange` or `onCommit` during focus return. Use `destroy()` on either controller when removing the view.
+
+The [40-state replay](../../evidence/web/palette.json) measures content rectangles, focus, sliders, commit counts and pixels over black and white. The browser uses an in-page dialog. Native color panels, arrow rendering, animation and wide-gamut color still need comparison.
+
+## Route commands and customize tools
+
+[Field Notes](../../site/src/pages/showcase/notebook.astro) uses one action for the menu, button and shortcut. Include `commands.css` and supply an empty bar inside the app. Use the versioned directory for all imports.
+
+```js
+import {mountCommands, placeCommandGroup} from "./index.mjs";
+
+const root = document.querySelector("#editor-app");
+const pin = root.querySelector("#pin");
+let pinned = false;
+const groups = placeCommandGroup([{id:"notes",items:[]}], "notes", "after", {
+  id: "actions",
+  items: [{
+    id: "pin", label: "Pin Note", shortcut: "Ctrl+Shift+P",
+    run() {
+      pinned = !pinned;
+      pin.setAttribute("aria-pressed", String(pinned));
+    },
+  }],
+});
+const commands = mountCommands(root, {
+  bar: root.querySelector("#bar"), menus: [{label:"Notebook",groups}],
+});
+pin.onclick = () => commands.invoke("pin");
+```
+
+Use `before`, `after` or `replace` with the ID of an existing group. Command IDs and keyboard equivalents must be unique across the mounted set. Shortcuts use Ctrl, Meta, Alt and Shift in that order, followed by an uppercase key. On Apple devices Ctrl becomes Meta unless you supply an explicit `apple` shortcut. Keep a visible alternative for shortcuts the browser reserves.
+
+Pass `context` to return the active target. Each command can define `enabled(target)` and `run(target)`. The menu saves this target while it holds focus and rechecks availability before acting. The optional `element` on the target receives focus on dismissal. For `textEditingCommands()`, also supply `model` and `editor` from the editing example below. The group owns its clipboard. Use one group per application. Call `commands.destroy()` when unmounting.
+
+[Lightbox](../../site/src/lightbox.ts) adds a browser-local Capture menu with `mountMenuExtra`. Its `setPanel(true)` switches the same trigger to a popover. `importFromDevices(provider)` reads optional photo, scan and sketch callbacks from the current source. The sample supplies local images without requesting hardware access. `toolbarDefault(item, {leading, trailing})` accepts two slot elements. Call `place("trailing")`, `place("hidden")`, `place("replace", otherButton)` or `place("leading")` to rearrange the actual control.
+
+## Swipe a row and resize a sheet
+
+Use `presentation.css` with a `.gl-swipe` wrapper and a full-width button. Provide the same action by keyboard. [Dispatch](../../site/src/dispatch.ts) moves focus to the next surviving message after archiving.
+
+```js
+import {mountSwipeActions, mountPresentation} from "./index.mjs";
+
+const dialog = document.querySelector("dialog.gl-sheet");
+const grip = dialog.querySelector("#grip");
+const sheet = mountPresentation(dialog, {
+  grip, initial: grip, scroller: dialog.querySelector("#stops"),
+  closeButton: dialog.querySelector("#close"), detents: [176,350,456],
+});
+const row = document.querySelector(".gl-swipe");
+const button = row.querySelector("button");
+const swipe = mountSwipeActions(row, {
+  button, activate: () => sheet.open(button),
+  leading: [{label:"Pin", color:"#176458", fullSwipe:true,
+    run:() => row.toggleAttribute("data-pinned")}],
+});
+```
+
+Choose an accessible name for the grip. Heights use CSS pixels and clamp to the visual viewport. Up and Down step through the stops. Page Up and Page Down move the scroll content. The wheel changes height at a scroll boundary. Escape during a drag restores the committed height. Use a second dialog with class `gl-cover`, a focus target and a close button to open a nested viewport cover. Dismissing it returns focus to its opener.
+
+Leading and trailing follow the row's direction. The first action on an edge can opt into full swipe. Tune `actionWidth` (88 pixels) and `fullThreshold` (0.65 of the row width). Dragging an open row shut cannot invoke the opposite action. A vertical gesture leaves scrolling to the browser. Losing capture or adding another contact cancels the drag. Call `destroy()` on the controls when removing them.
+
+## Review a share request
+
+[Postcard](../../site/src/pages/showcase/postcard.astro) uses `share.css` and an empty native dialog. Pass `mountShareLink(button, {dialog, item, onResult})` a function that returns either `{text}` or `{url}` with optional title, image and icon. The image takes precedence over the icon. Neither is sent. The browser receives the displayed text or HTTP(S) URL and optional title only when the user chooses a destination. Copy writes the exact value.
+
+`onResult` receives Cancelled, Copied, Failed or HandedOff. A handoff means the browser accepted the request. It cannot confirm delivery to a recipient. Clipboard and Web Share support depend on the browser, permissions, secure context and user activation. The [browser replay](../../evidence/web/postcard.json) exercises these branches through local adapters without publishing anything.
+
+## Open a window or keep its controls in the page
+
+[Writing Desk](../../site/src/studio.ts) shares saved titles and glass strength across documents. Each open editor owns its selection and undo history. Supply a host for inline scenes, a focus target for dismissal and optional trusted CSS for the blank popup document.
+
+```js
+import {createWindowGroup, showAlert} from "./glassloom/index.mjs";
+
+const scenes = createWindowGroup(host, {
+  returnFocus: openTools, detached: () => useWindows.checked,
+});
+const tools = {
+  title: "Tools",
+  mount({element, close, signal}) {
+    const done = element.ownerDocument.createElement("button");
+    done.textContent = "Done";
+    done.addEventListener("click", close, {signal});
+    element.append(done);
+    return {focus: () => done.focus()};
+  },
+};
+scenes.bindVisibility(openTools, "tools", tools);
+reset.onclick = () => showAlert(scenes, "reset", {
+  title: "Reset settings", message: "Remove saved settings?",
+  accept: "Reset", destructive: true,
+  onResult(accepted) { if (accepted) clearSettings(); },
+});
+```
+
+Call `scenes.show(key, spec)` from a user action. Reusing the key raises the existing scene. The browser decides whether to grant focus, create a tab or open a separate window. When blocked or when `detached` returns false, the same controls mount in the host. Keep button equivalents for browser-reserved shortcuts. A destructive prompt ignores Enter until the user focuses an action.
+
+Use `hide(key)`, `toggle(key, spec)` and `isOpen(key)` to control visibility. The binding follows title-bar close as well. Each mount can return a `destroy` callback. Closing aborts its signal before disposal. Call `scenes.destroy()` when removing the host. Disposal never accepts an alert.
+
+## Launch a document library
+
+Load `documents.css` from the same versioned directory as `index.mjs`. Give the launcher an empty element inside `.gl-documents > .gl-doc-board`. The library and launcher can also run without a GPU. [Folio](../../site/src/pages/showcase/folio.astro) connects the controls marked with `data-gl-lens` to the same glass surface as [Quill](../../site/src/pages/showcase/quill.astro).
+
+```js
+import {createDocumentLibrary, mountDocumentLaunchView} from "./index.mjs";
+
+const library = createDocumentLibrary();
+const launcher = mountDocumentLaunchView(document.querySelector("#launcher"), {
+  library,
+  templates: [{name: "Plan.txt", text: "Route, timing and supplies"}],
+});
+```
+
+Choose **Import** and **Choose from device** to read UTF-8 text or Markdown files up to 64 KiB each. The library checks every file before adding any to the Inbox. A duplicate name, unsupported extension, decoding failure or cancellation leaves the entire batch out. Names compare in NFC and lowercase within each folder. From another file picker, pass its `files` to `await library.importFiles(files, {signal})`.
+
+**Export** makes an in-memory copy on the Shelf. Rename keeps the extension. Move transfers a saved file from the Shelf to the Archive. Forget removes only a recent entry. Use **Download** in the file list to keep the original bytes on disk. The library never changes the files you picked. The app clipboard copies decoded text. Call `launcher.destroy()` to close the dialog and detach the controls.
+
+The [Folio replay](../../evidence/web/folio.json) compares file names with the [macOS recording](../../evidence/interaction/folio/mac/disk.tsv) after each step. Four downloads per run check the bytes after file operations. A separate upload includes a UTF-8 signature, CRLF, an emoji and literal HTML. The test checks that the text stays inert and the bytes survive removing the recent entry.
+
+## Edit several drafts
+
+Place a native `<textarea id="notes" aria-label="Notes"></textarea>` inside a `div.gl-text-editor`. The text area handles keyboard and touch input. An aria-hidden layer paints the styled runs using the same fixed-width grid.
+
+Set `dir="auto"` on the text area to choose a writing direction independently for each paragraph. Use `dir="rtl"` or `dir="ltr"` to set one direction for the entire field. The formatting layer follows changes to this attribute without remounting the editor. The document’s alignment setting controls where the lines sit within the field.
+
+```js
+import {createDocumentGroup, mountTextEditor} from "./index.mjs";
+
+const drafts = createDocumentGroup();
+const note = drafts.open("first", "Blue ink");
+const editor = mountTextEditor(document.querySelector("#notes"), note);
+editor.run(doc => {
+  doc.select(0, 4);
+  doc.format("bold");
+  doc.save();
+});
+editor.setDocument(drafts.open("second", "New draft"));
+editor.setDocument(drafts.open("first"));
+```
+
+For one document, use `createTextDocument(text, {historyLimit: 80})`. Line endings normalize to LF. Selections use UTF-16 offsets with an exclusive end, like a text area. Use `editor.run` to update the model and restore focus. Commands include `format` (bold, italic, underline or plain), document-wide `align`, literal `find` and `replaceAll`, `undo`, `redo`, `save` and `reset`. Pass `{onChange: doc => …}` as the third argument to `mountTextEditor` to update controls on selection or text changes. Call `editor.destroy()` when removing the editor.
+
+Switching keys keeps separate selections and undo histories. Calling `editor.setDocument(next)` during composition discards the uncommitted preview. The new draft accepts edits immediately even if the browser delays `compositionend`. Let the input method commit before switching if the current draft should keep that text. `drafts.close(key)` returns false on unsaved changes. After confirming with the user, pass `{discard: true}` to close and restore the last save. Reopening a closed document starts a fresh history. Quill's Save lasts until reload. Download exports plain text. Cut and Paste buttons use app-local text, while the browser handles native clipboard shortcuts.
+
+The text editor and Search watch the visual viewport while focused. If the browser reports a keyboard covering the active line, the editor scrolls inside the field first, then a containing scroll panel or the page if necessary. Keep space to scroll around fields near the bottom of a fixed panel. The active end of a backward selection is its start. Browser zoom and keyboard overlay settings stay under the user’s and app’s control. Call `destroy()` on unmount to remove listeners and cancel pending work.
+
+The [Quill replay](../../evidence/web/quill.json) checks the [desktop edits](../../evidence/interaction/quill/mac/edits.tsv) in both appearances. Page movement, dragging and soft wraps depend on browser font metrics. The draft comparison checks focused text and explicit selection against [Writing Desk](../../evidence/interaction/studio/linux/x11/1/observations.json). Chromium exercises composition and undo. In a 390-pixel viewport, a double tap selects Blue. The test applies bold, swipes inside the editor, waits for scrolling to settle and checks that the styled layer and the native field stay aligned through undo. Emulated taps and composition leave physical selection handles, real candidate windows, mixed writing directions and assistive range geometry open.
+
+## Animate a scene and refresh its image
+
+[Daybreak](../../site/src/daybreak.ts) at `/showcase/daybreak/` shares one elapsed time between a numeric keyframe track and a sequence of labels. The scene draws its moving mesh under the shared glass surface. A separate glass surface holds the playback controls so moving the sun does not repaint the buttons.
+
+```js
+const track = createKeyframes([112, 158], [
+  {to: [352, 80], duration: 600},
+  {to: [592, 158], duration: 600},
+]);
+const labels = createPhases([
+  {value: "First light", duration: 450},
+  {value: "High noon", duration: 450},
+  {value: "Afterglow", duration: 300},
+]);
+const clock = createTimeline({
+  duration: track.duration, interval: 50,
+  render({elapsed}) {
+    sun = track.sample(elapsed);
+    badge.textContent = labels.sample(elapsed).value;
+    surface.invalidate();
+  },
+});
+clock.seek(0);
+clock.play();
+```
+
+Durations are milliseconds. Omit `interval` for display cadence. A late tick samples current time. Call `pause()`, `seek(ms)` or `play()` to control playback and `destroy()` on removal. System Reduce Motion or `setReduced(true)` finishes automatic playback and still allows explicit seeks. Sample the return track from zero after `track.retarget(clock.elapsed, {to: [112, 158], duration: 600})`. Supported curves are `smooth`, `linear` and `hold`.
+
+`createMeshGradient(columns, rows, colors)` returns a function taking pixel width, pixel height and row-major normalized coordinate pairs. Pass each color as `0xRRGGBB` or `[0xRRGGBB, opacity]`. The outer vertices must follow the unit square and each cell must remain convex. The result is an `ImageData` with premultiplied perceptual interpolation and straight-alpha output.
+
+```js
+const images = createAsyncImage(({image, phase}) => {
+  currentImage = image;
+  status.textContent = phase;
+  surface.invalidate();
+});
+const refresh = () => images.refresh("coast", async signal => {
+  const response = await fetch("/coast.png", {signal});
+  if (!response.ok) throw new Error("Image request failed");
+  return response.blob();
+});
+const pull = mountRefreshable(viewport, {
+  refresh, enabled: () => images.state.phase !== "loading",
+  progress: fraction => { bar.style.width = 100 * fraction + "%"; },
+});
+refreshButton.addEventListener("click", refresh);
+```
+
+`refresh` declines concurrent work. `load` replaces an active request. Both accept an image URL, blob or producer receiving an abort signal. The last decoded image and its key survive cancellation and failure. Keep cross-origin assets readable by canvas. Call `cancel()` to interrupt loading and `destroy()` on both controllers at teardown.
+
+Attach the gesture to a bounded region and provide a keyboard-accessible Refresh button. The default pull threshold is 64 CSS pixels. A downward drag must start at the top. Retreat below the threshold, move sideways, add another contact or cancel capture to abandon the gesture. Mark additional interactive regions with `data-no-pull`. The [browser replay](../../evidence/web/daybreak.json) uses simulated contacts. Physical touchscreens and trackpad momentum remain open.
+
+## Draw paths and test their contents
+
+[Paths and nested corners](../../site/src/pages/showcase/paths.astro) at `/showcase/paths/` uses native `Path2D` contours in a fixed drawing coordinate system. Set the canvas CSS dimensions independently of its backing pixels.
+
+```js
+const parent = createContainerShape({x: 0, y: 0, width: 160, height: 128}, 38);
+const child = {x: 8, y: 8, width: 144, height: 112};
+const scene = mountCanvas(canvas, {width: 160, height: 128, draw(layer) {
+  layer.fill(parent.concentric(child), "#1fcc80", {id: "tile"});
+}});
+canvas.onclick = e => select(scene.hitTest(e.clientX, e.clientY));
+```
+
+`relative` makes circular corners. `concentric` uses a continuous curve. Both subtract the smallest edge gap, clamp to the child size and return a path. Supply the nearest enclosing shape for nested geometry. Set `rule: "evenodd"` for alternating holes. Fills with an ID are tested in reverse paint order with their original transform and clip. Strokes are visual only. Use `clipped(path, paint)` and `translated(x, y, paint)` to limit changes to one group. Provide accessible HTML actions for interactive regions.
+
+Call `redraw()` when content changes and `destroy()` when removing the canvas. The default draws at device scale up to 3×. For fine strokes, `minRasterScale: 2` or `4` allocates a separate raster before downsampling. The [SwiftUI comparison](../../evidence/web/paths.json) uses 4× internally for a 560 × 360 CSS pixel drawing, about 12.3 MiB of extra RGBA storage.
+
+## Draw a surface
+
+For direct WebGPU integration, place an output canvas between the backdrop and the HTML controls. Keep the controls on an opaque background until the first draw succeeds. Supply an origin-clean, opaque canvas or ImageBitmap. The renderer cannot sample arbitrary elements behind a page.
+
+```js
+import {createGlassRenderer} from "./ports/web/glass.mjs";
+import shader from "./shaders/glass.wgsl?raw"; // Vite
+
+const fallback = () => { output.hidden = true; };
+let renderer;
+try {
+  renderer = await createGlassRenderer(output, shader, fallback);
+  if (renderer) {
+    renderer.draw(backdrop, {
+      x: 24, y: 32, width: 248, height: 76, radius: 38,
+      scale: backdrop.width / backdrop.clientWidth,
+      strength: 0.5, dark: false, contrast: false
+    });
+    output.hidden = false;
+  } else fallback();
+} catch {
+  fallback();
+}
+// On unmount, call renderer?.destroy().
+```
+
+Use the same CSS dimensions for both canvases. Positions and lengths are in CSS pixels relative to the source. Strength runs from Clear at 0 through Regular at 0.5 to Frosted at 1. Each lens supports circular or continuous corners, bend, brightness, rim, highlight, halo and saturation. The renderer builds up to four smaller texture levels on the GPU and reuses them until the backdrop dimensions change. Draw again after changing the source, size or material.
+
+The [example host](../../site/src/web-scene.ts) coalesces changes into animation frames. It preserves native controls and switches to an opaque panel on device loss, forced colors or reduced transparency. When an active device fails, the renderer releases its resources and calls the error handler with `"device-lost"` as the second argument. The host attempts one replacement per page. A second loss or failed setup leaves the form opaque.
+
+The [Chromium recovery check](../../site/scripts/test-web.mjs) destroys the first SwiftShader device and holds the replacement while a keyboard edit changes the volume. The edit and focus survive the next draw. The next six idle animation frames submit no GPU work. After the second loss, the same slider accepts another edit on the opaque panel. This exercises explicit device destruction. Physical adapter resets and driver failures remain open.
+
+## Layer glass over scrolling content
+
+Try [Glass in motion](../../site/src/pages/showcase/layers.astro) at `/showcase/layers/`. Scroll inside the mountain scene, select Stripes and swap the order. Only the front group should bend the symbols below it. Change the gap to separate the circular members. The [demo host](../../site/src/layers.ts) redraws the backdrop at the visible scroll position.
+
+Pass an array to `draw` in back-to-front order. An empty array copies the backdrop. For example, to draw a pair behind a continuous panel, use two entries in the same call.
+
+```js
+const scale = backdrop.width / backdrop.clientWidth;
+renderer.draw(backdrop, [
+  {x: 32, y: 32, width: 96, height: 44, scale,
+   group: {members: 2, spacing: 32, shadow: 1}, foreground: symbols},
+  {x: 104, y: 48, width: 160, height: 72, scale,
+   radius: 22, continuous: true, clip: {x: 0, y: 0, width: 240, height: 144}}
+]);
+```
+
+Supply `symbols` as a transparent, origin-clean canvas or ImageBitmap. It fills the first layer's bounds. Paint only the artwork that later layers should refract. Use HTML for accessible actions and an opaque fallback. A clip limits writes to the given rectangle in canvas-relative CSS pixels. The lens can still sample outside that rectangle.
+
+To share a backdrop, submit the controls together. Both renderers track every write since the last snapshot, including foreground art. Before a later lens can sample one of those writes, the renderer refreshes the changed rectangles. A clip limits the output only. A fractional keyline can extend beyond the layout bounds by half a device pixel plus 0.55 CSS pixels.
+
+In the [Chromium replay](https://github.com/cloakyard/glassloom/actions/runs/50294920437/job/155134117563), four separate 96 × 50 controls at 1× share a single backdrop. Clear needs one WebGPU copy and one render pass, or one WebGL 2 copy with no mipmap generation. Regular uses three downsampling passes and one glass pass on WebGPU, or one mipmap generation on WebGL 2. These counts exclude external image uploads. They measure commands on SwiftShader. Device timings need a hardware run.
+
+A stack can also change filtering depth as it draws. WebGPU builds each level just before its first reader, refreshes changed regions through its last reader and then stops updating it. WebGL 2 regenerates from the base only to the depth of the current batch. Each frame starts with a fresh base image.
+
+For five overlapping controls with only the middle one Frosted and the others Clear, Chromium 160 on SwiftShader submitted nine WebGPU render passes, down from 25. WebGL 2 generated mipmaps once, down from five times. Both still copied five times. A Regular → Clear → Frosted → Clear → Regular stack used 21 WebGPU passes and three WebGL generations. The [previous renderer](https://github.com/cloakyard/glassloom/tree/8353a523428e544a99e9b8ce9f803472b67d5600/ports/web) used 25 and five respectively. These are command counts. Device timing remains open.
+
+The [pixel check](../../site/scripts/capture-web-glass.mjs) submits the same layers separately, taking a fresh full snapshot each time. Both renderers match that reference byte for byte for Clear, Regular, overlapping foregrounds, clipped minification and a return to Clear after deeper blur. To repeat the checks from the repository root with Playwright installed, run `python3 scripts/verify-web-glass.py --capture` and repeat with `--webgl`.
+
+WebGPU and WebGL 2 retain the 28 packed material values per draw slot. The [browser check](../../site/scripts/capture-web-glass.mjs) draws four live surfaces, changes the backdrop, repaints the foreground in place, moves one lens, changes one strength and reverses the order. Each renderer uploaded 448 material bytes on first draw, zero for each artwork update, 112 for each single control change and 448 on reversal. These counts exclude image uploads. Mutable canvases still refresh on every draw.
+
+The [four-layer sweep](../../evidence/web/filtering.csv) covers every ordering of Clear, Regular and Frosted, including repeats. On Chromium 160.0.8195.19 with SwiftShader, 67 of 81 stacks used fewer WebGPU passes (1,544 → 1,196 total) and 64 used fewer WebGL 2 mipmap builds (320 → 216 total). The rest used the same number. Each case still copied four times and matched the ordered reference byte for byte. The CSV lists strengths in paint order, with `8353a523` as the baseline and `bf286ec3` as the new renderer.
+
+To check all 81 orderings and their command counts, run the longer sweep separately.
+
+```sh
+mkdir -p target/stack-gpu target/stack-gl
+node site/scripts/capture-web-glass.mjs target/stack-gpu --batches
+node site/scripts/capture-web-glass.mjs target/stack-gl --batches --webgl
+```
+
+A group uses the short side as its circle diameter and distributes the centers evenly along the long side. Set `vertical: true` for a column. Geometry determines the gap. The `spacing` value controls how far the join extends. Optional `shadow`, `filter`, `falloff` and `diffusion` use the desktop range of 0 to 1 and default to 0. A continuous rectangle and a circular group are separate shapes.
+
+For DOM layout pass `layers: [{target, material}, …]` to `mountSurface` in place of the single target and material. Each material function receives the target's bounding rectangle and device scale. Supply `scrollSource` to invalidate on native scrolling. The host batches updates and observes the original targets for size changes. Reverse the array and call `invalidate()` to swap the paint order. Keep the fallback's CSS stacking order in sync.
+
+## Navigate Settings
+
+[The picker](picker.mjs) uses one tab stop. Its owner provides the selected index, updates disabled indices and accepts selection changes. Arrows preview, Space commits and Escape cancels. The host keeps a disabled selection visible. A finger must lift on the same enabled option. A second contact, Escape, lost capture, resizing or a change in availability during a press cancels the tap. Mouse and pen drags can slide between options. On coarse pointers, reserve at least 44 × 44 CSS pixels per option and allow `touch-action: pan-y pinch-zoom` so the page can still scroll and zoom. [Preferences](preferences.mjs) coordinates the switch, number input, sound picker and volume range. Tab can leave the form.
+
+For a native horizontal `<input type="range">`, import `mountTouchSlider` from the package and call `const slider = mountTouchSlider(input)`. Set `{inset: 8}` as the second argument to specify the distance in CSS pixels from the track edge to the center of the thumb at each limit. Eight is the default. The browser applies the range step. Horizontal movement previews with `input` and lifting commits a changed value with one `change`. A range key during a drag adjusts the displayed value and ends touch tracking. Pressing End when the preview has already reached the upper limit still commits that change once. Use `slider.cancel()` to roll back a preview or `slider.destroy()` on teardown. A second finger, lost capture, Escape, blur or a resize cancels a finger gesture. A pen tip can drag the thumb and take over from a finger. A finger landing on that same slider during a pen stroke leaves the pen in control. Pressing the barrel button during the stroke cancels the preview. The unfinished finger edit rolls back first. A late finger release leaves the pen value intact. Ordinary mouse and keyboard input stays native, including each browser’s arrow keys in right-to-left layouts.
+
+Use `slider.setValue(number)` when the host supplies a new value during an edit. The native range enforces its limits and step. The call ends touch and pen tracking without sending `input` or `change`, even if the new number matches the preview. A later release cannot replace that value. Calls after teardown have no effect.
+
+The [touch replay](../../evidence/web/touch.json) checks switching from touch to keyboard and mouse, rollback and scrolling. Touch-opened menus use larger rows even when the browser sends a mouse click after the tap.
+
+The [42-step recording](../../evidence/web/preferences.json) compares values and availability with [macOS AX](../../evidence/interaction/preferences-availability/mac/observations.json). Three desktop shortcuts focus the corresponding browser controls directly. Four window-wrap steps first check that Tab exits the form, then the test focuses the opposite endpoint. Browser focus at page load is outside the form. The test also changes the switch, repeat count and volume. Chromium used WebGPU. Firefox and WebKit exercised the forced opaque fallback. The replay checks DOM state and role queries. It does not measure speech or physical input.
+
+## Search a collection
+
+Try [Place search](../../site/src/pages/showcase/search.astro) at `/showcase/search/`. The field and the suggestion list share one surface with a standard material and a refracting lens. Supply the markup so prompts, scope names, empty messages and recovery actions can use your app’s language.
+
+```html
+<section id="places">
+  <input type="text" role="combobox" inputmode="search" autocomplete="off" aria-label="Find places">
+  <div data-scopes role="radiogroup" aria-label="Scope" hidden>
+    <label><input type="radio" name="places-scope" checked>All</label>
+    <label><input type="radio" name="places-scope">Water</label>
+  </div>
+  <div id="places-list" role="listbox" aria-label="Suggestions" class="gl-suggestions" hidden></div>
+  <p role="status"></p>
+  <div data-unavailable class="gl-unavailable" hidden>
+    <h3>No results for “<bdi data-query></bdi>”</h3>
+    <button type="button" data-clear>Clear search</button>
+  </div>
+</section>
+```
+
+```js
+import {mountSearch} from "./glassloom/index.mjs";
+
+const root = document.querySelector("#places");
+const places = [{id: "1", name: "Lake", water: true}, {id: "2", name: "Larch", water: false}];
+const search = mountSearch(root, {
+  matches(query, scope) {
+    const term = query.toLowerCase();
+    return places.filter(place => (!scope || place.water) && place.name.toLowerCase().includes(term));
+  },
+  onChange({results}) {
+    root.querySelector("[role=status]").textContent = results.length + " matches";
+  },
+  onSubmit({item, query}) { console.log(item?.id, query); },
+});
+```
+
+Give each instance its own list ID and radio group name. Only the text input and listbox are required. The synchronous provider returns all matching records in order. A nonempty query offers at most eight completions. `onHighlight(item)` provides a preview and receives `null` when selection clears. Enter sends the typed query or the highlighted record to `onSubmit` once. Tab to the radio group and use the arrow keys to change scope. Browsers can reserve Control + Page Up and Page Down for changing tabs.
+
+Call `search.refresh()` when records change. This invalidates the old options, including activations queued before a replacement. `search.clear()` and any `data-clear` button keep the current scope and return focus to the editor. Use `search.destroy()` before removing the view. Marked text stays in the browser editor while the result view retains the last committed query.
+
+The [browser replay](../../evidence/web/search.json) compares query, scope, result count and presentation across 19 states with SwiftUI and Linux. SwiftUI recorded two submit notifications on completion. Glassloom sends one. The 43 toolbar states check editing, selection through resize, scrolling and activation against Linux X11. Six toolbar menu and traversal steps are outside this standalone control. DOM clicks test handler behavior. A separate touch replay taps the Water label and Lagoon at 390 CSS pixels and 2×. Clearing and restoring from an empty search preserves Water. This uses emulated touch with opaque surfaces. A physical touchscreen and an on-screen keyboard still need testing.
+
+The [Pinyin replay](../../evidence/web/search-ime.json) uses real candidate windows in Firefox and Chromium.
+
+## Navigate the library
+
+[Place Library](library.mjs) keeps the selected option separate from the target of an open row menu. Select Larch, then hold or right-click Lagoon. The review alert names Lagoon. Cancelling restores list focus with Larch selected. The removal dialog opens with its title focused. Return leaves it open until the user focuses or clicks a button. Removing the selected place clears the detail. Down then selects the first remaining result.
+
+The [browser replay](../../site/scripts/test-library.mjs) compares 13 navigation states with [SwiftUI](../../evidence/interaction/library/results.json) and 16 action states with [SwiftUI](../../evidence/interaction/library-actions/results.json) and [Windows](../../evidence/interaction/library-actions/windows/light/results.json). It checks selection, visible counts, navigation availability, dialog labels and list focus after dismissal. A second browser tab stands in for a second desktop window. Search uses the browser field directly, leaving Find and zoom shortcuts available. Shift+F10 follows Windows and Linux. The recorded Mac outline kept focus without opening that menu.
+
+The [results](../../evidence/web/library.json) cover light at 1.5× and dark at 2×. The replay checks logical states. Narrow screens stack the panes. At 375 px, touch emulation checks Next, Previous, a hold on Pine while Lagoon is selected, cancellation of the removal prompt and edits in Settings. Chromium delivers the hold through its touchscreen protocol. Firefox and WebKit use Pointer Events for the hold. A cancelled strength drag restores 50%. A tap sets 100% and reopening Settings checks the value, preview switch and label size. At 320 px with text enlarged to 32 px, accepting the review and removing Lagoon produces one review and one removal. The menu follows its anchor through scrolling, including a delayed scroll event after a tap in Firefox. Opening the menu focuses the first command. On Linux Firefox fires a second context menu event on that command. Handling it inside the menu keeps Enter available for the review alert.
+
+## Share Library Settings across tabs
+
+Open **Settings** with the button or use Control+comma or Command+comma with focus in the Library if the browser passes the shortcut through. Edit Profile, hide the previews, change the label size and drag Glass strength. The toolbar uses the same surface host as the other Web examples. Done and Escape close the dialog and restore focus. When a label size is being previewed, the first Escape cancels the preview.
+
+The [controller](library-settings.mjs) takes a Library root and an optional channel name and change listener. Use the [showcase markup](../../site/src/pages/showcase/library.astro) for the labelled dialog and segmented picker. The standalone package exports the controller.
+
+```js
+const settings = mountLibrarySettings(root, {
+  channelName: "places:settings:v1",
+  onChange(value) {
+    strength = value.strength / 100;
+    surface.invalidate();
+  },
+});
+// Call settings.destroy() when removing the Library.
+```
+
+The glass responds locally as the thumb moves. Other tabs receive the strength only on commit. If a newer strength arrives during a pen or touch drag, that edit wins. For Profile, other tabs see the committed text after composition. Cancelling an input method edit restores any profile received in the meantime.
+
+A named BroadcastChannel exchanges edits with open tabs in the same origin and storage partition. Each field tracks its own version. New tabs ask for the latest values. The profile, preview visibility, label size and strength stay in memory. Queries, selection and removals are local to each tab. Omit the channel name for an independent view. When messaging is unavailable the local controls still work. Other scripts on the same origin can join the channel. Keep sensitive data out of it.
+
+The replay compares the profile and summary at [13 SwiftUI checkpoints](../../evidence/interaction/library-settings/results.json). Each browser tab owns one modal dialog. SwiftUI opens a separate Settings window. The test counts each open dialog alongside its tab and checks focus, keyboard routing, live edits and a second tab receiving updates in both directions. The browser keeps its own Find and zoom shortcuts.
+
+## Navigate a journal in one, two or three columns
+
+Try [Waypoints](../../site/src/pages/showcase/waypoints.astro) at `/showcase/waypoints/`. Load the package stylesheet and give the view a bounded width and height. Use two direct children for sidebar and detail, or insert a content list between them. The [controller](navigation-columns.mjs) leaves children mounted so their selections and drafts survive collapse.
+
+```html
+<div id="journals">
+  <nav data-gl-column="sidebar"><button data-gl-show="content">Coast</button></nav>
+  <section data-gl-column="content"><button data-gl-show="detail">Low tide</button></section>
+  <section data-gl-column="detail">
+    <button data-gl-show="content">Back</button>
+    <textarea data-gl-initial aria-label="Field note"></textarea>
+  </section>
+</div>
+```
+
+```js
+const view = mountNavigationColumns(document.querySelector("#journals"), {
+  sidebarWidth: 182, contentWidth: 240, preferred: "sidebar",
+  sidebarMin: 160, contentMin: 212, detailMin: 240,
+  sidebarLabel: "Resize journals", contentLabel: "Resize pages",
+  onChange(state, resize) {
+    save(state);
+    // Optional status element with role="status" and aria-live="polite".
+    if (resize) {
+      const label = resize.column === "sidebar" ? "Journals" : "Pages";
+      const status = document.querySelector("#pane-size");
+      if (status) status.textContent = label + " width " + resize.paneWidth + " pixels";
+    }
+  }
+});
+```
+
+Keep the selection in your app. Update it in a button handler before the delegated navigation action runs. Use `view.show("sidebar")`, `view.show("content")` or `view.show("detail")` for external shortcuts. Provide a way back from each compact destination. Move `data-gl-focus-target` to the selected row when your selection changes. This target takes priority over the last focused control. Missing, hidden or disabled targets fall back to the last usable control, a visible `data-gl-initial` target or the pane itself. The preferred pair shows sidebar and content when navigating back to the sidebar and content and detail otherwise.
+
+Read `view.columns` for visible destinations and `view.value` for committed widths, preferred destination and visibility. Restore a snapshot or part of it silently with `view.update(...)`. Visibility accepts `"all"`, `"doubleColumn"` or `"detailOnly"`. Each stored width includes the one-pixel divider. The separator’s accessible minimum, maximum and current value refer to the pane alone. For example, a saved sidebar width of 182 gives the pane 181 CSS pixels.
+
+On a committed resize, the optional second argument to `onChange` identifies the `column` and its `paneWidth` excluding the rule. Navigation calls `onChange` without that argument. Drag previews, cancelled drags, keys blocked at a limit and host updates do not invoke the resize callback. Temporary limits and interrupted drags leave saved widths alone. A new host update ends a drag, including when it matches the preview. The direction follows the element's `dir`. Use `view.destroy()` to remove dividers and restore the original panel attributes.
+
+The [example storage helper](../../site/src/pane-preferences.ts) saves only dimension fields and a format version. On HTTP or HTTPS, select **Remember widths** in Waypoints or **Remember inspector width** in Scroll bars to keep later edits. Clear the checkbox to remove those preferences. Split workspace saves both axes when you choose **Remember sizes**. **Forget sizes** removes the snapshot without resizing the current panes. Downloaded files keep sizes in the page. Storage failures leave the controls usable.
+
+To repeat the [reload checks](../../evidence/web/pane-persistence.json), serve the built site on loopback. From `site`, run `SITE_URL=http://127.0.0.1:4321 node scripts/test-pane-persistence.mjs`. The test opens a second tab to check stale writes and exercises invalid, newer and full storage.
+
+The [Waypoints replay](../../evidence/web/waypoints-access.json) checks the measured pane against the separator’s numeric range and the status message. When a destination changes on the same keypress as focus, a reader may reuse its previous landmark name. Give each region a stable name such as Pages or Note. Use a heading inside it for the selected journal or page.
+
+## Keep navigation state across tabs and history
+
+[Photo navigation](../../site/src/pages/showcase/navigation.astro) at `/showcase/navigation/` uses three independent [controllers](navigation.mjs). The tab strip, path buttons, sidebar and disclosure button use the same glass surface and shader. The HTML remains interactive in opaque mode. Mount each controller only once on a stable group of controls.
+
+```js
+const tabs = mountTabs(root.querySelector('[role="tablist"]'), changed);
+const stack = mountNavigationStack(root.querySelector("#stack"), changed);
+const split = mountSplitView(root.querySelector("#split"), {compactBelow: 520, onChange: changed});
+
+function changed() {
+  const photos = {tab: tabs.value, stack: stack.value, split: split.value};
+  history.pushState({...history.state, photos}, "");
+  surface.invalidate();
+}
+```
+
+The application decides whether to use browser history. The example saves the initial entry with `replaceState` and reads the current entry on reload and `popstate`. Call each controller's `update(value)` to restore its own snapshot without firing another change callback. Call `destroy()` before replacing the controls. The example keeps destinations in session history. It does not support sharing a URL to a photo or restoring a path across browser profiles.
+
+- **Tabs** use buttons with stable IDs and `role="tab"`. Each `aria-controls` points to a different labelled tab panel. Arrow keys follow the writing direction and orientation. Home and End select the first or last enabled tab. Selecting the active tab leaves history untouched.
+- **Stack** pages use unique `data-route` values. The first page is the root. Buttons with `data-destination` push a route. Back pops one route, Home saves the path and clears it, and Restore replaces the path. The snapshot contains `path` and `saved` arrays. Add `tabindex="-1"` on pages that can receive focus when there is no enabled destination or Back button.
+- **Split view** buttons in `data-sidebar` pair each `data-folder` with a `data-detail` of the same name. The `data-toggle-sidebar` button reports the current visibility through `aria-expanded`. The snapshot stores `folder` and the wide layout's `collapsed` preference. Below the width threshold in CSS pixels, choosing a folder hides the sidebar. Widening the container restores the previous wide layout.
+
+The [replay](../../evidence/web/navigation.json) checks the [17 desktop states and 12 changes](../../evidence/interaction/navigation/results.json) plus 13 keyboard states in each appearance. The 176-pixel sidebar allocation shifts the centered heading by 88 CSS pixels. SwiftUI keeps focus on Back as it becomes disabled. The Web example moves focus to Open album, then View photo when the album reopens. The replay also checks browser Back and Forward, reload, right-to-left traversal, compact selection and enlarged text. These are behavior and geometry comparisons. Animation and optical parity remain open.
+
+## Check Linux input and announcements
+
+The [toolbar replay](../../evidence/web/toolbar-access.json) follows Share from its group into More, opens Organize, skips the disabled Copy command and activates Share. Widening the toolbar restores focus to Share. The opener uses `aria-controls` to identify its dialog. Without the link, WebKitGTK crashed after returning to More with Orca active. WebKitGTK can announce More as a combo box. In Chromium, Orca sometimes omits the first name after changing menu levels. The report preserves missing utterances and checks all three transitions directly through AT-SPI.
+
+The [search replay](../../evidence/web/search-access.json) uses a private display and reader for each browser. Chromium and Firefox produced the expected speech in 19 checked intervals each. WebKitGTK produced 15, including the empty result, the restored count and the scope on return to the field. Four radio focus and selection checks use AT-SPI directly. Orca did not consistently speak the WebKitGTK radios themselves or the accepted name. The generated speech can repeat a count when the editor regains focus.
+
+The [folder replay](../../evidence/web/folder-access.json) runs 19 actions per browser in Orca sticky focus mode. Chromium and Firefox announce the expanded or collapsed state. WebKitGTK speaks the updated count of visible or hidden subfolders. It can call Reset view a combo box. In all three browsers, focus returned to the opener on cancellation and confirmation. AT-SPI returned eight mask characters for eight sample letters. The sample did not appear in generated speech. This check covers one synthetic input on a private bus.
+
+The [Orca replay](../../evidence/web/access.json) checks 15 shared actions per browser, from finding Pine to removing the last matching place. Chromium 159 and Firefox 162 use a field fill to avoid single-letter browse commands, then Down and Shift+F10. WebKitGTK 27.2 uses only the keyboard. Tab reaches search, Insert+A twice enables sticky focus mode, P filters the list and Down selects Pine. Tab passes New library tab and reaches Place actions. Space opens the menu for review and Return reopens it for removal. MiniBrowser can intercept Shift+F10.
+
+The GTK page crashed when Orca focused the menu button containing an inline SVG. Using a text ellipsis with the same accessible name and popup semantics allowed both keyboard activations to finish. Orca still calls the GTK button a combo box. The test checks its name and both subsequent menu actions.
+
+Enter opens the review alert, Escape restores list focus and Control+comma opens Settings. Browser zoom reached 200% in Chromium and Firefox and 207% in WebKitGTK. Reset restored the viewport, focus and selection. The replay then opens the removal dialog, tabs through Cancel to Remove and confirms. The test rejects the previous review prompt in the removal dialog and checks that the empty list announces “No matches” without offering row commands. Each dialog uses a fresh copy of the confirmation template so its accessible role and prompt describe the current action.
+
+These runs use opaque controls on Xvfb. They measure generated speech text. Audible playback, latency and pronunciation remain untested.
+
+The [Fcitx 5 replay](../../evidence/web/ime.json) uses the Linux toolbar's Pinyin configuration. Typing `la` finds three places. While composing `zhongguo`, the candidate window appears and the three results stay visible. Committing `中国` clears the list. Escape discards a second composition without removing the committed text. Firefox undid the commit to `la` immediately. Chromium's first undo left the text unchanged and the next returned to `l`. Both queries show three rows. Redo restored `la中国` in both engines. The page leaves undo grouping to the browser.
+
+## Reproduce
+
+Use the site's pinned Node tools and Playwright browsers. Run these commands from the repository root with NumPy and Pillow available.
+
+```sh
+python3 scripts/verify-web-glass.py
+python3 scripts/verify-web-glass.py --capture
+python3 scripts/verify-web-glass.py --webgl
+python3 scripts/verify-web-glass.py --webgl --capture
+python3 scripts/verify-web-motion.py
+python3 scripts/verify-web-motion.py --capture
+cd site
+npm run test:web-consumer
+npm run verify
+npm run preview -- --host 127.0.0.1 --port 4321
+```
+
+In a second terminal inside `site`, run `SITE_URL=http://127.0.0.1:4321 npm run test:web -- --webgpu`. Omit `--webgpu` to force the opaque fallback on all three engines. The isolated Chromium run uses software rendering and repeats the overlap check with both WebGPU adapters withheld. The published page uses normal feature detection. To refresh evidence after a deliberate review, add `--write` to the capture, consumer and WebGPU test commands.
+
+To repeat the Linux input runs from `site`, serve the built page on loopback and install headed Playwright browsers, Xvfb, xdotool, xprop and dbus-run-session. The speech checks need Orca and AT-SPI in English. The folder, toolbar, split, table, calendar and search checks also need Python with PyGObject and AT-SPI. The last two commands need `fcitx5-remote`, Fcitx 5 with XIM, Classic UI and Pinyin, the GTK XIM module and Python with PyGObject and AT-SPI. Set `ATSPI_PYTHON` if needed. Each run creates a private display, session bus and home directory. Override the headed executables with `GLASS_CHROMIUM` or `GLASS_WEBKIT` if needed. Add `--write` to refresh the corresponding record.
+
+```sh
+SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs
+SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --folders
+SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --toolbar
+SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --atlas
+SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --inspector
+SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --splits
+SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --waypoints
+SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --table
+SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --almanac
+SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --search
+SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --ime
+SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --ime --search
+```
+
+## What the measurements show
+
+The [24 browser crops](../../evidence/web/glass/results.json) cover two appearances, standard and increased contrast, three backdrops, and Clear and Regular at 2×. The grader locates the native capsule independently and excludes the foreground label from the interior mask. It measures the outer two points separately. The largest mean absolute RGB difference from SwiftUI was 5.402/255 inside the lens and 16.202/255 at the rim.
+
+The 12 standard frames stayed below the 4/255 Metal interior limit. For increased contrast, only the corrected Metal tonal steps are archived. Dark Regular differed from those older Metal steps by 7.600/255 and from SwiftUI by 0.985/255. The [later WGSL contrast fit](../../docs/research.md#linux-desktop-contrast) targets SwiftUI. The report keeps the Metal mismatch visible. The [motion archive](../../evidence/web/motion/results.json) compares every visible SwiftUI step at 2×. Of 512 requested steps over text and photography in light and dark, the native recording presented 506. The browser rendered all 65 positions in both directions and returned to identical pixels. The largest mean absolute RGB differences were 7.543/255 on the face and 9.365/255 at the rim. The current face was closer to SwiftUI than a one-step delay in all four runs. The comparison measures pixels at registered positions. It cannot measure presentation latency.
+
+For overlap the replay checks three photos, three offsets, both appearances and both shadow settings. It renders each toolbar alone and in both orders. The lowest correlation with the SwiftUI change in paint order was 0.835. Separately, twelve four-layer draws at four device scales matched full redraws byte for byte. The [browser test](../../site/scripts/test-layers.mjs) checks scrolling, swapping twice, resize, fallback and the recorded comparison.
+
+SwiftShader is a software adapter. Physical GPU performance and recovery, arbitrary group shapes, physical touch, VoiceOver, Narrator and Rust/Wasm integration remain open.

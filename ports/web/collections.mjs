@@ -1,0 +1,526 @@
+import {rowMenu, rowTouch} from "./row-input.mjs";
+
+// A renderer owns the element children of one container. Keys survive
+// reordering. Keep user-edited fields on the node, not in the mount callback.
+function validate(items, seen = new Set()) {
+  for (const {id} of items) {
+    if (typeof id !== "string" || !id || seen.has(id)) throw new TypeError("Expected unique, nonempty string ids");
+    seen.add(id);
+  }
+}
+
+export function mountForEach(root, create, patch = () => {}) {
+  const nodes = new Map();
+  function update(items) {
+    validate(items);
+    const keep = new Set(items.map(item => item.id));
+    const active = root.getRootNode().activeElement;
+    const restore = active && root.contains(active);
+    for (const [id, node] of nodes) {
+      if (keep.has(id)) continue;
+      node.remove();
+      nodes.delete(id);
+    }
+    let next = root.firstElementChild;
+    for (const item of items) {
+      let node = nodes.get(item.id);
+      if (!node) {
+        node = create(item);
+        nodes.set(item.id, node);
+      }
+      patch(node, item);
+      if (node !== next) {
+        if (root.moveBefore && root.isConnected && node.parentNode === root) root.moveBefore(node, next);
+        else root.insertBefore(node, next);
+      }
+      next = node.nextElementSibling;
+    }
+    if (restore && root.contains(active) && root.getRootNode().activeElement !== active) {
+      active.focus({preventScroll: true});
+    }
+  }
+  return {update, get: id => nodes.get(id), destroy: () => update([])};
+}
+
+// A single native scroll axis and fixed cell dimensions keep jumps independent
+// of the number of offscreen rows. Map keys only when the source changes.
+export function mountLazyCollection(root, {items, create, patch = () => {}, axis = "vertical",
+  cellWidth, cellHeight, gap = 8, lanes = 1, startBar, endBar, paddingStart = 0, paddingEnd = 0, onRangeChange = () => {}}) {
+  const horizontal = axis === "horizontal";
+  let size = horizontal ? cellWidth : cellHeight;
+  const cross = horizontal ? cellHeight : cellWidth;
+  const valid = n => Number.isFinite(n) && n > 0;
+  if ((!horizontal && axis !== "vertical") || !valid(size) || !(valid(cross) || (cross === "fill" && lanes === 1))
+      || ![gap, paddingStart, paddingEnd].every(n => Number.isFinite(n) && n >= 0) || (lanes !== "auto" && !(Number.isSafeInteger(lanes) && lanes > 0))) {
+    throw new RangeError("Invalid collection axis, cell dimensions, spacing or lane count");
+  }
+  if (root.childElementCount || typeof create !== "function") throw new TypeError("Expected an empty viewport and a cell factory");
+  let stride = size + gap;
+  const content = root.ownerDocument.createElement("div");
+  const events = new AbortController();
+  let data = [], byId = new Map(), range = {start: 0, end: 0, lanes: 1};
+  let pending, extent = 0, inset = 0;
+  const cells = mountForEach(content, row => create(row.item, row.index), (node, row) => {
+    const {item, index} = row;
+    const track = inset + Math.floor(index / range.lanes) * stride;
+    const lane = range.lanes === 1 ? 0 : index % range.lanes * (cross + gap);
+    node.style.insetInlineStart = (horizontal ? track : lane) + "px";
+    node.style.top = (horizontal ? lane : track) + "px";
+    node.dataset.glIndex = index;
+    patch(node, item, index);
+  });
+  const length = () => horizontal ? root.clientWidth : root.clientHeight;
+  const offset = () => horizontal ? Math.abs(root.scrollLeft) : Math.max(0, root.scrollTop);
+  // Hiding an ancestor can reset the browser's scroll offset before
+  // ResizeObserver runs. Remember the last visible track, including the
+  // fraction scrolled within it, even when the mounted rows did not change.
+  let lastOffset = 0, suspended;
+  function leading() {
+    if (suspended) return {...suspended};
+    const visible = root.clientWidth && root.clientHeight;
+    const pos = (visible ? offset() : lastOffset) - paddingStart;
+    const track = Math.max(0, Math.floor(pos / stride));
+    return {id: data[track * range.lanes]?.id, inset: pos - track * stride};
+  }
+
+  function scroll(value) {
+    if (horizontal) root.scrollLeft = root.matches(":dir(rtl)") ? -value : value;
+    else root.scrollTop = value;
+    return offset();
+  }
+
+  function render(changed = false, origin) {
+    if (events.signal.aborted) return;
+    const lengthPx = length();
+    const breadth = horizontal ? root.clientHeight : root.clientWidth;
+    const visible = lengthPx > 0 && breadth > 0;
+    if (!visible) {
+      suspended = origin ?? suspended ?? leading();
+    } else if (suspended) {
+      // An explicit scrollTo issued while hidden still wins below.
+      origin ??= suspended;
+      suspended = undefined;
+    }
+    const tracks = lanes === "auto" ? Math.max(1, Math.floor((breadth + gap) / (cross + gap))) : lanes;
+    if (tracks !== range.lanes && !origin) origin = leading();
+    // The inset travels with the content. Cells behind the pinned bars
+    // remain painted, but scroll targets align inside the unobstructed area.
+    const dimension = horizontal ? "offsetWidth" : "offsetHeight";
+    const startInset = Math.min(lengthPx, startBar?.[dimension] ?? 0);
+    const endInset = Math.min(lengthPx - startInset, endBar?.[dimension] ?? 0);
+    const available = lengthPx - startInset - endInset;
+    changed ||= inset !== startInset + paddingStart;
+    inset = startInset + paddingStart;
+    const total = inset + paddingEnd + Math.max(0, Math.ceil(data.length / tracks) * stride - gap) + endInset;
+    if (extent !== total) {
+      extent = total;
+      content.style[horizontal ? "width" : "height"] = total + "px";
+    }
+    const limit = Math.max(0, total - lengthPx);
+    let pos = Math.min(limit, offset());
+    if (visible && origin?.preserveOffset && !pending) {
+      pos = scroll(Math.min(limit, lastOffset));
+    } else if (available && breadth && (pending || origin)) {
+      const request = pending || origin;
+      pending = undefined;
+      const index = byId.get(request.id);
+      if (index !== undefined) {
+        const start = paddingStart + Math.floor(index / tracks) * stride;
+        const end = start + size - available;
+        // Nearest leaves a fully visible item (or an oversized item covering
+        // the entire viewport) where it is.
+        const nearest = Math.max(Math.min(start, end), Math.min(Math.max(start, end), pos));
+        const target = request.anchor === "nearest" ? nearest
+          : request.anchor === "center" ? (start + end) / 2
+          : request.anchor === "end" ? end : start + (request.inset ?? 0);
+        pos = scroll(Math.max(0, Math.min(limit, target)));
+      }
+    }
+    // Half-open intersections exclude a cell whose trailing edge touches
+    // the viewport and include even a sliver of the last track.
+    if (visible) lastOffset = pos;
+    const start = visible ? Math.min(data.length, Math.max(0, Math.floor((pos - inset + gap) / stride)) * tracks) : 0;
+    const end = visible ? Math.min(data.length, Math.ceil((pos - inset + lengthPx) / stride) * tracks) : 0;
+    if (!changed && start === range.start && end === range.end && tracks === range.lanes) return;
+    range = {start, end, lanes: tracks};
+    const rows = data.slice(start, end).map((item, i) => ({id: item.id, item, index: start + i}));
+    const active = root.getRootNode().activeElement;
+    const restore = content.contains(active);
+    cells.update(rows);
+    if (restore && !content.contains(active)) root.focus({preventScroll: true});
+    onRangeChange({...range});
+  }
+  function update(next, {preserveOffset = false} = {}) {
+    if (events.signal.aborted) return;
+    validate(next);
+    // Sorting a table may explicitly preserve the absolute offset instead
+    // of following a key to its new position.
+    const origin = preserveOffset
+      ? (suspended || !root.clientWidth || !root.clientHeight ? {preserveOffset:true} : undefined)
+      : leading();
+    data = next.slice();
+    byId = new Map(data.map((item, i) => [item.id, i]));
+    if (!content.parentNode) {
+      root.dataset.glScroll = axis;
+      root.append(content);
+    }
+    render(true, origin);
+  }
+  // Resize tracks in place so retained rows keep their DOM, including
+  // editors and selection. Preserve the leading key and fraction scrolled.
+  function setCellSize(next) {
+    if (!valid(next)) throw new RangeError("Invalid collection cell size");
+    if (events.signal.aborted || next === size) return;
+    const origin = leading();
+    const active = root.getRootNode().activeElement;
+    let focused = content.contains(active) ? active : null;
+    while (focused && focused.parentElement !== content) focused = focused.parentElement;
+    if (origin.inset > 0) origin.inset *= (next + gap) / stride;
+    size = next;
+    stride = size + gap;
+    content.style.setProperty(horizontal ? "--gl-cell-width" : "--gl-cell-height",size+"px");
+    // A focused embedded control takes precedence over a scroll anchor.
+    if (focused) pending = {id:data[focused.dataset.glIndex]?.id,anchor:"nearest"};
+    render(true, origin);
+  }
+  function scrollTo(id, anchor = "nearest") {
+    if (!["start", "center", "end", "nearest"].includes(anchor)) throw new RangeError("Unknown scroll anchor");
+    if (events.signal.aborted || !byId.has(id)) return false;
+    pending = {id, anchor};
+    render();
+    return true;
+  }
+  content.className = "gl-tracks";
+  content.style.setProperty("--gl-cell-width", cellWidth === "fill" ? "100%" : cellWidth + "px");
+  content.style.setProperty("--gl-cell-height", cellHeight === "fill" ? "100%" : cellHeight + "px");
+  update(items);
+  const refresh = () => render();
+  const observer = new ResizeObserver(refresh);
+  observer.observe(root);
+  if (startBar) observer.observe(startBar, {box: "border-box"});
+  if (endBar) observer.observe(endBar, {box: "border-box"});
+  root.addEventListener("scroll", refresh, {signal: events.signal, passive: true});
+  return {update, scrollTo, refresh, setCellSize, get cellSize() { return size; }, get: cells.get, get visibleRange() { return {...range}; },
+    itemAt: index => data[index], indexOf: id => byId.get(id) ?? -1, get count() { return data.length; },
+    destroy() {
+      events.abort();
+      observer.disconnect();
+      cells.destroy();
+      content.remove();
+      delete root.dataset.glScroll;
+    }};
+}
+
+let nextOption = 0;
+
+// A listbox keeps DOM focus while its options enter and leave the viewport.
+// Selection belongs to the key. Only mounted options can be active descendants.
+export function mountLazyPicker(root, {selection, onChange = () => {}, onRangeChange, ...options}) {
+  const events = new AbortController();
+  const horizontal = options.axis === "horizontal";
+  const before = ["role", "tabindex", "aria-orientation", "aria-activedescendant"]
+    .map(name => [name, root.getAttribute(name)]);
+  let selected = selection, reader;
+  function sync() {
+    const active = reader.get(selected);
+    if (active) root.setAttribute("aria-activedescendant", active.id);
+    else root.removeAttribute("aria-activedescendant");
+    for (const node of root.firstElementChild.children) {
+      node.setAttribute("aria-selected", String(node === active));
+      node.setAttribute("aria-posinset", Number(node.dataset.glIndex) + 1);
+      node.setAttribute("aria-setsize", reader.count);
+    }
+  }
+  reader = mountLazyCollection(root, {...options, create(item, index) {
+    const node = options.create(item, index);
+    node.id ||= "gl-option-" + ++nextOption;
+    node.setAttribute("role", "option");
+    return node;
+  }, onRangeChange(range) {
+    if (reader) sync();
+    onRangeChange?.(range);
+  }});
+  root.tabIndex = 0;
+  root.setAttribute("role", "listbox");
+  root.setAttribute("aria-orientation", horizontal ? "horizontal" : "vertical");
+  if (reader.indexOf(selected) < 0) selected = reader.itemAt(0)?.id;
+  if (selected) reader.scrollTo(selected);
+  sync();
+
+  function select(id, anchor = "nearest") {
+    if (!reader.scrollTo(id, anchor)) return false;
+    if (id === selected) return true;
+    selected = id;
+    sync();
+    onChange(selected);
+    return true;
+  }
+  root.addEventListener("click", event => {
+    const node = event.target.closest("[data-gl-index]");
+    if (node?.parentElement !== root.firstElementChild) return;
+    root.focus({preventScroll: true});
+    select(reader.itemAt(Number(node.dataset.glIndex)).id);
+  }, {signal: events.signal});
+  root.addEventListener("keydown", event => {
+    if (event.altKey || event.metaKey || event.ctrlKey || !reader.count) return;
+    const index = reader.indexOf(selected), {lanes} = reader.visibleRange;
+    const rtl = root.matches(":dir(rtl)");
+    const across = rtl ? -1 : 1;
+    const page = horizontal ? root.clientWidth : root.clientHeight;
+    const stride = reader.cellSize + (options.gap ?? 8);
+    const step = Math.max(1, Math.floor(page / stride)) * lanes;
+    let target;
+    switch (event.key) {
+      case "Home": target = 0; break;
+      case "End": target = reader.count - 1; break;
+      case "PageDown": target = index + step; break;
+      case "PageUp": target = index - step; break;
+      case "ArrowDown": case "ArrowUp": case "ArrowRight": case "ArrowLeft": {
+        const x = event.key === "ArrowRight" || event.key === "ArrowLeft";
+        const delta = x ? (event.key === "ArrowRight" ? across : -across) : (event.key === "ArrowDown" ? 1 : -1);
+        if (horizontal === x) target = index + delta * lanes;
+        else {
+          if (lanes === 1) return;
+          const lane = index % lanes + delta;
+          target = lane >= 0 && lane < lanes ? index + delta : index;
+        }
+        break;
+      }
+      default: return;
+    }
+    event.preventDefault();
+    select(reader.itemAt(Math.min(reader.count - 1, Math.max(0, target))).id);
+  }, {signal: events.signal});
+  return {reader, select, get selection() { return selected; },
+    update(items) {
+      if (events.signal.aborted) return;
+      const index = reader.indexOf(selected);
+      const reveal = !!reader.get(selected);
+      reader.update(items);
+      if (reader.indexOf(selected) < 0) {
+        const next = reader.itemAt(Math.min(Math.max(0, index), reader.count - 1))?.id;
+        if (selected !== next) {
+          selected = next;
+          sync();
+          onChange(selected);
+        }
+      }
+      if (reveal && selected) reader.scrollTo(selected);
+    },
+    destroy() {
+      events.abort();
+      reader.destroy();
+      for (const [name, value] of before) {
+        if (value === null) root.removeAttribute(name);
+        else root.setAttribute(name, value);
+      }
+    }};
+}
+
+// Bind the selection to the item ID. The keyboard cursor may be on a visible
+// ancestor while the selected row is inside a collapsed or filtered branch.
+export function mountTree(root, {sections, selection, expanded = [], branchLabel, actions, onChange = () => {}}) {
+  const events = new AbortController();
+  const lists = new WeakMap();
+  let query = "", cursor, menu, touch, selected = selection;
+  let open = new Set(expanded), data, rows = new Map(), visible = [];
+  const element = (tag, cls) => {
+    const node = root.ownerDocument.createElement(tag);
+    node.className = cls;
+    return node;
+  };
+  function createRow() {
+    const node = element("div", "gl-item");
+    node.setAttribute("role", "treeitem");
+    const arrow = element("span", "gl-disclosure");
+    arrow.setAttribute("aria-hidden", "true");
+    node.append(arrow, element("span", "gl-name gl-text"), element("span", "gl-badge"));
+    return node;
+  }
+  function patchRow(node, row) {
+    const {id, name, badge, level, position, size, branch, shown} = row;
+    row.node = node;
+    node.dataset.key = id;
+    node.tabIndex = row === cursor ? 0 : -1;
+    node.hidden = !shown;
+    node.style.setProperty("--gl-level", level);
+    node.setAttribute("aria-level", level);
+    node.setAttribute("aria-posinset", position);
+    node.setAttribute("aria-setsize", size);
+    node.setAttribute("aria-selected", String(selected === id && shown));
+    if (branch) node.setAttribute("aria-expanded", String(row.expanded));
+    else node.removeAttribute("aria-expanded");
+    const [, title, count] = node.children;
+    const value = badge == null || badge === 0 ? "" : String(badge);
+    const label = branch && branchLabel
+      ? branchLabel({id, name, expanded: row.expanded, count: row.children.filter(child => child.matches).length})
+      : name;
+    const accessible = value ? label + " " + value : label;
+    if (node.getAttribute("aria-label") !== accessible) node.setAttribute("aria-label", accessible);
+    if (title.textContent !== name) title.textContent = name;
+    if (count.textContent !== value) count.textContent = value;
+    count.hidden = !value;
+  }
+  const groups = mountForEach(root, () => {
+    const group = element("div", "gl-section");
+    group.setAttribute("role", "group");
+    const title = element("div", "gl-section-title");
+    title.setAttribute("aria-hidden", "true");
+    const body = element("div", "gl-rows");
+    body.setAttribute("role", "none");
+    group.append(title, body);
+    lists.set(group, mountForEach(body, createRow, patchRow));
+    return group;
+  }, (group, section) => {
+    group.hidden = !section.rows.some(row => row.shown);
+    group.setAttribute("aria-label", section.name);
+    const title = group.firstElementChild;
+    if (title.textContent !== section.name) title.textContent = section.name;
+    lists.get(group).update(section.rows);
+  });
+
+  function render() {
+    touch?.cancel();
+    menu?.close();
+    const focused = root.contains(root.getRootNode().activeElement);
+    rows = new Map();
+    visible = [];
+    function visit(items, parent, result, shown, level) {
+      const siblings = items.filter(item => item.matches);
+      let position = 0;
+      for (const item of items) {
+        const branch = !!item.children.length;
+        const row = {...item, parent, level, branch, shown: shown && item.matches,
+          position: item.matches ? ++position : 0, size: siblings.length,
+          expanded: branch && (query ? item.children.some(child => child.matches) : open.has(item.id))};
+        rows.set(row.id, row);
+        result.push(row);
+        if (row.shown) visible.push(row);
+        if (branch) visit(item.children, row, result, row.shown && row.expanded, level + 1);
+      }
+    }
+    const views = data.map(section => {
+      const result = [];
+      visit(section.items, null, result, true, 1);
+      return {...section, rows: result};
+    });
+    if (!rows.has(selected)) selected = visible[0]?.id ?? rows.keys().next().value;
+    let active = rows.get(selected);
+    while (active && !active.shown) active = active.parent;
+    cursor = active ?? visible[0];
+    // WebKitGTK can leave a tree's active descendant silent in Orca. Keep
+    // one tab stop and move real focus, including after a filter or removal.
+    root.tabIndex = cursor ? -1 : 0;
+    groups.update(views);
+    if (focused) focusCursor();
+  }
+  function focusCursor() {
+    (cursor?.node ?? root).focus({preventScroll: true});
+  }
+  function value() {
+    return {selection: selected, expanded: [...open], visible: visible.map(row => row.id)};
+  }
+  function update(next, state = {}) {
+    const seen = new Set(), branches = new Set();
+    const term = (state.filter ?? query).trim().toLowerCase();
+    function index(items) {
+      validate(items, seen);
+      return items.map(item => {
+        const children = index(item.children ?? []);
+        if (children.length) branches.add(item.id);
+        const matches = item.name.toLowerCase().includes(term) || children.some(child => child.matches);
+        return {...item, item, children, matches};
+      });
+    }
+    validate(next);
+    const updated = next.map(section => ({...section, items: index(section.items)}));
+    data = updated;
+    query = term;
+    selected = state.selection ?? selected;
+    open = new Set([...(state.expanded ?? open)].filter(id => branches.has(id)));
+    render();
+  }
+  function reveal() {
+    if (!cursor) return;
+    const box = cursor.node.getBoundingClientRect(), area = root.getBoundingClientRect();
+    if (box.top < area.top) root.scrollTop += box.top - area.top;
+    else if (box.bottom > area.bottom) root.scrollTop += box.bottom - area.bottom;
+  }
+  function choose(row) {
+    if (!row) return;
+    selected = row.id;
+    render();
+    reveal();
+    onChange(value());
+  }
+  function toggle(row) {
+    if (query || !row.branch) return;
+    if (open.has(row.id)) open.delete(row.id);
+    else open.add(row.id);
+    render();
+    onChange(value());
+  }
+  update(sections);
+  root.setAttribute("role", "tree");
+  root.classList.add("gl-tree");
+  const {signal} = events;
+  if (actions) {
+    const exclude = "[aria-expanded] > .gl-disclosure";
+    menu = rowMenu(root, {body: root, selector: ".gl-item", itemFor: key => rows.get(key)?.item,
+      actions, signal, exclude});
+    // Preserve the native click path for taps, mouse and assistive technology.
+    touch = rowTouch(root, key => rows.get(key)?.node, null, menu.open, signal);
+    root.addEventListener("pointerdown", event => {
+      if (event.pointerType !== "touch" || !event.isPrimary || event.button) return;
+      const node = event.target.closest(".gl-item");
+      if (node && !event.target.closest(exclude)) touch.start(event, node);
+    }, {signal});
+  }
+  root.addEventListener("focus", focusCursor, {signal});
+  root.addEventListener("click", event => {
+    if (menu?.active()) return;
+    const node = event.target.closest(".gl-item");
+    const row = rows.get(node?.dataset.key);
+    if (!row?.shown) return;
+    if (row.branch && event.target.closest(".gl-disclosure") && !query) toggle(row);
+    else choose(row);
+    focusCursor();
+  }, {signal});
+  root.addEventListener("keydown", event => {
+    if (!cursor || event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
+    const index = visible.indexOf(cursor);
+    const rtl = getComputedStyle(root).direction === "rtl";
+    switch (event.key) {
+      case "ContextMenu": case "F10":
+        if (!menu || (event.key === "F10" && !event.shiftKey)) return;
+        reveal();
+        if (menu.at(cursor.node)) event.preventDefault();
+        return;
+      case "Home": choose(visible[0]); break;
+      case "End": choose(visible.at(-1)); break;
+      case "ArrowUp": choose(visible[index - 1]); break;
+      case "ArrowDown": choose(visible[index + 1]); break;
+      case " ": case "Enter": choose(cursor); break;
+      case rtl ? "ArrowLeft" : "ArrowRight":
+        if (!cursor.expanded) toggle(cursor);
+        break;
+      case rtl ? "ArrowRight" : "ArrowLeft":
+        if (cursor.expanded && !query) toggle(cursor);
+        else choose(cursor.parent);
+        break;
+      default: return;
+    }
+    event.preventDefault();
+  }, {signal});
+  return {
+    update, get value() { return value(); },
+    destroy() {
+      events.abort();
+      menu?.destroy();
+      groups.destroy();
+      root.removeAttribute("tabindex");
+      root.removeAttribute("role");
+      root.classList.remove("gl-tree");
+    },
+  };
+}

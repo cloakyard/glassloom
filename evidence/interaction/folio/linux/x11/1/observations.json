@@ -1,0 +1,2868 @@
+[
+  {
+    "state": "start",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Read",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Paste",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Export",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Move",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      }
+    ]
+  },
+  {
+    "state": "plan",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Read",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Paste",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Export",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Move",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      }
+    ]
+  },
+  {
+    "state": "export",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Save copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Browse\u2026",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "cancel",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Read",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Paste",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Export",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Move",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      }
+    ]
+  },
+  {
+    "state": "again",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Save copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Browse\u2026",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "saved",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Plan.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Read",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Rename",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Paste",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Export",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Move",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "repeat",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Plan.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Save copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Browse\u2026",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "conflict",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Plan.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Read",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Rename",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Paste",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Export",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Move",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "rename",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Plan.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Read",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "File name",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "Plan",
+        "selection": [
+          0,
+          4
+        ]
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Paste",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Export",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Move",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      }
+    ]
+  },
+  {
+    "state": "escape",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Plan.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Read",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Rename",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Paste",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Export",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Move",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "retry",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Plan.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Read",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "File name",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "Plan",
+        "selection": [
+          0,
+          4
+        ]
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Paste",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Export",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Move",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      }
+    ]
+  },
+  {
+    "state": "typed",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Plan.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Read",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "File name",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "2"
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Paste",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Export",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Move",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      }
+    ]
+  },
+  {
+    "state": "renamed",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "2.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Read",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Rename",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Paste",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Export",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Move",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "move",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "2.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Archive",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Browse\u2026",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "stay",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "2.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Read",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Rename",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Paste",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Export",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Move",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "relocate",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "2.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Archive",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Browse\u2026",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "archived",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "2.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Read",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Rename",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Paste",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Export",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Move",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      }
+    ]
+  },
+  {
+    "state": "reader",
+    "window": "8388624",
+    "title": "Folio Reader",
+    "windows": 2,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "2.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Read",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Paste",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Export",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Move",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Close",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "returned",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "2.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Read",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Rename",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Paste",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Export",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Move",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      }
+    ]
+  },
+  {
+    "state": "import",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "2.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "River.txt",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Ridge.md",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Map.csv",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Import files",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Browse\u2026",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "abort",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "2.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Read",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Rename",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Paste",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Export",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Move",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      }
+    ]
+  },
+  {
+    "state": "mixed",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "2.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "River.txt",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Ridge.md",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Map.csv",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Import files",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Browse\u2026",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "text",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "2.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "River.txt",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Ridge.md",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Map.csv",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Import files",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Browse\u2026",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "invalid",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "2.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "River.txt",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Ridge.md",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Map.csv",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Import files",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Browse\u2026",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "rejected",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "2.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Read",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Rename",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Paste",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Export",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Move",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      }
+    ]
+  },
+  {
+    "state": "choose",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "2.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "River.txt",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Ridge.md",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Map.csv",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Import files",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Browse\u2026",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "river",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "2.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "River.txt",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Ridge.md",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Map.csv",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Import files",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Browse\u2026",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "ridge",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "2.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "River.txt",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Ridge.md",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Map.csv",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Import files",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Browse\u2026",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "imported",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "River.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Ridge.md",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "2.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Read",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Paste",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Export",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Move",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      }
+    ]
+  },
+  {
+    "state": "edit",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "River.txt",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Ridge.md",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "2.txt",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Forget selected",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      }
+    ]
+  },
+  {
+    "state": "mark",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "River.txt",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Ridge.md",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "2.txt",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Forget selected",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "forget",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Ridge.md",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "2.txt",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Forget selected",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      }
+    ]
+  },
+  {
+    "state": "done",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Ridge.md",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "2.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Read",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Paste",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Export",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Move",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      }
+    ]
+  },
+  {
+    "state": "recent",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Ridge.md",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "2.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Read",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Paste",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Export",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Move",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      }
+    ]
+  },
+  {
+    "state": "copy",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Ridge.md",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "2.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Read",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Paste",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Export",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Move",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      }
+    ]
+  },
+  {
+    "state": "paste",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Ridge.md",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "2.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Read",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Paste",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Export",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Move",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      }
+    ]
+  },
+  {
+    "state": "clip",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Ridge.md",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "2.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Save copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Browse\u2026",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "clipped",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clipping.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Ridge.md",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "2.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Read",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Rename",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Paste",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Export",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Move",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "notes",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clipping.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Ridge.md",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "2.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Read",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Paste",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Export",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Move",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      }
+    ]
+  },
+  {
+    "state": "restore",
+    "window": "8388609",
+    "title": "Folio",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Edit",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clipping.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Ridge.md",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "2.txt",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Plan",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Import",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Read",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Rename",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Paste",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Export",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Move",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  }
+]

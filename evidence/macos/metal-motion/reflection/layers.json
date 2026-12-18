@@ -1,0 +1,414 @@
+{
+  "light": {
+    "coffee": {
+      "0": {
+        "default": {
+          "outer_shadow": 0.679,
+          "single": 5.344,
+          "overlap": 2.658,
+          "right_front": 1.977,
+          "left_front": 3.339,
+          "crossing": 6.252,
+          "order_error": 9.425,
+          "order_correlation": 0.826
+        },
+        "shadow": {
+          "outer_shadow": 0.22,
+          "single": 5.344,
+          "overlap": 2.654,
+          "right_front": 1.969,
+          "left_front": 3.34,
+          "crossing": 6.257,
+          "order_error": 9.486,
+          "order_correlation": 0.826
+        }
+      },
+      "32": {
+        "default": {
+          "outer_shadow": 0.26,
+          "single": 5.204,
+          "overlap": 9.328,
+          "right_front": 9.628,
+          "left_front": 9.028,
+          "crossing": 9.247,
+          "order_error": 11.044,
+          "order_correlation": 0.922
+        },
+        "shadow": {
+          "outer_shadow": 0.133,
+          "single": 5.204,
+          "overlap": 9.301,
+          "right_front": 9.574,
+          "left_front": 9.029,
+          "crossing": 9.206,
+          "order_error": 11.056,
+          "order_correlation": 0.922
+        }
+      },
+      "64": {
+        "default": {
+          "outer_shadow": 0.078,
+          "single": 5.975,
+          "overlap": 5.341,
+          "right_front": 6.079,
+          "left_front": 4.604,
+          "crossing": 6.345,
+          "order_error": 7.841,
+          "order_correlation": 0.956
+        },
+        "shadow": {
+          "outer_shadow": 0.038,
+          "single": 5.975,
+          "overlap": 5.344,
+          "right_front": 6.084,
+          "left_front": 4.604,
+          "crossing": 6.334,
+          "order_error": 7.868,
+          "order_correlation": 0.956
+        }
+      }
+    },
+    "chelsea": {
+      "0": {
+        "default": {
+          "outer_shadow": 0.543,
+          "single": 3.719,
+          "overlap": 5.973,
+          "right_front": 6.509,
+          "left_front": 5.436,
+          "crossing": 5.836,
+          "order_error": 7.184,
+          "order_correlation": 0.935
+        },
+        "shadow": {
+          "outer_shadow": 0.131,
+          "single": 3.719,
+          "overlap": 5.978,
+          "right_front": 6.521,
+          "left_front": 5.436,
+          "crossing": 5.809,
+          "order_error": 7.147,
+          "order_correlation": 0.936
+        }
+      },
+      "32": {
+        "default": {
+          "outer_shadow": 0.559,
+          "single": 3.81,
+          "overlap": 5.21,
+          "right_front": 5.57,
+          "left_front": 4.851,
+          "crossing": 6.566,
+          "order_error": 7.543,
+          "order_correlation": 0.933
+        },
+        "shadow": {
+          "outer_shadow": 0.161,
+          "single": 3.81,
+          "overlap": 5.215,
+          "right_front": 5.577,
+          "left_front": 4.853,
+          "crossing": 6.542,
+          "order_error": 7.517,
+          "order_correlation": 0.935
+        }
+      },
+      "64": {
+        "default": {
+          "outer_shadow": 0.592,
+          "single": 3.917,
+          "overlap": 3.208,
+          "right_front": 3.289,
+          "left_front": 3.127,
+          "crossing": 5.936,
+          "order_error": 7.183,
+          "order_correlation": 0.922
+        },
+        "shadow": {
+          "outer_shadow": 0.158,
+          "single": 3.917,
+          "overlap": 3.219,
+          "right_front": 3.311,
+          "left_front": 3.127,
+          "crossing": 5.88,
+          "order_error": 7.123,
+          "order_correlation": 0.923
+        }
+      }
+    },
+    "rocket": {
+      "0": {
+        "default": {
+          "outer_shadow": 0.324,
+          "single": 3.393,
+          "overlap": 9.987,
+          "right_front": 10.036,
+          "left_front": 9.938,
+          "crossing": 8.12,
+          "order_error": 11.889,
+          "order_correlation": 0.894
+        },
+        "shadow": {
+          "outer_shadow": 0.099,
+          "single": 3.393,
+          "overlap": 9.99,
+          "right_front": 10.042,
+          "left_front": 9.938,
+          "crossing": 8.06,
+          "order_error": 11.768,
+          "order_correlation": 0.895
+        }
+      },
+      "32": {
+        "default": {
+          "outer_shadow": 0.368,
+          "single": 4.838,
+          "overlap": 14.832,
+          "right_front": 14.556,
+          "left_front": 15.107,
+          "crossing": 10.276,
+          "order_error": 11.004,
+          "order_correlation": 0.892
+        },
+        "shadow": {
+          "outer_shadow": 0.095,
+          "single": 4.838,
+          "overlap": 14.819,
+          "right_front": 14.531,
+          "left_front": 15.107,
+          "crossing": 10.226,
+          "order_error": 10.997,
+          "order_correlation": 0.893
+        }
+      },
+      "64": {
+        "default": {
+          "outer_shadow": 0.441,
+          "single": 4.611,
+          "overlap": 16.612,
+          "right_front": 16.576,
+          "left_front": 16.647,
+          "crossing": 10.112,
+          "order_error": 10.747,
+          "order_correlation": 0.897
+        },
+        "shadow": {
+          "outer_shadow": 0.122,
+          "single": 4.611,
+          "overlap": 16.619,
+          "right_front": 16.588,
+          "left_front": 16.649,
+          "crossing": 10.155,
+          "order_error": 10.859,
+          "order_correlation": 0.896
+        }
+      }
+    }
+  },
+  "dark": {
+    "coffee": {
+      "0": {
+        "default": {
+          "outer_shadow": 0.679,
+          "single": 7.944,
+          "overlap": 6.685,
+          "right_front": 6.165,
+          "left_front": 7.205,
+          "crossing": 6.604,
+          "order_error": 6.693,
+          "order_correlation": 0.896
+        },
+        "shadow": {
+          "outer_shadow": 0.22,
+          "single": 7.944,
+          "overlap": 6.662,
+          "right_front": 6.118,
+          "left_front": 7.206,
+          "crossing": 6.516,
+          "order_error": 6.589,
+          "order_correlation": 0.898
+        }
+      },
+      "32": {
+        "default": {
+          "outer_shadow": 0.26,
+          "single": 6.459,
+          "overlap": 5.368,
+          "right_front": 5.058,
+          "left_front": 5.678,
+          "crossing": 7.147,
+          "order_error": 8.47,
+          "order_correlation": 0.877
+        },
+        "shadow": {
+          "outer_shadow": 0.133,
+          "single": 6.459,
+          "overlap": 5.375,
+          "right_front": 5.071,
+          "left_front": 5.678,
+          "crossing": 7.11,
+          "order_error": 8.425,
+          "order_correlation": 0.877
+        }
+      },
+      "64": {
+        "default": {
+          "outer_shadow": 0.078,
+          "single": 7.445,
+          "overlap": 6.84,
+          "right_front": 7.522,
+          "left_front": 6.158,
+          "crossing": 7.969,
+          "order_error": 8.354,
+          "order_correlation": 0.869
+        },
+        "shadow": {
+          "outer_shadow": 0.038,
+          "single": 7.445,
+          "overlap": 6.84,
+          "right_front": 7.522,
+          "left_front": 6.158,
+          "crossing": 7.924,
+          "order_error": 8.323,
+          "order_correlation": 0.869
+        }
+      }
+    },
+    "chelsea": {
+      "0": {
+        "default": {
+          "outer_shadow": 0.543,
+          "single": 4.537,
+          "overlap": 2.453,
+          "right_front": 3.081,
+          "left_front": 1.825,
+          "crossing": 5.085,
+          "order_error": 5.027,
+          "order_correlation": 0.931
+        },
+        "shadow": {
+          "outer_shadow": 0.131,
+          "single": 4.537,
+          "overlap": 2.491,
+          "right_front": 3.157,
+          "left_front": 1.825,
+          "crossing": 5.095,
+          "order_error": 4.932,
+          "order_correlation": 0.932
+        }
+      },
+      "32": {
+        "default": {
+          "outer_shadow": 0.559,
+          "single": 5.53,
+          "overlap": 5.322,
+          "right_front": 4.71,
+          "left_front": 5.935,
+          "crossing": 5.953,
+          "order_error": 6.275,
+          "order_correlation": 0.916
+        },
+        "shadow": {
+          "outer_shadow": 0.161,
+          "single": 5.53,
+          "overlap": 5.35,
+          "right_front": 4.765,
+          "left_front": 5.935,
+          "crossing": 5.959,
+          "order_error": 6.185,
+          "order_correlation": 0.918
+        }
+      },
+      "64": {
+        "default": {
+          "outer_shadow": 0.592,
+          "single": 5.652,
+          "overlap": 8.136,
+          "right_front": 7.478,
+          "left_front": 8.795,
+          "crossing": 6.509,
+          "order_error": 6.459,
+          "order_correlation": 0.904
+        },
+        "shadow": {
+          "outer_shadow": 0.158,
+          "single": 5.652,
+          "overlap": 8.158,
+          "right_front": 7.52,
+          "left_front": 8.797,
+          "crossing": 6.55,
+          "order_error": 6.392,
+          "order_correlation": 0.904
+        }
+      }
+    },
+    "rocket": {
+      "0": {
+        "default": {
+          "outer_shadow": 0.324,
+          "single": 4.066,
+          "overlap": 10.291,
+          "right_front": 9.533,
+          "left_front": 11.048,
+          "crossing": 6.863,
+          "order_error": 8.259,
+          "order_correlation": 0.835
+        },
+        "shadow": {
+          "outer_shadow": 0.099,
+          "single": 4.066,
+          "overlap": 10.303,
+          "right_front": 9.557,
+          "left_front": 11.048,
+          "crossing": 6.856,
+          "order_error": 8.238,
+          "order_correlation": 0.835
+        }
+      },
+      "32": {
+        "default": {
+          "outer_shadow": 0.368,
+          "single": 5.571,
+          "overlap": 12.752,
+          "right_front": 11.254,
+          "left_front": 14.249,
+          "crossing": 10.962,
+          "order_error": 6.243,
+          "order_correlation": 0.893
+        },
+        "shadow": {
+          "outer_shadow": 0.095,
+          "single": 5.571,
+          "overlap": 12.767,
+          "right_front": 11.284,
+          "left_front": 14.249,
+          "crossing": 10.947,
+          "order_error": 6.196,
+          "order_correlation": 0.894
+        }
+      },
+      "64": {
+        "default": {
+          "outer_shadow": 0.441,
+          "single": 5.352,
+          "overlap": 12.198,
+          "right_front": 11.861,
+          "left_front": 12.534,
+          "crossing": 9.995,
+          "order_error": 6.228,
+          "order_correlation": 0.892
+        },
+        "shadow": {
+          "outer_shadow": 0.122,
+          "single": 5.352,
+          "overlap": 12.207,
+          "right_front": 11.879,
+          "left_front": 12.534,
+          "crossing": 9.936,
+          "order_error": 6.123,
+          "order_correlation": 0.894
+        }
+      }
+    }
+  }
+}

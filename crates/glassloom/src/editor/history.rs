@@ -1,6 +1,6 @@
 //! Store replacements rather than whole field snapshots. Secure editors never
 //! create a history. A new edit discards the redo branch.
-use super::Editor;
+use super::{Editor, Formats};
 use std::collections::VecDeque;
 use std::ops::Range;
 
@@ -11,11 +11,14 @@ struct Edit {
     at: usize,
     removed: String,
     inserted: String,
+    before: Formats,
+    after: Formats,
+    style_range: Option<Range<usize>>,
 }
 
 impl Edit {
     fn bytes(&self) -> usize {
-        self.removed.len() + self.inserted.len()
+        self.removed.len() + self.inserted.len() + self.before.memory() + self.after.memory()
     }
 }
 
@@ -32,14 +35,40 @@ impl History {
         self.grouping = false;
     }
 
-    pub(super) fn record(&mut self, text: &str, range: Range<usize>, value: &str, composing: bool) {
-        let old = &text[range.clone()];
-        if old == value {
-            return;
-        }
+    fn discard_redo(&mut self) {
         for edit in self.redo.drain(..) {
             self.bytes -= edit.bytes();
         }
+    }
+    fn trim(&mut self) {
+        while self.undo.len() > MAX_EDITS || self.bytes > MAX_BYTES {
+            self.bytes -= self.undo.pop_front().unwrap().bytes();
+        }
+    }
+    pub(super) fn format(&mut self, range: Range<usize>, before: Formats, after: Formats) {
+        self.stop();
+        self.discard_redo();
+        let edit = Edit {
+            at: range.start,
+            removed: String::new(),
+            inserted: String::new(),
+            before,
+            after,
+            style_range: Some(range),
+        };
+        self.bytes += edit.bytes();
+        self.undo.push_back(edit);
+        self.trim();
+    }
+    pub(super) fn record(
+        &mut self,
+        at: usize,
+        old: &str,
+        value: &str,
+        before: Formats,
+        after: Formats,
+    ) {
+        self.discard_redo();
         if old.len().saturating_add(value.len()) > MAX_BYTES {
             *self = Self::default();
             return;
@@ -49,47 +78,37 @@ impl History {
             && let Some(prev) = self.undo.back_mut()
         {
             let bytes = prev.bytes();
-            if composing && prev.at == range.start && prev.inserted == old {
-                prev.inserted = value.to_owned();
-                merged = true;
-            } else if !composing
-                && old.is_empty()
-                && !prev.inserted.is_empty()
-                && prev.at + prev.inserted.len() == range.start
-            {
+            if old.is_empty() && !prev.inserted.is_empty() && prev.at + prev.inserted.len() == at {
                 prev.inserted.push_str(value);
                 merged = true;
-            } else if !composing && value.is_empty() && prev.inserted.is_empty() {
-                if range.end == prev.at {
-                    prev.at = range.start;
+            } else if value.is_empty() && prev.inserted.is_empty() {
+                if at + old.len() == prev.at {
+                    prev.at = at;
                     prev.removed.insert_str(0, old);
                     merged = true;
-                } else if range.start == prev.at {
+                } else if at == prev.at {
                     prev.removed.push_str(old);
                     merged = true;
                 }
             }
-            self.bytes = self.bytes - bytes + prev.bytes();
-            // An input method can replace its marked range with the original
-            // text when cancelled. Do not leave an invisible step in Undo.
-            if merged && prev.inserted == prev.removed {
-                self.bytes -= self.undo.pop_back().unwrap().bytes();
-                self.stop();
-                return;
+            if merged {
+                prev.after = after.clone();
             }
+            self.bytes = self.bytes - bytes + prev.bytes();
         }
         if !merged {
             self.undo.push_back(Edit {
-                at: range.start,
+                at,
                 removed: old.to_owned(),
                 inserted: value.to_owned(),
+                before,
+                after,
+                style_range: None,
             });
-            self.bytes += old.len() + value.len();
+            self.bytes += self.undo.back().unwrap().bytes();
         }
         self.grouping = true;
-        while self.undo.len() > MAX_EDITS || self.bytes > MAX_BYTES {
-            self.bytes -= self.undo.pop_front().unwrap().bytes();
-        }
+        self.trim();
     }
 }
 
@@ -103,7 +122,10 @@ impl Editor {
 
     pub(crate) fn reset(&mut self, text: &str) {
         let masked = self.history.is_none();
-        *self = Self::default();
+        *self = Self {
+            document: self.document.take().map(|_| Default::default()),
+            ..Self::default()
+        };
         self.replace(None, text, false, None);
         self.history = (!masked).then(History::default);
     }
@@ -138,7 +160,17 @@ impl Editor {
         true
     }
 
-    fn replay(&mut self, redo: bool) {
+    pub(crate) fn can_replay(&self, redo: bool) -> bool {
+        self.history.as_ref().is_some_and(|history| {
+            if redo {
+                !history.redo.is_empty()
+            } else {
+                !history.undo.is_empty()
+            }
+        })
+    }
+
+    pub(crate) fn replay(&mut self, redo: bool) {
         if self.marked.is_some() {
             return;
         }
@@ -154,6 +186,11 @@ impl Editor {
                 .replace_range(edit.at..edit.at + edit.removed.len(), &edit.inserted);
             self.head = edit.at + edit.inserted.len();
             self.anchor = self.head;
+            self.formats = edit.after.clone();
+            if let Some(r) = &edit.style_range {
+                self.anchor = r.start;
+                self.head = r.end;
+            }
             history.undo.push_back(edit);
         } else {
             let Some(edit) = history.undo.pop_back() else {
@@ -163,6 +200,11 @@ impl Editor {
                 .replace_range(edit.at..edit.at + edit.inserted.len(), &edit.removed);
             self.anchor = edit.at;
             self.head = edit.at + edit.removed.len();
+            self.formats = edit.before.clone();
+            if let Some(r) = &edit.style_range {
+                self.anchor = r.start;
+                self.head = r.end;
+            }
             history.redo.push(edit);
         }
     }
@@ -224,6 +266,43 @@ mod tests {
         e.replay(true);
         assert_eq!(e.text, "a");
         assert_eq!(e.history.as_ref().unwrap().bytes, 1);
+    }
+
+    #[test]
+    fn unmark_commits_once_and_reset_discards_an_unfinished_mark() {
+        for masked in [false, true] {
+            let mut e = Editor::new(masked);
+            e.reset("a🌊b");
+            e.select(1..5);
+            e.replace(None, "x", true, None);
+            e.replace(None, "", true, None);
+            assert_eq!(&e.text[e.selection()], "🌊");
+            e.replace(None, "zh", true, None);
+            e.replace(None, "中", true, None);
+            e.unmark();
+            assert_eq!(e.text, "a中b");
+            assert_eq!(e.can_replay(false), !masked);
+            e.replay(false);
+            assert_eq!(e.text, if masked { "a中b" } else { "a🌊b" });
+            assert!(!e.can_replay(false));
+            e.replace(None, "draft", true, None);
+            e.reset("new");
+            e.replace(None, "", true, None);
+            assert_eq!(e.text, "new");
+        }
+    }
+
+    #[cfg(gpui_accesskit)]
+    #[test]
+    fn delete_marked_range_restores_selection_without_blocking_plain_deletes() {
+        let mut e = Editor::new(false);
+        e.reset("a🌊b");
+        e.select(1..5);
+        e.replace(None, "え", true, None);
+        e.replace(Some(1..2), "", false, None);
+        assert_eq!(&e.text[e.selection()], "🌊");
+        e.replace(Some(1..3), "", false, None);
+        assert_eq!(e.text, "ab");
     }
 
     #[test]

@@ -1,0 +1,71 @@
+---
+import Icon from "./Icon.astro";
+import mac from "../../../evidence/interaction/scroll-glass/regular-rim/charts/light/steps.png?url";
+import darkMac from "../../../evidence/interaction/scroll-glass/regular-rim/charts/dark/steps.png?url";
+import windows from "../../../evidence/windows/warp/light/regular-hlsl.png?url";
+import darkWindows from "../../../evidence/windows/warp/dark/regular-hlsl.png?url";
+import linux from "../../../evidence/linux/windows/native-comparison.png?url";
+import darkLinux from "../../../evidence/linux/windows/dark/native-comparison.png?url";
+import web from "../../../evidence/web/glass/light-standard-steps-backdrop-regular.png?url";
+import darkWeb from "../../../evidence/web/glass/dark-standard-steps-backdrop-regular.png?url";
+
+const platforms = [
+  {name: "macOS", renderer: "Metal", light: mac, dark: darkMac, sample: "metal",
+    detail: "GPUI renders the glass with Metal. Compare the rim and interior with native SwiftUI captures.",
+    link: "Set up Metal", href: "/guide/#prepare-the-macos-metal-preview"},
+  {name: "Windows", renderer: "D3D11", light: windows, dark: darkWindows, sample: "warp",
+    detail: "Opaque by default. Enable windows-glass for D3D11. This capture uses Microsoft’s WARP software renderer.",
+    link: "Enable D3D11", href: "/guide/#try-windows-d3d11"},
+  {name: "Linux", renderer: "wgpu", light: linux, dark: darkLinux, sample: "linux-specimens",
+    detail: "This Wayland capture matched X11 at 2× on Mesa software Vulkan. The 1× runs matched too.",
+    link: "Set up Linux", href: "/guide/#use-the-linux-wgpu-port"},
+  {name: "Web", renderer: "WebGPU", light: web, dark: darkWeb, sample: "webgpu",
+    detail: "The browser prototype uses an app-supplied backdrop. It tries WebGPU, then WebGL 2, with an opaque fallback.",
+    link: "Try Web Settings", href: "/showcase/web/"},
+];
+---
+<section class="chapter platforms" id="platforms" tabindex="-1" aria-labelledby="platform-title">
+  <h2 id="platform-title">Platform support</h2>
+  <p>Compare Regular glass over the same tonal steps. The Mac and Linux windows include a label. The Windows and Web shader captures isolate the surface.</p>
+  <div class="samples">
+    {platforms.map(({name, renderer, light, dark, sample, detail, link, href}) => (
+      <div>
+        <div class:list={["crop", sample]}>
+          <img class="capture-light" src={light} loading="lazy" alt={name + " Regular glass in light appearance"} />
+          <img class="capture-dark" src={dark} loading="lazy" alt={name + " Regular glass in dark appearance"} />
+        </div>
+        <h3>{name} <span>{renderer}</span></h3>
+        <p>{detail}</p>
+        <a class="text-link" href={href}>{link} <Icon name="arrow" size={16} /></a>
+      </div>
+    ))}
+  </div>
+  <p class="sources">
+    <a class="text-link" href="/docs/platform-support/">Platform details</a>
+    <a class="text-link capture-light" href="/source/linux-windows.txt">Light Linux measurements</a>
+    <a class="text-link capture-dark" href="/source/linux-dark-windows.txt">Dark Linux measurements</a>
+  </p>
+</section>
+
+<style>
+  .platforms { display: block; }
+  .platforms > p { max-width: 68ch; margin: 0; color: var(--air-ink-secondary); }
+  .samples { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--air-space-24); margin-block-start: var(--air-space-32); }
+  .samples > div { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+  .samples h3 { font-size: 1.25rem; font-weight: 500; letter-spacing: -.02em; margin: var(--air-space-16) 0 var(--air-space-8); }
+  .samples h3 span { color: var(--air-ink-secondary); font-size: 1rem; font-weight: 400; }
+  .samples p { font-size: 1rem; margin-block: 0 auto; color: var(--air-ink-secondary); }
+  .samples a { margin-block-start: var(--air-space-12); }
+  .sources { display: flex; flex-wrap: wrap; column-gap: var(--air-space-24); }
+  .crop { width: 100%; aspect-ratio: 266/90; overflow: hidden; border-radius: var(--air-radius-control); position: relative; }
+  .crop img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+  /* Third row in the four-row Metal study. The Linux sheet uses
+     266 × 90 tiles with Regular on Wayland at (354, 232). */
+  .metal img { object-position: center 66.4%; }
+  .linux-specimens img {
+    max-width: none; height: calc(100% * 334 / 90); width: calc(100% * 898 / 266);
+    left: calc(-100% * 354 / 266); top: calc(-100% * 232 / 90);
+  }
+  @container (max-width: 58rem) { .samples { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @container (max-width: 32rem) { .samples { grid-template-columns: minmax(0, 1fr); } }
+</style>

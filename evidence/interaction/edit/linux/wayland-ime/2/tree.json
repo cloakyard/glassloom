@@ -1,0 +1,694 @@
+[
+  {
+    "case": "title",
+    "stage": "selected",
+    "value": "A אבג B",
+    "focused": true,
+    "caret": 4,
+    "selection": [
+      [
+        3,
+        4
+      ]
+    ],
+    "boxes": [],
+    "rect": [
+      43,
+      75,
+      1,
+      19
+    ],
+    "commits": 2
+  },
+  {
+    "case": "title",
+    "stage": "marked",
+    "value": "A א🌊東京湾ג B",
+    "focused": true,
+    "caret": 7,
+    "selection": [],
+    "boxes": [
+      [
+        92,
+        149,
+        32,
+        38
+      ],
+      [
+        124,
+        149,
+        26,
+        38
+      ],
+      [
+        150,
+        149,
+        26,
+        38
+      ],
+      [
+        176,
+        149,
+        26,
+        38
+      ]
+    ],
+    "rect": [
+      46,
+      75,
+      1,
+      19
+    ],
+    "commits": 3
+  },
+  {
+    "case": "title",
+    "stage": "committed",
+    "value": "A א東京ג B",
+    "focused": true,
+    "caret": 5,
+    "selection": [],
+    "boxes": [],
+    "rect": [
+      77,
+      75,
+      1,
+      19
+    ],
+    "commits": 4
+  },
+  {
+    "case": "title",
+    "stage": "undo",
+    "value": "A אבג B",
+    "focused": true,
+    "caret": 4,
+    "selection": [
+      [
+        3,
+        4
+      ]
+    ],
+    "boxes": [],
+    "rect": [
+      43,
+      75,
+      1,
+      19
+    ],
+    "commits": 5
+  },
+  {
+    "case": "title",
+    "stage": "pre-cancel",
+    "value": "A א🌊東京湾ג B",
+    "focused": true,
+    "caret": 7,
+    "selection": [],
+    "boxes": [],
+    "rect": [
+      46,
+      75,
+      1,
+      19
+    ],
+    "commits": 6
+  },
+  {
+    "case": "title",
+    "stage": "cancelled",
+    "value": "A אבג B",
+    "focused": true,
+    "caret": 4,
+    "selection": [
+      [
+        3,
+        4
+      ]
+    ],
+    "boxes": [],
+    "rect": [
+      43,
+      75,
+      1,
+      19
+    ],
+    "commits": 7
+  },
+  {
+    "case": "title",
+    "stage": "redo",
+    "value": "A א東京ג B",
+    "focused": true,
+    "caret": 5,
+    "selection": [],
+    "boxes": [],
+    "rect": [
+      77,
+      75,
+      1,
+      19
+    ],
+    "commits": 8
+  },
+  {
+    "case": "title",
+    "stage": "restored",
+    "value": "A אבג B",
+    "focused": true,
+    "caret": 4,
+    "selection": [
+      [
+        3,
+        4
+      ]
+    ],
+    "boxes": [],
+    "rect": [
+      43,
+      75,
+      1,
+      19
+    ],
+    "commits": 9
+  },
+  {
+    "case": "note",
+    "stage": "selected",
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 4,
+    "selection": [
+      [
+        3,
+        4
+      ]
+    ],
+    "boxes": [],
+    "rect": [
+      49,
+      136,
+      1,
+      20
+    ],
+    "commits": 12
+  },
+  {
+    "case": "note",
+    "stage": "marked",
+    "value": "A א🌊東京湾ג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 7,
+    "selection": [],
+    "boxes": [
+      [
+        105,
+        272,
+        35,
+        40
+      ],
+      [
+        140,
+        272,
+        28,
+        40
+      ],
+      [
+        168,
+        272,
+        28,
+        40
+      ],
+      [
+        196,
+        272,
+        28,
+        40
+      ]
+    ],
+    "rect": [
+      52,
+      136,
+      1,
+      20
+    ],
+    "commits": 13
+  },
+  {
+    "case": "note",
+    "stage": "committed",
+    "value": "A א東京ג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 5,
+    "selection": [],
+    "boxes": [],
+    "rect": [
+      86,
+      136,
+      1,
+      20
+    ],
+    "commits": 14
+  },
+  {
+    "case": "note",
+    "stage": "undo",
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 4,
+    "selection": [
+      [
+        3,
+        4
+      ]
+    ],
+    "boxes": [],
+    "rect": [
+      49,
+      136,
+      1,
+      20
+    ],
+    "commits": 15
+  },
+  {
+    "case": "note",
+    "stage": "pre-cancel",
+    "value": "A א🌊東京湾ג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 7,
+    "selection": [],
+    "boxes": [],
+    "rect": [
+      52,
+      136,
+      1,
+      20
+    ],
+    "commits": 16
+  },
+  {
+    "case": "note",
+    "stage": "cancelled",
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 4,
+    "selection": [
+      [
+        3,
+        4
+      ]
+    ],
+    "boxes": [],
+    "rect": [
+      49,
+      136,
+      1,
+      20
+    ],
+    "commits": 17
+  },
+  {
+    "case": "note",
+    "stage": "redo",
+    "value": "A א東京ג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 5,
+    "selection": [],
+    "boxes": [],
+    "rect": [
+      86,
+      136,
+      1,
+      20
+    ],
+    "commits": 18
+  },
+  {
+    "case": "note",
+    "stage": "restored",
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 4,
+    "selection": [
+      [
+        3,
+        4
+      ]
+    ],
+    "boxes": [],
+    "rect": [
+      49,
+      136,
+      1,
+      20
+    ],
+    "commits": 19
+  },
+  {
+    "case": "wrap",
+    "stage": "selected",
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 47,
+    "selection": [
+      [
+        46,
+        47
+      ]
+    ],
+    "boxes": [],
+    "rect": [
+      328,
+      156,
+      1,
+      20
+    ],
+    "commits": 22
+  },
+  {
+    "case": "wrap",
+    "stage": "marked",
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Win🌊東京湾 Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 50,
+    "selection": [],
+    "boxes": [
+      [
+        638,
+        312,
+        35,
+        40
+      ],
+      [
+        673,
+        312,
+        28,
+        40
+      ],
+      [
+        62,
+        352,
+        28,
+        40
+      ],
+      [
+        90,
+        352,
+        28,
+        40
+      ]
+    ],
+    "rect": [
+      31,
+      176,
+      1,
+      20
+    ],
+    "commits": 23
+  },
+  {
+    "case": "wrap",
+    "stage": "committed",
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Win東京 Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 48,
+    "selection": [],
+    "boxes": [],
+    "rect": [
+      347,
+      156,
+      1,
+      20
+    ],
+    "commits": 24
+  },
+  {
+    "case": "wrap",
+    "stage": "undo",
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 47,
+    "selection": [
+      [
+        46,
+        47
+      ]
+    ],
+    "boxes": [],
+    "rect": [
+      328,
+      156,
+      1,
+      20
+    ],
+    "commits": 25
+  },
+  {
+    "case": "wrap",
+    "stage": "pre-cancel",
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Win🌊東京湾 Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 50,
+    "selection": [],
+    "boxes": [],
+    "rect": [
+      31,
+      176,
+      1,
+      20
+    ],
+    "commits": 26
+  },
+  {
+    "case": "wrap",
+    "stage": "cancelled",
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 47,
+    "selection": [
+      [
+        46,
+        47
+      ]
+    ],
+    "boxes": [],
+    "rect": [
+      328,
+      156,
+      1,
+      20
+    ],
+    "commits": 27
+  },
+  {
+    "case": "wrap",
+    "stage": "redo",
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Win東京 Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 48,
+    "selection": [],
+    "boxes": [],
+    "rect": [
+      347,
+      156,
+      1,
+      20
+    ],
+    "commits": 28
+  },
+  {
+    "case": "wrap",
+    "stage": "restored",
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 47,
+    "selection": [
+      [
+        46,
+        47
+      ]
+    ],
+    "boxes": [],
+    "rect": [
+      328,
+      156,
+      1,
+      20
+    ],
+    "commits": 29
+  },
+  {
+    "case": "scroll",
+    "stage": "selected",
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 104,
+    "selection": [
+      [
+        99,
+        104
+      ]
+    ],
+    "boxes": [],
+    "rect": [
+      70,
+      204,
+      1,
+      20
+    ],
+    "commits": 39
+  },
+  {
+    "case": "scroll",
+    "stage": "marked",
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\n🌊東京湾",
+    "focused": true,
+    "caret": 103,
+    "selection": [],
+    "boxes": [
+      [
+        62,
+        408,
+        35,
+        40
+      ],
+      [
+        97,
+        408,
+        28,
+        40
+      ],
+      [
+        125,
+        408,
+        28,
+        40
+      ],
+      [
+        153,
+        408,
+        28,
+        40
+      ]
+    ],
+    "rect": [
+      31,
+      204,
+      1,
+      20
+    ],
+    "commits": 40
+  },
+  {
+    "case": "scroll",
+    "stage": "committed",
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\n東京",
+    "focused": true,
+    "caret": 101,
+    "selection": [],
+    "boxes": [],
+    "rect": [
+      59,
+      204,
+      1,
+      20
+    ],
+    "commits": 41
+  },
+  {
+    "case": "scroll",
+    "stage": "undo",
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 104,
+    "selection": [
+      [
+        99,
+        104
+      ]
+    ],
+    "boxes": [],
+    "rect": [
+      70,
+      204,
+      1,
+      20
+    ],
+    "commits": 42
+  },
+  {
+    "case": "scroll",
+    "stage": "pre-cancel",
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\n🌊東京湾",
+    "focused": true,
+    "caret": 103,
+    "selection": [],
+    "boxes": [],
+    "rect": [
+      31,
+      204,
+      1,
+      20
+    ],
+    "commits": 43
+  },
+  {
+    "case": "scroll",
+    "stage": "cancelled",
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 104,
+    "selection": [
+      [
+        99,
+        104
+      ]
+    ],
+    "boxes": [],
+    "rect": [
+      70,
+      204,
+      1,
+      20
+    ],
+    "commits": 44
+  },
+  {
+    "case": "scroll",
+    "stage": "redo",
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\n東京",
+    "focused": true,
+    "caret": 101,
+    "selection": [],
+    "boxes": [],
+    "rect": [
+      59,
+      204,
+      1,
+      20
+    ],
+    "commits": 45
+  },
+  {
+    "case": "scroll",
+    "stage": "restored",
+    "value": "A אבג B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\nécho\nNorth\nSouth",
+    "focused": true,
+    "caret": 104,
+    "selection": [
+      [
+        99,
+        104
+      ]
+    ],
+    "boxes": [],
+    "rect": [
+      70,
+      204,
+      1,
+      20
+    ],
+    "commits": 46
+  }
+]

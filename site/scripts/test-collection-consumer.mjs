@@ -1,0 +1,118 @@
+import assert from "node:assert/strict";
+
+// Exercise the installed stylesheet and modules without the showcase.
+export async function checkCollectionConsumer(page, src) {
+  const report = await page.evaluate(async src => {
+    const {mountLazyCollection, mountLazyPicker} = await import(src);
+    const frame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const root = document.createElement("div");
+    root.style.cssText = "position:fixed;inset:0 auto auto 0;width:136px;height:88px;scrollbar-width:none";
+    root.tabIndex = -1;
+    root.hidden = true;
+    document.body.append(root);
+    const items = Array.from({length: 10000}, (_, i) => ({id: "record/" + i}));
+    let built = 0;
+    const options = {items, cellWidth: 40, cellHeight: 40, lanes: "auto"};
+    const list = mountLazyCollection(root, {...options, create() {
+      built++;
+      return document.createElement("input");
+    }});
+    list.scrollTo("record/701");
+    list.scrollTo("record/61", "start");
+    const hidden = built;
+    root.hidden = false;
+    await frame();
+    const jump = [built, root.scrollTop, list.visibleRange];
+    const editor = list.get("record/61");
+    editor.focus({preventScroll: true});
+    editor.value = "unfinished";
+    editor.setSelectionRange(3, 6);
+    const inserted = [{id: "x"}, {id: "y"}, {id: "z"}, ...items];
+    list.update(inserted);
+    const retained = [editor === list.get("record/61"), editor === document.activeElement, editor.value,
+      editor.selectionStart, editor.selectionEnd, root.scrollTop];
+    root.style.width = "88px";
+    await frame();
+    const resized = [list.visibleRange, root.scrollTop, list.get("record/61") === editor];
+    let duplicate = false;
+    try { list.update([items[1], items[1]]); } catch (error) { duplicate = error instanceof TypeError; }
+    const unchanged = [duplicate, list.count, list.scrollTo("missing"), root.scrollTop];
+    // Collapse while a track is partly scrolled. Reflow to three lanes
+    // and prepend items while hidden, then verify the leading key and inset.
+    root.scrollTop += 13;
+    list.refresh();
+    root.hidden = true;
+    await frame();
+    root.style.width = "136px";
+    list.update([{id:"a"},{id:"b"},{id:"c"},...inserted]);
+    root.hidden = false;
+    await frame();
+    const resumed = [root.scrollTop, list.visibleRange.lanes, !!list.get("record/59")];
+    root.hidden = true;
+    await frame();
+    list.update(inserted, {preserveOffset:true});
+    root.hidden = false;
+    await frame();
+    resumed.push(root.scrollTop);
+    root.hidden = true;
+    await frame();
+    list.scrollTo("record/120", "start");
+    root.style.width = "88px";
+    root.hidden = false;
+    await frame();
+    resumed.push(root.scrollTop);
+    // Hiding the viewport removed focus along with its mounted cells.
+    // Start the offscreen focus test with the new leading editor active.
+    list.get("record/120").focus({preventScroll:true});
+    list.scrollTo("record/9999", "end");
+    const last = [list.visibleRange, root.firstChild.childElementCount, document.activeElement === root];
+    list.destroy();
+    root.dir = "rtl";
+    root.setAttribute("aria-label", "Records");
+    const changes = [];
+    const picker = mountLazyPicker(root, {...options, axis: "horizontal", create(item) {
+      const node = document.createElement("div");
+      node.textContent = item.id;
+      return node;
+    }, onChange: id => changes.push(id)});
+    const key = key => root.dispatchEvent(new KeyboardEvent("keydown", {key, bubbles: true}));
+    root.focus();
+    key("ArrowLeft");
+    key("ArrowDown");
+    key("ArrowRight");
+    key("End");
+    const current = () => document.getElementById(root.getAttribute("aria-activedescendant"));
+    const tail = [root.scrollLeft, current().textContent, current().getAttribute("aria-posinset"),
+      current().getAttribute("aria-setsize"), current().getAttribute("aria-selected")];
+    root.hidden = true;
+    await frame();
+    root.hidden = false;
+    await frame();
+    resumed.push(root.scrollLeft, current()?.textContent);
+    root.focus({preventScroll:true});
+    root.scrollLeft = 0;
+    await frame();
+    const away = [current() === null, picker.selection, document.activeElement === root];
+    key("Home");
+    picker.update([items[3], items[0]]);
+    const reordered = [current().textContent, current().getAttribute("aria-posinset")];
+    picker.update([items[3]]);
+    picker.update([]);
+    picker.destroy();
+    const clean = [root.childElementCount, root.tabIndex, root.getAttribute("role"), root.hasAttribute("data-gl-scroll")];
+    root.remove();
+    return {hidden, jump, retained, resized, unchanged, resumed, last, tail, away, reordered, changes, clean};
+  }, src);
+  assert.deepEqual(report, {
+    hidden: 0, jump: [6, 960, {start: 60, end: 66, lanes: 3}],
+    retained: [true, true, "unfinished", 3, 6, 1008],
+    resized: [{start: 62, end: 66, lanes: 2}, 1488, true],
+    unchanged: [true, 10003, false, 1488],
+    resumed: [1021, 3, true, 1021, 2928, -239904, "record/9999"],
+    last: [{start: 10000, end: 10003, lanes: 2}, 3, true],
+    tail: [-239904, "record/9999", "10000", "10000", "true"],
+    away: [true, "record/9999", true], reordered: ["record/0", "2"],
+    changes: ["record/2", "record/3", "record/1", "record/9999", "record/0", "record/3", undefined],
+    clean: [0, -1, null, false],
+  });
+}

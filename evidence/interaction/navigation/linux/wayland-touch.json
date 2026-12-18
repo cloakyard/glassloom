@@ -1,0 +1,449 @@
+{
+  "input": "Simulated surface contacts, mouse and keyboard through GPUI on headless Wayland",
+  "scales": {
+    "1": {
+      "scale": 1.0,
+      "fields": [
+        "action",
+        "leadingEdges",
+        "commits"
+      ],
+      "samples": [
+        [
+          "initial",
+          [
+            0,
+            180,
+            420
+          ],
+          0
+        ],
+        [
+          "sidebar preview",
+          [
+            0,
+            204,
+            444
+          ],
+          0
+        ],
+        [
+          "sidebar committed",
+          [
+            0,
+            204,
+            444
+          ],
+          1
+        ],
+        [
+          "content preview",
+          [
+            0,
+            204,
+            476
+          ],
+          1
+        ],
+        [
+          "second contact cancelled",
+          [
+            0,
+            204,
+            444
+          ],
+          1
+        ],
+        [
+          "retry",
+          [
+            0,
+            204,
+            476
+          ],
+          1
+        ],
+        [
+          "content committed",
+          [
+            0,
+            204,
+            476
+          ],
+          2
+        ],
+        [
+          "sidebar in motion",
+          [
+            0,
+            248,
+            480
+          ],
+          2
+        ],
+        [
+          "collapsed to pair",
+          [
+            null,
+            0,
+            240
+          ],
+          2
+        ],
+        [
+          "stale release",
+          [
+            null,
+            0,
+            240
+          ],
+          2
+        ],
+        [
+          "pair preview",
+          [
+            null,
+            0,
+            192
+          ],
+          2
+        ],
+        [
+          "compact detail",
+          [
+            null,
+            null,
+            0
+          ],
+          2
+        ],
+        [
+          "restored before lift",
+          [
+            0,
+            204,
+            476
+          ],
+          2
+        ],
+        [
+          "remounted release",
+          [
+            0,
+            204,
+            476
+          ],
+          2
+        ],
+        [
+          "mirrored",
+          [
+            720,
+            516,
+            244
+          ],
+          2
+        ],
+        [
+          "mirrored content preview",
+          [
+            720,
+            516,
+            284
+          ],
+          2
+        ],
+        [
+          "mirrored rollback",
+          [
+            720,
+            516,
+            244
+          ],
+          2
+        ],
+        [
+          "before host reset",
+          [
+            720,
+            492,
+            240
+          ],
+          2
+        ],
+        [
+          "host reset",
+          [
+            720,
+            540,
+            300
+          ],
+          2
+        ],
+        [
+          "release after reset",
+          [
+            720,
+            540,
+            300
+          ],
+          2
+        ],
+        [
+          "fresh mirrored edit",
+          [
+            720,
+            540,
+            268
+          ],
+          2
+        ],
+        [
+          "finished",
+          [
+            720,
+            540,
+            268
+          ],
+          3
+        ]
+      ],
+      "commits": [
+        [
+          "sidebar",
+          204
+        ],
+        [
+          "content",
+          272
+        ],
+        [
+          "content",
+          272
+        ]
+      ]
+    },
+    "2": {
+      "scale": 2.0,
+      "fields": [
+        "action",
+        "leadingEdges",
+        "commits"
+      ],
+      "samples": [
+        [
+          "initial",
+          [
+            0,
+            180,
+            420
+          ],
+          0
+        ],
+        [
+          "sidebar preview",
+          [
+            0,
+            204,
+            444
+          ],
+          0
+        ],
+        [
+          "sidebar committed",
+          [
+            0,
+            204,
+            444
+          ],
+          1
+        ],
+        [
+          "content preview",
+          [
+            0,
+            204,
+            476
+          ],
+          1
+        ],
+        [
+          "second contact cancelled",
+          [
+            0,
+            204,
+            444
+          ],
+          1
+        ],
+        [
+          "retry",
+          [
+            0,
+            204,
+            476
+          ],
+          1
+        ],
+        [
+          "content committed",
+          [
+            0,
+            204,
+            476
+          ],
+          2
+        ],
+        [
+          "sidebar in motion",
+          [
+            0,
+            248,
+            480
+          ],
+          2
+        ],
+        [
+          "collapsed to pair",
+          [
+            null,
+            0,
+            240
+          ],
+          2
+        ],
+        [
+          "stale release",
+          [
+            null,
+            0,
+            240
+          ],
+          2
+        ],
+        [
+          "pair preview",
+          [
+            null,
+            0,
+            192
+          ],
+          2
+        ],
+        [
+          "compact detail",
+          [
+            null,
+            null,
+            0
+          ],
+          2
+        ],
+        [
+          "restored before lift",
+          [
+            0,
+            204,
+            476
+          ],
+          2
+        ],
+        [
+          "remounted release",
+          [
+            0,
+            204,
+            476
+          ],
+          2
+        ],
+        [
+          "mirrored",
+          [
+            720,
+            516,
+            244
+          ],
+          2
+        ],
+        [
+          "mirrored content preview",
+          [
+            720,
+            516,
+            284
+          ],
+          2
+        ],
+        [
+          "mirrored rollback",
+          [
+            720,
+            516,
+            244
+          ],
+          2
+        ],
+        [
+          "before host reset",
+          [
+            720,
+            492,
+            240
+          ],
+          2
+        ],
+        [
+          "host reset",
+          [
+            720,
+            540,
+            300
+          ],
+          2
+        ],
+        [
+          "release after reset",
+          [
+            720,
+            540,
+            300
+          ],
+          2
+        ],
+        [
+          "fresh mirrored edit",
+          [
+            720,
+            540,
+            268
+          ],
+          2
+        ],
+        [
+          "finished",
+          [
+            720,
+            540,
+            268
+          ],
+          3
+        ]
+      ],
+      "commits": [
+        [
+          "sidebar",
+          204
+        ],
+        [
+          "content",
+          272
+        ],
+        [
+          "content",
+          272
+        ]
+      ]
+    }
+  }
+}

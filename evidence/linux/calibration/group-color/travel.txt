@@ -1,0 +1,22 @@
+Forcing backend: Vulkan (6)
+llvmpipe (LLVM 19.1.7, 256 bits) Vulkan
+WGSL vs Metal (light rocket): worst crossing 1.429, overlap 2.090, means 1.063/1.207, shadow 0.039
+WGSL vs Metal (light camera): worst crossing 2.151, overlap 2.584, means 1.346/1.458, shadow 0.050
+WGSL vs Metal (light text): worst crossing 0.376, overlap 0.537, means 0.254/0.287, shadow 0.034
+Forcing backend: Vulkan (6)
+llvmpipe (LLVM 19.1.7, 256 bits) Vulkan
+WGSL vs Metal (dark rocket): worst crossing 1.271, overlap 1.638, means 1.018/1.153, shadow 0.042
+WGSL vs Metal (dark camera): worst crossing 1.364, overlap 1.917, means 0.989/1.229, shadow 0.028
+WGSL vs Metal (dark text): worst crossing 1.241, overlap 1.745, means 0.773/1.174, shadow 0.030
+Forcing backend: Vulkan (6)
+HLSL via SPIR-V on llvmpipe (LLVM 19.1.7, 256 bits) (Vulkan)
+llvmpipe (LLVM 19.1.7, 256 bits) Vulkan
+HLSL vs Metal (light rocket): worst crossing 1.429, overlap 2.090, means 1.063/1.207, shadow 0.039
+HLSL vs Metal (light camera): worst crossing 2.151, overlap 2.584, means 1.346/1.458, shadow 0.050
+HLSL vs Metal (light text): worst crossing 0.376, overlap 0.537, means 0.254/0.287, shadow 0.034
+Forcing backend: Vulkan (6)
+HLSL via SPIR-V on llvmpipe (LLVM 19.1.7, 256 bits) (Vulkan)
+llvmpipe (LLVM 19.1.7, 256 bits) Vulkan
+HLSL vs Metal (dark rocket): worst crossing 1.271, overlap 1.638, means 1.018/1.153, shadow 0.042
+HLSL vs Metal (dark camera): worst crossing 1.364, overlap 1.917, means 0.989/1.229, shadow 0.028
+HLSL vs Metal (dark text): worst crossing 1.241, overlap 1.745, means 0.773/1.174, shadow 0.030

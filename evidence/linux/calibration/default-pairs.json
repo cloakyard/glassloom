@@ -1,0 +1,114 @@
+{
+  "dark-button-down": {
+    "size_px": [
+      720,
+      400
+    ],
+    "rgb_sha256": "37bc69cb1eeba2c67a54c93c55e31ee46fedb8c77cdbca9227d51ad6cd84b470"
+  },
+  "dark-button": {
+    "size_px": [
+      720,
+      400
+    ],
+    "rgb_sha256": "8177d3344dd13eb2b413aed7c4a46d3f8442f82ac3b64bf0d897f086947bab87"
+  },
+  "dark-library": {
+    "size_px": [
+      1360,
+      800
+    ],
+    "rgb_sha256": "2caca6dba531686f1ab7741872f9c80d8c4cb87aa4af2c8d1e74c5e79392433f"
+  },
+  "dark-slider-down": {
+    "size_px": [
+      720,
+      400
+    ],
+    "rgb_sha256": "afd7c927659df821944f00e1061676534fce1e7f995f3edbe508c8da47fa087e"
+  },
+  "dark-slider": {
+    "size_px": [
+      720,
+      400
+    ],
+    "rgb_sha256": "db28dce1279c0bcd4035eee25068f440223bdbfab3eb964d0d577829bf51336b"
+  },
+  "dark-switch-down": {
+    "size_px": [
+      720,
+      400
+    ],
+    "rgb_sha256": "170a152bdaff9eed2fdf1f136f150fd4e1c06a00f1fc6d0feae6dda3a1ac2308"
+  },
+  "dark-switch": {
+    "size_px": [
+      720,
+      400
+    ],
+    "rgb_sha256": "b6bd76e8185b00c32c4990931f5ce329183f7a109973361863518898bef81350"
+  },
+  "dark-toolbar": {
+    "size_px": [
+      640,
+      400
+    ],
+    "rgb_sha256": "0ac3049269707e971b7bf7b5aab440d48f0a964a809493d06dcb01b295f6cab3"
+  },
+  "light-button-down": {
+    "size_px": [
+      720,
+      400
+    ],
+    "rgb_sha256": "14f961e0f1dc27fca1d4e7506d0db784cb70874204c088a8b05a9e5d17b74f68"
+  },
+  "light-button": {
+    "size_px": [
+      720,
+      400
+    ],
+    "rgb_sha256": "4aaa87b3de1ad7c1315bbb8304b8a306a60aa115eb787e4546a14613afffe832"
+  },
+  "light-library": {
+    "size_px": [
+      1360,
+      800
+    ],
+    "rgb_sha256": "268d11c7d131121b6fca1d77595f95794a9042e88643ded0580f63c7e2369277"
+  },
+  "light-slider-down": {
+    "size_px": [
+      720,
+      400
+    ],
+    "rgb_sha256": "781b65169fcc51629056edc3c6c3624d174565451a62bfe969cf8af156138150"
+  },
+  "light-slider": {
+    "size_px": [
+      720,
+      400
+    ],
+    "rgb_sha256": "61c885fa4d38f3bfc14c64f873de04d8022f5dc11d3c37f00af8475df708b2ee"
+  },
+  "light-switch-down": {
+    "size_px": [
+      720,
+      400
+    ],
+    "rgb_sha256": "a3091a33ceeab197de33c92e811972c5c3360e7794195213d3ad0b35264ff0c9"
+  },
+  "light-switch": {
+    "size_px": [
+      720,
+      400
+    ],
+    "rgb_sha256": "2938718dfd08dda4978673458774fb8321fd0b72bbbb8efa067c8c1a811e971e"
+  },
+  "light-toolbar": {
+    "size_px": [
+      640,
+      400
+    ],
+    "rgb_sha256": "7219ef5d46cb5d4892c2cf3d093f2a4ee924dc21b274b5fcd94ef706ece14c1a"
+  }
+}

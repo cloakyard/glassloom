@@ -5,6 +5,8 @@ description: Build a native Rust app with Glassloom, choose a glass material and
 
 Glassloom brings Liquid Glass surfaces and controls to native Rust apps built with GPUI. Add the developer preview to your app with `cargo add glassloom@0.1.0`. [Glassloom 0.1.0 on crates.io](https://crates.io/crates/glassloom/0.1.0)
 
+The [0.2 candidate](https://github.com/cloakyard/glassloom/blob/dev/release/0.2.0/README.md) adds touch handling, adaptive toolbars and table editing. Use the development checkout to try those examples. [Watch the controls in motion](/showcase/preview/), [explore measured GPU times](/showcase/preview/#performance) or [compare the glass with SwiftUI](/#compare).
+
 ## Start here
 
 1. [Run your first app](/docs/start-a-standalone-app/) on macOS, Linux or Windows. On Windows you can [enable D3D11 glass](/docs/try-windows-d3d11/).
@@ -21,4 +23,4 @@ For an existing app, follow the [dependency guide](/docs/install-into-an-existin
 
 ## Follow the release
 
-Read the [0.1 API compatibility policy](/docs/api-compatibility/) and [Cargo installation guide](/docs/install-from-cratesio/). The [roadmap](/roadmap/#after-01) lists the platform and component checks for the next 0.1.x release. The [component inventory](/components/) and [SwiftUI studies](/showcase/studies/) show what has already been measured.
+Read the [0.1 API compatibility policy](/docs/api-compatibility/) and [Cargo installation guide](/docs/install-from-cratesio/). The [roadmap](/roadmap/#after-01) lists the platform and component checks for 0.2 and beyond. The [Web prototype](/showcase/web/) runs separately from the Rust library. The [component inventory](/components/) and [SwiftUI studies](/showcase/studies/) show what has already been measured.

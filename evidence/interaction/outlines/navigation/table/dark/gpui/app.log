@@ -1,0 +1,31 @@
+table 0 title false [242.0, 172.0, 109.0] [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+table 0 title false [242.0, 172.0, 109.0] [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+navigation initial
+navigation bottom
+table 0 title false [242.0, 172.0, 109.0] [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+navigation first
+table 1 title false [242.0, 172.0, 109.0] [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+navigation last
+table 13 title false [242.0, 172.0, 109.0] [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+navigation previous
+table 12 title false [242.0, 172.0, 109.0] [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+navigation top
+table 12 title false [242.0, 172.0, 109.0] [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+navigation return
+table 12 title false [242.0, 172.0, 109.0] [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+navigation sorted
+table 12 tracks false [242.0, 172.0, 109.0] [10, 5, 13, 12, 7, 3, 11, 8, 6, 2, 9, 4, 1]
+navigation reverse
+table 12 tracks true [242.0, 172.0, 109.0] [1, 4, 9, 2, 6, 8, 11, 3, 7, 12, 13, 5, 10]
+navigation restored
+table 12 title false [242.0, 172.0, 109.0] [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+navigation folder
+table 1 title false [242.0, 172.0, 109.0] [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+navigation expanded
+table 1 title false [242.0, 172.0, 109.0] [1, 14, 15, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+navigation end
+table 13 title false [242.0, 172.0, 109.0] [1, 14, 15, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+navigation child
+table 14 title false [242.0, 172.0, 109.0] [1, 14, 15, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+navigation closed
+table 14 title false [242.0, 172.0, 109.0] [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]

@@ -1,42 +1,63 @@
 ---
+import study from "../assets/glass-study.webp?url";
+import MetalTimings from "../components/MetalTimings.astro";
+import Platforms from "../components/Platforms.astro";
 import CaptureAppearance from "../components/CaptureAppearance.astro";
 import Icon from "../components/Icon.astro";
-import study from "../assets/glass-study.webp?url";
 import Frame from "../layouts/Frame.astro";
 import swiftClear from "../../../evidence/macos/swiftui-clear.png?url";
 import swiftRegular from "../../../evidence/macos/swiftui-regular.png?url";
 import swiftFrosted from "../../../evidence/macos/strength/swiftui-frosted.png?url";
 import atlas from "../../../evidence/interaction/scroll-glass/regular-rim/charts/light/gpui-strength.webp?url";
-import linuxComparison from "../../../evidence/linux/windows/native-comparison.png?url";
 import darkClear from "../../../evidence/macos/dark/swiftui-clear.png?url";
 import darkRegular from "../../../evidence/macos/dark/swiftui-regular.png?url";
 import darkFrosted from "../../../evidence/macos/dark/strength/swiftui-frosted.png?url";
 import darkAtlas from "../../../evidence/interaction/scroll-glass/regular-rim/charts/dark/gpui-strength.webp?url";
-import darkLinux from "../../../evidence/linux/windows/dark/native-comparison.png?url";
+import clear from "../../../evidence/macos/clear-rim/results.json";
+import regular from "../../../evidence/interaction/scroll-glass/regular-rim/results.json";
+const comparisons = [
+  { level: 0, name: "Clear", scores: clear },
+  { level: 50, name: "Regular", scores: regular.charts },
+];
+const appearances = ["light", "dark"] as const;
 const references = [
   { name: "Clear", level: 0, image: swiftClear, dark: darkClear },
   { name: "Regular", level: 50, image: swiftRegular, dark: darkRegular },
   { name: "Frosted", level: 100, image: swiftFrosted, dark: darkFrosted },
 ];
 ---
-<Frame>
+<Frame description="Compare Glassloom with SwiftUI, see measured Metal GPU times and explore Liquid Glass support on macOS, Windows, Linux and the Web.">
   <section class="hero" aria-labelledby="title">
     <div class="hero-copy">
       <h1 id="title">Liquid Glass for Rust apps.</h1>
-      <p>Add Glassloom controls to your GPUI window. Set the material anywhere from Clear to Frosted.</p>
+      <p>Bring glass buttons, sliders and toolbars to GPUI. Tune how the surface bends light, softens detail and catches a highlight as content moves behind it.</p>
       <div class="air-page-actions">
         <a class="air-button air-button--primary" href="/docs/">Use it in Rust <Icon name="link" size={16} /></a>
         <a class="air-button air-button--quiet" href="#compare">Compare materials <Icon name="arrow" size={16} /></a>
       </div>
-      <p class="preview-note"><a class="text-link" href="https://crates.io/crates/glassloom/0.1.0">0.1.0 on crates.io</a> · <a class="text-link" href="/showcase/preview/">Watch the preview film</a></p>
+      <nav class="jump" aria-label="Explore Glassloom">
+        <a class="text-link" href="#performance">Explore GPU timings <Icon name="arrow" size={16} /></a>
+        <a class="text-link" href="#platforms">Platform support <Icon name="arrow" size={16} /></a>
+      </nav>
     </div>
     <div class="hero-art"><img src={study} width="1200" height="800" alt="" fetchpriority="high" /></div>
+  </section>
+
+  <section class="chapter player-film" aria-labelledby="film-title">
+    <div>
+      <h2 id="film-title">A music player in glass</h2>
+      <p>Watch the sunset ripple through Orbit’s playback controls. Change tracks and a blue eclipse comes into view behind the equalizer.</p>
+      <a class="text-link" href="/showcase/preview/">Watch the 44-second film <Icon name="arrow" size={16} /></a>
+    </div>
+    <a href="/showcase/preview/" aria-label="Watch the Glassloom 0.2 film">
+      <img class="air-radius-panel" src="/media/glassloom-0.2-poster.webp" width="1920" height="1080" alt="Glass music player over a sunset reflected on water" loading="lazy" />
+    </a>
   </section>
 
   <section class="chapter specimen" id="compare" tabindex="-1" aria-labelledby="compare-title">
     <div class="comparison-controls">
       <h2 id="compare-title">Compare the materials</h2>
-      <p>Explore the same contour map through GPUI and SwiftUI. Choose a preset to compare the captured windows side by side.</p>
+      <p>Follow the orange line through the rim. Clear bends it sharply. Regular softens the contours behind the label. Choose a preset to compare Glassloom with SwiftUI on macOS.</p>
       <fieldset class="picker">
         <legend>Glass material</legend>
         <div class="air-segments">{references.map(({name, level}) =>
@@ -58,8 +79,8 @@ const references = [
       <div class="stage" style={`--atlas-light:url("${atlas}"); --atlas-dark:url("${darkAtlas}"); --split:50%`}>
         {references.map(({ name, image, dark }) => <div class={'pair ' + name.toLowerCase()}>
           <div class="layer">
-            <img class="capture-light" src={image} alt={'SwiftUI ' + name + ' in Aqua over depth contours'} width="1400" height="794" />
-            <img class="capture-dark" src={dark} alt={'SwiftUI ' + name + ' in Dark Aqua over depth contours'} width="1400" height="794" />
+            <img class="capture-light" src={image} alt={'SwiftUI ' + name + ' in Aqua over depth contours'} width="1400" height="794" loading="lazy" />
+            <img class="capture-dark" src={dark} alt={'SwiftUI ' + name + ' in Dark Aqua over depth contours'} width="1400" height="794" loading="lazy" />
           </div>
         </div>)}
         <div class="layer rust filmstrip" role="img" aria-label="Glassloom at the selected strength"></div>
@@ -67,33 +88,33 @@ const references = [
         <div class="divider" aria-hidden="true"><span class="grip"><Icon name="back" size={14} /><Icon name="arrow" size={14} /></span></div>
         <input hidden id="split" type="range" min="0" max="100" value="50" aria-label="Glassloom share of comparison" aria-valuetext="50% Glassloom" aria-describedby="comparison-help" />
       </div>
-      <figcaption id="comparison-help">Glassloom on the left, SwiftUI on the right.</figcaption>
-      <noscript><p>Frosted uses thick SwiftUI material over Regular glass.</p></noscript>
-    </figure>
-  </section>
-
-  <section class="chapter platforms" aria-labelledby="platform-title">
-    <div>
-      <h2 id="platform-title">Platform support</h2>
-      <dl>
-        <div><dt>macOS</dt><dd>Live glass on the patched GPUI Metal renderer.</dd></div>
-        <div><dt>Linux</dt><dd>Live glass on Wayland and X11. Captures matched at 1× and 2× on Mesa software Vulkan.</dd></div>
-        <div><dt>Windows</dt><dd>D3D11 is opt-in for testing. Windows uses an opaque fill by default.</dd></div>
-      </dl>
-    </div>
-    <figure class="linux-specimens">
-      <img class="capture-light" src={linuxComparison} width="898" height="334" loading="lazy" alt="Clear, Regular and Frosted capsules in SwiftUI, X11 and Wayland on the same tonal steps." />
-      <img class="capture-dark" src={darkLinux} width="898" height="334" loading="lazy" alt="Dark Aqua, X11 and Wayland capsules at Clear, Regular and Frosted over the same tonal steps." />
-      <figcaption>Active windows at 2×. Frosted uses the SwiftUI thick-material reference.
-        <a class="capture-light" href="/source/linux-windows.txt">Light measurements</a>
-        <a class="capture-dark" href="/source/linux-dark-windows.txt">Dark measurements</a>
+      <figcaption>
+        <span id="comparison-help">Glassloom on the left, SwiftUI on the right.</span>
+        {comparisons.map(({ level, name, scores }) => (
+          <div data-score={level} hidden={level !== 0}>
+            {appearances.map(theme => (
+              <span class={`capture-${theme}`}>
+                <b>{name} at 2× · Interior {scores[theme].chart.after.interior.toFixed(2)} · Rim {scores[theme].chart.after.rim.toFixed(2)}</b>
+                <span>Calibrating the reflections reduced rim error from {scores[theme].chart.before.rim.toFixed(2)} to {scores[theme].chart.after.rim.toFixed(2)}.</span>
+              </span>
+            ))}
+            <span>Scores give the mean absolute RGB error out of 255 against SwiftUI on this Mac chart. Lower is closer.</span>
+            <a class="text-link" href="/showcase/preview/#accuracy">How the scores were measured</a>
+          </div>
+        ))}
+        <a class="text-link" href="/showcase/calibration/">Tune the glass against SwiftUI <Icon name="arrow" size={16} /></a>
+        <noscript><p>Frosted uses thick SwiftUI material over Regular glass.</p></noscript>
       </figcaption>
     </figure>
   </section>
 
+  <MetalTimings landing />
+
+  <Platforms />
+
   <section class="chapter closing" aria-labelledby="use-title">
     <div><h2 id="use-title">Add Glassloom to a GPUI window</h2>
-      <p>Start a Rust app with a working glass slider, or add the library to an existing app.</p></div>
+      <p>Get <a href="https://crates.io/crates/glassloom/0.1.0">0.1.0 on crates.io</a> or try the <a href="https://github.com/cloakyard/glassloom/blob/dev/release/0.2.0/README.md">0.2 release candidate</a> from source.</p></div>
     <div class="air-page-actions">
       <a class="air-button air-button--primary" href="/docs/">Read the documentation <Icon name="link" size={16} /></a>
       <a class="air-button air-button--quiet" href="/source/">Explore the source <Icon name="link" size={16} /></a>
@@ -114,6 +135,7 @@ const references = [
   const split = document.querySelector<HTMLInputElement>("#split")!;
   const stage = split.parentElement!;
   const hint = document.querySelector<HTMLElement>("#comparison-help")!;
+  const scores = document.querySelectorAll<HTMLElement>("[data-score]");
   const presets = Array.from(document.querySelectorAll<HTMLInputElement>("input[name=material]"));
   const storageKey = "glassloom-strength";
 
@@ -125,6 +147,7 @@ const references = [
     stage.style.setProperty("--frame-y", Math.floor(tile / 7) * 50 + "%");
     stage.classList.toggle("custom-level", !anchor);
     split.hidden = !anchor;
+    for (const score of scores) score.hidden = Number(score.dataset.score) !== level;
     strength.value = String(level);
     if (amount.valueAsNumber !== level) amount.value = String(level);
     amount.removeAttribute("aria-invalid");

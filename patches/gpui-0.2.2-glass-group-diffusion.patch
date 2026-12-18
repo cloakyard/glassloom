@@ -1,0 +1,141 @@
+--- a/src/scene.rs
++++ b/src/scene.rs
+@@ -475,9 +475,9 @@
+     pub glass_dark: u8,
+     #[cfg(glass_quads)]
+-    pub glass_inactive: u8,
++    pub glass_members: u8,
+     #[cfg(glass_quads)]
+     pub glass_increased_contrast: u8,
+     #[cfg(glass_quads)]
+-    // Bit 0 selects a vertical layout and bit 1 selects the button rim.
++    // Bits 0, 1 and 2 select vertical layout, button rim and inactive appearance.
+     pub glass_flags: u8,
+     #[cfg(glass_quads)]
+@@ -487,6 +487,4 @@
+     #[cfg(glass_quads)]
+     pub glass_spacing: f32,
+-    #[cfg(glass_quads)]
+-    pub glass_members: u8,
+     #[cfg(glass_quads)]
+     pub glass_group_edge: crate::GlassGroupEdge,
+@@ -508,5 +506,5 @@
+ const _: () = {
+     assert!(std::mem::offset_of!(Quad, glass_flags) == 19);
+-    assert!(std::mem::offset_of!(Quad, glass_group_edge) == 33);
++    assert!(std::mem::offset_of!(Quad, glass_group_edge) == 32);
+     assert!(std::mem::offset_of!(Quad, glass_diameters) == 36);
+     assert!(std::mem::offset_of!(Quad, glass_finish) == 48);
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -2946,6 +2946,4 @@
+             glass_dark: 0,
+             #[cfg(glass_quads)]
+-            glass_inactive: 0,
+-            #[cfg(glass_quads)]
+             glass_increased_contrast: 0,
+             #[cfg(glass_quads)]
+@@ -3167,9 +3165,9 @@
+             glass_spacing: f32::from(spacing) * scale,
+             glass_members: members,
+-            glass_flags: u8::from(vertical) | (u8::from(button) << 1),
++            glass_flags: u8::from(vertical) | (u8::from(button) << 1)
++                | (u8::from(!self.is_window_active()) << 2),
+             glass_group_edge: group_edge,
+             glass_diameters: diameters.map(|d| d * scale),
+             glass_finish: finish,
+-            glass_inactive: u8::from(!self.is_window_active()),
+             glass_increased_contrast: u8::from(self.increased_contrast),
+             glass_dark: u8::from(matches!(
+--- a/src/platform/mac/metal_renderer.rs
++++ b/src/platform/mac/metal_renderer.rs
+@@ -40,7 +40,7 @@
+         strength: q.glass_strength,
+         radius: q.corner_radii.top_left.0,
+-        flags: q.glass_flags,
++        flags: q.glass_flags & 3,
+         single: q.glass_members == 1 && q.glass_center_offset == 0. && q.glass_diameters[0] == 0.,
+-        active: q.glass_inactive == 0 && q.glass_increased_contrast == 0,
++        active: q.glass_flags & 4 == 0 && q.glass_increased_contrast == 0,
+         shadow: q.glass_group_edge.shadow != 0,
+     }
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -75,5 +75,5 @@
+   Quad quad = quads[quad_id];
+   // Leave room for the thin outside edge without moving the lens or its content mask.
+-  if ((quad.glass_members > 1 || (quad.glass_flags & 2) || quad.glass_spacing < 0.0) && !quad.glass_inactive && !quad.glass_increased_contrast) {
++  if ((quad.glass_members > 1 || (quad.glass_flags & 2) || quad.glass_spacing < 0.0) && !(quad.glass_flags & 4) && !quad.glass_increased_contrast) {
+     float pad = ceil(quad.glass_scale * (quad.glass_group_edge.shadow ? 10.0 : 1.0));
+     quad.bounds.origin.x -= pad;
+@@ -1377,10 +1377,10 @@
+   float coverage = saturate(0.5 - distance);
+   float saturation = q.glass_increased_contrast ? 1.0 : q.glass_finish.saturation;
+-  bool group = q.glass_members > 1 && !q.glass_inactive && !q.glass_increased_contrast;
++  bool group = q.glass_members > 1 && !(q.glass_flags & 4) && !q.glass_increased_contrast;
+   float groupWeight = group ? saturate(1.0 - abs(2.0 * q.glass_strength - 1.0)) : 0.0;
+-  bool button = (q.glass_flags & 2) && !q.glass_inactive && !q.glass_increased_contrast;
++  bool button = (q.glass_flags & 2) && !(q.glass_flags & 4) && !q.glass_increased_contrast;
+   // Continuous Regular glass keeps the backdrop hue in the narrow crest.
+   float rimWeight = button ? 1.0 : groupWeight;
+-  if (continuous && !q.glass_inactive && !q.glass_increased_contrast) {
++  if (continuous && !(q.glass_flags & 4) && !q.glass_increased_contrast) {
+     rimWeight = saturate(1.0 - abs(2.0 * q.glass_strength - 1.0));
+   }
+@@ -1467,5 +1467,5 @@
+   }
+   bool capsule = q.glass_members == 1 && !button && q.glass_bend > 0.0
+-      && radius == min(memberHalf.x, memberHalf.y) && !q.glass_inactive && !q.glass_increased_contrast;
++      && radius == min(memberHalf.x, memberHalf.y) && !(q.glass_flags & 4) && !q.glass_increased_contrast;
+   float capsuleWeight = capsule ? saturate(1.0 - abs(2.0 * q.glass_strength - 1.0)) : 0.0;
+   if (capsule && continuous && q.glass_strength < 0.5 && q.glass_bend > 1.25 * radius) {
+@@ -1512,5 +1512,5 @@
+     }
+   }
+-  if (q.glass_inactive != 0) {
++  if ((q.glass_flags & 4) != 0) {
+     constexpr float3 luma(0.2126, 0.7152, 0.0722);
+     float3 detail = backdrop.sample(linear, sampleAt / textureSize, level(log2(max(4.0 * q.glass_scale, 1.0)))).rgb;
+@@ -1575,9 +1575,11 @@
+     float pointLod = log2(max(q.glass_scale, 1.0));
+     detailLod = mix(detailLod, max(detailLod, pointLod), groupFace);
+-    if (groupWeight > 0.0 && q.glass_group_edge.filtering > 0 && q.glass_bend > 0.0) {
+-      // Broaden the existing detail sample only where the edge ray varies rapidly.
+-      float edge = 1.0 - smoothstep(0.3, 2.0, -distance / q.glass_scale);
+-      float amount = groupWeight * edge * float(q.glass_group_edge.filtering) / 255.0;
+-      detailLod = mix(detailLod, 1.25 + log2(max(q.glass_scale, 1.0)), amount);
++    float diffusion = float(q.glass_group_edge.diffusion) / 255.0;
++    if (groupWeight > 0.0 && q.glass_bend > 0.0 && (q.glass_group_edge.filtering > 0 || diffusion > 0.0)) {
++      // Broaden the footprint near the edge. Keep the explicit filter endpoint.
++      float edge = groupWeight * (1.0 - smoothstep(0.3, 2.0, -distance / q.glass_scale));
++      float rayAmount = saturate(q.glass_bend / max(radius, q.glass_scale));
++      detailLod = mix(detailLod, max(detailLod, pointLod + 0.6), edge * rayAmount * diffusion);
++      detailLod = mix(detailLod, 1.25 + pointLod, edge * float(q.glass_group_edge.filtering) / 255.0);
+     }
+     if (button && !q.glass_dark) detailLod = log2(max(q.glass_scale, 1.0));
+@@ -1755,5 +1757,6 @@
+       // detail it sees a broad patch beyond the local contour.
+       float inset = -distance / rimScale;
+-      if (groupWeight > 0.0 && inset < 1.1 && q.glass_bend > 0.0 && highlight > 0.0) {
++      float extent = diffusion > 0.0 ? 2.0 : 1.1;
++      if (groupWeight > 0.0 && inset < extent && q.glass_bend > 0.0 && highlight > 0.0) {
+         float outward = min(q.glass_bend, 0.70 * radius);
+         float broad = log2(max(1.0, 8.0 * q.glass_scale));
+@@ -1768,5 +1771,16 @@
+         float amount = saturate(q.glass_bend / max(radius, q.glass_scale));
+         float weight = (1.0 - smoothstep(0.2, 1.1, inset)) * highlight * amount;
+-        regular = saturate(regular + weight * response);
++        float3 reflection = weight * response;
++        if (diffusion > 0.0) {
++          // Reuse the two broad samples. Suppress competing colors and keep a narrow ink crest.
++          float3 bounce = reflected - color;
++          float light = dot(bounce, luma);
++          float3 fill = q.glass_dark ? 0.10 * bounce : 0.14 * light + 0.17 * (bounce - light);
++          float shoulder = (1.0 - smoothstep(0.0, 2.0, inset)) * agreement * (1.0 - neutral);
++          float ink = neutral * smoothstep(0.0, 0.02, abs(w - d) + abs(levelDelta));
++          float crest = ink * (q.glass_dark ? 0.036 : -0.004) * (1.0 - smoothstep(0.3, 0.9, inset));
++          reflection += diffusion * highlight * amount * (shoulder * fill + crest);
++        }
++        regular = saturate(regular + reflection);
+       }
+     }

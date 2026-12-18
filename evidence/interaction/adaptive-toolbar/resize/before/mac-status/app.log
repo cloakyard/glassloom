@@ -1,0 +1,187 @@
+icon 640 Previous 377 26
+icon 640 Next 422 26
+icon 640 Pin 472 26
+icon 640 Copy 517 26
+icon 640 Share 562 26
+icon 640 Add 614 26
+icon 640 Previous 377 26
+icon 640 Next 422 26
+icon 640 Pin 472 26
+icon 640 Copy 517 26
+icon 640 Share 562 26
+icon 640 Add 614 26
+frame wide
+icon 640 Previous 377 26
+icon 640 Next 422 26
+icon 640 Pin 472 26
+icon 640 Copy 517 26
+icon 640 Share 562 26
+icon 640 Add 614 26
+width 560
+icon 560 Previous 297 26
+icon 560 Next 342 26
+icon 560 Pin 392 26
+icon 560 Copy 437 26
+icon 560 Share 482 26
+icon 560 Add 534 26
+frame at560
+icon 560 Previous 297 26
+icon 560 Next 342 26
+icon 560 Pin 392 26
+icon 560 Copy 437 26
+icon 560 Share 482 26
+icon 560 Add 534 26
+width 540
+icon 540 Previous 277 26
+icon 540 Next 322 26
+icon 540 Pin 372 26
+icon 540 Copy 417 26
+icon 540 Share 462 26
+icon 540 Add 514 26
+frame at540
+icon 540 Previous 277 26
+icon 540 Next 322 26
+icon 540 Pin 372 26
+icon 540 Copy 417 26
+icon 540 Share 462 26
+icon 540 Add 514 26
+width 520
+icon 520 Previous 274 26
+icon 520 Next 319 26
+frame at520
+icon 520 Previous 274 26
+icon 520 Next 319 26
+icon 520 Previous 274 26
+icon 520 Next 319 26
+frame more
+icon 520 Previous 274 26
+icon 520 Next 319 26
+frame first
+frame second
+action 520 Add
+icon 520 Previous 274 26
+icon 520 Next 319 26
+frame selected
+icon 520 Previous 274 26
+icon 520 Next 319 26
+width 440
+icon 440 Previous 274 26
+icon 440 Next 319 26
+frame at440
+icon 440 Previous 274 26
+icon 440 Next 319 26
+width 400
+icon 400 Previous 274 26
+icon 400 Next 319 26
+frame at400
+icon 400 Previous 274 26
+icon 400 Next 319 26
+width 360
+frame at360
+frame all
+frame organize
+frame pin
+frame share
+action 360 Share
+frame chosen
+width 320
+frame at320
+width 280
+frame at280
+width 240
+frame at240
+width 200
+frame at200
+frame compact
+frame cancel
+width 640
+icon 640 Previous 377 26
+icon 640 Next 422 26
+icon 640 Pin 472 26
+icon 640 Copy 517 26
+icon 640 Share 562 26
+icon 640 Add 614 26
+frame restored
+icon 640 Previous 377 26
+icon 640 Next 422 26
+icon 640 Pin 472 26
+icon 640 Copy 517 26
+icon 640 Share 562 26
+icon 640 Add 614 26
+action 640 Previous
+icon 640 Previous 377 26
+icon 640 Next 422 26
+icon 640 Pin 472 26
+icon 640 Copy 517 26
+icon 640 Share 562 26
+icon 640 Add 614 26
+frame press-previous
+icon 640 Previous 377 26
+icon 640 Next 422 26
+icon 640 Pin 472 26
+icon 640 Copy 517 26
+icon 640 Share 562 26
+icon 640 Add 614 26
+action 640 Next
+icon 640 Previous 377 26
+icon 640 Next 422 26
+icon 640 Pin 472 26
+icon 640 Copy 517 26
+icon 640 Share 562 26
+icon 640 Add 614 26
+frame press-next
+icon 640 Previous 377 26
+icon 640 Next 422 26
+icon 640 Pin 472 26
+icon 640 Copy 517 26
+icon 640 Share 562 26
+icon 640 Add 614 26
+action 640 Pin
+icon 640 Previous 377 26
+icon 640 Next 422 26
+icon 640 Pin 472 26
+icon 640 Copy 517 26
+icon 640 Share 562 26
+icon 640 Add 614 26
+frame press-pin
+icon 640 Previous 377 26
+icon 640 Next 422 26
+icon 640 Pin 472 26
+icon 640 Copy 517 26
+icon 640 Share 562 26
+icon 640 Add 614 26
+icon 640 Previous 377 26
+icon 640 Next 422 26
+icon 640 Pin 472 26
+icon 640 Copy 517 26
+icon 640 Share 562 26
+icon 640 Add 614 26
+frame press-copy
+icon 640 Previous 377 26
+icon 640 Next 422 26
+icon 640 Pin 472 26
+icon 640 Copy 517 26
+icon 640 Share 562 26
+icon 640 Add 614 26
+action 640 Share
+icon 640 Previous 377 26
+icon 640 Next 422 26
+icon 640 Pin 472 26
+icon 640 Copy 517 26
+icon 640 Share 562 26
+icon 640 Add 614 26
+frame press-share
+icon 640 Previous 377 26
+icon 640 Next 422 26
+icon 640 Pin 472 26
+icon 640 Copy 517 26
+icon 640 Share 562 26
+icon 640 Add 614 26
+action 640 Add
+icon 640 Previous 377 26
+icon 640 Next 422 26
+icon 640 Pin 472 26
+icon 640 Copy 517 26
+icon 640 Share 562 26
+icon 640 Add 614 26
+frame press-add

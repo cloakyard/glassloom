@@ -1,0 +1,339 @@
+{
+  "reader": "Orca version 48.1, AT-SPI2 version: 2.56.2",
+  "environment": "Isolated Xvfb and AT-SPI per browser, opaque surfaces, generated speech text",
+  "browsers": {
+    "chromium": {
+      "version": "159.0.8154.6",
+      "steps": {
+        "sticky": {
+          "target": "Focus mode is sticky",
+          "utterances": [
+            "Focus mode is sticky."
+          ]
+        },
+        "open": {
+          "target": "Done",
+          "utterances": [
+            "Done button."
+          ]
+        },
+        "focus": {
+          "target": "Resize inspector",
+          "utterances": [
+            "vertical splitter Resize inspector."
+          ]
+        },
+        "wider": {
+          "target": "Inspector width 208 pixels",
+          "utterances": [
+            "Inspector width 208 pixels"
+          ],
+          "sizes": [
+            "Inspector width 208 pixels"
+          ]
+        },
+        "minimum": {
+          "target": "Inspector width 164 pixels",
+          "utterances": [
+            "Inspector width 164 pixels"
+          ],
+          "sizes": [
+            "Inspector width 164 pixels"
+          ]
+        },
+        "grow": {
+          "target": "Inspector width 172 pixels",
+          "utterances": [
+            "Inspector width 172 pixels"
+          ],
+          "sizes": [
+            "Inspector width 172 pixels"
+          ]
+        },
+        "readWidth": {
+          "target": "172",
+          "utterances": [
+            "Inspector width (px) spin button 172 required."
+          ]
+        },
+        "increment": {
+          "target": "173",
+          "utterances": [
+            "173"
+          ]
+        },
+        "decrement": {
+          "target": "172",
+          "utterances": [
+            "172"
+          ]
+        },
+        "returnToDivider": {
+          "target": "Resize inspector",
+          "utterances": [
+            "vertical splitter Resize inspector."
+          ]
+        },
+        "compact": {
+          "target": "Done",
+          "utterances": [
+            "Done button."
+          ]
+        },
+        "dismiss": {
+          "target": "Details",
+          "utterances": [
+            "Details collapsed button."
+          ]
+        },
+        "reopen": {
+          "target": "Done",
+          "utterances": [
+            "Done button."
+          ]
+        }
+      },
+      "ranges": {
+        "wider": {
+          "name": "Resize inspector",
+          "current": 208,
+          "min": 164,
+          "max": 280
+        },
+        "minimum": {
+          "name": "Resize inspector",
+          "current": 164,
+          "min": 164,
+          "max": 280
+        },
+        "grow": {
+          "name": "Resize inspector",
+          "current": 172,
+          "min": 164,
+          "max": 280
+        }
+      },
+      "restored": 172
+    },
+    "firefox": {
+      "version": "162.0",
+      "steps": {
+        "sticky": {
+          "target": "Focus mode is sticky",
+          "utterances": [
+            "Focus mode is sticky."
+          ]
+        },
+        "open": {
+          "target": "Done",
+          "utterances": [
+            "Done button."
+          ]
+        },
+        "focus": {
+          "target": "Resize inspector",
+          "utterances": [
+            "vertical splitter Resize inspector."
+          ]
+        },
+        "wider": {
+          "target": "Inspector width 208 pixels",
+          "utterances": [
+            "Inspector width 208 pixels"
+          ],
+          "sizes": [
+            "Inspector width 208 pixels"
+          ]
+        },
+        "minimum": {
+          "target": "Inspector width 164 pixels",
+          "utterances": [
+            "Inspector width 164 pixels"
+          ],
+          "sizes": [
+            "Inspector width 164 pixels"
+          ]
+        },
+        "grow": {
+          "target": "Inspector width 172 pixels",
+          "utterances": [
+            "Inspector width 172 pixels"
+          ],
+          "sizes": [
+            "Inspector width 172 pixels"
+          ]
+        },
+        "readWidth": {
+          "target": "172",
+          "utterances": [
+            "Inspector width (px) spin button 172 required."
+          ]
+        },
+        "increment": {
+          "target": "173",
+          "utterances": [
+            "173"
+          ]
+        },
+        "decrement": {
+          "target": "172",
+          "utterances": [
+            "172"
+          ]
+        },
+        "returnToDivider": {
+          "target": "Resize inspector",
+          "utterances": [
+            "vertical splitter Resize inspector."
+          ]
+        },
+        "compact": {
+          "target": "Done",
+          "utterances": [
+            "Done button."
+          ]
+        },
+        "dismiss": {
+          "target": "Details",
+          "utterances": [
+            "Details collapsed button."
+          ]
+        },
+        "reopen": {
+          "target": "Done",
+          "utterances": [
+            "Done button."
+          ]
+        }
+      },
+      "ranges": {
+        "wider": {
+          "name": "Resize inspector",
+          "current": 208,
+          "min": 164,
+          "max": 280
+        },
+        "minimum": {
+          "name": "Resize inspector",
+          "current": 164,
+          "min": 164,
+          "max": 280
+        },
+        "grow": {
+          "name": "Resize inspector",
+          "current": 172,
+          "min": 164,
+          "max": 280
+        }
+      },
+      "restored": 172
+    },
+    "webkit": {
+      "version": "27.2",
+      "steps": {
+        "sticky": {
+          "target": "Focus mode is sticky",
+          "utterances": [
+            "Focus mode is sticky."
+          ]
+        },
+        "open": {
+          "target": "Done",
+          "utterances": [
+            "Done button."
+          ]
+        },
+        "focus": {
+          "target": "Resize inspector",
+          "utterances": [
+            "vertical splitter Resize inspector."
+          ]
+        },
+        "wider": {
+          "target": "vertical splitter",
+          "utterances": [
+            "vertical splitter"
+          ],
+          "sizes": []
+        },
+        "minimum": {
+          "target": "vertical splitter",
+          "utterances": [
+            "vertical splitter"
+          ],
+          "sizes": []
+        },
+        "grow": {
+          "target": "vertical splitter",
+          "utterances": [
+            "vertical splitter"
+          ],
+          "sizes": []
+        },
+        "readWidth": {
+          "target": "172",
+          "utterances": [
+            "Inspector width (px) entry 172 selected required."
+          ]
+        },
+        "increment": {
+          "target": "173",
+          "utterances": [
+            "173"
+          ]
+        },
+        "decrement": {
+          "target": "172",
+          "utterances": [
+            "172"
+          ]
+        },
+        "returnToDivider": {
+          "target": "Resize inspector",
+          "utterances": [
+            "vertical splitter Resize inspector."
+          ]
+        },
+        "compact": {
+          "target": "Done",
+          "utterances": [
+            "Done button."
+          ]
+        },
+        "dismiss": {
+          "target": "Details",
+          "utterances": [
+            "Details collapsed button."
+          ]
+        },
+        "reopen": {
+          "target": "Done",
+          "utterances": [
+            "Done button."
+          ]
+        }
+      },
+      "ranges": {
+        "wider": {
+          "name": "Resize inspector",
+          "current": 208,
+          "min": 164,
+          "max": 280
+        },
+        "minimum": {
+          "name": "Resize inspector",
+          "current": 164,
+          "min": 164,
+          "max": 280
+        },
+        "grow": {
+          "name": "Resize inspector",
+          "current": 172,
+          "min": 164,
+          "max": 280
+        }
+      },
+      "restored": 172
+    }
+  }
+}

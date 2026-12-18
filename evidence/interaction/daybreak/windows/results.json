@@ -1,0 +1,235 @@
+{
+  "frames": 36,
+  "scale": 1,
+  "sunCentersPt": {
+    "dawn": [
+      112.0,
+      158.0
+    ],
+    "rising": [
+      232.0,
+      119.0
+    ],
+    "noon": [
+      352.0,
+      80.0
+    ],
+    "falling": [
+      472.0,
+      119.0
+    ],
+    "dusk": [
+      592.0,
+      158.0
+    ],
+    "center": [
+      352.0,
+      80.0
+    ],
+    "reverse": [
+      352.0,
+      80.0
+    ],
+    "midway": [
+      232.0,
+      119.0
+    ],
+    "returned": [
+      112.0,
+      158.0
+    ],
+    "playing": [
+      370.0,
+      86.0
+    ],
+    "paused": [
+      589.0,
+      157.0
+    ],
+    "held": [
+      589.0,
+      157.0
+    ],
+    "resume": [
+      592.0,
+      158.0
+    ],
+    "settled": [
+      592.0,
+      158.0
+    ],
+    "reset": [
+      112.0,
+      158.0
+    ],
+    "reduce": [
+      112.0,
+      158.0
+    ],
+    "jump": [
+      592.0,
+      158.0
+    ],
+    "manual": [
+      352.0,
+      80.0
+    ],
+    "coast": [
+      352.0,
+      80.0
+    ],
+    "loading": [
+      352.0,
+      80.0
+    ],
+    "cancelled": [
+      352.0,
+      80.0
+    ],
+    "broken": [
+      352.0,
+      80.0
+    ],
+    "retry": [
+      352.0,
+      80.0
+    ],
+    "pending": [
+      352.0,
+      80.0
+    ],
+    "replaced": [
+      352.0,
+      80.0
+    ],
+    "late": [
+      352.0,
+      80.0
+    ],
+    "press": [
+      352.0,
+      80.0
+    ],
+    "partial": [
+      352.0,
+      80.0
+    ],
+    "armed": [
+      352.0,
+      80.0
+    ],
+    "retreat": [
+      352.0,
+      80.0
+    ],
+    "aborted": [
+      352.0,
+      80.0
+    ],
+    "again": [
+      352.0,
+      80.0
+    ],
+    "ready": [
+      352.0,
+      80.0
+    ],
+    "pulled": [
+      352.0,
+      80.0
+    ],
+    "clear": [
+      352.0,
+      80.0
+    ],
+    "frost": [
+      352.0,
+      80.0
+    ]
+  },
+  "pullWidthsPt": {
+    "partial": 352.0,
+    "armed": 704.0,
+    "retreat": 242.0,
+    "aborted": 0.0,
+    "ready": 704.0,
+    "pulled": 0.0
+  },
+  "changedAreaPt2": {
+    "landscape": 64324.0,
+    "firstLoad": 61519.0,
+    "mesh": 6552.0,
+    "label": 366.0,
+    "strength": 4734.0
+  },
+  "glassResponse": {
+    "backdropChangedPixels": 0,
+    "controls": {
+      "Dawn": {
+        "changedAreaPt2": 1283.0,
+        "maxChannelDelta": 16
+      },
+      "Noon": {
+        "changedAreaPt2": 1281.0,
+        "maxChannelDelta": 16
+      },
+      "Dusk": {
+        "changedAreaPt2": 1182.0,
+        "maxChannelDelta": 16
+      },
+      "Back": {
+        "changedAreaPt2": 1130.0,
+        "maxChannelDelta": 16
+      },
+      "Play": {
+        "changedAreaPt2": 1080.0,
+        "maxChannelDelta": 16
+      },
+      "Pause": {
+        "changedAreaPt2": 1291.0,
+        "maxChannelDelta": 16
+      },
+      "Step": {
+        "changedAreaPt2": 1108.0,
+        "maxChannelDelta": 16
+      },
+      "Reduce": {
+        "changedAreaPt2": 0.0,
+        "maxChannelDelta": 1
+      },
+      "Coast": {
+        "changedAreaPt2": 1273.0,
+        "maxChannelDelta": 16
+      },
+      "Peaks": {
+        "changedAreaPt2": 1278.0,
+        "maxChannelDelta": 16
+      },
+      "Slow": {
+        "changedAreaPt2": 1170.0,
+        "maxChannelDelta": 16
+      },
+      "Cancel": {
+        "changedAreaPt2": 1420.0,
+        "maxChannelDelta": 16
+      },
+      "Missing": {
+        "changedAreaPt2": 1401.0,
+        "maxChannelDelta": 16
+      },
+      "Refresh": {
+        "changedAreaPt2": 1396.0,
+        "maxChannelDelta": 16
+      },
+      "Clear": {
+        "changedAreaPt2": 1444.0,
+        "maxChannelDelta": 255
+      },
+      "Frost": {
+        "changedAreaPt2": 1418.0,
+        "maxChannelDelta": 255
+      }
+    }
+  },
+  "accessibilityTrees": 0
+}

@@ -1,0 +1,379 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "initial",
+      "window": 328238,
+      "title": "Glass ranges",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        400,
+        260
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "disabled-slider",
+      "window": 328238,
+      "title": "Glass ranges",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        400,
+        260
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "blocked-slider",
+      "window": 328238,
+      "title": "Glass ranges",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        400,
+        260
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "disabled-stepper",
+      "window": 328238,
+      "title": "Glass ranges",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        400,
+        260
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "blocked-stepper",
+      "window": 328238,
+      "title": "Glass ranges",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        400,
+        260
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "linked",
+      "window": 328238,
+      "title": "Glass ranges",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        400,
+        260
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "escape",
+      "window": 328238,
+      "title": "Glass ranges",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        400,
+        260
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "all-disabled",
+      "window": 328238,
+      "title": "Glass ranges",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        400,
+        260
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "resumed-slider",
+      "window": 328238,
+      "title": "Glass ranges",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        400,
+        260
+      ]
+    },
+    {
+      "translation_px": [
+        -50,
+        -32
+      ],
+      "state": "120-middle",
+      "window": 328238,
+      "title": "Glass ranges",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        500,
+        325
+      ]
+    },
+    {
+      "translation_px": [
+        -50,
+        -32
+      ],
+      "state": "120-high",
+      "window": 328238,
+      "title": "Glass ranges",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        500,
+        325
+      ]
+    },
+    {
+      "translation_px": [
+        -50,
+        -32
+      ],
+      "state": "120-low",
+      "window": 328238,
+      "title": "Glass ranges",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        500,
+        325
+      ]
+    },
+    {
+      "translation_px": [
+        -50,
+        -32
+      ],
+      "state": "120-restored",
+      "window": 328238,
+      "title": "Glass ranges",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        500,
+        325
+      ]
+    },
+    {
+      "translation_px": [
+        -100,
+        -64
+      ],
+      "state": "144-middle",
+      "window": 328238,
+      "title": "Glass ranges",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        600,
+        390
+      ]
+    },
+    {
+      "translation_px": [
+        -100,
+        -64
+      ],
+      "state": "144-high",
+      "window": 328238,
+      "title": "Glass ranges",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        600,
+        390
+      ]
+    },
+    {
+      "translation_px": [
+        -100,
+        -64
+      ],
+      "state": "144-low",
+      "window": 328238,
+      "title": "Glass ranges",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        600,
+        390
+      ]
+    },
+    {
+      "translation_px": [
+        -100,
+        -64
+      ],
+      "state": "144-restored",
+      "window": 328238,
+      "title": "Glass ranges",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        600,
+        390
+      ]
+    },
+    {
+      "translation_px": [
+        -200,
+        -129
+      ],
+      "state": "192-middle",
+      "window": 328238,
+      "title": "Glass ranges",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        520
+      ]
+    },
+    {
+      "translation_px": [
+        -200,
+        -129
+      ],
+      "state": "192-high",
+      "window": 328238,
+      "title": "Glass ranges",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        520
+      ]
+    },
+    {
+      "translation_px": [
+        -200,
+        -129
+      ],
+      "state": "192-low",
+      "window": 328238,
+      "title": "Glass ranges",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        520
+      ]
+    },
+    {
+      "translation_px": [
+        -200,
+        -129
+      ],
+      "state": "192-restored",
+      "window": 328238,
+      "title": "Glass ranges",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        520
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        1
+      ],
+      "state": "96-middle",
+      "window": 328238,
+      "title": "Glass ranges",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        400,
+        260
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        1
+      ],
+      "state": "96-high",
+      "window": 328238,
+      "title": "Glass ranges",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        400,
+        260
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        1
+      ],
+      "state": "96-low",
+      "window": 328238,
+      "title": "Glass ranges",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        400,
+        260
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        1
+      ],
+      "state": "96-restored",
+      "window": 328238,
+      "title": "Glass ranges",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        400,
+        260
+      ]
+    }
+  ]
+}

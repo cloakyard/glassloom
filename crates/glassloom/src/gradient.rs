@@ -1,9 +1,11 @@
 //! Adaptive sRGB fills and cached, multi-stop perceptual gradients.
+mod mesh;
 use gpui::{
-    App, Global, Pixels, Point, RenderImage, Rgba, Window, WindowAppearance, canvas, div,
-    prelude::*, rgb,
+    App, Bounds, ContentMask, Global, Pixels, Point, RenderImage, Rgba, Window, WindowAppearance,
+    canvas, div, point, prelude::*, rgb, size,
 };
 use image::{Frame, RgbaImage};
+pub use mesh::{GlassMeshError, GlassMeshGradient};
 use std::{collections::VecDeque, sync::Arc};
 
 /// An sRGB color that can resolve differently in light and dark windows.
@@ -149,8 +151,14 @@ impl Sample {
         Self([l.cbrt() * c.a, m.cbrt() * c.a, s.cbrt() * c.a, c.a])
     }
 
+    fn lerp(self, other: Self, t: f32) -> Self {
+        Self(std::array::from_fn(|i| {
+            self.0[i] + (other.0[i] - self.0[i]) * t
+        }))
+    }
+
     fn mix(self, other: Self, t: f32) -> [u8; 4] {
-        let [l, m, s, a] = std::array::from_fn(|i| self.0[i] + (other.0[i] - self.0[i]) * t);
+        let [l, m, s, a] = self.lerp(other, t).0;
         if a <= 0. {
             return [0; 4];
         }
@@ -196,9 +204,17 @@ fn ramp(stops: &[(f32, Rgba)]) -> Vec<[u8; 4]> {
 }
 
 #[derive(PartialEq)]
+enum Fill {
+    Ramp(Geometry, Vec<(f32, Rgba)>),
+    Mesh {
+        columns: usize,
+        vertices: Vec<(Point<f32>, Rgba)>,
+    },
+}
+
+#[derive(PartialEq)]
 struct Raster {
-    geometry: Geometry,
-    stops: Vec<(f32, Rgba)>,
+    fill: Fill,
     logical: [f32; 2],
     width: u32,
     height: u32,
@@ -206,19 +222,35 @@ struct Raster {
 
 impl Raster {
     fn image(&self) -> Arc<RenderImage> {
-        let colors = ramp(&self.stops);
+        let mut pixels = RgbaImage::new(self.width, self.height);
+        match &self.fill {
+            Fill::Ramp(geometry, stops) => self.paint_ramp(*geometry, stops, &mut pixels),
+            Fill::Mesh { columns, vertices } => mesh::paint(*columns, vertices, &mut pixels),
+        }
+        // A bilinear sample at the edge of a magnified atlas tile can pick
+        // up an unrelated neighbor. Replicate the outermost texels and draw
+        // the extra texel on each side outside the content mask.
+        if matches!(self.fill, Fill::Mesh { .. }) {
+            pixels = RgbaImage::from_fn(self.width + 2, self.height + 2, |x, y| {
+                *pixels.get_pixel(x.clamp(1, self.width) - 1, y.clamp(1, self.height) - 1)
+            });
+        }
+        Arc::new(RenderImage::new([Frame::new(pixels)]))
+    }
+
+    fn paint_ramp(&self, geometry: Geometry, stops: &[(f32, Rgba)], pixels: &mut RgbaImage) {
+        let colors = ramp(stops);
         let [w, h] = self.logical;
         let dx = w / self.width as f32;
         let dy = h / self.height as f32;
         let at = |p: Point<f32>| (finite(p.x) * w, finite(p.y) * h);
-        let mut pixels = RgbaImage::new(self.width, self.height);
         let mut draw = |sample: &mut dyn FnMut(f32, f32) -> f32| {
             for (x, y, pixel) in pixels.enumerate_pixels_mut() {
                 let t = sample((x as f32 + 0.5) * dx, (y as f32 + 0.5) * dy);
                 pixel.0 = colors[(t.clamp(0., 1.) * STEPS as f32).round() as usize];
             }
         };
-        match self.geometry {
+        match geometry {
             Geometry::Linear(a, b) => {
                 let (x, y) = at(a);
                 let (u, v) = at(b);
@@ -241,8 +273,8 @@ impl Raster {
                 let (x, y) = at(center);
                 // Native sweeps use the unit rectangle, even when the two
                 // axes differ in length. A narrow blend closes the seam.
-                let first = Sample::new(self.stops[0].1);
-                let last = Sample::new(self.stops.last().unwrap().1);
+                let first = Sample::new(stops[0].1);
+                let last = Sample::new(stops.last().unwrap().1);
                 const SEAM: f32 = 360. / 256.;
                 for (col, row, pixel) in pixels.enumerate_pixels_mut() {
                     let u = ((col as f32 + 0.5) * dx - x) / w;
@@ -262,11 +294,15 @@ impl Raster {
                 }
             }
         }
-        Arc::new(RenderImage::new([Frame::new(pixels)]))
     }
 
     fn bytes(&self) -> usize {
-        self.width as usize * self.height as usize * 4
+        let pad = if matches!(self.fill, Fill::Mesh { .. }) {
+            2
+        } else {
+            0
+        };
+        (self.width + pad) as usize * (self.height + pad) as usize * 4
     }
 }
 
@@ -316,34 +352,56 @@ impl RenderOnce for GlassGradient {
             .into_iter()
             .map(|(t, c)| (t, c.resolve(window)))
             .collect();
-        canvas(
-            |_, _, _| (),
-            move |bounds, _, w, cx| {
-                let logical = [f32::from(bounds.size.width), f32::from(bounds.size.height)];
-                if stops.is_empty() || logical.iter().any(|&v| v <= 0. || !v.is_finite()) {
-                    return;
-                }
-                // Limit memory and atlas dimensions for oversized windows.
-                let [width, height] =
-                    logical.map(|v| (v * w.scale_factor()).round().clamp(1., 2048.) as u32);
-                let image = Cache::get(
-                    Raster {
-                        geometry: self.geometry,
-                        stops,
-                        logical,
-                        width,
-                        height,
-                    },
-                    cx,
-                );
-                #[cfg(gpui_accesskit)]
-                let _ = w.paint_image(bounds, bounds, Default::default(), image, 0, false);
-                #[cfg(not(gpui_accesskit))]
-                let _ = w.paint_image(bounds, Default::default(), image, 0, false);
-            },
-        )
-        .size_full()
+        surface(Fill::Ramp(self.geometry, stops), 2048)
     }
+}
+
+fn surface(fill: Fill, limit: u32) -> impl IntoElement {
+    canvas(
+        |_, _, _| (),
+        move |bounds, _, w, cx| {
+            let logical = [f32::from(bounds.size.width), f32::from(bounds.size.height)];
+            if matches!(&fill, Fill::Ramp(_,s) if s.is_empty())
+                || logical.iter().any(|&v| v <= 0. || !v.is_finite())
+            {
+                return;
+            }
+            // Limit memory and atlas dimensions for oversized windows.
+            let mesh = matches!(fill, Fill::Mesh { .. });
+            let cap = if mesh { limit.min(2046) } else { limit } as f32;
+            let mut scale = w.scale_factor();
+            if mesh {
+                scale = scale.min(cap / logical[0].max(logical[1]));
+            }
+            let [width, height] = logical.map(|v| (v * scale).round().clamp(1., cap) as u32);
+            let dest = if mesh {
+                let dx = bounds.size.width / width as f32;
+                let dy = bounds.size.height / height as f32;
+                Bounds::new(
+                    bounds.origin - point(dx, dy),
+                    bounds.size + size(dx * 2., dy * 2.),
+                )
+            } else {
+                bounds
+            };
+            let image = Cache::get(
+                Raster {
+                    fill,
+                    logical,
+                    width,
+                    height,
+                },
+                cx,
+            );
+            w.with_content_mask(mesh.then_some(ContentMask { bounds }), |w| {
+                #[cfg(gpui_accesskit)]
+                let _ = w.paint_image(bounds, dest, Default::default(), image, 0, false);
+                #[cfg(not(gpui_accesskit))]
+                let _ = w.paint_image(dest, Default::default(), image, 0, false);
+            });
+        },
+    )
+    .size_full()
 }
 
 #[cfg(test)]
@@ -402,8 +460,10 @@ mod tests {
     #[test]
     fn degenerate_segment_and_one_stop_fill_the_whole_image() {
         let raster = Raster {
-            geometry: Geometry::Linear(point(0., 0.), point(0., 0.)),
-            stops: vec![(0.25, rgb(0xff0000))],
+            fill: Fill::Ramp(
+                Geometry::Linear(point(0., 0.), point(0., 0.)),
+                vec![(0.25, rgb(0xff0000))],
+            ),
             logical: [4., 3.],
             width: 8,
             height: 6,
@@ -417,8 +477,10 @@ mod tests {
     #[test]
     fn angular_seam_follows_the_unit_diagonal_of_a_wide_frame() {
         let raster = Raster {
-            geometry: Geometry::Angular(point(0.5, 0.5), 315., 360.),
-            stops: vec![(0., rgb(0x0000ff)), (1., rgb(0xff0000))],
+            fill: Fill::Ramp(
+                Geometry::Angular(point(0.5, 0.5), 315., 360.),
+                vec![(0., rgb(0x0000ff)), (1., rgb(0xff0000))],
+            ),
             logical: [160., 112.],
             width: 160,
             height: 112,

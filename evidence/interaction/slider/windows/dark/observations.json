@@ -1,0 +1,64 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "rest",
+      "window": 1114462,
+      "title": "Glass slider",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        200
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "snap",
+      "window": 1114462,
+      "title": "Glass slider",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        200
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "left",
+      "window": 1114462,
+      "title": "Glass slider",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        200
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "restored",
+      "window": 1114462,
+      "title": "Glass slider",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        360,
+        200
+      ]
+    }
+  ]
+}

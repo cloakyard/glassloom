@@ -1,0 +1,350 @@
+{
+  "x11-1": {
+    "mapped": "76d7c8349477a8aa54052cb11c19c877923e5a88db5b54823964840605d251a7",
+    "steps": {
+      "initial": {
+        "renders": [
+          "light",
+          "light",
+          "dark"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "76d7c8349477a8aa54052cb11c19c877923e5a88db5b54823964840605d251a7"
+      },
+      "opened": {
+        "renders": [
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "8a1e3f2c662e896407f5136787dbb63377d770927bbdf4888a7494d04f44687f"
+      },
+      "changed": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "87ad8fe6e87f193346aee825a082d9b1f9d284ff1f7689a987b5a1261b073581"
+      },
+      "restored": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "8a1e3f2c662e896407f5136787dbb63377d770927bbdf4888a7494d04f44687f"
+      },
+      "selected": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "Fine / 1"
+        ]
+      }
+    },
+    "menus": [
+      "Layers",
+      "Style",
+      "Weight"
+    ],
+    "focused": [
+      "Fine"
+    ]
+  },
+  "x11-2": {
+    "mapped": "d6f1373fdeeda0ce537c22055fd454dc40524c00e222e8a03a6629a422786881",
+    "steps": {
+      "initial": {
+        "renders": [
+          "light",
+          "light",
+          "dark"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "d6f1373fdeeda0ce537c22055fd454dc40524c00e222e8a03a6629a422786881"
+      },
+      "opened": {
+        "renders": [
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "38608282dbc513d98ba0e538a9de17e2dba63ab2ff7350bce8e65bec2acdc6a8"
+      },
+      "changed": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "6078c6990c4b167321b17bf802f4f46233c5b3b108dd5d0484a3c6e2a7479cc5"
+      },
+      "restored": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "38608282dbc513d98ba0e538a9de17e2dba63ab2ff7350bce8e65bec2acdc6a8"
+      },
+      "selected": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "Fine / 1"
+        ]
+      }
+    },
+    "menus": [
+      "Layers",
+      "Style",
+      "Weight"
+    ],
+    "focused": [
+      "Fine"
+    ]
+  },
+  "wayland-1": {
+    "mapped": "76d7c8349477a8aa54052cb11c19c877923e5a88db5b54823964840605d251a7",
+    "steps": {
+      "initial": {
+        "renders": [
+          "light",
+          "light",
+          "dark",
+          "dark",
+          "dark",
+          "dark"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "76d7c8349477a8aa54052cb11c19c877923e5a88db5b54823964840605d251a7"
+      },
+      "opened": {
+        "renders": [
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "8a1e3f2c662e896407f5136787dbb63377d770927bbdf4888a7494d04f44687f"
+      },
+      "changed": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "87ad8fe6e87f193346aee825a082d9b1f9d284ff1f7689a987b5a1261b073581"
+      },
+      "restored": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "8a1e3f2c662e896407f5136787dbb63377d770927bbdf4888a7494d04f44687f"
+      },
+      "selected": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "Fine / 1"
+        ]
+      }
+    },
+    "menus": [
+      "Layers",
+      "Style",
+      "Weight"
+    ],
+    "focused": [
+      "Fine"
+    ]
+  },
+  "wayland-2": {
+    "mapped": "d6f1373fdeeda0ce537c22055fd454dc40524c00e222e8a03a6629a422786881",
+    "steps": {
+      "initial": {
+        "renders": [
+          "light",
+          "light",
+          "dark",
+          "dark",
+          "dark",
+          "dark"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "d6f1373fdeeda0ce537c22055fd454dc40524c00e222e8a03a6629a422786881"
+      },
+      "opened": {
+        "renders": [
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "38608282dbc513d98ba0e538a9de17e2dba63ab2ff7350bce8e65bec2acdc6a8"
+      },
+      "changed": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "6078c6990c4b167321b17bf802f4f46233c5b3b108dd5d0484a3c6e2a7479cc5"
+      },
+      "restored": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "38608282dbc513d98ba0e538a9de17e2dba63ab2ff7350bce8e65bec2acdc6a8"
+      },
+      "selected": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "Fine / 1"
+        ]
+      }
+    },
+    "menus": [
+      "Layers",
+      "Style",
+      "Weight"
+    ],
+    "focused": [
+      "Fine"
+    ]
+  }
+}

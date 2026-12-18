@@ -1,0 +1,5066 @@
+{
+  "swiftui": {
+    "ltr": {
+      "start": "Next",
+      "collapsed": "Places",
+      "partial": "Places",
+      "wide": "Places",
+      "share": "Share",
+      "moved": "Places",
+      "more-items": "Places",
+      "restored": "Places",
+      "next-idle": "Next",
+      "idle": "Next",
+      "next-left": "Next",
+      "left": "Add",
+      "next-right": "Next",
+      "right": "Add",
+      "next-tab": "Next",
+      "tab": "Pin",
+      "tab-again": "Share",
+      "backtab": "Pin"
+    },
+    "rtl": {
+      "start": "Next",
+      "collapsed": "Places",
+      "partial": "Places",
+      "wide": "Places",
+      "share": "Share",
+      "moved": "Places",
+      "more-items": "Places",
+      "restored": "Places",
+      "next-idle": "Next",
+      "idle": "Next",
+      "next-left": "Next",
+      "left": "Add",
+      "next-right": "Next",
+      "right": "Add",
+      "next-tab": "Next",
+      "tab": "Pin",
+      "tab-again": "Share",
+      "backtab": "Pin"
+    }
+  },
+  "mac": {
+    "light/direction": {
+      "start": {
+        "focused": [
+          "Next"
+        ],
+        "ring": 218.0,
+        "icons": {
+          "Previous": 263.0,
+          "Next": 218.0,
+          "Pin": 168.0,
+          "Copy": 123.0,
+          "Share": 78.0,
+          "Add": 26.0
+        },
+        "max_delta": 2.0,
+        "title_inset": 109.0
+      },
+      "tab": {
+        "focused": [
+          "Pin"
+        ],
+        "ring": 168.0
+      },
+      "tab-again": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0
+      },
+      "backtab": {
+        "focused": [
+          "Pin"
+        ],
+        "ring": 168.0
+      },
+      "forward": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0
+      },
+      "tight": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 77.0,
+        "icons": {
+          "Previous": 262.0,
+          "Next": 217.0,
+          "Pin": 167.0,
+          "Copy": 122.0,
+          "Share": 77.0,
+          "More": 25.5
+        },
+        "max_delta": 2.0,
+        "title_inset": 109.0
+      },
+      "collapsed": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0,
+        "icons": {
+          "More": 25.5
+        },
+        "max_delta": 1.0,
+        "title_inset": 109.0
+      },
+      "all": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "tools": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "pin": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "back": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "reenter": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "selected": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "ltr": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          482.0,
+          539.0,
+          136.0
+        ],
+        "ring": 334.0
+      },
+      "rtl": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "invoke": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      },
+      "again": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "first": {
+        "focused": [
+          "Previous"
+        ],
+        "highlight": [
+          175.0,
+          250.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "second": {
+        "focused": [
+          "Next"
+        ],
+        "highlight": [
+          175.0,
+          250.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "next": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      },
+      "show": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "organize": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "enter-group": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "choose-share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "promoted": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0,
+        "icons": {
+          "Previous": 263.0,
+          "Next": 218.0,
+          "Pin": 168.0,
+          "Copy": 123.0,
+          "Share": 78.0,
+          "Add": 26.0
+        },
+        "max_delta": 2.0,
+        "title_inset": 109.0
+      },
+      "chosen-action": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0
+      },
+      "partial": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0,
+        "icons": {
+          "Previous": 246.0,
+          "Next": 201.0,
+          "More": 25.5
+        },
+        "max_delta": 2.0,
+        "title_inset": 109.0
+      },
+      "more": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "add": {
+        "focused": [
+          "Add"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "created": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      },
+      "wide": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0,
+        "icons": {
+          "Previous": 263.0,
+          "Next": 218.0,
+          "Pin": 168.0,
+          "Copy": 123.0,
+          "Share": 78.0,
+          "Add": 26.0
+        },
+        "max_delta": 2.0,
+        "title_inset": 109.0
+      },
+      "press-previous": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-next": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-pin": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-copy": {
+        "focused": []
+      },
+      "press-share": {
+        "focused": []
+      },
+      "press-add": {
+        "focused": []
+      },
+      "narrow": {
+        "focused": [],
+        "icons": {
+          "More": 25.5
+        },
+        "max_delta": 1.0,
+        "title_inset": 109.0
+      },
+      "press-more": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-tools": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-pin": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-invoke": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      }
+    },
+    "dark/direction": {
+      "start": {
+        "focused": [
+          "Next"
+        ],
+        "ring": 218.0,
+        "icons": {
+          "Previous": 263.0,
+          "Next": 218.0,
+          "Pin": 168.0,
+          "Copy": 123.0,
+          "Share": 78.0,
+          "Add": 26.0
+        },
+        "max_delta": 2.0,
+        "title_inset": 109.0
+      },
+      "tab": {
+        "focused": [
+          "Pin"
+        ],
+        "ring": 168.0
+      },
+      "tab-again": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0
+      },
+      "backtab": {
+        "focused": [
+          "Pin"
+        ],
+        "ring": 168.0
+      },
+      "forward": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0
+      },
+      "tight": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 77.0,
+        "icons": {
+          "Previous": 262.0,
+          "Next": 217.0,
+          "Pin": 167.0,
+          "Copy": 122.0,
+          "Share": 77.0,
+          "More": 25.5
+        },
+        "max_delta": 2.0,
+        "title_inset": 109.0
+      },
+      "collapsed": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0,
+        "icons": {
+          "More": 25.5
+        },
+        "max_delta": 1.0,
+        "title_inset": 109.0
+      },
+      "all": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "tools": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "pin": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "back": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "reenter": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "selected": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "ltr": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          482.0,
+          539.0,
+          136.0
+        ],
+        "ring": 334.0
+      },
+      "rtl": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "invoke": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      },
+      "again": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "first": {
+        "focused": [
+          "Previous"
+        ],
+        "highlight": [
+          175.0,
+          250.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "second": {
+        "focused": [
+          "Next"
+        ],
+        "highlight": [
+          175.0,
+          250.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "next": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      },
+      "show": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "organize": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "enter-group": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "choose-share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "promoted": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0,
+        "icons": {
+          "Previous": 263.0,
+          "Next": 218.0,
+          "Pin": 168.0,
+          "Copy": 123.0,
+          "Share": 78.0,
+          "Add": 26.0
+        },
+        "max_delta": 2.0,
+        "title_inset": 109.0
+      },
+      "chosen-action": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0
+      },
+      "partial": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0,
+        "icons": {
+          "Previous": 246.0,
+          "Next": 201.0,
+          "More": 25.5
+        },
+        "max_delta": 2.0,
+        "title_inset": 109.0
+      },
+      "more": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "add": {
+        "focused": [
+          "Add"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "created": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      },
+      "wide": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0,
+        "icons": {
+          "Previous": 263.0,
+          "Next": 218.0,
+          "Pin": 168.0,
+          "Copy": 123.0,
+          "Share": 78.0,
+          "Add": 26.0
+        },
+        "max_delta": 2.0,
+        "title_inset": 109.0
+      },
+      "press-previous": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-next": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-pin": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-copy": {
+        "focused": []
+      },
+      "press-share": {
+        "focused": []
+      },
+      "press-add": {
+        "focused": []
+      },
+      "narrow": {
+        "focused": [],
+        "icons": {
+          "More": 25.5
+        },
+        "max_delta": 1.0,
+        "title_inset": 109.0
+      },
+      "press-more": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-tools": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-pin": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-invoke": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      }
+    }
+  },
+  "windows": {
+    "light/direction": {
+      "start": {
+        "focused": [
+          "Next"
+        ],
+        "ring": 218.0,
+        "icons": {
+          "Previous": 263.0,
+          "Next": 218.0,
+          "Pin": 168.0,
+          "Copy": 123.0,
+          "Share": 78.0,
+          "Add": 26.0
+        },
+        "max_delta": 2.0,
+        "title_inset": 108.0
+      },
+      "tab": {
+        "focused": [
+          "Pin"
+        ],
+        "ring": 168.0
+      },
+      "tab-again": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0
+      },
+      "backtab": {
+        "focused": [
+          "Pin"
+        ],
+        "ring": 168.0
+      },
+      "forward": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0
+      },
+      "tight": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 77.0,
+        "icons": {
+          "Previous": 262.0,
+          "Next": 217.0,
+          "Pin": 167.0,
+          "Copy": 122.0,
+          "Share": 77.0,
+          "More": 25.5
+        },
+        "max_delta": 2.0,
+        "title_inset": 108.0
+      },
+      "collapsed": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0,
+        "icons": {
+          "More": 25.5
+        },
+        "max_delta": 1.0,
+        "title_inset": 108.0
+      },
+      "all": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          166.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "tools": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          166.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "pin": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          171.0,
+          226.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          171.0,
+          226.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "back": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          166.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "reenter": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          171.0,
+          226.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "selected": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          171.0,
+          226.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "ltr": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          478.0,
+          533.0,
+          136.0
+        ],
+        "ring": 334.0
+      },
+      "rtl": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          171.0,
+          226.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "invoke": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      },
+      "again": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          166.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "first": {
+        "focused": [
+          "Previous"
+        ],
+        "highlight": [
+          171.0,
+          242.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "second": {
+        "focused": [
+          "Next"
+        ],
+        "highlight": [
+          171.0,
+          242.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "next": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      },
+      "show": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          166.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "organize": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          166.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "enter-group": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          171.0,
+          226.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "choose-share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          171.0,
+          226.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "promoted": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0,
+        "icons": {
+          "Previous": 263.0,
+          "Next": 218.0,
+          "Pin": 168.0,
+          "Copy": 123.0,
+          "Share": 78.0,
+          "Add": 26.0
+        },
+        "max_delta": 2.0,
+        "title_inset": 108.0
+      },
+      "chosen-action": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0
+      },
+      "partial": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0,
+        "icons": {
+          "Previous": 246.0,
+          "Next": 201.0,
+          "More": 25.5
+        },
+        "max_delta": 2.0,
+        "title_inset": 108.0
+      },
+      "more": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          166.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "add": {
+        "focused": [
+          "Add"
+        ],
+        "highlight": [
+          9.0,
+          166.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "created": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      },
+      "wide": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0,
+        "icons": {
+          "Previous": 263.0,
+          "Next": 218.0,
+          "Pin": 168.0,
+          "Copy": 123.0,
+          "Share": 78.0,
+          "Add": 26.0
+        },
+        "max_delta": 2.0,
+        "title_inset": 108.0
+      },
+      "press-previous": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-next": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-pin": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-copy": {
+        "focused": []
+      },
+      "press-share": {
+        "focused": []
+      },
+      "press-add": {
+        "focused": []
+      },
+      "narrow": {
+        "focused": [],
+        "icons": {
+          "More": 25.5
+        },
+        "max_delta": 1.0,
+        "title_inset": 108.0
+      },
+      "press-more": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          166.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-tools": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          166.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-pin": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          171.0,
+          226.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          171.0,
+          226.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-invoke": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      }
+    },
+    "dark/direction": {
+      "start": {
+        "focused": [
+          "Next"
+        ],
+        "ring": 218.0,
+        "icons": {
+          "Previous": 263.0,
+          "Next": 218.0,
+          "Pin": 168.0,
+          "Copy": 123.0,
+          "Share": 78.0,
+          "Add": 26.0
+        },
+        "max_delta": 2.0,
+        "title_inset": 108.0
+      },
+      "tab": {
+        "focused": [
+          "Pin"
+        ],
+        "ring": 168.0
+      },
+      "tab-again": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0
+      },
+      "backtab": {
+        "focused": [
+          "Pin"
+        ],
+        "ring": 168.0
+      },
+      "forward": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0
+      },
+      "tight": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 77.0,
+        "icons": {
+          "Previous": 262.0,
+          "Next": 217.0,
+          "Pin": 167.0,
+          "Copy": 122.0,
+          "Share": 77.0,
+          "More": 25.5
+        },
+        "max_delta": 2.0,
+        "title_inset": 108.0
+      },
+      "collapsed": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0,
+        "icons": {
+          "More": 25.5
+        },
+        "max_delta": 1.0,
+        "title_inset": 108.0
+      },
+      "all": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          166.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "tools": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          166.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "pin": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          171.0,
+          226.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          171.0,
+          226.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "back": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          166.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "reenter": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          171.0,
+          226.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "selected": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          171.0,
+          226.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "ltr": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          478.0,
+          533.0,
+          136.0
+        ],
+        "ring": 334.0
+      },
+      "rtl": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          171.0,
+          226.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "invoke": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      },
+      "again": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          166.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "first": {
+        "focused": [
+          "Previous"
+        ],
+        "highlight": [
+          171.0,
+          242.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "second": {
+        "focused": [
+          "Next"
+        ],
+        "highlight": [
+          171.0,
+          242.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "next": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      },
+      "show": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          166.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "organize": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          166.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "enter-group": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          171.0,
+          226.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "choose-share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          171.0,
+          226.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "promoted": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0,
+        "icons": {
+          "Previous": 263.0,
+          "Next": 218.0,
+          "Pin": 168.0,
+          "Copy": 123.0,
+          "Share": 78.0,
+          "Add": 26.0
+        },
+        "max_delta": 2.0,
+        "title_inset": 108.0
+      },
+      "chosen-action": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0
+      },
+      "partial": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0,
+        "icons": {
+          "Previous": 246.0,
+          "Next": 201.0,
+          "More": 25.5
+        },
+        "max_delta": 2.0,
+        "title_inset": 108.0
+      },
+      "more": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          166.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "add": {
+        "focused": [
+          "Add"
+        ],
+        "highlight": [
+          9.0,
+          166.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "created": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      },
+      "wide": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0,
+        "icons": {
+          "Previous": 263.0,
+          "Next": 218.0,
+          "Pin": 168.0,
+          "Copy": 123.0,
+          "Share": 78.0,
+          "Add": 26.0
+        },
+        "max_delta": 2.0,
+        "title_inset": 108.0
+      },
+      "press-previous": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-next": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-pin": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-copy": {
+        "focused": []
+      },
+      "press-share": {
+        "focused": []
+      },
+      "press-add": {
+        "focused": []
+      },
+      "narrow": {
+        "focused": [],
+        "icons": {
+          "More": 25.5
+        },
+        "max_delta": 1.0,
+        "title_inset": 108.0
+      },
+      "press-more": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          166.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-tools": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          166.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-pin": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          171.0,
+          226.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          171.0,
+          226.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-invoke": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      }
+    }
+  },
+  "linux": {
+    "x11/1": {
+      "start": {
+        "focused": [
+          "Next"
+        ],
+        "ring": 218.0,
+        "icons": {
+          "Previous": 263.0,
+          "Next": 218.0,
+          "Pin": 168.0,
+          "Copy": 123.0,
+          "Share": 78.0,
+          "Add": 26.0
+        },
+        "max_delta": 2.0,
+        "title_inset": 109.0
+      },
+      "tab": {
+        "focused": [
+          "Pin"
+        ],
+        "ring": 168.0
+      },
+      "tab-again": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0
+      },
+      "backtab": {
+        "focused": [
+          "Pin"
+        ],
+        "ring": 168.0
+      },
+      "forward": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0
+      },
+      "tight": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 77.0,
+        "icons": {
+          "Previous": 262.0,
+          "Next": 217.0,
+          "Pin": 167.0,
+          "Copy": 122.0,
+          "Share": 77.0,
+          "More": 25.5
+        },
+        "max_delta": 2.0,
+        "title_inset": 109.0
+      },
+      "collapsed": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0,
+        "icons": {
+          "More": 25.5
+        },
+        "max_delta": 1.0,
+        "title_inset": 109.0
+      },
+      "all": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "tools": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "pin": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "back": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "reenter": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "selected": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "ltr": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          482.0,
+          539.0,
+          136.0
+        ],
+        "ring": 334.0
+      },
+      "rtl": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "invoke": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      },
+      "again": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "first": {
+        "focused": [
+          "Previous"
+        ],
+        "highlight": [
+          175.0,
+          250.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "second": {
+        "focused": [
+          "Next"
+        ],
+        "highlight": [
+          175.0,
+          250.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "next": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      },
+      "show": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "organize": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "enter-group": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "choose-share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "promoted": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0,
+        "icons": {
+          "Previous": 263.0,
+          "Next": 218.0,
+          "Pin": 168.0,
+          "Copy": 123.0,
+          "Share": 78.0,
+          "Add": 26.0
+        },
+        "max_delta": 2.0,
+        "title_inset": 109.0
+      },
+      "chosen-action": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0
+      },
+      "partial": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0,
+        "icons": {
+          "Previous": 246.0,
+          "Next": 201.0,
+          "More": 25.5
+        },
+        "max_delta": 2.0,
+        "title_inset": 109.0
+      },
+      "more": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "add": {
+        "focused": [
+          "Add"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "created": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      },
+      "wide": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0,
+        "icons": {
+          "Previous": 263.0,
+          "Next": 218.0,
+          "Pin": 168.0,
+          "Copy": 123.0,
+          "Share": 78.0,
+          "Add": 26.0
+        },
+        "max_delta": 2.0,
+        "title_inset": 109.0
+      },
+      "press-previous": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-next": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-pin": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-copy": {
+        "focused": []
+      },
+      "press-share": {
+        "focused": []
+      },
+      "press-add": {
+        "focused": []
+      },
+      "narrow": {
+        "focused": [],
+        "icons": {
+          "More": 25.5
+        },
+        "max_delta": 1.0,
+        "title_inset": 109.0
+      },
+      "press-more": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-tools": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-pin": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-invoke": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      }
+    },
+    "x11/1.25": {
+      "start": {
+        "focused": [
+          "Next"
+        ],
+        "ring": 218.0,
+        "icons": {
+          "Previous": 262.4,
+          "Next": 218.4,
+          "Pin": 168.4,
+          "Copy": 123.6,
+          "Share": 78.8,
+          "Add": 26.8
+        },
+        "max_delta": 1.6,
+        "title_inset": 108.8
+      },
+      "tab": {
+        "focused": [
+          "Pin"
+        ],
+        "ring": 168.4
+      },
+      "tab-again": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.8
+      },
+      "backtab": {
+        "focused": [
+          "Pin"
+        ],
+        "ring": 168.4
+      },
+      "forward": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.8
+      },
+      "tight": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0,
+        "icons": {
+          "Previous": 261.6,
+          "Next": 217.6,
+          "Pin": 167.6,
+          "Copy": 122.8,
+          "Share": 78.0,
+          "More": 26.0
+        },
+        "max_delta": 1.4,
+        "title_inset": 108.8
+      },
+      "collapsed": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0,
+        "icons": {
+          "More": 25.2
+        },
+        "max_delta": 1.3,
+        "title_inset": 108.8
+      },
+      "all": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          8.8,
+          170.4,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "tools": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          8.8,
+          169.6,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "pin": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          174.4,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          174.4,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "back": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          8.8,
+          170.4,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "reenter": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          174.4,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "selected": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          174.4,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "ltr": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          481.6,
+          539.2,
+          136.0
+        ],
+        "ring": 334.0
+      },
+      "rtl": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          174.4,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "invoke": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      },
+      "again": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          8.8,
+          170.4,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "first": {
+        "focused": [
+          "Previous"
+        ],
+        "highlight": [
+          174.4,
+          249.6,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "second": {
+        "focused": [
+          "Next"
+        ],
+        "highlight": [
+          174.4,
+          249.6,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "next": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      },
+      "show": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          8.8,
+          170.4,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "organize": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          8.8,
+          169.6,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "enter-group": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          174.4,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "choose-share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          174.4,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "promoted": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.8,
+        "icons": {
+          "Previous": 262.4,
+          "Next": 218.4,
+          "Pin": 168.4,
+          "Copy": 123.6,
+          "Share": 78.8,
+          "Add": 26.8
+        },
+        "max_delta": 1.6,
+        "title_inset": 108.8
+      },
+      "chosen-action": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.8
+      },
+      "partial": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0,
+        "icons": {
+          "Previous": 245.6,
+          "Next": 201.6,
+          "More": 25.2
+        },
+        "max_delta": 1.4,
+        "title_inset": 108.8
+      },
+      "more": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          8.8,
+          170.4,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "add": {
+        "focused": [
+          "Add"
+        ],
+        "highlight": [
+          8.8,
+          170.4,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "created": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      },
+      "wide": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.8,
+        "icons": {
+          "Previous": 262.4,
+          "Next": 218.4,
+          "Pin": 168.4,
+          "Copy": 123.6,
+          "Share": 78.8,
+          "Add": 26.8
+        },
+        "max_delta": 1.6,
+        "title_inset": 108.8
+      },
+      "press-previous": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-next": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-pin": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-copy": {
+        "focused": []
+      },
+      "press-share": {
+        "focused": []
+      },
+      "press-add": {
+        "focused": []
+      },
+      "narrow": {
+        "focused": [],
+        "icons": {
+          "More": 25.2
+        },
+        "max_delta": 1.3,
+        "title_inset": 108.8
+      },
+      "press-more": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          8.8,
+          170.4,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-tools": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          8.8,
+          169.6,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-pin": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          174.4,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          174.4,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-invoke": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      }
+    },
+    "x11/1.5": {
+      "start": {
+        "focused": [
+          "Next"
+        ],
+        "ring": 218.33,
+        "icons": {
+          "Previous": 263.0,
+          "Next": 219.0,
+          "Pin": 168.67,
+          "Copy": 124.0,
+          "Share": 79.33,
+          "Add": 26.67
+        },
+        "max_delta": 1.5,
+        "title_inset": 108.7
+      },
+      "tab": {
+        "focused": [
+          "Pin"
+        ],
+        "ring": 168.33
+      },
+      "tab-again": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 79.0
+      },
+      "backtab": {
+        "focused": [
+          "Pin"
+        ],
+        "ring": 168.33
+      },
+      "forward": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 79.0
+      },
+      "tight": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 77.67,
+        "icons": {
+          "Previous": 261.67,
+          "Next": 217.67,
+          "Pin": 167.33,
+          "Copy": 122.67,
+          "Share": 78.0,
+          "More": 26.0
+        },
+        "max_delta": 1.33,
+        "title_inset": 108.7
+      },
+      "collapsed": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0,
+        "icons": {
+          "More": 25.33
+        },
+        "max_delta": 1.17,
+        "title_inset": 108.7
+      },
+      "all": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          8.7,
+          170.0,
+          63.3
+        ],
+        "ring": 26.0
+      },
+      "tools": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          8.7,
+          170.0,
+          87.3
+        ],
+        "ring": 26.0
+      },
+      "pin": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          174.7,
+          232.0,
+          86.7
+        ],
+        "ring": 26.0
+      },
+      "share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          174.7,
+          232.0,
+          134.7
+        ],
+        "ring": 26.0
+      },
+      "back": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          8.7,
+          170.0,
+          87.3
+        ],
+        "ring": 26.0
+      },
+      "reenter": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          174.7,
+          232.0,
+          86.7
+        ],
+        "ring": 26.0
+      },
+      "selected": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          174.7,
+          232.0,
+          134.7
+        ],
+        "ring": 26.0
+      },
+      "ltr": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          481.3,
+          538.7,
+          134.7
+        ],
+        "ring": 334.0
+      },
+      "rtl": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          174.7,
+          232.0,
+          134.7
+        ],
+        "ring": 26.0
+      },
+      "invoke": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      },
+      "again": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          8.7,
+          170.0,
+          63.3
+        ],
+        "ring": 26.0
+      },
+      "first": {
+        "focused": [
+          "Previous"
+        ],
+        "highlight": [
+          174.7,
+          250.0,
+          62.7
+        ],
+        "ring": 26.0
+      },
+      "second": {
+        "focused": [
+          "Next"
+        ],
+        "highlight": [
+          174.7,
+          250.0,
+          86.7
+        ],
+        "ring": 26.0
+      },
+      "next": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      },
+      "show": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          8.7,
+          170.0,
+          63.3
+        ],
+        "ring": 26.0
+      },
+      "organize": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          8.7,
+          170.0,
+          87.3
+        ],
+        "ring": 26.0
+      },
+      "enter-group": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          174.7,
+          232.0,
+          86.7
+        ],
+        "ring": 26.0
+      },
+      "choose-share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          174.7,
+          232.0,
+          134.7
+        ],
+        "ring": 26.0
+      },
+      "promoted": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 79.0,
+        "icons": {
+          "Previous": 263.0,
+          "Next": 219.0,
+          "Pin": 168.67,
+          "Copy": 124.0,
+          "Share": 79.33,
+          "Add": 26.67
+        },
+        "max_delta": 1.5,
+        "title_inset": 108.7
+      },
+      "chosen-action": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 79.0
+      },
+      "partial": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.67,
+        "icons": {
+          "Previous": 245.67,
+          "Next": 201.67,
+          "More": 26.0
+        },
+        "max_delta": 1.33,
+        "title_inset": 108.7
+      },
+      "more": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          8.7,
+          170.0,
+          63.3
+        ],
+        "ring": 26.67
+      },
+      "add": {
+        "focused": [
+          "Add"
+        ],
+        "highlight": [
+          8.7,
+          170.0,
+          87.3
+        ],
+        "ring": 26.67
+      },
+      "created": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.67
+      },
+      "wide": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 79.0,
+        "icons": {
+          "Previous": 263.0,
+          "Next": 219.0,
+          "Pin": 168.67,
+          "Copy": 124.0,
+          "Share": 79.33,
+          "Add": 26.67
+        },
+        "max_delta": 1.5,
+        "title_inset": 108.7
+      },
+      "press-previous": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-next": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-pin": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-copy": {
+        "focused": []
+      },
+      "press-share": {
+        "focused": []
+      },
+      "press-add": {
+        "focused": []
+      },
+      "narrow": {
+        "focused": [],
+        "icons": {
+          "More": 25.33
+        },
+        "max_delta": 1.17,
+        "title_inset": 108.7
+      },
+      "press-more": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          8.7,
+          170.0,
+          63.3
+        ],
+        "ring": 26.0
+      },
+      "pointer-tools": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          8.7,
+          170.0,
+          87.3
+        ],
+        "ring": 26.0
+      },
+      "pointer-pin": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          174.7,
+          232.0,
+          86.7
+        ],
+        "ring": 26.0
+      },
+      "pointer-share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          174.7,
+          232.0,
+          134.7
+        ],
+        "ring": 26.0
+      },
+      "pointer-invoke": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      }
+    },
+    "x11/2": {
+      "start": {
+        "focused": [
+          "Next"
+        ],
+        "ring": 218.0,
+        "icons": {
+          "Previous": 262.75,
+          "Next": 218.25,
+          "Pin": 168.0,
+          "Copy": 123.0,
+          "Share": 78.0,
+          "Add": 26.0
+        },
+        "max_delta": 1.75,
+        "title_inset": 108.0
+      },
+      "tab": {
+        "focused": [
+          "Pin"
+        ],
+        "ring": 168.0
+      },
+      "tab-again": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0
+      },
+      "backtab": {
+        "focused": [
+          "Pin"
+        ],
+        "ring": 168.0
+      },
+      "forward": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0
+      },
+      "tight": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 77.0,
+        "icons": {
+          "Previous": 261.75,
+          "Next": 217.25,
+          "Pin": 167.0,
+          "Copy": 122.0,
+          "Share": 77.0,
+          "More": 25.25
+        },
+        "max_delta": 1.75,
+        "title_inset": 109.0
+      },
+      "collapsed": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0,
+        "icons": {
+          "More": 25.25
+        },
+        "max_delta": 1.25,
+        "title_inset": 109.0
+      },
+      "all": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "tools": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "pin": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "back": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "reenter": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "selected": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "ltr": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          482.0,
+          539.0,
+          136.0
+        ],
+        "ring": 334.0
+      },
+      "rtl": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "invoke": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      },
+      "again": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "first": {
+        "focused": [
+          "Previous"
+        ],
+        "highlight": [
+          175.0,
+          250.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "second": {
+        "focused": [
+          "Next"
+        ],
+        "highlight": [
+          175.0,
+          250.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "next": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      },
+      "show": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "organize": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "enter-group": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "choose-share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "promoted": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0,
+        "icons": {
+          "Previous": 262.75,
+          "Next": 218.25,
+          "Pin": 168.0,
+          "Copy": 123.0,
+          "Share": 78.0,
+          "Add": 26.0
+        },
+        "max_delta": 1.75,
+        "title_inset": 108.0
+      },
+      "chosen-action": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0
+      },
+      "partial": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0,
+        "icons": {
+          "Previous": 245.75,
+          "Next": 201.25,
+          "More": 25.25
+        },
+        "max_delta": 1.75,
+        "title_inset": 109.0
+      },
+      "more": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "add": {
+        "focused": [
+          "Add"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "created": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      },
+      "wide": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0,
+        "icons": {
+          "Previous": 262.75,
+          "Next": 218.25,
+          "Pin": 168.0,
+          "Copy": 123.0,
+          "Share": 78.0,
+          "Add": 26.0
+        },
+        "max_delta": 1.75,
+        "title_inset": 108.0
+      },
+      "press-previous": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-next": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-pin": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-copy": {
+        "focused": []
+      },
+      "press-share": {
+        "focused": []
+      },
+      "press-add": {
+        "focused": []
+      },
+      "narrow": {
+        "focused": [],
+        "icons": {
+          "More": 25.25
+        },
+        "max_delta": 1.25,
+        "title_inset": 109.0
+      },
+      "press-more": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-tools": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-pin": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-invoke": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      }
+    },
+    "wayland/light/1": {
+      "start": {
+        "focused": [
+          "Next"
+        ],
+        "ring": 218.0,
+        "icons": {
+          "Previous": 263.0,
+          "Next": 218.0,
+          "Pin": 168.0,
+          "Copy": 123.0,
+          "Share": 78.0,
+          "Add": 26.0
+        },
+        "max_delta": 2.0,
+        "title_inset": 109.0
+      },
+      "tab": {
+        "focused": [
+          "Pin"
+        ],
+        "ring": 168.0
+      },
+      "tab-again": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0
+      },
+      "backtab": {
+        "focused": [
+          "Pin"
+        ],
+        "ring": 168.0
+      },
+      "forward": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0
+      },
+      "tight": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 77.0,
+        "icons": {
+          "Previous": 262.0,
+          "Next": 217.0,
+          "Pin": 167.0,
+          "Copy": 122.0,
+          "Share": 77.0,
+          "More": 25.5
+        },
+        "max_delta": 2.0,
+        "title_inset": 109.0
+      },
+      "collapsed": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0,
+        "icons": {
+          "More": 25.5
+        },
+        "max_delta": 1.0,
+        "title_inset": 109.0
+      },
+      "all": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "tools": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "pin": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "back": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "reenter": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "selected": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "ltr": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          482.0,
+          539.0,
+          136.0
+        ],
+        "ring": 334.0
+      },
+      "rtl": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "invoke": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      },
+      "again": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "first": {
+        "focused": [
+          "Previous"
+        ],
+        "highlight": [
+          175.0,
+          250.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "second": {
+        "focused": [
+          "Next"
+        ],
+        "highlight": [
+          175.0,
+          250.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "next": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      },
+      "show": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "organize": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "enter-group": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "choose-share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "promoted": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0,
+        "icons": {
+          "Previous": 263.0,
+          "Next": 218.0,
+          "Pin": 168.0,
+          "Copy": 123.0,
+          "Share": 78.0,
+          "Add": 26.0
+        },
+        "max_delta": 2.0,
+        "title_inset": 109.0
+      },
+      "chosen-action": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0
+      },
+      "partial": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0,
+        "icons": {
+          "Previous": 246.0,
+          "Next": 201.0,
+          "More": 25.5
+        },
+        "max_delta": 2.0,
+        "title_inset": 109.0
+      },
+      "more": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "add": {
+        "focused": [
+          "Add"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "created": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      },
+      "wide": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0,
+        "icons": {
+          "Previous": 263.0,
+          "Next": 218.0,
+          "Pin": 168.0,
+          "Copy": 123.0,
+          "Share": 78.0,
+          "Add": 26.0
+        },
+        "max_delta": 2.0,
+        "title_inset": 109.0
+      },
+      "press-previous": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-next": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-pin": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-copy": {
+        "focused": []
+      },
+      "press-share": {
+        "focused": []
+      },
+      "press-add": {
+        "focused": []
+      },
+      "narrow": {
+        "focused": [],
+        "icons": {
+          "More": 25.5
+        },
+        "max_delta": 1.0,
+        "title_inset": 109.0
+      },
+      "press-more": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-tools": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-pin": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-invoke": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      }
+    },
+    "wayland/light/2": {
+      "start": {
+        "focused": [
+          "Next"
+        ],
+        "ring": 218.0,
+        "icons": {
+          "Previous": 262.75,
+          "Next": 218.25,
+          "Pin": 168.0,
+          "Copy": 123.0,
+          "Share": 78.0,
+          "Add": 26.0
+        },
+        "max_delta": 1.75,
+        "title_inset": 109.0
+      },
+      "tab": {
+        "focused": [
+          "Pin"
+        ],
+        "ring": 168.0
+      },
+      "tab-again": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0
+      },
+      "backtab": {
+        "focused": [
+          "Pin"
+        ],
+        "ring": 168.0
+      },
+      "forward": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0
+      },
+      "tight": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 77.0,
+        "icons": {
+          "Previous": 261.75,
+          "Next": 217.25,
+          "Pin": 167.0,
+          "Copy": 122.0,
+          "Share": 77.0,
+          "More": 25.25
+        },
+        "max_delta": 1.75,
+        "title_inset": 109.0
+      },
+      "collapsed": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0,
+        "icons": {
+          "More": 25.25
+        },
+        "max_delta": 1.25,
+        "title_inset": 109.0
+      },
+      "all": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "tools": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "pin": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "back": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "reenter": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "selected": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "ltr": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          482.0,
+          539.0,
+          136.0
+        ],
+        "ring": 334.0
+      },
+      "rtl": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "invoke": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      },
+      "again": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "first": {
+        "focused": [
+          "Previous"
+        ],
+        "highlight": [
+          175.0,
+          250.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "second": {
+        "focused": [
+          "Next"
+        ],
+        "highlight": [
+          175.0,
+          250.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "next": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      },
+      "show": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "organize": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "enter-group": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "choose-share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "promoted": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0,
+        "icons": {
+          "Previous": 262.75,
+          "Next": 218.25,
+          "Pin": 168.0,
+          "Copy": 123.0,
+          "Share": 78.0,
+          "Add": 26.0
+        },
+        "max_delta": 1.75,
+        "title_inset": 109.0
+      },
+      "chosen-action": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0
+      },
+      "partial": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0,
+        "icons": {
+          "Previous": 245.75,
+          "Next": 201.25,
+          "More": 25.25
+        },
+        "max_delta": 1.75,
+        "title_inset": 109.0
+      },
+      "more": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "add": {
+        "focused": [
+          "Add"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "created": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      },
+      "wide": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0,
+        "icons": {
+          "Previous": 262.75,
+          "Next": 218.25,
+          "Pin": 168.0,
+          "Copy": 123.0,
+          "Share": 78.0,
+          "Add": 26.0
+        },
+        "max_delta": 1.75,
+        "title_inset": 109.0
+      },
+      "press-previous": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-next": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-pin": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-copy": {
+        "focused": []
+      },
+      "press-share": {
+        "focused": []
+      },
+      "press-add": {
+        "focused": []
+      },
+      "narrow": {
+        "focused": [],
+        "icons": {
+          "More": 25.25
+        },
+        "max_delta": 1.25,
+        "title_inset": 109.0
+      },
+      "press-more": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-tools": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-pin": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-invoke": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      }
+    },
+    "wayland/dark/1": {
+      "start": {
+        "focused": [
+          "Next"
+        ],
+        "ring": 218.0,
+        "icons": {
+          "Previous": 263.0,
+          "Next": 218.0,
+          "Pin": 168.0,
+          "Copy": 123.0,
+          "Share": 78.0,
+          "Add": 26.0
+        },
+        "max_delta": 2.0,
+        "title_inset": 109.0
+      },
+      "tab": {
+        "focused": [
+          "Pin"
+        ],
+        "ring": 168.0
+      },
+      "tab-again": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0
+      },
+      "backtab": {
+        "focused": [
+          "Pin"
+        ],
+        "ring": 168.0
+      },
+      "forward": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0
+      },
+      "tight": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 77.0,
+        "icons": {
+          "Previous": 262.0,
+          "Next": 217.0,
+          "Pin": 167.0,
+          "Copy": 122.0,
+          "Share": 77.0,
+          "More": 25.5
+        },
+        "max_delta": 2.0,
+        "title_inset": 109.0
+      },
+      "collapsed": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0,
+        "icons": {
+          "More": 25.5
+        },
+        "max_delta": 1.0,
+        "title_inset": 109.0
+      },
+      "all": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "tools": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "pin": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "back": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "reenter": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "selected": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "ltr": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          482.0,
+          539.0,
+          136.0
+        ],
+        "ring": 334.0
+      },
+      "rtl": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "invoke": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      },
+      "again": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "first": {
+        "focused": [
+          "Previous"
+        ],
+        "highlight": [
+          175.0,
+          250.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "second": {
+        "focused": [
+          "Next"
+        ],
+        "highlight": [
+          175.0,
+          250.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "next": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      },
+      "show": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "organize": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "enter-group": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "choose-share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "promoted": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0,
+        "icons": {
+          "Previous": 263.0,
+          "Next": 218.0,
+          "Pin": 168.0,
+          "Copy": 123.0,
+          "Share": 78.0,
+          "Add": 26.0
+        },
+        "max_delta": 2.0,
+        "title_inset": 109.0
+      },
+      "chosen-action": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0
+      },
+      "partial": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0,
+        "icons": {
+          "Previous": 246.0,
+          "Next": 201.0,
+          "More": 25.5
+        },
+        "max_delta": 2.0,
+        "title_inset": 109.0
+      },
+      "more": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "add": {
+        "focused": [
+          "Add"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "created": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      },
+      "wide": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0,
+        "icons": {
+          "Previous": 263.0,
+          "Next": 218.0,
+          "Pin": 168.0,
+          "Copy": 123.0,
+          "Share": 78.0,
+          "Add": 26.0
+        },
+        "max_delta": 2.0,
+        "title_inset": 109.0
+      },
+      "press-previous": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-next": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-pin": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-copy": {
+        "focused": []
+      },
+      "press-share": {
+        "focused": []
+      },
+      "press-add": {
+        "focused": []
+      },
+      "narrow": {
+        "focused": [],
+        "icons": {
+          "More": 25.5
+        },
+        "max_delta": 1.0,
+        "title_inset": 109.0
+      },
+      "press-more": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-tools": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-pin": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-invoke": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      }
+    },
+    "wayland/dark/2": {
+      "start": {
+        "focused": [
+          "Next"
+        ],
+        "ring": 218.0,
+        "icons": {
+          "Previous": 262.75,
+          "Next": 218.25,
+          "Pin": 168.0,
+          "Copy": 123.0,
+          "Share": 78.0,
+          "Add": 26.0
+        },
+        "max_delta": 1.75,
+        "title_inset": 109.0
+      },
+      "tab": {
+        "focused": [
+          "Pin"
+        ],
+        "ring": 168.0
+      },
+      "tab-again": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0
+      },
+      "backtab": {
+        "focused": [
+          "Pin"
+        ],
+        "ring": 168.0
+      },
+      "forward": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0
+      },
+      "tight": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 77.0,
+        "icons": {
+          "Previous": 261.75,
+          "Next": 217.25,
+          "Pin": 167.0,
+          "Copy": 122.0,
+          "Share": 77.0,
+          "More": 27.75
+        },
+        "max_delta": 1.75,
+        "title_inset": 109.0
+      },
+      "collapsed": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0,
+        "icons": {
+          "More": 27.75
+        },
+        "max_delta": 1.25,
+        "title_inset": 109.0
+      },
+      "all": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "tools": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "pin": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "back": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "reenter": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "selected": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "ltr": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          482.0,
+          539.0,
+          136.0
+        ],
+        "ring": 334.0
+      },
+      "rtl": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "invoke": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      },
+      "again": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "first": {
+        "focused": [
+          "Previous"
+        ],
+        "highlight": [
+          175.0,
+          250.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "second": {
+        "focused": [
+          "Next"
+        ],
+        "highlight": [
+          175.0,
+          250.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "next": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      },
+      "show": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "organize": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "enter-group": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "choose-share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "promoted": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0,
+        "icons": {
+          "Previous": 262.75,
+          "Next": 218.25,
+          "Pin": 168.0,
+          "Copy": 123.0,
+          "Share": 78.0,
+          "Add": 26.0
+        },
+        "max_delta": 1.75,
+        "title_inset": 109.0
+      },
+      "chosen-action": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0
+      },
+      "partial": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0,
+        "icons": {
+          "Previous": 245.75,
+          "Next": 201.25,
+          "More": 27.75
+        },
+        "max_delta": 1.75,
+        "title_inset": 109.0
+      },
+      "more": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "add": {
+        "focused": [
+          "Add"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "created": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      },
+      "wide": {
+        "focused": [
+          "Share"
+        ],
+        "ring": 78.0,
+        "icons": {
+          "Previous": 262.75,
+          "Next": 218.25,
+          "Pin": 168.0,
+          "Copy": 123.0,
+          "Share": 78.0,
+          "Add": 26.0
+        },
+        "max_delta": 1.75,
+        "title_inset": 109.0
+      },
+      "press-previous": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-next": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-pin": {
+        "focused": [
+          "Share"
+        ]
+      },
+      "press-copy": {
+        "focused": []
+      },
+      "press-share": {
+        "focused": []
+      },
+      "press-add": {
+        "focused": []
+      },
+      "narrow": {
+        "focused": [],
+        "icons": {
+          "More": 27.75
+        },
+        "max_delta": 1.25,
+        "title_inset": 109.0
+      },
+      "press-more": {
+        "focused": [
+          "Previous / Next"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          64.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-tools": {
+        "focused": [
+          "Pin / Copy / Share"
+        ],
+        "highlight": [
+          9.0,
+          170.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-pin": {
+        "focused": [
+          "Pin"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          88.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-share": {
+        "focused": [
+          "Share"
+        ],
+        "highlight": [
+          175.0,
+          232.0,
+          136.0
+        ],
+        "ring": 26.0
+      },
+      "pointer-invoke": {
+        "focused": [
+          "More"
+        ],
+        "ring": 26.0
+      }
+    }
+  }
+}

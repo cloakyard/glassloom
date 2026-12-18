@@ -44,6 +44,13 @@ for theme, colors in report["observations"].items():
     print(theme, "sidebar background in SwiftUI and Glassloom:", colors["swiftui"], colors["gpui"])
 END
 "$python" scripts/verify-windows-fields.py --check-recorded
+"$python" scripts/verify-windows-components.py --check-recorded
+"$python" scripts/verify-table.py --check-recorded
+"$python" scripts/verify-outlines.py --check-recorded
+"$python" scripts/verify-outline-navigation.py --check-recorded
+"$python" scripts/verify-outline-client.py --check-recorded
+"$python" scripts/verify-sidebar-speech.py --check-recorded
+"$python" scripts/verify-ranges.py --check-recorded
 "$python" scripts/verify-library-accessibility.py --check-recorded
 "$python" scripts/verify-library-settings-access.py --check-recorded
 "$python" scripts/verify-windows-library.py navigation evidence/interaction/library/windows/light --check-recorded
@@ -52,6 +59,21 @@ capsule=evidence/interaction/library-toolbar-capsule
 "$python" scripts/verify-library-toolbar-hit.py "$capsule/hit/before" --check-recorded
 "$python" scripts/verify-library-toolbar-hit.py --check-recorded
 "$python" scripts/verify-toolbar-contour.py --check-recorded
+"$python" scripts/verify-adaptive-toolbar.py
+"$python" scripts/verify-toolbar-focus.py
+"$python" scripts/verify-toolbar-resize.py
+"$python" scripts/verify-toolbar-captions.py
+"$python" scripts/verify-toolbar-direction.py
+"$python" scripts/verify-toolbar-bidi.py
+"$python" scripts/verify-toolbar-search.py
+"$python" scripts/verify-toolbar-composition.py
+"$python" scripts/verify-toolbar-xim.py
+"$python" scripts/verify-toolbar-speech.py --search
+"$python" scripts/verify-toolbar-material.py
+"$python" scripts/verify-toolbar-activation.py
+"$python" scripts/verify-toolbar-speech.py
+"$python" scripts/verify-toolbar-edge.py
+"$python" scripts/verify-toolbar-edge.py --linux evidence/interaction/adaptive-toolbar/edge/repeat
 "$python" scripts/verify-toolbar-contour.py --platform linux --check-recorded
 "$python" scripts/verify-toolbar-contour.py --platform windows --check-recorded
 "$python" scripts/verify-library-toolbar-motion.py "$capsule/motion/windows" --windows --reference "$capsule/motion/mac" --check-recorded
@@ -82,7 +104,40 @@ for receipt in unrestricted/light unrestricted/dark one-cpu/light one-cpu-repeat
     "$python" scripts/verify-library-actions.py "evidence/interaction/library-actions/settling/$receipt" --settling --check-recorded
 done
 "$python" scripts/verify-library.py --check-recorded
+"$python" -m unittest discover -s scripts -p test_library_speech.py
+textures=evidence/interaction/menu/textures
+"$python" scripts/verify-menu-textures.py "$textures/macos/before" --reduced --baseline --check-recorded
+"$python" scripts/verify-menu-textures.py "$textures/macos/after" --reduced --check-recorded
+"$python" scripts/verify-menu-workbench.py "$textures/workbench" --check-recorded
+"$python" -m unittest discover -s scripts -p test_menu_textures.py
+finish=evidence/interaction/menu/finish
+"$python" scripts/verify-desktop-preferences.py evidence/interaction/desktop-preferences --check-recorded
+"$python" scripts/verify-menu-appearance.py evidence/interaction/menu/appearance --check-recorded
+"$python" scripts/verify-menu-tones.py "$finish/macos/tones" --finish --check-recorded
+"$python" scripts/verify-menu-native-tree.py "$finish/macos" --reduced --check-recorded
+"$python" -m unittest discover -s scripts -p test_menu_finish.py
+tones=evidence/interaction/menu/tones
+"$python" scripts/verify-menu-tones.py "$tones/macos/before/tones" --baseline --check-recorded
+"$python" scripts/verify-menu-tones.py "$tones/macos/after/tones" --check-recorded
+for run in before after; do
+    "$python" scripts/verify-menu-native-tree.py "$tones/macos/$run" --reduced --check-recorded
+done
+menus=evidence/interaction/menu/tree/previews
+"$python" scripts/verify-menu-native-tree.py "$menus/macos/before" --reduced --baseline --check-recorded
+"$python" scripts/verify-menu-native-tree.py "$menus/macos/after" --reduced --check-recorded
+"$python" scripts/verify-menu-native-tree.py "$menus/macos/quartz" --reduced --check-recorded
 for theme in light dark; do
+    "$python" scripts/verify-menu-tree.py "$finish/linux/$theme" "$theme" --opaque --solid-trigger --check-recorded
+    "$python" scripts/verify-menu-tree.py "$tones/linux/$theme" "$theme" --opaque --check-recorded
+    "$python" scripts/verify-menu-tree.py "evidence/interaction/menu/tree/$theme" "$theme" --check-recorded
+    "$python" scripts/verify-menu-tree.py "$menus/linux/$theme" "$theme" --previews --check-recorded
+    "$python" scripts/verify-menu-tree.py "$menus/windows/$theme" "$theme" --windows --previews --check-recorded
+    "$python" scripts/verify-menu-tree.py "evidence/interaction/menu/windows-startup/ui-automation/$theme" "$theme" \
+        --windows --before-windows "evidence/interaction/menu/tree/windows/$theme" --check-recorded
+    "$python" scripts/verify-menu-open.py evidence/interaction/menu/first-open "$theme" --check-recorded
+    "$python" scripts/verify-glass-preparation.py "evidence/interaction/menu/mixed/$theme" "$theme" --check-recorded
+    "$python" scripts/verify-glass-preparation.py "evidence/interaction/menu/late/$theme" "$theme" --late --check-recorded
+    "$python" scripts/verify-menu-timing.py "evidence/interaction/menu/timing/$theme" "$theme" --check-recorded
     "$python" scripts/verify-library-settings.py "evidence/interaction/library-settings/linux/$theme" --linux "$theme" --check-recorded
     "$python" scripts/verify-library-actions.py "evidence/interaction/library-actions/linux/$theme" --linux "$theme" --check-recorded
     "$python" scripts/verify-library.py "evidence/interaction/library/linux/$theme" --linux "$theme" --check-recorded
@@ -90,6 +145,10 @@ done
 "$python" scripts/verify.py evidence/macos
 "$python" scripts/verify.py evidence/macos/dark
 "$python" scripts/verify-button-exposure.py
+"$python" scripts/verify-button-reflection.py
+"$python" scripts/metal-window.py evidence/macos/metal-motion/batches/live
+"$python" scripts/verify-toolbar-reflection.py
+"$python" scripts/verify-layer-color.py
 "$python" scripts/verify-button-presentation.py evidence/interaction/button/scroll/paired/brick --display --check-recorded
 for order in forward reverse; do
     "$python" scripts/verify-button-presentation.py "evidence/interaction/button/scroll/queued/$order" --display --queued --check-recorded
@@ -101,7 +160,10 @@ done
 "$python" scripts/verify-clear-capsules.py --check-recorded
 "$python" scripts/verify-clear-timing.py --check-recorded
 "$python" scripts/verify-windows.py evidence/windows/offscreen --check-recorded
-"$python" scripts/verify-windows.py evidence/windows/warp --warp --check-recorded
+"$python" scripts/verify-windows.py evidence/windows/warp --warp --contrast --check-recorded
+"$python" scripts/verify-windows-snapshots.py
+"$python" scripts/verify-windows-snapshots.py evidence/windows/warp/regions/snapshots.json
+"$python" scripts/verify-windows-snapshots.py evidence/windows/warp/regions/repeat/snapshots.json
 "$python" scripts/verify-preferences.py evidence/macos/preferences --check-recorded
 "$python" scripts/verify-paired-opaque.py evidence/macos/preferences/paired --check-recorded
 "$python" scripts/verify-button-inactive.py evidence/interaction/button/inactive --check-recorded
@@ -223,6 +285,7 @@ for theme in light dark; do
     "$python" scripts/verify-switch-drag.py "$switch/linux/$theme" "$theme" --check-recorded
     "$python" scripts/verify-timed.py "$timed/linux/$theme" --linux "$theme" --check-recorded
     "$python" scripts/verify-activity.py "$activity/linux/$theme" --linux "$theme" --check-recorded
+    "$python" scripts/verify-system-motion.py "$activity/system-motion/$theme" --linux "$theme" --check-recorded
     "$python" scripts/verify-indicators.py "$indicators/linux/$theme" --linux "$theme" --check-recorded
     "$python" scripts/verify-checkbox.py "$toggle_button/linux/$theme" --button --linux "$theme" --check-recorded
     "$python" scripts/verify-checkbox.py "$checkbox/linux/$theme" --linux "$theme" --check-recorded
@@ -241,11 +304,21 @@ done
 "$python" scripts/verify-slider-load.py evidence/performance/direct/slider --check-recorded
 "$python" scripts/verify-slider-load.py evidence/performance/direct/slider-dark --check-recorded
 regions=evidence/performance/regions
+"$python" scripts/verify-windows-menu-startup.py evidence/interaction/menu/windows-startup --check-recorded
+"$python" scripts/verify-menu-handoff.py evidence/interaction/menu/handoff --check-recorded
+"$python" scripts/verify-regions.py evidence/linux/calibration/group-reflection/regions --direct --ordinary --finish --check-recorded
+"$python" scripts/verify-regions.py evidence/linux/calibration/group-color/regions --direct --ordinary --finish --check-recorded
+for run in "$regions/inward" "$regions/inward/repeat"; do
+    "$python" scripts/verify-regions.py "$run" --direct --ordinary --finish --sampling --check-recorded
+done
+"$python" scripts/verify-regions.py evidence/interaction/menu/timing/regions --direct --ordinary --finish --check-recorded
 for run in first repeat; do
     "$python" scripts/verify-regions.py "$regions/$run" --check-recorded
     "$python" scripts/verify-regions.py "evidence/performance/direct/$run" --direct --check-recorded
     "$python" scripts/verify-regions.py "evidence/performance/lens/$run" --direct --check-recorded
     "$python" scripts/verify-regions.py "evidence/interaction/clear-capsules/timing/regions/$run" --direct --ordinary --check-recorded
+    "$python" scripts/verify-regions.py "evidence/linux/calibration/group-edge/regions/$run" --direct --ordinary --check-recorded
+    "$python" scripts/verify-regions.py "evidence/linux/calibration/shadow/regions/$run" --direct --ordinary --check-recorded
 done
 "$python" - "$regions/slider" "$capsules/slider-dark-wayland-2" <<'END'
 from pathlib import Path
@@ -268,10 +341,17 @@ slider=evidence/interaction/slider
 "$python" scripts/verify-slider.py "$slider/macos" --check-recorded
 "$python" scripts/verify-slider-motion.py "$slider/motion" --check-recorded
 "$python" scripts/verify-slider-motion.py "$slider/motion/repeat" --check-recorded
+"$python" scripts/verify-calibration-motion.py --check-recorded
+"$python" scripts/verify-calibration-stripes.py --check-recorded
+"$python" scripts/verify-calibration-layers.py --check-recorded
+"$python" scripts/verify-calibration-filter.py --check-recorded
+"$python" scripts/verify-calibration-sweep.py --check-recorded
+"$python" scripts/verify-calibration-sweep.py --shadow --check-recorded
 "$python" scripts/verify-slider-tracking.py "$slider/tracking" --check-recorded
 "$python" scripts/verify-slider-travel.py "$slider/travel" --check-recorded
 "$python" scripts/verify-stepped-swiftui.py "$slider/stepped" --check-recorded
 "$python" scripts/verify-slider-dispatch.py "$slider/dispatch" --check-recorded
+"$python" scripts/verify-slider-presentation.py "$slider/presentation" --check-recorded
 "$python" - "$slider/macos/ax.json" <<'PY'
 import json
 from pathlib import Path
@@ -315,3 +395,28 @@ for hz in (60, 120):
     missed = sum(r["estimated_missed_slots"] for r in group)
     print(f"{hz} Hz · {within}/{len(group)} runs within p95 budget · {idle} idle submissions · {missed} estimated missed intervals")
 PY
+"$python" scripts/verify-scroll-bars.py
+"$python" scripts/measure-scroll-bars.py
+"$python" scripts/verify-palette.py
+"$python" scripts/verify-notebook.py
+"$python" scripts/verify-notebook-tuning.py
+"$python" scripts/verify-studio.py
+"$python" scripts/verify-notebook-reference.py
+"$python" scripts/verify-folio.py
+"$python" scripts/verify-folio-portal.py
+"$python" scripts/verify-daybreak.py
+"$python" scripts/verify-mesh-edges.py
+"$python" scripts/verify-almanac.py
+"$python" scripts/verify-quill.py
+"$python" scripts/verify-atlas.py
+"$python" scripts/verify-dispatch.py
+"$python" scripts/verify-lightbox.py
+"$python" scripts/verify-postcard.py
+"$python" scripts/verify-material.py
+"$python" scripts/verify-group-diffusion.py
+"$python" scripts/verify-regions.py evidence/linux/calibration/diffusion/regions --direct --ordinary --finish --sampling --check-recorded
+"$python" scripts/verify-grouped-form.py
+"$python" scripts/verify-preferences-focus.py
+"$python" scripts/verify-preferences-availability.py
+"$python" scripts/verify-web-glass.py
+"$python" scripts/verify-web-motion.py

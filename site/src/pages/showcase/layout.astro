@@ -1,0 +1,218 @@
+---
+import Frame from "../../layouts/Frame.astro";
+import StackScene from "../../components/StackScene.astro";
+import ShapeScene from "../../components/ShapeScene.astro";
+import "../../../../ports/web/layout.css";
+const labels = [
+  {title: "Bookmarks", path: "M2 1h10v12L7 10l-5 3Z"},
+  {title: "Downloads", style: "title", path: "M6 0h2v7h4l-5 5-5-5h4Z"},
+  {title: "Favorites", style: "icon", path: "M7 0l2 4.6 5 .6-3.7 3.5 1 5L7 11.3l-4.3 2.4 1-5L0 5.2l5-.6Z"},
+];
+---
+<Frame title="Glass layout" description="Resize a field guide, change its reading direction and try overlapping glass controls.">
+  <header class="air-page-intro">
+    <h1>Glass layout</h1>
+    <p class="air-page-lede">Narrow the field guide to see how its text fits. Try a different reading direction or follow the link to a second trail.</p>
+  </header>
+  <noscript>Enable JavaScript to resize the guide. <a href="/showcase/studies/#stack-layout">See the desktop comparison</a>.</noscript>
+  <div id="study" hidden>
+    <section class="reader" aria-label="Field guide">
+      <div class="scene">
+        <canvas aria-hidden="true"></canvas>
+        <canvas aria-hidden="true" hidden></canvas>
+        <article class="gl-column surface" aria-label="Lake">
+          <div class="gl-row heading">
+            <span class="gl-text" id="selection">Selected: Lake</span>
+            <span class="gl-spacer"></span>
+            <span class="gl-text" id="count">4 places</span>
+          </div>
+          <p class="gl-text" id="excerpt">The first light reaches the ridge before it touches the water.</p>
+          <div class="gl-row">
+            <a id="field" href="#lakeside">Field notes</a>
+          </div>
+          <span class="gl-divider"></span>
+          <div class="gl-row labels">
+            {labels.map(({title, path, style}) =>
+              <span class="gl-label" data-style={style} title={title}>
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d={path}/></svg>
+                <span class="gl-text">{title}</span>
+              </span>)}
+          </div>
+        </article>
+      </div>
+      <div class="controls gl-column">
+        <h2>Field guide</h2>
+        <label for="measure" class="gl-row">Maximum width<span class="gl-spacer"></span><output for="measure"></output></label>
+        <input id="measure" type="range" min="180" max="480" step="10" value="400" />
+        <label class="gl-row"><input id="truncate" type="checkbox" />Single line excerpt</label>
+        <label class="gl-row"><input id="rtl" type="checkbox" />Right to left</label>
+        <span class="gl-divider"></span>
+        <label for="destination">Link destination</label>
+        <select id="destination">
+          <option value="#lakeside">Lakeside</option>
+          <option value="#ridge">High ridge</option>
+          <option value="">Disabled</option>
+        </select>
+        <small id="renderer"></small>
+      </div>
+    </section>
+    <aside aria-label="Field notes" aria-live="polite">
+      <section id="lakeside" tabindex="-1">
+        <h2>Lakeside</h2><p>Walk past the reeds to the flat stones. On still mornings the pines meet their reflection here.</p>
+      </section>
+      <section id="ridge" tabindex="-1">
+        <h2>High ridge</h2><p>Take the switchbacks above the tree line. From the saddle you can see all four places along the shore.</p>
+      </section>
+    </aside>
+    <section class="comparison" aria-labelledby="tiles">
+      <div>
+        <h2 id="tiles">Spacing and layers</h2>
+        <p>Switch to the narrow row. The two spacers shrink to their minimum sizes, the tiles reverse and the column lines up on the left.</p>
+        <label class="gl-row"><input type="checkbox" id="compact" />Narrow row</label>
+        <p>Press the colored tiles on the glass. Only the visible part of each tile responds.</p>
+        <strong role="status" id="hit">No tile pressed</strong>
+      </div>
+      <StackScene />
+    </section>
+    <section class="comparison" aria-labelledby="contours">
+      <div>
+        <h2 id="contours">Shapes and corners</h2>
+        <p>Try pressing just inside or outside a curve. Switch to tall shapes to mirror the blue corners and see how a circle fits its frame.</p>
+        <label class="gl-row">Shape style
+          <select id="style">
+            <option value="wide">Wide</option>
+            <option value="tall">Tall</option>
+            <option value="border">Inside border</option>
+          </select>
+        </label>
+        <p>The glass row shows the default continuous lens, a capsule and a circle. The opaque fallback uses circular corners.</p>
+        <strong role="status" id="shape-hit">No shape pressed</strong>
+      </div>
+      <ShapeScene />
+    </section>
+    <div class="air-page-actions">
+      <a href="/showcase/studies/#stack-layout">Compare stacks with SwiftUI</a>
+      <a href="/showcase/studies/#shape-outlines">Compare shapes with SwiftUI</a>
+      <a href="/showcase/studies/#links-and-labels">Compare links and labels</a>
+      <a href="/source/web-layout.txt">Browser measurements</a>
+      <a href="/source/web-guide.txt">Web integration guide</a>
+    </div>
+  </div>
+</Frame>
+<script>
+  import {setLinkDestination} from "../../../../ports/web/link.mjs";
+  import {mountSurface, shapeLayer} from "../../../../ports/web/surface.mjs";
+  import shader from "../../../../shaders/glass.wgsl?raw";
+  import {landscape} from "../../places";
+
+  const root = document.querySelector<HTMLElement>("#study")!;
+  const reader = root.querySelector<HTMLElement>("article")!;
+  const width = root.querySelector<HTMLInputElement>("#measure")!;
+  const destination = root.querySelector<HTMLSelectElement>("#destination")!;
+  const compact = root.querySelector<HTMLInputElement>("#compact")!;
+  const excerpt = root.querySelector("#excerpt")!;
+  const stacks = root.querySelector("#stacks")!;
+  const shapes = root.querySelector("#shapes")!;
+  const style = root.querySelector<HTMLSelectElement>("#style")!;
+  const mode = root.querySelector("#renderer")!;
+  function mount(host: Element, paintBackdrop: (canvas: HTMLCanvasElement, dark: boolean) => void) {
+    const [art, canvas] = host.querySelectorAll("canvas");
+    return mountSurface({art, canvas, shader, paintBackdrop,
+      layers: [...host.querySelectorAll(".surface")].map(el => shapeLayer(el, () => ({
+        strength: .6, continuous: el.hasAttribute("data-continuous"),
+      }))),
+      onState({mode: state}: {mode: string}) {
+        host.setAttribute("data-mode", state);
+        if (host.classList.contains("scene")) mode.textContent = state;
+      },
+    });
+  }
+  const scene = mount(root.querySelector(".scene")!, (canvas, dark) => landscape(canvas, 0, dark));
+  function backdrop(canvas: HTMLCanvasElement) {
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = "#1f5c75";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  mount(stacks.querySelector(".backdrop")!, backdrop);
+  const lenses = mount(shapes.querySelector(".backdrop")!, backdrop);
+  function refreshReader() {
+    reader.style.width = width.value + "px";
+    root.querySelector("output")!.value = width.value + " px";
+    reader.dir = root.querySelector<HTMLInputElement>("#rtl")!.checked ? "rtl" : "ltr";
+    excerpt.toggleAttribute("data-truncate", root.querySelector<HTMLInputElement>("#truncate")!.checked);
+    setLinkDestination(root.querySelector("#field"), destination.value || null);
+    scene.invalidate();
+  }
+  function refreshStacks() {
+    stacks.toggleAttribute("data-compact", compact.checked);
+  }
+  function refreshShapes() {
+    shapes.setAttribute("data-state", style.value);
+    lenses.invalidate();
+  }
+  function refresh() {
+    refreshReader();
+    refreshStacks();
+    refreshShapes();
+  }
+  for (const tile of stacks.querySelectorAll("button")) {
+    tile.addEventListener("click", () => {
+      root.querySelector("#hit")!.textContent = tile.getAttribute("aria-label") + " pressed";
+    });
+  }
+  shapes.addEventListener("click", event => {
+    const target = (event.target as Element).closest("button");
+    root.querySelector("#shape-hit")!.textContent = (target?.getAttribute("aria-label") ?? "Background") + " pressed";
+  });
+  root.querySelector(".controls")!.addEventListener("input", refreshReader);
+  compact.addEventListener("input", refreshStacks);
+  style.addEventListener("input", refreshShapes);
+  window.addEventListener("pageshow", refresh);
+  root.hidden = false;
+  refresh();
+</script>
+<style>
+  .air-page-intro { padding-block: clamp(16px, 3vw, 36px); }
+  #study { overflow-wrap: anywhere; padding-bottom: 64px; }
+  .reader, .comparison { display: grid; align-items: center; gap: clamp(24px, 4vw, 64px); }
+  .reader { grid-template-columns: minmax(0, 1fr) minmax(220px, 25%); }
+  .scene {
+    display: grid; grid-template-columns: minmax(0, 1fr); place-items: end center; min-height: clamp(440px, 43vw, 550px);
+    isolation: isolate; position: relative; overflow: hidden; border-radius: var(--air-radius-panel);
+    padding: clamp(12px, 3vw, 36px); padding-top: 180px; background: #16466e;
+  }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }
+  article.gl-column {
+    max-width: 100%; align-items: stretch; gap: 14px; padding: clamp(15px, 2vw, 24px); border-radius: 24px;
+    background: var(--air-surface); box-shadow: 0 10px 28px #00143340, inset 0 0 0 1px #ffffff52;
+  }
+  canvas:not([hidden]) + article { background: light-dark(#ffffff95, #091529b5); }
+  .heading, .labels { flex-wrap: wrap; }
+  .gl-row.heading { align-items: baseline; }
+  #selection { font: 1.25rem/1.2 system-ui, sans-serif; }
+  #count, .labels { font: .8125rem/1.23077 system-ui, sans-serif; }
+  #excerpt { margin: 0; font-size: .9375rem; line-height: 1.5; }
+  #field { color: light-dark(#153d9d, #bbd7ff); text-decoration: underline; text-underline-offset: 3px; }
+  #field[aria-disabled] { color: inherit; opacity: .65; text-decoration: none; }
+  .gl-row.labels { gap: 16px; justify-content: space-between; }
+  .labels svg { color: light-dark(#a44004, #ffb563); }
+  .controls.gl-column { align-items: stretch; gap: 12px; font-size: var(--air-text-body); }
+  .controls .gl-divider { margin: 8px 0; }
+  label, select { cursor: pointer; }
+  label.gl-row { flex-wrap: wrap; min-height: 28px; }
+  input { accent-color: var(--air-accent); margin: 0; min-width: 0; }
+  input[type="checkbox"] { width: 18px; height: 18px; }
+  select { background: var(--air-surface); color: inherit; font: inherit; padding: 10px; border: 1px solid var(--air-line-control); border-radius: 10px; min-width: 0; }
+  small { color: var(--air-ink-secondary); font-size: var(--air-text-label); }
+  h2 { font-size: 1.375rem; font-weight: 500; margin: 0; line-height: 1.2; }
+  aside section { display: none; padding: 24px; margin-top: 24px; background: var(--air-surface-soft); border-radius: 16px; }
+  aside section:target { display: block; }
+  aside p { margin-bottom: 0; }
+  .comparison { grid-template-columns: minmax(0, 1fr) 520px; margin: 48px 0 32px; padding-top: 40px; border-top: 1px solid var(--air-line); }
+  .comparison p { color: var(--air-ink-secondary); }
+  @media (max-width: 60rem) {
+    .reader, .comparison { grid-template-columns: minmax(0, 1fr); }
+    .controls { max-width: 520px; }
+    .comparison :global(.viewport) { justify-self: start; }
+  }
+</style>

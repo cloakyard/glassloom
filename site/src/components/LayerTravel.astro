@@ -1,0 +1,116 @@
+---
+import BackdropTravel from "./BackdropTravel.astro";
+import before from "../../../evidence/macos/metal-motion/reflection/layers.json";
+import after from "../../../evidence/macos/metal-motion/color/layers.json";
+const strips = import.meta.glob<string>("../../../evidence/macos/metal-motion/color/*/{compare,*-travel}.webp",
+  { query: "?url", import: "default", eager: true });
+const themes = ["light", "dark"] as const;
+const scenes = [["rocket", "Launch"], ["camera", "Camera"], ["text", "Text"]] as const;
+const shifts = ["0", "32", "64"] as const;
+const sides = ["Right", "Left"];
+function strip(theme: string, file: string) {
+  const url = strips["../../../evidence/macos/metal-motion/color/" + theme + "/" + file + ".webp"];
+  if (!url) throw new Error("Missing Metal crossing " + theme + " " + file);
+  return url;
+}
+---
+<section class="measurement-study" id="layer-travel" tabindex="-1">
+  <h2>Color through two layers</h2>
+  <p>Look beside the green square where two toolbars cross. The front toolbar picks up the color of the glass and the symbols behind it. Switch the paint order to see which details pass through.</p>
+  <div class="settings">
+    <fieldset class="picker">
+      <legend>Front toolbar</legend>
+      <div class="air-segments">
+        {sides.map((side, index) => <label class="air-segment">
+          <input name="layer-front" type="radio" value={side} checked={index === 0} /><span>{side}</span>
+        </label>)}
+      </div>
+    </fieldset>
+    <fieldset class="picker">
+      <legend>Photo offset</legend>
+      <div class="air-segments">
+        {shifts.map(value => <label class="air-segment">
+          <input name="layer-shift" type="radio" value={value} checked={value === "32"} /><span>{value} pt</span>
+        </label>)}
+      </div>
+    </fieldset>
+  </div>
+  {themes.map(theme => <figure class={"capture-" + theme}>
+    <div class="comparisons">
+      {["Earlier Metal", "SwiftUI", "Revised Metal"].map((title, col) => <div>
+        <strong>{title}</strong>
+        <div class="lens" style={`--column:${col}`}>
+          <img src={strip(theme, "compare")} width="480" height="864" loading="lazy" alt={`${title} crossing in ${theme} mode over a launch tower`} />
+        </div>
+        <div class="score">
+          {col === 1 ? "Reference" : shifts.map(value => sides.map((side, index) => {
+            const data = (col === 0 ? before : after)[theme].rocket[value].default;
+            const error = index === 0 ? data.right_front : data.left_front;
+            return <span data-front={side} data-shift={value}>Error <strong>{error.toFixed(2)}</strong></span>;
+          }))}
+        </div>
+      </div>)}
+    </div>
+    <figcaption>Mean RGB error inside the overlap, out of 255. Lower is closer to SwiftUI. The green mark was painted last and is excluded.
+      <span class="study-links"><a href="/source/group-layers.txt">Earlier scores</a><a href="/source/layer-color.txt">Revised scores</a></span>
+    </figcaption>
+  </figure>)}
+  <h3>Watch the gap change</h3>
+  <p>The two Metal views use the same moving backdrop. The buttons overlap by 8 pt, separate by up to 32 pt, then return to their original spacing. The green mark should stay sharp.</p>
+  <fieldset class="picker">
+    <legend>Backdrop</legend>
+    <div class="air-segments">
+      {scenes.map(([value, label], i) => <label class="air-segment">
+        <input name="layer-scene" type="radio" value={value} checked={i === 0} /><span>{label}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  <BackdropTravel id="layer-offset" min={0} max={64} step={2} />
+  {themes.map(theme => <figure class={"capture-" + theme}>
+    {scenes.map(([scene, label]) => <div class="orders" data-layer={scene}>
+      {sides.map((side, col) => <div>
+        <strong>{side} in front</strong>
+        <div class="lens" style={`--column:${col}`}>
+          <img src={strip(theme, scene+"-travel")} width="320" height="9504" loading="lazy" alt={`${side} toolbar in front over ${label} in ${theme} mode`} />
+        </div>
+      </div>)}
+    </div>)}
+    <figcaption>Each view shows a single Metal submission. We checked every frame against a second render that reads back the first layer before drawing the next. Only the stills above have matching SwiftUI captures.
+      <span class="study-links"><a href="/source/layer-travel.txt">Motion measurements</a><a href="/guide/#compare-overlapping-toolbars">Try the workbench</a></span>
+    </figcaption>
+  </figure>)}
+</section>
+<style>
+  .settings, .comparisons, .orders { display: grid; gap: var(--air-space-12); }
+  .settings { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+  .comparisons { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .orders { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lens { position: relative; aspect-ratio: 160 / 144; overflow: hidden; margin-block-start: var(--air-space-8); }
+  .lens img { position: absolute; max-inline-size: none; left: calc(-100% * var(--column)); }
+  .comparisons .lens img {
+    inline-size: 300%; block-size: 600%;
+    top: calc(-200% * var(--shift, 1) - 100% * var(--order, 0));
+  }
+  /* The lower half stores the lossless shadow delta for the verifier. */
+  .orders .lens img {
+    inline-size: 200%; block-size: 6600%; top: calc(-100% * var(--step, 0));
+  }
+  .score { margin-block-start: var(--air-space-8); font-variant-numeric: tabular-nums; }
+  #layer-travel:has([name=layer-front][value=Left]:checked) { --order: 1; }
+  #layer-travel:has([name=layer-shift][value="0"]:checked) { --shift: 0; }
+  #layer-travel:has([name=layer-shift][value="64"]:checked) { --shift: 2; }
+  #layer-travel:has([name=layer-front][value=Left]:checked) [data-front=Right],
+  #layer-travel:has([name=layer-front][value=Right]:checked) [data-front=Left],
+  #layer-travel:has([name=layer-shift][value="0"]:checked) [data-shift]:not([data-shift="0"]),
+  #layer-travel:has([name=layer-shift][value="32"]:checked) [data-shift]:not([data-shift="32"]),
+  #layer-travel:has([name=layer-shift][value="64"]:checked) [data-shift]:not([data-shift="64"]),
+  #layer-travel:has([value=rocket]:checked) [data-layer]:not([data-layer=rocket]),
+  #layer-travel:has([value=camera]:checked) [data-layer]:not([data-layer=camera]),
+  #layer-travel:has([value=text]:checked) [data-layer]:not([data-layer=text]) { display: none; }
+  @media (max-width: 37rem) {
+    .comparisons { grid-template-columns: 1fr; }
+    .comparisons > div { display: grid; grid-template-columns: auto 1fr; align-items: center; }
+    .comparisons .lens { grid-column: 1/-1; grid-row: 2; }
+    .score { text-align: end; margin-block-start: 0; }
+  }
+</style>

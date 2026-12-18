@@ -1,7 +1,7 @@
 //! The two halves of a macOS-style stepper share one numeric value and focus stop.
 use crate::{
     GlassSurface,
-    slider_control::{Adjust, Input, Scale},
+    value_range::{Adjust, GlassValueRange, Input},
 };
 use gpui::{
     App, Bounds, Context, Corners, ElementId, FocusHandle, Hsla, KeyDownEvent, MouseButton,
@@ -9,7 +9,6 @@ use gpui::{
     WindowAppearance, canvas, div, fill, point, prelude::*, px, rgb, rgba, size,
 };
 use std::{
-    ops::RangeInclusive,
     rc::Rc,
     time::{Duration, Instant},
 };
@@ -39,7 +38,7 @@ impl Half {
             Self::Down => "down",
         }
     }
-    fn available(self, scale: Scale, value: f64) -> bool {
+    fn available(self, scale: GlassValueRange, value: f64) -> bool {
         scale
             .key(value, self.key())
             .is_some_and(|next| next != value)
@@ -71,7 +70,7 @@ impl State {
 pub struct GlassStepper {
     id: ElementId,
     label: SharedString,
-    scale: Scale,
+    scale: GlassValueRange,
     value: f64,
     disabled: bool,
     focus: Option<FocusHandle>,
@@ -81,17 +80,28 @@ pub struct GlassStepper {
 }
 
 impl GlassStepper {
+    /// Use this control's accessible name as the visible form label too.
+    pub fn labeled(self) -> crate::GlassLabeledContent {
+        crate::GlassLabeledContent::new(self.label.clone(), self).centered()
+    }
+
+    /// A continuous range defaults to unit steps. A stepped range keeps its grid.
     pub fn new(
         id: impl Into<ElementId>,
         label: impl Into<SharedString>,
-        range: RangeInclusive<f64>,
+        range: impl Into<GlassValueRange>,
         value: f64,
         on_change: impl Fn(f64, &mut Window, &mut App) + 'static,
     ) -> Self {
+        let range = range.into();
         Self {
             id: id.into(),
             label: label.into(),
-            scale: Scale::for_control(range, "stepper").stepped(1., "stepper"),
+            scale: if range.step_size().is_some() {
+                range
+            } else {
+                range.step(1.)
+            },
             value,
             disabled: false,
             focus: None,
@@ -100,9 +110,27 @@ impl GlassStepper {
             change: Rc::new(on_change),
         }
     }
+    /// Reserve a touch area split into equal upper and lower halves around
+    /// the original 20 × 24 face. A 44 × 88 area gives each action 44 × 44.
+    /// Crossing the seam cancels the tap. Holding never starts mouse repeat.
+    pub fn in_touch_target(self, size: gpui::Size<Pixels>) -> impl IntoElement {
+        let scale = self.scale;
+        let value = scale.snap(self.value);
+        let change = self.change.clone();
+        let disabled = self.disabled;
+        let size = gpui::size(size.width.max(px(20.)), size.height.max(px(24.)));
+        crate::touch::tap_regions(self, size, gpui::Axis::Vertical, 2, move |index, w, cx| {
+            let half = if index == 0 { Half::Up } else { Half::Down };
+            if !disabled && let Some(next) = Input::Key(half.key()).resolve(scale, value, &mut None)
+            {
+                change(next, w, cx);
+            }
+        })
+    }
+
     /// Use positive increments from the lower bound. The last step can be shorter.
     pub fn step(mut self, step: f64) -> Self {
-        self.scale = self.scale.stepped(step, "stepper");
+        self.scale = self.scale.step(step);
         self
     }
     pub fn disabled(mut self, disabled: bool) -> Self {
@@ -151,11 +179,8 @@ impl RenderOnce for GlassStepper {
             }
         });
         let focus = state.read(cx).focus.clone();
-        if disabled && focus.is_focused(window) {
-            #[cfg(gpui_accesskit)]
-            window.blur(cx);
-            #[cfg(not(gpui_accesskit))]
-            window.blur();
+        if disabled {
+            crate::focus::leave_disabled(&focus, window, cx);
         }
         let weak = state.downgrade();
         let adjust: Adjust = Rc::new(move |input, w, cx| {
@@ -195,14 +220,18 @@ impl RenderOnce for GlassStepper {
         let paint_state = state.clone();
         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
         let peer_spec = (self.label, focus.clone(), adjust.clone());
-        #[cfg(all(not(target_os = "macos"), not(gpui_accesskit)))]
+        #[cfg(not(any(target_os = "macos", target_os = "windows", gpui_accesskit)))]
         let _ = self.label;
         let face = canvas(
             |_, _, _| (),
             move |bounds, _, w, cx| {
                 paint_state.update(cx, |s, _| s.bounds = bounds);
                 let ink = if let Some((surface, ink)) = material {
-                    surface.paint(bounds, w);
+                    surface.paint_with_calibration(
+                        bounds,
+                        w,
+                        crate::GlassCalibration::for_window(w, cx),
+                    );
                     Hsla::from(ink)
                 } else {
                     Hsla::from(rgb(if dark { 0xffffff } else { 0 }))
@@ -297,7 +326,31 @@ impl RenderOnce for GlassStepper {
             .flex_none()
             .w(px(20.))
             .h(px(24.))
-            .child(face);
+            .child(face)
+            .when(disabled, |el| {
+                // Do not let a click on an unavailable input move keyboard focus
+                // to the nearest focusable ancestor.
+                el.on_mouse_down(MouseButton::Left, |_, w, _| w.prevent_default())
+            });
+        #[cfg(target_os = "windows")]
+        let control = {
+            use crate::windows_access::{NumericRange, Role};
+            let range = NumericRange {
+                role: Role::SpinButton,
+                orientation: gpui::windows_accesskit::Orientation::Vertical,
+                min: scale.min,
+                max: scale.max,
+                value,
+                step: scale.increment(),
+                disabled,
+            };
+            let set = adjust.clone();
+            control
+                .relative()
+                .child(range.element(&self.label, &focus, move |n, w, cx| {
+                    set(Input::Set(n), w, cx)
+                }))
+        };
         #[cfg(gpui_accesskit)]
         let control = control
             .role(gpui::Role::SpinButton)
@@ -421,7 +474,7 @@ mod tests {
     use super::*;
     #[test]
     fn both_halves_stop_at_bounds_and_allow_short_last_steps() {
-        let s = Scale::for_control(-1.0..=4.0, "stepper").stepped(2., "stepper");
+        let s = GlassValueRange::new(-1.0..=4.0).step(2.);
         assert!(!Half::Down.available(s, -1.));
         assert!(!Half::Up.available(s, 4.));
         assert_eq!(s.key(3., "up"), Some(4.));

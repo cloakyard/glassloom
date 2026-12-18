@@ -1,0 +1,502 @@
+{
+  "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "drags": [
+    {
+      "direction": "left",
+      "value": 20.0,
+      "target_tag": 151,
+      "move_ms": 2.385,
+      "publish_ms": 2.475,
+      "paint_ms": 4.326,
+      "shots": [
+        {
+          "tag": 153,
+          "center_pt": 105.0,
+          "width_pt": 27.0,
+          "interval_ms": [
+            32.08,
+            72.95
+          ],
+          "result": "at target"
+        },
+        {
+          "tag": 154,
+          "center_pt": 105.0,
+          "width_pt": 25.0,
+          "interval_ms": [
+            73.25,
+            104.79
+          ],
+          "result": "at target"
+        },
+        {
+          "tag": 159,
+          "center_pt": 105.0,
+          "width_pt": 23.0,
+          "interval_ms": [
+            155.64,
+            198.14
+          ],
+          "result": "at target"
+        },
+        {
+          "tag": 160,
+          "center_pt": 105.0,
+          "width_pt": 23.0,
+          "interval_ms": [
+            205.09,
+            235.83
+          ],
+          "result": "at target"
+        },
+        {
+          "tag": 170,
+          "center_pt": 105.0,
+          "width_pt": 25.0,
+          "interval_ms": [
+            440.09,
+            473.72
+          ],
+          "result": "at target"
+        }
+      ],
+      "stretch": true,
+      "recoil": true
+    },
+    {
+      "direction": "right",
+      "value": 60.0,
+      "target_tag": 182,
+      "move_ms": 2.315,
+      "publish_ms": 2.389,
+      "paint_ms": 5.691,
+      "shots": [
+        {
+          "tag": 184,
+          "center_pt": 205.0,
+          "width_pt": 26.0,
+          "interval_ms": [
+            32.08,
+            70.39
+          ],
+          "result": "at target"
+        },
+        {
+          "tag": 185,
+          "center_pt": 205.0,
+          "width_pt": 26.0,
+          "interval_ms": [
+            70.52,
+            97.06
+          ],
+          "result": "at target"
+        },
+        {
+          "tag": 189,
+          "center_pt": 205.0,
+          "width_pt": 23.0,
+          "interval_ms": [
+            157.0,
+            185.96
+          ],
+          "result": "at target"
+        },
+        {
+          "tag": 191,
+          "center_pt": 205.0,
+          "width_pt": 23.0,
+          "interval_ms": [
+            206.51,
+            233.66
+          ],
+          "result": "at target"
+        },
+        {
+          "tag": 201,
+          "center_pt": 205.0,
+          "width_pt": 25.0,
+          "interval_ms": [
+            440.08,
+            453.56
+          ],
+          "result": "at target"
+        }
+      ],
+      "stretch": true,
+      "recoil": true
+    },
+    {
+      "direction": "left",
+      "value": 20.0,
+      "target_tag": 213,
+      "move_ms": 3.468,
+      "publish_ms": 3.518,
+      "paint_ms": 5.904,
+      "shots": [
+        {
+          "tag": 215,
+          "center_pt": 105.0,
+          "width_pt": 27.0,
+          "interval_ms": [
+            33.18,
+            73.75
+          ],
+          "result": "at target"
+        },
+        {
+          "tag": 215,
+          "center_pt": 105.0,
+          "width_pt": 27.0,
+          "interval_ms": [
+            73.84,
+            92.1
+          ],
+          "result": "at target"
+        },
+        {
+          "tag": 219,
+          "center_pt": 105.0,
+          "width_pt": 23.0,
+          "interval_ms": [
+            155.11,
+            176.52
+          ],
+          "result": "at target"
+        },
+        {
+          "tag": 221,
+          "center_pt": 105.0,
+          "width_pt": 23.0,
+          "interval_ms": [
+            205.08,
+            221.65
+          ],
+          "result": "at target"
+        },
+        {
+          "tag": 231,
+          "center_pt": 105.0,
+          "width_pt": 25.0,
+          "interval_ms": [
+            440.39,
+            482.49
+          ],
+          "result": "at target"
+        }
+      ],
+      "stretch": true,
+      "recoil": true
+    },
+    {
+      "direction": "right",
+      "value": 60.0,
+      "target_tag": 243,
+      "move_ms": 5.154,
+      "publish_ms": 5.203,
+      "paint_ms": 10.216,
+      "shots": [
+        {
+          "tag": 244,
+          "center_pt": 205.0,
+          "width_pt": 27.0,
+          "interval_ms": [
+            33.57,
+            69.99
+          ],
+          "result": "at target"
+        },
+        {
+          "tag": 246,
+          "center_pt": 205.0,
+          "width_pt": 26.0,
+          "interval_ms": [
+            70.09,
+            91.59
+          ],
+          "result": "at target"
+        },
+        {
+          "tag": 250,
+          "center_pt": 205.0,
+          "width_pt": 23.0,
+          "interval_ms": [
+            155.13,
+            177.93
+          ],
+          "result": "at target"
+        },
+        {
+          "tag": 252,
+          "center_pt": 205.0,
+          "width_pt": 23.0,
+          "interval_ms": [
+            205.14,
+            226.58
+          ],
+          "result": "at target"
+        },
+        {
+          "tag": 264,
+          "center_pt": 205.0,
+          "width_pt": 25.0,
+          "interval_ms": [
+            440.09,
+            460.4
+          ],
+          "result": "at target"
+        }
+      ],
+      "stretch": true,
+      "recoil": true
+    },
+    {
+      "direction": "left",
+      "value": 20.0,
+      "target_tag": 276,
+      "move_ms": 13.848,
+      "publish_ms": 13.92,
+      "paint_ms": 17.148,
+      "shots": [
+        {
+          "tag": 276,
+          "center_pt": 105.0,
+          "width_pt": 27.0,
+          "interval_ms": [
+            32.1,
+            60.91
+          ],
+          "result": "at target"
+        },
+        {
+          "tag": 277,
+          "center_pt": 105.0,
+          "width_pt": 27.0,
+          "interval_ms": [
+            60.98,
+            84.14
+          ],
+          "result": "at target"
+        },
+        {
+          "tag": 282,
+          "center_pt": 105.0,
+          "width_pt": 24.0,
+          "interval_ms": [
+            155.11,
+            168.8
+          ],
+          "result": "at target"
+        },
+        {
+          "tag": 284,
+          "center_pt": 105.0,
+          "width_pt": 23.0,
+          "interval_ms": [
+            205.17,
+            226.45
+          ],
+          "result": "at target"
+        },
+        {
+          "tag": 295,
+          "center_pt": 105.0,
+          "width_pt": 25.0,
+          "interval_ms": [
+            440.09,
+            457.56
+          ],
+          "result": "at target"
+        }
+      ],
+      "stretch": true,
+      "recoil": true
+    },
+    {
+      "direction": "right",
+      "value": 60.0,
+      "target_tag": 308,
+      "move_ms": 5.842,
+      "publish_ms": 5.892,
+      "paint_ms": 11.19,
+      "shots": [
+        {
+          "tag": 309,
+          "center_pt": 205.0,
+          "width_pt": 27.0,
+          "interval_ms": [
+            34.6,
+            75.95
+          ],
+          "result": "at target"
+        },
+        {
+          "tag": 310,
+          "center_pt": 205.0,
+          "width_pt": 26.0,
+          "interval_ms": [
+            76.05,
+            95.84
+          ],
+          "result": "at target"
+        },
+        {
+          "tag": 316,
+          "center_pt": 205.0,
+          "width_pt": 23.0,
+          "interval_ms": [
+            156.56,
+            182.79
+          ],
+          "result": "at target"
+        },
+        {
+          "tag": 317,
+          "center_pt": 205.0,
+          "width_pt": 23.0,
+          "interval_ms": [
+            205.77,
+            235.91
+          ],
+          "result": "at target"
+        },
+        {
+          "tag": 328,
+          "center_pt": 205.0,
+          "width_pt": 25.0,
+          "interval_ms": [
+            440.11,
+            464.65
+          ],
+          "result": "at target"
+        }
+      ],
+      "stretch": true,
+      "recoil": true
+    },
+    {
+      "direction": "left",
+      "value": 20.0,
+      "target_tag": 341,
+      "move_ms": 22.626,
+      "publish_ms": 22.728,
+      "paint_ms": 34.688,
+      "shots": [
+        {
+          "tag": 341,
+          "center_pt": 105.0,
+          "width_pt": 27.0,
+          "interval_ms": [
+            32.08,
+            77.41
+          ],
+          "result": "at target"
+        },
+        {
+          "tag": 342,
+          "center_pt": 105.0,
+          "width_pt": 26.0,
+          "interval_ms": [
+            79.65,
+            99.74
+          ],
+          "result": "at target"
+        },
+        {
+          "tag": 346,
+          "center_pt": 105.0,
+          "width_pt": 24.0,
+          "interval_ms": [
+            155.09,
+            187.18
+          ],
+          "result": "at target"
+        },
+        {
+          "tag": 348,
+          "center_pt": 105.0,
+          "width_pt": 23.0,
+          "interval_ms": [
+            205.27,
+            223.84
+          ],
+          "result": "at target"
+        },
+        {
+          "tag": 359,
+          "center_pt": 105.0,
+          "width_pt": 25.0,
+          "interval_ms": [
+            440.09,
+            464.75
+          ],
+          "result": "at target"
+        }
+      ],
+      "stretch": true,
+      "recoil": true
+    },
+    {
+      "direction": "right",
+      "value": 60.0,
+      "target_tag": 371,
+      "move_ms": 3.573,
+      "publish_ms": 3.623,
+      "paint_ms": 6.96,
+      "shots": [
+        {
+          "tag": 373,
+          "center_pt": 205.0,
+          "width_pt": 27.0,
+          "interval_ms": [
+            32.08,
+            63.44
+          ],
+          "result": "at target"
+        },
+        {
+          "tag": 374,
+          "center_pt": 205.0,
+          "width_pt": 26.0,
+          "interval_ms": [
+            63.63,
+            85.68
+          ],
+          "result": "at target"
+        },
+        {
+          "tag": 380,
+          "center_pt": 205.0,
+          "width_pt": 23.0,
+          "interval_ms": [
+            155.22,
+            198.07
+          ],
+          "result": "at target"
+        },
+        {
+          "tag": 381,
+          "center_pt": 205.0,
+          "width_pt": 23.0,
+          "interval_ms": [
+            205.08,
+            229.94
+          ],
+          "result": "at target"
+        },
+        {
+          "tag": 392,
+          "center_pt": 205.0,
+          "width_pt": 25.0,
+          "interval_ms": [
+            440.88,
+            482.16
+          ],
+          "result": "at target"
+        }
+      ],
+      "stretch": true,
+      "recoil": true
+    }
+  ],
+  "released_width_pt": 17.0
+}

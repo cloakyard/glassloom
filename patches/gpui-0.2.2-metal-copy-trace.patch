@@ -1,0 +1,44 @@
+--- a/src/gpui.rs
++++ b/src/gpui.rs
+@@ -14,4 +14,11 @@
+     unsafe extern "C" fn(*mut std::ffi::c_void, *mut std::ffi::c_void, bool, f32),
+ > = std::sync::OnceLock::new();
++
++/// Snapshot statistics for the probe, delivered on the rendering thread
++/// before its presentation callback. Counts lenses, copies and source pixels.
++#[cfg(all(target_os = "macos", feature = "glass-presentation-trace"))]
++#[doc(hidden)]
++pub static GLASS_BACKDROP_TRACE: std::sync::OnceLock<unsafe extern "C" fn(u32, u32, u64)> =
++    std::sync::OnceLock::new();
+
+ /// Optional decision for speculative repeats in the single-window measurement probe.
+--- a/src/platform/mac/metal_renderer.rs
++++ b/src/platform/mac/metal_renderer.rs
+@@ -537,4 +537,6 @@
+         );
+
++        #[cfg(feature = "glass-presentation-trace")]
++        let (mut lenses, mut copies, mut pixels) = (0_u32, 0_u32, 0_u64);
+         for batch in scene.batches() {
+             let ok = match batch {
+@@ -571,4 +573,10 @@
+                                 let (backdrop, origin) =
+                                     self.snapshot_backdrop(source, command_buffer, pass.copy);
++                                #[cfg(feature = "glass-presentation-trace")]
++                                {
++                                    lenses += pass.mask.count_ones();
++                                    copies += 1;
++                                    pixels += u64::from(pass.copy[2]) * u64::from(pass.copy[3]);
++                                }
+                                 command_encoder = new_command_encoder(
+                                     command_buffer,
+@@ -698,4 +706,9 @@
+             length: instance_offset as NSUInteger,
+         });
++        #[cfg(feature = "glass-presentation-trace")]
++        if let Some(trace) = crate::GLASS_BACKDROP_TRACE.get() {
++            // Only publish successful encodes. Buffer growth can retry a scene.
++            unsafe { trace(lenses, copies, pixels) };
++        }
+         Ok(command_buffer.to_owned())
+     }

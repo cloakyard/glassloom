@@ -1,0 +1,82 @@
+{
+  "backend": "wayland",
+  "scale": 2,
+  "appearance": "light",
+  "packages": {
+    "orca": "48.1-1+deb13u2",
+    "pulseaudio": "17.0+dfsg1-2+b1",
+    "speech-dispatcher": "0.12.0-5",
+    "speech-dispatcher-espeak-ng": "0.12.0-5"
+  },
+  "source": "auto_null.monitor",
+  "reader_display": "isolated-xvfb",
+  "interrupted": null,
+  "states": {
+    "opened": {
+      "phrases": [
+        "Place Library frame",
+        "Find places entry."
+      ],
+      "active_audio_ms": 1408,
+      "focus": {
+        "role": "entry",
+        "name": "Find places"
+      }
+    },
+    "filter": {
+      "phrases": [],
+      "active_audio_ms": 583,
+      "focus": {
+        "role": "entry",
+        "name": "Find places"
+      }
+    },
+    "list": {
+      "phrases": [
+        "Places tree."
+      ],
+      "active_audio_ms": 671,
+      "focus": {
+        "role": "tree",
+        "name": "Places"
+      }
+    },
+    "selected": {
+      "phrases": [
+        "Pine."
+      ],
+      "active_audio_ms": 331,
+      "focus": {
+        "role": "tree item",
+        "name": "Pine"
+      }
+    },
+    "find": {
+      "phrases": [
+        "Find places entry p selected."
+      ],
+      "active_audio_ms": 1571,
+      "focus": {
+        "role": "entry",
+        "name": "Find places"
+      }
+    },
+    "settings": {
+      "phrases": [
+        "Place Library frame",
+        "Library Settings frame",
+        "Profile entry Home selected."
+      ],
+      "active_audio_ms": 2843,
+      "focus": {
+        "role": "entry",
+        "name": "Profile"
+      }
+    }
+  },
+  "failures": {
+    "filter": [
+      "missing p"
+    ]
+  }
+}

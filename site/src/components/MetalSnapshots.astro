@@ -1,0 +1,129 @@
+---
+import warpRepeat from "../../../evidence/windows/warp/regions/repeat/snapshots.json";
+import warp from "../../../evidence/windows/warp/regions/snapshots.json";
+import report from "../../../evidence/macos/metal-motion/regions.json";
+import repeat from "../../../evidence/macos/metal-motion/repeat-regions.json";
+import batches from "../../../evidence/macos/metal-motion/batches/batches.json";
+import again from "../../../evidence/macos/metal-motion/batches/repeat/batches.json";
+import { renderer } from "../../../evidence/macos/metal-motion/batches/live/window.json";
+const sizes = [["1920x1080", "1080p"], ["3840x2160", "4K"]] as const;
+const counts = [1, 8, 24] as const;
+const median = (values: number[]) => {
+  const sorted = [...values].sort((a,b) => a-b);
+  const middle = sorted.length / 2;
+  return (sorted[middle-1] + sorted[middle]) / 2;
+};
+---
+<section id="metal-snapshots" class="measurement-study" tabindex="-1">
+  <h2>When can controls share a backdrop?</h2>
+  <p>A glass control needs a fresh copy if it can see a previous control through its blur or reflection. Controls far enough apart can draw from the same copy.</p>
+  <div class="pacing-controls">
+    <fieldset class="picker">
+      <legend>Comparison</legend>
+      <div class="air-segments">
+        <label class="air-segment"><input type="radio" name="snapshot-path" value="plan" checked /><span>Metal sharing</span></label>
+        <label class="air-segment"><input type="radio" name="snapshot-path" value="warp" /><span>Windows</span></label>
+        <label class="air-segment"><input type="radio" name="snapshot-path" value="crop" /><span>Metal crop</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="picker">
+      <legend>Render size</legend>
+      <div class="air-segments">{sizes.map(([size, name]) =>
+        <label class="air-segment"><input type="radio" name="snapshot-size" value={size} checked={size === "3840x2160"} /><span>{name}</span></label>)}</div>
+    </fieldset>
+    <fieldset class="picker">
+      <legend>Individual controls</legend>
+      <div class="air-segments">{counts.map(n =>
+        <label class="air-segment"><input type="radio" name="snapshot-count" value={n} checked={n === 24} /><span>{n}</span></label>)}</div>
+    </fieldset>
+  </div>
+  {sizes.map(([size]) => counts.map(n => {
+    const key = `${size}-${n}` as const;
+    const base = report[key];
+    const batch = batches[key];
+    const windows = warp[key];
+    const methods = {
+      plan: {
+        row: batch, copies: batch.passes, previous: base.copied_pixels,
+        labels: ["Per lens", "Current"], samples: [batch.gpu_ms.cropped, batch.gpu_ms.planned],
+        repeat: [again[key].gpu_ms.cropped, again[key].gpu_ms.planned],
+      },
+      warp: {
+        row: windows, copies: windows.copies, previous: windows.full_pixels,
+        labels: ["Full window", "Current"], samples: [windows.full_us, windows.planned_us],
+        repeat: [warpRepeat[key].full_us, warpRepeat[key].planned_us],
+      },
+      crop: {
+        row: base, copies: 0, previous: base.full_pixels,
+        labels: ["Full window", "Per lens"], samples: [base.gpu_ms.full, base.gpu_ms.cropped],
+        repeat: [repeat[key].gpu_ms.full, repeat[key].gpu_ms.cropped],
+      },
+    };
+    return Object.entries(methods).map(([method, {row, copies, previous, labels, samples, repeat}]) => {
+      const milliseconds = (values: number[]) => median(values) / (method === "warp" ? 1000 : 1);
+      const times = samples.map(milliseconds);
+      const share = (1 - row.copied_pixels / previous) * 100;
+      const clock = method === "warp" ? "elapsed time on the Windows software renderer" : "GPU time";
+      const repeated = repeat.map(values => milliseconds(values).toFixed(2) + " ms").join(" and ");
+      return <figure data-snapshot-size={size} data-snapshot-count={n} data-snapshot-path={method}>
+        {copies > 0 && <div class="plan">
+          <div class="columns" aria-hidden="true">
+            {Array.from({length: copies}, () =>
+              <span>{Array.from({length: n / copies}, () => <i />)}</span>)}
+          </div>
+          <p><strong>{copies} {copies === 1 ? "copy" : "copies"} for {n} {n === 1 ? "control" : "controls"}.</strong>{" "}
+            {n === 24 ? "Each column shares one copy. Controls in the same row still draw in order." :
+              "Each control gets a smaller copy because the glass bends light inward."}</p>
+        </div>}
+        {labels.map((label,i) => <div class:list={["sample", {previous: i === 0}]}>
+          <span>{label}</span>
+          <span class="track" aria-hidden="true"><span style={`width:${100*times[i]/Math.max(...times)}%`}></span></span>
+          <strong>{times[i].toFixed(2)} ms</strong>
+        </div>)}
+        <figcaption>Median {clock} over {samples[0].length} samples per method. A second run took {repeated} in the same order. The renderer copied <strong>{share.toFixed(1)}% fewer pixels</strong>, down from {previous.toLocaleString("en-US")} to {row.copied_pixels.toLocaleString("en-US")}. The largest channel difference from the full window was {row.max_error} out of 255.</figcaption>
+      </figure>;
+    });
+  }))}
+  <p data-snapshot-path="warp">D3D11 WARP on Windows Server 2022 drew the controls over colored ramps and stripes. The clock includes upload and CPU readback. Planning and presentation are excluded.</p>
+  <p class="metal-only">The Apple Paravirtual device on macOS 26.7.3 drew the controls over a photograph. These offscreen times exclude presentation and CPU readback. The frame study measures the full trip to the screen on a physical Mac.</p>
+  <p class="metal-only" id="metal-window" tabindex="-1"><strong>Live window check.</strong> At {renderer.width} × {renderer.height}, GPUI drew {renderer.lenses} explicit lenses with {renderer.copies} copies in each of {renderer.submissions} measured frames. Reduce Transparency kept the standard controls solid. All four windows stopped submitting frames at rest.</p>
+  <p class="study-links"><a href="/source/metal-snapshots.txt">First crop</a><a href="/source/metal-snapshots-repeat.txt">Crop repeat</a><a href="/source/metal-batches.txt">Shared copies</a><a href="/source/metal-batches-repeat.txt">Sharing repeat</a><a href="/guide/#replay-the-metal-shader">Replay on a Mac</a><a href="/source/metal-window.txt">Mac window counts</a><a href="/source/windows-snapshots.txt">Windows measurements</a><a href="/source/windows-snapshots-repeat.txt">Windows repeat</a></p>
+</section>
+<style>
+  #metal-snapshots:has([name=snapshot-path][value="warp"]:checked) .metal-only:not(:target),
+  #metal-snapshots:has([name=snapshot-path][value="warp"]:checked) figure:not([data-snapshot-path="warp"]),
+  #metal-snapshots:has([name=snapshot-path][value="plan"]:checked) [data-snapshot-path]:not([data-snapshot-path="plan"]),
+  #metal-snapshots:has([name=snapshot-path][value="crop"]:checked) [data-snapshot-path]:not([data-snapshot-path="crop"]),
+  #metal-snapshots:has([name=snapshot-size][value="1920x1080"]:checked) [data-snapshot-size="3840x2160"],
+  #metal-snapshots:has([name=snapshot-size][value="3840x2160"]:checked) [data-snapshot-size="1920x1080"],
+  #metal-snapshots:has([name=snapshot-count][value="1"]:checked) figure:not([data-snapshot-count="1"]),
+  #metal-snapshots:has([name=snapshot-count][value="8"]:checked) figure:not([data-snapshot-count="8"]),
+  #metal-snapshots:has([name=snapshot-count][value="24"]:checked) figure:not([data-snapshot-count="24"]) { display: none; }
+  .plan { display: flex; flex-wrap: wrap; align-items: center; gap: var(--air-space-16); margin-block-end: var(--air-space-16); }
+  .plan p { flex: 1 1 16rem; margin: 0; }
+  .columns { display: flex; gap: 4px; }
+  .columns span {
+    display: grid;
+    gap: 5px;
+    padding: 4px;
+    border-radius: 2rem;
+    background: color-mix(in srgb, var(--air-accent, currentColor) 14%, transparent);
+  }
+  .columns i { width: 12px; height: 12px; border-radius: 50%; background: var(--air-accent, currentColor); }
+  .sample {
+    display: grid;
+    grid-template-columns: 11ch 1fr 9ch;
+    align-items: center;
+    gap: var(--air-space-12);
+    font-variant-numeric: tabular-nums;
+    margin-block-end: var(--air-space-12);
+  }
+  .sample strong { text-align: end; }
+  .track { height: .75em; background: color-mix(in srgb, currentColor 8%, transparent); border-radius: 1em; }
+  .track span { display: block; height: 100%; border-radius: inherit; background: var(--air-accent, currentColor); }
+  .previous .track span { background: currentColor; opacity: .5; }
+  @media (max-width: 30rem) {
+    .sample { grid-template-columns: 1fr auto; }
+    .track { grid-row: 2; grid-column: 1 / -1; }
+  }
+</style>

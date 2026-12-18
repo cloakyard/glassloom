@@ -1,37 +1,76 @@
 ---
+import timeline from "../../../../artwork/film/chapters.json";
+import MetalTimings from "../../components/MetalTimings.astro";
 import Frame from "../../layouts/Frame.astro";
 
-const revision = "fieldwork-clean";
-const movie = `/media/glassloom-0.1-preview.mp4?v=${revision}`;
-const captions = `/media/glassloom-0.1.vtt?v=${revision}`;
+const movie = "/media/glassloom-0.2-preview.mp4";
+const chapters = timeline.chapters.slice(1, -1);
 ---
-<Frame title="The cover shot · Glassloom preview film" description="A 24-second look at Fieldwork, a native Rust photo viewer with a Glassloom toolbar.">
+<Frame title="Glassloom 0.2 · Liquid Glass for Rust" description="Watch Orbit change tracks under Liquid Glass, compare Glassloom with SwiftUI and explore GPU timings on Metal.">
   <header class="air-page-intro">
-    <h1>The cover shot</h1>
-    <p class="air-page-lede">Pick a cover for an Iceland photo essay. In this 24-second film, Fieldwork keeps the photograph in view while you browse, zoom and make your pick.</p>
+    <h1>Glassloom 0.2</h1>
+    <p class="air-page-lede">Follow the light from a sunset to a blue eclipse. Watch it bend around the play button, pass through the queue and catch on the equalizer.</p>
   </header>
-  <video controls playsinline preload="metadata" width="1920" height="1080"
-    aria-label="The cover shot, a Glassloom product film" poster="/media/glassloom-0.1-poster.webp">
+  <video id="film" controls playsinline preload="metadata" width="1920" height="1080"
+    aria-label="Glassloom 0.2 preview, 44 seconds" poster="/media/glassloom-0.2-poster.webp">
     <source src={movie} type="video/mp4" />
-    <track kind="captions" label="English" srclang="en" src={captions} />
+    <track kind="captions" label="English" srclang="en" src="/media/glassloom-0.2.vtt" />
   </video>
+  <div hidden id="chapters">
+    <div class="air-page-actions" role="group" aria-label="Jump to a chapter">
+      {chapters.map(({ start, still, title }) => (
+        <button class="air-button air-button--quiet" type="button" data-time={(still + 3) / timeline.fps} aria-controls="film">
+          0:{String(start / timeline.fps).padStart(2, "0")} · {title}
+        </button>
+      ))}
+    </div>
+  </div>
   <div class="air-page-actions">
-    <a class="air-button air-button--primary" href="/docs/">Read the Rust guide</a>
-    <a class="air-button air-button--quiet" href="https://github.com/cloakyard/glassloom/blob/dev/crates/glassloom/examples/fieldwork.rs">View the Fieldwork example</a>
+    <a class="air-button air-button--primary" href="/showcase/calibration/">Tune the glass</a>
+    <a class="air-button air-button--quiet" href="#performance">Explore GPU timings</a>
+    <a class="air-button air-button--quiet" href="/docs/">Read the Rust guide</a>
     <a class="air-button air-button--quiet" href={movie} download>Download the film</a>
   </div>
+  <p>Orbit is a music player concept created for this film. The animation uses <a class="text-link" href="https://github.com/cloakyard/glassloom/tree/dev/artwork/film">Glassloom’s shared shader</a>. The SwiftUI comparisons use recorded macOS windows.</p>
+  <p>Try the <a class="text-link" href="https://github.com/cloakyard/glassloom/blob/dev/release/0.2.0/README.md">0.2 candidate</a> from source. The published version on <a class="text-link" href="https://crates.io/crates/glassloom/0.1.0">crates.io</a> is 0.1.0.</p>
+  <MetalTimings />
+  <section aria-labelledby="accuracy">
+    <h2 id="accuracy">How close is the glass?</h2>
+    <p>Look at the orange line where it crosses the rim. Clear bends it sharply. Regular softens the contours behind the label. The moving divider switches between two captures of exactly the same area.</p>
+    <p>On the light chart the average difference from SwiftUI is 5.00 for Clear and 6.37 for Regular inside the capsule. The outer two points are harder to match. After tuning reflections, the rim error fell from 22.44 to 16.37 for Clear and from 20.60 to 16.02 for Regular.</p>
+    <p>Each score is the mean absolute difference per RGB channel on a 0–255 scale. The samples come from the original active macOS windows at 2×, before video compression. The interior excludes the label and rim. Results vary with the backdrop, appearance and renderer.</p>
+    <p><a class="text-link" href="/showcase/studies/#clear-rim">Inspect the Clear study</a> · <a class="text-link" href="/docs/check-regular-capsules/">Recheck Regular</a> · <a class="text-link" href="/docs/platform-support/">Platform coverage</a></p>
+  </section>
   <details>
     <summary>Film transcript</summary>
-    <p>Upright piano opens over a braided river at sunset. The title reads “The cover shot.” Fieldwork opens on that image with two photographs in its Iceland collection and zero picks.</p>
-    <p>The photograph changes to white surf on black sand. The glass toolbar stays in place as the surf grows behind it. Its slider thumb travels right and the zoom readout climbs from 100% to 180%. A rising marimba phrase accompanies the movement over plucked bass and shaker. The Keep photo button turns blue and the count changes to “1 kept.”</p>
-    <p>A close-up shows the foam moving behind the rounded zoom control beside the Rust call that draws its surface, <code>GlassSurface::new(GlassMaterial::Regular, px(24.))</code>. The selected coast fills the final print. The closing card reads “Glassloom. Liquid Glass for native Rust apps” and gives the guide address, glassloom.cloakyard.com/docs.</p>
-    <p>The window footage was recorded on macOS. The two landscapes are original generated illustrations.</p>
+    <p><b>0:00</b> Piano and plucked bass begin. Three glass playback buttons merge in front of a setting sun. Play turns to pause. “Glassloom. Liquid Glass for Rust.”</p>
+    <p><b>0:04</b> The view widens. A vinyl record spins behind the red sleeve of Afterglow by June Vale. A heart lights up.</p>
+    <p><b>0:09</b> Chimes climb as a clear handle moves along the waveform. The time readout advances by a minute.</p>
+    <p><b>0:13</b> The Up Next panel slides in. A highlight moves from Afterglow to Blue Hour.</p>
+    <p><b>0:18</b> A blue sleeve replaces the red one. A ring of light surrounds a dark disc above the lake.</p>
+    <p><b>0:22</b> Five equalizer sliders move into position. The middle slider lifts and bends the line beneath it.</p>
+    <p><b>0:26</b> The mini player drifts across the eclipse. The playback buttons catch the light through a second layer of glass.</p>
+    <p><b>0:30</b> A divider moves across the same Clear capsule on macOS at 2×. Glassloom is on the left and SwiftUI on the right. At 0:32 the divider returns across Regular. Interior errors are 5.00 and 6.37 out of 255.</p>
+    <p><b>0:34</b> Glass panels name four platforms. macOS uses Metal. Windows offers opt-in D3D11. Linux has been tested with Mesa. WebGPU is a prototype.</p>
+    <p><b>0:40</b> The sun returns behind the playback controls. A final chord rings out. “Glassloom. glassloom.cloakyard.com. crates.io/crates/glassloom.”</p>
   </details>
 </Frame>
+
+<script>
+  const video = document.querySelector<HTMLVideoElement>("#film")!;
+  const chapters = document.querySelector<HTMLElement>("#chapters")!;
+  for (const button of chapters.querySelectorAll("button")) {
+    button.addEventListener("click", () => {
+      // Seek to the chapter’s inspection frame without changing play state.
+      video.currentTime = Number(button.dataset.time);
+    });
+  }
+  chapters.hidden = false;
+</script>
 
 <style>
   video { display: block; width: 100%; height: auto; border-radius: var(--air-radius-16, 1rem); }
   .air-page-actions, details { margin-block: var(--air-space-24); }
-  details { max-width: 62ch; }
+  section, details { max-width: 65ch; overflow-wrap: anywhere; }
   summary { cursor: pointer; }
 </style>

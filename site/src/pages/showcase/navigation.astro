@@ -1,0 +1,164 @@
+---
+import Frame from "../../layouts/Frame.astro";
+import Icon from "../../components/Icon.astro";
+const routes = [
+  {key: "root", title: "Library", link: "Open album", to: "album"},
+  {key: "album", title: "Landscapes", link: "View photo", to: "photo"},
+  {key: "photo", title: "Alpine lake", link: "End of album"},
+];
+const folders = [
+  {key: "landscapes", title: "Landscapes", detail: "Landscapes"},
+  {key: "favorites", title: "Favorites", detail: "Alpine lake"},
+];
+---
+<Frame title="Photo navigation" description="Open an album, save a photo path and switch folders with glass tabs and a collapsible sidebar.">
+  <header class="air-page-intro">
+    <h1>Photo navigation</h1>
+    <p class="air-page-lede">Open an album and view a photo. Switch to Folders, choose Favorites and return to Library to pick up where you left off.</p>
+  </header>
+  <noscript>Enable JavaScript to try navigation. <a href="/showcase/studies/#navigation-path">Compare the desktop recordings.</a></noscript>
+  <section aria-label="Photo browser" class="browser" hidden>
+    <canvas id="art" aria-hidden="true"></canvas>
+    <canvas id="lens" aria-hidden="true" hidden></canvas>
+    <div role="tablist" aria-label="Photo views" class="glass">
+      <button role="tab" aria-controls="stack" aria-selected="true" id="library">Library</button>
+      <button role="tab" aria-controls="split" aria-selected="false" id="folders" tabindex="-1">Folders</button>
+    </div>
+    <div role="tabpanel" id="stack" aria-labelledby="library">
+      {routes.map(({key, title, link, to}) =>
+        <div class="caption" data-route={key} tabindex="-1" hidden={key !== "root"}>
+          <h2>{title}</h2>
+          <button class="open" data-destination={to} disabled={!to}>
+            {link}{to && <Icon name="arrow" size={17} />}
+          </button>
+        </div>)}
+      <div class="glass" role="group" aria-label="Path controls">
+        <button data-back disabled>Back</button>
+        <button data-home disabled>Home</button>
+        <button data-restore disabled>Restore</button>
+      </div>
+    </div>
+    <div role="tabpanel" id="split" aria-labelledby="folders" hidden>
+      <div role="group" aria-label="Choose a folder" id="sidebar" class="glass" data-sidebar>
+        {folders.map(({key, title}) => <button data-folder={key}><canvas aria-hidden="true" width="188" height="94"></canvas>{title}</button>)}
+      </div>
+      <div class="detail">
+        {folders.map(({key, detail}) => <div class="caption" data-detail={key}><h2>{detail}</h2></div>)}
+        <button class="glass" data-toggle-sidebar aria-controls="sidebar" aria-expanded="true">
+          <span>Hide sidebar</span><span>Show sidebar</span>
+        </button>
+      </div>
+    </div>
+  </section>
+  <div class="readout"><span role="status" data-location></span><span data-mode></span></div>
+  <section class="guide" aria-labelledby="restore">
+    <h2 id="restore">Return to a saved photo</h2>
+    <p>Home saves the current path and returns to Library. Restore opens that path in one step. Browser Back and Forward revisit your choices in this tab, including folder changes. On a narrow screen, Show sidebar brings the folders into view.</p>
+    <div class="air-page-actions">
+      <a href="/showcase/studies/#navigation-path">Compare with SwiftUI</a>
+      <a href="/source/web-navigation.txt">Browser measurements</a>
+      <a href="/showcase/library/">Place Library</a>
+      <a href="/source/web-guide.txt">Web integration guide</a>
+    </div>
+  </section>
+</Frame>
+<script>
+  import {mountNavigationStack, mountSplitView, mountTabs} from "../../../../ports/web/navigation.mjs";
+  import {mountSurface, shapeLayer} from "../../../../ports/web/surface.mjs";
+  import shader from "../../../../shaders/glass.wgsl?raw";
+  import {landscape} from "../../places";
+
+  const root = document.querySelector<HTMLElement>(".browser")!;
+  const bar = root.querySelector<HTMLElement>('[role="tablist"]')!;
+  const stack = mountNavigationStack(root.querySelector("#stack"), changed);
+  const split = mountSplitView(root.querySelector("#split"), {onChange: changed});
+  const tabs = mountTabs(bar, changed);
+  const mode = document.querySelector<HTMLElement>("[data-mode]")!;
+  const location = document.querySelector<HTMLElement>("[data-location]")!;
+  const thumbnails = root.querySelectorAll<HTMLCanvasElement>("[data-folder] canvas");
+  const surface = mountSurface({
+    art: root.querySelector("#art"), canvas: root.querySelector("#lens"), shader,
+    layers: [...root.querySelectorAll(".glass")].map(target => shapeLayer(target, () => ({strength: .7}))),
+    paintBackdrop(canvas: HTMLCanvasElement, dark: boolean) {
+      const index = tabs.value === "library" ? [3, 2, 0][stack.value.path.length] ?? 3
+        : split.value.folder === "landscapes" ? 2 : 0;
+      landscape(canvas, index, dark);
+      thumbnails.forEach((thumb, i) => landscape(thumb, i === 0 ? 2 : 0, dark));
+    },
+    onState({mode: next}: {mode: string}) { mode.textContent = next; },
+  });
+  function refresh() {
+    const path = stack.value.path.map((key: string) => key === "album" ? "Landscapes" : "Alpine lake");
+    const folder = split.value.folder === "landscapes" ? "Landscapes" : "Favorites";
+    const label = tabs.value === "library" ? ["Library", ...path].join(" / ") : "Folders / " + folder;
+    if (location.textContent !== label) location.textContent = label;
+    surface.invalidate();
+  }
+  const snapshot = () => ({tab: tabs.value, stack: stack.value, split: split.value});
+  const initial = snapshot();
+  function changed() {
+    history.pushState({...history.state, photos: snapshot()}, "");
+    refresh();
+  }
+  function restore(value = initial) {
+    tabs.update(value.tab);
+    stack.update(value.stack);
+    split.update(value.split);
+    refresh();
+  }
+  if (!history.state?.photos) history.replaceState({...history.state, photos: initial}, "");
+  window.addEventListener("popstate", event => restore(event.state?.photos));
+  restore(history.state.photos);
+  root.hidden = false;
+</script>
+<style>
+  .air-page-intro { padding-block: clamp(16px, 3vw, 36px); }
+  .browser, .readout, .guide { overflow-wrap: anywhere; }
+  .browser:not([hidden]) {
+    isolation: isolate; position: relative; display: flex; flex-direction: column;
+    align-items: center; min-height: clamp(420px, 48vw, 600px); padding: clamp(14px, 2.5vw, 30px);
+    border-radius: var(--air-radius-panel); overflow: hidden; background: #16466e;
+  }
+  .browser > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }
+  .browser button { font: inherit; font-size: var(--air-text-body); font-weight: 550; color: inherit; border: 0; background: transparent; border-radius: 22px; padding: 8px clamp(12px, 2vw, 24px); min-height: 44px; max-width: 100%; cursor: pointer; }
+  .browser button:enabled:hover { background: var(--air-surface-hover); }
+  .browser button:focus-visible { outline: 3px solid var(--air-accent); outline-offset: -3px; }
+  .browser .glass:not([hidden]) {
+    display: flex; flex-wrap: wrap; justify-content: center; max-width: 100%; gap: 2px;
+    background: var(--air-surface); padding: 4px; color: var(--air-ink); border-radius: 26px;
+    box-shadow: 0 6px 20px #00143338, inset 0 0 0 1px #ffffff52;
+  }
+  #lens:not([hidden]) ~ .glass, #lens:not([hidden]) ~ * .glass { background: light-dark(#ffffff73, #0715278c); }
+  #stack .glass button:disabled { opacity: .55; cursor: default; }
+  .browser [aria-selected=true] { background: var(--air-surface); box-shadow: 0 2px 7px #06182b26; }
+  .browser [role=tablist] { width: min(15rem, 100%); }
+  .browser [role=tab] { flex: 1 1 6.25rem; }
+  [role=tabpanel]:not([hidden]), .detail { display: flex; flex: 1; width: 100%; align-items: center; gap: 24px; }
+  #stack, .detail { flex-direction: column; justify-content: flex-end; }
+  .caption { text-align: center; padding-top: 140px; }
+  .caption h2 { margin: 0; color: white; font-size: clamp(2rem, 5vw, 4rem); text-shadow: 0 2px 12px #05162c69; font-weight: 500; letter-spacing: -.04em; line-height: 1.1; }
+  .browser .open { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--air-surface); margin-top: 20px; }
+  .open:disabled { cursor: default; }
+  .open:focus-visible { box-shadow: 0 0 0 2px var(--air-surface); }
+  #split:not([hidden]) { align-items: stretch; gap: 16px; padding-top: 18px; }
+  #split[data-compact] { flex-direction: column; }
+  #sidebar:not([hidden]) { align-self: center; flex-direction: column; gap: 6px; flex: none; width: 160px; padding: 6px; border-radius: var(--air-radius-panel); }
+  #lens:not([hidden]) ~ * #sidebar { background: light-dark(#ffffffad, #071527ae); }
+  #sidebar button { padding: 10px; border-radius: 12px; }
+  #sidebar button:disabled { cursor: default; background: var(--air-accent-soft); color: var(--air-accent); }
+  #sidebar canvas { display: block; width: 100%; height: 64px; border-radius: 8px; margin-bottom: 8px; }
+  [data-compact] #sidebar:not([hidden]) { width: 100%; flex-flow: row wrap; }
+  [data-compact] #sidebar button { flex: 1; }
+  [data-compact] #sidebar canvas { display: none; }
+  .detail { min-width: 0; }
+  .browser .glass[data-toggle-sidebar]:not([hidden]) { padding: 12px 24px; min-height: 52px; }
+  [aria-expanded=true] span:last-child, [aria-expanded=false] span:first-child { display: none; }
+  .readout { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: var(--air-ink-secondary); font-size: var(--air-text-body); margin-top: 14px; }
+  .guide { margin: 36px 0 64px; max-width: 72ch; }
+  .guide h2 { font-size: 1.4rem; font-weight: 500; }
+  .guide p { color: var(--air-ink-secondary); }
+  @media (forced-colors: active) {
+    .browser button { border: 1px solid ButtonText; }
+    .browser [aria-selected=true], #sidebar button:disabled { border: 3px solid Highlight; }
+  }
+</style>

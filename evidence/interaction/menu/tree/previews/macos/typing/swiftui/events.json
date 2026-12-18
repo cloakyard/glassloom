@@ -1,0 +1,96 @@
+{
+  "dark" : false,
+  "events" : [
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "rest",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "appkit-s",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "appkit-o",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "appkit-d",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "appkit-r",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "appkit-ss",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "appkit-so",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "quartz-s",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "quartz-o",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "quartz-d",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "quartz-r",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "quartz-ss",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "quartz-so",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "closed",
+      "selection" : 0
+    }
+  ],
+  "increaseContrast" : false,
+  "key" : true,
+  "keyboardNavigation" : false,
+  "os" : "Version 26.7.3 (Build 25G342)",
+  "reduceMotion" : true,
+  "reduceTransparency" : true,
+  "scale" : 1
+}

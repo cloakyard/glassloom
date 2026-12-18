@@ -1,0 +1,40 @@
+name: SwiftUI popover and color reference
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev]
+    paths:
+      - 'reference/interaction/PalettePopover.swift'
+      - '.github/workflows/palette-reference.yml'
+permissions:
+  contents: read
+jobs:
+  swiftui:
+    runs-on: macos-26
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            reference/interaction
+            scripts
+            ports/windows/renderer
+      - name: Record the four preferred edges and the color binding
+        run: |
+          xcrun swiftc reference/interaction/{ControlRecording,PalettePopover}.swift \
+            -target "$(uname -m)-apple-macos26.0" -o "$RUNNER_TEMP/palette"
+          for theme in light dark; do
+            mkdir -p "target/native/$theme"
+            "$RUNNER_TEMP/palette" "$PWD/target/native/$theme" "$theme" -NSQuitAlwaysKeepsWindows NO
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: swiftui-palette-${{ github.run_attempt }}
+          path: target/native/
+      - name: Verify AppKit content geometry and SwiftUI live changes
+        run: |
+          python3 -m venv "$RUNNER_TEMP/check"
+          "$RUNNER_TEMP/check/bin/pip" install pillow numpy
+          "$RUNNER_TEMP/check/bin/python" scripts/verify-palette.py --swiftui target/native

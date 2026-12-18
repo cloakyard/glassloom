@@ -1,0 +1,87 @@
+---
+import OutlineRows from "./OutlineRows.astro";
+const images = import.meta.glob<string>(
+  "../../../evidence/interaction/table/{mac/*/*,windows/*,x11/1,wayland/*/1}/{child,numeric,reverse,wider,close-click,last,hidden,shown,menu-down,menu-up,edge-bottom,edge-drop,edge-return,nested,branch}.png",
+  { eager: true, query: "?url", import: "default" },
+);
+const stages = [
+  ["child", "Expand", "Blue Hour is selected inside Albums. Its marker sits 13 points farther right than its parent’s."],
+  ["numeric", "Sort ↑", "Tracks sorts by number. Cascade keeps its selection as it moves from row 2 to row 10, just inside the bottom edge."],
+  ["reverse", "Sort ↓", "Reversing the sort moves Cascade to row 4. The same accessible row follows it on Windows, X11 and Wayland."],
+  ["wider", "Resize", "Drag the first divider 36 points. Tracks gives up 25 points before reaching its minimum. Genre gives up the remaining 11."],
+  ["close-click", "Collapse", "Blue Hour stays selected inside the closed folder. No visible row takes its highlight."],
+  ["last", "Scroll", "Wind reaches the bottom with a 10 point inset. The column headers stay in place."],
+  ["hidden", "Hide", "Hiding Genre gives Title 329 points. Tracks stops at its 194 point maximum."],
+  ["shown", "Show", "Genre returns at 161 points. Title and Tracks each give up about half the space it needs."],
+  ["menu-down", "Move down", "The menu command moves Cascade below Albums. Windows and Linux invoked the command through their accessibility APIs."],
+  ["menu-up", "Move up", "The opposite command returns Cascade to the first position. Its selection follows it."],
+  ["edge-bottom", "Hold", "Hold the drag near the bottom. The line below Wind marks the drop position. Cascade is still first and is above the viewport. Only Glassloom recorded the held gesture."],
+  ["edge-drop", "Drop last", "Release to place Cascade below Wind. The selected row leaves 10 points below it."],
+  ["edge-return", "Drop first", "Drag back to the top and release above Albums. Cascade returns to the first position."],
+  ["nested", "Move child", "Blue Hour moves below Echo within Albums and keeps its selection."],
+  ["branch", "Move folder", "Albums moves below Cascade with both children in their new order."],
+] as const;
+const panes = (theme: string) => [
+  ["mac/" + theme + "/swiftui", "SwiftUI", "table-mac-" + theme],
+  ["mac/" + theme + "/gpui", "Glassloom on Mac", "table-mac-" + theme],
+  ["windows/" + theme, "Windows", "table-windows-" + theme],
+  ["wayland/" + theme + "/1", "Linux · Wayland", "table-wayland-" + theme + "-100"],
+  ...(theme === "light" ? [["x11/1", "Linux · X11", "table-x11-100"]] : []),
+];
+---
+<section id="table-rows" class="measurement-study" tabindex="-1">
+  <h2>Sort rows, move folders and resize columns</h2>
+  <p>Compare selection, sorting and resizing after the same inputs. For edits, the SwiftUI reference shows the layout after an AppKit menu command or a host update. Choose Hold, then Drop last to see when the move takes effect.</p>
+  <fieldset class="picker">
+    <legend>Table interaction</legend>
+    <div class="air-segments">
+      {stages.map(([stage, label]) => <label class="air-segment">
+        <input type="radio" name="table-state" value={stage} checked={stage === "child"} />
+        <span>{label}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  {stages.map(([stage, , description]) => <div data-table={stage}>
+    <p>{description}</p>
+    {["light", "dark"].map(theme => <figure class={"capture-" + theme}>
+      <div class="table-captures">
+        {panes(theme).filter(([directory]) => stage !== "edge-bottom" || !directory.endsWith("/swiftui")).map(([directory, label, source]) => {
+          const src = images["../../../evidence/interaction/table/" + directory + "/" + stage + ".png"];
+          if (!src) throw new Error("Missing table image " + directory + "/" + stage);
+          return <figure>
+            <div class="content">
+              <img src={src} width="560" height={directory.endsWith("/gpui") ? 360 : 328}
+                alt={label + ". " + description} loading="lazy" />
+            </div>
+            <figcaption><a href={"/source/" + source + ".txt"}>{label}</a></figcaption>
+          </figure>;
+        })}
+      </div>
+      <OutlineRows control="table" theme={theme} step={stage} />
+    </figure>)}
+  </div>)}
+  <p>All windows here use 100% scale. X11 was recorded in light mode. Reduce Transparency and Reduce Motion were on for the Mac recordings. The geometry checks cover the table below the toolbar. <a href="/showcase/table/">Try the music library</a> or <a href="/docs/build-a-table/">build this table</a>.</p>
+</section>
+<style>
+  [data-table] > figure { margin: 0; }
+  .table-captures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--air-space-16); }
+  .table-captures figure { margin: 0; min-width: 0; }
+  .table-captures .content { aspect-ratio: 560 / 328; display: flex; align-items: end; overflow: hidden; border-radius: var(--air-radius-control); }
+  .table-captures img { display: block; width: 100%; height: auto; }
+  .table-captures figcaption { margin-block-start: var(--air-space-8); }
+  #table-rows:not(:has([value="child"]:checked)) [data-table="child"],
+  #table-rows:not(:has([value="numeric"]:checked)) [data-table="numeric"],
+  #table-rows:not(:has([value="reverse"]:checked)) [data-table="reverse"],
+  #table-rows:not(:has([value="wider"]:checked)) [data-table="wider"],
+  #table-rows:not(:has([value="close-click"]:checked)) [data-table="close-click"],
+  #table-rows:not(:has([value="hidden"]:checked)) [data-table="hidden"],
+  #table-rows:not(:has([value="shown"]:checked)) [data-table="shown"],
+  #table-rows:not(:has([value="menu-down"]:checked)) [data-table="menu-down"],
+  #table-rows:not(:has([value="menu-up"]:checked)) [data-table="menu-up"],
+  #table-rows:not(:has([value="edge-bottom"]:checked)) [data-table="edge-bottom"],
+  #table-rows:not(:has([value="edge-drop"]:checked)) [data-table="edge-drop"],
+  #table-rows:not(:has([value="edge-return"]:checked)) [data-table="edge-return"],
+  #table-rows:not(:has([value="nested"]:checked)) [data-table="nested"],
+  #table-rows:not(:has([value="branch"]:checked)) [data-table="branch"],
+  #table-rows:not(:has([value="last"]:checked)) [data-table="last"] { display: none; }
+</style>

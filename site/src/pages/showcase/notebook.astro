@@ -1,0 +1,92 @@
+---
+import Frame from "../../layouts/Frame.astro";
+import DocumentGlass from "../../components/DocumentGlass.astro";
+import "../../../../ports/web/documents.css";
+import "../../../../ports/web/commands.css";
+---
+<Frame title="Field Notes" description="Edit a field note with shared menu commands, keyboard shortcuts and a customizable glass toolbar.">
+  <header class="air-page-intro">
+    <h1>Field Notes</h1>
+    <p class="air-page-lede">Pin the note to enable Archive Copy in the Notebook menu. Customize the toolbar in View and try the same commands again.</p>
+  </header>
+  <noscript>Enable JavaScript to edit this note.</noscript>
+  <section class="gl-documents" id="notebook" aria-label="Field Notes" hidden>
+    <div class="gl-doc-board">
+      <canvas aria-hidden="true"></canvas><canvas aria-hidden="true" hidden></canvas>
+      <div id="commands" role="group" aria-label="Commands"></div>
+      <div id="tools" role="group" aria-label="Note tools">
+        <strong>Field Notes</strong>
+        <button id="pin" data-gl-lens>Pin Note</button><button id="details" data-gl-lens>Details</button>
+      </div>
+      <div id="custom" hidden>
+        <button id="change">Remove Pin Note</button><button id="finish">Done</button>
+      </div>
+      <div id="desk">
+        <div id="main-note">
+          <aside id="shelf"><strong>Notebook</strong><button id="entry" data-gl-lens>Field Notes</button>
+            <span id="archive" role="status">Archive · 0</span>
+          </aside>
+          <div id="note">
+            <div id="card"><strong id="heading"></strong><span id="subtitle"></span></div>
+            <label>Title<input id="title" value="North" type="text" /></label>
+            <label>Location<input id="location" value="Lake" type="text" /></label>
+            <span id="snapshot" role="status">No snapshot</span>
+          </div>
+        </div>
+        <aside id="inspector" hidden>
+          <div id="divider" aria-label="Resize inspector"></div>
+          <strong>Note details</strong>
+          <label>Glass strength <output id="amount" for="tune">65%</output>
+            <input id="tune" type="range" aria-label="Glass strength" min="0" max="100" step="5" value="65" />
+          </label>
+          <small id="pending" hidden>Strength applies when glass is available.</small>
+          <button id="done">Done</button>
+        </aside>
+      </div>
+    </div>
+    <DocumentGlass />
+    <p>Choose a menu, then use the arrow keys or type to find a command. Escape closes the menu. Cut, Copy and Paste use a private clipboard while editing the two fields. Your note and copies last until reload.</p>
+    <div class="air-page-actions">
+      <a href="/showcase/studies/#notebook">Desktop recordings</a>
+      <a href="/source/web-notebook.txt">Browser measurements</a>
+    </div>
+  </section>
+</Frame>
+<script>
+  import {mountNotebook} from "../../notebook";
+  mountNotebook(document.querySelector<HTMLElement>("#notebook")!);
+</script>
+<style>
+  .air-page-intro { padding-bottom: 0; }
+  #notebook { max-width: 800px; }
+  #commands, #tools, #custom { display: flex; align-items: center; gap: 9px; min-height: 56px; padding-inline: 16px; }
+  #commands :global(button) { min-width: 96px; }
+  #tools { min-height: 52px; background: light-dark(#ffffff42,#14273f47); }
+  #tools strong { margin-right: auto; font-size: 16px; }
+  #custom { min-height: 40px; justify-content: center; }
+  #custom button { font-size: 13px; min-height: 32px; }
+  #desk, #main-note { display: flex; }
+  #main-note, #note { flex: 1; min-width: 0; }
+  #shelf, #inspector, #note { display: flex; flex-direction: column; gap: 15px; padding: 24px; }
+  #shelf, #inspector { box-sizing: border-box; padding: 20px 16px; width: 160px; background: light-dark(#edf9f784,#13293778); }
+  #inspector { position: relative; background: var(--paper); }
+  #divider { position: absolute; left: -5px; top: 0; height: 100%; width: 10px; cursor: col-resize; touch-action: none; }
+  #divider::before { content:""; display: block; width: 2px; background: var(--line); margin: auto; height: 100%; }
+  #desk[data-stacked] { flex-direction: column-reverse; }
+  #card { display: grid; gap: 2px; border-radius: 14px; min-height: 92px; padding: 12px 20px; align-content: center;
+    box-sizing: border-box; background: linear-gradient(120deg,#15515f,#336b90); color: white; }
+  #card[data-pinned] { background: linear-gradient(120deg,#823946,#a95129); }
+  #card strong { font-size: 22px; }
+  #note { overflow-wrap: anywhere; }
+  label { display: block; font-weight: 600; }
+  input { display: block; width: 100%; margin: 4px 0 0; min-height: 36px; accent-color: var(--accent); }
+  #note input { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-weight: 400; }
+  @container (max-width: 560px) {
+    #main-note { flex-direction: column; }
+    #shelf, #commands, #tools, #custom { flex-wrap: wrap; gap: 6px; padding: 8px; }
+    #shelf { width: 100%; flex-direction: row; align-items: center; justify-content: space-between; }
+    #commands :global(button) { flex: 1; min-width: auto; padding-inline: 6px; }
+    #note { padding: 14px; }
+    #tools strong { font-size: 14px; }
+  }
+</style>

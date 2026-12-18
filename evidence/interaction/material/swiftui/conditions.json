@@ -1,0 +1,66 @@
+{
+  "dark-bare.png" : {
+    "appearance" : "NSAppearanceNameDarkAqua",
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduceTransparency" : true,
+    "scale" : 1
+  },
+  "dark-normal.png" : {
+    "appearance" : "NSAppearanceNameDarkAqua",
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduceTransparency" : true,
+    "scale" : 1
+  },
+  "dark-restored.png" : {
+    "appearance" : "NSAppearanceNameDarkAqua",
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduceTransparency" : true,
+    "scale" : 1
+  },
+  "dark-shift.png" : {
+    "appearance" : "NSAppearanceNameDarkAqua",
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduceTransparency" : true,
+    "scale" : 1
+  },
+  "light-bare.png" : {
+    "appearance" : "NSAppearanceNameAqua",
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduceTransparency" : true,
+    "scale" : 1
+  },
+  "light-normal.png" : {
+    "appearance" : "NSAppearanceNameAqua",
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduceTransparency" : true,
+    "scale" : 1
+  },
+  "light-restored.png" : {
+    "appearance" : "NSAppearanceNameAqua",
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduceTransparency" : true,
+    "scale" : 1
+  },
+  "light-shift.png" : {
+    "appearance" : "NSAppearanceNameAqua",
+    "increaseContrast" : false,
+    "keyWindow" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduceTransparency" : true,
+    "scale" : 1
+  }
+}

@@ -23,7 +23,9 @@ fn main() {
             },
             |window, cx| {
                 window.set_window_title("Glass sidebar");
-                cx.new(|_| scene::Library::new(std::env::args().any(|arg| arg == "--study")))
+                cx.new(|cx| {
+                    scene::Library::new(std::env::args().any(|arg| arg == "--study"), window, cx)
+                })
             },
         );
         #[cfg(gpui_accesskit)]

@@ -1,0 +1,162 @@
+{
+  "x11/1": {
+    "frames": 40,
+    "scale": 1,
+    "fileChanges": {
+      "saved": [
+        "Shelf/Plan.txt"
+      ],
+      "renamed": [
+        "Shelf/2.txt"
+      ],
+      "archived": [
+        "Archive/2.txt"
+      ],
+      "clipped": [
+        "Archive/2.txt",
+        "Shelf/Clipping.txt"
+      ]
+    },
+    "cancellations": [
+      "cancel",
+      "escape",
+      "stay",
+      "abort"
+    ],
+    "rejected": [
+      "conflict",
+      "rejected"
+    ],
+    "changedAreaPt2": {
+      "template": 901.0,
+      "rename": 653.0,
+      "move": 355.0,
+      "multiSelect": 2036.0,
+      "selectedRow": 1788.0,
+      "forget": 138.0,
+      "pasteEnabled": 140.0,
+      "pastedTitle": 1206.0
+    },
+    "accessibilityTrees": 40
+  },
+  "x11/2": {
+    "frames": 40,
+    "scale": 2,
+    "fileChanges": {
+      "saved": [
+        "Shelf/Plan.txt"
+      ],
+      "renamed": [
+        "Shelf/2.txt"
+      ],
+      "archived": [
+        "Archive/2.txt"
+      ],
+      "clipped": [
+        "Archive/2.txt",
+        "Shelf/Clipping.txt"
+      ]
+    },
+    "cancellations": [
+      "cancel",
+      "escape",
+      "stay",
+      "abort"
+    ],
+    "rejected": [
+      "conflict",
+      "rejected"
+    ],
+    "changedAreaPt2": {
+      "template": 742.5,
+      "rename": 525.0,
+      "move": 276.8,
+      "multiSelect": 1948.0,
+      "selectedRow": 1718.5,
+      "forget": 159.5,
+      "pasteEnabled": 122.0,
+      "pastedTitle": 959.2
+    },
+    "accessibilityTrees": 40
+  },
+  "wayland/1": {
+    "frames": 40,
+    "scale": 1,
+    "fileChanges": {
+      "saved": [
+        "Shelf/Plan.txt"
+      ],
+      "renamed": [
+        "Shelf/2.txt"
+      ],
+      "archived": [
+        "Archive/2.txt"
+      ],
+      "clipped": [
+        "Archive/2.txt",
+        "Shelf/Clipping.txt"
+      ]
+    },
+    "cancellations": [
+      "cancel",
+      "escape",
+      "stay",
+      "abort"
+    ],
+    "rejected": [
+      "conflict",
+      "rejected"
+    ],
+    "changedAreaPt2": {
+      "template": 901.0,
+      "rename": 653.0,
+      "move": 355.0,
+      "multiSelect": 2036.0,
+      "selectedRow": 1788.0,
+      "forget": 138.0,
+      "pasteEnabled": 140.0,
+      "pastedTitle": 1206.0
+    },
+    "accessibilityTrees": 40
+  },
+  "wayland/2": {
+    "frames": 40,
+    "scale": 2,
+    "fileChanges": {
+      "saved": [
+        "Shelf/Plan.txt"
+      ],
+      "renamed": [
+        "Shelf/2.txt"
+      ],
+      "archived": [
+        "Archive/2.txt"
+      ],
+      "clipped": [
+        "Archive/2.txt",
+        "Shelf/Clipping.txt"
+      ]
+    },
+    "cancellations": [
+      "cancel",
+      "escape",
+      "stay",
+      "abort"
+    ],
+    "rejected": [
+      "conflict",
+      "rejected"
+    ],
+    "changedAreaPt2": {
+      "template": 742.5,
+      "rename": 525.0,
+      "move": 276.8,
+      "multiSelect": 1948.0,
+      "selectedRow": 1718.5,
+      "forget": 159.5,
+      "pasteEnabled": 122.0,
+      "pastedTitle": 959.2
+    },
+    "accessibilityTrees": 40
+  }
+}

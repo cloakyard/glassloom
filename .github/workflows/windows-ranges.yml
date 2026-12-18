@@ -1,0 +1,121 @@
+name: Windows linked range controls
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev]
+    paths:
+      - 'ports/windows/requirements.txt'
+      - '.github/workflows/windows-ranges.yml'
+      - 'ports/linked_ranges.py'
+      - 'ports/windows/components.py'
+      - 'ports/windows/ranges.py'
+      - 'ports/windows/ranges_touch.py'
+      - 'ports/windows/ranges_pen.py'
+      - 'ports/windows/touch_input.py'
+      - 'crates/glassloom/tests/desktop_touch.rs'
+      - 'patches/desktop_touch.rs'
+      - 'patches/touch_events.rs'
+      - 'ports/windows/desktop.py'
+      - 'ports/windows/appearance.py'
+      - 'ports/windows/window_pixels.py'
+      - 'ports/windows/renderer/**'
+      - 'scripts/verify-ranges.py'
+      - 'scripts/prepare'
+      - 'scripts/install'
+      - 'patches/gpui-0.2.2-windows-*.patch'
+      - 'crates/glassloom/Cargo.toml'
+      - 'crates/glassloom/src/**'
+      - 'crates/glassloom/examples/ranges.rs'
+      - 'crates/glassloom/examples/ranges/**'
+
+permissions:
+  contents: read
+
+jobs:
+  controls:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      CARGO_INCREMENTAL: '0'
+      CARGO_TERM_COLOR: never
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /crates/glassloom/
+            /licenses/
+            /patches/
+            /ports/windows/
+            /ports/linked_ranges.py
+            /scripts/
+            /src/
+            /reference/interaction/adaptive.steps
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.cargo/registry
+            target/debug
+          restore-keys: windows-2022-msvc-glass-v1-
+          key: windows-2022-msvc-glass-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'patches/*.rs', 'ports/windows/renderer/*') }}
+      - name: Replay contact sequences before building the example
+        run: |
+          rustc --edition 2024 --test crates/glassloom/tests/desktop_touch.rs -o windows-touch.exe
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          .\windows-touch.exe
+      - name: Resolve the standalone Windows app outside the checkout
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import subprocess, sys, tempfile
+          with tempfile.TemporaryDirectory() as temp:
+              starter = Path(temp) / "starter"
+              subprocess.run([sys.executable, "scripts/install", starter], check=True)
+              app = starter.rename(Path(temp) / "Glassloom Starter")
+              vendor = app / "vendor/glassloom"
+              for glass in (False, True):
+                  flags = ["--locked", "--features", "windows-glass"] if glass else []
+                  rows = subprocess.check_output(
+                      ["cargo", "tree", "--depth", "2", "--no-dedupe", "--prefix", "none",
+                       "--format", "{p}|{f}", *flags], cwd=app, text=True)
+                  for name, source in [("glassloom", vendor), ("gpui", vendor / "gpui")]:
+                      row, = [r for r in rows.splitlines() if r.startswith(name + " v")]
+                      package, features = row.split("|")
+                      assert source.samefile(package.split(" (", 1)[1][:-1]), row
+                      assert ("windows-glass" in features.split(",")) == glass, row
+                      print(row)
+          PY
+      - name: Build linked range example
+        shell: bash
+        run: |
+          ./scripts/prepare
+          cargo build --locked -p glassloom --features windows-glass --example ranges
+      - name: Replay interrupted edits, direct touch and simulated DPI changes
+        shell: pwsh
+        run: |
+          python -m pip install -r ports/windows/requirements.txt
+          New-Item -ItemType Directory -Force target/ranges | Out-Null
+          $os = Get-CimInstance Win32_OperatingSystem
+          @{
+            os = $os.Caption
+            build = $os.BuildNumber
+            rust = (rustc -V)
+            revision = $env:GITHUB_SHA
+            run = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID"
+          } | ConvertTo-Json | Set-Content target/ranges/environment.json
+          python ports/windows/ranges.py target/debug/examples/ranges.exe target/ranges
+      - name: Replay pen hover, cancellation, keyboard handoff and scale changes
+        run: python ports/windows/ranges_pen.py target/debug/examples/ranges.exe target/ranges/pen
+      - name: Compare UI Automation, callback history and rendered pixels
+        run: python scripts/verify-ranges.py --windows target/ranges
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: windows-ranges
+          path: target/ranges/

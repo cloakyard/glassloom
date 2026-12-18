@@ -1,0 +1,38 @@
+{
+  "reversal": [
+    {
+      "step": "release-4",
+      "requested": 640,
+      "actual": 615,
+      "ms": 10387,
+      "paints": 107,
+      "observed": "edge 615 Share Previous=352 Next=397 Pin=447 Copy=492 Share=537 Add=589"
+    },
+    {
+      "step": "settled-4",
+      "requested": 640,
+      "actual": 615,
+      "ms": 11060,
+      "paints": 107,
+      "observed": "edge 615 Share Previous=352 Next=397 Pin=447 Copy=492 Share=537 Add=589"
+    }
+  ],
+  "configure": [
+    {
+      "step": "release-1",
+      "requested": 360,
+      "actual": 408,
+      "ms": 6244,
+      "paints": 75,
+      "observed": "edge 408 More Previous=274 Next=319"
+    },
+    {
+      "step": "settled-1",
+      "requested": 360,
+      "actual": 408,
+      "ms": 6911,
+      "paints": 75,
+      "observed": "edge 408 More Previous=274 Next=319"
+    }
+  ]
+}

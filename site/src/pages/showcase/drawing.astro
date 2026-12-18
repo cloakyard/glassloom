@@ -1,0 +1,203 @@
+---
+import {readFile} from "node:fs/promises";
+import Frame from "../../layouts/Frame.astro";
+import "../../../../ports/web/layout.css";
+const pixels = await readFile("../crates/glassloom/examples/images/coast.rgba");
+---
+<Frame title="Images and gradients" description="Change a bitmap crop, tint the original alpha mask and mix gradient stops under a glass lens.">
+  <header class="air-page-intro">
+    <h1>Images and gradients</h1>
+    <p class="air-page-lede">Move the crop across a coastal scene or change the colors in six gradients. Switch on the lens to see the same pixels under glass.</p>
+  </header>
+  <noscript>Enable JavaScript to draw the examples. <a href="/showcase/studies/#bitmap-images">See the desktop recordings.</a></noscript>
+  <div id="studio" hidden>
+    <section class="studio" aria-label="Drawing studio">
+      <figure>
+        <div class="board" role="img" aria-describedby="caption">
+          <canvas data-source={pixels.toString("base64")}></canvas>
+          <canvas hidden></canvas>
+          <span id="sample" hidden></span>
+        </div>
+        <figcaption id="caption"></figcaption>
+      </figure>
+      <div class="controls gl-column">
+        <fieldset class="gl-row">
+          <legend>Artwork</legend>
+          <label><input name="artwork" type="radio" value="gradients" checked /> Gradients</label>
+          <label><input name="artwork" type="radio" value="image" /> Image</label>
+        </fieldset>
+        <div class="gl-column" id="gradient-options">
+          <label>Color stops
+            <select id="stops">
+              <option value="standard">Original</option>
+              <option value="shifted">Shifted</option>
+              <option value="translucent">Translucent</option>
+            </select>
+          </label>
+          <label class="gl-row">First color<span class="gl-spacer"></span><input type="color" id="first" value="#2454ed" /></label>
+          <label class="gl-row">Last color<span class="gl-spacer"></span><input type="color" id="last" value="#ff6040" /></label>
+        </div>
+        <div class="gl-column" id="image-options" hidden>
+          <label>Alignment
+            <select id="alignment">
+              <option value="center">Center</option>
+              <option value="start">Top left</option>
+              <option value="end">Bottom right</option>
+            </select>
+          </label>
+          <label><input type="checkbox" id="clip" checked /> Clip to frame</label>
+        </div>
+        <span class="gl-divider"></span>
+        <label><input type="checkbox" id="glass" /> Show glass lens</label>
+        <label class="gl-row" for="strength">Glass strength<span class="gl-spacer"></span><output for="strength"></output></label>
+        <input type="range" id="strength" value="50" />
+        <button id="reset">Restore defaults</button>
+        <small id="mode" role="status"></small>
+      </div>
+    </section>
+    <div class="air-page-actions">
+      <a href="/showcase/studies/#bitmap-images">Compare images with SwiftUI</a>
+      <a href="/showcase/studies/#gradient-fills">Compare gradients with SwiftUI</a>
+      <a href="/source/web-drawing.txt">Browser measurements</a>
+      <a href="/source/web-guide.txt">Web integration guide</a>
+    </div>
+  </div>
+</Frame>
+<script>
+  import {createGradient, drawBitmap, tintBitmap} from "../../../../ports/web/drawing.mjs";
+  import {mountSurface, shapeLayer} from "../../../../ports/web/surface.mjs";
+  import shader from "../../../../shaders/glass.wgsl?raw";
+
+  const root = document.querySelector<HTMLElement>("#studio")!;
+  const get = (selector: string) => root.querySelector<HTMLElement>(selector)!;
+  const field = (selector: string) => root.querySelector<HTMLInputElement>(selector)!;
+  const board = root.querySelector<HTMLElement>(".board")!;
+  const sample = get("#sample");
+  const [art, canvas] = board.querySelectorAll("canvas");
+  const original = document.createElement("canvas");
+  original.width = 64;
+  original.height = 40;
+  const bytes = Uint8ClampedArray.from(atob(art.dataset.source!), ch => ch.charCodeAt(0));
+  original.getContext("2d")!.putImageData(new ImageData(bytes, 64, 40), 0, 0);
+  const [image, glass, strength, clip] = ['[value="image"]', "#glass", "#strength", "#clip"].map(field);
+  const alignment = root.querySelector<HTMLSelectElement>("#alignment")!;
+  const stops = root.querySelector<HTMLSelectElement>("#stops")!;
+  const mode = root.querySelector<HTMLElement>("#mode")!;
+  function bitmaps(ctx: CanvasRenderingContext2D, dark: boolean) {
+    const a = alignment.value === "start" ? 0 : alignment.value === "end" ? 1 : .5;
+    const ink = dark ? "#f0b559" : "#8946bd";
+    function tile(x: number, y: number, width: number, height: number, mode = "original", scale = 1, source = original) {
+      ctx.fillStyle = dark ? "#303847" : "#d7dce4";
+      ctx.fillRect(x, y, width, height);
+      drawBitmap(ctx, source, {x, y, width, height}, {mode, scale, anchor: [a, a], clip: clip.checked});
+    }
+    tile(24, 28, 152, 80);
+    tile(204, 28, 152, 80, "original", 2);
+    tile(384, 28, 152, 80, "stretch");
+    tile(24, 136, 152, 72, "fit");
+    tile(232, 124, 96, 96, "fill");
+    tile(384, 136, 152, 72, "fill");
+    tile(24, 268, 152, 64, "stretch", 1, tintBitmap(original, ink));
+    tile(204, 268, 152, 64, "stretch", 1, tintBitmap(original, ink + "80"));
+    tile(384, 268, 152, 64, "stretch");
+  }
+  function gradients(ctx: CanvasRenderingContext2D, dark: boolean, scale: number) {
+    const shifted = stops.value === "shifted", faded = stops.value === "translucent";
+    const center = shifted ? [.25, .75] : [.5, .5];
+    const colors = [field("#first").value, dark ? "#35d699" : "#17beb7", field("#last").value];
+    const opacity = faded ? [.2, .85, .45] : [1, 1, 1];
+    const offsets = [0, shifted ? .68 : .36, 1];
+    const rasterize = createGradient(colors.map((hex, i) => [offsets[i], parseInt(hex.slice(1), 16), opacity[i]]));
+    const tile = document.createElement("canvas");
+    tile.width = Math.round(160 * scale);
+    tile.height = Math.round(112 * scale);
+    const paint = tile.getContext("2d")!;
+    [
+      {type: "linear", from: [Number(shifted), .5], to: [Number(!shifted), .5]},
+      {type: "radial", center, outer: 76},
+      {type: "angular", center, start: shifted ? -45 : 0},
+      {type: "linear", from: [.15, .75], to: [.85, .25]},
+      {type: "radial", center, inner: 20, outer: 54},
+      {type: "angular", center, start: 45, sweep: 240},
+    ].forEach((geometry, i) => {
+      paint.putImageData(rasterize(160, 112, scale, geometry), 0, 0);
+      ctx.drawImage(tile, 24 + i % 3 * 176, i < 3 ? 40 : 168, 160, 112);
+    });
+    colors.forEach((color, i) => {
+      ctx.fillStyle = color;
+      ctx.globalAlpha = opacity[i] * (i === 1 ? .5 : 1);
+      ctx.fillRect(24 + 176 * i, 296, 160, 32);
+    });
+    ctx.globalAlpha = 1;
+  }
+  let revision = 0, painted = "";
+  const surface = mountSurface({
+    art, canvas, shader, layers: [shapeLayer(sample, () => ({strength: strength.valueAsNumber / 100, continuous: true}))],
+    paintBackdrop(el: HTMLCanvasElement, dark: boolean) {
+      const key = [revision, el.width, el.height, dark].join("/");
+      if (key === painted) return;
+      const ctx = el.getContext("2d")!;
+      ctx.setTransform(el.width / 560, 0, 0, el.height / 360, 0, 0);
+      ctx.fillStyle = dark ? "#192336" : "#eef1f8";
+      ctx.fillRect(0, 0, 560, 360);
+      if (image.checked) bitmaps(ctx, dark);
+      else gradients(ctx, dark, el.width / 560);
+      painted = key;
+    },
+    onState({mode: next, available}: {mode: string, available: boolean}) {
+      board.dataset.painted = String(revision);
+      if (next !== mode.textContent) mode.textContent = next;
+      strength.disabled = !glass.checked || !available;
+    },
+  });
+  function refresh(event?: Event) {
+    get("#image-options").hidden = !image.checked;
+    get("#gradient-options").hidden = image.checked;
+    board.setAttribute("aria-label", image.checked ? "Coastal image crops and tints" : "Six gradient fills and three color swatches");
+    root.querySelector("figcaption")!.textContent = image.checked
+      ? "The first row shows original, double-density and stretched artwork. The second compares fit and fill. The last row uses the same alpha mask at full and half tint beside the original colors."
+      : "Each column uses the same three stops. Compare straight lines, circular radii and angular sweeps. The middle swatch uses half opacity and changes with your system appearance.";
+    sample.hidden = !glass.checked;
+    board.toggleAttribute("data-image", image.checked);
+    root.querySelector("output")!.value = strength.value + "%";
+    if (event?.target !== strength && event?.target !== glass) revision++;
+    board.removeAttribute("data-painted");
+    surface.invalidate();
+  }
+  root.addEventListener("input", refresh);
+  get("#reset").addEventListener("click", () => {
+    for (const input of root.querySelectorAll("input")) {
+      if (input.type === "radio" || input.type === "checkbox") input.checked = input.defaultChecked;
+      else input.value = input.defaultValue;
+    }
+    stops.selectedIndex = alignment.selectedIndex = 0;
+    refresh();
+  });
+  root.hidden = false;
+  refresh();
+</script>
+<style>
+  .air-page-intro { padding-block: clamp(16px, 3vw, 36px); }
+  #studio { padding-bottom: 64px; overflow-wrap: anywhere; }
+  .studio { display: grid; grid-template-columns: minmax(0, 560px) minmax(220px, 20rem); gap: clamp(24px, 5vw, 68px); align-items: center; }
+  figure { margin: 0; }
+  .board { position: relative; width: 100%; aspect-ratio: 14 / 9; isolation: isolate; }
+  canvas { width: 100%; height: 100%; position: absolute; inset: 0; }
+  #sample { position: absolute; left: 26%; top: 35%; width: 48%; height: 19%; border-radius: 1000px; }
+  [data-image] #sample { left: calc(100% * 424 / 560); top: calc(100% * 284 / 360); width: calc(100% * 72 / 560); height: calc(100% * 32 / 360); }
+  canvas[hidden] + #sample { background: var(--air-surface); }
+  figcaption, small { color: var(--air-ink-secondary); font-size: var(--air-text-body); }
+  figcaption { margin-top: 16px; }
+  .gl-column { gap: 14px; align-items: stretch; }
+  .gl-row { flex-wrap: wrap; }
+  fieldset.gl-row { border: 0; padding: 0; margin: 0; gap: 16px; min-width: 0; }
+  legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
+  label, input, button, select { cursor: pointer; }
+  input { margin: 0; accent-color: var(--air-accent); min-width: 0; }
+  input[type="color"] { width: 54px; height: 36px; padding: 0; border: none; background: transparent; }
+  select, button { display: block; width: 100%; font: inherit; border-radius: 12px; border: 1px solid var(--air-line-control); padding: 10px; color: inherit; background: var(--air-surface); }
+  select { margin-top: 4px; }
+  button:hover { background: var(--air-surface-hover); }
+  .air-page-actions { margin-top: 44px; }
+  @media (max-width: 54rem) { .studio { grid-template-columns: minmax(0, 560px); } }
+</style>

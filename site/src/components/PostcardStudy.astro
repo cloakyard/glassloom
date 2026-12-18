@@ -1,0 +1,30 @@
+---
+import WindowStudy from "./WindowStudy.astro";
+const captures = import.meta.glob<string>("../../../evidence/interaction/postcard/{mac,windows,linux/{wayland,x11}/1}/{start,panel-image,panel-icon,panel-text,panel-url,panel-cancel,panel-copy,panel-choose,panel-wrap,panel-reverse,declined,panel-again,escaped,failed,panel-retry,outside,panel-text-copy,copied,cancelled,panel-link-copy,urlcopy,panel-final,accepted}.png",
+  { eager: true, query: "?url", import: "default" });
+const pairs = [
+  ["Photo", "start", "panel-image", "A link to West jetty", "Review with a photo", "The postcard fills a 68 pt square. Both image and icon were supplied, so the image takes priority. The web address remains visible."],
+  ["Icon", "panel-image", "panel-icon", "Photo and web address", "Icon and message", "Without a photo the review fits the icon into a 40 pt square. Only the text would be shared."],
+  ["Text", "panel-icon", "panel-text", "Custom title and icon", "Plain text preview", "The same message appears below both titles. With no preview, Text and the Aa marker replace the custom title and icon."],
+  ["URL", "panel-text", "panel-url", "Text marker", "Web link marker", "A link without custom metadata uses the host as its title. The address below still includes the query and fragment."],
+  ["Tab", "panel-cancel", "panel-copy", "Cancel has focus", "Tab moves to Copy", "Tab moves between the grip and the three actions. On Linux the accessibility tree confirms which control holds focus."],
+  ["Wrap", "panel-choose", "panel-wrap", "Last action", "Back to the grip", "One more Tab returns to the grip. The preview selector behind the sheet stays outside this focus cycle."],
+  ["Decline", "panel-reverse", "declined", "Shift-Tab to Choose", "Destination cancels", "Space activates the test destination. Its cancellation closes the review and leaves the original link selected."],
+  ["Escape", "panel-again", "escaped", "Reopen the same item", "Dismiss with Escape", "Escape dismisses the sheet before a destination is called. Share is ready to open the item again."],
+  ["Retry", "failed", "panel-retry", "The choice failed", "Review the message again", "The test destination reports a failure. Clicking Share opens a fresh review of the same message with its icon intact."],
+  ["Backdrop", "panel-retry", "outside", "Review after a failure", "Click outside", "A click on the dimmed landscape closes the review. The app replaces Try again with Cancelled."],
+  ["Copy text", "panel-text-copy", "copied", "Copy has focus", "Read the clipboard", "The clipboard returned the exact message, including the bullet and ampersand. The example records the value after the platform updates its clipboard."],
+  ["Cancel", "panel-url", "cancelled", "Review the web link", "Click Cancel", "Cancel closes the review. The URL stays selected and the user can reopen it with Share."],
+  ["Copy link", "panel-link-copy", "urlcopy", "Shift-Tab back to Copy", "Read the web address", "The clipboard returned the complete address with both query parameters and the sunset fragment."],
+  ["Handoff", "panel-final", "accepted", "Choose a destination", "The test service accepts", "This run uses a local test destination. Handed off means that it accepted the request. No message was sent."],
+] as const;
+const dimensions = () => [640, 480];
+---
+<WindowStudy id="postcard" title="Sharing in Postcard" initial="start" {pairs} {captures} {dimensions}>
+  <p slot="intro">Compare a photo, an icon and two automatic previews. Follow a message or web link from the review sheet to the clipboard. The recordings use a local test destination for cancellation, failure and handoff.</p>
+  <Fragment slot="links">
+    <a href="/showcase/postcard/">Try Postcard</a>
+    <a href="/docs/share-a-postcard/">Build a share button</a>
+    <a href="/source/postcard.rs.txt">Postcard source</a>
+  </Fragment>
+</WindowStudy>

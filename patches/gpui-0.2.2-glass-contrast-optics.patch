@@ -1,0 +1,65 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1291,6 +1291,16 @@
+   return float3(normal, dot(delta, n) * radius);
+ }
+
++// SwiftUI Dark Regular at increased contrast compresses the gray ramp
++// independently of color detail. Focus changes the balance of the two samples.
++static float3 dark_contrast_regular(float3 wide, float3 detail, float w, float d, bool inactive) {
++    float curve = 0.040 * d + 0.358 + (0.339 - 0.145 * w) * w;
++    if (inactive) {
++        return saturate(curve - 0.025 + 1.141 * (wide - w) + 0.083 * (detail - d));
++    }
++    return saturate(curve + 1.009 * (wide - w) + 0.236 * (detail - d));
++}
++
+ // In-window material probe. The texture is the GPUI scene up to this quad.
+ float3 glass_saturation(float3 color, float amount) {
+   if (amount == 1.0) return color;
+@@ -1470,7 +1480,11 @@
+     float3 clear, regular, frosted;
+     if (q.glass_dark != 0) {
+       clear = 0.935 * color - 0.259 * w + 0.110;
+-      regular = 0.074 * detail + 1.013 * color + 0.026 * d - (0.125 + 0.421 * w) * w + 0.090;
++      if (q.glass_increased_contrast != 0) {
++          regular = dark_contrast_regular(color, detail, w, d, true);
++      } else {
++          regular = 0.074 * detail + 1.013 * color + 0.026 * d - (0.125 + 0.421 * w) * w + 0.090;
++      }
+       frosted = 0.078 * detail + 0.712 * color - 0.018 * d - (0.358 + 0.160 * w) * w + 0.146;
+     } else {
+       clear = 0.888 * color - 0.246 * w + 0.292;
+@@ -1530,8 +1544,12 @@
+     if (q.glass_dark != 0) {
+         float wide_luma = dot(color, luma);
+         float detail_luma = dot(detail, luma);
+-        regular = saturate(0.217 * detail + 0.882 * color - 0.083 * detail_luma
+-                           + 0.124 - (0.047 + 0.417 * wide_luma) * wide_luma);
++        if (q.glass_increased_contrast != 0 && !minify) {
++            regular = dark_contrast_regular(color, detail, wide_luma, detail_luma, false);
++        } else {
++            regular = saturate(0.217 * detail + 0.882 * color - 0.083 * detail_luma
++                               + 0.124 - (0.047 + 0.417 * wide_luma) * wide_luma);
++        }
+         frosted = saturate(0.054 * detail + 0.745 * color - 0.006 * detail_luma
+                            + 0.161 - (0.379 + 0.165 * wide_luma) * wide_luma);
+         strength = mix(1.0, mix(0.249 - 0.034 * normal.y, 0.206 - 0.011 * normal.y, frostedMix), regularMix);
+@@ -1688,7 +1706,16 @@
+   float3 faceColor = color;
+   color *= 1.0 - 0.06 * (1.0 - rimWeight) * (1.0 - facing) * line;
+   float3 lit = mix(color, float3(1.0), strength * facing * max(line * highlight, glow * haloGain));
+-  if (clearRim) {
++  // Preserve the hue of the Clear reflection before the contrast transform.
++  // Fade back to the existing halo inside the outer two points.
++  if (q.glass_increased_contrast != 0 && !minify && regularMix < 1.0) {
++      float inset = max(-distance / q.glass_scale, 0.0);
++      float crest = facing * saturate(2.0 * (1.05 - inset));
++      float halo = 0.25 * facing * facing * exp(-0.5 * inset);
++      float3 reflection = faceColor + (0.02 + 0.40 * faceColor) * crest + halo;
++      float weight = (1.0 - regularMix) * saturate(2.0 * (1.75 - inset));
++      lit = mix(lit, reflection, weight);
++  } else if (clearRim) {
+     // The Clear crest follows the hue beneath it. Its broad halo peaks at mid-gray.
+     float n = abs(normal.y);
+     float n2 = n * n;

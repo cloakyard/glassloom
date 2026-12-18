@@ -1,0 +1,726 @@
+[
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : true,
+        "label" : "Weitere Aktionen",
+        "role" : "AXMenuButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      }
+    ],
+    "key" : true,
+    "keyboardNavigation" : false,
+    "responder" : "GPUIView",
+    "step" : "start"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Weitere Aktionen",
+        "role" : "AXMenuButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "label" : "Zum vorherigen Ort zurückkehren \/ Zum nächsten Ort wechseln",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "An die Seitenleiste anheften \/ Adresse in die Zwischenablage kopieren \/ Diesen Ort mit anderen Personen teilen",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Neuen Ort hinzufügen",
+        "role" : "AXMenuItem"
+      }
+    ],
+    "key" : true,
+    "keyboardNavigation" : false,
+    "responder" : "GPUIView",
+    "step" : "all"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Weitere Aktionen",
+        "role" : "AXMenuButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Zum vorherigen Ort zurückkehren \/ Zum nächsten Ort wechseln",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "label" : "An die Seitenleiste anheften \/ Adresse in die Zwischenablage kopieren \/ Diesen Ort mit anderen Personen teilen",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Neuen Ort hinzufügen",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "An die Seitenleiste anheften",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Adresse in die Zwischenablage kopieren",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Diesen Ort mit anderen Personen teilen",
+        "role" : "AXMenuItem"
+      }
+    ],
+    "key" : true,
+    "keyboardNavigation" : false,
+    "responder" : "GPUIView",
+    "step" : "tools"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Weitere Aktionen",
+        "role" : "AXMenuButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Zum vorherigen Ort zurückkehren \/ Zum nächsten Ort wechseln",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "An die Seitenleiste anheften \/ Adresse in die Zwischenablage kopieren \/ Diesen Ort mit anderen Personen teilen",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Neuen Ort hinzufügen",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "label" : "An die Seitenleiste anheften",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Adresse in die Zwischenablage kopieren",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Diesen Ort mit anderen Personen teilen",
+        "role" : "AXMenuItem"
+      }
+    ],
+    "key" : true,
+    "keyboardNavigation" : false,
+    "responder" : "GPUIView",
+    "step" : "pin"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Weitere Aktionen",
+        "role" : "AXMenuButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Zum vorherigen Ort zurückkehren \/ Zum nächsten Ort wechseln",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "An die Seitenleiste anheften \/ Adresse in die Zwischenablage kopieren \/ Diesen Ort mit anderen Personen teilen",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Neuen Ort hinzufügen",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "An die Seitenleiste anheften",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Adresse in die Zwischenablage kopieren",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "label" : "Diesen Ort mit anderen Personen teilen",
+        "role" : "AXMenuItem"
+      }
+    ],
+    "key" : true,
+    "keyboardNavigation" : false,
+    "responder" : "GPUIView",
+    "step" : "share"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "More",
+        "role" : "AXMenuButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Previous \/ Next",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Pin \/ Copy \/ Share",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Add",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Pin",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Copy",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "label" : "Share",
+        "role" : "AXMenuItem"
+      }
+    ],
+    "key" : true,
+    "keyboardNavigation" : false,
+    "responder" : "GPUIView",
+    "step" : "english"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Weitere Aktionen",
+        "role" : "AXMenuButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Zum vorherigen Ort zurückkehren \/ Zum nächsten Ort wechseln",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "An die Seitenleiste anheften \/ Adresse in die Zwischenablage kopieren \/ Diesen Ort mit anderen Personen teilen",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Neuen Ort hinzufügen",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "An die Seitenleiste anheften",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Adresse in die Zwischenablage kopieren",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "label" : "Diesen Ort mit anderen Personen teilen",
+        "role" : "AXMenuItem"
+      }
+    ],
+    "key" : true,
+    "keyboardNavigation" : false,
+    "responder" : "GPUIView",
+    "step" : "german"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Weitere Aktionen",
+        "role" : "AXMenuButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Zum vorherigen Ort zurückkehren \/ Zum nächsten Ort wechseln",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "label" : "An die Seitenleiste anheften \/ Adresse in die Zwischenablage kopieren \/ Diesen Ort mit anderen Personen teilen",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Neuen Ort hinzufügen",
+        "role" : "AXMenuItem"
+      }
+    ],
+    "key" : true,
+    "keyboardNavigation" : false,
+    "responder" : "GPUIView",
+    "step" : "back"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Weitere Aktionen",
+        "role" : "AXMenuButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Zum vorherigen Ort zurückkehren \/ Zum nächsten Ort wechseln",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "An die Seitenleiste anheften \/ Adresse in die Zwischenablage kopieren \/ Diesen Ort mit anderen Personen teilen",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Neuen Ort hinzufügen",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "label" : "An die Seitenleiste anheften",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Adresse in die Zwischenablage kopieren",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Diesen Ort mit anderen Personen teilen",
+        "role" : "AXMenuItem"
+      }
+    ],
+    "key" : true,
+    "keyboardNavigation" : false,
+    "responder" : "GPUIView",
+    "step" : "again"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Weitere Aktionen",
+        "role" : "AXMenuButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Zum vorherigen Ort zurückkehren \/ Zum nächsten Ort wechseln",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "An die Seitenleiste anheften \/ Adresse in die Zwischenablage kopieren \/ Diesen Ort mit anderen Personen teilen",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Neuen Ort hinzufügen",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "An die Seitenleiste anheften",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Adresse in die Zwischenablage kopieren",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "label" : "Diesen Ort mit anderen Personen teilen",
+        "role" : "AXMenuItem"
+      }
+    ],
+    "key" : true,
+    "keyboardNavigation" : false,
+    "responder" : "GPUIView",
+    "step" : "last"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : true,
+        "label" : "Weitere Aktionen",
+        "role" : "AXMenuButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      }
+    ],
+    "key" : true,
+    "keyboardNavigation" : false,
+    "responder" : "GPUIView",
+    "step" : "invoke"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Weitere Aktionen",
+        "role" : "AXMenuButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "label" : "Zum vorherigen Ort zurückkehren \/ Zum nächsten Ort wechseln",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "An die Seitenleiste anheften \/ Adresse in die Zwischenablage kopieren \/ Diesen Ort mit anderen Personen teilen",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Neuen Ort hinzufügen",
+        "role" : "AXMenuItem"
+      }
+    ],
+    "key" : true,
+    "keyboardNavigation" : false,
+    "responder" : "GPUIView",
+    "step" : "reopen"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Weitere Aktionen",
+        "role" : "AXMenuButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Zum vorherigen Ort zurückkehren \/ Zum nächsten Ort wechseln",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "An die Seitenleiste anheften \/ Adresse in die Zwischenablage kopieren \/ Diesen Ort mit anderen Personen teilen",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Neuen Ort hinzufügen",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "label" : "Zum vorherigen Ort zurückkehren",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Zum nächsten Ort wechseln",
+        "role" : "AXMenuItem"
+      }
+    ],
+    "key" : true,
+    "keyboardNavigation" : false,
+    "responder" : "GPUIView",
+    "step" : "previous"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Weitere Aktionen",
+        "role" : "AXMenuButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Zum vorherigen Ort zurückkehren \/ Zum nächsten Ort wechseln",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "An die Seitenleiste anheften \/ Adresse in die Zwischenablage kopieren \/ Diesen Ort mit anderen Personen teilen",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Neuen Ort hinzufügen",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Zum vorherigen Ort zurückkehren",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "label" : "Zum nächsten Ort wechseln",
+        "role" : "AXMenuItem"
+      }
+    ],
+    "key" : true,
+    "keyboardNavigation" : false,
+    "responder" : "GPUIView",
+    "step" : "next"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : true,
+        "label" : "Weitere Aktionen",
+        "role" : "AXMenuButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      }
+    ],
+    "key" : true,
+    "keyboardNavigation" : false,
+    "responder" : "GPUIView",
+    "step" : "second"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Weitere Aktionen",
+        "role" : "AXMenuButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "label" : "Zum vorherigen Ort zurückkehren \/ Zum nächsten Ort wechseln",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "An die Seitenleiste anheften \/ Adresse in die Zwischenablage kopieren \/ Diesen Ort mit anderen Personen teilen",
+        "role" : "AXMenuItem"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Neuen Ort hinzufügen",
+        "role" : "AXMenuItem"
+      }
+    ],
+    "key" : true,
+    "keyboardNavigation" : false,
+    "responder" : "GPUIView",
+    "step" : "cancel-menu"
+  },
+  {
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : true,
+        "label" : "Weitere Aktionen",
+        "role" : "AXMenuButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      }
+    ],
+    "key" : true,
+    "keyboardNavigation" : false,
+    "responder" : "GPUIView",
+    "step" : "dismiss"
+  }
+]

@@ -1,0 +1,574 @@
+{
+  "original": {
+    "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth",
+    "selected": "South",
+    "start_utf16": 99,
+    "rectangles": [
+      {
+        "x": 10.0,
+        "y": 75.0,
+        "w": 36.0,
+        "h": 20.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "120-retained": {
+    "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth",
+    "selected": "South",
+    "start_utf16": 99,
+    "rectangles": [
+      {
+        "x": 14.0,
+        "y": 94.0,
+        "w": 45.0,
+        "h": 25.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "120-mixed": {
+    "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth",
+    "selected": "A \u05d0",
+    "start_utf16": 0,
+    "rectangles": [
+      {
+        "x": 14.0,
+        "y": 9.0,
+        "w": 16.0,
+        "h": 25.0
+      },
+      {
+        "x": 48.0,
+        "y": 9.0,
+        "w": 11.0,
+        "h": 25.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "120-hard": {
+    "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth",
+    "selected": "B\nWind",
+    "start_utf16": 6,
+    "rectangles": [
+      {
+        "x": 64.0,
+        "y": 9.0,
+        "w": 16.0,
+        "h": 25.0
+      },
+      {
+        "x": 14.0,
+        "y": 34.0,
+        "w": 41.0,
+        "h": 25.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "120-wrap": {
+    "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth",
+    "selected": "Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end",
+    "start_utf16": 8,
+    "rectangles": [
+      {
+        "x": 14.0,
+        "y": 34.0,
+        "w": 365.0,
+        "h": 25.0
+      },
+      {
+        "x": 14.0,
+        "y": 59.0,
+        "w": 348.0,
+        "h": 25.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "120-accent": {
+    "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth",
+    "selected": "e\u0301",
+    "start_utf16": 87,
+    "rectangles": [
+      {
+        "x": 14.0,
+        "y": 84.0,
+        "w": 9.0,
+        "h": 25.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "120-scroll": {
+    "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth",
+    "selected": "South",
+    "start_utf16": 99,
+    "rectangles": [
+      {
+        "x": 14.0,
+        "y": 94.0,
+        "w": 45.0,
+        "h": 25.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "144-retained": {
+    "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth",
+    "selected": "South",
+    "start_utf16": 99,
+    "rectangles": [
+      {
+        "x": 15.0,
+        "y": 113.0,
+        "w": 54.0,
+        "h": 30.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "144-mixed": {
+    "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth",
+    "selected": "A \u05d0",
+    "start_utf16": 0,
+    "rectangles": [
+      {
+        "x": 15.0,
+        "y": 11.0,
+        "w": 19.0,
+        "h": 30.0
+      },
+      {
+        "x": 55.0,
+        "y": 11.0,
+        "w": 14.0,
+        "h": 30.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "144-hard": {
+    "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth",
+    "selected": "B\nWind",
+    "start_utf16": 6,
+    "rectangles": [
+      {
+        "x": 75.0,
+        "y": 11.0,
+        "w": 19.0,
+        "h": 30.0
+      },
+      {
+        "x": 15.0,
+        "y": 41.0,
+        "w": 49.0,
+        "h": 30.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "144-wrap": {
+    "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth",
+    "selected": "Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end",
+    "start_utf16": 8,
+    "rectangles": [
+      {
+        "x": 15.0,
+        "y": 41.0,
+        "w": 438.0,
+        "h": 30.0
+      },
+      {
+        "x": 15.0,
+        "y": 71.0,
+        "w": 418.0,
+        "h": 30.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "144-accent": {
+    "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth",
+    "selected": "e\u0301",
+    "start_utf16": 87,
+    "rectangles": [
+      {
+        "x": 15.0,
+        "y": 101.0,
+        "w": 11.0,
+        "h": 30.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "144-scroll": {
+    "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth",
+    "selected": "South",
+    "start_utf16": 99,
+    "rectangles": [
+      {
+        "x": 15.0,
+        "y": 113.0,
+        "w": 54.0,
+        "h": 30.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "192-retained": {
+    "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth",
+    "selected": "South",
+    "start_utf16": 99,
+    "rectangles": [
+      {
+        "x": 20.0,
+        "y": 150.0,
+        "w": 72.0,
+        "h": 40.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "192-mixed": {
+    "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth",
+    "selected": "A \u05d0",
+    "start_utf16": 0,
+    "rectangles": [
+      {
+        "x": 20.0,
+        "y": 14.0,
+        "w": 26.0,
+        "h": 40.0
+      },
+      {
+        "x": 74.0,
+        "y": 14.0,
+        "w": 18.0,
+        "h": 40.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "192-hard": {
+    "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth",
+    "selected": "B\nWind",
+    "start_utf16": 6,
+    "rectangles": [
+      {
+        "x": 99.0,
+        "y": 14.0,
+        "w": 27.0,
+        "h": 40.0
+      },
+      {
+        "x": 20.0,
+        "y": 54.0,
+        "w": 65.0,
+        "h": 40.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "192-wrap": {
+    "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth",
+    "selected": "Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end",
+    "start_utf16": 8,
+    "rectangles": [
+      {
+        "x": 20.0,
+        "y": 54.0,
+        "w": 584.0,
+        "h": 40.0
+      },
+      {
+        "x": 20.0,
+        "y": 94.0,
+        "w": 558.0,
+        "h": 40.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "192-accent": {
+    "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth",
+    "selected": "e\u0301",
+    "start_utf16": 87,
+    "rectangles": [
+      {
+        "x": 20.0,
+        "y": 134.0,
+        "w": 15.0,
+        "h": 40.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "192-scroll": {
+    "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth",
+    "selected": "South",
+    "start_utf16": 99,
+    "rectangles": [
+      {
+        "x": 20.0,
+        "y": 150.0,
+        "w": 72.0,
+        "h": 40.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "96-retained": {
+    "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth",
+    "selected": "South",
+    "start_utf16": 99,
+    "rectangles": [
+      {
+        "x": 10.0,
+        "y": 75.0,
+        "w": 36.0,
+        "h": 20.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "96-mixed": {
+    "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth",
+    "selected": "A \u05d0",
+    "start_utf16": 0,
+    "rectangles": [
+      {
+        "x": 10.0,
+        "y": 7.0,
+        "w": 13.0,
+        "h": 20.0
+      },
+      {
+        "x": 37.0,
+        "y": 7.0,
+        "w": 9.0,
+        "h": 20.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "96-hard": {
+    "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth",
+    "selected": "B\nWind",
+    "start_utf16": 6,
+    "rectangles": [
+      {
+        "x": 50.0,
+        "y": 7.0,
+        "w": 13.0,
+        "h": 20.0
+      },
+      {
+        "x": 10.0,
+        "y": 27.0,
+        "w": 33.0,
+        "h": 20.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "96-wrap": {
+    "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth",
+    "selected": "Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end",
+    "start_utf16": 8,
+    "rectangles": [
+      {
+        "x": 10.0,
+        "y": 27.0,
+        "w": 292.0,
+        "h": 20.0
+      },
+      {
+        "x": 10.0,
+        "y": 47.0,
+        "w": 279.0,
+        "h": 20.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "96-accent": {
+    "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth",
+    "selected": "e\u0301",
+    "start_utf16": 87,
+    "rectangles": [
+      {
+        "x": 10.0,
+        "y": 67.0,
+        "w": 7.0,
+        "h": 20.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "96-scroll": {
+    "value": "A \u05d0\u05d1\u05d2 B\nWind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind Wind end\ne\u0301cho\nNorth\nSouth",
+    "selected": "South",
+    "start_utf16": 99,
+    "rectangles": [
+      {
+        "x": 10.0,
+        "y": 75.0,
+        "w": 36.0,
+        "h": 20.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  }
+}

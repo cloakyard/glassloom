@@ -1,0 +1,217 @@
+---
+import Frame from "../../layouts/Frame.astro";
+import "../../../../ports/web/layout.css";
+---
+<Frame title="Music library" description="Explore a glass toolbar and an editable tree of albums. Sort, resize and reorder rows in a virtual table.">
+  <header class="air-page-intro">
+    <h1>Music library</h1>
+    <p class="air-page-lede">Open Albums to see what’s inside. Sort by track count or switch to manual order and drag a release to a new spot.</p>
+  </header>
+  <noscript>Enable JavaScript to browse the library.</noscript>
+  <div id="study" hidden>
+    <div class="bench">
+      <div class="viewport">
+        <div id="specimen">
+          <div class="backdrop">
+            <canvas aria-hidden="true"></canvas>
+            <canvas aria-hidden="true" hidden></canvas>
+            <div id="lens"><strong>Library</strong><span>13 releases</span></div>
+          </div>
+          <div id="releases"></div>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="tools">
+          <button id="manual">Manual order</button>
+          <button id="genre">Hide Genre</button>
+          <button id="reset">Reset</button>
+        </div>
+        <div class="summary"><span id="summary"></span><span id="moved" aria-live="polite" aria-atomic="true"></span></div>
+        <form id="move" class="gl-pane-size">
+          <label for="position" id="position-label">Row position</label>
+          <input id="position" name="position" type="number" inputmode="numeric" enterkeyhint="go" aria-describedby="range" disabled />
+          <span id="range"></span>
+          <button type="submit" disabled>Move</button>
+        </form>
+        <label class="gl-pane-size">Title width (px) <input id="title-width" type="number" inputmode="decimal" disabled /></label>
+        <label class="gl-pane-size">Genre width (px) <input id="genre-width" type="number" inputmode="decimal" disabled /></label>
+        <label class="gl-pane-size">Tracks width (px) <input id="tracks-width" type="number" inputmode="decimal" disabled /></label>
+        <label for="strength">Glass strength <output id="percent" for="strength">50%</output></label>
+        <input id="strength" type="range" min="0" max="100" step="5" value="50" />
+        <label><input id="opaque" type="checkbox" /> Opaque toolbar</label>
+        <span id="renderer"></span>
+        <small id="diagnostic" role="status" hidden></small>
+      </div>
+    </div>
+    <p>Drag a heading to move a column. With the table focused, press F6 to reach the headings. Use ← or → to choose a column and hold Alt to move it. Escape returns to the rows.</p>
+    <p>Drag a header divider, tap a width field or press Enter on a divider to type an exact width. Use Shift to select a range. Touch and hold a row to add it to your selection or select a range. Open row actions with a right-click or Shift + F10.</p>
+    <p>In manual order, select releases in the same folder. Tap the position field or press Enter on the table. Type where the selection should start, then choose Move or press Enter. Escape cancels the edit.</p>
+    <p>Drag the striped handle on a row and hold near an edge to scroll. Swipe elsewhere to scroll without moving a row. For one step, choose Move up or Move down from the row actions, or use Alt + ↑ or ↓.</p>
+    <div class="air-page-actions">
+      <a href="/showcase/studies/#table-rows">Desktop recordings</a>
+      <a href="/docs/build-a-table/">Build a table</a>
+      <a href="/source/web-table.txt">Browser measurements</a>
+    </div>
+  </div>
+</Frame>
+<script>
+  import {mountTouchSlider} from "../../../../ports/web/slider.mjs";
+  import {mountTable, moveTableRow, moveTableRows} from "../../../../ports/web/table.mjs";
+  import {mountSurface, shapeLayer} from "../../../../ports/web/surface.mjs";
+  import shader from "../../../../shaders/glass.wgsl?raw";
+
+  const get = (id: string) => document.getElementById(id)!;
+  const strength = get("strength") as HTMLInputElement, opaque = get("opaque") as HTMLInputElement;
+  const [art, canvas] = get("specimen").querySelectorAll("canvas");
+  get("study").hidden = false;
+  mountTouchSlider(strength);
+  const surface = mountSurface({art, canvas, shader, diagnostic: get("diagnostic"), opaque: () => opaque.checked,
+    layers: [shapeLayer(get("lens"), () => ({strength: strength.valueAsNumber / 100}))],
+    paintBackdrop(el: HTMLCanvasElement) {
+      const ctx = el.getContext("2d")!;
+      ctx.fillStyle = "#388fa3";
+      ctx.fillRect(0, 0, el.width, el.height);
+      ctx.fillStyle = "#ff9500";
+      ctx.fillRect(396 * el.width / 560, 0, 18 * el.width / 560, el.height);
+    },
+    onState({mode, available}: {mode: string, available: boolean}) {
+      get("renderer").textContent = mode;
+      strength.disabled = !available || opaque.checked;
+    }});
+  strength.oninput = () => {
+    get("percent").textContent = strength.value + "%";
+    surface.invalidate();
+  };
+  opaque.onchange = surface.invalidate;
+
+  function entry(id: number, label: string, genre: string, tracks: number) {
+    return {id: String(id), label, genre, tracks};
+  }
+  type Release = ReturnType<typeof entry> & {children?: Release[]};
+  const catalog: Release[] = [
+    {...entry(1, "Albums", "Folder", 18), children: [entry(14, "Blue Hour", "Jazz", 11), entry(15, "Echo", "Ambient", 7)]},
+    entry(2, "Cascade", "Ambient", 12), entry(3, "Dawn", "Jazz", 8), entry(4, "Fields", "Acoustic", 15),
+    entry(5, "Glass", "Ambient", 4), entry(6, "Harbor", "Folk", 11), entry(7, "Moss", "Acoustic", 7),
+    entry(8, "North", "Jazz", 10), entry(9, "Orbit", "Electronic", 14), entry(10, "Pine", "Folk", 3),
+    entry(11, "Rain", "Ambient", 9), entry(12, "Surf", "Electronic", 6), entry(13, "Wind", "Jazz", 5),
+  ];
+  const columns = [
+    {id: "title", label: "Title", sizeInput: get("title-width"), width: 242, min: 154, max: 334,
+      value: (item: Release) => item.label,
+      create(item: Release) {
+        const label = document.createElement("span");
+        label.className = "release";
+        label.style.setProperty("--ink", "rgb(242 46 " + Number(item.id) * 16 + ")");
+        label.textContent = item.label;
+        return label;
+      }},
+    {id: "genre", label: "Genre", sizeInput: get("genre-width"), width: 172, min: 114, max: 244},
+    {id: "tracks", label: "Tracks", sizeInput: get("tracks-width"), width: 109, min: 84, max: 194},
+  ];
+  const host = get("releases");
+  const names = new Map(catalog.flatMap(row => [row, ...(row.children ?? [])]).map(row => [row.id, row.label]));
+  let items = catalog, table: ReturnType<typeof mountTable>;
+  function report() {
+    const {selection, cursor, columns, sort} = table.value;
+    const genre = columns.some((c: {id: string}) => c.id === "genre");
+    get("genre").textContent = genre ? "Hide Genre" : "Show Genre";
+    get("manual").toggleAttribute("disabled", !sort);
+    const range = table.selectionPosition();
+    get("position-label").textContent = !range ? "Row position" : selection.length === 1
+      ? "Position of " + names.get(cursor) : "Start of " + selection.length + " releases";
+    get("range").textContent = range ? "of " + range.count : "";
+    get("moved").textContent = "";
+    get("summary").textContent = selection.length + " selected · " +
+      (sort ? "By " + sort.id + (sort.descending ? " ↓" : " ↑") : "Manual order");
+    host.dataset.selection = cursor ?? "";
+    host.dataset.order = table.ids.join(",");
+  }
+  function manual(next: Release[]) {
+    items = next;
+    table.update(items, {sort: null});
+    report();
+  }
+  function actions({id}: Release, {touch}: {touch: boolean}) {
+    const parent = items.find(row => row.children?.some(child => child.id === id));
+    const before = (parent?.children ?? items)[0].id;
+    const {selection, cursor, sort} = table.value;
+    const group = selection.length > 1 && selection.includes(id);
+    const range = table.selectionPosition();
+    const commands = [
+      {label: get("genre").textContent, run: () => table.toggleColumn("genre")},
+      {label: group ? "Move selection to top" : "Move to top",
+        disabled: group ? !range || range.current === 1 : id === before,
+        run: () => group ? table.moveSelectionTo(1) : manual(moveTableRow(items, {row: id, parent: parent?.id, before}))},
+    ];
+    if (touch) {
+      commands.push({
+        label: selection.includes(id) ? "Remove from selection" : "Add to selection",
+        run: () => table.select(id, {toggle: true}),
+      });
+      if (cursor) commands.push({label: "Select range", run: () => table.select(id, {extend: true})});
+    }
+    if (!sort) {
+      for (const direction of [-1, 1]) {
+        const position = range?.current + direction;
+        commands.push({
+          label: (group ? "Move selection " : "Move ") + (direction < 0 ? "up" : "down"),
+          disabled: group ? !range?.current || position < 1 || position > range.count : !table.adjacentMove(id, direction),
+          run: () => group ? table.moveSelectionTo(position) : table.moveBy(id, direction)});
+      }
+    }
+    return commands;
+  }
+  function reset() {
+    table?.destroy();
+    items = catalog;
+    table = mountTable(host, {label: "Releases", columns, items, sort: {id: "title"}, multiple: true, reorderableColumns: true,
+      branchLabel: ({name, expanded}: {name: string, expanded: boolean}) => name + (expanded ? ", expanded" : ", collapsed"),
+      actions, moveForm: get("move"), onChange: report,
+      onMoveRows(request: {rows: string[], parent: string | null, before: string | null}) {
+        const {rows, parent, before} = request;
+        manual(moveTableRows(items, request));
+        const {current, count} = table.rowPosition(rows[0]);
+        get("summary").textContent = "";
+        get("moved").textContent = rows.length === 1
+          ? names.get(rows[0]) + " moved to " + current + " of " + count
+          : rows.length + " releases moved to " + current + "–" + (current + rows.length - 1) + " of " + count;
+        const detail = rows.length === 1 ? {row: rows[0], parent, before} : request;
+        host.dispatchEvent(new CustomEvent("tablemove", {detail}));
+      }});
+    report();
+  }
+  get("reset").onclick = reset;
+  get("manual").onclick = () => manual(items);
+  get("genre").onclick = () => table.toggleColumn("genre");
+  reset();
+</script>
+<style>
+  .bench { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.6rem; margin-block: 2rem; }
+  .viewport { flex: 0 1 560px; max-width: 100%; overflow: auto; border-radius: 14px 14px 7px 7px; box-shadow: 0 0 0 1px #8885, 0 10px 28px #0001; }
+  #specimen { width: 100%; color-scheme: light dark; }
+  #releases { height: 264px; overflow-x: auto; }
+  @media (any-pointer: coarse) {
+    #releases { height: 360px; }
+    .controls button, .controls label { min-height: 44px; }
+    .controls label { align-content: center; }
+  }
+  .backdrop { position: relative; height: 64px; }
+  canvas { position: absolute; width: 100%; height: 100%; inset: 0; }
+  #lens { position: absolute; inset: 12px 20px; display: flex; align-items: center; justify-content: space-between;
+    border-radius: 20px; padding-inline: 18px; font: 13px system-ui; color: light-dark(#111, white); }
+  canvas[hidden] + #lens { background: light-dark(#fcfcfc, #282828); }
+  #releases :global(.release) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #releases :global(.release::before) { content: ""; display: inline-block; background: var(--ink); width: 12px; height: 12px;
+    border-radius: 3px; margin-inline-end: 8px; vertical-align: -2px; }
+  .controls { display: grid; gap: .65rem; flex: 1 1 16rem; min-width: 0; max-width: 21rem; font-size: .92rem; }
+  .tools { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .controls button { font: inherit; padding: .45em .65em; border-radius: .55em; border: 1px solid #8885;
+    color: inherit; background: #8881; cursor: pointer; }
+  .controls button:disabled { opacity: .55; cursor: default; }
+  #strength { min-height: 44px; width: 100%; margin: 0; }
+  #percent { float: right; }
+  .summary { min-height: 1.6em; }
+  #move { display: grid; grid-template-columns: auto 1fr auto; padding-block: .5rem; border-block: 1px solid #8884; }
+  #move label { grid-column: 1 / -1; }
+  #range, .summary, #renderer { font-size: .88rem; }
+</style>

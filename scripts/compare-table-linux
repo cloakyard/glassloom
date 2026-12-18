@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Run each scale on a fresh X11 server and accessibility bus.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+# --groups-only skips the legacy column and single-row recording.
+verify=()
+# Set GLASS_TABLE_ORCA to the Orca executable to check position
+# announcements with --positions or headings and width fields with --columns.
+if [[ ${1:-} == --columns ]]; then
+    export GLASS_TABLE_COLUMNS=1
+    shift
+elif [[ ${1:-} == --positions ]]; then
+    export GLASS_TABLE_POSITION=1
+    shift
+elif [[ ${1:-} == --groups-only ]]; then
+    export GLASS_TABLE_GROUPS=1
+    verify+=(--groups-only)
+    shift
+fi
+if [[ $# == 0 ]]; then
+    ./scripts/prepare-linux
+    cargo build --locked --manifest-path ports/linux/Cargo.toml --example table
+fi
+example=${1:-${CARGO_TARGET_DIR:-ports/linux/target}/debug/examples/table}
+mkdir -p target
+run=$(mktemp -d "$PWD/target/table.XXXXXX")
+echo "X11 table: $run"
+driver=table
+if [[ ${GLASS_TABLE_COLUMNS:-0} == 1 ]]; then driver=table_columns; fi
+if [[ ${GLASS_TABLE_POSITION:-0} == 1 ]]; then driver=table_position; fi
+./scripts/run-x11-study "$example" "ports/linux/$driver.py" "Glass table" "$run"
+if [[ ${GLASS_TABLE_POSITION:-0} == 1 || ${GLASS_TABLE_COLUMNS:-0} == 1 ]]; then exit 0; fi
+"${PYTHON:-python3}" scripts/verify-table.py "${verify[@]}" --x11 "$run"

@@ -6,6 +6,14 @@ cases=reference/groups/cases.csv
 flag=--capture-groups
 verify=scripts/verify-groups.py
 extra=
+unset GLASSLOOM_PROBE_PROFILE
+if [ "${1:-}" = --calibration ]; then
+    GLASSLOOM_PROBE_PROFILE=$(cat < "${2:?expected a calibration file}")
+    test -n "$GLASSLOOM_PROBE_PROFILE" || { echo "Empty calibration" >&2; exit 2; }
+    [ "${3:-}" = --layer-sweep ] || { echo "Use --calibration FILE with --layer-sweep" >&2; exit 2; }
+    export GLASSLOOM_PROBE_PROFILE
+    shift 2
+fi
 case "${1:-}" in
     --lines|--field|--layers) cases=reference/groups/${1#--}.csv; extra=$1 ;;
     --settle|--live-text|--photo|--text) cases=$1; extra=$1 ;;
@@ -13,6 +21,11 @@ esac
 if [ -n "$extra" ]; then
     flag="--capture-${1#--}"
     verify=scripts/verify-content.py
+    shift
+elif [ "${1:-}" = --layer-sweep ]; then
+    cases=reference/groups/layer-sweep.csv
+    flag=--capture-layer-sweep
+    verify=scripts/verify-layer-sweep.py
     shift
 elif [ "${1:-}" = --scroll ]; then
     cases=--scroll
@@ -46,7 +59,7 @@ elif [ "${1:-}" = --motion ] || [ "${1:-}" = --reduced ] || [ "${1:-}" = --syste
     flag=--capture-group-motion
     verify=scripts/verify-group-motion.py
 fi
-if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-groups [--lines | --settle | --field | --live-text | --photo | --text | --layers | --scroll | --texture | --texture-vertical | --motion | --three | --mixed | --vertical | --uneven | --uneven-vertical | --reduced | --system-reduced] [built-probe]" >&2; exit 2; fi
+if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-groups [[--calibration FILE] --layer-sweep | --lines | --settle | --field | --live-text | --photo | --text | --layers | --scroll | --texture | --texture-vertical | --motion | --three | --mixed | --vertical | --uneven | --uneven-vertical | --reduced | --system-reduced] [built-probe]" >&2; exit 2; fi
 if [ "$#" -eq 1 ]; then probe=$1; else
     ./scripts/prepare
     cargo build --locked -p glassloom-probe
@@ -54,11 +67,18 @@ if [ "$#" -eq 1 ]; then probe=$1; else
 fi
 mkdir -p target
 run=$(mktemp -d "$PWD/target/group-comparison.XXXXXX")
+if [ -n "${GLASSLOOM_PROBE_PROFILE:-}" ]; then
+    printf '%s\n' "$GLASSLOOM_PROBE_PROFILE" > "$run/profile.calibration"
+fi
 xcrun swiftc reference/interaction/ControlRecording.swift reference/groups/GroupMotion.swift reference/groups/GroupReference.swift \
     -target "$(uname -m)-apple-macos26.0" -o "$run/native"
 for theme in light dark; do
     mkdir -p "$run/$theme/swiftui"
-    "$run/native" "$run/$theme/swiftui" "$theme" "$cases" $extra
+    if [ "$flag" = --capture-layer-sweep ]; then
+        "$run/native" "$run/$theme/swiftui" "$theme" "$cases" --layer-sweep
+    else
+        "$run/native" "$run/$theme/swiftui" "$theme" "$cases" $extra
+    fi
     "$probe" "$flag" "$run/$theme/gpui" "$theme"
 done
 "${PYTHON:-python3}" "$verify" "$run" $extra

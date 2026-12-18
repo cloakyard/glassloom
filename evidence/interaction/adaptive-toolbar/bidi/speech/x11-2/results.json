@@ -1,0 +1,181 @@
+{
+  "backend": "x11",
+  "scale": 2,
+  "appearance": "light",
+  "packages": {
+    "libatspi2.0-0t64:amd64": "2.56.2-1+deb13u2",
+    "libgtk-3-0t64:amd64": "3.24.49-3",
+    "orca": "48.1-1+deb13u2",
+    "pulseaudio": "17.0+dfsg1-2+b1",
+    "speech-dispatcher": "0.12.0-5",
+    "speech-dispatcher-espeak-ng": "0.12.0-5",
+    "sway": "1.10.1-2",
+    "wtype": "0.4-3",
+    "xwayland": "2:24.1.6-1"
+  },
+  "source": "auto_null.monitor",
+  "client": "toolbar",
+  "keyboard": "xdotool",
+  "reader_display": "x11",
+  "reader_keys": {
+    "more": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "navigation": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "tools": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "pin": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "share": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "translated": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "hebrew-pin": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "hebrew-share": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "return": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ]
+  },
+  "interrupted": null,
+  "states": {
+    "more": {
+      "phrases": [
+        "Adaptive toolbar frame",
+        "المزيد من الإجراءات button."
+      ],
+      "active_audio_ms": 2369,
+      "focus": {
+        "role": "button",
+        "name": "المزيد من الإجراءات"
+      }
+    },
+    "navigation": {
+      "phrases": [
+        "space",
+        "المزيد من الإجراءات menu",
+        "العودة إلى الوجهة السابقة / الانتقال إلى الوجهة التالية.",
+        "Submenu, collapsed."
+      ],
+      "active_audio_ms": 1864,
+      "focus": {
+        "role": "menu item",
+        "name": "العودة إلى الوجهة السابقة / الانتقال إلى الوجهة التالية"
+      }
+    },
+    "tools": {
+      "phrases": [
+        "تثبيت الوجهة في الشريط الجانبي / نسخ عنوان الوجهة إلى الحافظة / مشاركة Paris 24 مع المسافرين الآخرين.",
+        "Submenu, collapsed.",
+        "Submenu, expanded"
+      ],
+      "active_audio_ms": 2734,
+      "focus": {
+        "role": "menu item",
+        "name": "تثبيت الوجهة في الشريط الجانبي / نسخ عنوان الوجهة إلى الحافظة / مشاركة Paris 24 مع المسافرين الآخرين"
+      }
+    },
+    "pin": {
+      "phrases": [
+        "تثبيت الوجهة في الشريط الجانبي / نسخ عنوان الوجهة إلى الحافظة / مشاركة Paris 24 مع المسافرين الآخرين menu",
+        "تثبيت الوجهة في الشريط الجانبي."
+      ],
+      "active_audio_ms": 2711,
+      "focus": {
+        "role": "menu item",
+        "name": "تثبيت الوجهة في الشريط الجانبي"
+      }
+    },
+    "share": {
+      "phrases": [
+        "مشاركة Paris 24 مع المسافرين الآخرين."
+      ],
+      "active_audio_ms": 2829,
+      "focus": {
+        "role": "menu item",
+        "name": "مشاركة Paris 24 مع المسافرين الآخرين"
+      }
+    },
+    "translated": {
+      "phrases": [
+        "F1",
+        "שיתוף Paris 24 עם הנוסעים האחרים."
+      ],
+      "active_audio_ms": 2758,
+      "focus": {
+        "role": "menu item",
+        "name": "שיתוף Paris 24 עם הנוסעים האחרים"
+      }
+    },
+    "hebrew-pin": {
+      "phrases": [
+        "הצמדת היעד לסרגל הצד."
+      ],
+      "active_audio_ms": 2905,
+      "focus": {
+        "role": "menu item",
+        "name": "הצמדת היעד לסרגל הצד"
+      }
+    },
+    "hebrew-share": {
+      "phrases": [
+        "שיתוף Paris 24 עם הנוסעים האחרים."
+      ],
+      "active_audio_ms": 2898,
+      "focus": {
+        "role": "menu item",
+        "name": "שיתוף Paris 24 עם הנוסעים האחרים"
+      }
+    },
+    "return": {
+      "phrases": [
+        "return",
+        "פעולות נוספות button."
+      ],
+      "active_audio_ms": 2781,
+      "focus": {
+        "role": "button",
+        "name": "פעולות נוספות"
+      }
+    }
+  },
+  "reader_exit": 0,
+  "shutdown_complete": true,
+  "failures": {}
+}

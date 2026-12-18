@@ -1,0 +1,52 @@
+{
+  "x11-1": {
+    "focused": 11,
+    "spoken": 10,
+    "missed": {
+      "inbox": [
+        "missing Inbox"
+      ]
+    },
+    "opening": [
+      "frame focus",
+      "selection",
+      "Inbox requested",
+      "Inbox focus"
+    ]
+  },
+  "x11-2": {
+    "focused": 11,
+    "spoken": 10,
+    "missed": {
+      "inbox": [
+        "missing Inbox"
+      ]
+    },
+    "opening": [
+      "frame focus",
+      "selection",
+      "Inbox requested",
+      "Inbox focus"
+    ]
+  },
+  "wayland-1": {
+    "focused": 11,
+    "spoken": 11,
+    "missed": {},
+    "opening": [
+      "selection",
+      "frame focus",
+      "Inbox focus"
+    ]
+  },
+  "wayland-2": {
+    "focused": 11,
+    "spoken": 11,
+    "missed": {},
+    "opening": [
+      "selection",
+      "frame focus",
+      "Inbox focus"
+    ]
+  }
+}

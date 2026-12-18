@@ -1,0 +1,64 @@
+---
+import stepperLight from "../../../evidence/interaction/stepper/windows/light/results.json";
+import stepperDark from "../../../evidence/interaction/stepper/windows/dark/results.json";
+import sliderLight from "../../../evidence/interaction/slider/windows/light/results.json";
+import sliderDark from "../../../evidence/interaction/slider/windows/dark/results.json";
+
+const captures = import.meta.glob<string>(
+  "../../../evidence/interaction/{stepper,slider}/windows/{light,dark}/{rest,repeat-end,minimum,snap,left,restored}.png",
+  { eager: true, query: "?url", import: "default" },
+);
+const stages = [
+  ["rest", "Start", "rest", "rest", "Both controls start halfway through their range."],
+  ["raise", "Raise", "repeat-end", "snap", "Holding the upper arrow reaches the limit and dims that arrow. A request for 68% snaps to the nearest five."],
+  ["lower", "Lower", "minimum", "left", "Home takes the stepper to zero. Left moves the slider back by one step."],
+  ["restored", "Restore", "restored", "restored", "UI Automation restores the starting values. Both controls keep keyboard focus in their own window."],
+] as const;
+---
+<section id="windows-ranges" class="measurement-study" tabindex="-1">
+  <h2>Changing values on Windows</h2>
+  <p>Compare the pixels in two Windows examples with the values reported to assistive technology. Each example stays open through the full sequence at 96 DPI.</p>
+  <fieldset class="picker">
+    <legend>Input sequence</legend>
+    <div class="air-segments">
+      {stages.map(([key, label]) => <label class="air-segment">
+        <input type="radio" name="range-stage" value={key} checked={key === "raise"} /><span>{label}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  {(["light", "dark"] as const).map(theme => {
+    const stepper = theme === "dark" ? stepperDark : stepperLight;
+    const slider = theme === "dark" ? sliderDark : sliderLight;
+    return <figure class={"capture-" + theme}>
+      {stages.map(([key, , arrows, track, description]) =>
+        <div data-range={key}>
+          <div class="samples">
+            {([["stepper", arrows, "Quantity", stepper.states[arrows === "minimum" ? "Home" : arrows]],
+               ["slider", track, "Glass strength", slider.states[track] + "%"]] as const).map(([name, frame, label, value]) => {
+              const src = captures["../../../evidence/interaction/" + name + "/windows/" + theme + "/" + frame + ".png"];
+              if (!src) throw new Error("Missing Windows " + name + " capture " + frame);
+              return <div>
+                <img src={src} alt={"Windows " + name + " in " + theme + " mode"} width="360" height="200" loading="lazy" />
+                <span>{label} <strong>{value}</strong></span>
+              </div>;
+            })}
+          </div>
+          <p>{description}</p>
+        </div>)}
+      <figcaption class="study-links">
+        <a href={"/source/stepper-windows-" + theme + ".txt"}>Stepper measurements</a>
+        <a href={"/source/slider-windows-" + theme + ".txt"}>Slider measurements</a>
+      </figcaption>
+    </figure>;
+  })}
+</section>
+<style>
+  .samples { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+  .samples img { display: block; width: 100%; height: auto; border-radius: var(--air-radius-control); }
+  .samples span { display: flex; justify-content: space-between; margin-block-start: var(--air-space-8); }
+  .samples strong { font-variant-numeric: tabular-nums; }
+  #windows-ranges:not(:has([value="rest"]:checked)) [data-range="rest"],
+  #windows-ranges:not(:has([value="raise"]:checked)) [data-range="raise"],
+  #windows-ranges:not(:has([value="lower"]:checked)) [data-range="lower"],
+  #windows-ranges:not(:has([value="restored"]:checked)) [data-range="restored"] { display: none; }
+</style>

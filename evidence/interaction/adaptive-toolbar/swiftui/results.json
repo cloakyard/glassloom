@@ -1,0 +1,316 @@
+{
+  "light": {
+    "appearance": "NSAppearanceNameAqua",
+    "reduce_motion": true,
+    "reduce_transparency": true,
+    "scale": 1,
+    "actions": [
+      "Add",
+      "Share",
+      "Previous",
+      "Next",
+      "Pin",
+      "Share",
+      "Add"
+    ],
+    "menus": [
+      [
+        {
+          "children": [
+            "Pin",
+            "Copy",
+            "Share"
+          ],
+          "enabled": true,
+          "label": "Pin / Copy / Share"
+        },
+        {
+          "children": [],
+          "enabled": true,
+          "label": "Add"
+        }
+      ],
+      [
+        {
+          "children": [
+            "Previous",
+            "Next"
+          ],
+          "enabled": true,
+          "label": "Previous / Next"
+        },
+        {
+          "children": [
+            "Pin",
+            "Copy",
+            "Share"
+          ],
+          "enabled": true,
+          "label": "Pin / Copy / Share"
+        },
+        {
+          "children": [],
+          "enabled": true,
+          "label": "Add"
+        }
+      ]
+    ],
+    "frames": [
+      {
+        "width": 640,
+        "icons": {
+          "Previous": 376.0,
+          "Next": 422.0,
+          "Pin": 473.5,
+          "Copy": 517.5,
+          "Share": 562.5,
+          "Add": 614.0
+        }
+      },
+      {
+        "width": 560,
+        "icons": {
+          "Previous": 296.0,
+          "Next": 342.0,
+          "Pin": 393.5,
+          "Copy": 437.5,
+          "Share": 482.5,
+          "Add": 534.0
+        }
+      },
+      {
+        "width": 540,
+        "icons": {
+          "Previous": 276.0,
+          "Next": 322.0,
+          "Pin": 373.5,
+          "Copy": 417.5,
+          "Share": 462.5,
+          "Add": 514.0
+        }
+      },
+      {
+        "width": 520,
+        "icons": {
+          "Previous": 273.0,
+          "Next": 319.0,
+          "More": 493.5
+        }
+      },
+      {
+        "width": 440,
+        "icons": {
+          "Previous": 273.0,
+          "Next": 319.0,
+          "More": 413.5
+        }
+      },
+      {
+        "width": 400,
+        "icons": {
+          "Previous": 273.0,
+          "Next": 319.0,
+          "More": 373.5
+        }
+      },
+      {
+        "width": 360,
+        "icons": {
+          "More": 333.5
+        }
+      },
+      {
+        "width": 320,
+        "icons": {
+          "More": 293.5
+        }
+      },
+      {
+        "width": 280,
+        "icons": {
+          "More": 253.5
+        }
+      },
+      {
+        "width": 240,
+        "icons": {
+          "More": 213.5
+        }
+      },
+      {
+        "width": 200,
+        "icons": {
+          "More": 173.5
+        }
+      },
+      {
+        "width": 640,
+        "icons": {
+          "Previous": 376.0,
+          "Next": 422.0,
+          "Pin": 473.5,
+          "Copy": 517.5,
+          "Share": 562.5,
+          "Add": 614.0
+        }
+      }
+    ]
+  },
+  "dark": {
+    "appearance": "NSAppearanceNameDarkAqua",
+    "reduce_motion": true,
+    "reduce_transparency": true,
+    "scale": 1,
+    "actions": [
+      "Add",
+      "Share",
+      "Previous",
+      "Next",
+      "Pin",
+      "Share",
+      "Add"
+    ],
+    "menus": [
+      [
+        {
+          "children": [
+            "Pin",
+            "Copy",
+            "Share"
+          ],
+          "enabled": true,
+          "label": "Pin / Copy / Share"
+        },
+        {
+          "children": [],
+          "enabled": true,
+          "label": "Add"
+        }
+      ],
+      [
+        {
+          "children": [
+            "Previous",
+            "Next"
+          ],
+          "enabled": true,
+          "label": "Previous / Next"
+        },
+        {
+          "children": [
+            "Pin",
+            "Copy",
+            "Share"
+          ],
+          "enabled": true,
+          "label": "Pin / Copy / Share"
+        },
+        {
+          "children": [],
+          "enabled": true,
+          "label": "Add"
+        }
+      ]
+    ],
+    "frames": [
+      {
+        "width": 640,
+        "icons": {
+          "Previous": 376.0,
+          "Next": 422.0,
+          "Pin": 473.5,
+          "Copy": 517.5,
+          "Share": 562.5,
+          "Add": 614.0
+        }
+      },
+      {
+        "width": 560,
+        "icons": {
+          "Previous": 296.0,
+          "Next": 342.0,
+          "Pin": 393.5,
+          "Copy": 437.5,
+          "Share": 482.5,
+          "Add": 534.0
+        }
+      },
+      {
+        "width": 540,
+        "icons": {
+          "Previous": 276.0,
+          "Next": 322.0,
+          "Pin": 373.5,
+          "Copy": 417.5,
+          "Share": 462.5,
+          "Add": 514.0
+        }
+      },
+      {
+        "width": 520,
+        "icons": {
+          "Previous": 273.0,
+          "Next": 319.0,
+          "More": 493.5
+        }
+      },
+      {
+        "width": 440,
+        "icons": {
+          "Previous": 273.0,
+          "Next": 319.0,
+          "More": 413.5
+        }
+      },
+      {
+        "width": 400,
+        "icons": {
+          "Previous": 273.0,
+          "Next": 319.0,
+          "More": 373.5
+        }
+      },
+      {
+        "width": 360,
+        "icons": {
+          "More": 333.5
+        }
+      },
+      {
+        "width": 320,
+        "icons": {
+          "More": 293.5
+        }
+      },
+      {
+        "width": 280,
+        "icons": {
+          "More": 253.5
+        }
+      },
+      {
+        "width": 240,
+        "icons": {
+          "More": 213.5
+        }
+      },
+      {
+        "width": 200,
+        "icons": {
+          "More": 173.5
+        }
+      },
+      {
+        "width": 640,
+        "icons": {
+          "Previous": 376.0,
+          "Next": 422.0,
+          "Pin": 473.5,
+          "Copy": 517.5,
+          "Share": 562.5,
+          "Add": 614.0
+        }
+      }
+    ]
+  }
+}

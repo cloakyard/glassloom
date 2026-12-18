@@ -1,0 +1,62 @@
+{
+  "platform": "Linux Xvfb, software Vulkan",
+  "measurement": "Request to first matching pane colors at y=90, sampled without further input",
+  "scales": {
+    "1": {
+      "shrink": {
+        "completed": 10,
+        "blackRightEdgeAtFirstRead": 0,
+        "medianMs": 91.84,
+        "maxMs": 787.14
+      },
+      "expand": {
+        "completed": 10,
+        "blackRightEdgeAtFirstRead": 10,
+        "medianMs": 85.16,
+        "maxMs": 178.98
+      }
+    },
+    "1.25": {
+      "shrink": {
+        "completed": 10,
+        "blackRightEdgeAtFirstRead": 0,
+        "medianMs": 122.3,
+        "maxMs": 239.41
+      },
+      "expand": {
+        "completed": 10,
+        "blackRightEdgeAtFirstRead": 10,
+        "medianMs": 145.44,
+        "maxMs": 488.29
+      }
+    },
+    "1.5": {
+      "shrink": {
+        "completed": 10,
+        "blackRightEdgeAtFirstRead": 0,
+        "medianMs": 145.0,
+        "maxMs": 285.44
+      },
+      "expand": {
+        "completed": 10,
+        "blackRightEdgeAtFirstRead": 10,
+        "medianMs": 151.29,
+        "maxMs": 284.65
+      }
+    },
+    "2": {
+      "shrink": {
+        "completed": 10,
+        "blackRightEdgeAtFirstRead": 0,
+        "medianMs": 151.02,
+        "maxMs": 346.68
+      },
+      "expand": {
+        "completed": 10,
+        "blackRightEdgeAtFirstRead": 10,
+        "medianMs": 166.53,
+        "maxMs": 350.0
+      }
+    }
+  }
+}

@@ -1,0 +1,202 @@
+{
+  "light": [
+    {
+      "step": "start",
+      "request": "Next",
+      "keyboard_navigation": false,
+      "role": "AXButton",
+      "focus": "Next",
+      "inline": [
+        "Previous",
+        "Next",
+        "Pin",
+        "Copy",
+        "Share",
+        "Add"
+      ]
+    },
+    {
+      "step": "collapsed",
+      "request": "",
+      "keyboard_navigation": false,
+      "role": "AXWindow",
+      "focus": "Places",
+      "inline": []
+    },
+    {
+      "step": "partial",
+      "request": "",
+      "keyboard_navigation": false,
+      "role": "AXWindow",
+      "focus": "Places",
+      "inline": [
+        "Previous",
+        "Next"
+      ]
+    },
+    {
+      "step": "wide",
+      "request": "",
+      "keyboard_navigation": false,
+      "role": "AXWindow",
+      "focus": "Places",
+      "inline": [
+        "Previous",
+        "Next",
+        "Pin",
+        "Copy",
+        "Share",
+        "Add"
+      ]
+    },
+    {
+      "step": "share",
+      "request": "Share",
+      "keyboard_navigation": false,
+      "role": "AXButton",
+      "focus": "Share",
+      "inline": [
+        "Previous",
+        "Next",
+        "Pin",
+        "Copy",
+        "Share",
+        "Add"
+      ]
+    },
+    {
+      "step": "moved",
+      "request": "",
+      "keyboard_navigation": false,
+      "role": "AXWindow",
+      "focus": "Places",
+      "inline": [
+        "Previous",
+        "Next"
+      ]
+    },
+    {
+      "step": "more-items",
+      "request": "",
+      "keyboard_navigation": false,
+      "role": "AXWindow",
+      "focus": "Places",
+      "inline": []
+    },
+    {
+      "step": "restored",
+      "request": "",
+      "keyboard_navigation": false,
+      "role": "AXWindow",
+      "focus": "Places",
+      "inline": [
+        "Previous",
+        "Next",
+        "Pin",
+        "Copy",
+        "Share",
+        "Add"
+      ]
+    }
+  ],
+  "dark": [
+    {
+      "step": "start",
+      "request": "Next",
+      "keyboard_navigation": false,
+      "role": "AXButton",
+      "focus": "Next",
+      "inline": [
+        "Previous",
+        "Next",
+        "Pin",
+        "Copy",
+        "Share",
+        "Add"
+      ]
+    },
+    {
+      "step": "collapsed",
+      "request": "",
+      "keyboard_navigation": false,
+      "role": "AXWindow",
+      "focus": "Places",
+      "inline": []
+    },
+    {
+      "step": "partial",
+      "request": "",
+      "keyboard_navigation": false,
+      "role": "AXWindow",
+      "focus": "Places",
+      "inline": [
+        "Previous",
+        "Next"
+      ]
+    },
+    {
+      "step": "wide",
+      "request": "",
+      "keyboard_navigation": false,
+      "role": "AXWindow",
+      "focus": "Places",
+      "inline": [
+        "Previous",
+        "Next",
+        "Pin",
+        "Copy",
+        "Share",
+        "Add"
+      ]
+    },
+    {
+      "step": "share",
+      "request": "Share",
+      "keyboard_navigation": false,
+      "role": "AXButton",
+      "focus": "Share",
+      "inline": [
+        "Previous",
+        "Next",
+        "Pin",
+        "Copy",
+        "Share",
+        "Add"
+      ]
+    },
+    {
+      "step": "moved",
+      "request": "",
+      "keyboard_navigation": false,
+      "role": "AXWindow",
+      "focus": "Places",
+      "inline": [
+        "Previous",
+        "Next"
+      ]
+    },
+    {
+      "step": "more-items",
+      "request": "",
+      "keyboard_navigation": false,
+      "role": "AXWindow",
+      "focus": "Places",
+      "inline": []
+    },
+    {
+      "step": "restored",
+      "request": "",
+      "keyboard_navigation": false,
+      "role": "AXWindow",
+      "focus": "Places",
+      "inline": [
+        "Previous",
+        "Next",
+        "Pin",
+        "Copy",
+        "Share",
+        "Add"
+      ]
+    }
+  ]
+}

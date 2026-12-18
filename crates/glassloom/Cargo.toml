@@ -1,13 +1,13 @@
 [package]
 name = "glassloom"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 license = "MIT"
 repository = "https://github.com/cloakyard/glassloom"
 homepage = "https://glassloom.cloakyard.com"
 documentation = "https://glassloom.cloakyard.com/docs/"
-description = "Liquid Glass surfaces and controls for native Rust apps built with GPUI"
-keywords = ["gpui", "gui", "liquid-glass", "graphics"]
+description = "Liquid Glass buttons, sliders, toolbars and surfaces for native Rust apps built with GPUI"
+keywords = ["gpui", "gui", "liquid-glass", "widgets", "graphics"]
 categories = ["gui", "graphics"]
 publish = false
 
@@ -15,20 +15,43 @@ publish = false
 windows-glass = ["gpui/windows-glass"]
 
 [dependencies]
+async-channel = "2.5"
+url = "2.5"
 image = { version = "0.25", default-features = false }
-unicode-segmentation = "1.12"
+read-fonts = "0.47"
+unicode-bidi = "0.3.18"
+unicode-linebreak = "0.1.5"
+unicode-segmentation = "1.14"
 gpui = { path = "../../.deps/gpui", features = ["runtime_shaders"] }
 
-[target.'cfg(target_os = "macos")'.dependencies]
+[target.'cfg(any(target_os = "macos", target_os = "windows"))'.dependencies]
 raw-window-handle = "0.6"
+futures-channel = "0.3"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+futures-lite = "2"
+windows = { version = "0.101", features = [
+    "ApplicationModel_DataTransfer",
+    "Foundation",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
 
 [build-dependencies]
 cc = "1"
 
+[dev-dependencies]
+tempfile = "3"
+image = { version = "0.25", default-features = false, features = ["png", "webp"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
 [target.'cfg(target_os = "windows")'.dev-dependencies]
 anyhow = "1"
-image = { version = "0.25", default-features = false, features = ["png"] }
-windows = { version = "0.61", features = [
+windows = { version = "0.101", features = [
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Input_Ime",
+    "Win32_UI_WindowsAndMessaging",
     "Win32_Graphics_Direct3D_Fxc",
     "Win32_Graphics_Direct3D11",
     "Win32_Graphics_Dxgi_Common",

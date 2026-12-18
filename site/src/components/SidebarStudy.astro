@@ -1,4 +1,5 @@
 ---
+import OutlineRows from "./OutlineRows.astro";
 import windows from "../../../evidence/interaction/sidebar/windows/light/results.json";
 import short from "../../../evidence/interaction/sidebar/scroll/windows/light/results.json";
 import before from "../../../evidence/interaction/sidebar/scroll/windows/before/projects.png?url";
@@ -21,6 +22,7 @@ const systems = [
 ---
 <section id="sidebar-selection" tabindex="-1" class="measurement-study">
   <h2>Selection inside a folder</h2>
+  <p><a href="/showcase/folders/">Try the folder browser</a></p>
   <p>Fold Projects, then reopen it. Watch the highlight on Design and the arrow beside it. Insert shows a separate edit to Favorites.</p>
   <fieldset class="picker">
     <legend>Sidebar state</legend>
@@ -50,7 +52,9 @@ const systems = [
       {states.map(([state, , description]) => <span class={state}>{description}</span>)}
       <p>Selection and row placement matched SwiftUI at all {mac[theme].score.matched_states} stops. On Linux, assistive tools can open a folder and select its child. The button name changes, but the expanded flag stays off. {theme === "light" && <>Windows exposed both section titles throughout the {windows.score.matched_states} states.</>}</p>
       <span class="study-links"><a href="/source/sidebar-mac.txt">Mac measurements</a><a href={"/source/sidebar-linux-" + theme + ".txt"}>Linux measurements</a><a href={panel}>View the example</a><a href="/guide/#build-a-sidebar">Build a sidebar</a>{theme === "light" && <a href="/source/sidebar-windows.txt">Windows measurements</a>}</span>
-      <p>A repeat on Mac picked up a warmer SwiftUI sidebar in both appearances. Glassloom still draws the color in the original captures above. <a href="/source/sidebar-appearance-repeat.txt">Compare the background samples</a></p>
+      <p>A repeat on Mac picked up a warmer SwiftUI sidebar in both appearances. The ordinary Glassloom background still differs. <a href="/source/sidebar-appearance-repeat.txt">Compare the background samples</a></p>
+      <p>With Reduce Transparency on, the sidebar background and both selection colors matched SwiftUI in the 1× AppKit replay.</p>
+      {states.map(([step]) => <div class={step}><OutlineRows control="sidebar" theme={theme} step={step} /></div>)}
     </figcaption>
   </figure>)}
   <section class="scroll-test" aria-labelledby="sidebar-last-row">

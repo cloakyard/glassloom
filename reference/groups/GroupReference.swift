@@ -13,6 +13,7 @@ private final class Model: ObservableObject {
     @Published var lineBackground: String?
     var lines = [String]()
     @Published var layers = [0]
+    @Published var layerGap: CGFloat = 8
     var wrapStripes = false
     @Published var varied = false
 
@@ -91,7 +92,7 @@ private struct Specimen: View {
             }
             ForEach(model.layers, id: \.self) { side in
                 GlassEffectContainer(spacing: 32) {
-                    HStack(spacing: 8) {
+                    HStack(spacing: model.layerGap) {
                         tool(0, diameter: 44)
                         tool(1, diameter: 44)
                     }
@@ -179,7 +180,8 @@ private final class FixtureWindow: NSWindow {
         let directory = URL(fileURLWithPath: args[1])
         let dark = args[2] == "dark"
         let lines = args.contains("--lines")
-        let field = args.contains("--field")
+        let sweep = args.contains("--layer-sweep")
+        let field = sweep || args.contains("--field")
         let settle = args[3] == "--settle"
         let live = settle || args[3] == "--live-text"
         let layers = args.contains("--layers") || field || lines
@@ -201,6 +203,9 @@ private final class FixtureWindow: NSWindow {
             model.lines = try! String(contentsOfFile: "reference/groups/live.txt", encoding: .utf8)
                 .split(separator: "\n").map(String.init)
             if field {
+                if sweep {
+                    photos["text"] = NSImage(contentsOfFile: "reference/groups/page-" + args[2] + ".png")!
+                }
                 for file in ["coffee.png", "chelsea.png", "rocket.png"] {
                     photos[String(file.split(separator: ".")[0])] = NSImage(contentsOfFile: "reference/groups/" + file)!
                 }
@@ -256,6 +261,7 @@ private final class FixtureWindow: NSWindow {
                         model.stripeWidth = CGFloat(Int(fields[1])!)
                     } else if field {
                         let scene = String(name.split(separator: "-")[0])
+                        if sweep { model.layerGap = CGFloat(Int(fields[2])!) }
                         model.artwork = photos[scene]
                         model.live = scene == "live"
                         model.stripeOffset = CGFloat(Int(fields[1])!)

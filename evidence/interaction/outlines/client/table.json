@@ -1,0 +1,180 @@
+[
+  {
+    "count" : 13,
+    "countStatus" : 0,
+    "focused" : [
+
+    ],
+    "selected" : [
+
+    ],
+    "state" : "initial",
+    "status" : 0,
+    "visible" : [
+      "Albums",
+      "Cascade",
+      "Dawn",
+      "Fields",
+      "Glass",
+      "Harbor",
+      "Moss",
+      "North",
+      "Orbit",
+      "Pine"
+    ]
+  },
+  {
+    "actions" : [
+      "AXScrollToVisible",
+      "AXPress"
+    ],
+    "count" : 13,
+    "countStatus" : 0,
+    "focused" : [
+
+    ],
+    "label" : "Wind",
+    "retained" : false,
+    "selected" : [
+
+    ],
+    "state" : "outside",
+    "status" : 0,
+    "visible" : [
+      "Albums",
+      "Cascade",
+      "Dawn",
+      "Fields",
+      "Glass",
+      "Harbor",
+      "Moss",
+      "North",
+      "Orbit",
+      "Pine"
+    ]
+  },
+  {
+    "actions" : [
+      "AXScrollToVisible",
+      "AXShowMenu",
+      "AXPress"
+    ],
+    "count" : 13,
+    "countStatus" : 0,
+    "focused" : [
+
+    ],
+    "label" : "Wind",
+    "retained" : true,
+    "selected" : [
+
+    ],
+    "state" : "scroll",
+    "status" : 0,
+    "visible" : [
+      "Fields",
+      "Glass",
+      "Harbor",
+      "Moss",
+      "North",
+      "Orbit",
+      "Pine",
+      "Rain",
+      "Surf",
+      "Wind"
+    ]
+  },
+  {
+    "actions" : [
+      "AXScrollToVisible",
+      "AXShowMenu",
+      "AXPress"
+    ],
+    "count" : 13,
+    "countStatus" : 0,
+    "focused" : [
+      "Wind"
+    ],
+    "label" : "Wind",
+    "retained" : true,
+    "selected" : [
+      "Wind"
+    ],
+    "state" : "last",
+    "status" : 0,
+    "visible" : [
+      "Fields",
+      "Glass",
+      "Harbor",
+      "Moss",
+      "North",
+      "Orbit",
+      "Pine",
+      "Rain",
+      "Surf",
+      "Wind"
+    ]
+  },
+  {
+    "actions" : [
+      "AXScrollToVisible",
+      "AXShowMenu",
+      "AXPress"
+    ],
+    "count" : 13,
+    "countStatus" : 0,
+    "focused" : [
+      "Albums"
+    ],
+    "label" : "Albums",
+    "retained" : true,
+    "selected" : [
+      "Albums"
+    ],
+    "state" : "first",
+    "status" : 0,
+    "visible" : [
+      "Albums",
+      "Cascade",
+      "Dawn",
+      "Fields",
+      "Glass",
+      "Harbor",
+      "Moss",
+      "North",
+      "Orbit",
+      "Pine"
+    ]
+  },
+  {
+    "actions" : [
+      "AXScrollToVisible",
+      "AXShowMenu",
+      "AXPress"
+    ],
+    "count" : 13,
+    "countStatus" : 0,
+    "focused" : [
+      "Wind"
+    ],
+    "label" : "Wind",
+    "retained" : true,
+    "selected" : [
+      "Wind"
+    ],
+    "state" : "focus",
+    "status" : 0,
+    "visible" : [
+      "Fields",
+      "Glass",
+      "Harbor",
+      "Moss",
+      "North",
+      "Orbit",
+      "Pine",
+      "Rain",
+      "Surf",
+      "Wind"
+    ]
+  }
+]

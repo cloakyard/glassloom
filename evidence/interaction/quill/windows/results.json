@@ -1,0 +1,298 @@
+{
+  "frames": 67,
+  "scale": 1,
+  "selectionUTF16": {
+    "start": [
+      0,
+      0
+    ],
+    "title": [
+      0,
+      10
+    ],
+    "bold": [
+      0,
+      10
+    ],
+    "mixed": [
+      0,
+      19
+    ],
+    "uniform": [
+      0,
+      19
+    ],
+    "undoformat": [
+      0,
+      19
+    ],
+    "redoformat": [
+      0,
+      19
+    ],
+    "italic": [
+      0,
+      19
+    ],
+    "underline": [
+      0,
+      19
+    ],
+    "center": [
+      0,
+      19
+    ],
+    "right": [
+      0,
+      19
+    ],
+    "left": [
+      0,
+      19
+    ],
+    "plain": [
+      0,
+      19
+    ],
+    "restart": [
+      0,
+      0
+    ],
+    "lineend": [
+      10,
+      10
+    ],
+    "newline": [
+      11,
+      11
+    ],
+    "typex": [
+      12,
+      12
+    ],
+    "typexy": [
+      13,
+      13
+    ],
+    "undotype": [
+      11,
+      11
+    ],
+    "redotype": [
+      13,
+      13
+    ],
+    "top": [
+      0,
+      0
+    ],
+    "across": [
+      0,
+      11
+    ],
+    "two": [
+      0,
+      13
+    ],
+    "cut": [
+      0,
+      0
+    ],
+    "uncut": [
+      0,
+      13
+    ],
+    "recut": [
+      0,
+      0
+    ],
+    "paste": [
+      13,
+      13
+    ],
+    "restore": [
+      0,
+      0
+    ],
+    "first": [
+      11,
+      15
+    ],
+    "second": [
+      28,
+      32
+    ],
+    "third": [
+      253,
+      257
+    ],
+    "wrapped": [
+      11,
+      15
+    ],
+    "previous": [
+      253,
+      257
+    ],
+    "replace": [
+      257,
+      257
+    ],
+    "unreplace": [
+      11,
+      257
+    ],
+    "rereplace": [
+      257,
+      257
+    ],
+    "last": [
+      303,
+      303
+    ],
+    "lastline": [
+      295,
+      303
+    ],
+    "page": [
+      28,
+      28
+    ],
+    "begin": [
+      0,
+      0
+    ],
+    "wheel": [
+      0,
+      0
+    ],
+    "backwheel": [
+      0,
+      0
+    ],
+    "reset": [
+      0,
+      0
+    ],
+    "press": [
+      0,
+      0
+    ],
+    "drag": [
+      0,
+      26
+    ],
+    "release": [
+      0,
+      26
+    ],
+    "unicode": [
+      46,
+      46
+    ],
+    "emoji": [
+      60,
+      60
+    ],
+    "grapheme": [
+      58,
+      60
+    ],
+    "removeemoji": [
+      58,
+      58
+    ],
+    "undoemoji": [
+      58,
+      60
+    ],
+    "paragraph": [
+      61,
+      61
+    ],
+    "wrapend": [
+      154,
+      154
+    ],
+    "wrapnext": [
+      154,
+      154
+    ],
+    "wrapstart": [
+      154,
+      154
+    ],
+    "wrapselect": [
+      154,
+      230
+    ],
+    "find": [
+      154,
+      230
+    ],
+    "replacebox": [
+      154,
+      230
+    ],
+    "backfield": [
+      154,
+      230
+    ],
+    "square": [
+      154,
+      230
+    ],
+    "round": [
+      154,
+      230
+    ],
+    "capsule": [
+      154,
+      230
+    ],
+    "clear": [
+      154,
+      230
+    ],
+    "frost": [
+      154,
+      230
+    ],
+    "nomatch": [
+      154,
+      230
+    ],
+    "queryundo": [
+      154,
+      230
+    ],
+    "finish": [
+      0,
+      0
+    ]
+  },
+  "changedAreaPt2": {
+    "bold": 512.0,
+    "extendBold": 393.0,
+    "italic": 581.0,
+    "underline": 122.0,
+    "newline": 9173.0,
+    "typing": 98.0,
+    "wheel": 10466.0,
+    "replace": 1658.0,
+    "drag": 2939.0,
+    "emoji": 380.0,
+    "crossWrap": 36.0,
+    "rounded": 146.0,
+    "capsule": 786.0,
+    "editorGlass": 14952.0,
+    "findGlass": 354.0,
+    "replacementGlass": 102.0
+  },
+  "firstGlyphXPt": {
+    "left": 1.0,
+    "center": 249.0,
+    "right": 497.0
+  },
+  "focus": {}
+}

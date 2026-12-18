@@ -1,0 +1,301 @@
+{
+  "shader": "WGSL",
+  "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "backend": "OpenGL",
+  "appearance": "light",
+  "group_scale": 1.0,
+  "group_edge": [
+    1.0,
+    1.0
+  ],
+  "scores": {
+    "texture": {
+      "default": {
+        "bend_mae_pt": 0.29,
+        "bend_max_pt": 2.123,
+        "layout_mae_pt": [
+          0.345,
+          0.295,
+          0.301,
+          0.22
+        ],
+        "outer_2pt": {
+          "mae_pt": 0.701,
+          "max_pt": 2.123,
+          "layout_mae_pt": [
+            0.697,
+            0.729,
+            0.891,
+            0.486
+          ]
+        },
+        "w16": {
+          "face": {
+            "rgb_mae": 5.994,
+            "change_mae": 2.456
+          },
+          "rim": {
+            "rgb_mae": 8.527,
+            "change_mae": 3.824
+          }
+        },
+        "w10": {
+          "face": {
+            "rgb_mae": 6.599,
+            "change_mae": 8.711
+          },
+          "rim": {
+            "rgb_mae": 8.73,
+            "change_mae": 9.611
+          }
+        },
+        "w20": {
+          "face": {
+            "rgb_mae": 5.731,
+            "change_mae": 4.234
+          },
+          "rim": {
+            "rgb_mae": 10.162,
+            "change_mae": 10.788
+          }
+        },
+        "color": {
+          "face": {
+            "rgb_mae": 9.777,
+            "change_mae": 7.701
+          },
+          "rim": {
+            "rgb_mae": 11.076,
+            "change_mae": 6.95
+          }
+        }
+      },
+      "edited": {
+        "bend_mae_pt": 0.185,
+        "bend_max_pt": 0.964,
+        "layout_mae_pt": [
+          0.233,
+          0.164,
+          0.201,
+          0.141
+        ],
+        "outer_2pt": {
+          "mae_pt": 0.265,
+          "max_pt": 0.964,
+          "layout_mae_pt": [
+            0.245,
+            0.213,
+            0.338,
+            0.264
+          ]
+        },
+        "w16": {
+          "face": {
+            "rgb_mae": 5.981,
+            "change_mae": 2.432
+          },
+          "rim": {
+            "rgb_mae": 8.24,
+            "change_mae": 3.628
+          }
+        },
+        "w10": {
+          "face": {
+            "rgb_mae": 6.578,
+            "change_mae": 8.682
+          },
+          "rim": {
+            "rgb_mae": 8.378,
+            "change_mae": 9.12
+          }
+        },
+        "w20": {
+          "face": {
+            "rgb_mae": 5.722,
+            "change_mae": 4.218
+          },
+          "rim": {
+            "rgb_mae": 9.95,
+            "change_mae": 10.435
+          }
+        },
+        "color": {
+          "face": {
+            "rgb_mae": 9.767,
+            "change_mae": 7.687
+          },
+          "rim": {
+            "rgb_mae": 10.996,
+            "change_mae": 6.924
+          }
+        }
+      }
+    },
+    "texture-vertical": {
+      "default": {
+        "bend_mae_pt": 0.294,
+        "bend_max_pt": 2.375,
+        "layout_mae_pt": [
+          0.344,
+          0.293,
+          0.299,
+          0.241
+        ],
+        "outer_2pt": {
+          "mae_pt": 0.737,
+          "max_pt": 2.375,
+          "layout_mae_pt": [
+            0.738,
+            0.737,
+            0.886,
+            0.587
+          ]
+        },
+        "w16": {
+          "face": {
+            "rgb_mae": 5.863,
+            "change_mae": 2.45
+          },
+          "rim": {
+            "rgb_mae": 8.649,
+            "change_mae": 3.799
+          }
+        },
+        "w10": {
+          "face": {
+            "rgb_mae": 6.476,
+            "change_mae": 8.695
+          },
+          "rim": {
+            "rgb_mae": 8.858,
+            "change_mae": 9.815
+          }
+        },
+        "w20": {
+          "face": {
+            "rgb_mae": 5.556,
+            "change_mae": 4.433
+          },
+          "rim": {
+            "rgb_mae": 10.131,
+            "change_mae": 10.867
+          }
+        },
+        "color": {
+          "face": {
+            "rgb_mae": 9.617,
+            "change_mae": 7.68
+          },
+          "rim": {
+            "rgb_mae": 10.684,
+            "change_mae": 6.944
+          }
+        }
+      },
+      "edited": {
+        "bend_mae_pt": 0.188,
+        "bend_max_pt": 1.126,
+        "layout_mae_pt": [
+          0.231,
+          0.177,
+          0.191,
+          0.153
+        ],
+        "outer_2pt": {
+          "mae_pt": 0.308,
+          "max_pt": 1.126,
+          "layout_mae_pt": [
+            0.292,
+            0.29,
+            0.326,
+            0.325
+          ]
+        },
+        "w16": {
+          "face": {
+            "rgb_mae": 5.85,
+            "change_mae": 2.426
+          },
+          "rim": {
+            "rgb_mae": 8.405,
+            "change_mae": 3.576
+          }
+        },
+        "w10": {
+          "face": {
+            "rgb_mae": 6.457,
+            "change_mae": 8.666
+          },
+          "rim": {
+            "rgb_mae": 8.528,
+            "change_mae": 9.325
+          }
+        },
+        "w20": {
+          "face": {
+            "rgb_mae": 5.548,
+            "change_mae": 4.417
+          },
+          "rim": {
+            "rgb_mae": 9.914,
+            "change_mae": 10.507
+          }
+        },
+        "color": {
+          "face": {
+            "rgb_mae": 9.607,
+            "change_mae": 7.665
+          },
+          "rim": {
+            "rgb_mae": 10.652,
+            "change_mae": 6.913
+          }
+        }
+      }
+    },
+    "photo": {
+      "default": {
+        "face": {
+          "rgb_mae": 5.708,
+          "change_mae": 7.826
+        },
+        "rim": {
+          "rgb_mae": 9.755,
+          "change_mae": 10.983
+        }
+      },
+      "edited": {
+        "face": {
+          "rgb_mae": 5.667,
+          "change_mae": 7.774
+        },
+        "rim": {
+          "rgb_mae": 9.516,
+          "change_mae": 10.444
+        }
+      }
+    },
+    "text": {
+      "default": {
+        "face": {
+          "rgb_mae": 2.944,
+          "change_mae": 3.992
+        },
+        "rim": {
+          "rgb_mae": 8.663,
+          "change_mae": 7.042
+        }
+      },
+      "edited": {
+        "face": {
+          "rgb_mae": 2.874,
+          "change_mae": 3.869
+        },
+        "rim": {
+          "rgb_mae": 8.151,
+          "change_mae": 5.87
+        }
+      }
+    }
+  }
+}

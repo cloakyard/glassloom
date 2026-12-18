@@ -1,0 +1,217 @@
+{
+  "dark" : true,
+  "events" : [
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "rest",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "closed-00-000000",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "open-00-000000",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "closed-01-202020",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "open-01-202020",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "closed-02-606060",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "open-02-606060",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "closed-03-a0a0a0",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "open-03-a0a0a0",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "closed-04-e0e0e0",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "open-04-e0e0e0",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "closed-05-ffffff",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "open-05-ffffff",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "closed-06-ff0000",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "open-06-ff0000",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "closed-07-00ff00",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "open-07-00ff00",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "closed-08-0000ff",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "open-08-0000ff",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "closed-09-252830",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "open-09-252830",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "closed-10-eee7d6",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "open-10-eee7d6",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "closed-11-a3617a",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "open-11-a3617a",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "closed-12-d59f36",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "open-12-d59f36",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "closed-13-4261c7",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "open-13-4261c7",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "closed-14-388fa3",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "open-14-388fa3",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "closed-15-000000",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "open-15-000000",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "finish",
+      "selection" : 0
+    }
+  ],
+  "increaseContrast" : false,
+  "key" : true,
+  "keyboardNavigation" : false,
+  "os" : "Version 26.7.3 (Build 25G342)",
+  "reduceMotion" : true,
+  "reduceTransparency" : true,
+  "scale" : 1,
+  "sweep" : "menu-tones"
+}

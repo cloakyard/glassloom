@@ -1,0 +1,14 @@
+--- a/crates/gpui/src/elements/div.rs
++++ b/crates/gpui/src/elements/div.rs
+@@ -3673,6 +3673,11 @@
+     pub(crate) fn write_a11y_info(&self, node: &mut accesskit::Node) {
+         if self.aria.disabled {
+             node.set_disabled();
++            // AccessKit derives AT-SPI Editable for spin buttons from
++            // read-only state independently of Enabled and Sensitive.
++            if self.aria.numeric_value.is_some() {
++                node.set_read_only();
++            }
+         }
+         if let Some(id) = &self.aria.author_id {
+             node.set_author_id(id.to_string());

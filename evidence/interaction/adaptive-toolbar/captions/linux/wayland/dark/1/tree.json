@@ -1,0 +1,859 @@
+[
+  {
+    "step": "start",
+    "early": [
+      {
+        "label": "Weitere Aktionen",
+        "role": "button",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      }
+    ],
+    "controls": [
+      {
+        "label": "Weitere Aktionen",
+        "role": "button",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "all",
+    "early": [
+      {
+        "label": "Weitere Aktionen",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Weitere Aktionen",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Zum vorherigen Ort zur\u00fcckkehren / Zum n\u00e4chsten Ort wechseln",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "An die Seitenleiste anheften / Adresse in die Zwischenablage kopieren / Diesen Ort mit anderen Personen teilen",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Neuen Ort hinzuf\u00fcgen",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      }
+    ],
+    "controls": [
+      {
+        "label": "Weitere Aktionen",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Weitere Aktionen",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Zum vorherigen Ort zur\u00fcckkehren / Zum n\u00e4chsten Ort wechseln",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "An die Seitenleiste anheften / Adresse in die Zwischenablage kopieren / Diesen Ort mit anderen Personen teilen",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Neuen Ort hinzuf\u00fcgen",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "tools",
+    "controls": [
+      {
+        "label": "Weitere Aktionen",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Weitere Aktionen",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Zum vorherigen Ort zur\u00fcckkehren / Zum n\u00e4chsten Ort wechseln",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "An die Seitenleiste anheften / Adresse in die Zwischenablage kopieren / Diesen Ort mit anderen Personen teilen",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Neuen Ort hinzuf\u00fcgen",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "An die Seitenleiste anheften / Adresse in die Zwischenablage kopieren / Diesen Ort mit anderen Personen teilen",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "An die Seitenleiste anheften",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Adresse in die Zwischenablage kopieren",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Diesen Ort mit anderen Personen teilen",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "pin",
+    "controls": [
+      {
+        "label": "Weitere Aktionen",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Weitere Aktionen",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Zum vorherigen Ort zur\u00fcckkehren / Zum n\u00e4chsten Ort wechseln",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "An die Seitenleiste anheften / Adresse in die Zwischenablage kopieren / Diesen Ort mit anderen Personen teilen",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Neuen Ort hinzuf\u00fcgen",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "An die Seitenleiste anheften / Adresse in die Zwischenablage kopieren / Diesen Ort mit anderen Personen teilen",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "An die Seitenleiste anheften",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Adresse in die Zwischenablage kopieren",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Diesen Ort mit anderen Personen teilen",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "share",
+    "controls": [
+      {
+        "label": "Weitere Aktionen",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Weitere Aktionen",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Zum vorherigen Ort zur\u00fcckkehren / Zum n\u00e4chsten Ort wechseln",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "An die Seitenleiste anheften / Adresse in die Zwischenablage kopieren / Diesen Ort mit anderen Personen teilen",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Neuen Ort hinzuf\u00fcgen",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "An die Seitenleiste anheften / Adresse in die Zwischenablage kopieren / Diesen Ort mit anderen Personen teilen",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "An die Seitenleiste anheften",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Adresse in die Zwischenablage kopieren",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Diesen Ort mit anderen Personen teilen",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      }
+    ]
+  },
+  {
+    "step": "english",
+    "controls": [
+      {
+        "label": "More",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "More",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Previous / Next",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin / Copy / Share",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin / Copy / Share",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Pin",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Copy",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Share",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      }
+    ]
+  },
+  {
+    "step": "german",
+    "controls": [
+      {
+        "label": "Weitere Aktionen",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Weitere Aktionen",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Zum vorherigen Ort zur\u00fcckkehren / Zum n\u00e4chsten Ort wechseln",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "An die Seitenleiste anheften / Adresse in die Zwischenablage kopieren / Diesen Ort mit anderen Personen teilen",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Neuen Ort hinzuf\u00fcgen",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "An die Seitenleiste anheften / Adresse in die Zwischenablage kopieren / Diesen Ort mit anderen Personen teilen",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "An die Seitenleiste anheften",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Adresse in die Zwischenablage kopieren",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Diesen Ort mit anderen Personen teilen",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      }
+    ]
+  },
+  {
+    "step": "back",
+    "controls": [
+      {
+        "label": "Weitere Aktionen",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Weitere Aktionen",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Zum vorherigen Ort zur\u00fcckkehren / Zum n\u00e4chsten Ort wechseln",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "An die Seitenleiste anheften / Adresse in die Zwischenablage kopieren / Diesen Ort mit anderen Personen teilen",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Neuen Ort hinzuf\u00fcgen",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "again",
+    "controls": [
+      {
+        "label": "Weitere Aktionen",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Weitere Aktionen",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Zum vorherigen Ort zur\u00fcckkehren / Zum n\u00e4chsten Ort wechseln",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "An die Seitenleiste anheften / Adresse in die Zwischenablage kopieren / Diesen Ort mit anderen Personen teilen",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Neuen Ort hinzuf\u00fcgen",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "An die Seitenleiste anheften / Adresse in die Zwischenablage kopieren / Diesen Ort mit anderen Personen teilen",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "An die Seitenleiste anheften",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Adresse in die Zwischenablage kopieren",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Diesen Ort mit anderen Personen teilen",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "last",
+    "controls": [
+      {
+        "label": "Weitere Aktionen",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Weitere Aktionen",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Zum vorherigen Ort zur\u00fcckkehren / Zum n\u00e4chsten Ort wechseln",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "An die Seitenleiste anheften / Adresse in die Zwischenablage kopieren / Diesen Ort mit anderen Personen teilen",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Neuen Ort hinzuf\u00fcgen",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "An die Seitenleiste anheften / Adresse in die Zwischenablage kopieren / Diesen Ort mit anderen Personen teilen",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "An die Seitenleiste anheften",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Adresse in die Zwischenablage kopieren",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "Diesen Ort mit anderen Personen teilen",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      }
+    ]
+  },
+  {
+    "step": "invoke",
+    "controls": [
+      {
+        "label": "Weitere Aktionen",
+        "role": "button",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "reopen",
+    "controls": [
+      {
+        "label": "Weitere Aktionen",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Weitere Aktionen",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Zum vorherigen Ort zur\u00fcckkehren / Zum n\u00e4chsten Ort wechseln",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "An die Seitenleiste anheften / Adresse in die Zwischenablage kopieren / Diesen Ort mit anderen Personen teilen",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Neuen Ort hinzuf\u00fcgen",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "previous",
+    "controls": [
+      {
+        "label": "Weitere Aktionen",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Weitere Aktionen",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Zum vorherigen Ort zur\u00fcckkehren / Zum n\u00e4chsten Ort wechseln",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "An die Seitenleiste anheften / Adresse in die Zwischenablage kopieren / Diesen Ort mit anderen Personen teilen",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Neuen Ort hinzuf\u00fcgen",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Zum vorherigen Ort zur\u00fcckkehren / Zum n\u00e4chsten Ort wechseln",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Zum vorherigen Ort zur\u00fcckkehren",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Zum n\u00e4chsten Ort wechseln",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "next",
+    "controls": [
+      {
+        "label": "Weitere Aktionen",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Weitere Aktionen",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Zum vorherigen Ort zur\u00fcckkehren / Zum n\u00e4chsten Ort wechseln",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "An die Seitenleiste anheften / Adresse in die Zwischenablage kopieren / Diesen Ort mit anderen Personen teilen",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Neuen Ort hinzuf\u00fcgen",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Zum vorherigen Ort zur\u00fcckkehren / Zum n\u00e4chsten Ort wechseln",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Zum vorherigen Ort zur\u00fcckkehren",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Zum n\u00e4chsten Ort wechseln",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      }
+    ]
+  },
+  {
+    "step": "second",
+    "controls": [
+      {
+        "label": "Weitere Aktionen",
+        "role": "button",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "cancel-menu",
+    "controls": [
+      {
+        "label": "Weitere Aktionen",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Weitere Aktionen",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Zum vorherigen Ort zur\u00fcckkehren / Zum n\u00e4chsten Ort wechseln",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "An die Seitenleiste anheften / Adresse in die Zwischenablage kopieren / Diesen Ort mit anderen Personen teilen",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Neuen Ort hinzuf\u00fcgen",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "dismiss",
+    "controls": [
+      {
+        "label": "Weitere Aktionen",
+        "role": "button",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  }
+]

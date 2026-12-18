@@ -51,16 +51,41 @@ def access(folder):
                 dismissal_and_refocus=True)
 
 
+def search_focus(name, report, frame):
+    """Match UI Automation focus and selection to the already measured popup."""
+    controls = report["controls"]
+    edit, = [n for n in controls if n["role"] == "Edit" and n["name"] == "Find places"]
+    assert edit["value"] == SEARCH["STATES"][name], name
+
+    scopes = [n for n in controls if n["role"] == "RadioButton"]
+    items = [n for n in controls if n["role"] == "ListItem"]
+    opened = name not in SEARCH["CLOSED"]
+    assert [n["name"] for n in scopes] == (["All", "Water"] if opened else []), name
+    assert [i for i, n in enumerate(scopes) if n["selected"]] == ([frame["painted_scope"]] if opened else []), name
+    _, matches, _ = SEARCH["expected"](name, False)
+    labels = [SEARCH["PLACES"][i] for i in matches[:frame["visible_suggestions"]]]
+    assert [n["name"] for n in items] == labels, name
+    highlight = SEARCH["HIGHLIGHT"].get(name)
+    assert [i for i, n in enumerate(items) if n["selected"]] == ([] if highlight is None else [highlight]), name
+
+    focused = report["focused"]
+    if not opened:
+        assert (focused["role"], focused["name"]) == ("Window", "Glass search"), name
+    elif highlight is not None:
+        assert focused == items[highlight], name
+    elif name == "water":
+        assert focused == scopes[frame["painted_scope"]], name
+    else:
+        assert focused == edit, name
+
+
 def search(folder, theme):
     ref = ROOT / "search" / theme / "swiftui"
     native = SEARCH["inspect"](ref, 2, theme)
     trial = SEARCH["inspect"](folder, 1, theme)
     rows = client(folder, "Glass search", [600, 448], SEARCH["STATES"])
     for name, row in zip(SEARCH["STATES"], rows, strict=True):
-        report = row["automation"]
-        edit, = [n for n in report["controls"] if n["role"] == "Edit" and n["name"] == "Find places"]
-        assert edit["value"] == SEARCH["STATES"][name], name
-        assert ((report["focused"] or {}).get("name") == edit["name"]) == (name not in SEARCH["CLOSED"]), name
+        search_focus(name, row["automation"], trial["frames"][name])
     return dict(score=SEARCH["compare"](native, trial), **trial, access=access(folder / "access"))
 
 

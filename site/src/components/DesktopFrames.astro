@@ -1,0 +1,75 @@
+---
+interface Props {
+  study: "palette" | "scroll-bars" | "collections" | "adaptive" | "splits" | "paths";
+  theme: "light" | "dark";
+  captures: Record<string, string>;
+  frames: { key: string; description: string }[];
+}
+const { study, theme, captures, frames } = Astro.props;
+// Crop only the chrome. Keep the same logical coordinates at both scales.
+const [width, height, top, visible] = {
+  palette: [760, 540, 0, 540],
+  "scroll-bars": [720, 400, 0, 400],
+  collections: [520, 352, 28, 296],
+  adaptive: [584, 364, 30, 322],
+  splits: [448, 352, 28, 320],
+  paths: [560, 360, 30, 318],
+}[study];
+type System = readonly [id: string, label: string, scale: number, folder: string, titleBar?: number];
+const systems: readonly System[] = study === "palette" || study === "scroll-bars" ? [
+  ["swiftui", "SwiftUI", 1, "swiftui/" + theme],
+  ["windows", "Windows", 1, "windows/" + theme],
+  ["gpui", "Mac", 1, "mac/" + theme, 32],
+  ["wayland-2", "Wayland", 2, "linux/wayland/" + theme + "/2"],
+  ...(theme === "light" ? [["x11-1", "X11", 1, "linux/x11/1"] as System] : []),
+] : [
+  ["swiftui", "SwiftUI", 2, theme + "/swiftui"],
+  ["windows", "Windows", 1, "windows/" + theme],
+  ["gpui", "Mac", 2, theme + "/gpui"],
+  ["wayland-2", "Wayland", 2, "linux/" + theme + "/wayland-2"],
+  ["x11-1", "X11", 1, "linux/" + theme + "/x11-1"],
+] as const;
+---
+<div class="desktop-frames">
+  <fieldset class="picker">
+    <legend>Compare SwiftUI with</legend>
+    <div class="air-segments">
+      {[...systems.slice(1), ["all", "All"]].map(([id, label]) =>
+        <label class="air-segment">
+          <input type="radio" name={study + "-system-" + theme} value={id} checked={id === "windows"} />
+          <span>{label}</span>
+        </label>)}
+    </div>
+  </fieldset>
+  <div class="platforms">
+    {systems.map(([id, label, scale, folder, titleBar = 0]) =>
+      <div data-platform={id}>
+        <span>{label} · {scale}×</span>
+        <div class="window-crop" style={"aspect-ratio:" + width + "/" + visible}>
+          {frames.map(({key, description}) => {
+            const path = "../../../evidence/interaction/" + study + "/" + folder + "/" + key + ".png";
+            if (!captures[path]) throw new Error("Missing desktop capture " + path);
+            return <img data-frame={key} src={captures[path]} width={width * scale}
+              height={(height + (titleBar || Number(id === "gpui"))) * scale}
+              style={"margin-block-start:" + (-100 * (top + titleBar) / width) + "%"}
+              alt={label + " in " + theme + " mode. " + description} loading="lazy" />;
+          })}
+        </div>
+      </div>)}
+  </div>
+</div>
+<style>
+  .air-segments { flex-wrap: wrap; }
+  .platforms {
+    display: grid;
+    gap: var(--air-space-16);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  }
+  .platforms span { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); }
+  .window-crop { overflow: hidden; border-radius: var(--air-radius-control); }
+  .window-crop img { display: block; width: 100%; height: auto; }
+  .desktop-frames:not(:has([value="all"]:checked)):not(:has([value="windows"]:checked)) [data-platform="windows"],
+  .desktop-frames:not(:has([value="all"]:checked)):not(:has([value="gpui"]:checked)) [data-platform="gpui"],
+  .desktop-frames:not(:has([value="all"]:checked)):not(:has([value="wayland-2"]:checked)) [data-platform="wayland-2"],
+  .desktop-frames:not(:has([value="all"]:checked)):not(:has([value="x11-1"]:checked)) [data-platform="x11-1"] { display: none; }
+</style>

@@ -1,0 +1,439 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "start",
+      "window": 393708,
+      "title": "Postcard",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "panel-image",
+      "window": 393708,
+      "title": "Postcard",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "panel-cancel",
+      "window": 393708,
+      "title": "Postcard",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "panel-copy",
+      "window": 393708,
+      "title": "Postcard",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "panel-choose",
+      "window": 393708,
+      "title": "Postcard",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "panel-wrap",
+      "window": 393708,
+      "title": "Postcard",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "panel-reverse",
+      "window": 393708,
+      "title": "Postcard",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "declined",
+      "window": 393708,
+      "title": "Postcard",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "panel-again",
+      "window": 393708,
+      "title": "Postcard",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "escaped",
+      "window": 393708,
+      "title": "Postcard",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "icon",
+      "window": 393708,
+      "title": "Postcard",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "panel-icon",
+      "window": 393708,
+      "title": "Postcard",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "failed",
+      "window": 393708,
+      "title": "Postcard",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "panel-retry",
+      "window": 393708,
+      "title": "Postcard",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "outside",
+      "window": 393708,
+      "title": "Postcard",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "text",
+      "window": 393708,
+      "title": "Postcard",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "panel-text",
+      "window": 393708,
+      "title": "Postcard",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "panel-text-cancel",
+      "window": 393708,
+      "title": "Postcard",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "panel-text-copy",
+      "window": 393708,
+      "title": "Postcard",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "copied",
+      "window": 393708,
+      "title": "Postcard",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "link",
+      "window": 393708,
+      "title": "Postcard",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "panel-url",
+      "window": 393708,
+      "title": "Postcard",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "cancelled",
+      "window": 393708,
+      "title": "Postcard",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "panel-link",
+      "window": 393708,
+      "title": "Postcard",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "panel-link-last",
+      "window": 393708,
+      "title": "Postcard",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "panel-link-copy",
+      "window": 393708,
+      "title": "Postcard",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "urlcopy",
+      "window": 393708,
+      "title": "Postcard",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "panel-final",
+      "window": 393708,
+      "title": "Postcard",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "accepted",
+      "window": 393708,
+      "title": "Postcard",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    }
+  ]
+}

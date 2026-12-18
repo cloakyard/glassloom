@@ -1,0 +1,135 @@
+---
+import report from "../../../evidence/performance/metal/results.json";
+
+const {landing = false} = Astro.props;
+type Trace = { scale: number, drawables: {x: number, gpu_ms: number}[] };
+const traces = import.meta.glob<Trace>("../../../evidence/performance/metal/*-{independent,shared}-*.json",
+  { eager: true, import: "default" });
+
+function samples(run: typeof report.runs[number]) {
+  const name = [run.width, run.controls, run.mode, run.target_hz].join("-");
+  const trace = traces["../../../evidence/performance/metal/" + name + ".json"];
+  // Match scripts/frame_study.py. An update can have multiple submissions.
+  const points = trace.drawables.map(d => [-d.x / trace.scale - report.warmup_updates, d.gpu_ms])
+    .filter(([update]) => update > 0);
+  const times = points.map(([, ms]) => ms).sort((a, b) => a - b);
+  const p95 = times[Math.ceil(times.length * .95) - 1];
+  if (points.length !== run.submissions || Math.abs(p95 - run.gpu_p95_ms) > .000501) {
+    throw Error("Trace disagrees with the Metal report for " + name);
+  }
+  return points;
+}
+
+const choices = [
+  {name: "controls", label: "Buttons", options: [[8, "8"], [24, "24"]]},
+  {name: "width", label: "Resolution", options: [[1920, "1080p"], [3840, "4K"]]},
+  {name: "target_hz", label: "Requested rate", options: [[60, "60 Hz"], [120, "120 Hz"]]},
+] as const;
+const comparisons = report.runs.filter(r => r.mode === "shared").map(shared => {
+  const individual = report.runs.find(other => other.mode === "independent"
+    && choices.every(({name}) => other[name] === shared[name]));
+  if (!individual) throw Error("Missing individual Metal trace");
+  const series = [individual, shared].map(samples);
+  const ceiling = Math.ceil(Math.max(...series.flat().map(([, ms]) => ms)));
+  const lines = series.map(points => points.map(([update, ms]) =>
+    ((update - 1) * 480 / (shared.updates - 1)).toFixed(1) + "," + (120 - ms * 120 / ceiling).toFixed(1)).join(" "));
+  return {
+    lines, ceiling,
+    key: choices.map(({name}) => shared[name]).join("-"),
+    individual, shared,
+    reduction: Math.round(100 * (1 - shared.gpu_p95_ms / individual.gpu_p95_ms)),
+  };
+});
+const initial = choices.map(({options}) => options[1][0]).join("-");
+---
+<section id="performance" class:list={[{chapter: landing, article: !landing}]} tabindex="-1" aria-labelledby="performance-title">
+  <div class="method">
+    <h2 id="performance-title">What does a glass toolbar cost?</h2>
+    <p>A photo moves underneath glass buttons. Each button can sample the photo on its own, or eight neighbors can share a surface with <code>GlassToolbarGroup</code>. Sharing also blends their edges.</p>
+    <form hidden aria-label="Compare recorded Metal runs">
+      {choices.map(({name, label, options}) => (
+        <fieldset class="picker">
+          <legend>{label}</legend>
+          <div class="air-segments">
+            {options.map(([value, title], i) => (
+              <label class="air-segment"><input type="radio" name={name} value={value} checked={i === 1}/><span>{title}</span></label>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+    </form>
+    <p class="note">Recorded on an {report.conditions.gpu} after {report.warmup_updates} warm-up updates. Each layout ran once. The 4K window extended past the display edges, with all controls visible.</p>
+    <a class="text-link" href="https://github.com/cloakyard/glassloom/blob/dev/docs/research.md#metal-frame-times">Inspect all 32 Metal runs</a>
+  </div>
+  <div aria-live="polite" aria-atomic="true">
+    {comparisons.map(({key, individual, shared, reduction, lines, ceiling}) => (
+      <div class="comparison" hidden={key !== initial} data-run={key}>
+        <strong>{reduction}% less GPU time at p95</strong>
+        <p>{shared.controls} buttons · {shared.width} × {shared.height} · {shared.target_hz} Hz requested</p>
+        <div class="plot" aria-hidden="true">
+          <span>{ceiling} ms</span><span>0</span>
+          <svg viewBox="0 0 480 120" preserveAspectRatio="none">
+            {lines.map(points => <polyline points={points} vector-effect="non-scaling-stroke" />)}
+          </svg>
+        </div>
+        <div class="axis" aria-hidden="true"><span>Update 1</span><span>{shared.updates}</span></div>
+        {[individual, shared].map(run => (
+          <div class="result">
+            <div class="reading">
+              <b>{run.mode === "independent" ? "Individual surfaces" : run.controls === 8 ? "One shared row" : "Three shared rows"}</b>
+              <b>{run.gpu_p95_ms.toFixed(2)} ms</b>
+            </div>
+            <span>{run.latency_p95_ms.toFixed(2)} ms to screen at p95 · {run.delivered_hz.toFixed(1)} updates/s</span>
+          </div>
+        ))}
+        <p class="note">At p95, 95% of GPU submissions finished within the time shown for each layout. Time to screen also includes scheduling and presentation.</p>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("#performance form")!;
+  function selectRun() {
+    const key = Array.from(new FormData(form).values()).join("-");
+    for (const panel of document.querySelectorAll<HTMLElement>("#performance [data-run]")) {
+      panel.hidden = panel.dataset.run !== key;
+    }
+  }
+  form.addEventListener("change", selectRun);
+  window.addEventListener("pageshow", selectRun);
+  selectRun();
+  form.hidden = false;
+</script>
+
+<style>
+  section { overflow-wrap: anywhere; }
+  .article { max-width: 65ch; margin-block: var(--air-space-48); }
+  form:not([hidden]), .reading { display: flex; flex-wrap: wrap; gap: var(--air-space-16); justify-content: space-between; }
+  form { margin-top: var(--air-space-24); }
+  fieldset { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
+  legend { padding: 0; }
+  .picker .air-segment { min-block-size: 44px; min-inline-size: 44px; white-space: nowrap; }
+  .comparison { background: var(--air-surface-soft); padding: var(--air-space-24); margin-block: var(--air-space-16); border-radius: var(--air-radius-panel); font-variant-numeric: tabular-nums; }
+  .chapter .comparison { margin: 0; }
+  .comparison strong { font-size: 1.5rem; line-height: 1.2; letter-spacing: -.02em; }
+  .comparison p { margin: var(--air-space-8) 0 0; }
+  .method .note, .comparison .note { margin-block-start: var(--air-space-24); font-size: var(--air-text-body); color: var(--air-ink-secondary); }
+  .comparison p, .result span { color: var(--air-ink-secondary); font-size: var(--air-text-body); }
+  .result { margin-top: var(--air-space-24); }
+  .plot, .axis { font-size: var(--air-text-label); color: var(--air-ink-secondary); }
+  .plot { position: relative; margin-block: var(--air-space-24) var(--air-space-8); }
+  .plot span { position: absolute; inset-inline-start: 0; top: 0; transform: translateY(-50%); }
+  .plot span + span { top: 100%; }
+  .plot svg { display: block; width: calc(100% - 4em); margin-inline-start: 4em; height: 7.5rem; border-block: 1px solid var(--air-line); }
+  polyline { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 5 3; }
+  polyline + polyline { stroke: var(--air-accent); stroke-dasharray: none; }
+  .axis { display: flex; justify-content: space-between; margin-inline-start: 4em; }
+  .reading { gap: 4px; }
+  .reading b:first-child::before { content: ""; display: inline-block; width: 1.25em; border-top: 2px dashed var(--air-ink-secondary); vertical-align: middle; margin-inline-end: .5em; }
+  .result + .result .reading b:first-child::before { border-top: 2px solid var(--air-accent); }
+  @container (max-width: 26rem) {
+    .comparison { padding: var(--air-space-16); }
+    .axis { margin-inline-start: 0; }
+  }
+</style>

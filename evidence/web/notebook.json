@@ -1,0 +1,250 @@
+{
+  "chromium": {
+    "version": "160.0.8195.19",
+    "light": {
+      "live": true,
+      "states": 46,
+      "preview": {
+        "start": 132,
+        "hidden": 132,
+        "inspect": 132,
+        "bare": 80,
+        "custom": 172,
+        "done": 132
+      },
+      "focus": {
+        "pinned": "Title",
+        "inspect": "Glass strength",
+        "close": "Title",
+        "removed": "Title",
+        "cut": "Title",
+        "undo": "Title",
+        "paste": "Location",
+        "restore-text": "Location"
+      },
+      "available": {
+        "native-draft": 11,
+        "native-disabled": 10,
+        "native-pin": 10,
+        "native-archive": 11,
+        "native-sidebar": 11,
+        "native-show": 11,
+        "native-inspector": 11,
+        "native-close": 8,
+        "native-toolbar": 13,
+        "native-tools": 12,
+        "native-all": 13,
+        "native-cut": 13,
+        "native-undo": 10,
+        "native-redo": 14,
+        "native-paste": 10
+      }
+    },
+    "touch": {
+      "stacked": true,
+      "typeahead": true,
+      "restored": "Title"
+    },
+    "dark": {
+      "live": false,
+      "states": 46,
+      "preview": {
+        "start": 132,
+        "hidden": 132,
+        "inspect": 132,
+        "bare": 80,
+        "custom": 172,
+        "done": 132
+      },
+      "focus": {
+        "pinned": "Title",
+        "inspect": "Glass strength",
+        "close": "Title",
+        "removed": "Title",
+        "cut": "Title",
+        "undo": "Title",
+        "paste": "Location",
+        "restore-text": "Location"
+      },
+      "available": {
+        "native-draft": 11,
+        "native-disabled": 10,
+        "native-pin": 10,
+        "native-archive": 11,
+        "native-sidebar": 11,
+        "native-show": 11,
+        "native-inspector": 11,
+        "native-close": 8,
+        "native-toolbar": 13,
+        "native-tools": 12,
+        "native-all": 13,
+        "native-cut": 13,
+        "native-undo": 10,
+        "native-redo": 14,
+        "native-paste": 10
+      }
+    }
+  },
+  "firefox": {
+    "version": "162.0",
+    "light": {
+      "live": false,
+      "states": 46,
+      "preview": {
+        "start": 132,
+        "hidden": 132,
+        "inspect": 132,
+        "bare": 80,
+        "custom": 172,
+        "done": 132
+      },
+      "focus": {
+        "pinned": "Title",
+        "inspect": "Glass strength",
+        "close": "Title",
+        "removed": "Title",
+        "cut": "Title",
+        "undo": "Title",
+        "paste": "Location",
+        "restore-text": "Location"
+      },
+      "available": {
+        "native-draft": 11,
+        "native-disabled": 10,
+        "native-pin": 10,
+        "native-archive": 11,
+        "native-sidebar": 11,
+        "native-show": 11,
+        "native-inspector": 11,
+        "native-close": 8,
+        "native-toolbar": 13,
+        "native-tools": 12,
+        "native-all": 13,
+        "native-cut": 13,
+        "native-undo": 10,
+        "native-redo": 14,
+        "native-paste": 10
+      }
+    },
+    "dark": {
+      "live": false,
+      "states": 46,
+      "preview": {
+        "start": 132,
+        "hidden": 132,
+        "inspect": 132,
+        "bare": 80,
+        "custom": 172,
+        "done": 132
+      },
+      "focus": {
+        "pinned": "Title",
+        "inspect": "Glass strength",
+        "close": "Title",
+        "removed": "Title",
+        "cut": "Title",
+        "undo": "Title",
+        "paste": "Location",
+        "restore-text": "Location"
+      },
+      "available": {
+        "native-draft": 11,
+        "native-disabled": 10,
+        "native-pin": 10,
+        "native-archive": 11,
+        "native-sidebar": 11,
+        "native-show": 11,
+        "native-inspector": 11,
+        "native-close": 8,
+        "native-toolbar": 13,
+        "native-tools": 12,
+        "native-all": 13,
+        "native-cut": 13,
+        "native-undo": 10,
+        "native-redo": 14,
+        "native-paste": 10
+      }
+    }
+  },
+  "webkit": {
+    "version": "27.2",
+    "light": {
+      "live": false,
+      "states": 46,
+      "preview": {
+        "start": 132,
+        "hidden": 132,
+        "inspect": 132,
+        "bare": 80,
+        "custom": 172,
+        "done": 132
+      },
+      "focus": {
+        "pinned": "Title",
+        "inspect": "Glass strength",
+        "close": "Title",
+        "removed": "Title",
+        "cut": "Title",
+        "undo": "Title",
+        "paste": "Location",
+        "restore-text": "Location"
+      },
+      "available": {
+        "native-draft": 11,
+        "native-disabled": 10,
+        "native-pin": 10,
+        "native-archive": 11,
+        "native-sidebar": 11,
+        "native-show": 11,
+        "native-inspector": 11,
+        "native-close": 8,
+        "native-toolbar": 13,
+        "native-tools": 12,
+        "native-all": 13,
+        "native-cut": 13,
+        "native-undo": 10,
+        "native-redo": 14,
+        "native-paste": 10
+      }
+    },
+    "dark": {
+      "live": false,
+      "states": 46,
+      "preview": {
+        "start": 132,
+        "hidden": 132,
+        "inspect": 132,
+        "bare": 80,
+        "custom": 172,
+        "done": 132
+      },
+      "focus": {
+        "pinned": "Title",
+        "inspect": "Glass strength",
+        "close": "Title",
+        "removed": "Title",
+        "cut": "Title",
+        "undo": "Title",
+        "paste": "Location",
+        "restore-text": "Location"
+      },
+      "available": {
+        "native-draft": 11,
+        "native-disabled": 10,
+        "native-pin": 10,
+        "native-archive": 11,
+        "native-sidebar": 11,
+        "native-show": 11,
+        "native-inspector": 11,
+        "native-close": 8,
+        "native-toolbar": 13,
+        "native-tools": 12,
+        "native-all": 13,
+        "native-cut": 13,
+        "native-undo": 10,
+        "native-redo": 14,
+        "native-paste": 10
+      }
+    }
+  }
+}

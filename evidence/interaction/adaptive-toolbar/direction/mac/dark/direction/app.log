@@ -1,0 +1,62 @@
+frame start
+frame tab
+frame tab-again
+frame backtab
+frame forward
+resize f8 536
+frame tight
+resize f5 360
+frame collapsed
+frame all
+frame tools
+frame pin
+frame share
+frame back
+frame reenter
+frame selected
+resize f1 360
+frame ltr
+resize f1 360
+frame rtl
+action 360 Share
+frame invoke
+frame again
+frame first
+frame second
+action 360 Next
+frame next
+frame show
+frame organize
+frame enter-group
+frame choose-share
+resize f7 640
+frame promoted
+action 640 Share
+frame chosen-action
+resize f6 520
+frame partial
+frame more
+frame add
+action 520 Add
+frame created
+resize f7 640
+frame wide
+action 640 Previous
+frame press-previous
+action 640 Next
+frame press-next
+action 640 Pin
+frame press-pin
+frame press-copy
+action 640 Share
+frame press-share
+action 640 Add
+frame press-add
+resize f5 360
+frame narrow
+frame press-more
+frame pointer-tools
+frame pointer-pin
+frame pointer-share
+action 360 Share
+frame pointer-invoke

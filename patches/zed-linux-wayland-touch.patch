@@ -1,0 +1,207 @@
+--- a/crates/gpui_linux/src/linux/wayland/client.rs
++++ b/crates/gpui_linux/src/linux/wayland/client.rs
+@@ -37,7 +37,7 @@
+     Connection, Dispatch, Proxy, QueueHandle, delegate_noop,
+     protocol::{
+         wl_buffer, wl_compositor, wl_keyboard, wl_pointer, wl_registry, wl_seat, wl_shm,
+-        wl_shm_pool, wl_surface,
++        wl_shm_pool, wl_surface, wl_touch,
+     },
+ };
+ use wayland_protocols::ext::background_effect::v1::client::{
+@@ -361,6 +361,9 @@
+ }
+
+ pub(crate) struct WaylandClientState {
++    seat_name: Option<u32>,
++    wl_touch: Option<wl_touch::WlTouch>,
++    contacts: glass_touch::Contacts<ObjectId>,
+     serial_tracker: SerialTracker,
+     globals: Globals,
+     pub gpu_context: GpuContext,
+@@ -1002,7 +1005,7 @@
+             .context("failed to initialize Wayland registry")?;
+         let qh = event_queue.handle();
+
+-        let mut seat: Option<wl_seat::WlSeat> = None;
++        let mut seat = None;
+         #[allow(clippy::mutable_key_type)]
+         let mut in_progress_outputs = FxHashMap::default();
+         #[allow(clippy::mutable_key_type)]
+@@ -1012,12 +1015,13 @@
+             for global in list {
+                 match &global.interface[..] {
+                     "wl_seat" => {
+-                        seat = Some(globals.registry().bind::<wl_seat::WlSeat, _, _>(
++                        let bound = globals.registry().bind::<wl_seat::WlSeat, _, _>(
+                             global.name,
+                             wl_seat_version(global.version)?,
+                             &qh,
+                             (),
+-                        ));
++                        );
++                        seat = Some((global.name, bound));
+                     }
+                     "wl_output" => {
+                         let output = globals.registry().bind::<wl_output::WlOutput, _, _>(
+@@ -1041,7 +1045,7 @@
+
+         let (frame_ping, frame_ping_source) =
+             calloop::ping::make_ping().context("failed to create Wayland frame ping")?;
+-        let seat = seat.context("Wayland compositor does not provide wl_seat")?;
++        let (seat_name, seat) = seat.context("Wayland compositor does not provide wl_seat")?;
+         let foreground_executor = common.borrow().foreground_executor.clone();
+         let portal = XDPEventSource::new(&mut common.borrow_mut());
+         let globals = Globals::new(
+@@ -1071,6 +1075,9 @@
+             gpu_context,
+             compositor_gpu,
+             wl_seat: seat,
++            seat_name: Some(seat_name),
++            wl_touch: None,
++            contacts: glass_touch::Contacts::new(),
+             wl_pointer: None,
+             wl_keyboard: None,
+             pinch_gesture: None,
+@@ -1655,8 +1662,12 @@
+                     if let Some(wl_keyboard) = state.wl_keyboard.take() {
+                         wl_keyboard.release();
+                     }
++                    let cancelled = state.release_touch();
+                     state.wl_seat.release();
+                     state.wl_seat = registry.bind::<wl_seat::WlSeat, _, _>(name, version, qh, ());
++                    state.seat_name = Some(name);
++                    drop(state);
++                    deliver_touch(cancelled);
+                 }
+                 "wl_output" => {
+                     let Ok(version) = wl_output_version(version) else {
+@@ -1674,6 +1685,13 @@
+                 _ => {}
+             },
+             wl_registry::Event::GlobalRemove { name } => {
++                if state.seat_name == Some(name) {
++                    state.seat_name = None;
++                    let cancelled = state.release_touch();
++                    drop(state);
++                    deliver_touch(cancelled);
++                    return;
++                }
+                 let Some(id) = state.output_globals.remove(&name) else {
+                     return;
+                 };
+@@ -1996,6 +2014,9 @@
+         {
+             let client = state.get_client();
+             let mut state = client.borrow_mut();
++            if state.seat_name.is_none() || seat != &state.wl_seat {
++                return;
++            }
+             if capabilities.contains(wl_seat::Capability::Keyboard) {
+                 let keyboard = seat.get_keyboard(qh, ());
+
+@@ -2042,7 +2063,81 @@
+
+                 state.wl_pointer = Some(pointer);
+             }
+-        }
++            if capabilities.contains(wl_seat::Capability::Touch) {
++                if state.wl_touch.is_none() {
++                    state.wl_touch = Some(seat.get_touch(qh, ()));
++                }
++            } else {
++                let cancelled = state.release_touch();
++                drop(state);
++                deliver_touch(cancelled);
++            }
++        }
++    }
++}
++
++#[path = "glass_touch.rs"]
++mod glass_touch;
++
++type TouchDelivery = (WaylandWindowStatePtr, gpui::TouchEvent);
++
++impl WaylandClientState {
++    fn touch_target(&self, contact: Option<(ObjectId, gpui::TouchEvent)>) -> Option<TouchDelivery> {
++        let (surface, event) = contact?;
++        Some((self.windows.get(&surface)?.clone(), event))
++    }
++
++    fn release_touch(&mut self) -> Option<TouchDelivery> {
++        self.wl_touch.take()?.release();
++        let cancelled = self.contacts.cancel();
++        self.touch_target(cancelled)
++    }
++}
++
++// Input handlers may close the target window or borrow the client again.
++fn deliver_touch(delivery: Option<TouchDelivery>) {
++    if let Some((window, event)) = delivery {
++        window.handle_input(PlatformInput::Touch(event));
++    }
++}
++
++impl Dispatch<wl_touch::WlTouch, ()> for WaylandClientStatePtr {
++    fn event(
++        this: &mut Self,
++        touch: &wl_touch::WlTouch,
++        event: wl_touch::Event,
++        _: &(),
++        _: &Connection,
++        _: &QueueHandle<Self>,
++    ) {
++        let client = this.get_client();
++        let mut state = client.borrow_mut();
++        if state.wl_touch.as_ref() != Some(touch) {
++            return;
++        }
++        // The compositor already supplies logical surface coordinates.
++        let contact = match event {
++            wl_touch::Event::Down { serial, surface, id, x, y, .. } => {
++                let started = state.contacts.down(id, surface.id(), x, y);
++                if let Some((_, event)) = &started
++                    && event.phase == TouchPhase::Started
++                {
++                    state.serial_tracker.update_with_focused_surface(
++                        SerialKind::TouchPress,
++                        serial,
++                        Some(surface),
++                    );
++                }
++                started
++            }
++            wl_touch::Event::Motion { id, x, y, .. } => state.contacts.motion(id, x, y),
++            wl_touch::Event::Up { id, .. } => state.contacts.up(id),
++            wl_touch::Event::Cancel => state.contacts.cancel(),
++            _ => return,
++        };
++        let delivery = state.touch_target(contact);
++        drop(state);
++        deliver_touch(delivery);
+     }
+ }
+
+--- a/crates/gpui_linux/src/linux/wayland/serial.rs
++++ b/crates/gpui_linux/src/linux/wayland/serial.rs
+@@ -7,6 +7,7 @@
+     InputMethod,
+     MouseEnter,
+     MousePress,
++    TouchPress,
+     KeyPress,
+ }
+
+@@ -70,7 +71,10 @@
+     ) {
+         let serial = Serial(value);
+
+-        if matches!(&kind, SerialKind::KeyPress | SerialKind::MousePress) {
++        if matches!(
++            &kind,
++            SerialKind::KeyPress | SerialKind::MousePress | SerialKind::TouchPress
++        ) {
+             self.latest_press = Some(Press {
+                 serial,
+                 focused_surface,

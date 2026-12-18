@@ -4,6 +4,6 @@ import Reading from "../layouts/Reading.astro";
 import {Content, getHeadings} from "../../../docs/roadmap.md";
 const headings = getHeadings().filter(h => h.depth === 2);
 ---
-<Reading title="Roadmap" lead="Follow the work toward consistent glass on macOS, Linux and Windows, and the evidence required at each phase." headings={headings}>
+<Reading title="Roadmap" lead="Follow the work toward consistent glass on macOS, Linux, Windows and the Web, and the evidence required at each phase." headings={headings}>
   <ReadingSections><Content /></ReadingSections>
 </Reading>

@@ -1,8 +1,15 @@
 #!/bin/sh
-# Usage: scripts/compare-native [--activation|--app-switch|--contrast standard|increased] [already-built-probe]
+# Usage: scripts/compare-native [--calibration FILE] [--activation|--app-switch|--contrast standard|increased] [already-built-probe]
 set -eu
 cd "$(dirname "$0")/.."
 mode=--capture
+unset GLASSLOOM_PROBE_PROFILE
+if [ "${1:-}" = --calibration ]; then
+    GLASSLOOM_PROBE_PROFILE=$(cat < "${2:?expected a calibration file}")
+    test -n "$GLASSLOOM_PROBE_PROFILE" || { echo "Empty calibration" >&2; exit 2; }
+    export GLASSLOOM_PROBE_PROFILE
+    shift 2
+fi
 if [ "${1:-}" = --activation ]; then
     mode=--capture-activation
     shift
@@ -18,7 +25,7 @@ elif [ "${1:-}" = --contrast ]; then
     shift 2
 fi
 if [ "$#" -gt 1 ]; then
-    echo "Usage: scripts/compare-native [--activation|--app-switch|--contrast standard|increased] [already-built-probe]" >&2
+    echo "Usage: scripts/compare-native [--calibration FILE] [--activation|--app-switch|--contrast standard|increased] [already-built-probe]" >&2
     exit 2
 fi
 if [ "$#" -eq 0 ]; then
@@ -30,6 +37,9 @@ else
 fi
 mkdir -p target
 run=$(mktemp -d "$PWD/target/native-comparison.XXXXXX")
+if [ -n "${GLASSLOOM_PROBE_PROFILE:-}" ]; then
+    printf '%s\n' "$GLASSLOOM_PROBE_PROFILE" > "$run/profile.calibration"
+fi
 if [ "$mode" = --contrast ]; then
     for theme in light dark; do
         GLASSLOOM_CAPTURE_CONTRAST=$contrast GLASSLOOM_REFERENCE_APPEARANCE=$theme "$binary" --capture "$run/$theme"

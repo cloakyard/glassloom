@@ -1,0 +1,190 @@
+name: Windows layout and range controls
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev]
+    paths:
+      - 'crates/glassloom/examples/support/pane_file.rs'
+      - 'ports/windows/requirements.txt'
+      - '.github/workflows/windows-components.yml'
+      - 'ports/windows/components.py'
+      - 'ports/windows/waypoints.py'
+      - 'scripts/waypoints_replay.py'
+      - 'scripts/pane_replay.py'
+      - 'scripts/record-pane-layout.py'
+      - 'ports/windows/pane_layout.py'
+      - 'crates/glassloom/examples/scroll_bars.rs'
+      - 'crates/glassloom/examples/scroll_bars/**'
+      - 'scripts/record-waypoints-persistence.py'
+      - 'scripts/verify-waypoints.py'
+      - 'crates/glassloom/examples/waypoints.rs'
+      - 'crates/glassloom/examples/waypoints/**'
+      - 'ports/windows/control_touch.py'
+      - 'ports/windows/touch_checks.py'
+      - 'ports/windows/touch_input.py'
+      - 'ports/windows/field_provider.py'
+      - 'ports/windows/direction_access.py'
+      - 'ports/windows/edit_ime.py'
+      - 'ports/windows/edit_pinyin.py'
+      - 'scripts/candidate_panels.py'
+      - 'crates/glassloom/tests/windows_ime.rs'
+      - 'ports/windows/desktop.py'
+      - 'ports/windows/appearance.py'
+      - 'ports/windows/window_pixels.py'
+      - 'ports/windows/renderer/**'
+      - 'scripts/verify-collections.py'
+      - 'scripts/verify-adaptive.py'
+      - 'scripts/verify-splits.py'
+      - 'scripts/verify-paths.py'
+      - 'scripts/verify-stepper.py'
+      - 'scripts/verify-windows-drawing.py'
+      - 'scripts/verify-windows-components.py'
+      - 'scripts/prepare'
+      - 'patches/desktop_touch.rs'
+      - 'patches/touch_events.rs'
+      - 'patches/gpui-0.2.2-mac-touch.patch'
+      - 'patches/gpui-0.2.2-windows-*.patch'
+      - 'evidence/interaction/*/*/swiftui/**'
+      - 'reference/interaction/adaptive.steps'
+      - 'reference/interaction/splits.steps'
+      - 'reference/interaction/menu-touch.json'
+      - 'patches/gpui-0.2.2-direct-touch.patch'
+      - 'patches/gpui-0.2.2-touch-*.patch'
+      - 'patches/touch_momentum.rs'
+      - 'patches/touch_scroll.rs'
+      - 'patches/touch_route.rs'
+      - 'crates/glassloom/examples/menu.rs'
+      - 'crates/glassloom/examples/calendar.rs'
+      - 'scripts/calendar_touch.py'
+      - 'scripts/rows_touch.py'
+      - 'scripts/targets_touch.py'
+      - 'scripts/edit_touch.py'
+      - 'scripts/compare-edit-direction'
+      - 'crates/glassloom/examples/ranges/dpi.rs'
+      - 'crates/glassloom/examples/touch_edit.rs'
+      - 'crates/glassloom/examples/touch_edit/**'
+      - 'crates/glassloom/examples/touch_targets.rs'
+      - 'crates/glassloom/examples/touch_targets/**'
+      - 'crates/glassloom/examples/rows.rs'
+      - 'crates/glassloom/examples/rows/**'
+      - 'crates/glassloom/src/**'
+      - 'crates/glassloom/examples/collections*'
+      - 'crates/glassloom/examples/collections/**'
+      - 'crates/glassloom/examples/adaptive*'
+      - 'crates/glassloom/examples/adaptive/**'
+      - 'crates/glassloom/examples/paths*'
+      - 'crates/glassloom/examples/paths/**'
+      - 'crates/glassloom/examples/splits*'
+      - 'crates/glassloom/examples/splits/**'
+      - 'crates/glassloom/examples/switch.rs'
+      - 'crates/glassloom/examples/stepper.rs'
+      - 'crates/glassloom/examples/slider.rs'
+
+permissions:
+  contents: read
+
+jobs:
+  controls:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      CARGO_INCREMENTAL: '0'
+      CARGO_TERM_COLOR: never
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /crates/glassloom/
+            /patches/
+            /ports/windows/
+            /scripts/
+            /src/
+            /reference/interaction/adaptive.steps
+            /reference/interaction/splits.steps
+            /reference/interaction/menu-touch.json
+            /evidence/interaction/collections/*/swiftui/
+            /evidence/interaction/adaptive/*/swiftui/
+            /evidence/interaction/splits/*/swiftui/
+            /evidence/interaction/paths/*/swiftui/
+            /evidence/interaction/stepper/*/swiftui/
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.cargo/registry
+            target/debug
+          restore-keys: windows-2022-msvc-glass-v1-
+          key: windows-2022-msvc-glass-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'patches/*.rs', 'ports/windows/renderer/*') }}
+      - name: Build public examples
+        shell: bash
+        run: |
+          ./scripts/prepare
+          cargo build --locked -p glassloom --features windows-glass --example collections --example adaptive --example paths --example splits --example scroll_bars --example waypoints --example switch --example menu --example calendar --example rows --example touch_targets --example touch_edit --example stepper --example slider
+      - name: Prepare the Windows recording
+        shell: pwsh
+        run: |
+          python -m pip install -r ports/windows/requirements.txt
+          New-Item -ItemType Directory -Force target/components | Out-Null
+          $os = Get-CimInstance Win32_OperatingSystem
+          @{
+            os = $os.Caption
+            build = $os.BuildNumber
+            rust = (rustc -V)
+            revision = $env:GITHUB_SHA
+            run = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID"
+          } | ConvertTo-Json | Set-Content target/components/environment.json
+      - name: Replay pen controls and overlapping touch in the editor and table
+        run: python ports/windows/control_touch.py target/debug/examples target/components/pen --pen
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: windows-pen
+          path: |
+            target/components/pen
+            target/components/environment.json
+          if-no-files-found: warn
+      - name: Replay Windows composition, cancellation and candidate placement
+        if: ${{ !cancelled() }}
+        run: |
+          cargo test --locked -p glassloom --features windows-glass --test windows_ime
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python ports/windows/edit_ime.py target/components/ime --example target/debug/examples/touch_edit.exe
+      - name: Check the visible candidate window when Microsoft Pinyin is active
+        run: python ports/windows/edit_pinyin.py target/debug/examples/touch_edit.exe target/components/pinyin
+      - name: Compare touch previews with pixels, UI Automation and committed changes
+        if: ${{ !cancelled() }}
+        run: python ports/windows/control_touch.py target/debug/examples target/components/touch
+      - name: Replay layout, pointer, keyboard and UI Automation changes
+        run: python ports/windows/components.py target/debug/examples target/components
+      - name: Compare live UI Automation values and pixels with recorded SwiftUI studies
+        run: python scripts/verify-windows-components.py --capture target/components
+      - name: Replay adaptive columns with Win32 touch, keyboard and UI Automation
+        if: ${{ !cancelled() }}
+        run: |
+          python ports/windows/waypoints.py target/debug/examples/waypoints.exe target/components/waypoints
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python scripts/verify-waypoints.py --windows target/components/waypoints
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python scripts/record-waypoints-persistence.py windows target/debug/examples/waypoints.exe target/components/persistence
+      - name: Reopen nested panes and the inspector after touch and keyboard edits
+        if: ${{ !cancelled() }}
+        run: python scripts/record-pane-layout.py target/components/panes --record windows --examples target/debug/examples
+      - name: Check mixed text, arrow movement and right-to-left wrapping
+        if: ${{ !cancelled() }}
+        run: python scripts/compare-edit-direction target/debug/examples/touch_edit.exe target/components/direction.json
+      - name: Compare UI Automation ranges with each painted fragment
+        if: ${{ !cancelled() }}
+        run: python ports/windows/direction_access.py target/debug/examples/touch_edit.exe target/components/mixed-text
+      - name: Retain field selections through simulated Windows DPI changes
+        if: ${{ !cancelled() }}
+        run: python ports/windows/direction_access.py --dpi target/debug/examples/touch_edit.exe target/components/text-dpi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: windows-components
+          path: target/components/

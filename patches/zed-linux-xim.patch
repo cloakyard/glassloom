@@ -1,0 +1,35 @@
+--- a/crates/gpui_linux/src/linux/x11/client.rs
++++ b/crates/gpui_linux/src/linux/x11/client.rs
+@@ -282,5 +282,5 @@
+         };
+         let mut state = client.0.borrow_mut();
+-        if state.composing || state.ximc.is_none() {
++        if state.composing || !state.xim_ready() {
+             return;
+         }
+@@ -831,5 +831,7 @@
+     pub fn enable_ime(&self) {
+         let mut state = self.0.borrow_mut();
+-        if !state.has_xim() {
++        // Focus can arrive between XIM_CONNECT and XIM_OPEN. The initial
++        // context is created by handle_get_im_values after negotiation.
++        if !state.xim_ready() {
+             return;
+         }
+@@ -876,4 +878,7 @@
+         let mut state = self.0.borrow_mut();
+         state.composing = false;
++        if !state.xim_ready() {
++            return;
++        }
+         if let Some(mut ximc) = state.ximc.take() {
+             if let Some(xim_handler) = state.xim_handler.as_ref() {
+@@ -1963,4 +1968,8 @@
+     }
+
++    fn xim_ready(&self) -> bool {
++        self.ximc.is_some() && self.xim_handler.as_ref().is_some_and(|handler| handler.connected)
++    }
++
+     fn take_xim(&mut self) -> Option<(X11rbClient<Rc<XCBConnection>>, XimHandler)> {
+         let ximc = self

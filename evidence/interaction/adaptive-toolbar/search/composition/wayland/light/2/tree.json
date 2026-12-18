@@ -1,0 +1,175 @@
+[
+  {
+    "step": "seed",
+    "width": 640,
+    "text": "la",
+    "caret": 2,
+    "focused": true,
+    "options": [
+      "Lake",
+      "Lagoon",
+      "Larch"
+    ],
+    "rect": [
+      56,
+      16,
+      1,
+      19
+    ],
+    "commits": 2
+  },
+  {
+    "step": "mark",
+    "width": 640,
+    "text": "la🌊とうきょうわんのちかくのみずうみ",
+    "caret": 19,
+    "focused": true,
+    "options": [],
+    "rect": [
+      56,
+      16,
+      1,
+      19
+    ],
+    "commits": 2
+  },
+  {
+    "step": "compact",
+    "width": 240,
+    "text": "la🌊とうきょうわんのちかくのみずうみ",
+    "caret": 19,
+    "focused": true,
+    "options": [],
+    "rect": [
+      46,
+      16,
+      1,
+      19
+    ],
+    "commits": 3
+  },
+  {
+    "step": "narrow",
+    "width": 180,
+    "text": "la🌊とうきょうわんのちかくのみずうみ",
+    "caret": 19,
+    "focused": true,
+    "options": [],
+    "rect": [
+      46,
+      16,
+      1,
+      19
+    ],
+    "commits": 3
+  },
+  {
+    "step": "restore",
+    "width": 640,
+    "text": "la🌊とうきょうわんのちかくのみずうみ",
+    "caret": 19,
+    "focused": true,
+    "options": [],
+    "rect": [
+      56,
+      16,
+      1,
+      19
+    ],
+    "commits": 4
+  },
+  {
+    "step": "convert",
+    "width": 640,
+    "text": "la🌊東京湾",
+    "caret": 6,
+    "focused": true,
+    "options": [],
+    "rect": [
+      56,
+      16,
+      1,
+      19
+    ],
+    "commits": 4
+  },
+  {
+    "step": "commit",
+    "width": 640,
+    "text": "la東京",
+    "caret": 4,
+    "focused": true,
+    "options": [],
+    "rect": [
+      82,
+      16,
+      1,
+      19
+    ],
+    "commits": 5
+  },
+  {
+    "step": "cancel",
+    "width": 640,
+    "text": "la東京みず",
+    "caret": 6,
+    "focused": true,
+    "options": [],
+    "rect": [
+      82,
+      16,
+      1,
+      19
+    ],
+    "commits": 5
+  },
+  {
+    "step": "discard",
+    "width": 640,
+    "text": "la東京",
+    "caret": 4,
+    "focused": true,
+    "options": [],
+    "rect": [
+      82,
+      16,
+      1,
+      19
+    ],
+    "commits": 5
+  },
+  {
+    "step": "undo",
+    "width": 640,
+    "text": "la",
+    "caret": 2,
+    "focused": true,
+    "options": [
+      "Lake",
+      "Lagoon",
+      "Larch"
+    ],
+    "rect": [
+      56,
+      16,
+      1,
+      19
+    ],
+    "commits": 6
+  },
+  {
+    "step": "redo",
+    "width": 640,
+    "text": "la東京",
+    "caret": 4,
+    "focused": true,
+    "options": [],
+    "rect": [
+      82,
+      16,
+      1,
+      19
+    ],
+    "commits": 7
+  }
+]

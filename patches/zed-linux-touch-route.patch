@@ -1,0 +1,75 @@
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -74,4 +74,5 @@
+ mod native_view;
+ mod prompts;
++mod touch_route;
+
+ pub use a11y::A11ySubtreeBuilder;
+@@ -862,4 +863,5 @@
+     /// Flags that specify hitbox behavior.
+     pub behavior: HitboxBehavior,
++    scroll_target: Option<touch_route::Target>,
+ }
+
+@@ -1531,4 +1533,5 @@
+     touch_tap: bool,
+     touch_hold: bool,
++    touch_route: touch_route::Route,
+     touch_viewport_moved: Option<bool>,
+     momentum_frame_pending: bool,
+@@ -2737,4 +2740,5 @@
+             touch_tap: false,
+             touch_hold: false,
++            touch_route: touch_route::Route::default(),
+             touch_viewport_moved: None,
+             momentum_frame_pending: false,
+@@ -6478,4 +6482,13 @@
+     /// This method should only be called as part of the prepaint phase of element drawing.
+     pub fn insert_hitbox(&mut self, bounds: Bounds<Pixels>, behavior: HitboxBehavior) -> Hitbox {
++        self.insert_scroll_hitbox(bounds, behavior, None)
++    }
++
++    pub(crate) fn insert_scroll_hitbox(
++        &mut self,
++        bounds: Bounds<Pixels>,
++        behavior: HitboxBehavior,
++        scroll_target: Option<std::rc::Weak<std::cell::RefCell<Point<Pixels>>>>,
++    ) -> Hitbox {
+         self.invalidator.debug_assert_prepaint();
+
+@@ -6488,4 +6501,5 @@
+             content_mask,
+             behavior,
++            scroll_target,
+         };
+         self.next_frame.hitboxes.push(hitbox.clone());
+@@ -7059,4 +7073,5 @@
+         if event.phase == crate::TouchPhase::Started {
+             self.touch_viewport_moved = None;
++            self.begin_scroll_route(event.position);
+         }
+         let recognized_gestures = self.touch_gestures.handle_event(&event);
+@@ -7102,4 +7117,9 @@
+                 // while a predicted position is waiting for the real motion.
+                 if matches!(scroll_wheel.delta, crate::ScrollDelta::Pixels(d) if d != Point::default()) {
++                    if !self.accepts_scroll_route(scroll_wheel.position) {
++                        self.touch_viewport_moved = Some(false);
++                        let _ = self.touch_gestures.finish_momentum();
++                        return;
++                    }
+                     self.touch_viewport_moved = self.touch_viewport_moved.map(|_| false);
+                 }
+--- a/crates/gpui/src/elements/div.rs
++++ b/crates/gpui/src/elements/div.rs
+@@ -2498,5 +2498,9 @@
+                         |window| {
+                             let hitbox = if self.should_insert_hitbox(&style, window, cx) {
+-                                Some(window.insert_hitbox(bounds, self.hitbox_behavior))
++                                Some(window.insert_scroll_hitbox(
++                                    bounds,
++                                    self.hitbox_behavior,
++                                    self.scroll_offset.as_ref().map(std::rc::Rc::downgrade),
++                                ))
+                             } else {
+                                 None

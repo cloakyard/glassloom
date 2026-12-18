@@ -1,0 +1,203 @@
+[
+  {
+    "anchor" : [
+      380,
+      90
+    ],
+    "appearance" : "NSAppearanceNameAqua",
+    "key" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "presented" : false,
+    "reduced" : true,
+    "rgba" : [
+      0.13333332538604736,
+      0.49411767721176147,
+      0.57254904508590698,
+      1
+    ],
+    "scale" : 1,
+    "step" : "start"
+  },
+  {
+    "anchor" : [
+      380,
+      90
+    ],
+    "appearance" : "NSAppearanceNameAqua",
+    "content" : [
+      248,
+      121,
+      264,
+      216
+    ],
+    "key" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "presented" : true,
+    "reduced" : true,
+    "rgba" : [
+      0.13333332538604736,
+      0.49411767721176147,
+      0.57254904508590698,
+      1
+    ],
+    "scale" : 1,
+    "step" : "below"
+  },
+  {
+    "anchor" : [
+      470,
+      90
+    ],
+    "appearance" : "NSAppearanceNameAqua",
+    "content" : [
+      338,
+      121,
+      264,
+      216
+    ],
+    "key" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "presented" : true,
+    "reduced" : true,
+    "rgba" : [
+      0.13333332538604736,
+      0.49411767721176147,
+      0.57254904508590698,
+      1
+    ],
+    "scale" : 1,
+    "step" : "moved"
+  },
+  {
+    "anchor" : [
+      380,
+      450
+    ],
+    "appearance" : "NSAppearanceNameAqua",
+    "content" : [
+      248,
+      203,
+      264,
+      216
+    ],
+    "key" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "presented" : true,
+    "reduced" : true,
+    "rgba" : [
+      0.13333332538604736,
+      0.49411767721176147,
+      0.57254904508590698,
+      1
+    ],
+    "scale" : 1,
+    "step" : "above"
+  },
+  {
+    "anchor" : [
+      160,
+      270
+    ],
+    "appearance" : "NSAppearanceNameAqua",
+    "content" : [
+      217,
+      162,
+      264,
+      216
+    ],
+    "key" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "presented" : true,
+    "reduced" : true,
+    "rgba" : [
+      0.13333332538604736,
+      0.49411767721176147,
+      0.57254904508590698,
+      1
+    ],
+    "scale" : 1,
+    "step" : "right"
+  },
+  {
+    "anchor" : [
+      600,
+      270
+    ],
+    "appearance" : "NSAppearanceNameAqua",
+    "content" : [
+      279,
+      162,
+      264,
+      216
+    ],
+    "key" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "presented" : true,
+    "reduced" : true,
+    "rgba" : [
+      0.13333332538604736,
+      0.49411767721176147,
+      0.57254904508590698,
+      1
+    ],
+    "scale" : 1,
+    "step" : "left"
+  },
+  {
+    "anchor" : [
+      380,
+      90
+    ],
+    "appearance" : "NSAppearanceNameAqua",
+    "key" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "presented" : false,
+    "reduced" : true,
+    "rgba" : [
+      1,
+      0.49411764705882355,
+      0.5725490196078431,
+      1
+    ],
+    "scale" : 1,
+    "step" : "red"
+  },
+  {
+    "anchor" : [
+      380,
+      90
+    ],
+    "appearance" : "NSAppearanceNameAqua",
+    "key" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "presented" : false,
+    "reduced" : true,
+    "rgba" : [
+      1,
+      0.49411764705882355,
+      0.5725490196078431,
+      0.50196078431372548
+    ],
+    "scale" : 1,
+    "step" : "half"
+  },
+  {
+    "anchor" : [
+      380,
+      90
+    ],
+    "appearance" : "NSAppearanceNameAqua",
+    "key" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "presented" : false,
+    "reduced" : true,
+    "rgba" : [
+      1,
+      0.49411764705882355,
+      0.5725490196078431,
+      0
+    ],
+    "scale" : 1,
+    "step" : "clear"
+  }
+]

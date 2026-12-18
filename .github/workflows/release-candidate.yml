@@ -10,14 +10,39 @@ on:
   push:
     branches: [dev]
     paths:
+      - 'ports/windows/requirements.txt'
       - '.github/workflows/release-candidate.yml'
-      - 'release/0.1.0/Cargo.lock'
-      - 'release/0.1.0/SHA256SUMS'
-      - 'release/0.1.0/slider.rs'
+      - 'release/0.2.0/Cargo.lock'
+      - 'release/0.2.0/SHA256SUMS'
+      - 'release/0.2.0/slider.rs'
       - 'crates/glassloom/README.md'
+      - 'crates/glassloom/src/**'
+      - 'crates/glassloom/build.rs'
+      - 'crates/glassloom/examples/surface.rs'
+      - 'ports/linux/Cargo.toml'
+      - 'ports/linux/build.rs'
+      - 'ports/windows/renderer/**'
+      - 'ports/windows/library.py'
+      - 'ports/windows/verify-surface.py'
+      - 'LICENSE'
+      - 'licenses/GPUI-APACHE-2.0.txt'
+      - 'crates/glassloom/tests/api_0_1.rs'
+      - 'crates/glassloom/tests/api_dev.rs'
+      - 'scripts/install'
+      - 'scripts/registry_status.py'
+      - 'scripts/test_registry*.py'
       - 'crates/glassloom/Cargo.toml'
       - 'scripts/check-registry'
+      - 'scripts/check-slider-access'
+      - 'reference/interaction/SliderAX.swift'
+      - 'evidence/interaction/slider/macos/ax.json'
+      - 'ports/linux/verify-slider.py'
+      - 'ports/linux/atspi_fixture.py'
       - 'scripts/registry_linux.py'
+      - 'scripts/prepare-linux'
+      - 'scripts/prepare'
+      - 'patches/**'
+      - 'shaders/**'
       - 'scripts/renderer-patches.py'
 
 permissions:
@@ -40,20 +65,25 @@ jobs:
             patches
             ports/linux
             ports/windows
-            release/0.1.0
+            release
             scripts
             shaders
       - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - name: Check the release manifest, target routing and upgrade preflight
+        run: python3 -m unittest discover -s scripts -p 'test_registry*.py'
       - name: Verify published archives
         if: inputs.public_install
         run: python3 scripts/registry_status.py --require-published
-      - if: ${{ !inputs.public_install }}
-        run: python3 scripts/check-registry prepare target/candidate
+      - name: Build the pinned 0.2.0 candidate and compare the publish dry run
+        if: ${{ !inputs.public_install }}
+        run: |
+          python3 scripts/check-registry prepare target/candidate
+          cmp release/0.2.0/Cargo.lock target/candidate/workspace/Cargo.lock
       - name: Match every archive to the reviewed candidate
         if: ${{ !inputs.public_install }}
         working-directory: target/candidate/archives
         run: |
-          cmp SHA256SUMS "$GITHUB_WORKSPACE/release/0.1.0/SHA256SUMS"
+          cmp SHA256SUMS "$GITHUB_WORKSPACE/release/0.2.0/SHA256SUMS"
           sha256sum --check SHA256SUMS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: ${{ !inputs.public_install }}
@@ -61,6 +91,66 @@ jobs:
           name: registry-candidate
           path: target/candidate/archives
           if-no-files-found: error
+
+  consumer:
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 50
+    env:
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            crates/glassloom
+            ports/linux
+            release/0.2.0
+            scripts
+            reference/interaction
+            evidence/interaction/slider/macos
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        if: ${{ !inputs.public_install }}
+        with:
+          name: registry-candidate
+          path: target/candidate/archives
+      - name: Verify the archive transfer
+        if: ${{ !inputs.public_install }}
+        working-directory: target/candidate/archives
+        run: shasum -a 256 -c "$GITHUB_WORKSPACE/release/0.2.0/SHA256SUMS"
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - name: Build the macOS consumer, test both APIs and drive its live AXSlider
+        if: runner.os == 'macOS'
+        run: |
+          if [[ "${{ inputs.public_install }}" == "true" ]]; then
+            python3 scripts/check-registry public
+          else
+            python3 scripts/check-registry host --archives target/candidate/archives
+          fi
+      - name: Build the Linux consumer, test both APIs and drive its live AT-SPI slider
+        if: runner.os == 'Linux'
+        env:
+          ATSPI_PYTHON: /usr/bin/python3
+          RUST_FONTCONFIG_DLOPEN: '1'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-x11-dev libwayland-dev libfontconfig-dev libasound2-dev libudev-dev \
+            libxcb-xkb-dev libxcb-xinput-dev libx11-xcb-dev libvulkan-dev mesa-vulkan-drivers \
+            xvfb xauth dbus-x11 python3-gi gir1.2-atspi-2.0 at-spi2-core
+          export XDG_RUNTIME_DIR=$(mktemp -d)
+          xvfb-run -a dbus-run-session -- bash -ec '
+            gdbus call --session --dest org.a11y.Bus --object-path /org/a11y/bus \
+              --method org.freedesktop.DBus.Properties.Set org.a11y.Status ScreenReaderEnabled "<true>"
+            if [[ "${{ inputs.public_install }}" == "true" ]]; then
+              python3 scripts/check-registry public
+            else
+              python3 scripts/check-registry host --archives target/candidate/archives
+            fi
+          '
 
   windows:
     needs: package
@@ -77,7 +167,7 @@ jobs:
           sparse-checkout: |
             crates/glassloom
             ports/windows
-            release/0.1.0
+            release
             scripts
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         if: ${{ !inputs.public_install }}
@@ -88,10 +178,10 @@ jobs:
         if: ${{ !inputs.public_install }}
         shell: bash
         working-directory: target/candidate/archives
-        run: sha256sum --check "$GITHUB_WORKSPACE/release/0.1.0/SHA256SUMS"
+        run: sha256sum --check "$GITHUB_WORKSPACE/release/0.2.0/SHA256SUMS"
       - shell: bash
         run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
-      - run: python -m pip install Pillow numpy comtypes==1.4.14
+      - run: python -m pip install -r ports/windows/requirements.txt
       - if: ${{ !inputs.public_install }}
         run: python scripts/check-registry windows --archives target/candidate/archives
       - if: inputs.public_install

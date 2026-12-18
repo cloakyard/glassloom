@@ -1,0 +1,34 @@
+---
+import WindowStudy from "./WindowStudy.astro";
+const captures = import.meta.glob<string>("../../../evidence/interaction/dispatch/{mac,windows,linux/{wayland,x11}/1}/{pinopen,pinned,trailing,cancel,armed,reverse,pullout,outside,more,later,full,archived,show,middle,scroll,top,small,lift,snap,lower,interrupt,previous,readfocus,reader,back,pointer,backdrop,rtlopen,rtllater,clear,frost,frosted,closed,reset}.png",
+  { eager: true, query: "?url", import: "default" });
+const pairs = [
+  ["Pin", "pinopen", "pinned", "Reveal Pin", "Pin the message", "A short drag opens an 88 pt action. Choosing Pin closes the strip and puts a green badge beside the first message."],
+  ["Cancel", "trailing", "cancel", "Reveal both actions", "Press Escape", "Right reveals Archive and Later. Escape hides both and leaves the pinned message in place."],
+  ["Reverse", "armed", "reverse", "Drag 484 pt", "Move back to 16 pt", "Archive fills the exposed area once the drag crosses the threshold. Moving back before release disarms it."],
+  ["Outside", "pullout", "outside", "Drag past the threshold", "Release below the row", "The pointer leaves the row before release. The action closes and all four messages remain."],
+  ["Later", "more", "later", "Two actions on the right", "Choose Later", "The inner action sets a purple badge. The next time the row opens, this action offers to move it back to Today."],
+  ["Archive", "full", "archived", "Full swipe", "Release inside the row", "Release commits Archive. The three remaining rows move up and the tide pool guide receives focus."],
+  ["Height", "show", "middle", "Details at 176 pt", "Expand to 350 pt", "Return opens the next message. Up on the grip expands the sheet to show more of the itinerary."],
+  ["Scroll", "middle", "scroll", "First stop in view", "Scroll down the itinerary", "The numbered stops move while the grip and the heading stay in place."],
+  ["Handoff", "top", "small", "Return to the first stop", "Scroll up once more", "With the list already at the top, the sheet takes the next wheel event and shrinks to 176 pt."],
+  ["Settle", "lift", "snap", "Hold at 376 pt", "Release at 350 pt", "The grip follows the pointer between the stops. Release settles at the nearest configured height."],
+  ["Interrupt", "lower", "interrupt", "Pull down to 302 pt", "Escape restores 456 pt", "Escape cancels the drag. The sheet stays at its previous stop even after the pointer is released."],
+  ["Focus", "previous", "readfocus", "Close has focus", "Move to Read full", "Shift-Tab wraps from the grip to Close. A second Shift-Tab selects Read full."],
+  ["Reader", "reader", "back", "Reader fills the host", "Escape returns to details", "The reader opens above the sheet in the same window. Dismissing it restores Read full at the middle stop."],
+  ["Backdrop", "pointer", "backdrop", "Open with a click", "Click outside the sheet", "Clicking the dimmed area closes the sheet. The tide pool guide takes focus again."],
+  ["Mirror", "rtlopen", "rtllater", "Actions on the left", "Choose Later", "Mirroring the row swaps edges. Archive stays on the outside and Later now sits to its right."],
+  ["Row glass", "clear", "frost", "Clear rows", "Frosted rows", "Frost changes the strength of the shared glass on the rows and controls. The sender order and Later badge stay in place."],
+  ["Sheet glass", "small", "frosted", "Clear details", "Frosted details", "The same strength setting applies to the detail sheet. A neutral backing keeps the itinerary readable over the sender names."],
+  ["Reset", "closed", "reset", "Three messages", "Restore the inbox", "Reset restores all four senders, clears the badges and returns the glass to its starting strength."],
+] as const;
+const dimensions = () => [704, 512];
+---
+<WindowStudy id="dispatch" title="Swipe actions and sheets in Dispatch" initial="pinopen" {pairs} {captures} {dimensions}>
+  <p slot="intro">Archive a message, open the next one and drag its itinerary between three heights. Follow focus from the inbox to the reader and back. These desktop recordings use a pointer, keyboard and wheel.</p>
+  <Fragment slot="links">
+    <a href="/showcase/dispatch/">Try Dispatch</a>
+    <a href="/docs/swipe-rows-and-present-details/">Build a swipe row</a>
+    <a href="/source/dispatch.rs.txt">Dispatch source</a>
+  </Fragment>
+</WindowStudy>

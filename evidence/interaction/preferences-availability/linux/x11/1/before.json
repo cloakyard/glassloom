@@ -1,0 +1,44 @@
+{
+  "lock-previews": {
+    "events": [
+      {
+        "name": "Preferences",
+        "role": "frame",
+        "event": "object:state-changed:focused",
+        "detail": 1
+      },
+      {
+        "name": "Repeat alerts",
+        "role": "spin button",
+        "event": "object:state-changed:focused",
+        "detail": 1
+      }
+    ],
+    "speech": [
+      "v",
+      "Preferences frame",
+      "Repeat alerts spin button 1."
+    ]
+  },
+  "lock-sound": {
+    "events": [
+      {
+        "name": "Preferences",
+        "role": "frame",
+        "event": "object:state-changed:focused",
+        "detail": 1
+      },
+      {
+        "name": "Alert volume",
+        "role": "slider",
+        "event": "object:state-changed:focused",
+        "detail": 1
+      }
+    ],
+    "speech": [
+      "a",
+      "Preferences frame",
+      "Alert volume horizontal slider 0.5 50 percent."
+    ]
+  }
+}

@@ -29,9 +29,14 @@ switch_startup=0
 switch_turn=0
 switch_submit=0
 slider=0
+presentation=0
 load=0
 installed=0
 menu=0
+menu_timing=0
+menu_tree=0
+menu_appearance=0
+menu_opaque=0
 sheet=0
 nested=0
 button_sizes=0
@@ -49,7 +54,16 @@ button_scroll=0
 button_pattern=astronaut
 recovery=0
 extra=
-if [ "${1:-}" = --regions ]; then
+calibration=
+preferences=0
+if [ "${1:-}" = --preferences ]; then
+    preferences=1
+    shift
+elif [ "${1:-}" = --calibration ]; then
+    calibration=$(cat < "${2:?expected a calibration file}")
+    test -n "$calibration" || { echo "Empty calibration" >&2; exit 2; }
+    shift 2
+elif [ "${1:-}" = --regions ]; then
     example=backdrop_regions
     shift
 elif [ "${1:-}" = --scroll-glass ]; then
@@ -63,9 +77,25 @@ elif [ "${1:-}" = --shape-motion ] || [ "${1:-}" = --shapes ]; then
     if [ "$1" = --shape-motion ]; then shape_motion=1; fi
     example=shapes
     shift
-elif [ "${1:-}" = --sidebar ]; then
+elif [ "${1:-}" = --sidebar ] || [ "${1:-}" = --bidi-toolbar ] || [ "${1:-}" = --search-toolbar ]; then
     example=sidebar
+    toolbar_client=toolbar
+    if [ "$1" = --search-toolbar ]; then toolbar_client=search; fi
+    if [ "$1" != --sidebar ]; then
+        example=adaptive_toolbar
+        [ "${2:-}" = --orca ] || { echo "Use $1 --orca x11 or $1 --orca wayland" >&2; exit 2; }
+    fi
     shift
+    if [ "${1:-}" = --orca ]; then
+        library_settings=orca; shift
+        isolated_keymap=0; fixed_keymap=0; orca_client=sidebar; orca_button=0; orca_delivery=0
+        if [ "$example" = adaptive_toolbar ]; then orca_client=$toolbar_client; fi
+        case "${1:-}" in
+            x11) orca_backend=x11; shift ;;
+            wayland) orca_backend=wayland; fixed_keymap=1; shift ;;
+            *) echo 'Expected x11 or wayland after --orca' >&2; exit 2 ;;
+        esac
+    fi
 elif [ "${1:-}" = --collections ]; then
     example=collections
     shift
@@ -85,10 +115,37 @@ elif [ "${1:-}" = --library ]; then
     elif [ "${1:-}" = --settings ]; then library_settings=1; shift
     elif [ "${1:-}" = --orca ]; then
         library_settings=orca; shift
+        isolated_keymap=0
+        fixed_keymap=0
+        orca_client=glassloom
+        orca_button=0
+        orca_delivery=0
         case "${1:-}" in
-            x11|wayland) orca_backend=$1; shift ;;
+            x11) orca_backend=x11; shift ;;
+            wayland) orca_backend=wayland; fixed_keymap=1; shift ;;
             *) echo 'Expected --library --orca x11 or --library --orca wayland' >&2; exit 2 ;;
         esac
+        while [ "$#" -gt 0 ]; do
+            case "$1" in
+                --isolated-keymap|--wtype)
+                    [ "$orca_backend" = wayland ] || { echo "$1 requires Wayland" >&2; exit 2; }
+                    fixed_keymap=0
+                    if [ "$1" = --isolated-keymap ]; then isolated_keymap=1; fi ;;
+                --settings-button) orca_button=1 ;;
+                --gtk) orca_client=gtk ;;
+                --delivery) orca_delivery=1 ;;
+                --*) echo "Unknown Orca option: $1" >&2; exit 2 ;;
+                *) break ;;
+            esac
+            shift
+        done
+        if [ "$orca_client" = gtk ] && [ "$orca_button" = 1 ]; then
+            echo 'The GTK control has no Settings button' >&2; exit 2
+        fi
+        if [ "$orca_delivery" = 1 ] && { [ "$orca_client" != glassloom ] || [ "$orca_button" = 1 ] ||
+            { [ "$orca_backend" = wayland ] && [ "$fixed_keymap" != 1 ]; }; }; then
+            echo '--delivery runs its own clients with a fixed keyboard and Ctrl-comma' >&2; exit 2
+        fi
     elif [ "${1:-}" = --settings-return ]; then library_settings=return; shift; fi
 elif [ "${1:-}" = --search ]; then
     example=search
@@ -129,6 +186,7 @@ elif [ "${1:-}" = --indicators ]; then
     shift
     case "${1:-}" in
         --activity) indicator_test=activity; shift ;;
+        --system-motion) indicator_test=system-motion; shift ;;
         --timed) indicator_test=timed; shift ;;
     esac
 elif [ "${1:-}" = --checkbox ]; then
@@ -171,10 +229,33 @@ elif [ "${1:-}" = --button-interrupts ] || [ "${1:-}" = --button-sizes ] || [ "$
     example=button_sizes
     button_sizes=1
     shift
+elif [ "${1:-}" = --glass-preparation ]; then
+    example=glass_preparation
+    shift
+    preparation_cases="both reverse menu switch excluded"
+    preparation_flag=
+    if [ "${1:-}" = --late ]; then
+        preparation_cases="reveal after-switch after-menu immediate"
+        preparation_flag=--late
+        shift
+    elif [ "${1:-}" = --timing ]; then
+        preparation_flag=--timing
+        shift
+    fi
 elif [ "${1:-}" = --menu ]; then
     example=menu
     menu=1
     shift
+    if [ "${1:-}" = --first-open ]; then menu_timing=1; shift; fi
+    if [ "${1:-}" = --appearance ]; then
+        menu_appearance=1
+        menu_tree=1
+        shift
+    elif [ "${1:-}" = --tree ]; then
+        menu_tree=1
+        shift
+        if [ "${1:-}" = --opaque ]; then menu_opaque=1; shift; fi
+    fi
 elif [ "${1:-}" = --slider ]; then
     example=slider
     slider=1
@@ -182,6 +263,7 @@ elif [ "${1:-}" = --slider ]; then
     case "${1:-}" in
         --load) load=1; shift ;;
         --trace) example=slider_trace; shift ;;
+        --presentation) example=slider_trace; presentation=1; shift ;;
         --installed) installed=1; shift ;;
         --registry) installed=2; shift ;;
     esac
@@ -216,6 +298,9 @@ fi
 out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/gpui-linux-glass.XXXXXX")}
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
+if [ -n "$calibration" ]; then
+    printf '%s\n' "$calibration" > "$out/profile.calibration"
+fi
 appearance=${GLASS_APPEARANCE:-light}
 case "$appearance" in
     dark) reference=/study/evidence/macos/dark ;;
@@ -226,13 +311,16 @@ image=glassloom-linux-window
 docker build -t "$image" ports/linux
 binary="/build/debug/examples/$example"
 set -- --example "$example"
+if [ "$preferences" = 1 ]; then set -- "$@" --example switch --example slider_trace --example fixture_pointer; fi
+if [ "$presentation" = 1 ]; then set -- "$@" --features presentation-probe; fi
+if [ "${fixed_keymap:-0}" = 1 ]; then set -- "$@" --example fixture_keyboard; fi
 if [ "$installed" != 0 ]; then
     # The consumer check built this binary in the Linux target volume.
     binary=/build/debug/glassloom-app
     if [ "$installed" = 2 ]; then binary=/build/debug/glassloom-registry-app; fi
     set --
 fi
-if [ "$example" = library ] || [ "$example" = scroll_glass ] || [ "$example" = shapes ] || [ "$example" = sidebar ] || [ "$example" = collections ] || [ "$example" = fields ] || [ "$example" = search ] || [ "$example" = navigation ] || [ "$example" = forms ] || [ "$example" = paths ] || [ "$example" = adaptive ] || [ "$example" = stacks ] || [ "$example" = splits ] || [ "$example" = checkbox ] || [ "$example" = stepper ] || [ "$example" = opaque_button ] || [ "$button_edges" = 1 ] || [ "$button_focus" = 1 ] || [ "$slider" = 1 ] || [ "$switch_drag" = 1 ] || [ "$switch_lift" = 1 ]; then set -- "$@" --example fixture_pointer; fi
+if [ "$menu_tree" = 1 ] || [ "$example" = glass_preparation ] || [ "$example" = library ] || [ "$example" = scroll_glass ] || [ "$example" = shapes ] || [ "$example" = sidebar ] || [ "$example" = collections ] || [ "$example" = fields ] || [ "$example" = search ] || [ "$example" = navigation ] || [ "$example" = forms ] || [ "$example" = paths ] || [ "$example" = adaptive ] || [ "$example" = stacks ] || [ "$example" = splits ] || [ "$example" = checkbox ] || [ "$example" = stepper ] || [ "$example" = opaque_button ] || [ "$button_edges" = 1 ] || [ "$button_focus" = 1 ] || [ "$slider" = 1 ] || [ "$switch_drag" = 1 ] || [ "$switch_lift" = 1 ]; then set -- "$@" --example fixture_pointer; fi
 docker run --rm -v "$PWD:/study:ro" \
     -v "$cache-cargo":/usr/local/cargo/registry -v "$cache-git":/usr/local/cargo/git \
     -v "$cache-target":/build -w /study/ports/linux \
@@ -240,7 +328,7 @@ docker run --rm -v "$PWD:/study:ro" \
     "$image" cargo build --locked "$@"
 if [ "$example" = backdrop_regions ]; then
     docker run --rm -v "$cache-target":/build:ro "$image" "$binary" > "$out/regions.json"
-    "${PYTHON:-python3}" scripts/verify-regions.py "$out" --direct --ordinary
+    "${PYTHON:-python3}" scripts/verify-regions.py "$out" --direct --ordinary --finish --sampling
     echo "Linux backdrop regions: $out"
     exit 0
 fi
@@ -250,6 +338,9 @@ if [ "$library_settings" = orca ]; then
 fi
 run_window() {
     mkdir -p "$dir"
+    if [ -n "$calibration" ]; then
+        set -- "$@" -e GLASSLOOM_PROBE_PROFILE="$calibration"
+    fi
     docker run --rm "$@" -v "$PWD:/study:ro" -v "$dir:/out" -v "$cache-target":/build:ro \
         -e GLASS_SURFACE_LOSS="$surface_loss" -e GLASS_BUTTON_PATTERN="$button_pattern" -e GLASS_BUTTON_SCROLL="$button_scroll" -e GLASS_BUTTON_DETAIL="$button_detail" -e GLASS_BUTTON_ART=/study/reference/groups -e GLASS_BUTTON_LINKS="$button_links" -e GLASS_BUTTON_VARIANTS="$button_variants" -e GLASS_BUTTON_PROMINENT="$button_prominent" -e GLASS_BUTTON_TONES="$button_tones" -e GLASS_BUTTON_TRAVERSAL="$button_traversal" \
         -e GLASS_BUTTON_INTERRUPTS="$button_interrupts" \
@@ -261,15 +352,149 @@ run_window() {
             exit "$status"
         ' capture "$backend" "$binary"
 }
+if [ "$preferences" = 1 ]; then
+    for appearance in light dark; do
+        for backend in x11 wayland; do
+            for scale in 1 2; do
+                for study in material switch slider; do
+                    switch=0
+                    slider=0
+                    case "$study" in
+                        material) example=linux_glass ;;
+                        switch) example=switch; switch=1 ;;
+                        slider) example=slider_trace; slider=1 ;;
+                    esac
+                    binary="/build/debug/examples/$example"
+                    dir="$out/$appearance/$backend-$scale/$study"
+                    run_window -e GLASS_PREFERENCES="$study" -e GLASS_SWITCH_DRAG="$switch"
+                done
+            done
+        done
+    done
+    "${PYTHON:-python3}" scripts/verify-desktop-preferences.py "$out"
+    echo "Linux desktop preferences in $out"
+    exit 0
+fi
 if [ "$library_settings" = orca ]; then
     backend=$orca_backend
     status=0
-    for scale in 1 2; do
-        dir="$out/$backend-$scale"
-        run_window -e GLASS_LIBRARY=1 -e GLASS_LIBRARY_SETTINGS=orca || status=$?
+    set -- ""
+    if [ "$orca_delivery" = 1 ]; then
+        case "$backend" in
+            x11) set -- x11 legacy ;;
+            wayland) set -- native app-x11 reader-x11 both-x11 gtk ;;
+        esac
+    fi
+    for route do
+        client=$orca_client
+        if [ "$route" = gtk ]; then client=gtk; fi
+        for scale in 1 2; do
+            dir="$out/${route:+$route/}$backend-$scale"
+            fixture=GLASS_LIBRARY
+            if [ "$client" = sidebar ]; then fixture=GLASS_SIDEBAR; fi
+            if [ "$example" = adaptive_toolbar ]; then fixture=GLASS_ADAPTIVE_TOOLBAR; fi
+            run_window -e "$fixture=1" -e GLASS_LIBRARY_SETTINGS=orca -e GLASS_ORCA_ISOLATED_KEYMAP="$isolated_keymap" \
+                -e GLASS_ORCA_FIXED_KEYMAP="$fixed_keymap" -e GLASS_ORCA_CLIENT="$client" \
+                -e GLASS_ORCA_BUTTON="$orca_button" -e GLASS_ORCA_DELIVERY="$route" || status=$?
+        done
     done
     echo "Orca speech reports and monitor recordings in $out"
     exit "$status"
+fi
+if [ "$example" = glass_preparation ] && [ "$preparation_flag" = --timing ]; then
+    for trial in 1 2; do
+        for backend in x11 wayland; do
+            for scale in 1 2; do
+                # Reverse the order in each desktop's second pair.
+                sources="full ordinary"
+                if [ "$trial" = "$scale" ]; then sources="ordinary full"; fi
+                for source in $sources; do
+                    dir="$out/$trial/$backend-$scale/$source"
+                    set -- -e GLASS_PREPARATION=after-switch -e GLASS_PREPARATION_QUICK=1 \
+                        -e GLASS_CLEAR_TIMING=1 -e GLASS_PREPARATION_TIMING=1
+                    if [ "$source" = full ]; then set -- "$@" -e GLASS_PREPARATION_FULL_SOURCE=1; fi
+                    run_window "$@"
+                done
+            done
+        done
+    done
+    "${PYTHON:-python3}" scripts/verify-menu-timing.py "$out" "$appearance"
+    exit 0
+fi
+if [ "$example" = glass_preparation ]; then
+    for backend in x11 wayland; do
+        for scale in 1 2; do
+            for scenario in $preparation_cases; do
+                dir="$out/$backend-$scale/$scenario"
+                if [ "$scenario" = immediate ]; then
+                    run_window -e GLASS_PREPARATION=after-switch -e GLASS_PREPARATION_QUICK=1 -e GLASS_CLEAR_TIMING=1
+                else
+                    run_window -e GLASS_PREPARATION="$scenario" -e GLASS_CLEAR_TIMING=1
+                fi
+            done
+        done
+    done
+    "${PYTHON:-python3}" scripts/verify-glass-preparation.py "$out" "$appearance" $preparation_flag
+    exit 0
+fi
+if [ "$menu_appearance" = 1 ]; then
+    for surface in live opaque; do
+        if [ "$surface" = opaque ]; then menu_opaque=1; fi
+        for scenario in light dark late absent; do
+            appearance=dark
+            portal=ready
+            case "$scenario" in
+                light) appearance=light ;;
+                late|absent) portal=$scenario ;;
+            esac
+            for backend in x11 wayland; do
+                for scale in 1 2; do
+                    dir="$out/$surface/$scenario/$backend-$scale"
+                    side=right
+                    if [ "$scale" = 2 ]; then side=left; fi
+                    run_window -e GLASS_MENU_TREE="$side" -e GLASS_MENU_OPAQUE="$menu_opaque" \
+                        -e GLASS_MENU_APPEARANCE="$portal" -e GLASS_CLEAR_TIMING=1
+                done
+            done
+        done
+    done
+    "${PYTHON:-python3}" scripts/verify-menu-appearance.py "$out"
+    exit 0
+fi
+if [ "$menu_tree" = 1 ]; then
+    for backend in x11 wayland; do
+        for scale in 1 2; do
+            dir="$out/$backend-$scale"
+            side=right
+            if [ "$scale" = 2 ]; then side=left; fi
+            run_window -e GLASS_MENU_TREE="$side" -e GLASS_MENU_OPAQUE="$menu_opaque" -e GLASS_CLEAR_TIMING=1
+        done
+    done
+    set --
+    if [ "$menu_opaque" = 1 ]; then set -- --opaque; fi
+    "${PYTHON:-python3}" scripts/verify-menu-tree.py "$out" "$appearance" "$@"
+    exit 0
+fi
+if [ "$menu_timing" = 1 ]; then
+    # A fresh desktop for each observation, alternating which mode runs first.
+    for run in 1 2 3; do
+        for backend in x11 wayland; do
+            for scale in 1 2; do
+                order=$((run + scale))
+                if [ "$appearance" = dark ]; then order=$((order + 1)); fi
+                if [ "$backend" = wayland ]; then order=$((order + 1)); fi
+                if [ $((order % 2)) = 0 ]; then modes="cold prepared"; else modes="prepared cold"; fi
+                for mode in $modes; do
+                    dir="$out/run$run/$appearance/$mode/$backend-$scale"
+                    set -- -e GLASS_MENU_TIMING=1 -e GLASS_CLEAR_TIMING=1
+                    if [ "$mode" = cold ]; then set -- "$@" -e GLASS_PROBE_COLD=1; fi
+                    run_window "$@"
+                done
+            done
+        done
+    done
+    "${PYTHON:-python3}" scripts/verify-menu-open.py "$out" "$appearance"
+    exit 0
 fi
 if [ "$library_settling" = 1 ]; then
     backend=wayland
@@ -290,17 +515,24 @@ if [ "$library_settling" = 1 ]; then
 fi
 if [ "$example" = slider_trace ]; then
     scale=2
-    for schedule in standard early painted; do
+    schedules="standard early painted"
+    if [ "$presentation" = 1 ]; then schedules="$schedules presented"; fi
+    for schedule in $schedules; do
         for appearance in light dark; do
             backends="x11 wayland"
             case "$appearance-$schedule" in dark-standard|light-early) backends="wayland x11" ;; esac
+            if [ "$presentation" = 1 ]; then backends=wayland; fi
             for backend in $backends; do
                 dir="$out/$schedule/$appearance/$backend"
                 run_window --cpuset-cpus=0,1 -e GLASS_SLIDER_LOAD=1 -e GLASS_SLIDER_TRACE=1 -e GLASS_SLIDER_TRACE_SCHEDULE="$schedule"
             done
         done
     done
-    "${PYTHON:-python3}" scripts/verify-slider-dispatch.py "$out"
+    if [ "$presentation" = 1 ]; then
+        "${PYTHON:-python3}" scripts/verify-slider-presentation.py "$out"
+    else
+        "${PYTHON:-python3}" scripts/verify-slider-dispatch.py "$out"
+    fi
     exit 0
 fi
 if [ "$load" = 1 ]; then

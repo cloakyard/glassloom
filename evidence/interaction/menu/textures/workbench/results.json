@@ -1,0 +1,206 @@
+{
+  "light-1": {
+    "scenes": {
+      "stripes": {
+        "source": 0.2311,
+        "face": 1.976,
+        "opening": 58.3043
+      },
+      "shift": {
+        "source": 0.2351,
+        "face": 1.8549,
+        "opening": 60.6668
+      },
+      "coffee": {
+        "source": 0.7528,
+        "face": 0.7678,
+        "opening": 73.5479
+      },
+      "text": {
+        "source": 0.3115,
+        "face": 0.7039,
+        "opening": 33.7298
+      }
+    },
+    "effects": {
+      "frost": {
+        "sample": 15.6424,
+        "menu": 15.041,
+        "shadow": 0.0
+      },
+      "refraction": {
+        "sample": 1.6427,
+        "menu": 1.5465,
+        "shadow": 0.0
+      },
+      "coffee-muted": {
+        "sample": 33.6001,
+        "menu": 33.4017,
+        "shadow": 0.0
+      },
+      "shadow": {
+        "sample": 10.8817,
+        "menu": 10.4437,
+        "shadow": 6.6447
+      },
+      "edited": {
+        "sample": 22.1375,
+        "menu": 21.5385,
+        "shadow": 6.6447
+      }
+    }
+  },
+  "dark-1": {
+    "scenes": {
+      "stripes": {
+        "source": 0.2311,
+        "face": 2.7441,
+        "opening": 55.5432
+      },
+      "shift": {
+        "source": 0.2351,
+        "face": 2.7475,
+        "opening": 55.3611
+      },
+      "coffee": {
+        "source": 0.7528,
+        "face": 1.0744,
+        "opening": 37.3336
+      },
+      "text": {
+        "source": 0.3078,
+        "face": 1.7196,
+        "opening": 59.1613
+      }
+    },
+    "effects": {
+      "frost": {
+        "sample": 21.3128,
+        "menu": 20.4362,
+        "shadow": 0.0
+      },
+      "refraction": {
+        "sample": 1.226,
+        "menu": 1.2494,
+        "shadow": 0.0
+      },
+      "coffee-muted": {
+        "sample": 36.1393,
+        "menu": 35.6307,
+        "shadow": 0.0
+      },
+      "shadow": {
+        "sample": 9.662,
+        "menu": 9.306,
+        "shadow": 6.6447
+      },
+      "edited": {
+        "sample": 23.3657,
+        "menu": 22.4903,
+        "shadow": 6.6447
+      }
+    }
+  },
+  "light-2": {
+    "scenes": {
+      "stripes": {
+        "source": 0.2039,
+        "face": 2.0041,
+        "opening": 59.8587
+      },
+      "shift": {
+        "source": 0.2035,
+        "face": 1.9161,
+        "opening": 61.6973
+      },
+      "coffee": {
+        "source": 0.2601,
+        "face": 0.7311,
+        "opening": 74.4812
+      },
+      "text": {
+        "source": 0.2361,
+        "face": 0.6551,
+        "opening": 35.0981
+      }
+    },
+    "effects": {
+      "frost": {
+        "sample": 17.604,
+        "menu": 16.9489,
+        "shadow": 0.0
+      },
+      "refraction": {
+        "sample": 2.0134,
+        "menu": 1.6571,
+        "shadow": 0.0
+      },
+      "coffee-muted": {
+        "sample": 33.6045,
+        "menu": 33.3408,
+        "shadow": 0.0
+      },
+      "shadow": {
+        "sample": 10.8031,
+        "menu": 10.437,
+        "shadow": 6.629
+      },
+      "edited": {
+        "sample": 24.978,
+        "menu": 24.0108,
+        "shadow": 6.629
+      }
+    }
+  },
+  "dark-2": {
+    "scenes": {
+      "stripes": {
+        "source": 0.2039,
+        "face": 2.6388,
+        "opening": 62.6905
+      },
+      "shift": {
+        "source": 0.2035,
+        "face": 2.828,
+        "opening": 61.7327
+      },
+      "coffee": {
+        "source": 0.2601,
+        "face": 1.0243,
+        "opening": 37.8548
+      },
+      "text": {
+        "source": 0.2289,
+        "face": 1.8254,
+        "opening": 62.4356
+      }
+    },
+    "effects": {
+      "frost": {
+        "sample": 24.3552,
+        "menu": 23.4181,
+        "shadow": 0.0
+      },
+      "refraction": {
+        "sample": 1.3871,
+        "menu": 1.2907,
+        "shadow": 0.0
+      },
+      "coffee-muted": {
+        "sample": 36.1486,
+        "menu": 35.6893,
+        "shadow": 0.0
+      },
+      "shadow": {
+        "sample": 9.6108,
+        "menu": 9.3402,
+        "shadow": 6.629
+      },
+      "edited": {
+        "sample": 26.9307,
+        "menu": 25.8419,
+        "shadow": 6.629
+      }
+    }
+  }
+}

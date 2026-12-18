@@ -1,0 +1,889 @@
+[
+  {
+    "controls" : [
+      {
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXWindow"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "label" : "Add",
+        "role" : "AXStaticText"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXToolbar"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Previous",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "label" : "Next",
+        "role" : "AXButton"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Pin",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : false,
+        "label" : "Copy",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Share",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Add",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "this button also has an action to zoom the window",
+        "role" : "AXButton"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      }
+    ],
+    "focused" : {
+      "enabled" : true,
+      "focused" : true,
+      "label" : "Next",
+      "role" : "AXButton"
+    },
+    "keyboardNavigation" : false,
+    "matches" : 1,
+    "request" : "Next",
+    "result" : 0,
+    "step" : "start"
+  },
+  {
+    "controls" : [
+      {
+        "focused" : true,
+        "label" : "Places",
+        "role" : "AXWindow"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "label" : "Add",
+        "role" : "AXStaticText"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXToolbar"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "more toolbar items",
+        "role" : "AXPopUpButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "this button also has an action to zoom the window",
+        "role" : "AXButton"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      }
+    ],
+    "focused" : {
+      "focused" : true,
+      "label" : "Places",
+      "role" : "AXWindow"
+    },
+    "keyboardNavigation" : false,
+    "request" : "",
+    "step" : "collapsed"
+  },
+  {
+    "controls" : [
+      {
+        "focused" : true,
+        "label" : "Places",
+        "role" : "AXWindow"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "label" : "Add",
+        "role" : "AXStaticText"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXToolbar"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Previous",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Next",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "more toolbar items",
+        "role" : "AXPopUpButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "this button also has an action to zoom the window",
+        "role" : "AXButton"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      }
+    ],
+    "focused" : {
+      "focused" : true,
+      "label" : "Places",
+      "role" : "AXWindow"
+    },
+    "keyboardNavigation" : false,
+    "request" : "",
+    "step" : "partial"
+  },
+  {
+    "controls" : [
+      {
+        "focused" : true,
+        "label" : "Places",
+        "role" : "AXWindow"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "label" : "Add",
+        "role" : "AXStaticText"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXToolbar"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Previous",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Next",
+        "role" : "AXButton"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Pin",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : false,
+        "label" : "Copy",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Share",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Add",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "this button also has an action to zoom the window",
+        "role" : "AXButton"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      }
+    ],
+    "focused" : {
+      "focused" : true,
+      "label" : "Places",
+      "role" : "AXWindow"
+    },
+    "keyboardNavigation" : false,
+    "request" : "",
+    "step" : "wide"
+  },
+  {
+    "controls" : [
+      {
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXWindow"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "label" : "Add",
+        "role" : "AXStaticText"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXToolbar"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Previous",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Next",
+        "role" : "AXButton"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Pin",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : false,
+        "label" : "Copy",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : true,
+        "label" : "Share",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Add",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "this button also has an action to zoom the window",
+        "role" : "AXButton"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      }
+    ],
+    "focused" : {
+      "enabled" : true,
+      "focused" : true,
+      "label" : "Share",
+      "role" : "AXButton"
+    },
+    "keyboardNavigation" : false,
+    "matches" : 1,
+    "request" : "Share",
+    "result" : 0,
+    "step" : "share"
+  },
+  {
+    "controls" : [
+      {
+        "focused" : true,
+        "label" : "Places",
+        "role" : "AXWindow"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "label" : "Add",
+        "role" : "AXStaticText"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXToolbar"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Previous",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Next",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "more toolbar items",
+        "role" : "AXPopUpButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "this button also has an action to zoom the window",
+        "role" : "AXButton"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      }
+    ],
+    "focused" : {
+      "focused" : true,
+      "label" : "Places",
+      "role" : "AXWindow"
+    },
+    "keyboardNavigation" : false,
+    "request" : "",
+    "step" : "moved"
+  },
+  {
+    "controls" : [
+      {
+        "focused" : true,
+        "label" : "Places",
+        "role" : "AXWindow"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "label" : "Add",
+        "role" : "AXStaticText"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXToolbar"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "more toolbar items",
+        "role" : "AXPopUpButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "this button also has an action to zoom the window",
+        "role" : "AXButton"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      }
+    ],
+    "focused" : {
+      "focused" : true,
+      "label" : "Places",
+      "role" : "AXWindow"
+    },
+    "keyboardNavigation" : false,
+    "request" : "",
+    "step" : "more-items"
+  },
+  {
+    "controls" : [
+      {
+        "focused" : true,
+        "label" : "Places",
+        "role" : "AXWindow"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "label" : "Add",
+        "role" : "AXStaticText"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXToolbar"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Previous",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Next",
+        "role" : "AXButton"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Pin",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : false,
+        "label" : "Copy",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Share",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Add",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "this button also has an action to zoom the window",
+        "role" : "AXButton"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "focused" : false,
+        "label" : "",
+        "role" : "AXGroup"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Places",
+        "role" : "AXStaticText"
+      }
+    ],
+    "focused" : {
+      "focused" : true,
+      "label" : "Places",
+      "role" : "AXWindow"
+    },
+    "keyboardNavigation" : false,
+    "request" : "",
+    "step" : "restored"
+  }
+]

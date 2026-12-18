@@ -220,12 +220,17 @@ impl GlassDrawing<'_> {
     /// Center a solid stroke on the path.
     pub fn stroke(&mut self, path: &GlassPath, color: impl Into<Hsla>, width: Pixels) {
         if width > px(0.) && f32::from(width).is_finite() {
-            path.paint(
-                PathBuilder::stroke(width),
-                self.origin,
-                color.into(),
-                self.window,
-            );
+            let builder = PathBuilder::stroke(width);
+            #[cfg(target_os = "windows")]
+            let builder = {
+                let mut builder = builder;
+                if let PathStyle::Stroke(options) = &mut builder.style {
+                    // Keep chord error below a fraction of the MSAA sample spacing.
+                    options.tolerance = 0.01 / self.window.scale_factor();
+                }
+                builder
+            };
+            path.paint(builder, self.origin, color.into(), self.window);
         }
     }
 

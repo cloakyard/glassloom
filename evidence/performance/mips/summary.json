@@ -1,0 +1,192 @@
+{
+  "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "comparisons": 192,
+  "windows": [
+    {
+      "width": 360,
+      "height": 200,
+      "scale": 1,
+      "copy_reduction_pct": 75.07,
+      "mip_reduction_pct": 75.34,
+      "full": {
+        "median_us": 20677.0,
+        "p95_us": 45165
+      },
+      "bounded": {
+        "median_us": 10846.0,
+        "p95_us": 50574
+      },
+      "faster_pairs": 24,
+      "direct": {
+        "median_us": 11164.5,
+        "p95_us": 34298
+      },
+      "direct_faster_pairs": 20,
+      "scene_bytes_saved": 288000
+    },
+    {
+      "width": 720,
+      "height": 400,
+      "scale": 2,
+      "copy_reduction_pct": 75.07,
+      "mip_reduction_pct": 75.07,
+      "full": {
+        "median_us": 88074.0,
+        "p95_us": 256303
+      },
+      "bounded": {
+        "median_us": 54961.5,
+        "p95_us": 199427
+      },
+      "faster_pairs": 21,
+      "direct": {
+        "median_us": 45953.5,
+        "p95_us": 134817
+      },
+      "direct_faster_pairs": 21,
+      "scene_bytes_saved": 1152000
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "copy_reduction_pct": 98.09,
+      "mip_reduction_pct": 98.11,
+      "full": {
+        "median_us": 54106.5,
+        "p95_us": 1573047
+      },
+      "bounded": {
+        "median_us": 40827.0,
+        "p95_us": 358895
+      },
+      "faster_pairs": 26,
+      "direct": {
+        "median_us": 22669.5,
+        "p95_us": 190324
+      },
+      "direct_faster_pairs": 26,
+      "scene_bytes_saved": 3686400
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "scale": 2,
+      "copy_reduction_pct": 96.45,
+      "mip_reduction_pct": 96.45,
+      "full": {
+        "median_us": 56589.0,
+        "p95_us": 473270
+      },
+      "bounded": {
+        "median_us": 32880.0,
+        "p95_us": 74022
+      },
+      "faster_pairs": 28,
+      "direct": {
+        "median_us": 21362.0,
+        "p95_us": 89966
+      },
+      "direct_faster_pairs": 25,
+      "scene_bytes_saved": 8294400
+    }
+  ],
+  "sampling_comparisons": 27,
+  "finish_comparisons": 36,
+  "ordinary_comparisons": 207,
+  "direct_comparisons": 192,
+  "mips": [
+    {
+      "strength": 0.0,
+      "scale": 1,
+      "mean_base_pixels": [
+        340848.0,
+        181804.0
+      ],
+      "mean_filtered_pixels": [
+        113122.875,
+        0.0
+      ],
+      "median_us": [
+        [
+          46998.5,
+          13080.5
+        ],
+        [
+          85557.0,
+          22203.0
+        ]
+      ],
+      "faster_pairs": 62
+    },
+    {
+      "strength": 0.0,
+      "scale": 2,
+      "mean_base_pixels": [
+        928800.0,
+        704484.0
+      ],
+      "mean_filtered_pixels": [
+        308306.25,
+        0.0
+      ],
+      "median_us": [
+        [
+          197326.0,
+          53722.5
+        ],
+        [
+          82714.5,
+          35217.5
+        ]
+      ],
+      "faster_pairs": 61
+    },
+    {
+      "strength": 0.5,
+      "scale": 1,
+      "mean_base_pixels": [
+        112560.0,
+        65648.0
+      ],
+      "mean_filtered_pixels": [
+        37344.125,
+        21540.75
+      ],
+      "median_us": [
+        [
+          28715.0,
+          34571.0
+        ],
+        [
+          70780.0,
+          60786.0
+        ]
+      ],
+      "faster_pairs": 35
+    },
+    {
+      "strength": 0.5,
+      "scale": 2,
+      "mean_base_pixels": [
+        261280.0,
+        261280.0
+      ],
+      "mean_filtered_pixels": [
+        86708.75,
+        86708.75
+      ],
+      "median_us": [
+        [
+          82987.5,
+          89615.5
+        ],
+        [
+          56803.0,
+          44159.5
+        ]
+      ],
+      "faster_pairs": 31
+    }
+  ]
+}

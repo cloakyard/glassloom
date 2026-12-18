@@ -1,0 +1,104 @@
+{
+  "light": {
+    "os": "Version 26.7.3 (Build 25G342)",
+    "scale": 1,
+    "reduced": true,
+    "host": {
+      "swiftui": {
+        "stripes": 4.7396,
+        "shift": 5.0104,
+        "coffee": 1.4246,
+        "text": 3.7678,
+        "return": 4.7396
+      },
+      "gpui": {
+        "stripes": 0.0354,
+        "shift": 0.0396,
+        "coffee": 0.2492,
+        "text": 0.049,
+        "return": 0.0354
+      }
+    },
+    "errors": {
+      "stripes": {
+        "panel": 5.0889,
+        "rim": 1.3905,
+        "corners": 5.7403,
+        "face": 0.0
+      },
+      "shift": {
+        "panel": 5.0971,
+        "rim": 1.5612,
+        "corners": 5.5592,
+        "face": 0.0
+      },
+      "coffee": {
+        "panel": 11.4787,
+        "rim": 7.3107,
+        "corners": 10.1606,
+        "face": 7.3709
+      },
+      "text": {
+        "panel": 5.6417,
+        "rim": 1.1699,
+        "corners": 5.1335,
+        "face": 0.6667
+      }
+    },
+    "stripe_response": {
+      "swiftui": 0.0,
+      "gpui": 0.0
+    }
+  },
+  "dark": {
+    "os": "Version 26.7.3 (Build 25G342)",
+    "scale": 1,
+    "reduced": true,
+    "host": {
+      "swiftui": {
+        "stripes": 4.7396,
+        "shift": 5.0104,
+        "coffee": 1.4246,
+        "text": 3.4694,
+        "return": 4.7396
+      },
+      "gpui": {
+        "stripes": 0.0354,
+        "shift": 0.0396,
+        "coffee": 0.2492,
+        "text": 0.0517,
+        "return": 0.0354
+      }
+    },
+    "errors": {
+      "stripes": {
+        "panel": 5.1101,
+        "rim": 2.0531,
+        "corners": 6.9795,
+        "face": 0.0
+      },
+      "shift": {
+        "panel": 5.1037,
+        "rim": 1.9199,
+        "corners": 5.8007,
+        "face": 0.0
+      },
+      "coffee": {
+        "panel": 15.5075,
+        "rim": 16.8479,
+        "corners": 12.2971,
+        "face": 11.7946
+      },
+      "text": {
+        "panel": 5.6632,
+        "rim": 1.8851,
+        "corners": 3.8194,
+        "face": 0.6667
+      }
+    },
+    "stripe_response": {
+      "swiftui": 0.0,
+      "gpui": 0.0
+    }
+  }
+}

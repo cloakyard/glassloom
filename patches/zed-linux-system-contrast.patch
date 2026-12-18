@@ -1,0 +1,325 @@
+--- a/crates/gpui/src/app.rs
++++ b/crates/gpui/src/app.rs
+@@ -1059,6 +1059,7 @@
+     pub(crate) cursor_hide_mode: CursorHideMode,
+     pub(crate) reduce_motion: bool,
+     system_reduce_motion: bool,
++    pub(crate) increased_contrast: bool,
+     /// Origin of the shared clock that phase-locks synced repeating animations.
+     pub(crate) synced_animation_epoch: Instant,
+     power_mode: PowerMode,
+@@ -1179,6 +1180,7 @@
+                 cursor_hide_mode: CursorHideMode::default(),
+                 reduce_motion: false,
+                 system_reduce_motion: false,
++                increased_contrast: false,
+                 synced_animation_epoch,
+                 power_mode,
+                 accessibility_force_disabled: false,
+@@ -1212,14 +1214,21 @@
+             }
+         }));
+
+-        platform.on_system_reduce_motion_change(Box::new({
++        platform.on_accessibility_preference_change(Box::new({
+             let app = Rc::downgrade(&app);
+-            move |reduced| {
++            move |preference| {
+                 if let Some(app) = app.upgrade() {
+                     app.borrow_mut().update(|cx| {
+-                        let previous = cx.reduce_motion();
+-                        cx.system_reduce_motion = reduced;
+-                        if previous != cx.reduce_motion() {
++                        let previous = (cx.reduce_motion(), cx.increased_contrast);
++                        match preference {
++                            crate::AccessibilityPreference::ReduceMotion(value) => {
++                                cx.system_reduce_motion = value;
++                            }
++                            crate::AccessibilityPreference::IncreaseContrast(value) => {
++                                cx.increased_contrast = value;
++                            }
++                        }
++                        if previous != (cx.reduce_motion(), cx.increased_contrast) {
+                             cx.refresh_windows();
+                         }
+                     });
+--- a/crates/gpui/src/platform.rs
++++ b/crates/gpui/src/platform.rs
+@@ -456,9 +456,8 @@
+     /// Returns the appearance of the application's windows.
+     fn window_appearance(&self) -> WindowAppearance;
+
+-    /// Report the initial desktop preference and subsequent changes, independently
+-    /// of the app's own request to suppress decorative motion.
+-    fn on_system_reduce_motion_change(&self, _callback: Box<dyn Fn(bool)>) {}
++    /// Report desktop accessibility preferences at startup and as they change.
++    fn on_accessibility_preference_change(&self, _callback: Box<dyn Fn(AccessibilityPreference)>) {}
+
+     /// Overrides the appearance (light/dark) applied to the app's windows, independent
+     /// of the OS-wide setting. Pass `None` to clear the override and follow the system
+@@ -3018,6 +3017,15 @@
+     Dialog,
+ }
+
++/// Independent system preferences. A portal may expose only a subset.
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub enum AccessibilityPreference {
++    /// Suppress non-essential animations.
++    ReduceMotion(bool),
++    /// Use the increased-contrast material.
++    IncreaseContrast(bool),
++}
++
+ /// The appearance of the window, as defined by the operating system.
+ ///
+ /// On macOS, this corresponds to named [`NSAppearance`](https://developer.apple.com/documentation/appkit/nsappearance)
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -1509,6 +1509,7 @@
+     scale_factor: f32,
+     pub(crate) bounds_observers: SingleSubscriberSet<AnyObserver>,
+     appearance: WindowAppearance,
++    increased_contrast: bool,
+     pub(crate) appearance_observers: SingleSubscriberSet<AnyObserver>,
+     pub(crate) button_layout_observers: SingleSubscriberSet<AnyObserver>,
+     active: Rc<Cell<bool>>,
+@@ -2714,6 +2715,7 @@
+             scale_factor,
+             bounds_observers: SingleSubscriberSet::new(),
+             appearance,
++            increased_contrast: cx.increased_contrast,
+             appearance_observers: SingleSubscriberSet::new(),
+             button_layout_observers: SingleSubscriberSet::new(),
+             active,
+@@ -3555,6 +3557,11 @@
+             .retain(|callback| callback(self, cx));
+     }
+
++    /// Whether the current frame uses increased contrast.
++    pub fn increased_contrast(&self) -> bool {
++        self.increased_contrast
++    }
++
+     /// Returns the appearance of the current window.
+     pub fn appearance(&self) -> WindowAppearance {
+         self.appearance
+@@ -4130,6 +4137,8 @@
+     /// the contents of the new [`Scene`], use [`Self::present`].
+     #[profiling::function]
+     pub fn draw(&mut self, cx: &mut App) -> ArenaClearNeeded {
++        // Capture once so all elements and deferred paints use the same treatment.
++        self.increased_contrast = cx.increased_contrast;
+         // Drain every draw in profiler builds so a previous frame's
+         // first-invalidation timestamp can't be attributed to this one.
+         #[cfg(feature = "profiler")]
+@@ -6183,6 +6192,7 @@
+                     diameters: diameters.map(|d| d * scale),
+                     button,
+                     inactive: !self.is_window_active(),
++                    increased_contrast: self.increased_contrast,
+                     dark: matches!(self.appearance(), WindowAppearance::Dark | WindowAppearance::VibrantDark),
+                     opacity: self.element_opacity(),
+                 });
+--- a/crates/gpui/src/scene.rs
++++ b/crates/gpui/src/scene.rs
+@@ -1273,6 +1273,7 @@
+     pub diameters: [f32; 3],
+     pub button: bool,
+     pub dark: bool,
++    pub increased_contrast: bool,
+     pub inactive: bool,
+     pub opacity: f32,
+ }
+--- a/crates/gpui_linux/src/linux/platform.rs
++++ b/crates/gpui_linux/src/linux/platform.rs
+@@ -69,7 +69,7 @@
+     pub(crate) will_open_app_menu: Option<Box<dyn FnMut()>>,
+     pub(crate) validate_app_menu_command: Option<Box<dyn FnMut(&dyn Action) -> bool>>,
+     pub(crate) keyboard_layout_change: Option<Box<dyn FnMut()>>,
+-    pub(crate) system_reduce_motion_change: Option<Rc<dyn Fn(bool)>>,
++    pub(crate) accessibility_preference_change: Option<Rc<dyn Fn(gpui::AccessibilityPreference)>>,
+     pub(crate) text_scale_factor_change: Option<Box<dyn FnMut()>>,
+     pub(crate) system_sleep: Option<Box<dyn FnMut()>>,
+     pub(crate) system_wake: Option<Box<dyn FnMut()>>,
+@@ -1162,9 +1162,12 @@
+         self.with_common(|common| common.text_scale_factor)
+     }
+
+-    fn on_system_reduce_motion_change(&self, callback: Box<dyn Fn(bool)>) {
++    fn on_accessibility_preference_change(
++        &self,
++        callback: Box<dyn Fn(gpui::AccessibilityPreference)>,
++    ) {
+         self.with_common(|common| {
+-            common.callbacks.system_reduce_motion_change = Some(callback.into());
++            common.callbacks.accessibility_preference_change = Some(callback.into());
+         });
+     }
+
+--- a/crates/gpui_linux/src/linux/xdg_desktop_portal.rs
++++ b/crates/gpui_linux/src/linux/xdg_desktop_portal.rs
+@@ -2,14 +2,14 @@
+ //!
+ //! This module uses the [ashpd] crate
+
+-use ashpd::desktop::settings::{ColorScheme, Settings};
++use ashpd::desktop::settings::{ColorScheme, Contrast, Settings};
+ use calloop::channel::{Channel, Sender};
+ use calloop::{EventSource, Poll, PostAction, Readiness, Token, TokenFactory};
+ use futures::future::BoxFuture;
+ use smol::stream::StreamExt;
+
+ use super::LinuxCommon;
+-use gpui::{Task, WindowAppearance};
++use gpui::{AccessibilityPreference, Task, WindowAppearance};
+ use std::{
+     sync::mpsc,
+     time::{Duration, Instant},
+@@ -17,7 +17,7 @@
+
+ pub enum Event {
+     WindowAppearance(WindowAppearance),
+-    ReduceMotion(bool),
++    Accessibility(AccessibilityPreference),
+     #[cfg_attr(feature = "x11", allow(dead_code))]
+     CursorTheme(String),
+     #[cfg_attr(feature = "x11", allow(dead_code))]
+@@ -45,9 +45,9 @@
+                 log::debug!("stopped listening to desktop portal settings: {error:#}");
+             }
+         });
+-        // Drain only acknowledged startup events, with one deadline for both
++        // Drain only acknowledged startup events, with one deadline for all
+         // preferences. A slow reply stays queued for calloop. Closing the ready
+-        // channel releases the wait even when the portal lacks either setting.
++        // channel releases the wait even when the portal omits a setting.
+         let deadline = Instant::now() + Duration::from_millis(100);
+         while initial
+             .recv_timeout(deadline.saturating_duration_since(Instant::now()))
+@@ -55,9 +55,9 @@
+         {
+             match channel.try_recv() {
+                 Ok(Event::WindowAppearance(appearance)) => common.appearance = appearance,
+-                Ok(Event::ReduceMotion(reduced)) => {
+-                    if let Some(callback) = &common.callbacks.system_reduce_motion_change {
+-                        callback(reduced);
++                Ok(Event::Accessibility(preference)) => {
++                    if let Some(callback) = &common.callbacks.accessibility_preference_change {
++                        callback(preference);
+                     }
+                 }
+                 _ => unreachable!("only initial desktop preferences signal readiness"),
+@@ -68,6 +68,14 @@
+             _listener: listener,
+         }
+     }
++}
++
++fn motion(reduced: bool) -> Event {
++    Event::Accessibility(AccessibilityPreference::ReduceMotion(reduced))
++}
++
++fn contrast(value: Contrast) -> Event {
++    Event::Accessibility(AccessibilityPreference::IncreaseContrast(value == Contrast::High))
+ }
+
+ async fn listen(sender: Sender<Event>, ready: mpsc::Sender<()>) -> anyhow::Result<()> {
+@@ -87,7 +95,12 @@
+         .receive_setting_changed_with_args::<bool>(INTERFACE, ANIMATIONS)
+         .await;
+     if let Ok(enabled) = settings.read::<bool>(INTERFACE, ANIMATIONS).await {
+-        sender.send(Event::ReduceMotion(!enabled))?;
++        sender.send(motion(!enabled))?;
++        let _ = ready.send(());
++    }
++    let contrast_changed = settings.receive_contrast_changed().await;
++    if let Ok(value) = settings.contrast().await {
++        sender.send(contrast(value))?;
+         let _ = ready.send(());
+     }
+     drop(ready);
+@@ -188,22 +201,33 @@
+         listeners.push(Box::pin(async move {
+             while let Some(enabled) = changes.next().await {
+                 if let Ok(enabled) = enabled {
+-                    sender.send(Event::ReduceMotion(!enabled))?;
++                    sender.send(motion(!enabled))?;
+                 }
+             }
+             anyhow::Ok(())
+         }));
+     }
+
+-    let mut appearance_changed = appearance_changed?;
+-    listeners.push(Box::pin(async move {
+-        while let Some(scheme) = appearance_changed.next().await {
+-            sender.send(Event::WindowAppearance(
+-                window_appearance_from_color_scheme(scheme),
+-            ))?;
+-        }
+-        anyhow::Ok(())
+-    }));
++    if let Ok(mut changes) = contrast_changed {
++        let sender = sender.clone();
++        listeners.push(Box::pin(async move {
++            while let Some(value) = changes.next().await {
++                sender.send(contrast(value))?;
++            }
++            anyhow::Ok(())
++        }));
++    }
++
++    if let Ok(mut appearance_changed) = appearance_changed {
++        listeners.push(Box::pin(async move {
++            while let Some(scheme) = appearance_changed.next().await {
++                sender.send(Event::WindowAppearance(
++                    window_appearance_from_color_scheme(scheme),
++                ))?;
++            }
++            anyhow::Ok(())
++        }));
++    }
+
+     for result in futures::future::join_all(listeners).await {
+         result?;
+--- a/crates/gpui_linux/src/linux/x11/client.rs
++++ b/crates/gpui_linux/src/linux/x11/client.rs
+@@ -609,12 +609,12 @@
+                         return;
+                     };
+                     match event {
+-                        XDPEvent::ReduceMotion(reduced) => {
++                        XDPEvent::Accessibility(preference) => {
+                             let callback = client.with_common(|common| {
+-                                common.callbacks.system_reduce_motion_change.clone()
++                                common.callbacks.accessibility_preference_change.clone()
+                             });
+                             if let Some(callback) = callback {
+-                                callback(reduced);
++                                callback(preference);
+                             }
+                         }
+                         XDPEvent::WindowAppearance(appearance) => {
+--- a/crates/gpui_linux/src/linux/wayland/client.rs
++++ b/crates/gpui_linux/src/linux/wayland/client.rs
+@@ -1162,17 +1162,17 @@
+             handle.insert_source(portal, {
+                 let client = pointer.clone();
+                 move |event, _, _| match event {
+-                    XDPEvent::ReduceMotion(reduced) => {
++                    XDPEvent::Accessibility(preference) => {
+                         let callback = client.0.upgrade().and_then(|client| {
+                             let common = client.borrow().common.clone();
+                             common
+                                 .borrow()
+                                 .callbacks
+-                                .system_reduce_motion_change
++                                .accessibility_preference_change
+                                 .clone()
+                         });
+                         if let Some(callback) = callback {
+-                            callback(reduced);
++                            callback(preference);
+                         }
+                     }
+                     XDPEvent::WindowAppearance(appearance) => {

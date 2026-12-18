@@ -71,6 +71,7 @@ impl RenderOnce for GlassLabel {
 pub struct GlassText {
     id: ElementId,
     value: SharedString,
+    announce: bool,
 }
 
 impl GlassText {
@@ -78,23 +79,51 @@ impl GlassText {
         Self {
             id: id.into(),
             value: value.into(),
+            announce: false,
         }
+    }
+
+    /// Request polite announcements of changed status text without focusing it.
+    /// Keep the ID stable and opt in on committed updates only.
+    pub fn announce_changes(mut self, announce: bool) -> Self {
+        self.announce = announce;
+        self
     }
 }
 
 impl RenderOnce for GlassText {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let text = div().id(self.id).relative().child(self.value.clone());
-        accessible_text(text, self.value)
+        text_peer(text, self.value, self.announce)
     }
 }
 
-fn accessible_text(
+pub(crate) fn accessible_text(
     label: gpui::Stateful<gpui::Div>,
     title: SharedString,
 ) -> gpui::Stateful<gpui::Div> {
+    text_peer(label, title, false)
+}
+
+fn text_peer(
+    label: gpui::Stateful<gpui::Div>,
+    title: SharedString,
+    announce: bool,
+) -> gpui::Stateful<gpui::Div> {
     #[cfg(gpui_accesskit)]
-    let label = label.role(gpui::Role::Label).aria_value(title);
+    let label = if announce {
+        label
+            .role(gpui::Role::Group)
+            .a11y_synthetic_children(move |tree| {
+                use gpui::accesskit::{Live, Node, Role};
+                let mut status = Node::new(Role::Status);
+                status.set_live(Live::Polite);
+                status.set_label(title.to_string());
+                tree.push_child(tree.synthetic_node_id("status"), status);
+            })
+    } else {
+        label.role(gpui::Role::Label).aria_value(title)
+    };
     #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
     let label = label.child(
         gpui::canvas(
@@ -102,7 +131,7 @@ fn accessible_text(
             move |bounds, _, w, cx| {
                 let peer = w.use_keyed_state("label-ax", cx, |w, _| access::Peer::new(w));
                 if let Some(peer) = peer.read(cx) {
-                    peer.update(&title, bounds.intersect(&w.content_mask().bounds));
+                    peer.update(&title, bounds.intersect(&w.content_mask().bounds), announce);
                 }
             },
         )
@@ -113,15 +142,20 @@ fn accessible_text(
     #[cfg(target_os = "windows")]
     let label = {
         use crate::windows_access::*;
-        let mut node = Node::new(Role::Label);
-        node.set_value(title.to_string());
+        let mut node = Node::new(if announce { Role::Status } else { Role::Label });
+        if announce {
+            node.set_live(gpui::windows_accesskit::Live::Polite);
+            node.set_label(title.to_string());
+        } else {
+            node.set_value(title.to_string());
+        }
         label.child(control(None, None, node, None, |_, _, _| {}))
     };
     #[cfg(all(
         not(any(target_os = "macos", target_os = "windows")),
         not(gpui_accesskit)
     ))]
-    let _ = title;
+    let _ = (title, announce);
     label
 }
 
@@ -133,7 +167,13 @@ mod access {
 
     unsafe extern "C" {
         fn glass_label_new(host: *mut c_void) -> *mut c_void;
-        fn glass_label_update(peer: *mut c_void, title: *const u8, length: usize, rect: *const f64);
+        fn glass_label_update(
+            peer: *mut c_void,
+            title: *const u8,
+            length: usize,
+            rect: *const f64,
+            announce: bool,
+        );
         fn glass_label_drop(peer: *mut c_void);
     }
 
@@ -148,7 +188,7 @@ mod access {
             };
             NonNull::new(unsafe { glass_label_new(host.ns_view.as_ptr()) }).map(Self)
         }
-        pub fn update(&self, title: &str, bounds: Bounds<Pixels>) {
+        pub fn update(&self, title: &str, bounds: Bounds<Pixels>, announce: bool) {
             let rect = [
                 bounds.origin.x,
                 bounds.origin.y,
@@ -157,7 +197,13 @@ mod access {
             ]
             .map(|v| f64::from(f32::from(v)));
             unsafe {
-                glass_label_update(self.0.as_ptr(), title.as_ptr(), title.len(), rect.as_ptr())
+                glass_label_update(
+                    self.0.as_ptr(),
+                    title.as_ptr(),
+                    title.len(),
+                    rect.as_ptr(),
+                    announce,
+                )
             }
         }
     }
@@ -165,5 +211,65 @@ mod access {
         fn drop(&mut self) {
             unsafe { glass_label_drop(self.0.as_ptr()) }
         }
+    }
+}
+
+// A flex child can be measured before its final width is known. Fit the
+// painted line to the resolved slot, leaving the accessible name untouched.
+pub(crate) fn fit_line(
+    window: &Window,
+    label: &SharedString,
+    width: gpui::Pixels,
+    size: gpui::Pixels,
+    weight: Option<gpui::FontWeight>,
+) -> SharedString {
+    let mut style = window.text_style();
+    if let Some(weight) = weight {
+        style.font_weight = weight;
+    }
+    ellipsize(label, |text| {
+        window
+            .text_system()
+            .shape_line(text.clone(), size, &[style.to_run(text.len())], None)
+            .width
+            <= width
+    })
+}
+
+fn ellipsize(label: &SharedString, fits: impl Fn(&SharedString) -> bool) -> SharedString {
+    use unicode_segmentation::UnicodeSegmentation;
+    let line = label.lines().next().unwrap_or_default();
+    let text = if line.len() == label.len() {
+        label.clone()
+    } else {
+        line.to_owned().into()
+    };
+    if fits(&text) {
+        return text;
+    }
+    // Shape the suffix together with each candidate so kerning and fallback
+    // fonts count. Never cut a combining sequence or joined emoji in half.
+    let ends: Vec<_> = line.grapheme_indices(true).map(|(i, _)| i).collect();
+    let candidate = |end| SharedString::from(format!("{}…", line[..end].trim_end()));
+    let count = ends.partition_point(|&end| fits(&candidate(end)));
+    match count {
+        0 => "".into(),
+        _ => candidate(ends[count - 1]),
+    }
+}
+
+#[cfg(test)]
+mod truncation_tests {
+    use super::*;
+
+    #[test]
+    fn shortened_labels_keep_composed_characters_and_the_suffix_together() {
+        let label = SharedString::from("e\u{301}👩‍💻 places");
+        let fit = |n| ellipsize(&label, |s| s.chars().count() <= n);
+        assert_eq!(fit(0).as_ref(), "");
+        assert_eq!(fit(2).as_ref(), "…");
+        assert_eq!(fit(5).as_ref(), "e\u{301}…");
+        assert_eq!(fit(6).as_ref(), "e\u{301}👩‍💻…");
+        assert_eq!(fit(label.chars().count()), label);
     }
 }

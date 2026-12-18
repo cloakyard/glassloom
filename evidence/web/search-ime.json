@@ -1,0 +1,189 @@
+{
+  "inputMethod": "Fcitx 5 Pinyin, GTK XIM, Xvfb",
+  "browsers": {
+    "firefox": {
+      "version": "162.0",
+      "history": {
+        "seed": {
+          "value": "la",
+          "places": 3,
+          "suggestions": 3,
+          "expanded": "true",
+          "empty": false,
+          "focused": true,
+          "events": [
+            "input",
+            "input"
+          ]
+        },
+        "mark": {
+          "value": "lazhong guo",
+          "places": 3,
+          "suggestions": 0,
+          "expanded": "false",
+          "empty": false,
+          "focused": true,
+          "events": [
+            "compositionstart",
+            "preedit",
+            "preedit",
+            "preedit",
+            "preedit",
+            "preedit",
+            "preedit",
+            "preedit",
+            "preedit"
+          ],
+          "candidates": true
+        },
+        "commit": {
+          "value": "la中国",
+          "places": 0,
+          "suggestions": 0,
+          "expanded": "false",
+          "empty": true,
+          "focused": true,
+          "events": [
+            "compositionend",
+            "input"
+          ]
+        },
+        "cancel": {
+          "value": "la中国shui",
+          "places": 0,
+          "suggestions": 0,
+          "expanded": "false",
+          "empty": true,
+          "focused": true,
+          "events": [
+            "compositionstart",
+            "preedit",
+            "preedit",
+            "preedit",
+            "preedit"
+          ],
+          "candidates": true
+        },
+        "discard": {
+          "value": "la中国",
+          "places": 0,
+          "suggestions": 0,
+          "expanded": "false",
+          "empty": true,
+          "focused": true,
+          "events": [
+            "preedit",
+            "compositionend",
+            "input"
+          ]
+        },
+        "redo": {
+          "value": "la中国",
+          "places": 0,
+          "suggestions": 0,
+          "expanded": "false",
+          "empty": true,
+          "focused": true,
+          "events": [
+            "input",
+            "input"
+          ]
+        }
+      },
+      "firstUndo": "la",
+      "undoText": "la"
+    },
+    "chromium": {
+      "version": "159.0.8154.6",
+      "history": {
+        "seed": {
+          "value": "la",
+          "places": 3,
+          "suggestions": 3,
+          "expanded": "true",
+          "empty": false,
+          "focused": true,
+          "events": [
+            "input",
+            "input"
+          ]
+        },
+        "mark": {
+          "value": "lazhong guo",
+          "places": 3,
+          "suggestions": 0,
+          "expanded": "false",
+          "empty": false,
+          "focused": true,
+          "events": [
+            "compositionstart",
+            "preedit",
+            "preedit",
+            "preedit",
+            "preedit",
+            "preedit",
+            "preedit",
+            "preedit",
+            "preedit"
+          ],
+          "candidates": true
+        },
+        "commit": {
+          "value": "la中国",
+          "places": 0,
+          "suggestions": 0,
+          "expanded": "false",
+          "empty": true,
+          "focused": true,
+          "events": [
+            "preedit",
+            "compositionend"
+          ]
+        },
+        "cancel": {
+          "value": "la中国shui",
+          "places": 0,
+          "suggestions": 0,
+          "expanded": "false",
+          "empty": true,
+          "focused": true,
+          "events": [
+            "compositionstart",
+            "preedit",
+            "preedit",
+            "preedit",
+            "preedit"
+          ],
+          "candidates": true
+        },
+        "discard": {
+          "value": "la中国",
+          "places": 0,
+          "suggestions": 0,
+          "expanded": "false",
+          "empty": true,
+          "focused": true,
+          "events": [
+            "preedit",
+            "compositionend"
+          ]
+        },
+        "redo": {
+          "value": "la中国",
+          "places": 0,
+          "suggestions": 0,
+          "expanded": "false",
+          "empty": true,
+          "focused": true,
+          "events": [
+            "input",
+            "input",
+            "input"
+          ]
+        }
+      },
+      "firstUndo": "la中国",
+      "undoText": "la"
+    }
+  }
+}

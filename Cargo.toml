@@ -1,6 +1,6 @@
 [package]
 name = "glassloom-probe"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 publish = false
 license = "MIT"
@@ -15,13 +15,17 @@ resolver = "3"
 presentation-trace = ["gpui/glass-presentation-trace"]
 
 [dependencies]
-dirs = "5"
+dirs = "7"
 tempfile = "3"
 glassloom = { path = "crates/glassloom" }
 gpui = { path = ".deps/gpui", features = ["runtime_shaders"] }
 
 [profile.dev]
 debug = 0
+
+# The calibration example decodes two 2× motion atlases on first use.
+[profile.dev.package.image-webp]
+opt-level = 2
 
 [target.'cfg(target_os = "macos")'.dependencies]
 raw-window-handle = "0.6"

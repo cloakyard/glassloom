@@ -1,0 +1,22 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1725,4 +1725,19 @@
+       float polarity = 0.54 * smoothstep(0.08, 0.32, d - w) - 0.27 * smoothstep(0.08, 0.32, w - d);
+       regular = saturate(regular + (q.glass_dark ? -1.0 : 1.0) * isolated * polarity * (contrast - 0.68 * (d - w)));
++      // Match the outward group ray in glass.wgsl. Unlike the refracted
++      // detail it sees a broad patch beyond the local contour.
++      float inset = -distance / rimScale;
++      if (groupWeight > 0.0 && inset < 1.1 && q.glass_bend > 0.0 && highlight > 0.0) {
++        float outward = min(q.glass_bend, 0.70 * radius);
++        float broad = log2(max(1.0, 8.0 * q.glass_scale));
++        float3 reflected = backdrop.sample(linear, (pixel + normal * outward) / textureSize, level(broad)).rgb;
++        float3 delta = reflected - detail;
++        float levelDelta = dot(delta, luma);
++        float gain = q.glass_dark ? 0.21 : 0.16 - 0.09 * neutral;
++        float3 response = gain * levelDelta + 0.34 * (delta - levelDelta);
++        float amount = saturate(q.glass_bend / max(radius, q.glass_scale));
++        float weight = (1.0 - smoothstep(0.2, 1.1, inset)) * highlight * amount;
++        regular = saturate(regular + weight * response);
++      }
+     }
+     color = mix(mix(clear, regular, regularMix), frosted, frostedMix);

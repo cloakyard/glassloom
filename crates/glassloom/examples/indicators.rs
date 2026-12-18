@@ -12,6 +12,8 @@ use scene::Mode;
 
 struct Example {
     study: bool,
+    #[cfg(gpui_accesskit)]
+    motion_study: bool,
     mode: Mode,
     material: usize,
     value: usize,
@@ -140,6 +142,10 @@ impl Example {
 
 impl Render for Example {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        #[cfg(gpui_accesskit)]
+        if self.motion_study {
+            println!("system motion reduced={}", cx.reduce_motion());
+        }
         let content = if self.study {
             scene::scene(self.value, self.alternate, self.mode)
         } else {
@@ -150,6 +156,12 @@ impl Render for Example {
             .track_focus(&self.root)
             .on_key_down(cx.listener(|this, event: &KeyDownEvent, _, cx| {
                 let key = event.keystroke.key.as_str();
+                #[cfg(gpui_accesskit)]
+                if this.motion_study && matches!(key, "m" | "n") {
+                    cx.set_reduce_motion(key == "m");
+                    cx.notify();
+                    return;
+                }
                 if matches!(key, "w" | "r") {
                     this.mode = Mode::Waiting(key == "r");
                     cx.notify();
@@ -202,8 +214,16 @@ fn main() {
                 window.focus(&root, cx);
                 #[cfg(not(gpui_accesskit))]
                 window.focus(&root);
+                let motion_study =
+                    std::env::var("GLASS_INDICATOR_TEST").as_deref() == Ok("system-motion");
                 cx.new(|_| Example {
-                    mode: Mode::Known,
+                    #[cfg(gpui_accesskit)]
+                    motion_study,
+                    mode: if motion_study {
+                        Mode::Waiting(false)
+                    } else {
+                        Mode::Known
+                    },
                     study: std::env::args().any(|arg| arg == "--study"),
                     material: 1,
                     value: 50,

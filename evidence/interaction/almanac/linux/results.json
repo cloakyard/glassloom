@@ -1,0 +1,2446 @@
+{
+  "x11/1": {
+    "frames": 60,
+    "scale": 1,
+    "visibleDates": {
+      "winter": {
+        "arrival": [
+          "2024-01-31"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "browse": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "march": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "return": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "leap": {
+        "arrival": [
+          "2024-02-29"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "leave": {
+        "arrival": [
+          "2024-02-29"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "reenter": {
+        "arrival": [
+          "2024-02-29"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "blocked": {
+        "arrival": [
+          "2024-02-29"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "back": {
+        "arrival": [
+          "2024-02-29"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "earlier": {
+        "arrival": [
+          "2024-02-27"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "forward": {
+        "arrival": [
+          "2024-02-27"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "cross": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "first": {
+        "arrival": [
+          "2024-03-01"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "last": {
+        "arrival": [
+          "2024-03-01"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "limit": {
+        "arrival": [
+          "2024-03-01"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "commit": {
+        "arrival": [
+          "2024-03-15"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "previous": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "home": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "february": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "remove": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-21"
+        ]
+      },
+      "add": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-21"
+        ]
+      },
+      "unavailable": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-21"
+        ]
+      },
+      "skip": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-21"
+        ]
+      },
+      "extra": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-21"
+        ]
+      },
+      "next": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": []
+      },
+      "session": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-03-15"
+        ]
+      },
+      "retained": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-21"
+        ]
+      },
+      "week": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-21"
+        ]
+      },
+      "mirror": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-21"
+        ]
+      },
+      "mirrored": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-21"
+        ]
+      },
+      "toggle": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "narrow": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "clear": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "frost": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "help": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": null
+      },
+      "dismiss": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "keyboard": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": null
+      },
+      "outside": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "menu": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "cancel": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "reopen": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "find": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "spring": {
+        "arrival": [
+          "2024-04-30"
+        ],
+        "sessions": [
+          "2024-05-06",
+          "2024-05-21"
+        ]
+      },
+      "reset": {
+        "arrival": [
+          "2024-01-31"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "desktop": {
+        "arrival": [
+          "2024-01-31"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallBrowse": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallLeap": {
+        "arrival": [
+          "2024-02-29"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallBack": {
+        "arrival": [
+          "2024-02-29"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallEarlier": {
+        "arrival": [
+          "2024-02-27"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallHome": {
+        "arrival": [
+          "2024-02-27"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallFebruary": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallEdge": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallMarch": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallFirst": {
+        "arrival": [
+          "2024-03-01"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallLast": {
+        "arrival": [
+          "2024-03-01"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallCommit": {
+        "arrival": [
+          "2024-03-15"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "today": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "pickToday": {
+        "arrival": [
+          "2024-02-12"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallRemove": {
+        "arrival": [
+          "2024-02-12"
+        ],
+        "sessions": [
+          "2024-02-21"
+        ]
+      },
+      "expand": {
+        "arrival": [
+          "2024-02-12"
+        ],
+        "sessions": [
+          "2024-02-21"
+        ]
+      }
+    },
+    "changedAreaPt2": {
+      "firstCalendar": 7287.0,
+      "secondCalendar": 26151.0,
+      "titleMenu": 3980.0,
+      "typeahead": 2244.0,
+      "pointerHelp": 36744.0,
+      "keyboardHelp": 36744.0,
+      "newTerm": 2732.0
+    },
+    "focus": {
+      "winter": "Winter studio",
+      "browse": "February 29, 2024",
+      "march": "March 15, 2024",
+      "return": "February 29, 2024",
+      "leap": "February 29, 2024",
+      "leave": "Previous month",
+      "reenter": "February 29, 2024",
+      "blocked": "February 29, 2024",
+      "back": "February 27, 2024",
+      "earlier": "February 27, 2024",
+      "forward": "February 29, 2024",
+      "cross": "March 1, 2024",
+      "first": "March 1, 2024",
+      "last": "March 15, 2024",
+      "limit": "March 15, 2024",
+      "commit": "March 15, 2024",
+      "previous": "February 15, 2024",
+      "home": "February 1, 2024",
+      "february": "February 1, 2024",
+      "remove": "February 6, 2024",
+      "add": "February 13, 2024",
+      "unavailable": "February 13, 2024",
+      "skip": "February 15, 2024",
+      "extra": "February 15, 2024",
+      "next": "March 15, 2024",
+      "session": "March 15, 2024",
+      "retained": "February 15, 2024",
+      "week": "February 15, 2024",
+      "mirror": "February 15, 2024",
+      "mirrored": "February 16, 2024",
+      "toggle": "February 16, 2024",
+      "narrow": "February 16, 2024",
+      "clear": "February 16, 2024",
+      "frost": "February 16, 2024",
+      "help": "Done",
+      "dismiss": "Calendar help",
+      "keyboard": "Done",
+      "outside": "Calendar help",
+      "menu": "Winter studio",
+      "cancel": "Winter studio",
+      "reopen": "Winter studio",
+      "find": "Spring studio",
+      "spring": "Spring studio",
+      "reset": "Winter studio",
+      "desktop": "Winter studio",
+      "smallBrowse": "February 29, 2024",
+      "smallLeap": "February 29, 2024",
+      "smallBack": "February 27, 2024",
+      "smallEarlier": "February 27, 2024",
+      "smallHome": "February 1, 2024",
+      "smallFebruary": "February 1, 2024",
+      "smallEdge": "February 29, 2024",
+      "smallMarch": "March 1, 2024",
+      "smallFirst": "March 1, 2024",
+      "smallLast": "March 15, 2024",
+      "smallCommit": "March 15, 2024",
+      "today": "February 12, 2024",
+      "pickToday": "February 12, 2024",
+      "smallRemove": "February 6, 2024",
+      "expand": "February 6, 2024"
+    }
+  },
+  "x11/2": {
+    "frames": 60,
+    "scale": 2,
+    "visibleDates": {
+      "winter": {
+        "arrival": [
+          "2024-01-31"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "browse": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "march": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "return": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "leap": {
+        "arrival": [
+          "2024-02-29"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "leave": {
+        "arrival": [
+          "2024-02-29"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "reenter": {
+        "arrival": [
+          "2024-02-29"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "blocked": {
+        "arrival": [
+          "2024-02-29"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "back": {
+        "arrival": [
+          "2024-02-29"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "earlier": {
+        "arrival": [
+          "2024-02-27"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "forward": {
+        "arrival": [
+          "2024-02-27"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "cross": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "first": {
+        "arrival": [
+          "2024-03-01"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "last": {
+        "arrival": [
+          "2024-03-01"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "limit": {
+        "arrival": [
+          "2024-03-01"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "commit": {
+        "arrival": [
+          "2024-03-15"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "previous": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "home": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "february": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "remove": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-21"
+        ]
+      },
+      "add": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-21"
+        ]
+      },
+      "unavailable": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-21"
+        ]
+      },
+      "skip": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-21"
+        ]
+      },
+      "extra": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-21"
+        ]
+      },
+      "next": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": []
+      },
+      "session": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-03-15"
+        ]
+      },
+      "retained": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-21"
+        ]
+      },
+      "week": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-21"
+        ]
+      },
+      "mirror": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-21"
+        ]
+      },
+      "mirrored": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-21"
+        ]
+      },
+      "toggle": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "narrow": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "clear": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "frost": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "help": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": null
+      },
+      "dismiss": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "keyboard": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": null
+      },
+      "outside": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "menu": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "cancel": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "reopen": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "find": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "spring": {
+        "arrival": [
+          "2024-04-30"
+        ],
+        "sessions": [
+          "2024-05-06",
+          "2024-05-21"
+        ]
+      },
+      "reset": {
+        "arrival": [
+          "2024-01-31"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "desktop": {
+        "arrival": [
+          "2024-01-31"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallBrowse": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallLeap": {
+        "arrival": [
+          "2024-02-29"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallBack": {
+        "arrival": [
+          "2024-02-29"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallEarlier": {
+        "arrival": [
+          "2024-02-27"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallHome": {
+        "arrival": [
+          "2024-02-27"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallFebruary": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallEdge": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallMarch": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallFirst": {
+        "arrival": [
+          "2024-03-01"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallLast": {
+        "arrival": [
+          "2024-03-01"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallCommit": {
+        "arrival": [
+          "2024-03-15"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "today": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "pickToday": {
+        "arrival": [
+          "2024-02-12"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallRemove": {
+        "arrival": [
+          "2024-02-12"
+        ],
+        "sessions": [
+          "2024-02-21"
+        ]
+      },
+      "expand": {
+        "arrival": [
+          "2024-02-12"
+        ],
+        "sessions": [
+          "2024-02-21"
+        ]
+      }
+    },
+    "changedAreaPt2": {
+      "firstCalendar": 8800.75,
+      "secondCalendar": 28149.25,
+      "titleMenu": 4100.25,
+      "typeahead": 2243.75,
+      "pointerHelp": 36402.75,
+      "keyboardHelp": 36402.75,
+      "newTerm": 2725.25
+    },
+    "focus": {
+      "winter": "Winter studio",
+      "browse": "February 29, 2024",
+      "march": "March 15, 2024",
+      "return": "February 29, 2024",
+      "leap": "February 29, 2024",
+      "leave": "Previous month",
+      "reenter": "February 29, 2024",
+      "blocked": "February 29, 2024",
+      "back": "February 27, 2024",
+      "earlier": "February 27, 2024",
+      "forward": "February 29, 2024",
+      "cross": "March 1, 2024",
+      "first": "March 1, 2024",
+      "last": "March 15, 2024",
+      "limit": "March 15, 2024",
+      "commit": "March 15, 2024",
+      "previous": "February 15, 2024",
+      "home": "February 1, 2024",
+      "february": "February 1, 2024",
+      "remove": "February 6, 2024",
+      "add": "February 13, 2024",
+      "unavailable": "February 13, 2024",
+      "skip": "February 15, 2024",
+      "extra": "February 15, 2024",
+      "next": "March 15, 2024",
+      "session": "March 15, 2024",
+      "retained": "February 15, 2024",
+      "week": "February 15, 2024",
+      "mirror": "February 15, 2024",
+      "mirrored": "February 16, 2024",
+      "toggle": "February 16, 2024",
+      "narrow": "February 16, 2024",
+      "clear": "February 16, 2024",
+      "frost": "February 16, 2024",
+      "help": "Done",
+      "dismiss": "Calendar help",
+      "keyboard": "Done",
+      "outside": "Calendar help",
+      "menu": "Winter studio",
+      "cancel": "Winter studio",
+      "reopen": "Winter studio",
+      "find": "Spring studio",
+      "spring": "Spring studio",
+      "reset": "Winter studio",
+      "desktop": "Winter studio",
+      "smallBrowse": "February 29, 2024",
+      "smallLeap": "February 29, 2024",
+      "smallBack": "February 27, 2024",
+      "smallEarlier": "February 27, 2024",
+      "smallHome": "February 1, 2024",
+      "smallFebruary": "February 1, 2024",
+      "smallEdge": "February 29, 2024",
+      "smallMarch": "March 1, 2024",
+      "smallFirst": "March 1, 2024",
+      "smallLast": "March 15, 2024",
+      "smallCommit": "March 15, 2024",
+      "today": "February 12, 2024",
+      "pickToday": "February 12, 2024",
+      "smallRemove": "February 6, 2024",
+      "expand": "February 6, 2024"
+    }
+  },
+  "wayland/1": {
+    "frames": 60,
+    "scale": 1,
+    "visibleDates": {
+      "winter": {
+        "arrival": [
+          "2024-01-31"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "browse": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "march": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "return": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "leap": {
+        "arrival": [
+          "2024-02-29"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "leave": {
+        "arrival": [
+          "2024-02-29"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "reenter": {
+        "arrival": [
+          "2024-02-29"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "blocked": {
+        "arrival": [
+          "2024-02-29"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "back": {
+        "arrival": [
+          "2024-02-29"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "earlier": {
+        "arrival": [
+          "2024-02-27"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "forward": {
+        "arrival": [
+          "2024-02-27"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "cross": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "first": {
+        "arrival": [
+          "2024-03-01"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "last": {
+        "arrival": [
+          "2024-03-01"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "limit": {
+        "arrival": [
+          "2024-03-01"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "commit": {
+        "arrival": [
+          "2024-03-15"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "previous": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "home": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "february": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "remove": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-21"
+        ]
+      },
+      "add": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-21"
+        ]
+      },
+      "unavailable": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-21"
+        ]
+      },
+      "skip": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-21"
+        ]
+      },
+      "extra": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-21"
+        ]
+      },
+      "next": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": []
+      },
+      "session": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-03-15"
+        ]
+      },
+      "retained": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-21"
+        ]
+      },
+      "week": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-21"
+        ]
+      },
+      "mirror": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-21"
+        ]
+      },
+      "mirrored": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-21"
+        ]
+      },
+      "toggle": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "narrow": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "clear": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "frost": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "help": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": null
+      },
+      "dismiss": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "keyboard": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": null
+      },
+      "outside": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "menu": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "cancel": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "reopen": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "find": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "spring": {
+        "arrival": [
+          "2024-04-30"
+        ],
+        "sessions": [
+          "2024-05-06",
+          "2024-05-21"
+        ]
+      },
+      "reset": {
+        "arrival": [
+          "2024-01-31"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "desktop": {
+        "arrival": [
+          "2024-01-31"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallBrowse": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallLeap": {
+        "arrival": [
+          "2024-02-29"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallBack": {
+        "arrival": [
+          "2024-02-29"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallEarlier": {
+        "arrival": [
+          "2024-02-27"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallHome": {
+        "arrival": [
+          "2024-02-27"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallFebruary": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallEdge": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallMarch": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallFirst": {
+        "arrival": [
+          "2024-03-01"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallLast": {
+        "arrival": [
+          "2024-03-01"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallCommit": {
+        "arrival": [
+          "2024-03-15"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "today": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "pickToday": {
+        "arrival": [
+          "2024-02-12"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallRemove": {
+        "arrival": [
+          "2024-02-12"
+        ],
+        "sessions": [
+          "2024-02-21"
+        ]
+      },
+      "expand": {
+        "arrival": [
+          "2024-02-12"
+        ],
+        "sessions": [
+          "2024-02-21"
+        ]
+      }
+    },
+    "changedAreaPt2": {
+      "firstCalendar": 7287.0,
+      "secondCalendar": 26151.0,
+      "titleMenu": 3980.0,
+      "typeahead": 2244.0,
+      "pointerHelp": 36744.0,
+      "keyboardHelp": 36744.0,
+      "newTerm": 2732.0
+    },
+    "focus": {
+      "winter": "Winter studio",
+      "browse": "February 29, 2024",
+      "march": "March 15, 2024",
+      "return": "February 29, 2024",
+      "leap": "February 29, 2024",
+      "leave": "Previous month",
+      "reenter": "February 29, 2024",
+      "blocked": "February 29, 2024",
+      "back": "February 27, 2024",
+      "earlier": "February 27, 2024",
+      "forward": "February 29, 2024",
+      "cross": "March 1, 2024",
+      "first": "March 1, 2024",
+      "last": "March 15, 2024",
+      "limit": "March 15, 2024",
+      "commit": "March 15, 2024",
+      "previous": "February 15, 2024",
+      "home": "February 1, 2024",
+      "february": "February 1, 2024",
+      "remove": "February 6, 2024",
+      "add": "February 13, 2024",
+      "unavailable": "February 13, 2024",
+      "skip": "February 15, 2024",
+      "extra": "February 15, 2024",
+      "next": "March 15, 2024",
+      "session": "March 15, 2024",
+      "retained": "February 15, 2024",
+      "week": "February 15, 2024",
+      "mirror": "February 15, 2024",
+      "mirrored": "February 16, 2024",
+      "toggle": "February 16, 2024",
+      "narrow": "February 16, 2024",
+      "clear": "February 16, 2024",
+      "frost": "February 16, 2024",
+      "help": "Done",
+      "dismiss": "Calendar help",
+      "keyboard": "Done",
+      "outside": "Calendar help",
+      "menu": "Winter studio",
+      "cancel": "Winter studio",
+      "reopen": "Winter studio",
+      "find": "Spring studio",
+      "spring": "Spring studio",
+      "reset": "Winter studio",
+      "desktop": "Winter studio",
+      "smallBrowse": "February 29, 2024",
+      "smallLeap": "February 29, 2024",
+      "smallBack": "February 27, 2024",
+      "smallEarlier": "February 27, 2024",
+      "smallHome": "February 1, 2024",
+      "smallFebruary": "February 1, 2024",
+      "smallEdge": "February 29, 2024",
+      "smallMarch": "March 1, 2024",
+      "smallFirst": "March 1, 2024",
+      "smallLast": "March 15, 2024",
+      "smallCommit": "March 15, 2024",
+      "today": "February 12, 2024",
+      "pickToday": "February 12, 2024",
+      "smallRemove": "February 6, 2024",
+      "expand": "February 6, 2024"
+    }
+  },
+  "wayland/2": {
+    "frames": 60,
+    "scale": 2,
+    "visibleDates": {
+      "winter": {
+        "arrival": [
+          "2024-01-31"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "browse": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "march": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "return": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "leap": {
+        "arrival": [
+          "2024-02-29"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "leave": {
+        "arrival": [
+          "2024-02-29"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "reenter": {
+        "arrival": [
+          "2024-02-29"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "blocked": {
+        "arrival": [
+          "2024-02-29"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "back": {
+        "arrival": [
+          "2024-02-29"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "earlier": {
+        "arrival": [
+          "2024-02-27"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "forward": {
+        "arrival": [
+          "2024-02-27"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "cross": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "first": {
+        "arrival": [
+          "2024-03-01"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "last": {
+        "arrival": [
+          "2024-03-01"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "limit": {
+        "arrival": [
+          "2024-03-01"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "commit": {
+        "arrival": [
+          "2024-03-15"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "previous": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "home": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "february": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "remove": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-21"
+        ]
+      },
+      "add": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-21"
+        ]
+      },
+      "unavailable": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-21"
+        ]
+      },
+      "skip": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-21"
+        ]
+      },
+      "extra": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-21"
+        ]
+      },
+      "next": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": []
+      },
+      "session": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-03-15"
+        ]
+      },
+      "retained": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-21"
+        ]
+      },
+      "week": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-21"
+        ]
+      },
+      "mirror": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-21"
+        ]
+      },
+      "mirrored": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-21"
+        ]
+      },
+      "toggle": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "narrow": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "clear": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "frost": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "help": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": null
+      },
+      "dismiss": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "keyboard": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": null
+      },
+      "outside": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "menu": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "cancel": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "reopen": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "find": {
+        "arrival": [
+          "2024-02-05"
+        ],
+        "sessions": [
+          "2024-02-13",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-21"
+        ]
+      },
+      "spring": {
+        "arrival": [
+          "2024-04-30"
+        ],
+        "sessions": [
+          "2024-05-06",
+          "2024-05-21"
+        ]
+      },
+      "reset": {
+        "arrival": [
+          "2024-01-31"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "desktop": {
+        "arrival": [
+          "2024-01-31"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallBrowse": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallLeap": {
+        "arrival": [
+          "2024-02-29"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallBack": {
+        "arrival": [
+          "2024-02-29"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallEarlier": {
+        "arrival": [
+          "2024-02-27"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallHome": {
+        "arrival": [
+          "2024-02-27"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallFebruary": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallEdge": {
+        "arrival": [
+          "2024-02-01"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallMarch": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallFirst": {
+        "arrival": [
+          "2024-03-01"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallLast": {
+        "arrival": [
+          "2024-03-01"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallCommit": {
+        "arrival": [
+          "2024-03-15"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "today": {
+        "arrival": [],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "pickToday": {
+        "arrival": [
+          "2024-02-12"
+        ],
+        "sessions": [
+          "2024-02-06",
+          "2024-02-21"
+        ]
+      },
+      "smallRemove": {
+        "arrival": [
+          "2024-02-12"
+        ],
+        "sessions": [
+          "2024-02-21"
+        ]
+      },
+      "expand": {
+        "arrival": [
+          "2024-02-12"
+        ],
+        "sessions": [
+          "2024-02-21"
+        ]
+      }
+    },
+    "changedAreaPt2": {
+      "firstCalendar": 8800.75,
+      "secondCalendar": 28149.25,
+      "titleMenu": 4100.25,
+      "typeahead": 2243.75,
+      "pointerHelp": 36402.75,
+      "keyboardHelp": 36402.75,
+      "newTerm": 2725.25
+    },
+    "focus": {
+      "winter": "Winter studio",
+      "browse": "February 29, 2024",
+      "march": "March 15, 2024",
+      "return": "February 29, 2024",
+      "leap": "February 29, 2024",
+      "leave": "Previous month",
+      "reenter": "February 29, 2024",
+      "blocked": "February 29, 2024",
+      "back": "February 27, 2024",
+      "earlier": "February 27, 2024",
+      "forward": "February 29, 2024",
+      "cross": "March 1, 2024",
+      "first": "March 1, 2024",
+      "last": "March 15, 2024",
+      "limit": "March 15, 2024",
+      "commit": "March 15, 2024",
+      "previous": "February 15, 2024",
+      "home": "February 1, 2024",
+      "february": "February 1, 2024",
+      "remove": "February 6, 2024",
+      "add": "February 13, 2024",
+      "unavailable": "February 13, 2024",
+      "skip": "February 15, 2024",
+      "extra": "February 15, 2024",
+      "next": "March 15, 2024",
+      "session": "March 15, 2024",
+      "retained": "February 15, 2024",
+      "week": "February 15, 2024",
+      "mirror": "February 15, 2024",
+      "mirrored": "February 16, 2024",
+      "toggle": "February 16, 2024",
+      "narrow": "February 16, 2024",
+      "clear": "February 16, 2024",
+      "frost": "February 16, 2024",
+      "help": "Done",
+      "dismiss": "Calendar help",
+      "keyboard": "Done",
+      "outside": "Calendar help",
+      "menu": "Winter studio",
+      "cancel": "Winter studio",
+      "reopen": "Winter studio",
+      "find": "Spring studio",
+      "spring": "Spring studio",
+      "reset": "Winter studio",
+      "desktop": "Winter studio",
+      "smallBrowse": "February 29, 2024",
+      "smallLeap": "February 29, 2024",
+      "smallBack": "February 27, 2024",
+      "smallEarlier": "February 27, 2024",
+      "smallHome": "February 1, 2024",
+      "smallFebruary": "February 1, 2024",
+      "smallEdge": "February 29, 2024",
+      "smallMarch": "March 1, 2024",
+      "smallFirst": "March 1, 2024",
+      "smallLast": "March 15, 2024",
+      "smallCommit": "March 15, 2024",
+      "today": "February 12, 2024",
+      "pickToday": "February 12, 2024",
+      "smallRemove": "February 6, 2024",
+      "expand": "February 6, 2024"
+    }
+  }
+}

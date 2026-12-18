@@ -1,0 +1,126 @@
+[
+  {
+    "controls": [
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Library",
+        "role": "AXButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Previous",
+        "role": "AXButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Next",
+        "role": "AXButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "More",
+        "role": "AXMenuButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Pin / Copy / Share",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Add",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Pin",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "Copy",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "label": "Share",
+        "role": "AXMenuItem"
+      }
+    ],
+    "key": true,
+    "keyboardNavigation": false,
+    "responder": "GPUIView",
+    "step": "selected"
+  },
+  {
+    "controls": [
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Library",
+        "role": "AXButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Previous",
+        "role": "AXButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Next",
+        "role": "AXButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "More",
+        "role": "AXMenuButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Pin / Copy / Share",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Add",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Pin",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "Copy",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "label": "Share",
+        "role": "AXMenuItem"
+      }
+    ],
+    "key": true,
+    "keyboardNavigation": false,
+    "responder": "GPUIView",
+    "step": "same-items"
+  }
+]

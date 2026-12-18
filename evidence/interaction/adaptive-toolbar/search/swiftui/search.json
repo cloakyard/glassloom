@@ -1,0 +1,142 @@
+[
+  {
+    "editor": "",
+    "focused": false,
+    "items": [
+      "",
+      "Previous",
+      "Next",
+      ""
+    ],
+    "query": "",
+    "selection": [
+      0,
+      0
+    ],
+    "step": "start",
+    "width": 640
+  },
+  {
+    "editor": "lake",
+    "focused": false,
+    "items": [
+      "",
+      "Previous",
+      "Next",
+      ""
+    ],
+    "query": "lake",
+    "selection": [
+      2,
+      2
+    ],
+    "step": "selected",
+    "width": 640
+  },
+  {
+    "editor": "lake",
+    "focused": false,
+    "items": [
+      ""
+    ],
+    "query": "lake",
+    "selection": [
+      2,
+      2
+    ],
+    "step": "middle",
+    "width": 520
+  },
+  {
+    "editor": "",
+    "focused": false,
+    "items": [],
+    "query": "lake",
+    "selection": [
+      -1,
+      -1
+    ],
+    "step": "compact",
+    "width": 360
+  },
+  {
+    "editor": "",
+    "focused": false,
+    "items": [],
+    "query": "lake",
+    "selection": [
+      -1,
+      -1
+    ],
+    "step": "narrow",
+    "width": 240
+  },
+  {
+    "editor": "",
+    "focused": false,
+    "items": [
+      "",
+      "Previous",
+      "Next",
+      ""
+    ],
+    "query": "lake",
+    "selection": [
+      -1,
+      -1
+    ],
+    "step": "restored",
+    "width": 640
+  },
+  {
+    "editor": "",
+    "focused": false,
+    "items": [
+      "",
+      "Previous",
+      "Next",
+      ""
+    ],
+    "query": "lake",
+    "selection": [
+      -1,
+      -1
+    ],
+    "step": "replace",
+    "width": 640
+  },
+  {
+    "editor": "",
+    "focused": false,
+    "items": [
+      "",
+      "Previous",
+      "Next",
+      ""
+    ],
+    "query": "lake",
+    "selection": [
+      -1,
+      -1
+    ],
+    "step": "tab",
+    "width": 640
+  },
+  {
+    "editor": "",
+    "focused": false,
+    "items": [
+      "",
+      "Previous",
+      "Next",
+      ""
+    ],
+    "query": "lake",
+    "selection": [
+      -1,
+      -1
+    ],
+    "step": "back",
+    "width": 640
+  }
+]

@@ -1,0 +1,811 @@
+[
+  {
+    "step": "start",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Pin Note",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": true,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "regular",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Pin Note",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "enabled": true,
+        "focused": true,
+        "value": 0.5
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      },
+      {
+        "name": "Resize inspector",
+        "role": "separator",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "regular-menu",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Pin Note",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "enabled": true,
+        "focused": false,
+        "value": 0.5
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      },
+      {
+        "name": "Resize inspector",
+        "role": "separator",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "menu",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "name": "Pin Note",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Archive Copy",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "clear",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Pin Note",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "enabled": true,
+        "focused": true,
+        "value": 0.0
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      },
+      {
+        "name": "Resize inspector",
+        "role": "separator",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "clear-menu",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Pin Note",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "enabled": true,
+        "focused": false,
+        "value": 0.0
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      },
+      {
+        "name": "Resize inspector",
+        "role": "separator",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "menu",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "name": "Pin Note",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Archive Copy",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "frosted",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Pin Note",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "enabled": true,
+        "focused": true,
+        "value": 1.0
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      },
+      {
+        "name": "Resize inspector",
+        "role": "separator",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "frosted-menu",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Pin Note",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "enabled": true,
+        "focused": false,
+        "value": 1.0
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      },
+      {
+        "name": "Resize inspector",
+        "role": "separator",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "menu",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "name": "Pin Note",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Archive Copy",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "return",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Pin Note",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "enabled": true,
+        "focused": true,
+        "value": 0.0
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      },
+      {
+        "name": "Resize inspector",
+        "role": "separator",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "return-menu",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Pin Note",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "enabled": true,
+        "focused": false,
+        "value": 0.0
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      },
+      {
+        "name": "Resize inspector",
+        "role": "separator",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "menu",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "name": "Pin Note",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Archive Copy",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      }
+    ]
+  }
+]

@@ -1,0 +1,90 @@
+--- a/src/gpui.rs
++++ b/src/gpui.rs
+@@ -51,5 +51,5 @@
+ pub mod prelude;
+ mod glass;
+-pub use glass::{GlassFinish, GlassLens};
++pub use glass::{GlassFinish, GlassGroupEdge, GlassLens};
+ mod scene;
+ mod shared_string;
+--- a/src/scene.rs
++++ b/src/scene.rs
+@@ -479,7 +479,9 @@
+     pub glass_spacing: f32,
+     #[cfg(glass_quads)]
+-    pub glass_members: u16,
+-    #[cfg(glass_quads)]
+-    pub glass_button: u16,
++    pub glass_members: u8,
++    #[cfg(glass_quads)]
++    pub glass_button: u8,
++    #[cfg(glass_quads)]
++    pub glass_group_edge: crate::GlassGroupEdge,
+     #[cfg(glass_quads)]
+     pub glass_diameters: [f32; 3],
+@@ -498,4 +500,5 @@
+ #[cfg(glass_quads)]
+ const _: () = {
++    assert!(std::mem::offset_of!(Quad, glass_group_edge) == 34);
+     assert!(std::mem::offset_of!(Quad, glass_finish) == 48);
+     assert!(std::mem::offset_of!(Quad, order) == 64);
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -2948,4 +2948,6 @@
+             glass_button: 0,
+             #[cfg(glass_quads)]
++            glass_group_edge: Default::default(),
++            #[cfg(glass_quads)]
+             glass_diameters: [0.; 3],
+             #[cfg(glass_quads)]
+@@ -3120,4 +3122,5 @@
+             spacing, members, vertical, diameters, button,
+             finish: crate::GlassFinish::default(),
++            group_edge: crate::GlassGroupEdge::default(),
+         })
+     }
+@@ -3132,5 +3135,5 @@
+         let crate::GlassLens {
+             radius, frost, bend, strength, brightness, center_offset,
+-            spacing, members, vertical, diameters, button, finish,
++            spacing, members, vertical, diameters, button, finish, group_edge,
+         } = lens;
+         if cfg!(all(target_os = "windows", not(feature = "windows-glass"))) {
+@@ -3151,7 +3154,8 @@
+             glass_center_offset: f32::from(center_offset) * scale,
+             glass_spacing: f32::from(spacing) * scale,
+-            glass_members: u16::from(members),
++            glass_members: members,
+             glass_vertical: u8::from(vertical),
+-            glass_button: u16::from(button),
++            glass_button: u8::from(button),
++            glass_group_edge: group_edge,
+             glass_diameters: diameters.map(|d| d * scale),
+             glass_finish: finish,
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1394,4 +1394,13 @@
+     float t = saturate(-distance / max(0.48 * r, q.glass_scale));
+     float bend = min(1.0, 1.07 * r / (45.0 * q.glass_scale));
++    if (q.glass_group_edge.falloff > 0 && q.glass_bend > 0.0) {
++      // Mixed circles share a little of the largest radius at the very edge.
++      float largest = 0.5 * max(q.glass_diameters[0], max(q.glass_diameters[1], q.glass_diameters[2]));
++      float spread = clamp(largest / max(r, q.glass_scale) - 1.0, 0.0, 0.8);
++      float tip = spread * (1.0 - smoothstep(0.0, 0.08, t));
++      float shoulder = smoothstep(0.07, 0.16, t) * (1.0 - smoothstep(0.18, 0.48, t));
++      float amount = float(q.glass_group_edge.falloff) / 255.0;
++      bend = min(1.0, bend * (1.0 + amount * (0.20 * tip - 0.04 * shoulder)));
++    }
+     reach = mix(reach, bend * (1.0 - sqrt(t * (2.0 - t))), groupWeight);
+   }
+@@ -1501,4 +1510,10 @@
+     float neutral = (1.0 - smoothstep(0.04, 0.16, range)) * smoothstep(0.10, 0.22, abs(tone - 0.5));
+     float detailLod = 0.5 + groupWeight * neutral * (log2(max(q.glass_scale, 1.0)) - 0.25);
++    if (groupWeight > 0.0 && q.glass_group_edge.filtering > 0 && q.glass_bend > 0.0) {
++      // Broaden the existing detail sample only where the edge ray varies rapidly.
++      float edge = 1.0 - smoothstep(0.3, 2.0, -distance / q.glass_scale);
++      float amount = groupWeight * edge * float(q.glass_group_edge.filtering) / 255.0;
++      detailLod = mix(detailLod, 1.25 + log2(max(q.glass_scale, 1.0)), amount);
++    }
+     if (button && !q.glass_dark) detailLod = log2(max(q.glass_scale, 1.0));
+     float3 detail = backdrop.sample(linear, sampleAt / textureSize, level(detailLod)).rgb;

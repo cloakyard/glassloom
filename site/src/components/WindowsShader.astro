@@ -1,20 +1,35 @@
 ---
 import scores from "../../../evidence/windows/warp/summary.json";
-const files = import.meta.glob(["../../../evidence/windows/offscreen/*/*-swiftui.png", "../../../evidence/windows/warp/*/*-hlsl.png"], {
-  query: "?url", import: "default", eager: true,
-}) as Record<string, string>;
+const files = import.meta.glob([
+  "../../../evidence/windows/offscreen/*/*-swiftui.png",
+  "../../../evidence/windows/warp/**/*-hlsl.png",
+  "../../../evidence/macos/contrast/increased/*/steps-swiftui-*.png",
+  "../../../evidence/macos/contrast/increased/inactive/*/chart-swiftui-*-inactive.png",
+], { query: "?url", import: "default", eager: true }) as Record<string, string>;
 import glassWindow from "../../../evidence/windows/surface/glass/initial.png";
 import opaqueWindow from "../../../evidence/windows/surface/opaque/initial.png";
 const styles = ["clear", "regular", "frosted"] as const;
 const themes = ["light", "dark"] as const;
-const image = (theme: string, style: string, source: string) =>
-  files[`../../../evidence/windows/${source === "swiftui" ? "offscreen" : "warp"}/${theme}/${style}-${source}.png`];
+const conditions = [["standard", "Standard"], ["increased", "High contrast"], ["inactive", "High contrast, inactive"]] as const;
+function image(path: string) {
+  const url = files[`../../../evidence/${path}.png`];
+  if (!url) throw new Error("Missing Windows comparison " + path);
+  return url;
+}
 ---
 
 <section id="windows-shader" class="measurement-study" tabindex="-1">
   <h2>Liquid Glass on Windows and SwiftUI</h2>
-  <p>Follow the outline across the dark and light stripes. Clear now has the smallest rim error of the three treatments here. Regular has the largest.</p>
-  <p>The Windows column shows pixels read back from Direct3D 11 on Windows Server 2022. WARP rendered these capsules in software at 2×.</p>
+  <p>Compare the rims over the gray steps, then follow the orange road behind the inactive surface. The Windows column shows Direct3D 11 pixels read back from WARP, the Windows software renderer, at 2×.</p>
+  <fieldset class="picker">
+    <legend>Window state</legend>
+    <div class="air-segments">
+      {conditions.map(([state, label]) => <label class="air-segment">
+        <input type="radio" name="windows-condition" value={state} checked={state === "standard"} />
+        <span>{label}</span>
+      </label>)}
+    </div>
+  </fieldset>
   <fieldset class="picker">
     <legend>Glass material</legend>
     <div class="air-segments">
@@ -25,19 +40,33 @@ const image = (theme: string, style: string, source: string) =>
     </div>
   </fieldset>
   {themes.map(theme => <figure class={`capture-${theme}`}>
-    {styles.map(style => {
-      const score = scores[theme][style];
-      return <div data-style={style}>
-        <div class="windows-pair">
-          {["swiftui", "hlsl"].map(source => <div>
-            <img loading="lazy" width="544" height="192" src={image(theme, style, source)}
-              alt={`${style} capsule over tonal steps, ${theme} appearance, ${source === "swiftui" ? "SwiftUI" : "Windows D3D11 WARP"}`} />
-            <span>{source === "swiftui" ? "SwiftUI" : "Windows · D3D11 WARP"}</span>
-          </div>)}
-        </div>
-        <p class="scores">Interior <strong>{score.interior.toFixed(2)}</strong> · Rim <strong>{score.rim.toFixed(2)}</strong></p>
-      </div>;
-    })}
+    {conditions.map(([state, label]) => <div data-condition={state}>
+      {styles.map(style => {
+        const standard = state === "standard";
+        const score = (standard ? scores : scores[state])[theme][style];
+        const reference = standard ? `windows/offscreen/${theme}/${style}-swiftui`
+          : state === "increased" ? `macos/contrast/increased/${theme}/steps-swiftui-${style}`
+          : `macos/contrast/increased/inactive/${theme}/chart-swiftui-${style}-inactive`;
+        const target = `windows/warp/${standard ? "" : state + "/"}${theme}/${style}-hlsl`;
+        const title = `${style}, ${theme} appearance, ${label.toLowerCase()}`;
+        return <div data-style={style}>
+          <div class="windows-pair">
+            <div>
+              <div class="native">
+                <img loading="lazy" width={standard ? 544 : 1400} height={standard ? 192 : 794}
+                     class:list={{full: !standard}} src={image(reference)} alt={`SwiftUI ${title}`} />
+              </div>
+              <span>SwiftUI</span>
+            </div>
+            <div>
+              <img loading="lazy" width="544" height="192" src={image(target)} alt={`Windows D3D11 WARP ${title}`} />
+              <span>Windows · D3D11 WARP</span>
+            </div>
+          </div>
+          <p class="scores">Interior <strong>{score.interior.toFixed(2)}</strong> · Rim <strong>{score.rim.toFixed(2)}</strong></p>
+        </div>;
+      })}
+    </div>)}
     <figcaption>Mean absolute difference per color channel, out of 255. Lower is closer. We exclude the label and measure the outer 2 pt separately. The Frosted reference combines SwiftUI thick material with Regular glass.
       <span class="study-links"><a href="/source/windows-warp.txt">Read the results</a><a href="/source/glass.hlsl.txt">View the shader</a><a href="/guide/#try-windows-d3d11">Test on Windows</a></span>
     </figcaption>
@@ -56,6 +85,17 @@ const image = (theme: string, style: string, source: string) =>
 </section>
 
 <style>
+  .air-segments { flex-wrap: wrap; }
+  .native { aspect-ratio: 544 / 192; overflow: hidden; }
+  /* Match verify-windows.py's crop at (428, 269) in the 1400 × 794 source. */
+  .native img.full {
+    max-inline-size: none;
+    inline-size: calc(100% * 1400 / 544);
+    transform: translate(calc(-100% * 428 / 1400), calc(-100% * 269 / 794));
+  }
+  #windows-shader:has([value=standard]:checked) [data-condition]:not([data-condition=standard]),
+  #windows-shader:has([value=increased]:checked) [data-condition]:not([data-condition=increased]),
+  #windows-shader:has([value=inactive]:checked) [data-condition]:not([data-condition=inactive]) { display: none; }
   .windows-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--air-space-12); }
   .windows-pair span { display: block; margin-block-start: var(--air-space-8); font-weight: 500; text-align: center; }
   .scores { font-variant-numeric: tabular-nums; }

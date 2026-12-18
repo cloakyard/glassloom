@@ -1,0 +1,234 @@
+{
+  "window": {
+    "appearance": "NSAppearanceNameAqua",
+    "applicationActive": true,
+    "increaseContrast": false,
+    "keyWindow": true,
+    "mainWindow": true,
+    "os": "Version 26.7.3 (Build 25G342)",
+    "reduceMotion": true,
+    "reduceTransparency": true,
+    "scale": 1
+  },
+  "state": {
+    "state": "branch",
+    "selection": 1,
+    "column": "manual",
+    "descending": false,
+    "widths": [
+      248.0,
+      161.0,
+      114.0
+    ],
+    "ids": [
+      3,
+      2,
+      1,
+      15,
+      14,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "moves": 9
+  },
+  "outline": {
+    "action": "",
+    "count": 15,
+    "focused": false,
+    "headers": [
+      [
+        "Title",
+        0,
+        248
+      ],
+      [
+        "Genre",
+        1,
+        161
+      ],
+      [
+        "Tracks",
+        2,
+        114
+      ]
+    ],
+    "headings": [],
+    "menu": [],
+    "name": "Releases",
+    "rows": [
+      {
+        "cells": [
+          "Dawn",
+          "Jazz",
+          "8"
+        ],
+        "expanded": null,
+        "focused": false,
+        "height": 24,
+        "index": 0,
+        "level": 0,
+        "name": "Dawn",
+        "selected": false,
+        "token": 3,
+        "y": 33
+      },
+      {
+        "cells": [
+          "Cascade",
+          "Ambient",
+          "12"
+        ],
+        "expanded": null,
+        "focused": false,
+        "height": 24,
+        "index": 1,
+        "level": 0,
+        "name": "Cascade",
+        "selected": false,
+        "token": 2,
+        "y": 57
+      },
+      {
+        "cells": [
+          "Albums",
+          "Folder",
+          "18"
+        ],
+        "expanded": true,
+        "focused": true,
+        "height": 24,
+        "index": 2,
+        "level": 0,
+        "name": "Albums",
+        "selected": true,
+        "token": 1,
+        "y": 81
+      },
+      {
+        "cells": [
+          "Echo",
+          "Ambient",
+          "7"
+        ],
+        "expanded": null,
+        "focused": false,
+        "height": 24,
+        "index": 3,
+        "level": 1,
+        "name": "Echo",
+        "selected": false,
+        "token": 20,
+        "y": 105
+      },
+      {
+        "cells": [
+          "Blue Hour",
+          "Jazz",
+          "11"
+        ],
+        "expanded": null,
+        "focused": false,
+        "height": 24,
+        "index": 4,
+        "level": 1,
+        "name": "Blue Hour",
+        "selected": false,
+        "token": 19,
+        "y": 129
+      },
+      {
+        "cells": [
+          "Fields",
+          "Acoustic",
+          "15"
+        ],
+        "expanded": null,
+        "focused": false,
+        "height": 24,
+        "index": 5,
+        "level": 0,
+        "name": "Fields",
+        "selected": false,
+        "token": 4,
+        "y": 153
+      },
+      {
+        "cells": [
+          "Glass",
+          "Ambient",
+          "4"
+        ],
+        "expanded": null,
+        "focused": false,
+        "height": 24,
+        "index": 6,
+        "level": 0,
+        "name": "Glass",
+        "selected": false,
+        "token": 5,
+        "y": 177
+      },
+      {
+        "cells": [
+          "Harbor",
+          "Folk",
+          "11"
+        ],
+        "expanded": null,
+        "focused": false,
+        "height": 24,
+        "index": 7,
+        "level": 0,
+        "name": "Harbor",
+        "selected": false,
+        "token": 6,
+        "y": 201
+      },
+      {
+        "cells": [
+          "Moss",
+          "Acoustic",
+          "7"
+        ],
+        "expanded": null,
+        "focused": false,
+        "height": 24,
+        "index": 8,
+        "level": 0,
+        "name": "Moss",
+        "selected": false,
+        "token": 7,
+        "y": 225
+      },
+      {
+        "cells": [
+          "North",
+          "Jazz",
+          "10"
+        ],
+        "expanded": null,
+        "focused": false,
+        "height": 15,
+        "index": 9,
+        "level": 0,
+        "name": "North",
+        "selected": false,
+        "token": 8,
+        "y": 249
+      }
+    ],
+    "selected": [
+      "Albums"
+    ],
+    "step": "branch",
+    "token": 11
+  }
+}

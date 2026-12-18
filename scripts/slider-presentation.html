@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slider presentation · Glassloom</title>
+<style>
+:root {
+    color-scheme: light dark;
+    --page: #f6f7f9; --surface: white; --ink: #192231; --muted: #566274;
+    --line: #d9dfe7; --accent: #2455c6; --band: #dbe6ff; --late: #a34908; --hit: #007260;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --page: #12151a; --surface: #1c2129; --ink: #f0f4ff; --muted: #b0bdd1;
+        --line: #384353; --accent: #9abaff; --band: #263e6a; --late: #ffb874; --hit: #61d6bf;
+    }
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, sans-serif;
+       font-variant-numeric: tabular-nums }
+main { max-width: 1140px; margin: auto; padding: 34px 30px }
+header, .controls, .heading, .samples, .caption, .row, .ticks { display: flex; align-items: center }
+header, .heading, .caption, .ticks { justify-content: space-between }
+header, .caption, footer, label, .samples, .ticks, .heading span { color: var(--muted); font-size: 13px }
+header b { color: var(--accent); letter-spacing: .14em; text-transform: uppercase }
+h1 { font-size: clamp(29px, 4.5vw, 42px); letter-spacing: -.045em; margin: 12px 0 0 }
+p { margin: 4px 0 18px }
+#schedules { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px }
+select, button { cursor: pointer; color: var(--ink); font: inherit; background: var(--surface);
+                 border: 1px solid var(--line); border-radius: 9px; padding: 7px 10px }
+button:hover, select:hover { border-color: var(--accent) }
+button[aria-pressed=true] { background: var(--band); border-color: var(--accent); color: var(--accent) }
+#schedules button { text-align: left; padding: 11px 15px; font-weight: 600 }
+#schedules span { display: block; font-size: 13px; font-weight: 400 }
+.controls { gap: 14px; flex-wrap: wrap; margin: 20px 0 }
+select { margin-left: 6px }
+.samples { margin-left: auto; gap: 5px }
+.samples button { min-width: 34px }
+article { background: var(--surface); border-radius: 17px; border: 1px solid var(--line);
+          padding: 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px }
+.heading { margin-bottom: 14px; gap: 5px; flex-wrap: wrap }
+h2 { margin: 0; font-size: 17px; letter-spacing: -.02em }
+canvas { display: block; width: 100%; height: auto; border-radius: 9px }
+.caption { margin-top: 9px; flex-wrap: wrap; gap: 2px 12px }
+#status { color: var(--hit); font-weight: 600 }
+#status.miss { color: var(--late) }
+#chart { position: relative; --name: 119px; --stamp: 64px; font-size: 13px }
+.ticks { margin: 0 var(--stamp) 0 var(--name); font-size: 11px }
+#plot { position: absolute; left: var(--name); right: var(--stamp); top: 19px; bottom: 0;
+        border-right: 1px solid var(--line);
+        background: linear-gradient(to right,var(--line) 1px,transparent 1px) 0 0 / 25% 100% }
+#interval { background: var(--band); height: 100%; border-inline: 1px solid var(--accent) }
+.row { height: 32px; position: relative }
+.row span { width: var(--name) }
+.row time { width: var(--stamp); text-align: right }
+.row div { flex: 1; height: 1px; background: var(--line) }
+.row i { display: block; width: 9px; height: 9px; border-radius: 50%; position: relative;
+         transform: translate(-50%, -4px); background: currentColor }
+.row.shown { font-weight: 650; color: var(--accent) }
+.row.shown i { box-shadow: 0 0 0 3px var(--surface) }
+#range { margin-top: 14px; font-size: 13px; color: var(--accent) }
+#range::before { content: ""; display: inline-block; width: 16px; height: 10px; background: var(--band);
+                 border: 1px solid var(--accent); margin-right: 7px; vertical-align: -1px }
+#note { margin: 5px 0 0; font-size: 14px }
+footer { margin-top: 16px }
+@media (max-width: 880px) {
+    main { padding: 20px 14px; max-width: 630px }
+    #schedules { grid-template-columns: 1fr 1fr }
+    #schedules button { padding: 8px 10px }
+    .controls { gap: 9px; margin: 15px 0 }
+    label { display: flex; flex-direction: column }
+    select, .samples { margin-left: 0 }
+    .samples { width: 100% }
+    article { grid-template-columns: 100%; gap: 20px; padding: 14px }
+    #chart { --name: 103px; --stamp: 53px; font-size: 12px }
+}
+</style>
+<main>
+<header><b>Glassloom</b><span>Wayland · 2× · Headless Sway</span></header>
+<h1>Slider presentation</h1>
+<p>When did the thumb reach its target? Compare the first capture across 16 drags per schedule.</p>
+<div id="schedules" role="group" aria-label="First capture schedule"></div>
+<div class="controls">
+    <label>Appearance<select id="theme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+    <label>Drag<select id="drag"></select></label>
+    <div class="samples" role="group" aria-label="Screenshot number">Capture</div>
+</div>
+<article>
+    <section>
+        <div class="heading"><h2 id="title"></h2><span id="status" role="status"></span></div>
+        <canvas width="720" height="400" role="img" aria-label="Recorded slider window"></canvas>
+        <div class="caption"><span id="frame"></span><span id="center"></span></div>
+    </section>
+    <section>
+        <div class="heading"><h2>Target timeline</h2><span>ms from final pointer command</span></div>
+        <div id="chart">
+            <div class="ticks" aria-hidden="true"></div>
+            <div id="plot"><div id="interval"></div></div>
+            <div id="events"></div>
+        </div>
+        <div id="range"></div>
+        <p id="note"></p>
+    </section>
+</article>
+<footer>Black and white marks identify each CPU paint. The blue band spans the screenshot command.
+Its exact sampling time is unknown. Sway reports presentation on a virtual output.
+Waiting for feedback delays the screenshot and does not accelerate rendering.</footer>
+</main>
+<script type="application/json" id="trace">{{TRACE}}</script>
+<script>
+const $ = s => document.querySelector(s)
+const {totals, runs, atlases} = JSON.parse($('#trace').textContent)
+const schedules = {standard: 'At 32 ms', early: 'Immediately', painted: 'After CPU paint', presented: 'After feedback'}
+const labels = {move: 'Move received', publish: 'Value changed', paint: 'CPU paint', request: 'Draw request',
+                returned: 'Draw returned', shown: 'Presented', receipt: 'Feedback received'}
+const ctx = $('canvas').getContext('2d')
+let schedule = 'painted', sample = 0, atlas, loaded
+const key = () => schedule + '/' + $('#theme').value + '/wayland'
+
+function button(parent, label, click) {
+    const el = document.createElement('button')
+    el.textContent = label
+    el.onclick = click
+    $(parent).append(el)
+    return el
+}
+for (const [name, label] of Object.entries(schedules)) {
+    const b = button('#schedules', label, () => { schedule = name; selectRun() })
+    b.value = name
+    const {drags, misses_by_sample} = totals[name]
+    b.append(document.createElement('span'))
+    b.lastChild.textContent = (drags - misses_by_sample[0]) + ' / ' + drags + ' at target'
+}
+for (let n = 0; n < 5; n++) button('.samples', n+1, () => { sample = n; render() })
+
+function selectRun() {
+    const select = $('#drag')
+    const current = select.selectedIndex
+    select.replaceChildren()
+    runs[key()].drags.forEach((d, i) => {
+        const miss = d.shots[0].result !== 'at target'
+        select.add(new Option((i+1) + ' · ' + d.direction + ' to ' + d.value + '%' + (miss ? ' · first miss' : '')))
+    })
+    select.selectedIndex = current < 0 ? 6 : current
+    document.querySelectorAll('#schedules button').forEach(b => b.setAttribute('aria-pressed', b.value === schedule))
+    sample = 0
+    render()
+}
+function render() {
+    const index = $('#drag').selectedIndex
+    const d = runs[key()].drags[index], shot = d.shots[sample]
+    const [start, end] = shot.interval_ms
+    const hit = shot.result === 'at target'
+    document.querySelectorAll('.samples button').forEach((b,i) => b.setAttribute('aria-pressed', i === sample))
+    $('#title').textContent = 'Drag ' + (index+1) + ' · ' + d.direction + ' to ' + d.value + '%'
+    $('#status').textContent = hit ? 'At target' : 'Previous position'
+    $('#status').classList.toggle('miss', !hit)
+    $('#frame').textContent = 'Paint ' + shot.tag + ' · target paint ' + d.target_tag
+    $('#center').textContent = 'Center ' + shot.center_pt + ' pt · target ' + (55 + 2.5*d.value) + ' pt'
+    $('canvas').setAttribute('aria-label', $('#title').textContent + ', ' + $('#center').textContent)
+    if (loaded !== key()) {
+        loaded = key()
+        ctx.clearRect(0, 0, 720, 400)
+        atlas = new Image()
+        atlas.onload = render
+        atlas.src = 'data:image/webp;base64,' + atlases[loaded]
+    }
+    if (atlas.naturalWidth) {
+        const tile = 5*index + sample
+        ctx.drawImage(atlas, tile%8*720, Math.floor(tile/8)*400, 720, 400, 0, 0, 720, 400)
+    }
+    const limit = Math.ceil(Math.max(end, d.receipt_ms)/20)*20
+    const percent = value => value/limit*100 + '%'
+    $('#interval').style.marginLeft = percent(start)
+    $('#interval').style.width = percent(end-start)
+    $('.ticks').replaceChildren()
+    for (let i = 0; i <= 4; i++) {
+        const tick = document.createElement('span')
+        tick.textContent = limit*i/4
+        $('.ticks').append(tick)
+    }
+    $('#events').replaceChildren()
+    for (const [name, label] of Object.entries(labels)) {
+        const row = document.createElement('div')
+        row.className = 'row ' + name
+        row.innerHTML = '<span></span><div><i></i></div><time></time>'
+        row.querySelector('span').textContent = label
+        row.querySelector('i').style.left = percent(d[name+'_ms'])
+        row.querySelector('time').textContent = d[name+'_ms'].toFixed(3)
+        $('#events').append(row)
+    }
+    $('#range').textContent = 'Capture ' + (sample+1) + ' from ' + start.toFixed(2) + ' to ' + end.toFixed(2) + ' ms'
+    const before = start - d.shown_ms, after = d.shown_ms - end
+    $('#note').textContent = after > .0055 ? 'Capture ended ' + after.toFixed(2) + ' ms before presentation of the target.'
+        : before > .0055 ? 'Capture started ' + before.toFixed(2) + ' ms after presentation of the target.'
+        : 'The target presentation falls within the capture interval, allowing for timestamp rounding.'
+}
+$('#theme').onchange = selectRun
+$('#drag').onchange = () => { sample = 0; render() }
+selectRun()
+</script>
+</html>

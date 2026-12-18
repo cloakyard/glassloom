@@ -1,0 +1,282 @@
+{
+  "rest": {
+    "Quantity": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        20,
+        24
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 10.0,
+      "limits": [
+        0.0,
+        20.0,
+        2.0
+      ]
+    }
+  },
+  "pressed": {
+    "Quantity": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        20,
+        24
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 12.0,
+      "limits": [
+        0.0,
+        20.0,
+        2.0
+      ]
+    }
+  },
+  "released": {
+    "Quantity": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        20,
+        24
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 12.0,
+      "limits": [
+        0.0,
+        20.0,
+        2.0
+      ]
+    }
+  },
+  "down": {
+    "Quantity": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        20,
+        24
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 10.0,
+      "limits": [
+        0.0,
+        20.0,
+        2.0
+      ]
+    }
+  },
+  "repeat-end": {
+    "Quantity": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        20,
+        24
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 20.0,
+      "limits": [
+        0.0,
+        20.0,
+        2.0
+      ]
+    }
+  },
+  "blocked-high": {
+    "Quantity": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        20,
+        24
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 20.0,
+      "limits": [
+        0.0,
+        20.0,
+        2.0
+      ]
+    }
+  },
+  "outside": {
+    "Quantity": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        20,
+        24
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 18.0,
+      "limits": [
+        0.0,
+        20.0,
+        2.0
+      ]
+    }
+  },
+  "snap": {
+    "Quantity": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        20,
+        24
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 12.0,
+      "limits": [
+        0.0,
+        20.0,
+        2.0
+      ]
+    }
+  },
+  "Up": {
+    "Quantity": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        20,
+        24
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 14.0,
+      "limits": [
+        0.0,
+        20.0,
+        2.0
+      ]
+    }
+  },
+  "Down": {
+    "Quantity": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        20,
+        24
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 12.0,
+      "limits": [
+        0.0,
+        20.0,
+        2.0
+      ]
+    }
+  },
+  "End": {
+    "Quantity": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        20,
+        24
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 20.0,
+      "limits": [
+        0.0,
+        20.0,
+        2.0
+      ]
+    }
+  },
+  "Home": {
+    "Quantity": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        20,
+        24
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 0.0,
+      "limits": [
+        0.0,
+        20.0,
+        2.0
+      ]
+    }
+  },
+  "blocked-low": {
+    "Quantity": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        20,
+        24
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 0.0,
+      "limits": [
+        0.0,
+        20.0,
+        2.0
+      ]
+    }
+  },
+  "restored": {
+    "Quantity": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        20,
+        24
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 10.0,
+      "limits": [
+        0.0,
+        20.0,
+        2.0
+      ]
+    }
+  }
+}

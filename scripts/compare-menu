@@ -3,8 +3,39 @@
 set -eu
 cd "$(dirname "$0")/.."
 toggle=no
-if [ "${1:-}" = --keyboard-navigation ]; then toggle=yes; shift; fi
-if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-menu [--keyboard-navigation] [built-probe]" >&2; exit 2; fi
+profile=
+export GLASS_MENU_SUBMENUS=0 GLASS_MENU_TONES=0 GLASS_MENU_TEXTURES=0
+unset GLASSLOOM_PROBE_PROFILE
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --keyboard-navigation) toggle=yes ;;
+        --textures) GLASS_MENU_TEXTURES=1; GLASS_MENU_SUBMENUS=1 ;;
+        --calibration)
+            GLASSLOOM_PROBE_PROFILE=$(cat < "${2:?expected a calibration file}")
+            test -n "$GLASSLOOM_PROBE_PROFILE" || { echo "Empty calibration" >&2; exit 2; }
+            export GLASSLOOM_PROBE_PROFILE
+            shift ;;
+        --tones) GLASS_MENU_TONES=1; GLASS_MENU_SUBMENUS=1; profile=--reduced ;;
+        --tree) GLASS_MENU_SUBMENUS=1 ;;
+        --reduced) profile=--reduced ;;
+        --*) echo "Unknown menu option $1" >&2; exit 2 ;;
+        *) break ;;
+    esac
+    shift
+done
+if [[ "$GLASS_MENU_TEXTURES" == 1 && "$GLASS_MENU_TONES" == 1 ]]; then
+    echo "Run --tones and --textures separately" >&2
+    exit 2
+fi
+if [[ -n "${GLASSLOOM_PROBE_PROFILE:-}" && "$GLASS_MENU_TEXTURES" != 1 ]]; then
+    echo "Use --calibration FILE with --textures" >&2
+    exit 2
+fi
+if [[ -n "$profile" && ("$toggle" == yes || "$GLASS_MENU_SUBMENUS" == 0) ]]; then
+    echo "Use --tones, --textures --reduced or --tree --reduced with Keyboard Navigation off" >&2
+    exit 2
+fi
+if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-menu [--tones | --textures [--calibration FILE] | --tree] [--reduced | --keyboard-navigation] [built-probe]" >&2; exit 2; fi
 if [ "$#" -eq 1 ]; then probe=$1; else
     ./scripts/prepare
     cargo build --locked -p glassloom-probe
@@ -13,6 +44,9 @@ fi
 mkdir -p target
 run=$(mktemp -d "$PWD/target/menu-comparison.XXXXXX")
 echo "Menu captures: $run"
+if [ -n "${GLASSLOOM_PROBE_PROFILE:-}" ]; then
+    printf '%s\n' "$GLASSLOOM_PROBE_PROFILE" > "$run/profile.calibration"
+fi
 xcrun swiftc reference/interaction/{ControlRecording,MenuReplay,MenuReference}.swift -target "$(uname -m)-apple-macos26.0" -o "$run/native"
 (
     . ./scripts/keyboard-navigation.sh
@@ -24,4 +58,12 @@ xcrun swiftc reference/interaction/{ControlRecording,MenuReplay,MenuReference}.s
 for theme in light dark; do
     "$probe" --capture-menu "$run/$theme/gpui" "$theme"
 done
-"${PYTHON:-python3}" scripts/verify-menu.py "$run"
+if [ "$GLASS_MENU_TEXTURES" = 1 ]; then
+    "${PYTHON:-python3}" scripts/verify-menu-textures.py "$run" ${profile:+"$profile"}
+elif [ "$GLASS_MENU_TONES" = 1 ]; then
+    "${PYTHON:-python3}" scripts/verify-menu-tones.py "$run" --finish
+elif [ "$GLASS_MENU_SUBMENUS" = 1 ]; then
+    "${PYTHON:-python3}" scripts/verify-menu-native-tree.py "$run" ${profile:+"$profile"}
+else
+    "${PYTHON:-python3}" scripts/verify-menu.py "$run"
+fi

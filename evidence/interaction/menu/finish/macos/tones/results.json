@@ -1,0 +1,934 @@
+{
+  "light": {
+    "os": "Version 26.7.3 (Build 25G342)",
+    "retries": {
+      "swiftui": {},
+      "gpui": {}
+    },
+    "anchors": {
+      "face": 0.0,
+      "rim": 1.932,
+      "panel": 5.078,
+      "corners": 6.13,
+      "inner": 0.074,
+      "closed_fill": 0.111,
+      "closed_control": 10.647,
+      "open_fill": 0.222,
+      "open_control": 10.514
+    },
+    "validation": {
+      "face": 0.333,
+      "rim": 1.792,
+      "panel": 5.393,
+      "corners": 5.729,
+      "inner": 0.167,
+      "closed_fill": 0.5,
+      "closed_control": 10.386,
+      "open_fill": 0.5,
+      "open_control": 11.707
+    },
+    "colors": {
+      "000000": {
+        "swiftui": [
+          242,
+          242,
+          242
+        ],
+        "gpui": [
+          242,
+          242,
+          242
+        ],
+        "face": 0.0,
+        "rim": 3.0383,
+        "panel": 5.168,
+        "corners": 8.506,
+        "inner": 0.0,
+        "closed": {
+          "fill": 0.0,
+          "control": 13.5985,
+          "label_pixels": 167,
+          "arrow_pixels": 22
+        },
+        "open": {
+          "fill": 0.0,
+          "control": 13.5985,
+          "label_pixels": 167,
+          "arrow_pixels": 22
+        }
+      },
+      "202020": {
+        "swiftui": [
+          242,
+          242,
+          242
+        ],
+        "gpui": [
+          242,
+          242,
+          242
+        ],
+        "face": 0.0,
+        "rim": 2.6486,
+        "panel": 5.1493,
+        "corners": 7.7585,
+        "inner": 0.0,
+        "closed": {
+          "fill": 0.0,
+          "control": 13.5601,
+          "label_pixels": 156,
+          "arrow_pixels": 20
+        },
+        "open": {
+          "fill": 0.0,
+          "control": 13.5871,
+          "label_pixels": 157,
+          "arrow_pixels": 20
+        }
+      },
+      "606060": {
+        "swiftui": [
+          242,
+          242,
+          242
+        ],
+        "gpui": [
+          242,
+          242,
+          242
+        ],
+        "face": 0.0,
+        "rim": 1.9105,
+        "panel": 5.1139,
+        "corners": 6.372,
+        "inner": 0.0,
+        "closed": {
+          "fill": 0.0,
+          "control": 13.5166,
+          "label_pixels": 141,
+          "arrow_pixels": 20
+        },
+        "open": {
+          "fill": 0.0,
+          "control": 13.5691,
+          "label_pixels": 146,
+          "arrow_pixels": 20
+        }
+      },
+      "a0a0a0": {
+        "swiftui": [
+          242,
+          242,
+          242
+        ],
+        "gpui": [
+          242,
+          242,
+          242
+        ],
+        "face": 0.0,
+        "rim": 1.1675,
+        "panel": 5.0782,
+        "corners": 4.9813,
+        "inner": 0.0,
+        "closed": {
+          "fill": 0.0,
+          "control": 5.651,
+          "label_pixels": 125,
+          "arrow_pixels": 20
+        },
+        "open": {
+          "fill": 1.0,
+          "control": 5.9877,
+          "label_pixels": 120,
+          "arrow_pixels": 20
+        }
+      },
+      "e0e0e0": {
+        "swiftui": [
+          242,
+          242,
+          242
+        ],
+        "gpui": [
+          242,
+          242,
+          242
+        ],
+        "face": 0.0,
+        "rim": 0.4803,
+        "panel": 5.0453,
+        "corners": 3.7947,
+        "inner": 0.0,
+        "closed": {
+          "fill": 1.0,
+          "control": 8.7339,
+          "label_pixels": 151,
+          "arrow_pixels": 20
+        },
+        "open": {
+          "fill": 1.0,
+          "control": 8.0469,
+          "label_pixels": 147,
+          "arrow_pixels": 20
+        }
+      },
+      "ffffff": {
+        "swiftui": [
+          242,
+          242,
+          242
+        ],
+        "gpui": [
+          242,
+          242,
+          242
+        ],
+        "face": 0.0,
+        "rim": 0.3546,
+        "panel": 5.0392,
+        "corners": 3.776,
+        "inner": 0.0,
+        "closed": {
+          "fill": 0.0,
+          "control": 9.0028,
+          "label_pixels": 158,
+          "arrow_pixels": 20
+        },
+        "open": {
+          "fill": 0.0,
+          "control": 8.205,
+          "label_pixels": 152,
+          "arrow_pixels": 20
+        }
+      },
+      "ff0000": {
+        "swiftui": [
+          255,
+          233,
+          233
+        ],
+        "gpui": [
+          255,
+          233,
+          233
+        ],
+        "face": 0.0,
+        "rim": 2.8309,
+        "panel": 5.1196,
+        "corners": 6.6486,
+        "inner": 0.0,
+        "closed": {
+          "fill": 0.0,
+          "control": 15.2293,
+          "label_pixels": 175,
+          "arrow_pixels": 22
+        },
+        "open": {
+          "fill": 0.0,
+          "control": 15.3322,
+          "label_pixels": 175,
+          "arrow_pixels": 22
+        }
+      },
+      "00ff00": {
+        "swiftui": [
+          211,
+          255,
+          211
+        ],
+        "gpui": [
+          211,
+          255,
+          211
+        ],
+        "face": 0.0,
+        "rim": 2.3541,
+        "panel": 4.7964,
+        "corners": 6.558,
+        "inner": 0.6667,
+        "closed": {
+          "fill": 0.0,
+          "control": 3.0009,
+          "label_pixels": 158,
+          "arrow_pixels": 20
+        },
+        "open": {
+          "fill": 0.0,
+          "control": 2.735,
+          "label_pixels": 152,
+          "arrow_pixels": 20
+        }
+      },
+      "0000ff": {
+        "swiftui": [
+          239,
+          239,
+          255
+        ],
+        "gpui": [
+          239,
+          239,
+          255
+        ],
+        "face": 0.0,
+        "rim": 2.6022,
+        "panel": 5.1909,
+        "corners": 6.7766,
+        "inner": 0.0,
+        "closed": {
+          "fill": 0.0,
+          "control": 13.5311,
+          "label_pixels": 167,
+          "arrow_pixels": 22
+        },
+        "open": {
+          "fill": 0.0,
+          "control": 13.5649,
+          "label_pixels": 167,
+          "arrow_pixels": 22
+        }
+      },
+      "252830": {
+        "swiftui": [
+          242,
+          242,
+          244
+        ],
+        "gpui": [
+          241,
+          242,
+          243
+        ],
+        "face": 0.6667,
+        "rim": 2.9547,
+        "panel": 5.7346,
+        "corners": 7.7162,
+        "inner": 0.6667,
+        "closed": {
+          "fill": 0.3333,
+          "control": 13.8147,
+          "label_pixels": 155,
+          "arrow_pixels": 20
+        },
+        "open": {
+          "fill": 0.3333,
+          "control": 13.8359,
+          "label_pixels": 156,
+          "arrow_pixels": 20
+        }
+      },
+      "eee7d6": {
+        "swiftui": [
+          244,
+          242,
+          239
+        ],
+        "gpui": [
+          243,
+          242,
+          239
+        ],
+        "face": 0.3333,
+        "rim": 0.4496,
+        "panel": 5.3137,
+        "corners": 3.8019,
+        "inner": 0.0,
+        "closed": {
+          "fill": 0.3333,
+          "control": 8.3021,
+          "label_pixels": 154,
+          "arrow_pixels": 20
+        },
+        "open": {
+          "fill": 0.6667,
+          "control": 7.8767,
+          "label_pixels": 150,
+          "arrow_pixels": 20
+        }
+      },
+      "a3617a": {
+        "swiftui": [
+          251,
+          240,
+          244
+        ],
+        "gpui": [
+          251,
+          239,
+          244
+        ],
+        "face": 0.3333,
+        "rim": 1.6634,
+        "panel": 5.4413,
+        "corners": 5.7271,
+        "inner": 0.0,
+        "closed": {
+          "fill": 0.6667,
+          "control": 15.4206,
+          "label_pixels": 149,
+          "arrow_pixels": 20
+        },
+        "open": {
+          "fill": 0.6667,
+          "control": 14.1616,
+          "label_pixels": 146,
+          "arrow_pixels": 20
+        }
+      },
+      "d59f36": {
+        "swiftui": [
+          251,
+          242,
+          223
+        ],
+        "gpui": [
+          251,
+          241,
+          223
+        ],
+        "face": 0.3333,
+        "rim": 1.7675,
+        "panel": 5.3166,
+        "corners": 5.3907,
+        "inner": 0.0,
+        "closed": {
+          "fill": 0.6667,
+          "control": 5.5723,
+          "label_pixels": 150,
+          "arrow_pixels": 20
+        },
+        "open": {
+          "fill": 0.3333,
+          "control": 4.8534,
+          "label_pixels": 146,
+          "arrow_pixels": 20
+        }
+      },
+      "4261c7": {
+        "swiftui": [
+          237,
+          242,
+          255
+        ],
+        "gpui": [
+          237,
+          242,
+          255
+        ],
+        "face": 0.0,
+        "rim": 1.7273,
+        "panel": 5.1585,
+        "corners": 5.7591,
+        "inner": 0.0,
+        "closed": {
+          "fill": 0.3333,
+          "control": 13.7983,
+          "label_pixels": 149,
+          "arrow_pixels": 20
+        },
+        "open": {
+          "fill": 0.3333,
+          "control": 13.8624,
+          "label_pixels": 150,
+          "arrow_pixels": 20
+        }
+      },
+      "388fa3": {
+        "swiftui": [
+          230,
+          245,
+          249
+        ],
+        "gpui": [
+          230,
+          245,
+          248
+        ],
+        "face": 0.3333,
+        "rim": 2.1891,
+        "panel": 5.3907,
+        "corners": 5.9807,
+        "inner": 0.3333,
+        "closed": {
+          "fill": 0.6667,
+          "control": 5.4078,
+          "label_pixels": 146,
+          "arrow_pixels": 20
+        },
+        "open": {
+          "fill": 0.6667,
+          "control": 15.649,
+          "label_pixels": 164,
+          "arrow_pixels": 22
+        }
+      }
+    }
+  },
+  "dark": {
+    "os": "Version 26.7.3 (Build 25G342)",
+    "retries": {
+      "swiftui": {},
+      "gpui": {}
+    },
+    "anchors": {
+      "face": 0.0,
+      "rim": 2.052,
+      "panel": 5.064,
+      "corners": 5.615,
+      "inner": 0.074,
+      "closed_fill": 0.111,
+      "closed_control": 11.467,
+      "open_fill": 0.111,
+      "open_control": 12.302
+    },
+    "validation": {
+      "face": 0.222,
+      "rim": 2.234,
+      "panel": 5.284,
+      "corners": 6.008,
+      "inner": 0.111,
+      "closed_fill": 0.167,
+      "closed_control": 12.019,
+      "open_fill": 0.278,
+      "open_control": 13.526
+    },
+    "colors": {
+      "000000": {
+        "swiftui": [
+          20,
+          20,
+          20
+        ],
+        "gpui": [
+          20,
+          20,
+          20
+        ],
+        "face": 0.0,
+        "rim": 1.0057,
+        "panel": 5.0598,
+        "corners": 2.5018,
+        "inner": 0.0,
+        "closed": {
+          "fill": 0.0,
+          "control": 9.3452,
+          "label_pixels": 158,
+          "arrow_pixels": 20
+        },
+        "open": {
+          "fill": 0.0,
+          "control": 8.4972,
+          "label_pixels": 152,
+          "arrow_pixels": 20
+        }
+      },
+      "202020": {
+        "swiftui": [
+          20,
+          20,
+          20
+        ],
+        "gpui": [
+          20,
+          20,
+          20
+        ],
+        "face": 0.0,
+        "rim": 0.7945,
+        "panel": 5.0497,
+        "corners": 2.2029,
+        "inner": 0.0,
+        "closed": {
+          "fill": 1.0,
+          "control": 8.9692,
+          "label_pixels": 151,
+          "arrow_pixels": 20
+        },
+        "open": {
+          "fill": 1.0,
+          "control": 8.224,
+          "label_pixels": 147,
+          "arrow_pixels": 20
+        }
+      },
+      "606060": {
+        "swiftui": [
+          20,
+          20,
+          20
+        ],
+        "gpui": [
+          20,
+          20,
+          20
+        ],
+        "face": 0.0,
+        "rim": 1.4347,
+        "panel": 5.0804,
+        "corners": 4.3865,
+        "inner": 0.0,
+        "closed": {
+          "fill": 0.0,
+          "control": 6.4006,
+          "label_pixels": 146,
+          "arrow_pixels": 20
+        },
+        "open": {
+          "fill": 0.0,
+          "control": 16.1397,
+          "label_pixels": 123,
+          "arrow_pixels": 20
+        }
+      },
+      "a0a0a0": {
+        "swiftui": [
+          20,
+          20,
+          20
+        ],
+        "gpui": [
+          20,
+          20,
+          20
+        ],
+        "face": 0.0,
+        "rim": 2.302,
+        "panel": 5.122,
+        "corners": 7.1292,
+        "inner": 0.0,
+        "closed": {
+          "fill": 0.0,
+          "control": 14.4744,
+          "label_pixels": 141,
+          "arrow_pixels": 20
+        },
+        "open": {
+          "fill": 0.0,
+          "control": 14.4588,
+          "label_pixels": 146,
+          "arrow_pixels": 20
+        }
+      },
+      "e0e0e0": {
+        "swiftui": [
+          20,
+          20,
+          20
+        ],
+        "gpui": [
+          20,
+          20,
+          20
+        ],
+        "face": 0.0,
+        "rim": 3.1861,
+        "panel": 5.1644,
+        "corners": 9.9517,
+        "inner": 0.0,
+        "closed": {
+          "fill": 0.0,
+          "control": 13.8906,
+          "label_pixels": 156,
+          "arrow_pixels": 20
+        },
+        "open": {
+          "fill": 0.0,
+          "control": 13.9058,
+          "label_pixels": 157,
+          "arrow_pixels": 20
+        }
+      },
+      "ffffff": {
+        "swiftui": [
+          20,
+          20,
+          20
+        ],
+        "gpui": [
+          20,
+          20,
+          20
+        ],
+        "face": 0.0,
+        "rim": 3.6127,
+        "panel": 5.1849,
+        "corners": 11.3249,
+        "inner": 0.0,
+        "closed": {
+          "fill": 0.0,
+          "control": 13.5985,
+          "label_pixels": 167,
+          "arrow_pixels": 22
+        },
+        "open": {
+          "fill": 0.0,
+          "control": 13.6671,
+          "label_pixels": 167,
+          "arrow_pixels": 22
+        }
+      },
+      "ff0000": {
+        "swiftui": [
+          74,
+          5,
+          5
+        ],
+        "gpui": [
+          74,
+          5,
+          5
+        ],
+        "face": 0.0,
+        "rim": 1.9229,
+        "panel": 4.9381,
+        "corners": 4.4227,
+        "inner": 0.3333,
+        "closed": {
+          "fill": 0.0,
+          "control": 15.1477,
+          "label_pixels": 167,
+          "arrow_pixels": 22
+        },
+        "open": {
+          "fill": 0.0,
+          "control": 15.0677,
+          "label_pixels": 167,
+          "arrow_pixels": 22
+        }
+      },
+      "00ff00": {
+        "swiftui": [
+          0,
+          40,
+          0
+        ],
+        "gpui": [
+          0,
+          40,
+          0
+        ],
+        "face": 0.0,
+        "rim": 2.0119,
+        "panel": 5.2499,
+        "corners": 3.808,
+        "inner": 0.0,
+        "closed": {
+          "fill": 0.0,
+          "control": 15.1477,
+          "label_pixels": 167,
+          "arrow_pixels": 22
+        },
+        "open": {
+          "fill": 0.0,
+          "control": 15.0677,
+          "label_pixels": 167,
+          "arrow_pixels": 22
+        }
+      },
+      "0000ff": {
+        "swiftui": [
+          15,
+          15,
+          84
+        ],
+        "gpui": [
+          15,
+          15,
+          84
+        ],
+        "face": 0.0,
+        "rim": 2.1953,
+        "panel": 4.7313,
+        "corners": 4.8056,
+        "inner": 0.3333,
+        "closed": {
+          "fill": 0.0,
+          "control": 6.2301,
+          "label_pixels": 158,
+          "arrow_pixels": 20
+        },
+        "open": {
+          "fill": 0.0,
+          "control": 5.6877,
+          "label_pixels": 152,
+          "arrow_pixels": 20
+        }
+      },
+      "252830": {
+        "swiftui": [
+          19,
+          20,
+          22
+        ],
+        "gpui": [
+          19,
+          20,
+          22
+        ],
+        "face": 0.0,
+        "rim": 1.2349,
+        "panel": 5.0631,
+        "corners": 2.4203,
+        "inner": 0.0,
+        "closed": {
+          "fill": 0.3333,
+          "control": 8.0999,
+          "label_pixels": 151,
+          "arrow_pixels": 20
+        },
+        "open": {
+          "fill": 0.6667,
+          "control": 7.6405,
+          "label_pixels": 146,
+          "arrow_pixels": 20
+        }
+      },
+      "eee7d6": {
+        "swiftui": [
+          22,
+          20,
+          15
+        ],
+        "gpui": [
+          22,
+          20,
+          15
+        ],
+        "face": 0.0,
+        "rim": 3.3522,
+        "panel": 5.1931,
+        "corners": 10.1033,
+        "inner": 0.0,
+        "closed": {
+          "fill": 0.0,
+          "control": 13.8548,
+          "label_pixels": 158,
+          "arrow_pixels": 22
+        },
+        "open": {
+          "fill": 0.3333,
+          "control": 14.136,
+          "label_pixels": 158,
+          "arrow_pixels": 22
+        }
+      },
+      "a3617a": {
+        "swiftui": [
+          33,
+          15,
+          22
+        ],
+        "gpui": [
+          34,
+          16,
+          22
+        ],
+        "face": 0.6667,
+        "rim": 2.1688,
+        "panel": 5.5861,
+        "corners": 6.0133,
+        "inner": 0.3333,
+        "closed": {
+          "fill": 0.0,
+          "control": 14.7631,
+          "label_pixels": 145,
+          "arrow_pixels": 20
+        },
+        "open": {
+          "fill": 0.0,
+          "control": 14.7023,
+          "label_pixels": 146,
+          "arrow_pixels": 20
+        }
+      },
+      "d59f36": {
+        "swiftui": [
+          33,
+          19,
+          0
+        ],
+        "gpui": [
+          34,
+          19,
+          0
+        ],
+        "face": 0.3333,
+        "rim": 2.5407,
+        "panel": 5.4613,
+        "corners": 6.4173,
+        "inner": 0.0,
+        "closed": {
+          "fill": 0.3333,
+          "control": 14.9067,
+          "label_pixels": 153,
+          "arrow_pixels": 20
+        },
+        "open": {
+          "fill": 0.3333,
+          "control": 14.8643,
+          "label_pixels": 154,
+          "arrow_pixels": 20
+        }
+      },
+      "4261c7": {
+        "swiftui": [
+          11,
+          20,
+          47
+        ],
+        "gpui": [
+          11,
+          20,
+          47
+        ],
+        "face": 0.0,
+        "rim": 2.2406,
+        "panel": 4.9913,
+        "corners": 5.6033,
+        "inner": 0.3333,
+        "closed": {
+          "fill": 0.3333,
+          "control": 5.6708,
+          "label_pixels": 151,
+          "arrow_pixels": 20
+        },
+        "open": {
+          "fill": 0.3333,
+          "control": 15.057,
+          "label_pixels": 151,
+          "arrow_pixels": 20
+        }
+      },
+      "388fa3": {
+        "swiftui": [
+          1,
+          24,
+          30
+        ],
+        "gpui": [
+          1,
+          25,
+          30
+        ],
+        "face": 0.3333,
+        "rim": 1.8692,
+        "panel": 5.4097,
+        "corners": 5.4915,
+        "inner": 0.0,
+        "closed": {
+          "fill": 0.0,
+          "control": 14.8194,
+          "label_pixels": 145,
+          "arrow_pixels": 20
+        },
+        "open": {
+          "fill": 0.0,
+          "control": 14.7574,
+          "label_pixels": 146,
+          "arrow_pixels": 20
+        }
+      }
+    }
+  }
+}

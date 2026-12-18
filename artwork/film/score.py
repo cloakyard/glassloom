@@ -1,9 +1,9 @@
-"""Original Fieldwork score for upright piano, plucked bass, marimba and shaker."""
+"""Original 0.2 score for piano, bass, marimba, shaker and synthesized chimes."""
 
-from functools import lru_cache
-from pathlib import Path
 import subprocess
 import wave
+from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
 
@@ -34,7 +34,7 @@ def sample(name):
     return take / np.max(np.abs(take))
 
 
-def render(path, duration, actions):
+def render(path, duration):
     mix = np.zeros((round(duration * RATE), 2))
     rng = np.random.default_rng(32)
 
@@ -44,23 +44,16 @@ def render(path, duration, actions):
         take = sample(name)
         shift = 2 ** (semitones / 12)
         pos = round(start * RATE)
-        frames = min(
-            round((gate + release) * RATE), int((len(take) - 1) / shift), len(mix) - pos
-        )
+        frames = min(round((gate + release) * RATE), int((len(take) - 1) / shift), len(mix) - pos)
         phase = np.arange(frames) * shift
         indices = phase.astype(int)
         fraction = (phase - indices)[:, None]
         stereo = take[indices] * (1 - fraction) + take[indices + 1] * fraction
         t = np.arange(frames) / RATE
-        envelope = (
-            np.minimum(1, t / 0.002)
-            * np.clip((gate + release - t) / release, 0, 1) ** 2
-        )
+        envelope = np.minimum(1, t / 0.002) * np.clip((gate + release - t) / release, 0, 1) ** 2
         # A transposed sample may reach its recorded end before the key is released.
         envelope *= np.minimum(1, (frames - np.arange(frames)) / (0.015 * RATE))
-        mix[pos : pos + frames] += (
-            stereo * (level * envelope[:, None]) * np.sqrt([1 - pan, 1 + pan])
-        )
+        mix[pos : pos + frames] += stereo * (level * envelope[:, None]) * np.sqrt([1 - pan, 1 + pan])
 
     def piano(time, note, level, hold):
         root = min((53, 65, 77), key=lambda pitch: abs(pitch - note))
@@ -74,70 +67,79 @@ def render(path, duration, actions):
             release=0.42,
         )
 
-    # The opening motif leaves room before each answer. The bass changes under
-    # the same upper notes as the second photograph and its magnification arrive.
-    bars = [
-        (0.12, 38, (54, 57, 61, 64)),
-        (2.79, 47, (54, 57, 61, 66)),
-        (5.45, 43, (54, 57, 59, 62)),
-        (8.12, 45, (52, 57, 59, 62)),
-        (10.79, 38, (54, 57, 61, 66)),
-        (13.45, 42, (52, 57, 61, 64)),
-        (16.12, 43, (54, 57, 59, 62)),
-        (18.79, 45, (52, 55, 59, 62)),
-        (21.38, 38, (50, 54, 59, 64, 69)),
+    def chime(start, note, level, pan=0, duration=0.56):
+        # Inharmonic upper partials give each change of state a glassy attack.
+        pos = round(start * RATE)
+        t = np.arange(min(round(duration * RATE), len(mix) - pos)) / RATE
+        phase = 2 * np.pi * 440 * 2 ** ((note - 69) / 12) * t
+        tone = np.sin(phase) + (0.32 * np.sin(2.76 * phase) + 0.11 * np.sin(4.08 * phase)) * np.exp(-34 * t)
+        tone *= level * np.exp(-6 * t / duration) * np.minimum(1, 900 * t)
+        tone *= np.minimum(1, (duration - t) * 100)
+        mix[pos : pos + len(t)] += tone[:, None] * np.sqrt([1 - pan, 1 + pan])
+
+    # Two-second bars. Drop the pulse for the track change and comparison.
+    progression = [
+        (38, (54, 57, 61, 64)),
+        (45, (52, 55, 59, 62)),
+        (47, (54, 57, 61, 66)),
+        (43, (54, 57, 59, 62)),
     ]
-    for i, (time, root, chord) in enumerate(bars):
+    for i in range(21):
+        start = i * 2
+        root, chord = progression[i % 4]
         for j, note in enumerate(chord):
-            piano(
-                time + (0.033 if i == 8 else 0.023) * j,
-                note,
-                0.125 - 0.009 * j,
-                2.05 if i == 8 else 1.5,
-            )
-        if i:
-            play("bass-d1", time + 0.024, root - 26, 0.23, 1.30, -0.12)
-        if i in (2, 3, 5, 6):
-            play("bass-d1", time + 1.70, root + 7 - 26, 0.10, 0.35, -0.10)
-        if 1 <= i <= 6:
+            piano(start + 0.016 * j, note, 0.115 - j * 0.008, 2.65 if i == 20 else 1.36)
+        play("bass-d1", start, root - 26, 0.26, 1.5 if i == 20 else 0.78, -0.12)
+        if i == 20:
+            break
+        if i not in (0, 8, 15, 16):
             for j in range(8):
-                at = time + j / 3 + (0.028 if j % 2 else 0) + rng.uniform(-0.009, 0.009)
+                at = start + j / 4 + (0.021 if j % 2 else 0) + rng.uniform(0, 0.006)
                 play(
                     "shaker-2" if j % 2 else "shaker-1",
                     at,
-                    rng.uniform(-0.6, 0.6),
-                    (0.034 if j % 2 else 0.055) * rng.uniform(0.72, 1),
-                    0.13,
+                    rng.uniform(-0.5, 0.5),
+                    (0.032 if j % 2 else 0.055) * rng.uniform(0.78, 1),
+                    0.11,
                     0.27,
                 )
-    for time, note, level, hold in (
-        (0.56, 73, 0.22, 0.48),
-        (1.29, 69, 0.18, 0.65),
-        (2.26, 66, 0.19, 0.32),
-        (3.47, 71, 0.18, 0.43),
-        (4.14, 73, 0.15, 0.33),
-        (4.82, 76, 0.18, 0.40),
-        (6.46, 74, 0.19, 0.59),
-        (8.83, 71, 0.17, 0.56),
-        (9.51, 69, 0.14, 0.42),
-        (11.48, 73, 0.20, 0.96),
-        (12.88, 69, 0.15, 0.30),
-        (14.13, 66, 0.17, 0.58),
-        (15.48, 69, 0.16, 0.37),
-        (16.84, 71, 0.20, 0.70),
-        (18.09, 74, 0.15, 0.50),
-        (19.45, 73, 0.15, 0.48),
-        (20.18, 71, 0.13, 0.48),
-        (21.50, 66, 0.20, 1.42),
-        (22.02, 69, 0.14, 1.28),
+            play("bass-d1", start + 1.26, root - 19, 0.12, 0.29, -0.1)
+        for j, beat in enumerate((0.25, 0.75, 1.5)):
+            if i in (0, 8, 15, 16) and j != 2:
+                continue
+            pitch = chord[(i + j) % 4] + 12
+            play("marimba-c4", start + beat, pitch - 72, 0.10 if j == 0 else 0.067, 0.38, 0.26 * (j - 1))
+        if i % 2 == 0:
+            piano(start + 1.0, chord[2] + 12, 0.16, 0.61)
+    # A soft pitched kick joins the plucked bass as the player opens.
+    t = np.arange(round(RATE * 0.36)) / RATE
+    kick = np.sin(2 * np.pi * (54 * t + 2.2 * (1 - np.exp(-t * 42)))) * np.exp(-14 * t) * np.minimum(1, 600 * t)
+    kick *= np.minimum(1, (0.36 - t) * 110)
+    for beat in range(4, 40):
+        if beat not in (16, 17, 30, 31, 32, 33):
+            start = beat * RATE
+            mix[start : start + len(t)] += kick[:, None] * (0.135 if beat % 2 == 0 else 0.083)
+    for j, note in enumerate((69, 71, 73, 76, 81)):
+        chime(9.50 + j * 0.5, note, 0.072, -0.5 + j * 0.25)
+    for at, note in (
+        (1.42, 76),
+        (2, 81),
+        (4, 78),
+        (8, 76),
+        (13, 78),
+        (16.88, 73),
+        (18, 81),
+        (22, 71),
+        (23, 74),
+        (24.75, 78),
+        (26, 76),
+        (30, 71),
+        (32, 73),
+        (34, 76),
+        (38, 78),
+        (40, 81),
     ):
-        piano(time, note, level, hold)
-    # Short acoustic cues track the measured gestures. Give the held slider
-    # one rising answer, leaving the space after the pick for the piano cadence.
-    for key, note in (("next", 74), ("zoom", 69), ("keep", 78)):
-        play("marimba-c4", actions[key], note - 72, 0.14, 0.48, -0.20)
-    for dt, note in ((0.55, 71), (1.28, 73), (1.92, 76)):
-        play("marimba-c4", actions["zoom"] + dt, note - 72, 0.07, 0.50, 0.15)
+        chime(at, note, 0.12, duration=1.25 if at == 40 else 0.59)
     for delay, gain in ((0.043, 0.08), (0.072, 0.045), (0.137, 0.025)):
         offset = round(delay * RATE)
         mix[offset:] += gain * mix[:-offset, ::-1].copy()

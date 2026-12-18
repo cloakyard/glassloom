@@ -1,0 +1,24 @@
+group-sorted:shift-up
+group-click:100:181
+group-context:shift-f10
+group-manual:invoke:Move to top
+group-pair:shift-down
+group-drag:100:109:100:235
+group-up:alt-up
+group-down:alt-down
+group-menu:shift-f10
+group-dismiss:escape
+group-edge:hold:100:205:100:325
+group-cancel:cancel-release:100:325
+group-preview:hold:100:205:100:281
+group-key:shift-up
+group-late:release:100:281
+group-restore:shift-down
+group-options:shift-f10
+group-top:invoke:Move selection to top
+group-pending:hold:100:109:100:325
+group-append:release:100:325
+group-home:home
+group-child:shift-down
+group-reject:100:109:100:211
+group-single:100:133

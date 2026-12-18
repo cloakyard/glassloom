@@ -1,0 +1,217 @@
+// Driven by scripts/verify-web-glass.py with the native fixture geometry.
+import { chromium } from "playwright";
+import { readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+
+const dir = process.argv[2];
+const motion = process.argv.includes("--motion");
+const webgl = process.argv.includes("--webgl");
+const profile = process.argv.indexOf("--calibration");
+const calibration = profile < 0 ? null : await readFile(process.argv[profile + 1], "utf8");
+const batches = process.argv.includes("--batches");
+const inputs = motion || batches ? [] : JSON.parse(await readFile(join(dir, "inputs.json")));
+const browser = await chromium.launch({args: webgl ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : [
+  "--enable-unsafe-webgpu", "--use-angle=swiftshader", "--enable-features=Vulkan", "--use-vulkan=swiftshader",
+]});
+try {
+  const page = await browser.newPage();
+  page.on("console", msg => console.warn(msg.text().slice(0, 450)));
+  const modules = new Map();
+  for (const name of ["glass", "profiles", "parameters", "material", "webgl", "glass-glsl"]) {
+    modules.set("/" + name + ".mjs", await readFile(new URL("../../ports/web/" + name + ".mjs", import.meta.url)));
+  }
+  const shader = await readFile(new URL("../../shaders/glass.wgsl", import.meta.url), "utf8");
+  await page.route("http://localhost/**", route => {
+    const body = modules.get(new URL(route.request().url()).pathname);
+    return route.fulfill(body ? {contentType: "text/javascript", body}
+      : {contentType: "text/html", body: "<canvas></canvas>"});
+  });
+  await page.goto("http://localhost/");
+  const adapter = await page.evaluate(async ({code, webgl, calibration}) => {
+    if (calibration !== null) {
+      const {GlassProfiles} = await import("/profiles.mjs");
+      window.profiles = GlassProfiles.parse(calibration);
+    }
+    window.canvas = document.querySelector("canvas");
+    if (webgl) {
+      const {openWebGLRenderer} = await import("/webgl.mjs");
+      const result = await openWebGLRenderer(canvas, code);
+      if (!result.renderer) throw result.error ?? new Error(result.reason);
+      window.glass = result.renderer;
+      const gl = canvas.getContext("webgl2");
+      const info = gl.getExtension("WEBGL_debug_renderer_info");
+      return {api: "WebGL 2", renderer: gl.getParameter(info?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER)};
+    }
+    const {createGlassRenderer} = await import("/glass.mjs");
+    window.glass = await createGlassRenderer(canvas, code, e => window.failure = e.message);
+    if (!glass) throw new Error("No WebGPU adapter for the optical comparison");
+    const {vendor, architecture, isFallbackAdapter} = glass.adapter;
+    return {vendor, architecture, isFallbackAdapter};
+  }, {code: shader, webgl, calibration});
+  console.log(browser.version(), adapter);
+  await writeFile(join(dir, "browser.json"), JSON.stringify({chromium: browser.version(), adapter}, null, 2) + "\n");
+  for (const {id, lens, crop} of inputs) {
+    const image = (await readFile(join(dir, id + "-source.png"))).toString("base64");
+    const result = await page.evaluate(async ({image, lens, crop}) => {
+      const source = new Image();
+      source.src = "data:image/png;base64," + image;
+      await source.decode();
+      if (window.failure) throw new Error(window.failure);
+      glass.draw(source, {...lens, profiles: window.profiles});
+      // Read the drawing buffer before the next presentation.
+      const tile = document.createElement("canvas");
+      [tile.width, tile.height] = crop.slice(2);
+      tile.getContext("2d").drawImage(canvas, ...crop, 0, 0, tile.width, tile.height);
+      const data = tile.toDataURL().split(",")[1];
+      if (window.failure) throw new Error(window.failure);
+      return data;
+    }, {image, lens, crop});
+    await writeFile(join(dir, id + ".png"), Buffer.from(result, "base64"));
+  }
+  if (!motion && !calibration) {
+    console.log("Web glass batches", await page.evaluate(checkBatches, {webgl, batches}));
+  }
+  if (motion) {
+    const {captureMotion} = await import("./web-motion.mjs");
+    await captureMotion(page, dir);
+  }
+  await page.evaluate(async () => {
+    await new Promise(requestAnimationFrame);
+    if (window.failure) throw new Error(window.failure);
+    glass.destroy();
+  });
+} finally {
+  await browser.close();
+}
+
+// Compare the actual composited pixels to a fresh snapshot per layer.
+// Count submitted work separately, so pixel parity alone cannot hide a regression.
+function checkBatches({webgl, batches}) {
+  const bitmap = (width, height) => {
+    const image = document.createElement("canvas");
+    image.width = width;
+    image.height = height;
+    return image.getContext("2d", {willReadFrequently: true});
+  };
+  const w = 905, h = 173;
+  const source = bitmap(w, h), result = bitmap(w, h), mark = bitmap(96, 50);
+  source.fillStyle = "#aaa";
+  source.fillRect(0, 0, w, h);
+  for (let x = 70; x < w; x += 9) {
+    source.fillStyle = "hsl(" + x + " 90% 50%)";
+    source.fillRect(x, 0, 5, h);
+  }
+  mark.fillStyle = "#fff";
+  mark.fillRect(18, 15, 60, 20);
+  const row = strength => Array.from({length: 4}, (_, i) => ({
+    x: 36.5 + i * 210, y: 51, width: 96, height: 50, radius: 25,
+    strength, continuous: true, foreground: mark.canvas,
+  }));
+  const read = () => result.getImageData(0, 0, w, h).data;
+  const submit = (input, lenses) => {
+    glass.draw(input, lenses);
+    result.drawImage(canvas, 0, 0);
+  };
+  const counters = {};
+  function compare(label, lenses, expected) {
+    const proto = webgl ? WebGL2RenderingContext.prototype : GPUCommandEncoder.prototype;
+    const methods = webgl ? ["copyTexSubImage2D", "generateMipmap"] : ["copyTextureToTexture", "beginRenderPass"];
+    const original = methods.map(key => proto[key]);
+    const counts = counters[label] = [0, 0];
+    try {
+      methods.forEach((key, i) => {
+        proto[key] = function(...args) {
+          counts[i]++;
+          return original[i].apply(this, args);
+        };
+      });
+      submit(source.canvas, lenses);
+    } finally {
+      methods.forEach((key, i) => proto[key] = original[i]);
+    }
+    if (expected && counts.join() !== expected.join()) throw Error(label + " work changed to " + counts);
+    const batched = read();
+    result.drawImage(source.canvas, 0, 0);
+    for (const lens of lenses) submit(result.canvas, lens);
+    const ordered = read();
+    const mismatch = ordered.findIndex((v, i) => v !== batched[i]);
+    if (mismatch >= 0) throw Error(label + " diverged from ordered draw at byte " + mismatch);
+    return batched;
+  }
+
+  compare("clear", row(0), [1, webgl ? 0 : 1]);
+  const regular = row(0.5);
+  const edge = (76 * w + 35) * 4;
+  const pixels = compare("regular", regular, [1, webgl ? 1 : 4]);
+  if (pixels[edge] >= 170) throw Error("Missing fractional outer keyline");
+  submit(source.canvas, {...regular[0], clip: {x: 36, y: 0, width: 96, height: h}});
+  if (read()[edge] !== 170) throw Error("Keyline escaped the clip");
+  // Sample across two earlier controls and their artwork, then through a
+  // clipped, minifying lens. The last frame returns from deep mips to zero.
+  compare("overlap", [...regular,
+    {x: 34, y: 42, width: 315, height: 82, radius: 40, strength: 1},
+    {x: 108, y: 34, width: 95, height: 77, radius: 38, bend: -30,
+      clip: {x: 144.5, y: 42, width: 64, height: 90}},
+  ]);
+  // Each lens reads prior ink. Only the middle one needs filtered pixels.
+  const stack = strengths => strengths.map((strength, i) => ({
+    ...row(strength)[0], x: 33.5 + 8 * i, y: 42.25 + 4 * i,
+  }));
+  compare("oneDeep", stack([0, 0, 1, 0, 0]), [5, webgl ? 1 : 9]);
+  // Levels 1–3 must stay current across both Clear draws. The fourth
+  // level is first built in the middle, and never needs a sparse update.
+  compare("deepAgain", stack([0.5, 0, 1, 0, 0.5]), [5, webgl ? 3 : 21]);
+  compare("clearAgain", row(0), [1, webgl ? 0 : 1]);
+  if (batches) {
+    // Exhaust every four-layer ordering on demand. On this 1× fixture
+    // Regular uses levels 1–3, Frosted uses 1–4 and Clear only the base.
+    for (let n = 0; n < 3 ** 4; n++) {
+      const strengths = Array.from({length: 4}, (_, i) => [0, 0.5, 1][Math.floor(n / 3 ** i) % 3]);
+      const span = threshold => {
+        const indices = strengths.flatMap((s, i) => s >= threshold ? [i] : []);
+        return indices.length ? indices.at(-1) - indices[0] + 1 : 0;
+      };
+      // Each level requires one pass per draw from first to last use inclusive.
+      const work = webgl ? strengths.filter(Boolean).length : 4 + 3 * span(0.5) + span(1);
+      compare(strengths.join("-"), stack(strengths), [4, work]);
+    }
+  }
+  // Keep the same controls while the background and foreground canvases
+  // change in place. Only material changes can cause new uniform uploads.
+  const live = row(0.5);
+  const proto = webgl ? WebGL2RenderingContext.prototype : GPUQueue.prototype;
+  const key = webgl ? "bufferSubData" : "writeBuffer";
+  const write = proto[key];
+  function redraw(expectedBytes) {
+    let bytes = 0;
+    try {
+      proto[key] = function(...args) {
+        bytes += args[2].byteLength;
+        return write.apply(this, args);
+      };
+      submit(source.canvas, live);
+    } finally {
+      proto[key] = write;
+    }
+    if (bytes !== expectedBytes) throw Error("Expected " + expectedBytes + " material bytes, saw " + bytes);
+    return read();
+  }
+  const initial = redraw(4 * 112);
+  source.fillStyle = "#142060";
+  source.fillRect(0, 0, 150, h);
+  const changed = redraw(0);
+  const face = (76 * w + 48) * 4;
+  if (initial[face] === changed[face]) throw Error("Glass lost the live backdrop");
+  mark.fillStyle = "#080808";
+  mark.fillRect(18, 15, 60, 20);
+  const ink = (76 * w + 80) * 4;
+  if (redraw(0)[ink] >= changed[ink]) throw Error("Glass lost the live foreground");
+  live[2].x += 0.5;
+  redraw(112);
+  live[0].strength = 1;
+  redraw(112);
+  live.reverse();
+  redraw(4 * 112);
+  compare("reordered", live);
+  return counters;
+}

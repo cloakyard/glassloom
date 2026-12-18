@@ -1,0 +1,12 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1735,5 +1735,8 @@
+         float levelDelta = dot(delta, luma);
+         float gain = q.glass_dark ? 0.21 : 0.16 - 0.09 * neutral;
+-        float3 response = gain * levelDelta + 0.34 * (delta - levelDelta);
++        // Avoid a second moving edge when opposing hues meet.
++        float agreement = 1.0 - smoothstep(0.003, 0.012, variance);
++        float3 diffuse = -0.10 * (regular - dot(regular, luma));
++        float3 response = mix(diffuse, gain * levelDelta + 0.34 * (delta - levelDelta), agreement);
+         float amount = saturate(q.glass_bend / max(radius, q.glass_scale));
+         float weight = (1.0 - smoothstep(0.2, 1.1, inset)) * highlight * amount;

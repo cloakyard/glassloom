@@ -1,0 +1,9 @@
+{
+  "os": "Debian GNU/Linux 13 (x86_64)",
+  "display": "Xvfb 1280x900, separate D-Bus session per scale",
+  "renderer": "wgpu, Mesa software Vulkan (lavapipe)",
+  "appearance": "light",
+  "rust": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "revision": "23611c5e750c319921ff14cdd2e18486555305ed",
+  "command": "./scripts/compare-ranges-linux"
+}

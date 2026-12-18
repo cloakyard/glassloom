@@ -1,0 +1,31 @@
+---
+import WindowStudy from "./WindowStudy.astro";
+const captures = import.meta.glob<string>("../../../evidence/interaction/folio/{mac,windows,linux/{wayland,x11}/1}/{start,plan,export,saved,repeat,conflict,rename,escape,typed,renamed,relocate,archived,reader,invalid,rejected,ridge,imported,mark,forget,recent,paste,notes,restore}.png",
+  { eager: true, query: "?url", import: "default" });
+const pairs = [
+  ["Template", "start", "plan", "Notes", "Plan", "Choose Plan. The draft preview changes and the recent list stays empty."],
+  ["Export", "export", "saved", "Save copy", "Shelf/Plan.txt", "Save copy publishes the complete Plan draft. The new file appears in Recents."],
+  ["Conflict", "repeat", "conflict", "Export again", "Existing file", "A second export to the same path fails. The original Plan remains readable."],
+  ["Cancel", "rename", "escape", "Selected stem", "After Escape", "Rename selects Plan without the extension. Escape returns focus to the Rename button."],
+  ["Rename", "typed", "renamed", "Replacement stem", "Shelf/2.txt", "Return commits the new stem. The file keeps its extension and its contents."],
+  ["Move", "relocate", "archived", "Choose destination", "Archive/2.txt", "Archive moves the file out of Shelf. The recent entry now opens the new location."],
+  ["Read", "archived", "reader", "Launch window", "Reader window", "Read opens a second window with the archived text. Closing it returns to Folio."],
+  ["Reject", "invalid", "rejected", "Text and CSV", "Selection rejected", "One unsupported CSV blocks the entire selection. River is still absent from Recents."],
+  ["Import", "ridge", "imported", "Text and Markdown", "Both imported", "River and Ridge appear together. The originals remain in Inbox."],
+  ["Forget", "mark", "forget", "River selected", "Shortcut removed", "Forget removes the selected shortcut. River.txt stays in Inbox."],
+  ["Paste", "recent", "paste", "Ridge.md", "New clipping", "Copy enables Paste. Pasting creates a draft with the text from Ridge.md."],
+  ["Restore", "notes", "restore", "Notes template", "Saved clipping", "Select the saved clipping after switching templates. Its text still matches Ridge.md."],
+] as const;
+function dimensions(step: string) {
+  return step === "reader" ? [480, 300] : [696, 430];
+}
+---
+<WindowStudy id="folio" title="File operations in Folio" initial="typed" {pairs} {captures} {dimensions}>
+  <p slot="intro">Follow a file from a template to the archive, then import two notes and make a clipping. The recordings use real files and an in-app picker at 1× in light appearance. The Mac has Reduce Transparency enabled.</p>
+  <p>All six runs produced the same file contents. The Linux results include 1× and 2× captures on both display servers. A separate X11 run exercised the GTK file chooser.</p>
+  <Fragment slot="links">
+    <a href="/showcase/folio/">Try Folio</a>
+    <a href="/docs/share-a-settings-window/#import-and-organize-documents">Use file operations</a>
+    <a href="/source/folio.rs.txt">Folio source</a>
+  </Fragment>
+</WindowStudy>

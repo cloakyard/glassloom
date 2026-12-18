@@ -1,6 +1,6 @@
 [package]
 name = "glassloom"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 license = "MIT"
 repository = "https://github.com/cloakyard/glassloom"
@@ -10,27 +10,48 @@ publish = false
 
 [workspace]
 
+[features]
+presentation-probe = ["gpui_linux/glass-presentation-probe"]
+
 [lib]
 path = "../../crates/glassloom/src/lib.rs"
 
 [dependencies]
+async-channel = "2.5"
+zbus = { version = "6", default-features = false, features = ["default-rt", "service", "proxy"] }
+url = "2.5"
+ashpd = { version = "0.14", default-features = false, features = ["async-io", "open_uri"] }
 image = { version = "0.25", default-features = false }
-unicode-segmentation = "1.12"
+read-fonts = "0.47"
+unicode-bidi = "0.3.18"
+unicode-linebreak = "0.1.5"
+unicode-segmentation = "1.14"
 gpui = { path = "../../.deps/zed-linux/crates/gpui" }
 
 [dev-dependencies]
-rustix = { version = "1", features = ["time"] }
+tempfile = "3"
+image = { version = "0.25", default-features = false, features = ["png", "webp"] }
+serde = { version = "1", features = ["derive"] }
+rustix = { version = "1", features = ["fs", "time"] }
 bytemuck = "1"
-pollster = "0.4"
+pollster = "1"
 serde_json = "1"
 gpui_wgpu = { path = "../../.deps/zed-linux/crates/gpui_wgpu", features = ["glass-recovery-probe"] }
 gpui_linux = { path = "../../.deps/zed-linux/crates/gpui_linux" }
 env_logger = "0.11"
 wayland-client = "0.31"
+wayland-protocols-misc = { version = "0.3", features = ["client"] }
 wayland-protocols-wlr = { version = "0.3", features = ["client"] }
+xkbcommon = "0.9"
+raw-window-handle = "0.6"
+x11rb = { version = "0.14", features = ["xinput"] }
 
 [profile.dev]
 debug = 0
+
+# The calibration example decodes two 2× motion atlases on first use.
+[profile.dev.package.image-webp]
+opt-level = 2
 
 [[example]]
 name = "button"
@@ -39,6 +60,10 @@ path = "../../crates/glassloom/examples/button.rs"
 [[example]]
 name = "picker"
 path = "../../crates/glassloom/examples/picker.rs"
+
+[[example]]
+name = "adaptive_toolbar"
+path = "../../crates/glassloom/examples/adaptive_toolbar.rs"
 
 [[example]]
 name = "toolbar"
@@ -73,8 +98,28 @@ name = "checkbox"
 path = "../../crates/glassloom/examples/checkbox.rs"
 
 [[example]]
+name = "table"
+path = "../../crates/glassloom/examples/table.rs"
+
+[[example]]
+name = "ranges"
+path = "../../crates/glassloom/examples/ranges.rs"
+
+[[example]]
 name = "stepper"
 path = "../../crates/glassloom/examples/stepper.rs"
+
+[[test]]
+name = "calibration"
+path = "../../crates/glassloom/tests/calibration.rs"
+
+[[test]]
+name = "navigation_columns"
+path = "../../crates/glassloom/tests/navigation_columns.rs"
+
+[[test]]
+name = "api_dev"
+path = "../../crates/glassloom/tests/api_dev.rs"
 
 [[test]]
 name = "api_0_1"
@@ -121,8 +166,16 @@ name = "forms"
 path = "../../crates/glassloom/examples/forms.rs"
 
 [[example]]
+name = "waypoints"
+path = "../../crates/glassloom/examples/waypoints.rs"
+
+[[example]]
 name = "navigation"
 path = "../../crates/glassloom/examples/navigation.rs"
+
+[[example]]
+name = "search_toolbar"
+path = "../../crates/glassloom/examples/search_toolbar.rs"
 
 [[example]]
 name = "search"
@@ -143,3 +196,79 @@ path = "../../crates/glassloom/examples/images.rs"
 [[example]]
 name = "library"
 path = "../../crates/glassloom/examples/library.rs"
+
+[[example]]
+name = "calibration"
+path = "../../crates/glassloom/examples/calibration.rs"
+
+[[example]]
+name = "scroll_bars"
+path = "../../crates/glassloom/examples/scroll_bars.rs"
+
+[[example]]
+name = "palette"
+path = "../../crates/glassloom/examples/palette.rs"
+
+[[example]]
+name = "notebook"
+path = "../../crates/glassloom/examples/notebook.rs"
+
+[[example]]
+name = "studio"
+path = "../../crates/glassloom/examples/studio.rs"
+
+[[example]]
+name = "folio"
+path = "../../crates/glassloom/examples/folio.rs"
+
+[[example]]
+name = "daybreak"
+path = "../../crates/glassloom/examples/daybreak.rs"
+
+[[example]]
+name = "rows"
+path = "../../crates/glassloom/examples/rows.rs"
+
+[[example]]
+name = "touch_edit"
+path = "../../crates/glassloom/examples/touch_edit.rs"
+
+[[example]]
+name = "touch_targets"
+path = "../../crates/glassloom/examples/touch_targets.rs"
+
+[[example]]
+name = "calendar"
+path = "../../crates/glassloom/examples/calendar.rs"
+
+[[example]]
+name = "almanac"
+path = "../../crates/glassloom/examples/almanac.rs"
+
+[[example]]
+name = "quill"
+path = "../../crates/glassloom/examples/quill.rs"
+
+[[example]]
+name = "atlas"
+path = "../../crates/glassloom/examples/atlas.rs"
+
+[[example]]
+name = "material"
+path = "../../crates/glassloom/examples/material.rs"
+
+[[example]]
+name = "dispatch"
+path = "../../crates/glassloom/examples/dispatch.rs"
+
+[[example]]
+name = "postcard"
+path = "../../crates/glassloom/examples/postcard.rs"
+
+[[example]]
+name = "lightbox"
+path = "../../crates/glassloom/examples/lightbox.rs"
+
+[[example]]
+name = "preferences"
+path = "../../crates/glassloom/examples/preferences.rs"

@@ -1,0 +1,739 @@
+[
+  {
+    "actions": [],
+    "active": true,
+    "appearance": "NSAppearanceNameAqua",
+    "items": [
+      {
+        "enabled": true,
+        "id": "186F4952-37D8-4359-8D66-91426175A7AD",
+        "label": "",
+        "members": [
+          [
+            "Previous",
+            "off"
+          ],
+          [
+            "Next",
+            "off"
+          ]
+        ],
+        "menu": "",
+        "visible": true
+      },
+      {
+        "enabled": true,
+        "id": "NSToolbarFlexibleSpaceItem",
+        "label": "",
+        "menu": "",
+        "visible": true
+      },
+      {
+        "enabled": true,
+        "id": "18954725-5C28-4DE4-BE7C-90BC94EA2C18",
+        "label": "",
+        "members": [
+          [
+            "Pin",
+            "off"
+          ],
+          [
+            "Copy",
+            "off"
+          ],
+          [
+            "Share",
+            "off"
+          ]
+        ],
+        "menu": "",
+        "visible": true
+      },
+      {
+        "enabled": true,
+        "id": "NSToolbarSpaceItem",
+        "label": "",
+        "menu": "",
+        "visible": true
+      },
+      {
+        "enabled": true,
+        "frame": [
+          596,
+          8,
+          36,
+          36
+        ],
+        "id": "FABD538B-0B33-474A-AA31-F8EE108D629E",
+        "label": "Add",
+        "menu": "Add",
+        "visible": true
+      }
+    ],
+    "reduceMotion": true,
+    "reduceTransparency": true,
+    "scale": 1,
+    "width": 640
+  },
+  {
+    "actions": [],
+    "active": true,
+    "appearance": "NSAppearanceNameAqua",
+    "items": [
+      {
+        "enabled": true,
+        "id": "186F4952-37D8-4359-8D66-91426175A7AD",
+        "label": "",
+        "members": [
+          [
+            "Previous",
+            "off"
+          ],
+          [
+            "Next",
+            "off"
+          ]
+        ],
+        "menu": "",
+        "visible": true
+      },
+      {
+        "enabled": true,
+        "id": "NSToolbarFlexibleSpaceItem",
+        "label": "",
+        "menu": "",
+        "visible": true
+      },
+      {
+        "enabled": true,
+        "id": "18954725-5C28-4DE4-BE7C-90BC94EA2C18",
+        "label": "",
+        "members": [
+          [
+            "Pin",
+            "off"
+          ],
+          [
+            "Copy",
+            "off"
+          ],
+          [
+            "Share",
+            "off"
+          ]
+        ],
+        "menu": "",
+        "visible": true
+      },
+      {
+        "enabled": true,
+        "id": "NSToolbarSpaceItem",
+        "label": "",
+        "menu": "",
+        "visible": true
+      },
+      {
+        "enabled": true,
+        "frame": [
+          493,
+          8,
+          36,
+          36
+        ],
+        "id": "FABD538B-0B33-474A-AA31-F8EE108D629E",
+        "label": "Add",
+        "menu": "Add",
+        "visible": true
+      }
+    ],
+    "reduceMotion": true,
+    "reduceTransparency": true,
+    "scale": 1,
+    "width": 537
+  },
+  {
+    "actions": [],
+    "active": true,
+    "appearance": "NSAppearanceNameAqua",
+    "items": [
+      {
+        "enabled": true,
+        "id": "186F4952-37D8-4359-8D66-91426175A7AD",
+        "label": "",
+        "members": [
+          [
+            "Previous",
+            "off"
+          ],
+          [
+            "Next",
+            "off"
+          ]
+        ],
+        "menu": "",
+        "visible": true
+      },
+      {
+        "enabled": true,
+        "id": "NSToolbarFlexibleSpaceItem",
+        "label": "",
+        "menu": "",
+        "visible": true
+      },
+      {
+        "enabled": true,
+        "id": "18954725-5C28-4DE4-BE7C-90BC94EA2C18",
+        "label": "",
+        "members": [
+          [
+            "Pin",
+            "off"
+          ],
+          [
+            "Copy",
+            "off"
+          ],
+          [
+            "Share",
+            "off"
+          ]
+        ],
+        "menu": "",
+        "visible": true
+      },
+      {
+        "enabled": true,
+        "id": "NSToolbarSpaceItem",
+        "label": "",
+        "menu": "",
+        "visible": false
+      },
+      {
+        "enabled": true,
+        "id": "FABD538B-0B33-474A-AA31-F8EE108D629E",
+        "label": "Add",
+        "menu": "Add",
+        "visible": false
+      }
+    ],
+    "reduceMotion": true,
+    "reduceTransparency": true,
+    "scale": 1,
+    "width": 536
+  },
+  {
+    "actions": [],
+    "active": true,
+    "appearance": "NSAppearanceNameAqua",
+    "items": [
+      {
+        "enabled": true,
+        "id": "186F4952-37D8-4359-8D66-91426175A7AD",
+        "label": "",
+        "members": [
+          [
+            "Previous",
+            "off"
+          ],
+          [
+            "Next",
+            "off"
+          ]
+        ],
+        "menu": "",
+        "visible": true
+      },
+      {
+        "enabled": true,
+        "id": "NSToolbarFlexibleSpaceItem",
+        "label": "",
+        "menu": "",
+        "visible": true
+      },
+      {
+        "enabled": true,
+        "id": "18954725-5C28-4DE4-BE7C-90BC94EA2C18",
+        "label": "",
+        "members": [
+          [
+            "Pin",
+            "off"
+          ],
+          [
+            "Copy",
+            "off"
+          ],
+          [
+            "Share",
+            "off"
+          ]
+        ],
+        "menu": "",
+        "visible": true
+      },
+      {
+        "enabled": true,
+        "id": "NSToolbarSpaceItem",
+        "label": "",
+        "menu": "",
+        "visible": false
+      },
+      {
+        "enabled": true,
+        "id": "FABD538B-0B33-474A-AA31-F8EE108D629E",
+        "label": "Add",
+        "menu": "Add",
+        "visible": false
+      }
+    ],
+    "reduceMotion": true,
+    "reduceTransparency": true,
+    "scale": 1,
+    "width": 529
+  },
+  {
+    "actions": [],
+    "active": true,
+    "appearance": "NSAppearanceNameAqua",
+    "items": [
+      {
+        "enabled": true,
+        "id": "186F4952-37D8-4359-8D66-91426175A7AD",
+        "label": "",
+        "members": [
+          [
+            "Previous",
+            "off"
+          ],
+          [
+            "Next",
+            "off"
+          ]
+        ],
+        "menu": "",
+        "visible": true
+      },
+      {
+        "enabled": true,
+        "id": "NSToolbarFlexibleSpaceItem",
+        "label": "",
+        "menu": "",
+        "visible": true
+      },
+      {
+        "enabled": true,
+        "id": "18954725-5C28-4DE4-BE7C-90BC94EA2C18",
+        "label": "",
+        "members": [
+          [
+            "Pin",
+            "off"
+          ],
+          [
+            "Copy",
+            "off"
+          ],
+          [
+            "Share",
+            "off"
+          ]
+        ],
+        "menu": "Pin / Copy / Share",
+        "visible": false
+      },
+      {
+        "enabled": true,
+        "id": "NSToolbarSpaceItem",
+        "label": "",
+        "menu": "",
+        "visible": false
+      },
+      {
+        "enabled": true,
+        "id": "FABD538B-0B33-474A-AA31-F8EE108D629E",
+        "label": "Add",
+        "menu": "Add",
+        "visible": false
+      }
+    ],
+    "reduceMotion": true,
+    "reduceTransparency": true,
+    "scale": 1,
+    "width": 528
+  },
+  {
+    "actions": [
+      "Add"
+    ],
+    "active": true,
+    "appearance": "NSAppearanceNameAqua",
+    "items": [
+      {
+        "enabled": true,
+        "id": "186F4952-37D8-4359-8D66-91426175A7AD",
+        "label": "",
+        "members": [
+          [
+            "Previous",
+            "off"
+          ],
+          [
+            "Next",
+            "off"
+          ]
+        ],
+        "menu": "",
+        "visible": true
+      },
+      {
+        "enabled": true,
+        "id": "NSToolbarFlexibleSpaceItem",
+        "label": "",
+        "menu": "",
+        "visible": true
+      },
+      {
+        "enabled": true,
+        "id": "18954725-5C28-4DE4-BE7C-90BC94EA2C18",
+        "label": "",
+        "members": [
+          [
+            "Pin",
+            "off"
+          ],
+          [
+            "Copy",
+            "off"
+          ],
+          [
+            "Share",
+            "off"
+          ]
+        ],
+        "menu": "Pin / Copy / Share",
+        "visible": false
+      },
+      {
+        "enabled": true,
+        "id": "NSToolbarSpaceItem",
+        "label": "",
+        "menu": "",
+        "visible": false
+      },
+      {
+        "enabled": true,
+        "id": "FABD538B-0B33-474A-AA31-F8EE108D629E",
+        "label": "Add",
+        "menu": "Add",
+        "visible": false
+      }
+    ],
+    "reduceMotion": true,
+    "reduceTransparency": true,
+    "scale": 1,
+    "width": 520
+  },
+  {
+    "actions": [
+      "Add"
+    ],
+    "active": true,
+    "appearance": "NSAppearanceNameAqua",
+    "items": [
+      {
+        "enabled": true,
+        "id": "186F4952-37D8-4359-8D66-91426175A7AD",
+        "label": "",
+        "members": [
+          [
+            "Previous",
+            "off"
+          ],
+          [
+            "Next",
+            "off"
+          ]
+        ],
+        "menu": "",
+        "visible": true
+      },
+      {
+        "enabled": true,
+        "id": "NSToolbarFlexibleSpaceItem",
+        "label": "",
+        "menu": "",
+        "visible": false
+      },
+      {
+        "enabled": true,
+        "id": "18954725-5C28-4DE4-BE7C-90BC94EA2C18",
+        "label": "",
+        "members": [
+          [
+            "Pin",
+            "off"
+          ],
+          [
+            "Copy",
+            "off"
+          ],
+          [
+            "Share",
+            "off"
+          ]
+        ],
+        "menu": "Pin / Copy / Share",
+        "visible": false
+      },
+      {
+        "enabled": true,
+        "id": "NSToolbarSpaceItem",
+        "label": "",
+        "menu": "",
+        "visible": false
+      },
+      {
+        "enabled": true,
+        "id": "FABD538B-0B33-474A-AA31-F8EE108D629E",
+        "label": "Add",
+        "menu": "Add",
+        "visible": false
+      }
+    ],
+    "reduceMotion": true,
+    "reduceTransparency": true,
+    "scale": 1,
+    "width": 388
+  },
+  {
+    "actions": [
+      "Add"
+    ],
+    "active": true,
+    "appearance": "NSAppearanceNameAqua",
+    "items": [
+      {
+        "enabled": true,
+        "id": "186F4952-37D8-4359-8D66-91426175A7AD",
+        "label": "",
+        "members": [
+          [
+            "Previous",
+            "off"
+          ],
+          [
+            "Next",
+            "off"
+          ]
+        ],
+        "menu": "Previous / Next",
+        "visible": false
+      },
+      {
+        "enabled": true,
+        "id": "NSToolbarFlexibleSpaceItem",
+        "label": "",
+        "menu": "",
+        "visible": false
+      },
+      {
+        "enabled": true,
+        "id": "18954725-5C28-4DE4-BE7C-90BC94EA2C18",
+        "label": "",
+        "members": [
+          [
+            "Pin",
+            "off"
+          ],
+          [
+            "Copy",
+            "off"
+          ],
+          [
+            "Share",
+            "off"
+          ]
+        ],
+        "menu": "Pin / Copy / Share",
+        "visible": false
+      },
+      {
+        "enabled": true,
+        "id": "NSToolbarSpaceItem",
+        "label": "",
+        "menu": "",
+        "visible": false
+      },
+      {
+        "enabled": true,
+        "id": "FABD538B-0B33-474A-AA31-F8EE108D629E",
+        "label": "Add",
+        "menu": "Add",
+        "visible": false
+      }
+    ],
+    "reduceMotion": true,
+    "reduceTransparency": true,
+    "scale": 1,
+    "width": 387
+  },
+  {
+    "actions": [
+      "Add",
+      "Add",
+      "Share"
+    ],
+    "active": true,
+    "appearance": "NSAppearanceNameAqua",
+    "items": [
+      {
+        "enabled": true,
+        "id": "186F4952-37D8-4359-8D66-91426175A7AD",
+        "label": "",
+        "members": [
+          [
+            "Previous",
+            "off"
+          ],
+          [
+            "Next",
+            "off"
+          ]
+        ],
+        "menu": "Previous / Next",
+        "visible": false
+      },
+      {
+        "enabled": true,
+        "id": "NSToolbarFlexibleSpaceItem",
+        "label": "",
+        "menu": "",
+        "visible": false
+      },
+      {
+        "enabled": true,
+        "id": "18954725-5C28-4DE4-BE7C-90BC94EA2C18",
+        "label": "",
+        "members": [
+          [
+            "Pin",
+            "off"
+          ],
+          [
+            "Copy",
+            "off"
+          ],
+          [
+            "Share",
+            "off"
+          ]
+        ],
+        "menu": "Pin / Copy / Share",
+        "visible": false
+      },
+      {
+        "enabled": true,
+        "id": "NSToolbarSpaceItem",
+        "label": "",
+        "menu": "",
+        "visible": false
+      },
+      {
+        "enabled": true,
+        "id": "FABD538B-0B33-474A-AA31-F8EE108D629E",
+        "label": "Add",
+        "menu": "Add",
+        "visible": false
+      }
+    ],
+    "reduceMotion": true,
+    "reduceTransparency": true,
+    "scale": 1,
+    "width": 360
+  },
+  {
+    "actions": [
+      "Add",
+      "Add",
+      "Share",
+      "Previous",
+      "Next",
+      "Pin",
+      "Share",
+      "Add"
+    ],
+    "active": true,
+    "appearance": "NSAppearanceNameAqua",
+    "items": [
+      {
+        "enabled": true,
+        "id": "186F4952-37D8-4359-8D66-91426175A7AD",
+        "label": "",
+        "members": [
+          [
+            "Previous",
+            "off"
+          ],
+          [
+            "Next",
+            "off"
+          ]
+        ],
+        "menu": "",
+        "visible": true
+      },
+      {
+        "enabled": true,
+        "id": "NSToolbarFlexibleSpaceItem",
+        "label": "",
+        "menu": "",
+        "visible": true
+      },
+      {
+        "enabled": true,
+        "id": "18954725-5C28-4DE4-BE7C-90BC94EA2C18",
+        "label": "",
+        "members": [
+          [
+            "Pin",
+            "off"
+          ],
+          [
+            "Copy",
+            "off"
+          ],
+          [
+            "Share",
+            "off"
+          ]
+        ],
+        "menu": "",
+        "visible": true
+      },
+      {
+        "enabled": true,
+        "id": "NSToolbarSpaceItem",
+        "label": "",
+        "menu": "",
+        "visible": true
+      },
+      {
+        "enabled": true,
+        "frame": [
+          596,
+          8,
+          36,
+          36
+        ],
+        "id": "FABD538B-0B33-474A-AA31-F8EE108D629E",
+        "label": "Add",
+        "menu": "Add",
+        "visible": true
+      }
+    ],
+    "reduceMotion": true,
+    "reduceTransparency": true,
+    "scale": 1,
+    "width": 640
+  }
+]

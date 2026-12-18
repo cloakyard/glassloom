@@ -1,0 +1,194 @@
+{
+  "reader": "Orca version 48.1, AT-SPI2 version: 2.56.2",
+  "environment": "Isolated Xvfb and AT-SPI per browser, opaque surfaces, generated speech text",
+  "browsers": {
+    "chromium": {
+      "version": "159.0.8154.6",
+      "steps": {
+        "sticky": {
+          "target": "Focus mode is sticky",
+          "utterances": [
+            "Focus mode is sticky."
+          ]
+        },
+        "column": {
+          "target": "View list width",
+          "utterances": [
+            "vertical splitter View list width."
+          ]
+        },
+        "wider": {
+          "target": "204 pixels",
+          "utterances": [
+            "View list width 204 pixels."
+          ]
+        },
+        "next": {
+          "target": "Next view",
+          "utterances": [
+            "Next view button."
+          ]
+        },
+        "row": {
+          "target": "Preview height",
+          "utterances": [
+            "horizontal splitter Preview height."
+          ]
+        },
+        "taller": {
+          "target": "304 pixels",
+          "utterances": [
+            "Preview height 304 pixels."
+          ]
+        },
+        "min": {
+          "target": "142 pixels",
+          "utterances": [
+            "Preview height 142 pixels."
+          ]
+        },
+        "max": {
+          "target": "353 pixels",
+          "utterances": [
+            "Preview height 353 pixels."
+          ]
+        }
+      },
+      "source": "Named separators and a polite status on committed resize"
+    },
+    "firefox": {
+      "version": "162.0",
+      "steps": {
+        "sticky": {
+          "target": "Focus mode is sticky",
+          "utterances": [
+            "Focus mode is sticky."
+          ]
+        },
+        "column": {
+          "target": "View list width",
+          "utterances": [
+            "vertical splitter View list width."
+          ]
+        },
+        "wider": {
+          "target": "204 pixels",
+          "utterances": [
+            "View list width 204 pixels."
+          ]
+        },
+        "next": {
+          "target": "Next view",
+          "utterances": [
+            "Next view button."
+          ]
+        },
+        "row": {
+          "target": "Preview height",
+          "utterances": [
+            "horizontal splitter Preview height."
+          ]
+        },
+        "taller": {
+          "target": "304 pixels",
+          "utterances": [
+            "Preview height 304 pixels."
+          ]
+        },
+        "min": {
+          "target": "142 pixels",
+          "utterances": [
+            "Preview height 142 pixels."
+          ]
+        },
+        "max": {
+          "target": "353 pixels",
+          "utterances": [
+            "Preview height 353 pixels."
+          ]
+        }
+      },
+      "source": "Named separators and a polite status on committed resize"
+    },
+    "webkit": {
+      "version": "27.2",
+      "steps": {
+        "sticky": {
+          "target": "Focus mode is sticky",
+          "utterances": [
+            "Focus mode is sticky."
+          ]
+        },
+        "column": {
+          "target": "View list width",
+          "utterances": [
+            "vertical splitter View list width."
+          ]
+        },
+        "wider": {
+          "target": "vertical splitter",
+          "utterances": [
+            "vertical splitter"
+          ]
+        },
+        "next": {
+          "target": "Next view",
+          "utterances": [
+            "Next view button."
+          ]
+        },
+        "row": {
+          "target": "Preview height",
+          "utterances": [
+            "horizontal splitter Preview height."
+          ]
+        },
+        "taller": {
+          "target": "horizontal splitter",
+          "utterances": [
+            "horizontal splitter"
+          ]
+        },
+        "min": {
+          "target": "horizontal splitter",
+          "utterances": [
+            "horizontal splitter"
+          ]
+        },
+        "max": {
+          "target": "horizontal splitter",
+          "utterances": [
+            "horizontal splitter"
+          ]
+        }
+      },
+      "ranges": {
+        "wider": {
+          "name": "View list width",
+          "current": 204,
+          "min": 90,
+          "max": 797
+        },
+        "taller": {
+          "name": "Preview height",
+          "current": 304,
+          "min": 142,
+          "max": 353
+        },
+        "min": {
+          "name": "Preview height",
+          "current": 142,
+          "min": 142,
+          "max": 353
+        },
+        "max": {
+          "name": "Preview height",
+          "current": 353,
+          "min": 142,
+          "max": 353
+        }
+      },
+      "limitation": "AT-SPI exposes the focused separator and numeric range. Orca announced the orientation without the updated size."
+    }
+  }
+}

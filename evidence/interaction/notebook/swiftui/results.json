@@ -1,0 +1,68 @@
+{
+  "frames": 17,
+  "os": "Version 26.7.3 (Build 25G342)",
+  "shortcuts": {
+    "Undo": {
+      "key": "z",
+      "flags": 1048576,
+      "swiftTitle": "Undo"
+    },
+    "Redo": {
+      "key": "z",
+      "flags": 1179648,
+      "swiftTitle": "Redo"
+    },
+    "Cut": {
+      "key": "x",
+      "flags": 1048576,
+      "swiftTitle": "Cut"
+    },
+    "Copy": {
+      "key": "c",
+      "flags": 1048576,
+      "swiftTitle": "Copy"
+    },
+    "Paste": {
+      "key": "v",
+      "flags": 1048576,
+      "swiftTitle": "Paste"
+    },
+    "Select All": {
+      "key": "a",
+      "flags": 1048576,
+      "swiftTitle": "Select All"
+    },
+    "Toggle Sidebar": {
+      "key": "s",
+      "flags": 1310720,
+      "swiftTitle": "Hide Sidebar"
+    },
+    "Toggle Toolbar": {
+      "key": "t",
+      "flags": 1572864,
+      "swiftTitle": "Hide Toolbar"
+    },
+    "Toggle Inspector": {
+      "key": "i",
+      "flags": 1310720,
+      "swiftTitle": "Show Inspector"
+    },
+    "Save Snapshot": {
+      "key": "p",
+      "flags": 1048576,
+      "swiftTitle": "Save Snapshot"
+    },
+    "Pin Note": {
+      "key": "p",
+      "flags": 1179648,
+      "swiftTitle": "Pin Note"
+    },
+    "Archive Copy": {
+      "key": "k",
+      "flags": 1179648,
+      "swiftTitle": "Archive Copy"
+    }
+  },
+  "swiftInspectorAfterSecondAction": true,
+  "swiftCustomizeEnabledWhileHidden": true
+}

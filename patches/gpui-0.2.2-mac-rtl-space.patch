@@ -1,0 +1,27 @@
+--- a/src/platform/mac/text_system.rs
++++ b/src/platform/mac/text_system.rs
+@@ -536,6 +536,24 @@
+                 });
+             }
+         }
++        // Core Text can hang the final spaces of an RTL line to the
++        // left of x = 0. Keep their advances inside the layout before
++        // hit testing clamps coordinates. Only whitespace can shift
++        // the origin, never the overhang of a letter or combining mark.
++        let trailing = text.trim_end().len();
++        if trailing < text.len() {
++            let left = runs
++                .iter()
++                .flat_map(|run| &run.glyphs)
++                .filter(|glyph| glyph.index >= trailing)
++                .map(|glyph| glyph.position.x)
++                .fold(px(0.), Pixels::min);
++            if left < px(0.) {
++                for glyph in runs.iter_mut().flat_map(|run| &mut run.glyphs) {
++                    glyph.position.x -= left;
++                }
++            }
++        }
+         let typographic_bounds = line.get_typographic_bounds();
+         LineLayout {
+             runs,

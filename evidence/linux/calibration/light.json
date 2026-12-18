@@ -1,0 +1,290 @@
+{
+  "capture_count": 96,
+  "runs": {
+    "x11-1": {
+      "native_appearance": "NSAppearanceNameAqua",
+      "adapter": "\"llvmpipe (LLVM 19.1.7, 256 bits)\" (Vulkan)",
+      "driver": "Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7)",
+      "device_scale": 1,
+      "swiftui": {
+        "labeled-clear": {
+          "material_mae_255": 2.051,
+          "rim_mae_255": 10.893
+        },
+        "labeled-regular": {
+          "material_mae_255": 4.421,
+          "rim_mae_255": 10.238
+        },
+        "labeled-frosted": {
+          "material_mae_255": 4.183,
+          "rim_mae_255": 10.209
+        },
+        "chart-regular": {
+          "material_mae_255": 9.971,
+          "rim_mae_255": 15.239
+        },
+        "chart-shifted": {
+          "material_mae_255": 9.218,
+          "rim_mae_255": 15.033
+        },
+        "inactive-clear": {
+          "material_mae_255": 5.367,
+          "rim_mae_255": 14.241
+        },
+        "inactive-regular": {
+          "material_mae_255": 3.208,
+          "rim_mae_255": 8.518
+        },
+        "inactive-frosted": {
+          "material_mae_255": 2.488,
+          "rim_mae_255": 7.144
+        }
+      },
+      "rgb_sha256": {
+        "chart-regular": "5789eca20c16e10d1bbebd18f9b485cb96fb4680589152f6dafa3bcc838a75d9",
+        "chart-shifted": "355bb0f1400806372de1b9aca76d4341516b43f9fcd44af6c0924e08d65c6277",
+        "steps-bare": "ad4b246bfe37fc3b66f16994ac154008ca5e1297da9be4c9f7c4b07231cdb069",
+        "steps-clear": "a36940ad4a64ce5a3946a0ec3c3986fa34b17d1aff75aa8c020b9821b46331d6",
+        "steps-25": "3b654334002dbec3499be4258025d0e631ace466846d219f0cfbe5d8d38db747",
+        "steps-regular": "3613a26d2f5510b53e45415252fd417d03dfbbfba2ea76325db3d4d34db5c4bd",
+        "steps-49": "f585159270872e722c1781ec9073e13d01c003697243fc2b0af83378a7a4306d",
+        "steps-75": "d885da3d7fb74f8c37f6f8da7c0a094c65999253a9d38fdc3b49c793eae81507",
+        "steps-frosted": "d6f393a76637a3a2defa83ab8ada29bcdddd87966300e407ef9878932645e507",
+        "steps-clipped": "66a6aad72920c9045f3cfd36788c71fd555a0d6d8a72db5f5623c453d46adf2b",
+        "steps-marker": "0f27b3d4aaaa250784e4f7d55fad94772150516c9308797b2cb057864ac6ef8d",
+        "steps-overlap": "b9922f62e75a0c703956c7eb5b000341a6da47d05c58e8f4803ae2356d437240",
+        "steps-second": "709f499a4091afb5210301dffc5de0ea772386048985974be95ac9120ea08d3f",
+        "resized": "062a4580f7981c48017b632d044a983bbf88428ca4f1432d66d4290edde90cdc",
+        "restored": "b9922f62e75a0c703956c7eb5b000341a6da47d05c58e8f4803ae2356d437240",
+        "labeled-clear": "bdd088ef093645ccf8542d6e4a47801cb2cb1077a841abf9e06ca07c641f050f",
+        "labeled-regular": "7a34c80a0ee59f8b39555f4ee9990f9d38821ba7142095bb7645d37cd4f082c0",
+        "labeled-frosted": "1c374a9352a2ab90ccfff06e117650743099a6a98eaf537fa4674e2f75c978c3",
+        "inactive-clear": "32e3cf5438ad3c676cbe6f53f87d5befe1d263f245f10a565501c7b37e9d3df9",
+        "reactivated-clear": "bdd088ef093645ccf8542d6e4a47801cb2cb1077a841abf9e06ca07c641f050f",
+        "inactive-regular": "11c8679d43b5b166a525899f903cdae5ce89383227986f9adcd4d784863c085f",
+        "reactivated-regular": "7a34c80a0ee59f8b39555f4ee9990f9d38821ba7142095bb7645d37cd4f082c0",
+        "inactive-frosted": "c087f1ba45bc32ec7bd6003e659db07374e471466eb70af5863a66c6ee0a251c",
+        "reactivated-frosted": "1c374a9352a2ab90ccfff06e117650743099a6a98eaf537fa4674e2f75c978c3"
+      },
+      "targets": [
+        "glass-target 700x364 direct=true",
+        "glass-target 804x404 direct=true",
+        "glass-target 700x364 direct=true"
+      ]
+    },
+    "wayland-1": {
+      "native_appearance": "NSAppearanceNameAqua",
+      "adapter": "\"llvmpipe (LLVM 19.1.7, 256 bits)\" (Vulkan)",
+      "driver": "Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7)",
+      "device_scale": 1,
+      "swiftui": {
+        "labeled-clear": {
+          "material_mae_255": 2.051,
+          "rim_mae_255": 10.893
+        },
+        "labeled-regular": {
+          "material_mae_255": 4.421,
+          "rim_mae_255": 10.238
+        },
+        "labeled-frosted": {
+          "material_mae_255": 4.183,
+          "rim_mae_255": 10.209
+        },
+        "chart-regular": {
+          "material_mae_255": 9.971,
+          "rim_mae_255": 15.239
+        },
+        "chart-shifted": {
+          "material_mae_255": 9.218,
+          "rim_mae_255": 15.033
+        },
+        "inactive-clear": {
+          "material_mae_255": 5.367,
+          "rim_mae_255": 14.241
+        },
+        "inactive-regular": {
+          "material_mae_255": 3.208,
+          "rim_mae_255": 8.518
+        },
+        "inactive-frosted": {
+          "material_mae_255": 2.488,
+          "rim_mae_255": 7.144
+        }
+      },
+      "rgb_sha256": {
+        "chart-regular": "5789eca20c16e10d1bbebd18f9b485cb96fb4680589152f6dafa3bcc838a75d9",
+        "chart-shifted": "355bb0f1400806372de1b9aca76d4341516b43f9fcd44af6c0924e08d65c6277",
+        "steps-bare": "ad4b246bfe37fc3b66f16994ac154008ca5e1297da9be4c9f7c4b07231cdb069",
+        "steps-clear": "a36940ad4a64ce5a3946a0ec3c3986fa34b17d1aff75aa8c020b9821b46331d6",
+        "steps-25": "3b654334002dbec3499be4258025d0e631ace466846d219f0cfbe5d8d38db747",
+        "steps-regular": "3613a26d2f5510b53e45415252fd417d03dfbbfba2ea76325db3d4d34db5c4bd",
+        "steps-49": "f585159270872e722c1781ec9073e13d01c003697243fc2b0af83378a7a4306d",
+        "steps-75": "d885da3d7fb74f8c37f6f8da7c0a094c65999253a9d38fdc3b49c793eae81507",
+        "steps-frosted": "d6f393a76637a3a2defa83ab8ada29bcdddd87966300e407ef9878932645e507",
+        "steps-clipped": "66a6aad72920c9045f3cfd36788c71fd555a0d6d8a72db5f5623c453d46adf2b",
+        "steps-marker": "0f27b3d4aaaa250784e4f7d55fad94772150516c9308797b2cb057864ac6ef8d",
+        "steps-overlap": "b9922f62e75a0c703956c7eb5b000341a6da47d05c58e8f4803ae2356d437240",
+        "steps-second": "709f499a4091afb5210301dffc5de0ea772386048985974be95ac9120ea08d3f",
+        "resized": "062a4580f7981c48017b632d044a983bbf88428ca4f1432d66d4290edde90cdc",
+        "restored": "b9922f62e75a0c703956c7eb5b000341a6da47d05c58e8f4803ae2356d437240",
+        "labeled-clear": "bdd088ef093645ccf8542d6e4a47801cb2cb1077a841abf9e06ca07c641f050f",
+        "labeled-regular": "7a34c80a0ee59f8b39555f4ee9990f9d38821ba7142095bb7645d37cd4f082c0",
+        "labeled-frosted": "1c374a9352a2ab90ccfff06e117650743099a6a98eaf537fa4674e2f75c978c3",
+        "inactive-clear": "32e3cf5438ad3c676cbe6f53f87d5befe1d263f245f10a565501c7b37e9d3df9",
+        "reactivated-clear": "bdd088ef093645ccf8542d6e4a47801cb2cb1077a841abf9e06ca07c641f050f",
+        "inactive-regular": "11c8679d43b5b166a525899f903cdae5ce89383227986f9adcd4d784863c085f",
+        "reactivated-regular": "7a34c80a0ee59f8b39555f4ee9990f9d38821ba7142095bb7645d37cd4f082c0",
+        "inactive-frosted": "c087f1ba45bc32ec7bd6003e659db07374e471466eb70af5863a66c6ee0a251c",
+        "reactivated-frosted": "1c374a9352a2ab90ccfff06e117650743099a6a98eaf537fa4674e2f75c978c3"
+      },
+      "targets": [
+        "glass-target 700x364 direct=true",
+        "glass-target 804x404 direct=true",
+        "glass-target 700x364 direct=true"
+      ]
+    },
+    "x11-2": {
+      "native_appearance": "NSAppearanceNameAqua",
+      "adapter": "\"llvmpipe (LLVM 19.1.7, 256 bits)\" (Vulkan)",
+      "driver": "Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7)",
+      "device_scale": 2,
+      "swiftui": {
+        "labeled-clear": {
+          "material_mae_255": 2.093,
+          "rim_mae_255": 8.549
+        },
+        "labeled-regular": {
+          "material_mae_255": 4.454,
+          "rim_mae_255": 11.555
+        },
+        "labeled-frosted": {
+          "material_mae_255": 4.26,
+          "rim_mae_255": 11.431
+        },
+        "chart-regular": {
+          "material_mae_255": 10.122,
+          "rim_mae_255": 16.857
+        },
+        "chart-shifted": {
+          "material_mae_255": 9.483,
+          "rim_mae_255": 17.035
+        },
+        "inactive-clear": {
+          "material_mae_255": 4.475,
+          "rim_mae_255": 13.569
+        },
+        "inactive-regular": {
+          "material_mae_255": 3.561,
+          "rim_mae_255": 8.83
+        },
+        "inactive-frosted": {
+          "material_mae_255": 2.803,
+          "rim_mae_255": 7.322
+        }
+      },
+      "rgb_sha256": {
+        "chart-regular": "e0579debc0ade30847626c5e8f92a82ad1758308a1935657f95363769d065622",
+        "chart-shifted": "68b65620d19f14e2c709a03d6223b6170aa95ced0eaf25684cbf1ffb63031ddd",
+        "steps-bare": "58aba9a21260b038cca0d851e4f9845aabdc9567c043f45c65eab3c86e0c66e7",
+        "steps-clear": "197318cfa00e350fb04da0af009f6db578c5df48ccd8c51a4bd1d109d27f7dff",
+        "steps-25": "d502e7c14fdda444071ac4f4445f96f774db092fb7faad2f6c276c28570d735f",
+        "steps-regular": "a1882173dc25869b5ce8cf0d342ab0fd6c65731b91bece9f6c3b74b92b38e8ea",
+        "steps-49": "26cf4e1774dbc17c3455742c20cb83d06b17e136b067ae13cc2365957db04886",
+        "steps-75": "03b21db7d7888979a67e707ad2969d52de6dfe69e06ee7a460a00ea16be0cca9",
+        "steps-frosted": "cdce420d30efbf250166f4765f04484eef685f364ca838774393b6cb951bb7f1",
+        "steps-clipped": "1990f7104ef99b975687896ba42867e59766d6aecd0fc93771741ec19a788a52",
+        "steps-marker": "077e134b4c4d3bd6b3944996fee4f8ce4254ecab006d862c7e0c34d84e6eda18",
+        "steps-overlap": "d41ecd96fffd8ace461ac7b87caf609d1b27400e0f9cc6a86766a3174d0b7b24",
+        "steps-second": "73ac1e9342fe722862bfa03bf9719eb0e3a8829e3d05085f19334069162e303e",
+        "resized": "1d931062949394545611e01391902a6531e32b949f9c51d5874d8e1d7cc9a01b",
+        "restored": "d41ecd96fffd8ace461ac7b87caf609d1b27400e0f9cc6a86766a3174d0b7b24",
+        "labeled-clear": "b6c30909af2c3f1e27f723087b461b4e8fdb9260e0add2fd291750c87101d397",
+        "labeled-regular": "c940071f62c7ce32ba1b86ae11b3a0afb5776e78f17dc8d3a2c1924d7802ffe6",
+        "labeled-frosted": "a69f9184c2b330c23088502c53e01643fb4aac279016e6711315edacda709709",
+        "inactive-clear": "5bee7ab64c0f506c426fd1f7b5610af086d046a2289bd5b0317cb38cb311132c",
+        "reactivated-clear": "b6c30909af2c3f1e27f723087b461b4e8fdb9260e0add2fd291750c87101d397",
+        "inactive-regular": "da7bf0bfbfbcc5b49b41c4a1d8ebd26e2b0eee2b0b23aa555eeb0abac58237a3",
+        "reactivated-regular": "c940071f62c7ce32ba1b86ae11b3a0afb5776e78f17dc8d3a2c1924d7802ffe6",
+        "inactive-frosted": "db6710b0fc4679dba59f7d931d18034b069663b7d80f745f76190261992f475a",
+        "reactivated-frosted": "a69f9184c2b330c23088502c53e01643fb4aac279016e6711315edacda709709"
+      },
+      "targets": [
+        "glass-target 1400x728 direct=true",
+        "glass-target 1608x808 direct=true",
+        "glass-target 1400x728 direct=true"
+      ]
+    },
+    "wayland-2": {
+      "native_appearance": "NSAppearanceNameAqua",
+      "adapter": "\"llvmpipe (LLVM 19.1.7, 256 bits)\" (Vulkan)",
+      "driver": "Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7)",
+      "device_scale": 2,
+      "swiftui": {
+        "labeled-clear": {
+          "material_mae_255": 2.093,
+          "rim_mae_255": 8.549
+        },
+        "labeled-regular": {
+          "material_mae_255": 4.454,
+          "rim_mae_255": 11.555
+        },
+        "labeled-frosted": {
+          "material_mae_255": 4.26,
+          "rim_mae_255": 11.431
+        },
+        "chart-regular": {
+          "material_mae_255": 10.122,
+          "rim_mae_255": 16.857
+        },
+        "chart-shifted": {
+          "material_mae_255": 9.483,
+          "rim_mae_255": 17.035
+        },
+        "inactive-clear": {
+          "material_mae_255": 4.475,
+          "rim_mae_255": 13.569
+        },
+        "inactive-regular": {
+          "material_mae_255": 3.561,
+          "rim_mae_255": 8.83
+        },
+        "inactive-frosted": {
+          "material_mae_255": 2.803,
+          "rim_mae_255": 7.322
+        }
+      },
+      "rgb_sha256": {
+        "chart-regular": "e0579debc0ade30847626c5e8f92a82ad1758308a1935657f95363769d065622",
+        "chart-shifted": "68b65620d19f14e2c709a03d6223b6170aa95ced0eaf25684cbf1ffb63031ddd",
+        "steps-bare": "58aba9a21260b038cca0d851e4f9845aabdc9567c043f45c65eab3c86e0c66e7",
+        "steps-clear": "197318cfa00e350fb04da0af009f6db578c5df48ccd8c51a4bd1d109d27f7dff",
+        "steps-25": "d502e7c14fdda444071ac4f4445f96f774db092fb7faad2f6c276c28570d735f",
+        "steps-regular": "a1882173dc25869b5ce8cf0d342ab0fd6c65731b91bece9f6c3b74b92b38e8ea",
+        "steps-49": "26cf4e1774dbc17c3455742c20cb83d06b17e136b067ae13cc2365957db04886",
+        "steps-75": "03b21db7d7888979a67e707ad2969d52de6dfe69e06ee7a460a00ea16be0cca9",
+        "steps-frosted": "cdce420d30efbf250166f4765f04484eef685f364ca838774393b6cb951bb7f1",
+        "steps-clipped": "1990f7104ef99b975687896ba42867e59766d6aecd0fc93771741ec19a788a52",
+        "steps-marker": "077e134b4c4d3bd6b3944996fee4f8ce4254ecab006d862c7e0c34d84e6eda18",
+        "steps-overlap": "d41ecd96fffd8ace461ac7b87caf609d1b27400e0f9cc6a86766a3174d0b7b24",
+        "steps-second": "73ac1e9342fe722862bfa03bf9719eb0e3a8829e3d05085f19334069162e303e",
+        "resized": "1d931062949394545611e01391902a6531e32b949f9c51d5874d8e1d7cc9a01b",
+        "restored": "d41ecd96fffd8ace461ac7b87caf609d1b27400e0f9cc6a86766a3174d0b7b24",
+        "labeled-clear": "b6c30909af2c3f1e27f723087b461b4e8fdb9260e0add2fd291750c87101d397",
+        "labeled-regular": "c940071f62c7ce32ba1b86ae11b3a0afb5776e78f17dc8d3a2c1924d7802ffe6",
+        "labeled-frosted": "a69f9184c2b330c23088502c53e01643fb4aac279016e6711315edacda709709",
+        "inactive-clear": "5bee7ab64c0f506c426fd1f7b5610af086d046a2289bd5b0317cb38cb311132c",
+        "reactivated-clear": "b6c30909af2c3f1e27f723087b461b4e8fdb9260e0add2fd291750c87101d397",
+        "inactive-regular": "da7bf0bfbfbcc5b49b41c4a1d8ebd26e2b0eee2b0b23aa555eeb0abac58237a3",
+        "reactivated-regular": "c940071f62c7ce32ba1b86ae11b3a0afb5776e78f17dc8d3a2c1924d7802ffe6",
+        "inactive-frosted": "db6710b0fc4679dba59f7d931d18034b069663b7d80f745f76190261992f475a",
+        "reactivated-frosted": "a69f9184c2b330c23088502c53e01643fb4aac279016e6711315edacda709709"
+      },
+      "targets": [
+        "glass-target 700x364 direct=true",
+        "glass-target 1400x728 direct=true",
+        "glass-target 1608x808 direct=true",
+        "glass-target 1400x728 direct=true"
+      ]
+    }
+  }
+}

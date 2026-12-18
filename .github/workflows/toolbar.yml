@@ -1,0 +1,379 @@
+name: Adaptive toolbar comparison
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev]
+    paths:
+      - 'ports/windows/requirements.txt'
+      - '.github/workflows/toolbar.yml'
+      - 'reference/interaction/AdaptiveToolbar*.swift'
+      - 'scripts/verify-toolbar-focus.py'
+      - 'scripts/verify-toolbar-captions.py'
+      - 'crates/glassloom/src/label.rs'
+      - 'scripts/verify-toolbar-resize.py'
+      - 'scripts/record-toolbar-edge.py'
+      - 'scripts/verify-toolbar-edge.py'
+      - 'patches/gpui-0.2.2-resize-source.patch'
+      - 'reference/interaction/ToolbarEdge.swift'
+      - 'scripts/keyboard-navigation.sh'
+      - 'reference/interaction/KeyboardNavigation.swift'
+      - 'reference/interaction/ControlRecording.swift'
+      - 'crates/glassloom/src/toolbar*.rs'
+      - 'crates/glassloom/src/toolbar/**'
+      - 'crates/glassloom/src/menu.rs'
+      - 'crates/glassloom/src/menu/**'
+      - 'crates/glassloom/examples/adaptive_toolbar*'
+      - 'crates/glassloom/examples/adaptive_toolbar/**'
+      - 'ports/toolbar_focus.steps'
+      - 'ports/toolbar_captions.steps'
+      - 'ports/toolbar_direction.steps'
+      - 'ports/toolbar_bidi.steps'
+      - 'ports/toolbar_search.steps'
+      - 'crates/glassloom/src/search.rs'
+      - 'crates/glassloom/src/search/**'
+      - 'crates/glassloom/src/editor/**'
+      - 'crates/glassloom/src/editor.rs'
+      - 'ports/windows/field_provider.py'
+      - 'scripts/verify-toolbar-search.py'
+      - 'scripts/verify-toolbar-composition.py'
+      - 'scripts/verify-toolbar-bidi.py'
+      - 'patches/gpui-0.2.2-windows-bidi.patch'
+      - 'crates/glassloom/src/direction.rs'
+      - 'scripts/verify-toolbar-direction.py'
+      - 'ports/windows/toolbar_focus.py'
+      - 'reference/ToolbarProbe.*'
+      - 'ports/adaptive_toolbar.steps'
+      - 'ports/windows/adaptive_toolbar.py'
+      - 'src/toolbar_study.rs'
+      - 'scripts/verify-adaptive-toolbar.py'
+permissions:
+  contents: read
+
+jobs:
+  direction:
+    outputs:
+      recording: ${{ steps.recording.outputs.artifact-id }}
+    runs-on: macos-26
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            reference
+            scripts
+      - name: Compare toolbar placement and keyboard routes in both layout directions
+        run: |
+          set -eo pipefail
+          root="$PWD/target/direction"
+          run="$RUNNER_TEMP"
+          mkdir -p "$root"/{ltr,rtl,search}
+          { sw_vers; xcodebuild -version; uname -m; git rev-parse HEAD; } > "$root/host.txt"
+          export TOOLBAR_AX_CLIENT="$run/toolbar-ax"
+          xcrun swiftc reference/interaction/AdaptiveToolbarAX.swift -o "$TOOLBAR_AX_CLIENT"
+          xcrun swiftc reference/interaction/{ControlRecording,AdaptiveToolbar,AdaptiveToolbarTitles}.swift \
+            -target "$(uname -m)-apple-macos26.0" -o "$run/native"
+          toggle=yes
+          . ./scripts/keyboard-navigation.sh
+          TOOLBAR_DIRECTION=ltr STUDY_DIR="$root/ltr" "$run/native" -NSQuitAlwaysKeepsWindows NO
+          TOOLBAR_DIRECTION=rtl STUDY_DIR="$root/rtl" "$run/native" -NSQuitAlwaysKeepsWindows NO \
+            -AppleTextDirection YES -NSForceRightToLeftWritingDirection YES
+          TOOLBAR_SEARCH=1 STUDY_DIR="$root/search" "$run/native" -NSQuitAlwaysKeepsWindows NO
+      - id: recording
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: direction-toolbar-${{ github.run_attempt }}
+          path: target/direction/
+
+  titles:
+    outputs:
+      recording: ${{ steps.recording.outputs.artifact-id }}
+    runs-on: macos-26
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            reference
+            crates/glassloom/examples/adaptive_toolbar
+      - name: Record toolbar admission for short and long titles and captions
+        run: |
+          set -eo pipefail
+          root="$PWD/target/titles"
+          mkdir -p "$root"
+          { sw_vers; xcodebuild -version; uname -m; git rev-parse HEAD; } > "$root/host.txt"
+          xcrun swiftc reference/interaction/{ControlRecording,AdaptiveToolbar,AdaptiveToolbarTitles}.swift \
+            -target "$(uname -m)-apple-macos26.0" -o "$RUNNER_TEMP/titles"
+          for captions in en de ar he; do
+            flags=()
+            if [[ "$captions" == ar || "$captions" == he ]]; then
+              flags=(-AppleTextDirection YES -NSForceRightToLeftWritingDirection YES)
+            fi
+            mkdir -p "$root/$captions"
+            TOOLBAR_CAPTIONS="$captions" STUDY_DIR="$root/$captions" "$RUNNER_TEMP/titles" -NSQuitAlwaysKeepsWindows NO "${flags[@]}"
+          done
+      - id: recording
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: titles-toolbar-${{ github.run_attempt }}
+          path: target/titles/
+
+  swiftui:
+    outputs:
+      recording: ${{ steps.recording.outputs.artifact-id }}
+    runs-on: macos-26
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            reference
+            scripts
+      - name: Record the native toolbar as the window shrinks and grows
+        run: |
+          set -eo pipefail
+          root="$PWD/target/toolbar"
+          mkdir -p "$root"
+          { sw_vers; xcodebuild -version; uname -m; git rev-parse HEAD; } | tee "$root/host.txt"
+          export TOOLBAR_AX_CLIENT="$RUNNER_TEMP/toolbar-ax"
+          xcrun swiftc reference/interaction/AdaptiveToolbarAX.swift -o "$TOOLBAR_AX_CLIENT"
+          xcrun swiftc \
+            reference/interaction/{ControlRecording,AdaptiveToolbar,AdaptiveToolbarTitles}.swift \
+            -target "$(uname -m)-apple-macos26.0" -o "$RUNNER_TEMP/native"
+          for theme in light dark; do
+            mkdir -p "$root/$theme"
+            STUDY_THEME="$theme" STUDY_DIR="$root/$theme" "$RUNNER_TEMP/native" -NSQuitAlwaysKeepsWindows NO
+          done
+      - name: Drag the SwiftUI window edge
+        run: |
+          set -eo pipefail
+          xcrun swiftc reference/interaction/{ControlRecording,ToolbarEdge}.swift \
+            -target "$(uname -m)-apple-macos26.0" -o "$RUNNER_TEMP/edge"
+          python3 scripts/record-toolbar-edge.py swiftui target/toolbar/edge "$RUNNER_TEMP/native" "$RUNNER_TEMP/edge"
+          python3 scripts/record-toolbar-edge.py swiftui target/toolbar/fine "$RUNNER_TEMP/native" "$RUNNER_TEMP/edge"
+          TOOLBAR_STEPS=1 STUDY_DIR="$PWD/target/toolbar" "$RUNNER_TEMP/native" -NSQuitAlwaysKeepsWindows NO
+      - name: Sweep each window width with Keyboard Navigation on
+        run: |
+          set -eo pipefail
+          root="$PWD/target/toolbar/keyboard"
+          run="$RUNNER_TEMP"
+          toggle=yes
+          . ./scripts/keyboard-navigation.sh
+          mkdir -p "$root"
+          TOOLBAR_STEPS=1 STUDY_DIR="$root" "$RUNNER_TEMP/native" -NSQuitAlwaysKeepsWindows NO
+          python3 scripts/record-toolbar-edge.py swiftui "$root/fine" "$RUNNER_TEMP/native" "$RUNNER_TEMP/edge"
+          export TOOLBAR_AX_CLIENT="$RUNNER_TEMP/toolbar-ax"
+          for theme in light dark; do
+            mkdir -p "$root/$theme"
+            TOOLBAR_SWEEP=1 STUDY_THEME="$theme" STUDY_DIR="$root/$theme" "$RUNNER_TEMP/native" -NSQuitAlwaysKeepsWindows NO
+          done
+      - id: recording
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: swiftui-toolbar-${{ github.run_attempt }}
+          path: target/toolbar/
+
+  mac:
+    outputs:
+      recording: ${{ steps.recording.outputs.artifact-id }}
+    runs-on: macos-26
+    timeout-minutes: 25
+    env:
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            crates/glassloom
+            src
+            patches
+            ports
+            reference
+            scripts
+            shaders
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: cargo-cache
+        with:
+          path: |
+            ~/.cargo/registry
+            target/debug
+          restore-keys: macos-26-menu-v1-
+          key: macos-26-menu-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'patches/*.rs') }}
+      - name: Build the macOS probe and its Swift bridge
+        run: |
+          ./scripts/prepare
+          cargo build --locked -p glassloom-probe
+          cargo build --locked -p glassloom --example adaptive_toolbar
+      - name: Replay the public example through the Mac window
+        run: |
+          set -eo pipefail
+          root="$PWD/target/adaptive-toolbar"
+          mkdir -p "$root"
+          { sw_vers; xcodebuild -version; uname -m; git rev-parse HEAD; } > "$root/host.txt"
+          xcrun swiftc reference/interaction/{ControlRecording,ToolbarEdge}.swift \
+            -target "$(uname -m)-apple-macos26.0" -o "$RUNNER_TEMP/edge"
+          python3 scripts/record-toolbar-edge.py mac "$root/edge" target/debug/examples/adaptive_toolbar "$RUNNER_TEMP/edge"
+          python3 scripts/record-toolbar-edge.py mac "$root/fine" target/debug/examples/adaptive_toolbar "$RUNNER_TEMP/edge"
+          python3 scripts/verify-toolbar-resize.py --capture target/debug/examples/adaptive_toolbar "$root"
+          for theme in light dark; do
+            mkdir -p "$root/$theme"
+            target/debug/glassloom-probe --capture-adaptive-toolbar "$root/$theme" "$theme" | tee "$root/$theme/app.log"
+            mkdir -p "$root/$theme/focus"
+            target/debug/glassloom-probe --capture-toolbar-focus "$root/$theme/focus" "$theme" | tee "$root/$theme/focus/app.log"
+            mkdir -p "$root/$theme/bidi"
+            target/debug/glassloom-probe --capture-toolbar-bidi "$root/$theme/bidi" "$theme" | tee "$root/$theme/bidi/app.log"
+            mkdir -p "$root/$theme/captions"
+            target/debug/glassloom-probe --capture-toolbar-captions "$root/$theme/captions" "$theme" | tee "$root/$theme/captions/app.log"
+          done
+      - name: Follow the mirrored toolbar with Keyboard Navigation enabled
+        run: |
+          set -eo pipefail
+          run="$RUNNER_TEMP"
+          toggle=yes
+          . ./scripts/keyboard-navigation.sh
+          for theme in light dark; do
+            out="$PWD/target/adaptive-toolbar/$theme/direction"
+            mkdir -p "$out"
+            target/debug/glassloom-probe --capture-toolbar-direction "$out" "$theme" | tee "$out/app.log"
+            out="$PWD/target/adaptive-toolbar/$theme/search"
+            mkdir -p "$out"
+            target/debug/glassloom-probe --capture-toolbar-search "$out" "$theme" | tee "$out/app.log"
+            out="$PWD/target/adaptive-toolbar/$theme/composition"
+            mkdir -p "$out"
+            target/debug/glassloom-probe --capture-toolbar-composition "$out" "$theme" | tee "$out/app.log"
+          done
+      - id: recording
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: mac-toolbar-${{ github.run_attempt }}
+          path: target/adaptive-toolbar/
+
+  windows:
+    outputs:
+      recording: ${{ steps.recording.outputs.artifact-id }}
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      CARGO_INCREMENTAL: '0'
+      CARGO_TERM_COLOR: never
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /crates/glassloom/
+            /patches/
+            /ports/windows/
+            /ports/adaptive_toolbar.steps
+            /ports/toolbar_focus.steps
+            /ports/toolbar_captions.steps
+            /ports/toolbar_direction.steps
+            /ports/toolbar_bidi.steps
+            /ports/toolbar_search.steps
+            /scripts/
+            /src/
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.cargo/registry
+            target/debug
+          restore-keys: windows-2022-msvc-glass-v1-
+          key: windows-2022-msvc-glass-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'patches/*.rs', 'ports/windows/renderer/*') }}
+      - name: Build adaptive toolbar example
+        shell: bash
+        run: |
+          ./scripts/prepare
+          cargo build --locked -p glassloom --features windows-glass --example adaptive_toolbar
+      - name: Change pane width and invoke inline and overflow commands
+        shell: pwsh
+        run: |
+          python -m pip install -r ports/windows/requirements.txt
+          New-Item -ItemType Directory -Force target/toolbar | Out-Null
+          $os = Get-CimInstance Win32_OperatingSystem
+          @{
+            os = $os.Caption
+            build = $os.BuildNumber
+            rust = (rustc -V)
+            revision = $env:GITHUB_SHA
+            run = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID"
+          } | ConvertTo-Json | Set-Content target/toolbar/environment.json
+          python scripts/record-toolbar-edge.py windows target/toolbar/edge target/debug/examples/adaptive_toolbar.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/record-toolbar-edge.py windows target/toolbar/fine target/debug/examples/adaptive_toolbar.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/verify-toolbar-resize.py --capture target/debug/examples/adaptive_toolbar.exe target/toolbar
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python ports/windows/adaptive_toolbar.py target/debug/examples/adaptive_toolbar.exe target/toolbar
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python ports/windows/toolbar_focus.py target/debug/examples/adaptive_toolbar.exe target/toolbar
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python ports/windows/toolbar_focus.py target/debug/examples/adaptive_toolbar.exe target/toolbar --direction
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python ports/windows/toolbar_focus.py target/debug/examples/adaptive_toolbar.exe target/toolbar --captions
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python ports/windows/toolbar_focus.py target/debug/examples/adaptive_toolbar.exe target/toolbar --bidi
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python ports/windows/toolbar_focus.py target/debug/examples/adaptive_toolbar.exe target/toolbar --search
+      - id: recording
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: windows-toolbar-${{ github.run_attempt }}
+          path: target/toolbar/
+
+  compare:
+    needs: [titles, direction, swiftui, mac, windows]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            crates/glassloom/examples/adaptive_toolbar
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          # The action deduplicates names before filtering by ID. Give each
+          # attempt its own name and use the exact ID from each dependency.
+          artifact-ids: >-
+            ${{ needs.titles.outputs.recording }},${{ needs.direction.outputs.recording }},
+            ${{ needs.swiftui.outputs.recording }},${{ needs.mac.outputs.recording }},
+            ${{ needs.windows.outputs.recording }}
+          path: target
+      - name: Compare painted icons, collapse, dismissal and action delivery
+        run: |
+          set -eo pipefail
+          for capture in target/*-toolbar-[0-9]*; do
+            mv "$capture" "${capture%-*}"
+          done
+          python3 -m venv "$RUNNER_TEMP/verify"
+          "$RUNNER_TEMP/verify/bin/python" -m pip install Pillow numpy
+          "$RUNNER_TEMP/verify/bin/python" scripts/verify-adaptive-toolbar.py \
+            --native target/swiftui-toolbar --mac target/mac-toolbar --windows target/windows-toolbar
+          "$RUNNER_TEMP/verify/bin/python" scripts/verify-toolbar-focus.py \
+            --swiftui target/swiftui-toolbar --mac target/mac-toolbar --windows target/windows-toolbar
+          "$RUNNER_TEMP/verify/bin/python" scripts/verify-toolbar-resize.py \
+            --native target/swiftui-toolbar/keyboard --mac target/mac-toolbar --windows target/windows-toolbar
+          "$RUNNER_TEMP/verify/bin/python" scripts/verify-toolbar-captions.py \
+            --native target/titles-toolbar --mac target/mac-toolbar --windows target/windows-toolbar
+          "$RUNNER_TEMP/verify/bin/python" scripts/verify-toolbar-direction.py \
+            --native target/direction-toolbar --mac target/mac-toolbar --windows target/windows-toolbar
+          "$RUNNER_TEMP/verify/bin/python" scripts/verify-toolbar-bidi.py \
+            --native target/titles-toolbar --mac target/mac-toolbar --windows target/windows-toolbar
+          "$RUNNER_TEMP/verify/bin/python" scripts/verify-toolbar-search.py \
+            --native target/direction-toolbar/search --mac target/mac-toolbar --windows target/windows-toolbar
+          "$RUNNER_TEMP/verify/bin/python" scripts/verify-toolbar-composition.py --mac target/mac-toolbar
+          "$RUNNER_TEMP/verify/bin/python" scripts/verify-toolbar-edge.py \
+            --native target/swiftui-toolbar --mac target/mac-toolbar --windows target/windows-toolbar

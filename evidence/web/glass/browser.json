@@ -1,0 +1,8 @@
+{
+  "chromium": "160.0.8195.19",
+  "adapter": {
+    "vendor": "google",
+    "architecture": "swiftshader",
+    "isFallbackAdapter": true
+  }
+}

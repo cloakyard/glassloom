@@ -1,0 +1,6 @@
+glassloom-calibration-v2
+light.halo.scale=0.87
+light.saturation=1.05
+dark.rim.width.scale=1.02
+dark.highlight.scale=0.96
+dark.halo.scale=0.91

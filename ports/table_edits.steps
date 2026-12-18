@@ -1,0 +1,37 @@
+home:home
+context:right-click:100:133
+dismiss:escape
+selected:100:133
+keyboard:shift-f10
+first:down
+hidden:enter
+reopen:shift-f10
+show:down
+shown:enter
+move-menu:right-click:100:133
+move-first:down
+move-command:down
+manual:enter
+command-top:shift-f10
+menu-down:invoke:Move down
+command-middle:shift-f10
+menu-up:invoke:Move up
+edge-pending:hold:100:109:100:325
+edge-cancel:cancel-release:100:325
+edge-bottom:hold:100:109:100:325
+edge-drop:release:100:325
+command-bottom:shift-f10
+command-dismiss:escape
+edge-top:hold:100:306:100:94
+edge-return:release:100:94
+drag:100:109:100:162
+key-up:alt-up
+key-down:alt-down
+outside:100:157:100:65
+cancel:cancel-drag:100:157:100:209
+open:18:109
+nested:100:133:100:162
+cross-parent:100:157:100:207
+branch:100:109:100:211
+sorted:90:76
+blocked:100:181:100:233

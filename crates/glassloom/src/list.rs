@@ -1,5 +1,8 @@
 //! Single-selection sidebar lists with stable row IDs, disclosure and fixed-height virtualization.
-use crate::{GlassScrollAnchor, GlassScrollReader, GlassScrollView};
+use crate::{
+    GlassRowSize, GlassScrollReader, GlassScrollView,
+    collection::tap::{RowMenu, Taps, Target},
+};
 use gpui::{
     App, ElementId, FocusHandle, FontWeight, Hsla, KeyDownEvent, MouseButton, PathBuilder, Pixels,
     SharedString, Window, WindowAppearance, canvas, div, point, prelude::*, px, rgb, size,
@@ -128,6 +131,15 @@ impl GlassListSection {
     }
 }
 
+// Only a single section's heading describes the whole tree, even when filtered to no rows.
+#[cfg(any(gpui_accesskit, target_os = "windows", target_os = "macos", test))]
+fn tree_label(sections: &[GlassListSection]) -> Option<SharedString> {
+    match sections {
+        [section] if !section.title.trim().is_empty() => Some(section.title.clone()),
+        _ => None,
+    }
+}
+
 enum Line {
     Header(SharedString),
     Row {
@@ -179,7 +191,6 @@ fn outline(sections: Vec<GlassListSection>, state: &GlassListState) -> Vec<Line>
     lines
 }
 
-type RowMenu = Rc<dyn Fn(usize, gpui::Point<Pixels>, &mut Window, &mut App)>;
 type Change = Rc<dyn Fn(GlassListState, &mut Window, &mut App)>;
 
 /// A sidebar-style list. Keep the returned state in the host and notify it on change.
@@ -191,6 +202,7 @@ pub struct GlassList {
     sections: Vec<GlassListSection>,
     width: Pixels,
     height: Pixels,
+    row_size: GlassRowSize,
     focus: Option<FocusHandle>,
     change: Change,
     row_menu: Option<RowMenu>,
@@ -208,13 +220,14 @@ impl GlassList {
             sections: Vec::new(),
             width: px(248.),
             height: px(352.),
+            row_size: GlassRowSize::default(),
             focus: None,
             change: Rc::new(change),
             row_menu: None,
         }
     }
-    /// Open commands for the row under a secondary click or for the selected row
-    /// with Shift-F10. The callback receives a stable row ID and a window-relative anchor.
+    /// Long press or right-click a row to open commands. Shift-F10 targets the selected row.
+    /// The callback receives a stable row ID and a window-relative anchor.
     pub fn on_context_menu(
         mut self,
         open: impl Fn(usize, gpui::Point<Pixels>, &mut Window, &mut App) + 'static,
@@ -231,13 +244,18 @@ impl GlassList {
         self.height = height;
         self
     }
+    /// Set the spacing of every virtualized row, including section headings.
+    pub fn row_size(mut self, size: GlassRowSize) -> Self {
+        self.row_size = size;
+        self
+    }
     pub fn track_focus(mut self, focus: &FocusHandle) -> Self {
         self.focus = Some(focus.clone());
         self
     }
 }
 
-fn chevron(open: bool, color: Hsla) -> impl IntoElement {
+pub(crate) fn chevron(open: bool, color: Hsla) -> impl IntoElement {
     canvas(
         |_, _, _| (),
         move |b, _, w, _| {
@@ -260,39 +278,90 @@ fn chevron(open: bool, color: Hsla) -> impl IntoElement {
     .size(px(12.))
 }
 
+struct Interaction {
+    focus: FocusHandle,
+    reader: GlassScrollReader,
+    taps: Taps,
+    row: f32,
+    state: Rc<GlassListState>,
+}
+
 impl RenderOnce for GlassList {
     fn render(self, w: &mut Window, cx: &mut App) -> impl IntoElement {
-        let retained = w.use_keyed_state(self.id.clone(), cx, |_, cx| {
-            (
-                self.focus
-                    .unwrap_or_else(|| cx.focus_handle())
-                    .tab_stop(true),
-                GlassScrollReader::new(),
-            )
+        let row = self.row_size.extent(ROW);
+        let row_height = px(row);
+        let state = Rc::new(self.state);
+        let retained = w.use_keyed_state(self.id.clone(), cx, |_, cx| Interaction {
+            focus: self
+                .focus
+                .unwrap_or_else(|| cx.focus_handle())
+                .tab_stop(true),
+            reader: GlassScrollReader::new(),
+            taps: Taps::default(),
+            row,
+            state: state.clone(),
         });
-        let (focus, reader) = retained.read(cx).clone();
+        let (focus, reader, taps) = retained.update(cx, |live, _| {
+            if live.state != state || live.row != row || !w.is_window_active() {
+                live.taps.cancel();
+            }
+            live.reader.rescale_rows(live.row, row);
+            live.row = row;
+            live.state = state.clone();
+            (live.focus.clone(), live.reader.clone(), live.taps.clone())
+        });
+        let disclosure_width = self.row_size.extent(14.);
+        let targets = taps.clone();
         let active = focus.is_focused(w) && w.is_window_active();
         let dark = matches!(
             w.appearance(),
             WindowAppearance::Dark | WindowAppearance::VibrantDark
         );
-        let accent = if dark { 0x007aff } else { 0x0070f5 };
+        let (background, selection) = if crate::reduced_transparency(w) {
+            (
+                if dark { 0x383838 } else { 0xf6f6f6 },
+                crate::collection::opaque_selection(dark, active),
+            )
+        } else if dark {
+            (0x454546, if active { 0x007aff } else { 0x5f5f60 })
+        } else {
+            (0xdfdfe0, if active { 0x0070f5 } else { 0xcacacb })
+        };
         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
-        let accent = {
+        let selection = if active {
             let system = crate::picker_access::system_color(dark, false) >> 8;
-            if system == 0x007aff { accent } else { system }
+            if system == 0x007aff {
+                selection
+            } else {
+                system
+            }
+        } else {
+            selection
         };
         #[cfg(target_os = "windows")]
-        let (tree_id, tree_label) = (
-            crate::windows_access::node_id(self.id.clone(), w, cx),
-            self.sections
-                .first()
-                .filter(|_| self.sections.len() == 1)
-                .map(|s| s.title.clone()),
+        let tree_id = crate::windows_access::node_id(self.id.clone(), w, cx);
+        #[cfg(any(gpui_accesskit, target_os = "windows", target_os = "macos"))]
+        let label = tree_label(&self.sections);
+        let lines = Rc::new(outline(self.sections, &state));
+        #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+        let outline = crate::outline_access::Outline::default();
+        #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+        let peer = outline.clone();
+        #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+        let headings: Vec<_> = lines
+            .iter()
+            .enumerate()
+            .filter_map(|(i, line)| line.id().is_none().then_some(i))
+            .collect();
+        #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+        let indices = Rc::new(
+            lines
+                .iter()
+                .enumerate()
+                .filter_map(|(i, line)| line.id().map(|_| i))
+                .collect::<Vec<_>>(),
         );
-        let lines = Rc::new(outline(self.sections, &self.state));
         let navigation = lines.clone();
-        let state = Rc::new(self.state);
         let keys = state.clone();
         let change = self.change;
         let key_change = change.clone();
@@ -303,7 +372,7 @@ impl RenderOnce for GlassList {
         let height = self.height;
         let items = GlassScrollView::vertical("rows", &reader, height).items_with_end_inset(
             lines.len(),
-            size(self.width, px(ROW)),
+            size(self.width, row_height),
             px(10.),
             move |index, _, _| {
                 let Line::Row {
@@ -339,6 +408,10 @@ impl RenderOnce for GlassList {
                             |_, _, _| {},
                         ))
                     };
+                    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+                    let header = header.relative().child(
+                        outline.part(crate::outline_access::Part::Heading(index), title.clone()),
+                    );
                     return header.into_any_element();
                 };
                 let id = row.id;
@@ -360,6 +433,16 @@ impl RenderOnce for GlassList {
                 } else {
                     0x606061
                 };
+                let row_change = change.clone();
+                let current = state.clone();
+                let handle = row_focus.clone();
+                let select = move |w: &mut Window, cx: &mut App| {
+                    crate::focus::focus(&handle, w, cx);
+                    let mut next = (*current).clone();
+                    next.selection = Some(id);
+                    row_change(next, w, cx);
+                };
+                let touch = select.clone();
                 let mut line = div()
                     .id(id)
                     .relative()
@@ -367,20 +450,15 @@ impl RenderOnce for GlassList {
                     .items_center()
                     .h_full()
                     .mx(px(10.))
-                    .pl(px(15. + indent))
+                    .pl(px(1. + disclosure_width + indent))
                     .pr(px(10.))
                     .gap(px(8.))
                     .rounded(px(8.))
                     .text_size(px(13.))
                     .line_height(px(16.))
                     .text_color(rgb(ink))
-                    .when(selected, |el| {
-                        el.bg(rgb(match (active, dark) {
-                            (true, _) => accent,
-                            (false, true) => 0x5f5f60,
-                            (false, false) => 0xcacacb,
-                        }))
-                    })
+                    .when(selected, |el| el.bg(rgb(selection)))
+                    .child(targets.region(Target::Row(id), move |_, w, cx| touch(w, cx)))
                     .when_some(row.marker, |el, color| {
                         el.child(div().flex_none().size(px(12.)).rounded(px(3.)).bg(color))
                     })
@@ -405,18 +483,26 @@ impl RenderOnce for GlassList {
                     };
                     #[cfg(gpui_accesskit)]
                     let accessible_toggle = toggle.clone();
+                    let touch = toggle.clone();
                     let disclosure = div()
                         .id("disclose")
                         .absolute()
                         .left(px(1. + indent))
                         .top_0()
-                        .w(px(14.))
+                        .w(px(disclosure_width))
                         .h_full()
                         .flex()
                         .items_center()
                         .justify_center()
                         .child(chevron(open, rgb(secondary).into()))
+                        .child(
+                            targets
+                                .region(Target::Disclosure(id, open), move |_, w, cx| touch(w, cx)),
+                        )
                         .on_mouse_down(MouseButton::Left, move |_, w, cx| {
+                            if w.is_touch_tap() {
+                                return;
+                            }
                             w.prevent_default();
                             cx.stop_propagation();
                             toggle(w, cx);
@@ -436,22 +522,23 @@ impl RenderOnce for GlassList {
                         });
                     line = line.child(disclosure);
                 }
-                let change = change.clone();
-                let state = state.clone();
-                let focus = row_focus.clone();
-                let select = move |w: &mut Window, cx: &mut App| {
-                    crate::focus::focus(&focus, w, cx);
-                    let mut next = (*state).clone();
-                    next.selection = Some(id);
-                    change(next, w, cx);
-                };
+                #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+                let mut line = line.child(outline.part(
+                    crate::outline_access::Part::Row {
+                        index: index - headings.partition_point(|&i| i < index),
+                        menu: self.row_menu.is_some(),
+                    },
+                    row.label.clone(),
+                ));
                 #[cfg(gpui_accesskit)]
                 let mut line = line
                     .role(gpui::Role::TreeItem)
                     .aria_label(row.label.clone())
                     .aria_selected(selected)
                     .when(*branch, |el| el.aria_expanded(open))
-                    .when(selected, |el| el.aria_active_descendant())
+                    // A focused window root is also an ancestor of this row.
+                    // Only the list itself should delegate focus to a child.
+                    .when(highlighted, |el| el.aria_active_descendant())
                     .when(row.badge != 0, |el| {
                         el.aria_description(row.badge.to_string())
                     })
@@ -472,6 +559,8 @@ impl RenderOnce for GlassList {
                     }))
                 };
                 if let Some(open_menu) = self.row_menu.clone() {
+                    line =
+                        line.child(targets.hold(id, px(0.), row_focus.clone(), open_menu.clone()));
                     let list_focus = row_focus.clone();
                     line = line.on_mouse_down(MouseButton::Right, move |event, w, cx| {
                         w.prevent_default();
@@ -495,6 +584,9 @@ impl RenderOnce for GlassList {
                     }
                 }
                 line.on_mouse_down(MouseButton::Left, move |_, w, cx| {
+                    if w.is_touch_tap() {
+                        return;
+                    }
                     w.prevent_default();
                     cx.stop_propagation();
                     select(w, cx);
@@ -508,15 +600,16 @@ impl RenderOnce for GlassList {
             .w(self.width)
             .h(height)
             .flex_none()
-            .bg(rgb(if dark { 0x454546 } else { 0xdfdfe0 }))
+            .bg(rgb(background))
             .track_focus(&focus)
             .tab_stop(true)
+            .child(taps.reset_on_input())
             .child(items);
         #[cfg(target_os = "windows")]
         let list = {
             use crate::windows_access::*;
             let mut node = Node::new(Role::Tree);
-            if let Some(label) = tree_label {
+            if let Some(label) = &label {
                 node.set_label(label.to_string());
             }
             node.add_action(Action::Focus);
@@ -530,8 +623,68 @@ impl RenderOnce for GlassList {
             ))
         };
         #[cfg(gpui_accesskit)]
-        let list = list.role(gpui::Role::Tree);
+        let list = list
+            .role(gpui::Role::Tree)
+            .when_some(label, |list, title| list.aria_label(title));
+        #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+        let list = {
+            use crate::outline_access::{Request, Row, Rows};
+            let model = navigation.clone();
+            let state = keys.clone();
+            let ids = Rc::new(model.iter().filter_map(Line::id).collect());
+            let slots = indices.clone();
+            let rows = Rows::new(ids, state.selection.into_iter().collect(), move |index| {
+                let Line::Row {
+                    row, depth, branch, ..
+                } = &model[indices[index]]
+                else {
+                    unreachable!()
+                };
+                let selected = state.selection == Some(row.id);
+                Row {
+                    title: row.label.clone(),
+                    level: *depth,
+                    focused: selected,
+                    expanded: branch.then_some(state.is_expanded(row.id)),
+                }
+            });
+            let viewport = reader.clone();
+            let menu = keyboard_menu.clone();
+            let change = key_change.clone();
+            let current = keys.clone();
+            list.child(peer.publish(
+                label.unwrap_or_default(),
+                rows,
+                active,
+                move |request, w, cx| {
+                    if let Request::Navigate { index, select, .. } = request {
+                        viewport.reveal_row(slots[index], row_height, height);
+                        w.refresh();
+                        if !select {
+                            return;
+                        }
+                    }
+                    crate::focus::focus(&focus, w, cx);
+                    let mut next = (*current).clone();
+                    match request {
+                        Request::Focus | Request::Sort(_) => return,
+                        Request::Navigate { id, .. } => next.selection = Some(id),
+                        Request::Disclose(id, open) => next.set_expanded(id, open),
+                        Request::Menu(id, at) => {
+                            if let Some(menu) = &menu {
+                                menu(id, at, w, cx);
+                            }
+                            return;
+                        }
+                    }
+                    if next != *current {
+                        change(next, w, cx);
+                    }
+                },
+            ))
+        };
         list.on_key_down(move |event: &KeyDownEvent, w, cx| {
+            taps.cancel();
             if event.keystroke.key == "f10"
                 && event.keystroke.modifiers == gpui::Modifiers::shift()
                 && let Some(open) = &keyboard_menu
@@ -550,13 +703,7 @@ impl RenderOnce for GlassList {
             }
             let mut next = (*keys).clone();
             if let Some(index) = next.step(&navigation, &event.keystroke.key) {
-                let top = reader.vertical_offset();
-                let y = px(index as f32 * ROW);
-                if y < top {
-                    reader.scroll_to(index, GlassScrollAnchor::Start);
-                } else if y + px(ROW) > top + height {
-                    reader.scroll_to(index, GlassScrollAnchor::End);
-                }
+                reader.reveal_row(index, row_height, height);
                 w.prevent_default();
                 cx.stop_propagation();
                 key_change(next, w, cx);
@@ -583,6 +730,26 @@ mod tests {
             ],
             state,
         )
+    }
+
+    #[test]
+    fn only_a_single_named_section_labels_the_tree() {
+        let places = GlassListSection::new("Places");
+        assert_eq!(tree_label(&[]), None);
+        assert_eq!(tree_label(&[GlassListSection::new("  ")]), None);
+        assert_eq!(
+            tree_label(std::slice::from_ref(&places)),
+            Some("Places".into())
+        );
+        let places = places.rows([GlassListRow::new(1, "Pine")]);
+        assert_eq!(
+            tree_label(std::slice::from_ref(&places)),
+            Some("Places".into())
+        );
+        assert_eq!(
+            tree_label(&[places, GlassListSection::new("Folders")]),
+            None
+        );
     }
 
     #[test]

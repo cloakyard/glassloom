@@ -135,8 +135,18 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--linux", choices=("light", "dark"))
+    parser.add_argument("--web", action="store_true")
     parser.add_argument("--check-recorded", action="store_true")
     args = parser.parse_args()
+    if args.web:
+        scores = {}
+        for theme in ("light", "dark"):
+            native = inspect(REFERENCE/theme/"swiftui", 2, theme)
+            for scale in (1, 2):
+                key = f"{theme}-{scale}"
+                scores[key] = compare(native, inspect(args.root/key, scale, theme), scale)
+        print(json.dumps(scores))
+        raise SystemExit
     report = linux(args.root, args.linux) if args.linux else {t: mac(args.root, t) for t in ("light", "dark")}
     path = args.root/"results.json"
     if args.check_recorded:

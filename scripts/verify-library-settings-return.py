@@ -42,6 +42,11 @@ def grade(folder, platform="macos", require_images=True):
             assert row["dpi"] == 96, (state, row["dpi"])
         else:
             semantic, focus = row["labels"], row["focusedRole"]
+        if platform == "linux":
+            # A stale result from the other library can have the right count.
+            assert PLACES.intersection(semantic) == places, (state, semantic)
+            if state in ("first-filtered", "second-filtered", "settings", "second-refocused"):
+                assert focus == "entry", (state, focus)
         labels_to_check = [semantic]
         visible = None
         if images:

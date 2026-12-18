@@ -6,7 +6,7 @@
         0
       ],
       "state": "initial",
-      "window": 196944,
+      "window": 3080752,
       "title": "Glass search",
       "windows": 1,
       "dpi": 96,
@@ -70,7 +70,7 @@
         0
       ],
       "state": "focus",
-      "window": 196944,
+      "window": 3080752,
       "title": "Glass search",
       "windows": 1,
       "dpi": 96,
@@ -116,6 +116,30 @@
             "value": ""
           },
           {
+            "role": "RadioButton",
+            "name": "All",
+            "enabled": true,
+            "rect": [
+              8,
+              60,
+              34,
+              20
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Water",
+            "enabled": true,
+            "rect": [
+              46,
+              60,
+              48,
+              20
+            ],
+            "selected": false
+          },
+          {
             "role": "Button",
             "name": "Reset",
             "enabled": true,
@@ -135,7 +159,7 @@
         0
       ],
       "state": "first",
-      "window": 196944,
+      "window": 3080752,
       "title": "Glass search",
       "windows": 1,
       "dpi": 96,
@@ -181,6 +205,66 @@
             "value": "l"
           },
           {
+            "role": "RadioButton",
+            "name": "All",
+            "enabled": true,
+            "rect": [
+              8,
+              60,
+              34,
+              20
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Water",
+            "enabled": true,
+            "rect": [
+              46,
+              60,
+              48,
+              20
+            ],
+            "selected": false
+          },
+          {
+            "role": "ListItem",
+            "name": "Lake",
+            "enabled": true,
+            "rect": [
+              310,
+              52,
+              284,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "ListItem",
+            "name": "Lagoon",
+            "enabled": true,
+            "rect": [
+              310,
+              76,
+              284,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "ListItem",
+            "name": "Larch",
+            "enabled": true,
+            "rect": [
+              310,
+              100,
+              284,
+              24
+            ],
+            "selected": false
+          },
+          {
             "role": "Button",
             "name": "Reset",
             "enabled": true,
@@ -200,7 +284,7 @@
         0
       ],
       "state": "prefix",
-      "window": 196944,
+      "window": 3080752,
       "title": "Glass search",
       "windows": 1,
       "dpi": 96,
@@ -244,6 +328,66 @@
               36
             ],
             "value": "la"
+          },
+          {
+            "role": "RadioButton",
+            "name": "All",
+            "enabled": true,
+            "rect": [
+              8,
+              60,
+              34,
+              20
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Water",
+            "enabled": true,
+            "rect": [
+              46,
+              60,
+              48,
+              20
+            ],
+            "selected": false
+          },
+          {
+            "role": "ListItem",
+            "name": "Lake",
+            "enabled": true,
+            "rect": [
+              310,
+              52,
+              284,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "ListItem",
+            "name": "Lagoon",
+            "enabled": true,
+            "rect": [
+              310,
+              76,
+              284,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "ListItem",
+            "name": "Larch",
+            "enabled": true,
+            "rect": [
+              310,
+              100,
+              284,
+              24
+            ],
+            "selected": false
           },
           {
             "role": "Button",
@@ -265,7 +409,7 @@
         0
       ],
       "state": "next",
-      "window": 196944,
+      "window": 3080752,
       "title": "Glass search",
       "windows": 1,
       "dpi": 96,
@@ -286,16 +430,16 @@
           ]
         },
         "focused": {
-          "role": "Edit",
-          "name": "Find places",
+          "role": "ListItem",
+          "name": "Lake",
           "enabled": true,
           "rect": [
-            312,
-            8,
-            280,
-            36
+            310,
+            52,
+            284,
+            24
           ],
-          "value": "la"
+          "selected": true
         },
         "controls": [
           {
@@ -309,6 +453,66 @@
               36
             ],
             "value": "la"
+          },
+          {
+            "role": "RadioButton",
+            "name": "All",
+            "enabled": true,
+            "rect": [
+              8,
+              60,
+              34,
+              20
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Water",
+            "enabled": true,
+            "rect": [
+              46,
+              60,
+              48,
+              20
+            ],
+            "selected": false
+          },
+          {
+            "role": "ListItem",
+            "name": "Lake",
+            "enabled": true,
+            "rect": [
+              310,
+              52,
+              284,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "ListItem",
+            "name": "Lagoon",
+            "enabled": true,
+            "rect": [
+              310,
+              76,
+              284,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "ListItem",
+            "name": "Larch",
+            "enabled": true,
+            "rect": [
+              310,
+              100,
+              284,
+              24
+            ],
+            "selected": false
           },
           {
             "role": "Button",
@@ -330,7 +534,7 @@
         0
       ],
       "state": "second",
-      "window": 196944,
+      "window": 3080752,
       "title": "Glass search",
       "windows": 1,
       "dpi": 96,
@@ -351,16 +555,16 @@
           ]
         },
         "focused": {
-          "role": "Edit",
-          "name": "Find places",
+          "role": "ListItem",
+          "name": "Lagoon",
           "enabled": true,
           "rect": [
-            312,
-            8,
-            280,
-            36
+            310,
+            76,
+            284,
+            24
           ],
-          "value": "la"
+          "selected": true
         },
         "controls": [
           {
@@ -374,6 +578,66 @@
               36
             ],
             "value": "la"
+          },
+          {
+            "role": "RadioButton",
+            "name": "All",
+            "enabled": true,
+            "rect": [
+              8,
+              60,
+              34,
+              20
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Water",
+            "enabled": true,
+            "rect": [
+              46,
+              60,
+              48,
+              20
+            ],
+            "selected": false
+          },
+          {
+            "role": "ListItem",
+            "name": "Lake",
+            "enabled": true,
+            "rect": [
+              310,
+              52,
+              284,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "ListItem",
+            "name": "Lagoon",
+            "enabled": true,
+            "rect": [
+              310,
+              76,
+              284,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "ListItem",
+            "name": "Larch",
+            "enabled": true,
+            "rect": [
+              310,
+              100,
+              284,
+              24
+            ],
+            "selected": false
           },
           {
             "role": "Button",
@@ -395,7 +659,7 @@
         0
       ],
       "state": "previous",
-      "window": 196944,
+      "window": 3080752,
       "title": "Glass search",
       "windows": 1,
       "dpi": 96,
@@ -416,16 +680,16 @@
           ]
         },
         "focused": {
-          "role": "Edit",
-          "name": "Find places",
+          "role": "ListItem",
+          "name": "Lake",
           "enabled": true,
           "rect": [
-            312,
-            8,
-            280,
-            36
+            310,
+            52,
+            284,
+            24
           ],
-          "value": "la"
+          "selected": true
         },
         "controls": [
           {
@@ -439,6 +703,66 @@
               36
             ],
             "value": "la"
+          },
+          {
+            "role": "RadioButton",
+            "name": "All",
+            "enabled": true,
+            "rect": [
+              8,
+              60,
+              34,
+              20
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Water",
+            "enabled": true,
+            "rect": [
+              46,
+              60,
+              48,
+              20
+            ],
+            "selected": false
+          },
+          {
+            "role": "ListItem",
+            "name": "Lake",
+            "enabled": true,
+            "rect": [
+              310,
+              52,
+              284,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "ListItem",
+            "name": "Lagoon",
+            "enabled": true,
+            "rect": [
+              310,
+              76,
+              284,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "ListItem",
+            "name": "Larch",
+            "enabled": true,
+            "rect": [
+              310,
+              100,
+              284,
+              24
+            ],
+            "selected": false
           },
           {
             "role": "Button",
@@ -460,7 +784,7 @@
         0
       ],
       "state": "again",
-      "window": 196944,
+      "window": 3080752,
       "title": "Glass search",
       "windows": 1,
       "dpi": 96,
@@ -481,16 +805,16 @@
           ]
         },
         "focused": {
-          "role": "Edit",
-          "name": "Find places",
+          "role": "ListItem",
+          "name": "Lagoon",
           "enabled": true,
           "rect": [
-            312,
-            8,
-            280,
-            36
+            310,
+            76,
+            284,
+            24
           ],
-          "value": "la"
+          "selected": true
         },
         "controls": [
           {
@@ -504,6 +828,66 @@
               36
             ],
             "value": "la"
+          },
+          {
+            "role": "RadioButton",
+            "name": "All",
+            "enabled": true,
+            "rect": [
+              8,
+              60,
+              34,
+              20
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Water",
+            "enabled": true,
+            "rect": [
+              46,
+              60,
+              48,
+              20
+            ],
+            "selected": false
+          },
+          {
+            "role": "ListItem",
+            "name": "Lake",
+            "enabled": true,
+            "rect": [
+              310,
+              52,
+              284,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "ListItem",
+            "name": "Lagoon",
+            "enabled": true,
+            "rect": [
+              310,
+              76,
+              284,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "ListItem",
+            "name": "Larch",
+            "enabled": true,
+            "rect": [
+              310,
+              100,
+              284,
+              24
+            ],
+            "selected": false
           },
           {
             "role": "Button",
@@ -525,7 +909,7 @@
         0
       ],
       "state": "complete",
-      "window": 196944,
+      "window": 3080752,
       "title": "Glass search",
       "windows": 1,
       "dpi": 96,
@@ -571,6 +955,30 @@
             "value": "Lagoon"
           },
           {
+            "role": "RadioButton",
+            "name": "All",
+            "enabled": true,
+            "rect": [
+              8,
+              60,
+              34,
+              20
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Water",
+            "enabled": true,
+            "rect": [
+              46,
+              60,
+              48,
+              20
+            ],
+            "selected": false
+          },
+          {
             "role": "Button",
             "name": "Reset",
             "enabled": true,
@@ -590,7 +998,7 @@
         0
       ],
       "state": "cancel",
-      "window": 196944,
+      "window": 3080752,
       "title": "Glass search",
       "windows": 1,
       "dpi": 96,
@@ -654,7 +1062,7 @@
         0
       ],
       "state": "refocus",
-      "window": 196944,
+      "window": 3080752,
       "title": "Glass search",
       "windows": 1,
       "dpi": 96,
@@ -698,6 +1106,30 @@
               36
             ],
             "value": ""
+          },
+          {
+            "role": "RadioButton",
+            "name": "All",
+            "enabled": true,
+            "rect": [
+              8,
+              60,
+              34,
+              20
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Water",
+            "enabled": true,
+            "rect": [
+              46,
+              60,
+              48,
+              20
+            ],
+            "selected": false
           },
           {
             "role": "Button",
@@ -719,7 +1151,7 @@
         0
       ],
       "state": "water",
-      "window": 196944,
+      "window": 3080752,
       "title": "Glass search",
       "windows": 1,
       "dpi": 96,
@@ -740,16 +1172,16 @@
           ]
         },
         "focused": {
-          "role": "Edit",
-          "name": "Find places",
+          "role": "RadioButton",
+          "name": "Water",
           "enabled": true,
           "rect": [
-            312,
-            8,
-            280,
-            36
+            46,
+            60,
+            48,
+            20
           ],
-          "value": ""
+          "selected": true
         },
         "controls": [
           {
@@ -763,6 +1195,30 @@
               36
             ],
             "value": ""
+          },
+          {
+            "role": "RadioButton",
+            "name": "All",
+            "enabled": true,
+            "rect": [
+              8,
+              60,
+              34,
+              20
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Water",
+            "enabled": true,
+            "rect": [
+              46,
+              60,
+              48,
+              20
+            ],
+            "selected": true
           },
           {
             "role": "Button",
@@ -784,7 +1240,7 @@
         0
       ],
       "state": "filtered",
-      "window": 196944,
+      "window": 3080752,
       "title": "Glass search",
       "windows": 1,
       "dpi": 96,
@@ -830,6 +1286,54 @@
             "value": "l"
           },
           {
+            "role": "RadioButton",
+            "name": "All",
+            "enabled": true,
+            "rect": [
+              8,
+              60,
+              34,
+              20
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Water",
+            "enabled": true,
+            "rect": [
+              46,
+              60,
+              48,
+              20
+            ],
+            "selected": true
+          },
+          {
+            "role": "ListItem",
+            "name": "Lake",
+            "enabled": true,
+            "rect": [
+              310,
+              52,
+              284,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "ListItem",
+            "name": "Lagoon",
+            "enabled": true,
+            "rect": [
+              310,
+              76,
+              284,
+              24
+            ],
+            "selected": false
+          },
+          {
             "role": "Button",
             "name": "Reset",
             "enabled": true,
@@ -849,7 +1353,7 @@
         0
       ],
       "state": "narrow",
-      "window": 196944,
+      "window": 3080752,
       "title": "Glass search",
       "windows": 1,
       "dpi": 96,
@@ -895,6 +1399,54 @@
             "value": "la"
           },
           {
+            "role": "RadioButton",
+            "name": "All",
+            "enabled": true,
+            "rect": [
+              8,
+              60,
+              34,
+              20
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Water",
+            "enabled": true,
+            "rect": [
+              46,
+              60,
+              48,
+              20
+            ],
+            "selected": true
+          },
+          {
+            "role": "ListItem",
+            "name": "Lake",
+            "enabled": true,
+            "rect": [
+              310,
+              52,
+              284,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "ListItem",
+            "name": "Lagoon",
+            "enabled": true,
+            "rect": [
+              310,
+              76,
+              284,
+              24
+            ],
+            "selected": false
+          },
+          {
             "role": "Button",
             "name": "Reset",
             "enabled": true,
@@ -914,7 +1466,7 @@
         0
       ],
       "state": "miss",
-      "window": 196944,
+      "window": 3080752,
       "title": "Glass search",
       "windows": 1,
       "dpi": 96,
@@ -960,6 +1512,30 @@
             "value": "laz"
           },
           {
+            "role": "RadioButton",
+            "name": "All",
+            "enabled": true,
+            "rect": [
+              8,
+              60,
+              34,
+              20
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Water",
+            "enabled": true,
+            "rect": [
+              46,
+              60,
+              48,
+              20
+            ],
+            "selected": true
+          },
+          {
             "role": "Button",
             "name": "Reset",
             "enabled": true,
@@ -979,7 +1555,7 @@
         0
       ],
       "state": "delete",
-      "window": 196944,
+      "window": 3080752,
       "title": "Glass search",
       "windows": 1,
       "dpi": 96,
@@ -1023,6 +1599,54 @@
               36
             ],
             "value": "la"
+          },
+          {
+            "role": "RadioButton",
+            "name": "All",
+            "enabled": true,
+            "rect": [
+              8,
+              60,
+              34,
+              20
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Water",
+            "enabled": true,
+            "rect": [
+              46,
+              60,
+              48,
+              20
+            ],
+            "selected": true
+          },
+          {
+            "role": "ListItem",
+            "name": "Lake",
+            "enabled": true,
+            "rect": [
+              310,
+              52,
+              284,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "ListItem",
+            "name": "Lagoon",
+            "enabled": true,
+            "rect": [
+              310,
+              76,
+              284,
+              24
+            ],
+            "selected": false
           },
           {
             "role": "Button",
@@ -1044,7 +1668,7 @@
         0
       ],
       "state": "submit",
-      "window": 196944,
+      "window": 3080752,
       "title": "Glass search",
       "windows": 1,
       "dpi": 96,
@@ -1090,6 +1714,30 @@
             "value": "la"
           },
           {
+            "role": "RadioButton",
+            "name": "All",
+            "enabled": true,
+            "rect": [
+              8,
+              60,
+              34,
+              20
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Water",
+            "enabled": true,
+            "rect": [
+              46,
+              60,
+              48,
+              20
+            ],
+            "selected": true
+          },
+          {
             "role": "Button",
             "name": "Reset",
             "enabled": true,
@@ -1109,7 +1757,7 @@
         0
       ],
       "state": "clear",
-      "window": 196944,
+      "window": 3080752,
       "title": "Glass search",
       "windows": 1,
       "dpi": 96,
@@ -1155,6 +1803,30 @@
             "value": ""
           },
           {
+            "role": "RadioButton",
+            "name": "All",
+            "enabled": true,
+            "rect": [
+              8,
+              60,
+              34,
+              20
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Water",
+            "enabled": true,
+            "rect": [
+              46,
+              60,
+              48,
+              20
+            ],
+            "selected": true
+          },
+          {
             "role": "Button",
             "name": "Reset",
             "enabled": true,
@@ -1174,7 +1846,7 @@
         0
       ],
       "state": "dismiss",
-      "window": 196944,
+      "window": 3080752,
       "title": "Glass search",
       "windows": 1,
       "dpi": 96,

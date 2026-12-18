@@ -1,0 +1,71 @@
+---
+import WindowStudy from "./WindowStudy.astro";
+import mac from "../../../evidence/interaction/quill/mac/results.json";
+import EditorComparison from "./EditorComparison.astro";
+const captures = import.meta.glob<string>("../../../evidence/interaction/quill/{mac,windows,linux/{wayland,x11}/1}/{title,bold,mixed,uniform,undoformat,redoformat,italic,underline,center,right,lineend,newline,typexy,undotype,cut,paste,third,wrapped,replace,unreplace,begin,wheel,press,drag,grapheme,removeemoji,wrapend,wrapnext,replacebox,backfield,square,capsule,clear,frost}.png",
+  { eager: true, query: "?url", import: "default" });
+const original = import.meta.glob<string>("../../../evidence/interaction/quill/before/{bold,italic}.png",
+  { eager: true, query: "?url", import: "default" });
+const pairs = [
+  ["Bold", "title", "bold", "Select the title", "Apply Bold", "Watch the weight of the letters in North pier. The selection stays on the same ten characters."],
+  ["Mixed", "mixed", "uniform", "Extend through Blue ink", "Make both lines bold", "The title is bold and the second line is plain. Clicking Bold applies it to the whole selection."],
+  ["Undo", "undoformat", "redoformat", "Undo formatting", "Redo formatting", "Undo restores the mixed selection. Redo restores both bold lines without editing any characters."],
+  ["Italic", "uniform", "italic", "Bold", "Bold and italic", "Italic changes the letter shapes while preserving the existing weight."],
+  ["Underline", "italic", "underline", "Two styled lines", "Add underline", "Each underline stops with its text. The remaining paragraphs keep their original attributes."],
+  ["Alignment", "center", "right", "Center", "Align right", "Alignment moves every paragraph. Bold, Italic and Underline still apply only to the first two lines."],
+  ["Return", "lineend", "newline", "End of the title", "Insert a paragraph", "Return makes room for another line. The paragraph count increases by one."],
+  ["Typing", "typexy", "undotype", "Type x and y", "Undo once", "One Undo removes the two letters together. The new paragraph stays in the note."],
+  ["Clipboard", "cut", "paste", "Cut two lines", "Paste them back", "The editor shares a private clipboard with the search fields. This sequence leaves the desktop clipboard alone."],
+  ["Find", "third", "wrapped", "Last match", "Wrap to the first", "Next scrolls from Blue sky at the bottom to Blue ink near the top."],
+  ["Replace", "replace", "unreplace", "Replace all three", "Undo once", "One action changes all three occurrences of Blue to Gold. Undo restores the full affected range."],
+  ["Scroll", "begin", "wheel", "First line", "Scroll down", "The viewport moves down while the insertion point stays at the beginning of the note."],
+  ["Drag", "press", "drag", "Press near the title", "Drag across three lines", "The highlighted text follows the pointer from the beginning of North pier through Dock 3."],
+  ["Emoji", "grapheme", "removeemoji", "Select one wave", "Press Backspace", "The wave occupies two UTF-16 units. Backspace removes it in one edit and leaves the accented characters in place."],
+  ["Wrap", "wrapend", "wrapnext", "End of a visual line", "Right arrow", "The caret moves to the next visual line without changing the text offset or inserting a paragraph break."],
+  ["Focus", "replacebox", "backfield", "Tab to Replace with", "Shift Tab to Find", "The focus ring returns to Find and selects Blue. The editor keeps its own selection."],
+  ["Shape", "square", "capsule", "Square outline", "Capsule fields", "The search fields become capsules and the note uses 24 pt corners. The focus ring follows the new outline."],
+  ["Glass", "clear", "frost", "Clear", "Frosted", "One strength setting changes the note and both search fields. Follow the gradient through each surface while the selected text stays in place."],
+] as const;
+const dimensions = () => [640, 488];
+---
+<WindowStudy id="quill" title="Editing in Quill" initial="title" {pairs} {captures} {dimensions}>
+  <p slot="intro">Follow a field note from its first edit through a search and replacement. Pick an action to compare the same selection, keyboard command or glass setting across desktops.</p>
+  <EditorComparison study="quill" states={mac.swiftui}>
+    <p>Both editors show the same note in a 592 × 216 pt area. On this Mac, Glassloom’s title highlight starts 7 pt farther right and 8 pt lower than SwiftUI’s. Its rows are 3 pt taller. Reduce Transparency and Reduce Motion were on. The ranges below count UTF-16 units from the start of the note.</p>
+  </EditorComparison>
+  <details class="font-study">
+    <summary>See the Linux font fix</summary>
+    <p>Both toolbars show the requested style. In the first recording GPUI drew the regular fallback face each time. Quill now resolves the installed family first. Compare the letters under the same controls at 1× on X11.</p>
+    {(["bold", "italic"] as const).map(step => <div class="native-step">
+      {["Before", "After"].map((label, i) => {
+        const file = "../../../evidence/interaction/quill/" + (i ? "linux/x11/1" : "before") + "/" + step + ".png";
+        const src = i ? captures[file] : original[file];
+        if (!src) throw new Error("Missing font comparison " + file);
+        return <div>
+          <strong>{label} · {step === "bold" ? "Bold" : "Bold and italic"}</strong>
+          <svg viewBox="4 60 230 100" overflow="hidden" role="img" aria-label={label + " · " + step + " in North pier"}>
+            <image href={src} width="640" height="488" />
+          </svg>
+        </div>;
+      })}
+    </div>)}
+  </details>
+  <Fragment slot="links">
+    <a href="/showcase/quill/">Try Quill</a>
+    <a href="/docs/edit-a-styled-note/">Build a note editor</a>
+    <a href="/source/quill.rs.txt">Quill source</a>
+  </Fragment>
+</WindowStudy>
+<style>
+  .font-study { margin-block-end: var(--air-space-16); }
+  .native-step {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+    gap: var(--air-space-8) var(--air-space-16);
+    margin-block: var(--air-space-16);
+    font-size: var(--air-text-label);
+  }
+  .native-step svg { display: block; width: 100%; margin-block-start: var(--air-space-8); }
+  .font-study svg { max-width: 23rem; }
+  .font-study summary { cursor: pointer; font-weight: 600; }
+</style>

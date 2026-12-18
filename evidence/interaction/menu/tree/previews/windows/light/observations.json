@@ -1,0 +1,1248 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "initial",
+      "window": 1376798,
+      "title": "Glass menu",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass menu",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            379
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass menu",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            379
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Layers",
+            "enabled": true,
+            "rect": [
+              96,
+              78,
+              84,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "layers-first",
+      "window": 1376798,
+      "title": "Glass menu",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass menu",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            379
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Menu",
+          "name": "Layers",
+          "enabled": true,
+          "rect": [
+            91,
+            105,
+            153,
+            165
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "controls": [
+          {
+            "role": "Menu",
+            "name": "Layers",
+            "enabled": true,
+            "rect": [
+              91,
+              105,
+              153,
+              165
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Depth contours",
+            "enabled": true,
+            "rect": [
+              96,
+              110,
+              143,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Currents",
+            "enabled": false,
+            "rect": [
+              96,
+              134,
+              143,
+              24
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Style",
+            "enabled": true,
+            "rect": [
+              96,
+              158,
+              143,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Unavailable",
+            "enabled": false,
+            "rect": [
+              96,
+              182,
+              143,
+              24
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Soundings",
+            "enabled": true,
+            "rect": [
+              96,
+              206,
+              143,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Reset view",
+            "enabled": true,
+            "rect": [
+              96,
+              241,
+              143,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "layers",
+      "window": 1376798,
+      "title": "Glass menu",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass menu",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            379
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Menu",
+          "name": "Layers",
+          "enabled": true,
+          "rect": [
+            91,
+            105,
+            153,
+            165
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "controls": [
+          {
+            "role": "Menu",
+            "name": "Layers",
+            "enabled": true,
+            "rect": [
+              91,
+              105,
+              153,
+              165
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Depth contours",
+            "enabled": true,
+            "rect": [
+              96,
+              110,
+              143,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Currents",
+            "enabled": false,
+            "rect": [
+              96,
+              134,
+              143,
+              24
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Style",
+            "enabled": true,
+            "rect": [
+              96,
+              158,
+              143,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Unavailable",
+            "enabled": false,
+            "rect": [
+              96,
+              182,
+              143,
+              24
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Soundings",
+            "enabled": true,
+            "rect": [
+              96,
+              206,
+              143,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Reset view",
+            "enabled": true,
+            "rect": [
+              96,
+              241,
+              143,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "style",
+      "window": 1376798,
+      "title": "Glass menu",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass menu",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            379
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "MenuItem",
+          "name": "Ink",
+          "enabled": true,
+          "rect": [
+            244,
+            182,
+            95,
+            24
+          ],
+          "invoke": true,
+          "expandCollapse": false
+        },
+        "controls": [
+          {
+            "role": "Menu",
+            "name": "Layers",
+            "enabled": true,
+            "rect": [
+              91,
+              105,
+              153,
+              165
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Depth contours",
+            "enabled": true,
+            "rect": [
+              96,
+              110,
+              143,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Currents",
+            "enabled": false,
+            "rect": [
+              96,
+              134,
+              143,
+              24
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Style",
+            "enabled": true,
+            "rect": [
+              96,
+              158,
+              143,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "Menu",
+            "name": "Style",
+            "enabled": true,
+            "rect": [
+              239,
+              153,
+              105,
+              93
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "No fill",
+            "enabled": false,
+            "rect": [
+              244,
+              158,
+              95,
+              24
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Ink",
+            "enabled": true,
+            "rect": [
+              244,
+              182,
+              95,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Weight",
+            "enabled": true,
+            "rect": [
+              244,
+              217,
+              95,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Unavailable",
+            "enabled": false,
+            "rect": [
+              96,
+              182,
+              143,
+              24
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Soundings",
+            "enabled": true,
+            "rect": [
+              96,
+              206,
+              143,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Reset view",
+            "enabled": true,
+            "rect": [
+              96,
+              241,
+              143,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "weight",
+      "window": 1376798,
+      "title": "Glass menu",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass menu",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            379
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "MenuItem",
+          "name": "Fine",
+          "enabled": true,
+          "rect": [
+            344,
+            217,
+            70,
+            24
+          ],
+          "invoke": true,
+          "expandCollapse": false
+        },
+        "controls": [
+          {
+            "role": "Menu",
+            "name": "Layers",
+            "enabled": true,
+            "rect": [
+              91,
+              105,
+              153,
+              165
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Depth contours",
+            "enabled": true,
+            "rect": [
+              96,
+              110,
+              143,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Currents",
+            "enabled": false,
+            "rect": [
+              96,
+              134,
+              143,
+              24
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Style",
+            "enabled": true,
+            "rect": [
+              96,
+              158,
+              143,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "Menu",
+            "name": "Style",
+            "enabled": true,
+            "rect": [
+              239,
+              153,
+              105,
+              93
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "No fill",
+            "enabled": false,
+            "rect": [
+              244,
+              158,
+              95,
+              24
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Ink",
+            "enabled": true,
+            "rect": [
+              244,
+              182,
+              95,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Weight",
+            "enabled": true,
+            "rect": [
+              244,
+              217,
+              95,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "Menu",
+            "name": "Weight",
+            "enabled": true,
+            "rect": [
+              339,
+              212,
+              80,
+              82
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Fine",
+            "enabled": true,
+            "rect": [
+              344,
+              217,
+              70,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Medium",
+            "enabled": false,
+            "rect": [
+              344,
+              241,
+              70,
+              24
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Heavy",
+            "enabled": true,
+            "rect": [
+              344,
+              265,
+              70,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Unavailable",
+            "enabled": false,
+            "rect": [
+              96,
+              182,
+              143,
+              24
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Soundings",
+            "enabled": true,
+            "rect": [
+              96,
+              206,
+              143,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Reset view",
+            "enabled": true,
+            "rect": [
+              96,
+              241,
+              143,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "back",
+      "window": 1376798,
+      "title": "Glass menu",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass menu",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            379
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "MenuItem",
+          "name": "Weight",
+          "enabled": true,
+          "rect": [
+            244,
+            217,
+            95,
+            24
+          ],
+          "invoke": true,
+          "expandCollapse": false
+        },
+        "controls": [
+          {
+            "role": "Menu",
+            "name": "Layers",
+            "enabled": true,
+            "rect": [
+              91,
+              105,
+              153,
+              165
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Depth contours",
+            "enabled": true,
+            "rect": [
+              96,
+              110,
+              143,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Currents",
+            "enabled": false,
+            "rect": [
+              96,
+              134,
+              143,
+              24
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Style",
+            "enabled": true,
+            "rect": [
+              96,
+              158,
+              143,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "Menu",
+            "name": "Style",
+            "enabled": true,
+            "rect": [
+              239,
+              153,
+              105,
+              93
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "No fill",
+            "enabled": false,
+            "rect": [
+              244,
+              158,
+              95,
+              24
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Ink",
+            "enabled": true,
+            "rect": [
+              244,
+              182,
+              95,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Weight",
+            "enabled": true,
+            "rect": [
+              244,
+              217,
+              95,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Unavailable",
+            "enabled": false,
+            "rect": [
+              96,
+              182,
+              143,
+              24
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Soundings",
+            "enabled": true,
+            "rect": [
+              96,
+              206,
+              143,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Reset view",
+            "enabled": true,
+            "rect": [
+              96,
+              241,
+              143,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "skip",
+      "window": 1376798,
+      "title": "Glass menu",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass menu",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            379
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "MenuItem",
+          "name": "Heavy",
+          "enabled": true,
+          "rect": [
+            344,
+            265,
+            70,
+            24
+          ],
+          "invoke": true,
+          "expandCollapse": false
+        },
+        "controls": [
+          {
+            "role": "Menu",
+            "name": "Layers",
+            "enabled": true,
+            "rect": [
+              91,
+              105,
+              153,
+              165
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Depth contours",
+            "enabled": true,
+            "rect": [
+              96,
+              110,
+              143,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Currents",
+            "enabled": false,
+            "rect": [
+              96,
+              134,
+              143,
+              24
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Style",
+            "enabled": true,
+            "rect": [
+              96,
+              158,
+              143,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "Menu",
+            "name": "Style",
+            "enabled": true,
+            "rect": [
+              239,
+              153,
+              105,
+              93
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "No fill",
+            "enabled": false,
+            "rect": [
+              244,
+              158,
+              95,
+              24
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Ink",
+            "enabled": true,
+            "rect": [
+              244,
+              182,
+              95,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Weight",
+            "enabled": true,
+            "rect": [
+              244,
+              217,
+              95,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "Menu",
+            "name": "Weight",
+            "enabled": true,
+            "rect": [
+              339,
+              212,
+              80,
+              82
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Fine",
+            "enabled": true,
+            "rect": [
+              344,
+              217,
+              70,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Medium",
+            "enabled": false,
+            "rect": [
+              344,
+              241,
+              70,
+              24
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Heavy",
+            "enabled": true,
+            "rect": [
+              344,
+              265,
+              70,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Unavailable",
+            "enabled": false,
+            "rect": [
+              96,
+              182,
+              143,
+              24
+            ],
+            "invoke": false,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Soundings",
+            "enabled": true,
+            "rect": [
+              96,
+              206,
+              143,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          },
+          {
+            "role": "MenuItem",
+            "name": "Reset view",
+            "enabled": true,
+            "rect": [
+              96,
+              241,
+              143,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "return",
+      "window": 1376798,
+      "title": "Glass menu",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        340
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass menu",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            379
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Layers",
+          "enabled": true,
+          "rect": [
+            96,
+            78,
+            84,
+            24
+          ],
+          "invoke": true,
+          "expandCollapse": false
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Layers",
+            "enabled": true,
+            "rect": [
+              96,
+              78,
+              84,
+              24
+            ],
+            "invoke": true,
+            "expandCollapse": false
+          }
+        ]
+      }
+    }
+  ]
+}

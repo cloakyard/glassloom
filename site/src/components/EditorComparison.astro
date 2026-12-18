@@ -1,0 +1,44 @@
+---
+interface Props {
+  study: "quill" | "atlas";
+  states: Record<string, { selectionUTF16: number[]; paragraphs: number }>;
+}
+const { study, states } = Astro.props;
+const [width, height, viewBox] = study === "quill"
+  ? [640, 520, "24 140 592 216"] as const
+  : [704, 544, "56 152 592 216"] as const;
+const native = import.meta.glob<string>("../../../evidence/interaction/{quill,atlas}/mac/**/{start,title,lineend,newline,typex,typexy,two,cut}.png",
+  { eager: true, query: "?url", import: "default" });
+const samples = [["start", "Open note"], ["title", "Select title"], ["lineend", "End of line"], ["newline", "Return"], ["typex", "Type x"], ["typexy", "Type y"], ["two", "Select two lines"], ["cut", "Delete selection"]] as const;
+---
+<details class="native-study">
+  <summary>Compare eight editing states with SwiftUI on Mac</summary>
+  <slot />
+  {samples.map(([step, label]) => <div class="native-step">
+    {["SwiftUI", "Glassloom"].map((renderer, side) => {
+      const key = (side ? "" : "swiftui/") + step;
+      const src = native["../../../evidence/interaction/" + study + "/mac/" + key + ".png"];
+      if (!src) throw new Error("Missing note " + key);
+      return <div>
+        <strong>{renderer} · {label}</strong>
+        <svg viewBox={side ? viewBox : "0 0 592 216"} overflow="hidden" role="img" aria-label={renderer + " · " + label}>
+          <image href={src} width={side ? width : 592} height={side ? height : 216} />
+        </svg>
+      </div>;
+    })}
+    <small>Selection {states[step].selectionUTF16.join("–")} · {states[step].paragraphs} paragraphs</small>
+  </div>)}
+</details>
+<style>
+  .native-study { margin-block-end: var(--air-space-16); }
+  .native-step {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+    gap: var(--air-space-8) var(--air-space-16);
+    margin-block: var(--air-space-16);
+    font-size: var(--air-text-label);
+  }
+  .native-step svg { display: block; width: 100%; margin-block-start: var(--air-space-8); }
+  .native-step small { grid-column: 1 / -1; font-size: inherit; }
+  .native-study summary { cursor: pointer; font-weight: 600; }
+</style>

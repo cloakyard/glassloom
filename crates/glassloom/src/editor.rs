@@ -1,4 +1,4 @@
-//! Shared single-line editing in UTF-8 with UTF-16 platform ranges.
+//! Shared field and document editing in UTF-8 with UTF-16 platform ranges.
 use gpui::{
     Bounds, ElementInputHandler, Entity, EntityInputHandler, FocusHandle, Pixels, Point,
     ShapedLine, SharedString, WindowAppearance, canvas, fill, point, prelude::*, px, rgb, rgba,
@@ -7,10 +7,28 @@ use gpui::{
 use std::{cell::RefCell, ops::Range, rc::Rc};
 use unicode_segmentation::UnicodeSegmentation;
 
+#[cfg(any(gpui_accesskit, target_os = "windows", target_os = "macos", test))]
+mod access_rows;
 #[cfg(gpui_accesskit)]
 mod accessibility;
+mod commands;
+pub(crate) mod contact;
+mod document;
+mod format;
+#[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+pub(crate) mod mac;
+pub(crate) use commands::EditCommand;
+pub(crate) use document::Document;
+pub use document::GlassTextEditorMetrics;
+use format::Formats;
+pub use format::{GlassTextAttributes, GlassTextFormattingCommand, GlassTextSpan};
 mod history;
-#[cfg(any(target_os = "windows", test))]
+mod ligature;
+mod snapshot;
+mod visual;
+pub use snapshot::{GlassTextDocument, GlassTextDocumentError};
+use visual::{Segments, TextLine};
+#[cfg(any(gpui_accesskit, target_os = "windows", test))]
 mod text_units;
 #[cfg(target_os = "windows")]
 pub(crate) mod windows_text;
@@ -18,12 +36,30 @@ pub(crate) mod windows_text;
 #[derive(Default)]
 pub(crate) struct Editor {
     history: Option<history::History>,
+    pub(crate) document: Option<Document>,
+    pub(crate) ink: Option<gpui::Rgba>,
+    pub(crate) formats: Formats,
     #[cfg(target_os = "windows")]
-    windows_text: Option<Rc<windows_text::FieldText>>,
+    windows_text: Rc<RefCell<Option<windows_text::FieldText>>>,
     pub(crate) text: String,
     pub(crate) anchor: usize,
     pub(crate) head: usize,
-    pub(crate) marked: Option<Range<usize>>,
+    // A logical offset where the writing direction changes can have two
+    // visual positions. Keep the edge reached by a pointer or arrow key.
+    pub(crate) caret_end: Option<usize>,
+    pub(crate) marked: Option<Box<Composition>>,
+}
+
+// Keep only the text displaced by an active input method. Preedit updates
+// must not consume undo slots, discard redo, or lose the original formatting.
+pub(crate) struct Composition {
+    range: Range<usize>,
+    hide_cursor: bool,
+    removed: String,
+    before: Formats,
+    anchor: usize,
+    head: usize,
+    caret_end: Option<usize>,
 }
 
 fn byte(text: &str, units: usize) -> usize {
@@ -44,6 +80,7 @@ impl Editor {
             return false;
         }
         self.break_group();
+        self.caret_end = None;
         self.anchor = anchor;
         self.head = head;
         true
@@ -59,7 +96,12 @@ impl Editor {
         let start = self.text[..range.start].encode_utf16().count();
         start..start + self.text[range].encode_utf16().count()
     }
+    pub(crate) fn trailing_edge(&self) -> Option<usize> {
+        (self.head > self.anchor || (self.head == self.anchor && self.caret_end == Some(self.head)))
+            .then_some(self.head)
+    }
     pub(crate) fn select(&mut self, range: Range<usize>) {
+        self.caret_end = None;
         self.break_group();
         self.anchor = range.start;
         self.head = range.end;
@@ -71,31 +113,147 @@ impl Editor {
         marking: bool,
         relative: Option<Range<usize>>,
     ) {
-        let composing = self.marked.is_some();
-        if (marking || range.is_some()) && !composing {
-            self.break_group();
+        self.replace_styled(range, value, marking, relative, None);
+    }
+    fn cursor_visible(&self) -> bool {
+        self.marked.as_ref().is_none_or(|mark| !mark.hide_cursor)
+    }
+
+    #[cfg(gpui_accesskit)]
+    pub(crate) fn hidden_preedit(&mut self, text: &str) {
+        self.replace(None, text, true, None);
+        if let Some(mark) = &mut self.marked {
+            mark.hide_cursor = true;
         }
+    }
+
+    pub(crate) fn marked_range(&self) -> Option<Range<usize>> {
+        self.marked.as_ref().map(|mark| mark.range.clone())
+    }
+
+    fn cancel_mark(&mut self) {
+        if let Some(mark) = self.marked.take() {
+            self.text.replace_range(mark.range, &mark.removed);
+            self.formats = mark.before;
+            self.anchor = mark.anchor;
+            self.head = mark.head;
+            self.caret_end = mark.caret_end;
+        }
+    }
+
+    pub(crate) fn unmark(&mut self) {
+        self.break_group();
+        let Some(mark) = self.marked.take() else {
+            return;
+        };
+        let value = &self.text[mark.range.clone()];
+        if value == mark.removed {
+            self.formats = mark.before;
+        } else if let Some(history) = &mut self.history {
+            history.record(
+                mark.range.start,
+                &mark.removed,
+                value,
+                mark.before,
+                self.formats.clone(),
+            );
+            history.stop();
+        }
+    }
+
+    fn replace_styled(
+        &mut self,
+        range: Option<Range<usize>>,
+        value: &str,
+        marking: bool,
+        relative: Option<Range<usize>>,
+        formats: Option<Formats>,
+    ) {
+        // XIM clears preedit on Escape. A second clear with no active
+        // composition must not delete the selection we just restored.
+        if marking && value.is_empty() && range.is_none() {
+            self.cancel_mark();
+            return;
+        }
+        let explicit = range.is_some();
         let target = range
             .map(|r| self.bytes(r))
-            .or_else(|| self.marked.take())
+            .or_else(|| self.marked_range())
             .unwrap_or_else(|| self.selection());
-        let value = value.replace(['\r', '\n', '\t'], " ");
+        if self.marked.as_ref().is_some_and(|m| m.range != target) {
+            self.unmark();
+        }
+        // GPUI's Wayland DeleteText sends the exact marked range with
+        // an empty replacement. A normal deletion outside it still edits.
+        if value.is_empty()
+            && self.marked.is_some()
+            && (marking || (cfg!(gpui_accesskit) && explicit))
+        {
+            self.cancel_mark();
+            return;
+        }
+        if explicit || marking {
+            self.break_group();
+        }
+        if marking && !value.is_empty() && self.marked.is_none() {
+            self.marked = Some(Box::new(Composition {
+                range: target.clone(),
+                hide_cursor: false,
+                removed: self.text[target.clone()].to_owned(),
+                before: self.formats.clone(),
+                anchor: self.anchor,
+                head: self.head,
+                caret_end: self.caret_end,
+            }));
+        }
+        self.caret_end = None;
+        let value = if self.document.is_some() {
+            value.replace("\r\n", "\n").replace('\r', "\n")
+        } else {
+            value.replace(['\r', '\n', '\t'], " ")
+        };
         let start = target.start;
         let end = start + value.len();
-        if let Some(history) = &mut self.history {
-            history.record(&self.text, target.clone(), &value, composing);
+        if self.text[target.clone()] != value {
+            let next = formats.unwrap_or_else(|| {
+                self.formats
+                    .replacing(&self.text, std::iter::once(target.clone()), value.len())
+            });
+            if self.marked.is_none()
+                && let Some(history) = &mut self.history
+            {
+                history.record(
+                    start,
+                    &self.text[target.clone()],
+                    &value,
+                    self.formats.clone(),
+                    next.clone(),
+                );
+            }
+            self.formats = next;
+        } else if let Some(next) = formats
+            && self.formats != next
+        {
+            // Pasting the same letters with different attributes is an edit.
+            if let Some(history) = &mut self.history {
+                history.format(target.clone(), self.formats.clone(), next.clone());
+            }
+            self.formats = next;
         }
         self.text.replace_range(target, &value);
-        self.marked = (marking && !value.is_empty()).then_some(start..end);
+        if let Some(mark) = &mut self.marked {
+            mark.range = start..end;
+            mark.hide_cursor = false;
+            if !marking {
+                self.unmark();
+            }
+        }
         let selection = match relative {
             Some(r) => start + byte(&value, r.start)..start + byte(&value, r.end.max(r.start)),
             None => end..end,
         };
         self.anchor = selection.start;
         self.head = selection.end;
-        if composing && !marking {
-            self.break_group();
-        }
     }
     /// Option on Mac and Ctrl on the other desktops. Move backward to a
     /// word start or forward to a word end, preserving a Shift anchor.
@@ -108,6 +266,7 @@ impl Editor {
         if !word || mods.platform || !matches!(key, "left" | "right" | "backspace" | "delete") {
             return false;
         }
+        self.caret_end = None;
         self.word(
             matches!(key, "right" | "delete"),
             mods.shift,
@@ -147,7 +306,13 @@ impl Editor {
     }
     pub(crate) fn pointer(&mut self, index: usize, clicks: usize, extend: bool, masked: bool) {
         self.break_group();
-        if clicks >= 3 || (clicks == 2 && masked) {
+        if clicks >= 3 && self.document.is_some() {
+            let start = self.text[..index].rfind('\n').map_or(0, |i| i + 1);
+            let end = self.text[index..]
+                .find('\n')
+                .map_or(self.text.len(), |i| index + i + 1);
+            self.select(start..end);
+        } else if clicks >= 3 || (clicks == 2 && masked) {
             self.select(0..self.text.len());
         } else if clicks == 2 {
             if let Some((start, word)) = self
@@ -172,7 +337,35 @@ impl Editor {
         self.replace(None, "", false, None);
     }
 
+    // Keep text modification, Shift selection and word movement in logical
+    // order. Never consult stale geometry after an edit or use the prompt.
+    pub(crate) fn visual_step(&mut self, layout: &Layout, right: bool) -> bool {
+        let movement = if let Some(doc) = &self.document {
+            doc.arrow(self, right)
+        } else {
+            let painted = layout.borrow();
+            let Some(Line::Text(line)) = painted.as_ref().map(|p| &p.line) else {
+                return false;
+            };
+            if !line.has_visual_order() || line.text.as_ref() != self.text.as_str() {
+                return false;
+            }
+            let trailing = self.trailing_edge().is_some();
+            Some(
+                line.arrow(self.selection(), trailing, right)
+                    .unwrap_or((self.head, trailing)),
+            )
+        };
+        let Some((byte, trailing)) = movement else {
+            return false;
+        };
+        self.select(byte..byte);
+        self.caret_end = trailing.then_some(byte);
+        true
+    }
+
     pub(crate) fn step(&mut self, right: bool, extend: bool) {
+        self.caret_end = None;
         self.break_group();
         self.move_head(right, extend);
     }
@@ -199,7 +392,47 @@ impl Editor {
     }
 }
 
-pub(crate) type Layout = Rc<RefCell<Option<(Bounds<Pixels>, Line)>>>;
+pub(crate) type Layout = Rc<RefCell<Option<PaintedLine>>>;
+
+pub(crate) struct PaintedLine {
+    viewport: Bounds<Pixels>,
+    head: usize,
+    pub(crate) bounds: Bounds<Pixels>,
+    pub(crate) line: Line,
+    candidate: Option<(Bounds<Pixels>, f32)>,
+}
+
+impl PaintedLine {
+    pub(crate) fn input_bounds(
+        &mut self,
+        text: &str,
+        r: Range<usize>,
+        viewport: Bounds<Pixels>,
+        trailing: Option<usize>,
+    ) -> Option<Bounds<Pixels>> {
+        // A synchronous preedit query can precede the new frame. Retry
+        // after layout even if the next anchor has the same coordinates.
+        if cfg!(gpui_accesskit)
+            && !text.is_empty()
+            && let Line::Text(line) = &self.line
+            && line.text.as_ref() != text
+        {
+            self.candidate = None;
+            return None;
+        }
+        self.line
+            .input_bounds(self.bounds.origin, viewport, r, trailing)
+    }
+
+    fn offset(&self) -> Pixels {
+        self.viewport.left() - self.bounds.left()
+    }
+
+    fn position(&mut self, offset: Pixels, head: usize) {
+        self.bounds.origin.x = self.viewport.left() - offset;
+        self.head = head;
+    }
+}
 
 // Match the regular SwiftUI field only when GPUI fell back to DejaVu Sans.
 // Shape at the adjusted size so selection, hit testing and input-method
@@ -219,15 +452,89 @@ fn linux_size(font: &gpui::Font, resolved: impl FnOnce() -> Option<gpui::Font>) 
 // Never send the secret to shaping, font fallback, or the glyph cache.
 const ADVANCE: f32 = 8.;
 pub(crate) enum Line {
-    Text(ShapedLine),
+    Text(TextLine),
     Mask(usize),
 }
 impl Line {
+    fn scroll_limit(&self, width: Pixels) -> Pixels {
+        let extent = match self {
+            Self::Text(line) => line.width,
+            Self::Mask(count) => px(*count as f32 * ADVANCE),
+        };
+        (extent - width + px(2.)).max(px(0.))
+    }
+
+    fn scroll_offset(
+        &self,
+        previous: &Layout,
+        head: usize,
+        width: Pixels,
+        trailing: bool,
+    ) -> Pixels {
+        let caret = self.edge(head, trailing);
+        let trailing = (caret - width + px(2.)).max(px(0.));
+        let old = previous.borrow();
+        if let Some(old) = old.as_ref()
+            && let (Self::Text(before), Self::Text(now)) = (&old.line, self)
+            && before.text == now.text
+            && before.width == now.width
+        {
+            let offset = old.offset().clamp(px(0.), self.scroll_limit(width));
+            // The drag clock owns sub-character motion. Re-aligning with
+            // every snapped byte would accelerate scrolling through wide glyphs.
+            if old.head == head && old.viewport.size.width == width {
+                return offset;
+            }
+            return offset.max(trailing).min(caret);
+        }
+        trailing
+    }
+
     pub(crate) fn x_for_index(&self, index: usize) -> Pixels {
         match self {
             Self::Text(line) => line.x_for_index(index),
             Self::Mask(count) => px(index.min(*count) as f32 * ADVANCE),
         }
+    }
+    fn edge(&self, byte: usize, end: bool) -> Pixels {
+        match self {
+            Self::Text(line) => line.edge(byte, end),
+            Self::Mask(_) => self.x_for_index(byte),
+        }
+    }
+    fn segments(&self, range: Range<usize>, trailing: Option<usize>) -> Segments {
+        match self {
+            Self::Text(line) => {
+                let end = trailing == Some(range.start);
+                line.segments(range, end)
+            }
+            Self::Mask(_) => {
+                Segments::Single(self.x_for_index(range.start)..self.x_for_index(range.end))
+            }
+        }
+    }
+    // The shaped line scrolls behind the clip. A candidate panel anchored
+    // to a long marked range must stay beside the visible part of the edit.
+    pub(crate) fn input_bounds(
+        &self,
+        origin: Point<Pixels>,
+        viewport: Bounds<Pixels>,
+        range: Range<usize>,
+        trailing: Option<usize>,
+    ) -> Option<Bounds<Pixels>> {
+        if viewport.is_empty() {
+            return None;
+        }
+        let span = self.segments(range, trailing).bounds();
+        let a = origin.x + span.start;
+        let b = origin.x + span.end;
+        let caret = px(1.).min(viewport.size.width);
+        let left = a.min(b).clamp(viewport.left(), viewport.right() - caret);
+        let right = a.max(b).min(viewport.right());
+        Some(Bounds::new(
+            point(left, viewport.top()),
+            size((right - left).max(caret), viewport.size.height),
+        ))
     }
     fn closest_index_for_x(&self, x: Pixels) -> usize {
         match self {
@@ -249,9 +556,14 @@ impl Editor {
         self.display_index(r.start, masked)..self.display_index(r.end, masked)
     }
     pub(crate) fn index(&self, layout: &Layout, p: Point<Pixels>, masked: bool) -> Option<usize> {
+        if let Some(doc) = &self.document {
+            return doc.index(&self.text, p);
+        }
         let layout = layout.borrow();
-        let (bounds, line) = layout.as_ref()?;
-        let i = line.closest_index_for_x(p.x - bounds.left());
+        let painted = layout.as_ref()?;
+        let i = painted
+            .line
+            .closest_index_for_x(p.x - painted.bounds.left());
         // A previous layout can outlive a platform edit by one frame.
         Some(if masked {
             self.text
@@ -275,6 +587,7 @@ impl Editor {
         active: bool,
         owner: Entity<T>,
     ) -> impl IntoElement + use<T> {
+        let ink = self.ink;
         let layout = layout.clone();
         let focus_handle = focus.clone();
         let empty = self.text.is_empty();
@@ -288,15 +601,19 @@ impl Editor {
         let count = self.display_index(self.text.len(), masked);
         let selection = self.display_range(self.selection(), masked);
         let head = self.display_index(self.head, masked);
-        let marked = self.marked.clone().map(|r| self.display_range(r, masked));
+        let trailing = self.trailing_edge();
+        let marked = self.marked_range().map(|r| self.display_range(r, masked));
+        let show_cursor = active && self.cursor_visible();
+        let preparing = layout.clone();
+        #[cfg(gpui_accesskit)]
+        let candidate_start = marked.as_ref().map_or(head, |r| r.start);
         canvas(
-            |_, _, _| (),
-            move |bounds, _, w, cx| {
+            move |bounds, w, _| {
                 let night = matches!(
                     w.appearance(),
                     WindowAppearance::Dark | WindowAppearance::VibrantDark
                 );
-                let text = rgba(if night { 0xffffffee } else { 0x000000dd });
+                let text = ink.unwrap_or_else(|| rgba(if night { 0xffffffee } else { 0x000000dd }));
                 let hint = rgba(if night { 0xffffff90 } else { 0x00000080 });
                 let line = if let Some(display) = display {
                     let mut run = w.text_style().to_run(display.len());
@@ -308,29 +625,69 @@ impl Editor {
                     });
                     #[cfg(not(target_os = "linux"))]
                     let size = px(13.);
-                    Line::Text(system.shape_line(display, size, &[run], None))
+                    Line::Text(TextLine::new(
+                        system.shape_line(display, size, &[run], None),
+                        system,
+                    ))
                 } else {
                     Line::Mask(count)
                 };
-                let caret = line.x_for_index(head);
-                let scroll = (caret - bounds.size.width + px(2.)).max(px(0.));
+                let scroll = if empty {
+                    px(0.)
+                } else {
+                    line.scroll_offset(&preparing, head, bounds.size.width, trailing == Some(head))
+                };
                 let origin = bounds.origin - point(scroll, px(0.));
                 let adjusted = Bounds::new(origin, bounds.size);
-                w.handle_input(&focus_handle, ElementInputHandler::new(adjusted, owner), cx);
-                let quad = |range: Range<usize>, y, h| {
-                    let start = line.x_for_index(range.start);
-                    Bounds::new(
-                        origin + point(start, px(y)),
-                        size((line.x_for_index(range.end) - start).max(px(1.5)), px(h)),
-                    )
+                // GPUI on Linux anchors a single-line composition at the start
+                // of its mark. The other pinned backends use the selection head.
+                #[cfg(gpui_accesskit)]
+                let index = candidate_start;
+                #[cfg(not(gpui_accesskit))]
+                let index = head;
+                let candidate = if active {
+                    line.input_bounds(origin, bounds, index..index, trailing)
+                        .map(|rect| (rect, w.scale_factor()))
+                } else {
+                    None
+                };
+                let previous = preparing.replace(Some(PaintedLine {
+                    bounds: adjusted,
+                    viewport: bounds,
+                    head,
+                    line,
+                    candidate,
+                }));
+                let invalidate =
+                    candidate.is_some() && previous.and_then(|p| p.candidate) != candidate;
+                (night, text, invalidate)
+            },
+            move |bounds, (night, text, invalidate), w, cx| {
+                let painted = layout.borrow();
+                let Some(p) = painted.as_ref() else { return };
+                let line = &p.line;
+                let origin = p.bounds.origin;
+                let scroll = p.offset();
+                w.handle_input(&focus_handle, ElementInputHandler::new(bounds, owner), cx);
+                let draw = |w: &mut gpui::Window, range, y, h, color: gpui::Rgba| {
+                    for span in line.segments(range, trailing).spans() {
+                        let quad = Bounds::new(
+                            origin + point(span.start, px(y)),
+                            size((span.end - span.start).max(px(1.5)), px(h)),
+                        );
+                        w.paint_quad(fill(quad, color));
+                    }
                 };
                 if active && !selection.is_empty() {
-                    w.paint_quad(fill(
-                        quad(selection.clone(), 0., 19.),
+                    draw(
+                        w,
+                        selection.clone(),
+                        0.,
+                        19.,
                         rgb(if night { 0x476288 } else { 0xbad6fb }),
-                    ));
+                    );
                 }
-                match &line {
+                match line {
                     Line::Text(line) => {
                         #[cfg(gpui_accesskit)]
                         let _ = line.paint(origin, px(19.), gpui::TextAlign::Left, None, w, cx);
@@ -349,16 +706,20 @@ impl Editor {
                         }
                     }
                 }
-                if active && selection.is_empty() {
-                    w.paint_quad(fill(quad(selection, 2., 15.), rgb(0x007aff)));
+                if show_cursor && selection.is_empty() {
+                    draw(w, selection, 2., 15., rgb(0x007aff));
                 }
                 if let Some(marked) = marked {
-                    w.paint_quad(fill(quad(marked, 18., 1.), text));
+                    draw(w, marked, 18., 1., text);
                 }
-                *layout.borrow_mut() = Some((adjusted, line));
+                drop(painted);
+                if invalidate {
+                    w.invalidate_character_coordinates();
+                }
             },
         )
         .size_full()
+        .into_any_element()
     }
 }
 
@@ -397,11 +758,10 @@ macro_rules! impl_input {
                 _: &mut Window,
                 _: &mut Context<Self>,
             ) -> Option<std::ops::Range<usize>> {
-                self.editor.marked.clone().map(|r| self.editor.units(r))
+                self.editor.marked_range().map(|r| self.editor.units(r))
             }
             fn unmark_text(&mut self, _: &mut Window, cx: &mut Context<Self>) {
-                self.editor.marked = None;
-                self.editor.break_group();
+                self.editor.unmark();
                 self.refresh(cx);
             }
             fn replace_text_in_range(
@@ -425,25 +785,51 @@ macro_rules! impl_input {
                 self.editor.replace(range, text, true, selection);
                 self.refresh(cx);
             }
+            #[cfg(gpui_accesskit)]
+            fn set_preedit_with_hidden_cursor(
+                &mut self,
+                text: &str,
+                _: &mut Window,
+                cx: &mut Context<Self>,
+            ) {
+                self.editor.hidden_preedit(text);
+                self.refresh(cx);
+            }
+            #[cfg(not(gpui_accesskit))]
+            fn first_rect_range(
+                &mut self,
+                range: std::ops::Range<usize>,
+                _: &mut Context<Self>,
+            ) -> std::ops::Range<usize> {
+                let mut bytes = self.editor.bytes(range);
+                if let Some(doc) = &self.editor.document {
+                    bytes = doc.first_rect_range(&self.editor.text, bytes);
+                }
+                self.editor.units(bytes)
+            }
             fn bounds_for_range(
                 &mut self,
                 range: std::ops::Range<usize>,
-                _: gpui::Bounds<gpui::Pixels>,
+                viewport: gpui::Bounds<gpui::Pixels>,
                 _: &mut Window,
                 _: &mut Context<Self>,
             ) -> Option<gpui::Bounds<gpui::Pixels>> {
                 let r = self.editor.bytes(range);
                 let r = self.editor.display_range(r, $masked);
-                let layout = self.layout.borrow();
-                let (bounds, line) = layout.as_ref()?;
-                let start = line.x_for_index(r.start);
-                Some(gpui::Bounds::new(
-                    bounds.origin + gpui::point(start, px(0.)),
-                    gpui::size(
-                        (line.x_for_index(r.end) - start).max(px(1.)),
-                        bounds.size.height,
-                    ),
-                ))
+                if let Some(doc) = &self.editor.document {
+                    return doc.input_bounds(
+                        &self.editor.text,
+                        r,
+                        viewport,
+                        self.editor.trailing_edge(),
+                    );
+                }
+                self.layout.borrow_mut().as_mut()?.input_bounds(
+                    &self.editor.text,
+                    r,
+                    viewport,
+                    self.editor.trailing_edge(),
+                )
             }
             fn character_index_for_point(
                 &mut self,
@@ -471,8 +857,10 @@ macro_rules! impl_input {
                 _: &mut Window,
                 cx: &mut Context<Self>,
             ) {
-                self.editor.select(self.editor.bytes(range));
-                cx.notify();
+                if self.editor.marked.is_none() {
+                    self.editor.select(self.editor.bytes(range));
+                    self.refresh(cx);
+                }
             }
         }
     };
@@ -516,12 +904,32 @@ mod tests {
         let mut e = Editor::default();
         e.replace(None, "xy", false, None);
         e.replace(Some(1..1), "え", true, Some(1..1));
-        assert_eq!(e.marked, Some(1..4));
+        assert_eq!(e.marked_range(), Some(1..4));
         e.replace(None, "🌏い", true, Some(2..3));
         assert_eq!(&e.text[e.selection()], "い");
         e.replace(None, "駅", false, None);
         assert_eq!(e.text, "x駅y");
         assert!(e.marked.is_none());
+    }
+
+    #[test]
+    fn candidate_anchor_tracks_the_visible_part_of_a_scrolled_edit() {
+        let line = Line::Mask(16);
+        let viewport = Bounds::new(point(px(40.), px(9.)), size(px(34.), px(19.)));
+        let origin = point(px(-56.), px(9.)); // first twelve cells have scrolled out
+        let rect = |range| line.input_bounds(origin, viewport, range, None).unwrap();
+        assert_eq!(rect(0..16).origin, viewport.origin);
+        assert_eq!(rect(0..16).size.width, px(32.));
+        assert_eq!(rect(2..2).left(), px(40.));
+        assert_eq!(rect(16..16).left(), px(72.));
+        let start = viewport.origin;
+        let clipped = line.input_bounds(start, viewport, 12..16, None).unwrap();
+        assert_eq!(clipped.right(), viewport.right());
+        assert_eq!(clipped.size.width, px(1.));
+        assert!(
+            line.input_bounds(start, Bounds::default(), 0..0, None)
+                .is_none()
+        );
     }
 
     #[test]

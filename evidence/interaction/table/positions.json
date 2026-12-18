@@ -1,0 +1,692 @@
+{
+  "example_revision": "64d395617e8e48bb77a6bdf484a553ee34e3fa36",
+  "driver_revision": "778341d2da52ef2870087db9e418a0680a545695",
+  "source": "Glassloom table example in study mode. AT-SPI focus and text plus generated Orca speech, recorded separately on each private bus.",
+  "recordings": {
+    "x11/1": {
+      "focus": {
+        "open": "Starting position, 1 to 12",
+        "invalid": "Starting position, 1 to 12",
+        "skip": "Cancel",
+        "cancel": "Dawn",
+        "ready": "Starting position, 1 to 12",
+        "confirm": "Move",
+        "end": "Dawn",
+        "escape": "Dawn",
+        "back": "Dawn",
+        "single": "Albums",
+        "child": "Starting position, 1 to 2",
+        "nested": "Blue Hour",
+        "mixed": "Echo",
+        "scattered": "Starting position, 1 to 12",
+        "outside": "Fields",
+        "gather": "Fields"
+      },
+      "requests": [
+        "move_rows [2, 3] None None",
+        "move_rows [2, 3] None Some(4)",
+        "move 1 None Some(6)",
+        "move 14 Some(1) None",
+        "move_rows [2, 4] None Some(1)"
+      ],
+      "announcements": [
+        "Rows 12–13 of 13",
+        "Rows 2–3 of 13",
+        "Position 5 of 13",
+        "Position 2 of 2",
+        "Rows 3–4 of 13"
+      ],
+      "speech": {
+        "reader": "Orca version 48.1, AT-SPI2 version: 2.56.2, Session: x11",
+        "display": "x11",
+        "shutdown_complete": true,
+        "states": {
+          "selection": [
+            "left shift"
+          ],
+          "edit": [
+            "Dawn.",
+            "return",
+            "Move to position dialog Move 2 rows Current position. Choose 1 to 12.",
+            "Starting position, 1 to 12 entry 2 selected.",
+            "1",
+            "3",
+            "return",
+            "3",
+            "selected",
+            "left shift",
+            "Cancel button.",
+            "return",
+            "Dawn."
+          ],
+          "toolbar": [
+            "Move to position dialog Move 2 rows Current position. Choose 1 to 12.",
+            "Starting position, 1 to 12 entry 2 selected.",
+            "1",
+            "2",
+            "Text unselected.",
+            "left shift",
+            "Move button."
+          ],
+          "end": [
+            "return",
+            "Rows 12–13 of 13",
+            "Dawn."
+          ],
+          "escape": [
+            "return",
+            "Move to position dialog Move 2 rows Current position. Choose 1 to 12.",
+            "Starting position, 1 to 12 entry 12 selected.",
+            "1",
+            "escape",
+            "Dawn."
+          ],
+          "back": [
+            "return",
+            "Move to position dialog Move 2 rows Current position. Choose 1 to 12.",
+            "Starting position, 1 to 12 entry 12 selected.",
+            "2",
+            "return",
+            "Dawn.",
+            "Rows 2–3 of 13"
+          ],
+          "single": [
+            "Albums.",
+            "return",
+            "Move to position dialog Current position. Choose 1 to 13.",
+            "Starting position, 1 to 13 entry 1 selected.",
+            "5",
+            "Text unselected.",
+            "return",
+            "Albums.",
+            "Position 5 of 13"
+          ],
+          "child": [
+            "Blue Hour.",
+            "return",
+            "Move to position dialog Current position. Choose 1 to 2.",
+            "Starting position, 1 to 2 entry 1 selected.",
+            "2",
+            "Text unselected.",
+            "return",
+            "Position 2 of 2",
+            "Blue Hour."
+          ],
+          "mixed": [
+            "Cascade.",
+            "left shift",
+            "Dawn.",
+            "left shift",
+            "left shift",
+            "Glass.",
+            "left shift",
+            "left shift",
+            "Echo.",
+            "return"
+          ],
+          "scattered": [
+            "Cascade.",
+            "left control",
+            "Fields.",
+            "return",
+            "Move to position dialog Move 2 rows Starting position from 1 to 12",
+            "Starting position, 1 to 12 entry.",
+            "3",
+            "Fields.",
+            "return",
+            "Move to position dialog Move 2 rows Starting position from 1 to 12",
+            "Starting position, 1 to 12 entry.",
+            "3",
+            "Rows 3–4 of 13",
+            "Fields."
+          ]
+        }
+      }
+    },
+    "x11/1.25": {
+      "focus": {
+        "open": "Starting position, 1 to 12",
+        "invalid": "Starting position, 1 to 12",
+        "skip": "Cancel",
+        "cancel": "Dawn",
+        "ready": "Starting position, 1 to 12",
+        "confirm": "Move",
+        "end": "Dawn",
+        "escape": "Dawn",
+        "back": "Dawn",
+        "single": "Albums",
+        "child": "Starting position, 1 to 2",
+        "nested": "Blue Hour",
+        "mixed": "Echo",
+        "scattered": "Starting position, 1 to 12",
+        "outside": "Fields",
+        "gather": "Fields"
+      },
+      "requests": [
+        "move_rows [2, 3] None None",
+        "move_rows [2, 3] None Some(4)",
+        "move 1 None Some(6)",
+        "move 14 Some(1) None",
+        "move_rows [2, 4] None Some(1)"
+      ],
+      "announcements": [
+        "Rows 12–13 of 13",
+        "Rows 2–3 of 13",
+        "Position 5 of 13",
+        "Position 2 of 2",
+        "Rows 3–4 of 13"
+      ],
+      "speech": {
+        "reader": "Orca version 48.1, AT-SPI2 version: 2.56.2, Session: x11",
+        "display": "x11",
+        "shutdown_complete": true,
+        "states": {
+          "selection": [
+            "Glass table frame"
+          ],
+          "edit": [
+            "Cascade.",
+            "left shift",
+            "return",
+            "1",
+            "3",
+            "return",
+            "13",
+            "selected",
+            "left shift",
+            "Cancel button.",
+            "return",
+            "Dawn."
+          ],
+          "toolbar": [
+            "Move… button.",
+            "Move to position dialog Move 2 rows Current position. Choose 1 to 12.",
+            "Starting position, 1 to 12 entry 2 selected.",
+            "1",
+            "2",
+            "Text unselected.",
+            "left shift",
+            "Move button."
+          ],
+          "end": [
+            "return",
+            "Dawn.",
+            "Rows 12–13 of 13"
+          ],
+          "escape": [
+            "return",
+            "Move to position dialog Move 2 rows Current position. Choose 1 to 12.",
+            "Starting position, 1 to 12 entry 12 selected.",
+            "1",
+            "escape",
+            "Dawn."
+          ],
+          "back": [
+            "return",
+            "Move to position dialog Move 2 rows Current position. Choose 1 to 12.",
+            "Starting position, 1 to 12 entry 12 selected.",
+            "2",
+            "return",
+            "Dawn.",
+            "Rows 2–3 of 13"
+          ],
+          "single": [
+            "Albums.",
+            "return",
+            "Move to position dialog Current position. Choose 1 to 13.",
+            "Starting position, 1 to 13 entry 1 selected.",
+            "5",
+            "return",
+            "Albums.",
+            "Position 5 of 13"
+          ],
+          "child": [
+            "Blue Hour.",
+            "return",
+            "Move to position dialog Current position. Choose 1 to 2.",
+            "Starting position, 1 to 2 entry 1 selected.",
+            "2",
+            "return",
+            "Blue Hour.",
+            "Position 2 of 2"
+          ],
+          "mixed": [
+            "Cascade.",
+            "left shift",
+            "left shift",
+            "Fields.",
+            "left shift",
+            "left shift",
+            "left shift",
+            "Echo.",
+            "return"
+          ],
+          "scattered": [
+            "Cascade.",
+            "left control",
+            "Fields.",
+            "return",
+            "Move to position dialog Move 2 rows Starting position from 1 to 12",
+            "Starting position, 1 to 12 entry.",
+            "3",
+            "Fields.",
+            "return",
+            "Move to position dialog Move 2 rows Starting position from 1 to 12",
+            "Starting position, 1 to 12 entry.",
+            "3",
+            "Fields.",
+            "Rows 3–4 of 13"
+          ]
+        }
+      }
+    },
+    "wayland/1": {
+      "focus": {
+        "open": "Starting position, 1 to 12",
+        "invalid": "Starting position, 1 to 12",
+        "skip": "Cancel",
+        "cancel": "Dawn",
+        "ready": "Starting position, 1 to 12",
+        "confirm": "Move",
+        "end": "Dawn",
+        "escape": "Dawn",
+        "back": "Dawn",
+        "single": "Albums",
+        "child": "Starting position, 1 to 2",
+        "nested": "Blue Hour",
+        "mixed": "Echo"
+      },
+      "requests": [
+        "move_rows [2, 3] None None",
+        "move_rows [2, 3] None Some(4)",
+        "move 1 None Some(6)",
+        "move 14 Some(1) None"
+      ],
+      "announcements": [
+        "Rows 12–13 of 13",
+        "Rows 2–3 of 13",
+        "Position 5 of 13",
+        "Position 2 of 2"
+      ],
+      "speech": {
+        "reader": "Orca version 48.1, AT-SPI2 version: 2.56.2, Session: wayland",
+        "display": "isolated-xvfb",
+        "shutdown_complete": true,
+        "states": {
+          "selection": [
+            "Dawn."
+          ],
+          "edit": [
+            "Move to position dialog Move 2 rows Current position. Choose 1 to 12.",
+            "Starting position, 1 to 12 entry 2 selected.",
+            "Selection deleted.",
+            "13",
+            "selected",
+            "Cancel button.",
+            "Dawn."
+          ],
+          "toolbar": [
+            "Move to position dialog Move 2 rows Current position. Choose 1 to 12.",
+            "Starting position, 1 to 12 entry 2 selected.",
+            "Selection deleted.",
+            "Move button."
+          ],
+          "end": [
+            "Rows 12–13 of 13",
+            "Dawn."
+          ],
+          "escape": [
+            "Move to position dialog Move 2 rows Current position. Choose 1 to 12.",
+            "Starting position, 1 to 12 entry 12 selected.",
+            "Dawn."
+          ],
+          "back": [
+            "Move to position dialog Move 2 rows Current position. Choose 1 to 12.",
+            "Starting position, 1 to 12 entry 12 selected.",
+            "Dawn.",
+            "Rows 2–3 of 13"
+          ],
+          "single": [
+            "Albums.",
+            "Move to position dialog Current position. Choose 1 to 13.",
+            "Starting position, 1 to 13 entry 1 selected.",
+            "Selection deleted.",
+            "Albums.",
+            "Position 5 of 13"
+          ],
+          "child": [
+            "Blue Hour.",
+            "Move to position dialog Current position. Choose 1 to 2.",
+            "Starting position, 1 to 2 entry 1 selected.",
+            "Selection deleted.",
+            "Position 2 of 2",
+            "Blue Hour."
+          ],
+          "mixed": [
+            "Cascade.",
+            "Dawn.",
+            "Fields.",
+            "Glass.",
+            "Albums.",
+            "Echo."
+          ]
+        }
+      }
+    },
+    "wayland/2": {
+      "focus": {
+        "open": "Starting position, 1 to 12",
+        "invalid": "Starting position, 1 to 12",
+        "skip": "Cancel",
+        "cancel": "Dawn",
+        "ready": "Starting position, 1 to 12",
+        "confirm": "Move",
+        "end": "Dawn",
+        "escape": "Dawn",
+        "back": "Dawn",
+        "single": "Albums",
+        "child": "Starting position, 1 to 2",
+        "nested": "Blue Hour",
+        "mixed": "Echo"
+      },
+      "requests": [
+        "move_rows [2, 3] None None",
+        "move_rows [2, 3] None Some(4)",
+        "move 1 None Some(6)",
+        "move 14 Some(1) None"
+      ],
+      "announcements": [
+        "Rows 12–13 of 13",
+        "Rows 2–3 of 13",
+        "Position 5 of 13",
+        "Position 2 of 2"
+      ],
+      "speech": {
+        "reader": "Orca version 48.1, AT-SPI2 version: 2.56.2, Session: wayland",
+        "display": "isolated-xvfb",
+        "shutdown_complete": true,
+        "states": {
+          "selection": [
+            "Glass table frame",
+            "Cascade.",
+            "Dawn."
+          ],
+          "edit": [
+            "Move to position dialog Move 2 rows Current position. Choose 1 to 12.",
+            "Starting position, 1 to 12 entry 2 selected.",
+            "Selection deleted.",
+            "Cancel button.",
+            "Dawn."
+          ],
+          "toolbar": [
+            "Move… button.",
+            "Move to position dialog Move 2 rows Current position. Choose 1 to 12.",
+            "Starting position, 1 to 12 entry 2 selected.",
+            "Selection deleted.",
+            "Move button."
+          ],
+          "end": [
+            "Rows 12–13 of 13",
+            "Dawn."
+          ],
+          "escape": [
+            "Move to position dialog Move 2 rows Current position. Choose 1 to 12.",
+            "Starting position, 1 to 12 entry 12 selected.",
+            "Dawn."
+          ],
+          "back": [
+            "Move to position dialog Move 2 rows Current position. Choose 1 to 12.",
+            "Starting position, 1 to 12 entry 12 selected.",
+            "Dawn.",
+            "Rows 2–3 of 13"
+          ],
+          "single": [
+            "Albums.",
+            "Move to position dialog Current position. Choose 1 to 13.",
+            "Starting position, 1 to 13 entry 1 selected.",
+            "Selection deleted.",
+            "Position 5 of 13",
+            "Albums."
+          ],
+          "child": [
+            "Blue Hour.",
+            "Move to position dialog Current position. Choose 1 to 2.",
+            "Starting position, 1 to 2 entry 1 selected.",
+            "Selection deleted.",
+            "Blue Hour.",
+            "Position 2 of 2"
+          ],
+          "mixed": [
+            "Cascade.",
+            "Dawn.",
+            "Fields.",
+            "Glass.",
+            "Albums.",
+            "Echo."
+          ]
+        }
+      }
+    }
+  },
+  "desktop": {
+    "run": "https://github.com/cloakyard/glassloom/actions/runs/50247947175",
+    "revision": "64d395617e8e48bb77a6bdf484a553ee34e3fa36",
+    "platforms": [
+      "macOS",
+      "Windows"
+    ],
+    "appearances": [
+      "light",
+      "dark"
+    ],
+    "windows_uia_focus": {
+      "initial": "Glass table",
+      "cascade": "Releases",
+      "pair": "Releases",
+      "manual": "Releases",
+      "open": "Starting position, 1 to 12",
+      "tens": "Starting position, 1 to 12",
+      "too-far": "Starting position, 1 to 12",
+      "invalid": "Starting position, 1 to 12",
+      "skip": "Cancel",
+      "cancel": "Releases",
+      "toolbar": "Starting position, 1 to 12",
+      "first": "Starting position, 1 to 12",
+      "ready": "Starting position, 1 to 12",
+      "confirm": "Move",
+      "end": "Releases",
+      "again": "Starting position, 1 to 12",
+      "draft": "Starting position, 1 to 12",
+      "escape": "Releases",
+      "reopen": "Starting position, 1 to 12",
+      "restore": "Starting position, 1 to 12",
+      "back": "Releases",
+      "home": "Releases",
+      "expand": "Releases",
+      "child": "Releases",
+      "nested": "Starting position, 1 to 2",
+      "second": "Starting position, 1 to 2",
+      "commit": "Releases"
+    },
+    "shared_observations": {
+      "manual": {
+        "selection": 3,
+        "members": [
+          2,
+          3
+        ],
+        "ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "requests": []
+      },
+      "invalid": {
+        "selection": 3,
+        "members": [
+          2,
+          3
+        ],
+        "ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "requests": []
+      },
+      "cancel": {
+        "selection": 3,
+        "members": [
+          2,
+          3
+        ],
+        "ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "requests": []
+      },
+      "end": {
+        "selection": 3,
+        "members": [
+          2,
+          3
+        ],
+        "ids": [
+          1,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          2,
+          3
+        ],
+        "requests": [
+          "move_rows [2, 3] None None"
+        ]
+      },
+      "escape": {
+        "selection": 3,
+        "members": [
+          2,
+          3
+        ],
+        "ids": [
+          1,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          2,
+          3
+        ],
+        "requests": [
+          "move_rows [2, 3] None None"
+        ]
+      },
+      "back": {
+        "selection": 3,
+        "members": [
+          2,
+          3
+        ],
+        "ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "requests": [
+          "move_rows [2, 3] None None",
+          "move_rows [2, 3] None Some(4)"
+        ]
+      },
+      "commit": {
+        "selection": 14,
+        "members": [
+          14
+        ],
+        "ids": [
+          1,
+          15,
+          14,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "requests": [
+          "move_rows [2, 3] None None",
+          "move_rows [2, 3] None Some(4)",
+          "move 14 Some(1) None"
+        ]
+      }
+    },
+    "fully_visible": [
+      "end",
+      "escape",
+      "back"
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1730,6 +1730,17 @@
+     coverage = saturate(0.5 - distance - shift * q.glass_scale * (1.0 - regularMix));
+     shadow = 0.57 * (1.0 - n) * (1.0 - n) * (1.0 - regularMix);
+   }
++  // In light high contrast the Regular reflection follows the face tint
++  // and fades quickly around the shoulders. Crossfade both highlights.
++  if (q.glass_increased_contrast != 0 && !q.glass_dark && !minify) {
++    float inset = -min(distance, 0.0) / rimScale;
++    float weight = regularMix * (1.0 - frostedMix) * saturate(4.0 * (2.0 - inset));
++    float3 crest = (0.125 + 0.22 * faceColor) * saturate(2.0 * (1.12 - inset));
++    float3 halo = (0.03 + 0.175 * faceColor) * exp(-0.5 * inset);
++    float3 reflection = faceColor + facing * facing * facing * (crest + halo);
++    lit = mix(lit, reflection, weight);
++    facing *= 1.0 - weight;
++  }
+   if (rimWeight > 0.0) {
+     // The narrow reflection preserves the underlying hue. Its halo is more directional.
+     float inset = -min(distance, 0.0) / rimScale;

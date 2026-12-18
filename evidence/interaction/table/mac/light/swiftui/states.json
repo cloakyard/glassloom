@@ -1,0 +1,434 @@
+[
+  {
+    "active" : true,
+    "appearance" : "NSAppearanceNameAqua",
+    "column" : "title",
+    "columns" : [
+      252,
+      424,
+      533
+    ],
+    "descending" : false,
+    "firstCenter" : 109,
+    "outline" : true,
+    "pitch" : 24,
+    "rows" : 13,
+    "scale" : 1,
+    "selection" : 0,
+    "state" : "initial"
+  },
+  {
+    "active" : true,
+    "appearance" : "NSAppearanceNameAqua",
+    "column" : "title",
+    "columns" : [
+      252,
+      424,
+      533
+    ],
+    "descending" : false,
+    "firstCenter" : 109,
+    "outline" : true,
+    "pitch" : 24,
+    "rows" : 13,
+    "scale" : 1,
+    "selection" : 1,
+    "state" : "parent"
+  },
+  {
+    "active" : true,
+    "appearance" : "NSAppearanceNameAqua",
+    "column" : "title",
+    "columns" : [
+      252,
+      424,
+      533
+    ],
+    "descending" : false,
+    "firstCenter" : 109,
+    "outline" : true,
+    "pitch" : 24,
+    "rows" : 15,
+    "scale" : 1,
+    "selection" : 1,
+    "state" : "expanded"
+  },
+  {
+    "active" : true,
+    "appearance" : "NSAppearanceNameAqua",
+    "column" : "title",
+    "columns" : [
+      252,
+      424,
+      533
+    ],
+    "descending" : false,
+    "firstCenter" : 109,
+    "outline" : true,
+    "pitch" : 24,
+    "rows" : 15,
+    "scale" : 1,
+    "selection" : 14,
+    "state" : "child"
+  },
+  {
+    "active" : true,
+    "appearance" : "NSAppearanceNameAqua",
+    "column" : "title",
+    "columns" : [
+      252,
+      424,
+      533
+    ],
+    "descending" : false,
+    "firstCenter" : 109,
+    "outline" : true,
+    "pitch" : 24,
+    "rows" : 15,
+    "scale" : 1,
+    "selection" : 15,
+    "state" : "sibling"
+  },
+  {
+    "active" : true,
+    "appearance" : "NSAppearanceNameAqua",
+    "column" : "title",
+    "columns" : [
+      252,
+      424,
+      533
+    ],
+    "descending" : false,
+    "firstCenter" : 109,
+    "outline" : true,
+    "pitch" : 24,
+    "rows" : 15,
+    "scale" : 1,
+    "selection" : 1,
+    "state" : "ancestor"
+  },
+  {
+    "active" : true,
+    "appearance" : "NSAppearanceNameAqua",
+    "column" : "title",
+    "columns" : [
+      252,
+      424,
+      533
+    ],
+    "descending" : false,
+    "firstCenter" : 109,
+    "outline" : true,
+    "pitch" : 24,
+    "rows" : 13,
+    "scale" : 1,
+    "selection" : 1,
+    "state" : "collapsed"
+  },
+  {
+    "active" : true,
+    "appearance" : "NSAppearanceNameAqua",
+    "column" : "title",
+    "columns" : [
+      252,
+      424,
+      533
+    ],
+    "descending" : false,
+    "firstCenter" : 109,
+    "outline" : true,
+    "pitch" : 24,
+    "rows" : 13,
+    "scale" : 1,
+    "selection" : 2,
+    "state" : "next"
+  },
+  {
+    "active" : true,
+    "appearance" : "NSAppearanceNameAqua",
+    "column" : "tracks",
+    "columns" : [
+      252,
+      424,
+      533
+    ],
+    "descending" : false,
+    "firstCenter" : 109,
+    "outline" : true,
+    "pitch" : 24,
+    "rows" : 13,
+    "scale" : 1,
+    "selection" : 2,
+    "state" : "numeric"
+  },
+  {
+    "active" : true,
+    "appearance" : "NSAppearanceNameAqua",
+    "column" : "tracks",
+    "columns" : [
+      252,
+      424,
+      533
+    ],
+    "descending" : true,
+    "firstCenter" : 109,
+    "outline" : true,
+    "pitch" : 24,
+    "rows" : 13,
+    "scale" : 1,
+    "selection" : 2,
+    "state" : "reverse"
+  },
+  {
+    "active" : true,
+    "appearance" : "NSAppearanceNameAqua",
+    "column" : "title",
+    "columns" : [
+      252,
+      424,
+      533
+    ],
+    "descending" : false,
+    "firstCenter" : 109,
+    "outline" : true,
+    "pitch" : 24,
+    "rows" : 13,
+    "scale" : 1,
+    "selection" : 2,
+    "state" : "restored"
+  },
+  {
+    "active" : true,
+    "appearance" : "NSAppearanceNameAqua",
+    "column" : "title",
+    "columns" : [
+      288,
+      449,
+      533
+    ],
+    "descending" : false,
+    "firstCenter" : 109,
+    "outline" : true,
+    "pitch" : 24,
+    "rows" : 13,
+    "scale" : 1,
+    "selection" : 2,
+    "state" : "wider"
+  },
+  {
+    "active" : true,
+    "appearance" : "NSAppearanceNameAqua",
+    "column" : "title",
+    "columns" : [
+      252,
+      413,
+      533
+    ],
+    "descending" : false,
+    "firstCenter" : 109,
+    "outline" : true,
+    "pitch" : 24,
+    "rows" : 13,
+    "scale" : 1,
+    "selection" : 2,
+    "state" : "reset"
+  },
+  {
+    "active" : true,
+    "appearance" : "NSAppearanceNameAqua",
+    "column" : "title",
+    "columns" : [
+      252,
+      413,
+      533
+    ],
+    "descending" : false,
+    "firstCenter" : 109,
+    "outline" : true,
+    "pitch" : 24,
+    "rows" : 15,
+    "scale" : 1,
+    "selection" : 2,
+    "state" : "open-click"
+  },
+  {
+    "active" : true,
+    "appearance" : "NSAppearanceNameAqua",
+    "column" : "title",
+    "columns" : [
+      252,
+      413,
+      533
+    ],
+    "descending" : false,
+    "firstCenter" : 109,
+    "outline" : true,
+    "pitch" : 24,
+    "rows" : 15,
+    "scale" : 1,
+    "selection" : 14,
+    "state" : "choose"
+  },
+  {
+    "active" : true,
+    "appearance" : "NSAppearanceNameAqua",
+    "column" : "title",
+    "columns" : [
+      252,
+      413,
+      533
+    ],
+    "descending" : false,
+    "firstCenter" : 109,
+    "outline" : true,
+    "pitch" : 24,
+    "rows" : 13,
+    "scale" : 1,
+    "selection" : 14,
+    "state" : "close-click"
+  },
+  {
+    "active" : true,
+    "appearance" : "NSAppearanceNameAqua",
+    "column" : "title",
+    "columns" : [
+      252,
+      413,
+      533
+    ],
+    "descending" : false,
+    "firstCenter" : 109,
+    "outline" : true,
+    "pitch" : 24,
+    "rows" : 13,
+    "scale" : 1,
+    "selection" : 8,
+    "state" : "near"
+  },
+  {
+    "active" : true,
+    "appearance" : "NSAppearanceNameAqua",
+    "column" : "title",
+    "columns" : [
+      252,
+      413,
+      533
+    ],
+    "descending" : false,
+    "firstCenter" : 109,
+    "outline" : true,
+    "pitch" : 24,
+    "rows" : 13,
+    "scale" : 1,
+    "selection" : 9,
+    "state" : "nine"
+  },
+  {
+    "active" : true,
+    "appearance" : "NSAppearanceNameAqua",
+    "column" : "title",
+    "columns" : [
+      252,
+      413,
+      533
+    ],
+    "descending" : false,
+    "firstCenter" : 100,
+    "outline" : true,
+    "pitch" : 24,
+    "rows" : 13,
+    "scale" : 1,
+    "selection" : 10,
+    "state" : "ten"
+  },
+  {
+    "active" : true,
+    "appearance" : "NSAppearanceNameAqua",
+    "column" : "title",
+    "columns" : [
+      252,
+      413,
+      533
+    ],
+    "descending" : false,
+    "firstCenter" : 76,
+    "outline" : true,
+    "pitch" : 24,
+    "rows" : 13,
+    "scale" : 1,
+    "selection" : 11,
+    "state" : "eleven"
+  },
+  {
+    "active" : true,
+    "appearance" : "NSAppearanceNameAqua",
+    "column" : "title",
+    "columns" : [
+      252,
+      413,
+      533
+    ],
+    "descending" : false,
+    "firstCenter" : 52,
+    "outline" : true,
+    "pitch" : 24,
+    "rows" : 13,
+    "scale" : 1,
+    "selection" : 12,
+    "state" : "twelve"
+  },
+  {
+    "active" : true,
+    "appearance" : "NSAppearanceNameAqua",
+    "column" : "title",
+    "columns" : [
+      252,
+      413,
+      533
+    ],
+    "descending" : false,
+    "firstCenter" : 18,
+    "outline" : true,
+    "pitch" : 24,
+    "rows" : 13,
+    "scale" : 1,
+    "selection" : 13,
+    "state" : "last"
+  },
+  {
+    "active" : true,
+    "appearance" : "NSAppearanceNameAqua",
+    "column" : "title",
+    "columns" : [
+      252,
+      413,
+      533
+    ],
+    "descending" : false,
+    "firstCenter" : 18,
+    "outline" : true,
+    "pitch" : 24,
+    "rows" : 13,
+    "scale" : 1,
+    "selection" : 13,
+    "state" : "limit"
+  },
+  {
+    "active" : true,
+    "appearance" : "NSAppearanceNameAqua",
+    "column" : "title",
+    "columns" : [
+      252,
+      413,
+      533
+    ],
+    "descending" : false,
+    "firstCenter" : 18,
+    "outline" : true,
+    "pitch" : 24,
+    "rows" : 13,
+    "scale" : 1,
+    "selection" : 12,
+    "state" : "back"
+  }
+]

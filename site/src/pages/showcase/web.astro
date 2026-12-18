@@ -1,0 +1,146 @@
+---
+import Frame from "../../layouts/Frame.astro";
+import report from "../../../../evidence/web/glass/results.json";
+const locks = [["drop", "Drop", "D"], ["sound", "All sounds", "A"], ["previews", "Previews", "V"], ["section", "Both alerts", "B"]];
+---
+<Frame title="Glassloom on the Web" description="Try WebGPU or WebGL 2 glass and keyboard navigation in a live Settings form.">
+  <header class="air-page-intro">
+    <h1>Glassloom on the Web</h1>
+    <p class="air-page-lede">Try the same sound picker and volume controls as the desktop Settings study. Your changes stay on this page.</p>
+  </header>
+  <noscript>Enable JavaScript to try the controls. <a href="/showcase/studies/#preferences">See the desktop recordings.</a></noscript>
+  <section class="web-trial" aria-label="Interactive settings" hidden>
+    <div class="scene">
+      <canvas id="art" aria-hidden="true"></canvas>
+      <canvas id="lens" aria-hidden="true" hidden></canvas>
+      <form aria-label="Preferences" id="preferences-web">
+        <h2>Notifications</h2>
+        <div class="rows">
+          <label>Show notification previews on the lock screen
+            <input type="checkbox" name="previews" role="switch" checked />
+          </label>
+          <label>Repeat alerts <input type="number" name="repeats" min="0" max="5" value="1" /></label>
+        </div>
+        <h2>Sound</h2>
+        <div class="rows">
+          <div class="row">
+            <span id="sound-label">Notification sound</span>
+            <div role="radiogroup" aria-labelledby="sound-label" aria-describedby="keyboard">
+              {["Bell", "Drop", "Ping"].map((name, i) =>
+                <button type="button" role="radio" aria-checked={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>{name}</button>)}
+            </div>
+          </div>
+          <div class="volume">
+            <label for="volume">Alert volume <output aria-hidden="true" name="percent">50%</output></label>
+            <input id="volume" name="volume" type="range" min="0" max="1" value="0.5" step="0.1" />
+          </div>
+        </div>
+        <p>Selected sound · <output name="sound">Bell</output></p>
+      </form>
+    </div>
+    <aside aria-label="Experiment settings">
+      <h2>Surface</h2>
+      <p id="render-status" role="status">Checking WebGPU…</p>
+      <p id="diagnostic" role="status" hidden></p>
+      <label class="strength">Glass strength <output id="level">Regular</output>
+        <input type="range" min="0" max="100" value="50" id="strength" />
+      </label>
+      <label><input id="opaque" type="checkbox" /> Use an opaque surface</label>
+      <label><input id="shift" type="checkbox" /> Shift the backdrop</label>
+      <fieldset>
+        <legend>Disable controls</legend>
+        {locks.map(([name, label, key]) =>
+          <label><input type="checkbox" data-lock={name} />{label}<kbd>{key}</kbd></label>)}
+      </fieldset>
+      <p id="keyboard">With focus in the form, use the letter keys to disable or restore controls. In the sound picker, use the arrows to move, Space to select and Escape to cancel.</p>
+    </aside>
+  </section>
+  <section class="notes">
+    <h2>What this tests</h2>
+    <p>Glassloom draws the backdrop with WebGPU or WebGL 2. The text and controls stay in the browser. The form stays usable on an opaque surface if rendering fails or you reduce transparency.</p>
+    <p>In {Object.keys(report.frames).length} software-rendered Chromium captures, the largest mean RGB difference from SwiftUI was {report.maxima.swiftui_interior.toFixed(2)} out of 255 inside the lens and {report.maxima.swiftui_rim.toFixed(2)} along the rim. These measurements cover Clear and Regular capsules. Hardware and assistive technology checks remain open.</p>
+    <div class="study-links">
+      <a href="/showcase/library/">Try the Place Library</a>
+      <a href="/showcase/studies/#preferences">Desktop recordings</a>
+      <a href="/source/glass.wgsl.txt">Shared shader</a>
+      <a href="/source/web-glass.txt">WebGPU results</a>
+      <a href="/source/web-webgl.txt">WebGL 2 results</a>
+      <a href="/source/web-preferences.txt">Browser controls</a>
+      <a href="/source/web-slider.mjs.txt">Touch slider source</a>
+      <a href="/source/web-touch.txt">Touch and keyboard results</a>
+      <a href="/showcase/layers/">Glass in motion</a>
+      <a href="/roadmap/#web">Web roadmap</a>
+    </div>
+  </section>
+</Frame>
+<script>
+  import {mountPreferences} from "../../../../ports/web/preferences.mjs";
+  import {mountScene} from "../../web-scene";
+  const trial = document.querySelector<HTMLElement>(".web-trial")!;
+  const form = trial.querySelector("form")!;
+  const controls = mountPreferences(form);
+  for (const box of trial.querySelectorAll<HTMLInputElement>("[data-lock]")) {
+    box.addEventListener("change", () => controls.lock(box.dataset.lock, box.checked));
+  }
+  form.addEventListener("availability", event => {
+    const {key, locked} = (event as CustomEvent).detail;
+    trial.querySelector<HTMLInputElement>(`[data-lock="${key}"]`)!.checked = locked;
+  });
+  trial.hidden = false;
+  mountScene(trial);
+</script>
+<style>
+  .air-page-intro { padding-block: clamp(16px, 3vw, 36px); }
+  .air-page-intro p { margin-bottom: 0; }
+  .web-trial { overflow-wrap: anywhere; }
+  .scene, aside, fieldset { min-inline-size: 0; }
+  .study-links { display: flex; flex-wrap: wrap; gap: var(--air-space-16); }
+  .web-trial:not([hidden]) { display: grid; gap: clamp(24px, 5vw, 72px); grid-template-columns: minmax(0, 2.3fr) minmax(16rem, 1fr); align-items: center; }
+  .scene { position: relative; isolation: isolate; display: grid; place-items: center; border-radius: var(--air-radius-panel); padding: clamp(14px, 4vw, 54px); overflow: hidden; }
+  canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; z-index: -1; }
+  form { font: 0.875rem/1.4 system-ui, sans-serif; inline-size: min(100%, 27rem); min-width: 0; border-radius: 24px; background: light-dark(#eceef2, #23242a); color: light-dark(#131721, #fff); padding: clamp(16px, 3vw, 28px); box-shadow: 0 12px 36px #10233d30; }
+  #lens:not([hidden]) + form { background: light-dark(#ffffff4f, #10132355); }
+  form h2 { font-size: 1em; font-weight: 650; margin: 0 0 8px 6px; }
+  .rows { border-radius: 13px; background: light-dark(#ffffffba, #15171ed4); }
+  .rows + h2, fieldset { margin-block-start: 1.5rem; }
+  .rows > * { padding: 12px; }
+  .rows > * + * { border-block-start: 1px solid light-dark(#18202a22, #ffffff30); }
+  label, .row { display: flex; align-items: center; gap: 10px; min-height: 32px; }
+  form label, .row, .strength { justify-content: space-between; }
+  .row, .strength { flex-wrap: wrap; }
+  .strength { margin-block: 16px; }
+  .volume label { min-height: 20px; }
+  [type=range] { width: 100%; margin: 0; }
+  @media (any-pointer: coarse) {
+    [type=range], [type=number], form label:has([role=switch]) { min-height: 44px; }
+    form [role=radio] { min-width: 44px; min-height: 44px; }
+  }
+  [type=number] { width: 4.3em; font: inherit; padding: 4px 6px; background: light-dark(white, #333843); color: inherit; border-radius: 6px; border: 1px solid var(--air-line-control); }
+  [role=switch] { appearance: none; flex: none; width: 44px; height: 26px; margin: 0; background: #818896; border-radius: 20px; padding: 3px; }
+  [role=switch]::before { display: block; content: ""; width: 20px; height: 20px; background: white; box-shadow: 0 1px 4px #0003; border-radius: 50%; }
+  [role=switch]:checked { background: #086cd5; }
+  [role=switch]:checked::before { margin-inline-start: auto; }
+  [role=radiogroup] { display: flex; max-width: 100%; border-radius: 8px; background: light-dark(#12192717, #ffffff21); }
+  [role=radio] { min-width: 0; padding: 6px clamp(8px, 1vw, 16px); background: none; color: inherit; border: none; font: inherit; border-radius: 7px; touch-action: pan-y pinch-zoom; }
+  [aria-checked=true] { background: #085fca; color: white; }
+  [data-pressed] { background: light-dark(#1419313d, #ffffff38); }
+  form :disabled { opacity: .52; }
+  form :focus-visible, [role=radio]:focus { outline: 3px solid light-dark(#166dd1, #93caff); outline-offset: 2px; }
+  form p { margin: 14px 0 0 6px; color: inherit; }
+  output { font-variant-numeric: tabular-nums; }
+  aside { font-size: var(--air-text-body); }
+  aside h2, .notes h2 { margin: 0; font-size: 1.25rem; }
+  aside p { margin-block: 8px; color: var(--air-ink-secondary); }
+  fieldset { padding: 0; border: 0; }
+  legend { font-weight: 600; padding: 0; }
+  kbd { margin-inline-start: auto; font: inherit; color: var(--air-ink-secondary); }
+  .notes { margin-block: var(--air-space-32); max-width: 72ch; }
+  .notes p { margin-block: 12px; }
+  @media(max-width: 760px) { .web-trial:not([hidden]) { grid-template-columns: minmax(0, 1fr); } }
+  @media(forced-colors: active) {
+    [role=switch] { appearance: auto; }
+    [role=switch]::before { display: none; }
+    [aria-checked=true] { outline: 2px solid Highlight; }
+    :disabled { color: GrayText; }
+  }
+</style>

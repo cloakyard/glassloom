@@ -1,0 +1,116 @@
+name: Popover and color picker runtime
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev]
+    paths:
+      - 'ports/windows/requirements.txt'
+      - '.github/workflows/palette-runtime.yml'
+      - 'src/bars_study.rs'
+      - 'scripts/record-palette-windows.py'
+      - 'scripts/verify-palette.py'
+      - 'ports/palette.steps'
+      - 'crates/glassloom/examples/palette*'
+      - 'crates/glassloom/examples/palette/**'
+      - 'crates/glassloom/src/popover.rs'
+      - 'crates/glassloom/src/color_picker.rs'
+      - 'crates/glassloom/src/focus.rs'
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    runs-on: macos-26
+    timeout-minutes: 25
+    env:
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            crates/glassloom
+            src
+            patches
+            ports
+            reference
+            scripts
+            shaders
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: cargo-cache
+        with:
+          path: |
+            ~/.cargo/registry
+            target/debug
+          restore-keys: macos-26-menu-v1-
+          key: macos-26-menu-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'patches/*.rs') }}
+      - name: Build the macOS probe and its Swift bridge
+        run: |
+          ./scripts/prepare
+          cargo build --locked -p glassloom-probe
+      - name: Play shared pointer and keyboard steps
+        run: |
+          set -eo pipefail
+          mkdir -p target/palette
+          { sw_vers; xcodebuild -version; uname -m; git rev-parse HEAD; } >target/palette/host.txt
+          for theme in light dark; do
+            mkdir -p "target/palette/$theme"
+            target/debug/glassloom-probe --capture-palette "$PWD/target/palette/$theme" "$theme" | tee "target/palette/$theme/window.log"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: mac-palette-${{ github.run_attempt }}
+          path: target/palette/
+      - name: Check panel geometry, compositing and dismissal
+        run: |
+          python3 -m venv "$RUNNER_TEMP/check"
+          "$RUNNER_TEMP/check/bin/pip" install pillow numpy
+          "$RUNNER_TEMP/check/bin/python" scripts/verify-palette.py --desktop target/palette
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      CARGO_INCREMENTAL: '0'
+      CARGO_TERM_COLOR: never
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /crates/glassloom/
+            /patches/
+            /ports/windows/
+            /ports/palette.steps
+            /scripts/
+            /src/
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.cargo/registry
+            target/debug
+          restore-keys: windows-2022-msvc-glass-v1-
+          key: windows-2022-msvc-glass-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'patches/*.rs', 'ports/windows/renderer/*') }}
+      - name: Build the palette example
+        shell: bash
+        run: |
+          ./scripts/prepare
+          cargo build --locked -p glassloom --features windows-glass --example palette
+      - name: Play shared pointer and keyboard steps
+        shell: pwsh
+        run: |
+          python -m pip install -r ports/windows/requirements.txt
+          New-Item -ItemType Directory -Force target/palette | Out-Null
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption, BuildNumber | ConvertTo-Json | Set-Content target/palette/host.json
+          python scripts/record-palette-windows.py target/debug/examples/palette.exe target/palette
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: windows-palette-${{ github.run_attempt }}
+          path: target/palette/
+      - name: Check panel geometry, compositing and dismissal
+        run: python scripts/verify-palette.py --desktop target/palette

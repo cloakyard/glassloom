@@ -1,0 +1,100 @@
+{
+  "light": {
+    "table": {
+      "steps": 61,
+      "actions": 17,
+      "observed_rows": 610
+    },
+    "sidebar": {
+      "steps": 20,
+      "actions": 8,
+      "swiftui": {
+        "background": [
+          246,
+          246,
+          246
+        ],
+        "inactive": [
+          220,
+          220,
+          220
+        ],
+        "active": [
+          0,
+          100,
+          225
+        ]
+      },
+      "gpui": {
+        "background": [
+          246,
+          246,
+          246
+        ],
+        "inactive": [
+          220,
+          220,
+          220
+        ],
+        "active": [
+          0,
+          100,
+          225
+        ]
+      },
+      "matched_states": 20,
+      "hidden_selections": 4,
+      "max_header_center_error_pt": 1.0,
+      "max_badge_edge_error_pt": 1.0
+    }
+  },
+  "dark": {
+    "table": {
+      "steps": 61,
+      "actions": 17,
+      "observed_rows": 610
+    },
+    "sidebar": {
+      "steps": 20,
+      "actions": 8,
+      "swiftui": {
+        "background": [
+          56,
+          56,
+          56
+        ],
+        "inactive": [
+          70,
+          70,
+          70
+        ],
+        "active": [
+          0,
+          89,
+          209
+        ]
+      },
+      "gpui": {
+        "background": [
+          56,
+          56,
+          56
+        ],
+        "inactive": [
+          70,
+          70,
+          70
+        ],
+        "active": [
+          0,
+          89,
+          209
+        ]
+      },
+      "matched_states": 20,
+      "hidden_selections": 4,
+      "max_header_center_error_pt": 1.0,
+      "max_badge_edge_error_pt": 0
+    }
+  }
+}

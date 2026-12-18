@@ -1,0 +1,149 @@
+{
+  "browser": {
+    "chromium": "160.0.8195.19",
+    "adapter": {
+      "vendor": "google",
+      "architecture": "swiftshader",
+      "isFallbackAdapter": true
+    }
+  },
+  "maxima": {
+    "metal_interior": 7.6,
+    "metal_rim": 15.45,
+    "swiftui_interior": 5.402,
+    "swiftui_rim": 16.202
+  },
+  "aboveMetalLimit": [
+    "dark-increased-steps-backdrop-regular"
+  ],
+  "frames": {
+    "light-standard-backdrop-clear": {
+      "metal_interior": 1.386,
+      "metal_rim": 3.218,
+      "swiftui_interior": 4.921,
+      "swiftui_rim": 16.202
+    },
+    "light-standard-backdrop-regular": {
+      "metal_interior": 3.366,
+      "metal_rim": 10.308,
+      "swiftui_interior": 5.402,
+      "swiftui_rim": 14.915
+    },
+    "light-standard-backdrop-shifted-clear": {
+      "metal_interior": 1.554,
+      "metal_rim": 3.064,
+      "swiftui_interior": 5.133,
+      "swiftui_rim": 15.334
+    },
+    "light-standard-backdrop-shifted-regular": {
+      "metal_interior": 3.472,
+      "metal_rim": 10.472,
+      "swiftui_interior": 5.392,
+      "swiftui_rim": 15.223
+    },
+    "light-standard-steps-backdrop-clear": {
+      "metal_interior": 0.142,
+      "metal_rim": 0.273,
+      "swiftui_interior": 0.931,
+      "swiftui_rim": 8.0
+    },
+    "light-standard-steps-backdrop-regular": {
+      "metal_interior": 0.425,
+      "metal_rim": 12.797,
+      "swiftui_interior": 4.056,
+      "swiftui_rim": 11.69
+    },
+    "light-increased-backdrop-clear": {
+      "swiftui_interior": 3.562,
+      "swiftui_rim": 10.315
+    },
+    "light-increased-backdrop-regular": {
+      "swiftui_interior": 2.77,
+      "swiftui_rim": 10.288
+    },
+    "light-increased-backdrop-shifted-clear": {
+      "swiftui_interior": 3.634,
+      "swiftui_rim": 9.935
+    },
+    "light-increased-backdrop-shifted-regular": {
+      "swiftui_interior": 2.786,
+      "swiftui_rim": 10.225
+    },
+    "light-increased-steps-backdrop-clear": {
+      "metal_interior": 0.069,
+      "metal_rim": 15.45,
+      "swiftui_interior": 3.549,
+      "swiftui_rim": 8.194
+    },
+    "light-increased-steps-backdrop-regular": {
+      "metal_interior": 0.118,
+      "metal_rim": 5.857,
+      "swiftui_interior": 2.968,
+      "swiftui_rim": 9.617
+    },
+    "dark-standard-backdrop-clear": {
+      "metal_interior": 1.386,
+      "metal_rim": 3.218,
+      "swiftui_interior": 4.921,
+      "swiftui_rim": 16.202
+    },
+    "dark-standard-backdrop-regular": {
+      "metal_interior": 2.377,
+      "metal_rim": 8.381,
+      "swiftui_interior": 4.825,
+      "swiftui_rim": 11.039
+    },
+    "dark-standard-backdrop-shifted-clear": {
+      "metal_interior": 1.554,
+      "metal_rim": 3.064,
+      "swiftui_interior": 5.133,
+      "swiftui_rim": 15.334
+    },
+    "dark-standard-backdrop-shifted-regular": {
+      "metal_interior": 2.239,
+      "metal_rim": 8.611,
+      "swiftui_interior": 5.352,
+      "swiftui_rim": 11.883
+    },
+    "dark-standard-steps-backdrop-clear": {
+      "metal_interior": 0.142,
+      "metal_rim": 0.273,
+      "swiftui_interior": 0.931,
+      "swiftui_rim": 8.0
+    },
+    "dark-standard-steps-backdrop-regular": {
+      "metal_interior": 0.355,
+      "metal_rim": 11.788,
+      "swiftui_interior": 3.538,
+      "swiftui_rim": 11.783
+    },
+    "dark-increased-backdrop-clear": {
+      "swiftui_interior": 3.562,
+      "swiftui_rim": 10.315
+    },
+    "dark-increased-backdrop-regular": {
+      "swiftui_interior": 1.588,
+      "swiftui_rim": 6.354
+    },
+    "dark-increased-backdrop-shifted-clear": {
+      "swiftui_interior": 3.634,
+      "swiftui_rim": 9.935
+    },
+    "dark-increased-backdrop-shifted-regular": {
+      "swiftui_interior": 1.804,
+      "swiftui_rim": 6.909
+    },
+    "dark-increased-steps-backdrop-clear": {
+      "metal_interior": 0.069,
+      "metal_rim": 15.45,
+      "swiftui_interior": 3.549,
+      "swiftui_rim": 8.194
+    },
+    "dark-increased-steps-backdrop-regular": {
+      "metal_interior": 7.6,
+      "metal_rim": 6.227,
+      "swiftui_interior": 0.985,
+      "swiftui_rim": 6.148
+    }
+  }
+}

@@ -1,0 +1,60 @@
+frame start
+frame letter
+frame prefix
+frame word
+frame typed
+frame partial
+frame selected
+resize f6 520
+frame middle
+resize f5 360
+frame compact
+resize f8 240
+frame narrow
+resize f7 640
+frame restored
+frame replace
+frame highlight
+resize f1 132
+frame tiny
+resize f8 240
+frame shrink
+submit 0 Lagoon
+frame accept
+frame more
+frame all
+frame dismiss
+frame return
+resize f7 640
+frame wide
+frame tab
+frame back
+frame clear
+frame refocus
+frame again
+frame cycle
+frame water-end
+frame unfilter
+frame bottom
+frame cycle-back
+frame top
+frame wrap
+frame first
+frame second
+frame third
+frame fourth
+frame fifth
+frame sixth
+frame seventh
+frame eighth
+submit 0 Lyon
+frame last
+frame reset
+frame reopen
+frame water
+frame filtered
+submit 1 Lake
+frame pointer
+frame act-all
+submit 0 Lake
+frame act-lake

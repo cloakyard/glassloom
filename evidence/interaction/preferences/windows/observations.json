@@ -1,0 +1,919 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "wide",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "switch",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "hidden",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "compact",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "shown",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "large",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "mirrored",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "mirrored-off",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "stepper",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "twice",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "small",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "once",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "tone",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "next",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "drop",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "regular",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "volume",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "louder",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "material",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "softer",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "plain",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "expanded",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "markers",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "narrow",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reverse",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reverse-wide",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "forward",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "marker-pane",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "marker-wheel",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "marker-next",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "marker-end",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "marker-up",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "marker-back",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "marker-reset",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "marker-full",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "restored",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "pointer",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "pointer-back",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "focus-switch",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "forward-tab",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "back-tab",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "pane",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "wheel",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "unwheel",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "page-down",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "page-up",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "bottom",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "page-edit",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reflow",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "enlarged",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "short",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reflected",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "top",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "toggled",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "traverse",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "picker",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "last",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "glass",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "glass-top",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "glass-click",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "glass-restore",
+      "window": 197110,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ]
+    }
+  ]
+}

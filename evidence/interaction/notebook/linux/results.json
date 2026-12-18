@@ -1,0 +1,290 @@
+{
+  "x11/1": {
+    "focus": {
+      "first": "Pin Note",
+      "last": "Archive Copy",
+      "draft-choice": "Mark Draft",
+      "sidebar": "Toggle Sidebar",
+      "hidden": "Title",
+      "inspect": "Glass strength",
+      "close": "Title",
+      "escape": "Title",
+      "custom-choice": "Customize Toolbar\u2026",
+      "cut-choice": "Cut",
+      "undo-choice": "Undo",
+      "paste": "Location",
+      "reapply": "Location"
+    },
+    "changedAreaPt2": {
+      "archive": 72.0,
+      "append": 57.0,
+      "snapshot": 1042.0,
+      "customize": 710.0,
+      "cut": 760.0,
+      "paste": 251.0,
+      "availability": 725.0
+    },
+    "scale": 1,
+    "frames": 46,
+    "previewTopPt": {
+      "start": 132.0,
+      "hidden": 132.0,
+      "inspect": 132.0,
+      "bare": 80.0,
+      "custom": 172.0,
+      "done": 132.0
+    }
+  },
+  "x11/1.25": {
+    "focus": {
+      "first": "Pin Note",
+      "last": "Archive Copy",
+      "draft-choice": "Mark Draft",
+      "sidebar": "Toggle Sidebar",
+      "hidden": "Title",
+      "inspect": "Glass strength",
+      "close": "Title",
+      "escape": "Title",
+      "custom-choice": "Customize Toolbar\u2026",
+      "cut-choice": "Cut",
+      "undo-choice": "Undo",
+      "paste": "Location",
+      "reapply": "Location"
+    },
+    "changedAreaPt2": {
+      "archive": 65.92,
+      "append": 51.2,
+      "snapshot": 970.24,
+      "customize": 650.24,
+      "cut": 716.8,
+      "paste": 250.24,
+      "availability": 732.16
+    },
+    "scale": 1.25,
+    "frames": 46,
+    "previewTopPt": {
+      "start": 132.0,
+      "hidden": 132.0,
+      "inspect": 132.0,
+      "bare": 80.0,
+      "custom": 171.2,
+      "done": 132.0
+    }
+  },
+  "x11/1.5": {
+    "focus": {
+      "first": "Pin Note",
+      "last": "Archive Copy",
+      "draft-choice": "Mark Draft",
+      "sidebar": "Toggle Sidebar",
+      "hidden": "Title",
+      "inspect": "Glass strength",
+      "close": "Title",
+      "escape": "Title",
+      "custom-choice": "Customize Toolbar\u2026",
+      "cut-choice": "Cut",
+      "undo-choice": "Undo",
+      "paste": "Location",
+      "reapply": "Location"
+    },
+    "changedAreaPt2": {
+      "archive": 64.44,
+      "append": 51.11,
+      "snapshot": 909.33,
+      "customize": 659.56,
+      "cut": 671.56,
+      "paste": 240.89,
+      "availability": 655.11
+    },
+    "scale": 1.5,
+    "frames": 46,
+    "previewTopPt": {
+      "start": 132.0,
+      "hidden": 132.0,
+      "inspect": 132.0,
+      "bare": 80.0,
+      "custom": 172.0,
+      "done": 132.0
+    }
+  },
+  "x11/2": {
+    "focus": {
+      "first": "Pin Note",
+      "last": "Archive Copy",
+      "draft-choice": "Mark Draft",
+      "sidebar": "Toggle Sidebar",
+      "hidden": "Title",
+      "inspect": "Glass strength",
+      "close": "Title",
+      "escape": "Title",
+      "custom-choice": "Customize Toolbar\u2026",
+      "cut-choice": "Cut",
+      "undo-choice": "Undo",
+      "paste": "Location",
+      "reapply": "Location"
+    },
+    "changedAreaPt2": {
+      "archive": 52.5,
+      "append": 41.0,
+      "snapshot": 796.5,
+      "customize": 615.25,
+      "cut": 604.0,
+      "paste": 201.25,
+      "availability": 550.25
+    },
+    "scale": 2,
+    "frames": 46,
+    "previewTopPt": {
+      "start": 132.0,
+      "hidden": 132.0,
+      "inspect": 132.0,
+      "bare": 80.0,
+      "custom": 172.0,
+      "done": 132.0
+    }
+  },
+  "wayland/light/1": {
+    "focus": {
+      "first": "Pin Note",
+      "last": "Archive Copy",
+      "draft-choice": "Mark Draft",
+      "sidebar": "Toggle Sidebar",
+      "hidden": "Title",
+      "inspect": "Glass strength",
+      "close": "Title",
+      "escape": "Title",
+      "custom-choice": "Customize Toolbar\u2026",
+      "cut-choice": "Cut",
+      "undo-choice": "Undo",
+      "paste": "Location",
+      "reapply": "Location"
+    },
+    "changedAreaPt2": {
+      "archive": 72.0,
+      "append": 57.0,
+      "snapshot": 1042.0,
+      "customize": 710.0,
+      "cut": 760.0,
+      "paste": 251.0,
+      "availability": 725.0
+    },
+    "scale": 1,
+    "frames": 46,
+    "previewTopPt": {
+      "start": 132.0,
+      "hidden": 132.0,
+      "inspect": 132.0,
+      "bare": 80.0,
+      "custom": 172.0,
+      "done": 132.0
+    }
+  },
+  "wayland/light/2": {
+    "focus": {
+      "first": "Pin Note",
+      "last": "Archive Copy",
+      "draft-choice": "Mark Draft",
+      "sidebar": "Toggle Sidebar",
+      "hidden": "Title",
+      "inspect": "Glass strength",
+      "close": "Title",
+      "escape": "Title",
+      "custom-choice": "Customize Toolbar\u2026",
+      "cut-choice": "Cut",
+      "undo-choice": "Undo",
+      "paste": "Location",
+      "reapply": "Location"
+    },
+    "changedAreaPt2": {
+      "archive": 52.5,
+      "append": 41.0,
+      "snapshot": 796.5,
+      "customize": 615.25,
+      "cut": 604.0,
+      "paste": 201.25,
+      "availability": 550.25
+    },
+    "scale": 2,
+    "frames": 46,
+    "previewTopPt": {
+      "start": 132.0,
+      "hidden": 132.0,
+      "inspect": 132.0,
+      "bare": 80.0,
+      "custom": 172.0,
+      "done": 132.0
+    }
+  },
+  "wayland/dark/1": {
+    "focus": {
+      "first": "Pin Note",
+      "last": "Archive Copy",
+      "draft-choice": "Mark Draft",
+      "sidebar": "Toggle Sidebar",
+      "hidden": "Title",
+      "inspect": "Glass strength",
+      "close": "Title",
+      "escape": "Title",
+      "custom-choice": "Customize Toolbar\u2026",
+      "cut-choice": "Cut",
+      "undo-choice": "Undo",
+      "paste": "Location",
+      "reapply": "Location"
+    },
+    "changedAreaPt2": {
+      "archive": 72.0,
+      "append": 57.0,
+      "snapshot": 1049.0,
+      "customize": 2104.0,
+      "cut": 760.0,
+      "paste": 251.0,
+      "availability": 740.0
+    },
+    "scale": 1,
+    "frames": 46,
+    "previewTopPt": {
+      "start": 132.0,
+      "hidden": 132.0,
+      "inspect": 132.0,
+      "bare": 80.0,
+      "custom": 172.0,
+      "done": 132.0
+    }
+  },
+  "wayland/dark/2": {
+    "focus": {
+      "first": "Pin Note",
+      "last": "Archive Copy",
+      "draft-choice": "Mark Draft",
+      "sidebar": "Toggle Sidebar",
+      "hidden": "Title",
+      "inspect": "Glass strength",
+      "close": "Title",
+      "escape": "Title",
+      "custom-choice": "Customize Toolbar\u2026",
+      "cut-choice": "Cut",
+      "undo-choice": "Undo",
+      "paste": "Location",
+      "reapply": "Location"
+    },
+    "changedAreaPt2": {
+      "archive": 52.5,
+      "append": 41.0,
+      "snapshot": 802.0,
+      "customize": 2098.0,
+      "cut": 604.0,
+      "paste": 201.25,
+      "availability": 560.5
+    },
+    "scale": 2,
+    "frames": 46,
+    "previewTopPt": {
+      "start": 132.0,
+      "hidden": 132.0,
+      "inspect": 132.0,
+      "bare": 80.0,
+      "custom": 172.0,
+      "done": 132.0
+    }
+  }
+}

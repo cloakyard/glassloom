@@ -1,5 +1,6 @@
 ---
 import mac from "../../../evidence/interaction/slider/stepped/results.json";
+import presentation from "../../../evidence/interaction/slider/presentation/summary.json";
 import linux from "../../../evidence/interaction/slider/dispatch/summary.json";
 
 const strips = import.meta.glob("../../../evidence/interaction/slider/stepped/*.png", {
@@ -8,6 +9,8 @@ const strips = import.meta.glob("../../../evidence/interaction/slider/stepped/*.
 const modes = [["swiftui", "SwiftUI"], ["layer", "Direct tracking"], ["smooth", "Smooth tracking"]] as const;
 const { layer, smooth } = mac.summary;
 const painted = linux.totals["painted/x11"];
+const { painted: repeat, presented } = presentation.totals;
+const delayed = presentation.runs["painted/light/wayland"].drags.find(d => d.shown_vs_first_capture === "after")!;
 ---
 
 <section id="stepped-slider" tabindex="-1" class="measurement-study">
@@ -26,16 +29,22 @@ const painted = linux.totals["painted/x11"];
       <span class="study-links"><a href="/source/slider-stepped.txt">Mac frames and edits</a><a href="/guide/#add-a-glass-slider">Enable smooth tracking</a></span>
     </figcaption>
   </figure>)}
-  <p>On Linux we marked each paint so a captured thumb could be traced to its value. When the capture started just after GPUI painted the target, X11 still showed an earlier step in {painted.misses_by_sample[0]} of {painted.drags} drags. Wayland showed the target in all {linux.totals["painted/wayland"].drags}. These captures used software Vulkan.</p>
-  <div class="study-links"><a href="/source/slider-dispatch.txt">Linux frame timings</a></div>
+  <p>On Linux we marked each paint so a captured thumb could be traced to its value. When the capture started just after GPUI painted the target, X11 still showed an earlier step in {painted.misses_by_sample[0]} of {painted.drags} drags. Wayland showed the target in all {linux.totals["painted/wayland"].drags} on that run. Both used software Vulkan.</p>
+  <p>We repeated the Wayland test with presentation timestamps. After CPU paint, {repeat.drags - repeat.misses_by_sample[0]} of {repeat.drags} first captures showed the target. The remaining capture ended {(delayed.shown_ms - delayed.shots[0].interval_ms[1]).toFixed(2)} ms before the compositor presented it. Waiting for feedback gave {presented.drags - presented.misses_by_sample[0]} of {presented.drags} correct first captures by taking screenshots later. This test used a virtual display.</p>
+  <div class="study-links"><a href="/source/slider-dispatch.txt">Linux frame timings</a><a href="/source/slider-presentation.txt">Wayland presentation times</a></div>
 </section>
 
 <style>
+  figure { container-type: inline-size; }
   .strips {
     display: grid;
+    align-items: end;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--air-space-8);
     font-size: var(--air-text-body);
   }
-  .strips span { display: block; margin-block-end: var(--air-space-8); }
+  @container (max-width: 16rem) {
+    .strips { grid-template-columns: 1fr; }
+  }
+  .strips span { display: block; overflow-wrap: anywhere; margin-block-end: var(--air-space-8); }
 </style>

@@ -1,0 +1,161 @@
+{
+  "chromium": {
+    "version": "160.0.8195.19",
+    "surface": "WebGPU",
+    "scale": 2,
+    "light": {
+      "gradients": {
+        "opaque": 1.362,
+        "translucent": 3.313,
+        "swatches": 6.667,
+        "restored": true
+      },
+      "images": {
+        "max_edge_error_pt": 0.5,
+        "crop_samples": {
+          "center": 152,
+          "start": 153,
+          "end": 159,
+          "overflow": 152,
+          "glass": 152,
+          "restored": 152
+        },
+        "max_swatch_channel_error": 0.73,
+        "restored_max": 0,
+        "worst_tile_mae": 0.795,
+        "glass_face_mae": 5.873,
+        "glass_rim_mae": 5.617
+      }
+    },
+    "dark": {
+      "gradients": {
+        "opaque": 1.335,
+        "translucent": 1.643,
+        "swatches": 1.667,
+        "restored": true
+      },
+      "images": {
+        "max_edge_error_pt": 0.5,
+        "crop_samples": {
+          "center": 152,
+          "start": 153,
+          "end": 159,
+          "overflow": 152,
+          "glass": 152,
+          "restored": 152
+        },
+        "max_swatch_channel_error": 0.89,
+        "restored_max": 0,
+        "worst_tile_mae": 0.702,
+        "glass_face_mae": 6.312,
+        "glass_rim_mae": 5.646
+      }
+    }
+  },
+  "firefox": {
+    "version": "162.0",
+    "surface": "opaque",
+    "scale": 2,
+    "light": {
+      "gradients": {
+        "opaque": 1.362,
+        "translucent": 3.308,
+        "swatches": 6.667,
+        "restored": true
+      },
+      "images": {
+        "max_edge_error_pt": 0.5,
+        "crop_samples": {
+          "center": 152,
+          "start": 153,
+          "end": 159,
+          "overflow": 152,
+          "glass": 152,
+          "restored": 152
+        },
+        "max_swatch_channel_error": 0.54,
+        "restored_max": 0,
+        "worst_tile_mae": 0.888,
+        "glass_face_mae": 85.356,
+        "glass_rim_mae": 36.669
+      }
+    },
+    "dark": {
+      "gradients": {
+        "opaque": 1.335,
+        "translucent": 2.092,
+        "swatches": 2,
+        "restored": true
+      },
+      "images": {
+        "max_edge_error_pt": 0.5,
+        "crop_samples": {
+          "center": 152,
+          "start": 153,
+          "end": 159,
+          "overflow": 152,
+          "glass": 152,
+          "restored": 152
+        },
+        "max_swatch_channel_error": 1.14,
+        "restored_max": 0,
+        "worst_tile_mae": 0.815,
+        "glass_face_mae": 74.017,
+        "glass_rim_mae": 45.413
+      }
+    }
+  },
+  "webkit": {
+    "version": "27.2",
+    "surface": "opaque",
+    "scale": 2,
+    "light": {
+      "gradients": {
+        "opaque": 1.362,
+        "translucent": 3.314,
+        "swatches": 6.667,
+        "restored": true
+      },
+      "images": {
+        "max_edge_error_pt": 0.5,
+        "crop_samples": {
+          "center": 152,
+          "start": 153,
+          "end": 159,
+          "overflow": 152,
+          "glass": 152,
+          "restored": 152
+        },
+        "max_swatch_channel_error": 0.73,
+        "restored_max": 0,
+        "worst_tile_mae": 0.824,
+        "glass_face_mae": 85.356,
+        "glass_rim_mae": 36.109
+      }
+    },
+    "dark": {
+      "gradients": {
+        "opaque": 1.335,
+        "translucent": 1.643,
+        "swatches": 2,
+        "restored": true
+      },
+      "images": {
+        "max_edge_error_pt": 0.5,
+        "crop_samples": {
+          "center": 152,
+          "start": 153,
+          "end": 159,
+          "overflow": 152,
+          "glass": 152,
+          "restored": 152
+        },
+        "max_swatch_channel_error": 0.89,
+        "restored_max": 0,
+        "worst_tile_mae": 0.703,
+        "glass_face_mae": 74.017,
+        "glass_rim_mae": 45.16
+      }
+    }
+  }
+}

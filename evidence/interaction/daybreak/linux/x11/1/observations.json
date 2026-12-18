@@ -1,0 +1,3782 @@
+[
+  {
+    "state": "dawn",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "rising",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "noon",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "falling",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "dusk",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "center",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "reverse",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "midway",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "returned",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "playing",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "paused",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "held",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "resume",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "settled",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "reset",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "reduce",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "jump",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "manual",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "coast",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "loading",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "cancelled",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "broken",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "retry",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "pending",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "replaced",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "late",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "press",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "partial",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "armed",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "retreat",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "aborted",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "again",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "ready",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "pulled",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "clear",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "frost",
+    "window": "8388609",
+    "title": "Daybreak",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Dawn",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Noon",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Dusk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Back",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Play",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Pause",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Step",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Reduce",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Coast",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Peaks",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Slow",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Missing",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Refresh",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Frost",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  }
+]

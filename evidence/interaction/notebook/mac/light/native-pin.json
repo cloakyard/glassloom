@@ -1,0 +1,148 @@
+{
+  "Edit" : [
+    {
+      "enabled" : true,
+      "flags" : 1048576,
+      "key" : "z",
+      "title" : "Undo"
+    },
+    {
+      "enabled" : false,
+      "flags" : 1179648,
+      "key" : "z",
+      "title" : "Redo"
+    },
+    {
+      "enabled" : false,
+      "flags" : 1048576,
+      "key" : "x",
+      "title" : "Cut"
+    },
+    {
+      "enabled" : false,
+      "flags" : 1048576,
+      "key" : "c",
+      "title" : "Copy"
+    },
+    {
+      "enabled" : true,
+      "flags" : 1048576,
+      "key" : "v",
+      "title" : "Paste"
+    },
+    {
+      "enabled" : true,
+      "flags" : 1048576,
+      "key" : "a",
+      "title" : "Select All"
+    },
+    {
+      "enabled" : true,
+      "flags" : 1048576,
+      "key" : "",
+      "title" : "AutoFill"
+    },
+    {
+      "enabled" : true,
+      "flags" : 8388608,
+      "key" : "d",
+      "title" : "Start Dictation…"
+    },
+    {
+      "enabled" : true,
+      "flags" : 8388608,
+      "key" : "d",
+      "title" : "Start Dictation…"
+    },
+    {
+      "enabled" : true,
+      "flags" : 8388608,
+      "key" : "d",
+      "title" : "Start Dictation…"
+    },
+    {
+      "enabled" : true,
+      "flags" : 1048576,
+      "key" : " ",
+      "title" : "Emoji & Symbols"
+    },
+    {
+      "enabled" : true,
+      "flags" : 1310720,
+      "key" : " ",
+      "title" : "Emoji & Symbols"
+    },
+    {
+      "enabled" : true,
+      "flags" : 8388608,
+      "key" : "e",
+      "title" : "Emoji & Symbols"
+    },
+    {
+      "enabled" : true,
+      "flags" : 1310720,
+      "key" : " ",
+      "title" : "Emoji & Symbols"
+    },
+    {
+      "enabled" : true,
+      "flags" : 8388608,
+      "key" : "e",
+      "title" : "Emoji & Symbols"
+    }
+  ],
+  "File" : [
+    {
+      "enabled" : true,
+      "flags" : 1048576,
+      "key" : "",
+      "title" : "Mark Draft"
+    },
+    {
+      "enabled" : true,
+      "flags" : 1048576,
+      "key" : "p",
+      "title" : "Save Snapshot"
+    }
+  ],
+  "Notebook" : [
+    {
+      "enabled" : true,
+      "flags" : 1179648,
+      "key" : "p",
+      "title" : "Pin Note"
+    },
+    {
+      "enabled" : false,
+      "flags" : 1179648,
+      "key" : "k",
+      "title" : "Archive Copy"
+    }
+  ],
+  "View" : [
+    {
+      "enabled" : true,
+      "flags" : 1310720,
+      "key" : "s",
+      "title" : "Toggle Sidebar"
+    },
+    {
+      "enabled" : true,
+      "flags" : 1310720,
+      "key" : "i",
+      "title" : "Toggle Inspector"
+    },
+    {
+      "enabled" : true,
+      "flags" : 1572864,
+      "key" : "t",
+      "title" : "Toggle Toolbar"
+    },
+    {
+      "enabled" : true,
+      "flags" : 1048576,
+      "key" : "",
+      "title" : "Customize Toolbar…"
+    }
+  ]
+}

@@ -40,11 +40,12 @@ def read(path, scale, metal=False, height=352):
         return np.asarray(rgb.crop((0, y, 248*scale, y+height*scale)), dtype=np.int16)
 
 
-def measure(image, scale, name, selected, theme, *, count_badge_digits=False):
+def measure(image, scale, name, selected, theme, *, count_badge_digits=False, palette=None):
     rows, branches = layout(name)
     bg = image[316*scale, 170*scale]
     dark = theme == "dark"
-    assert abs(bg - ([69, 69, 70] if dark else [223, 223, 224])).max() <= 3, (name, bg)
+    expected_bg = palette["background"] if palette else ([69, 69, 70] if dark else [223, 223, 224])
+    assert abs(bg - expected_bg).max() <= 3, (name, bg, expected_bg)
     # The quiet vertical strip is clear of all labels and badges.
     strip = image[:, 170*scale]
     # The Mac title bar leaves a one-device-pixel rule at the content boundary.
@@ -55,7 +56,10 @@ def measure(image, scale, name, selected, theme, *, count_badge_digits=False):
         color = strip[(top+16)*scale]
         edge = np.flatnonzero(abs(image[(top+16)*scale]-bg).max(axis=1) > 12)
         assert edge[0] == 10*scale and edge[-1]+1 == 238*scale, (name, edge[0], edge[-1])
-        if name == "initial":
+        if palette:
+            expected = palette["inactive" if name == "initial" else "active"]
+            assert abs(color - expected).max() <= 3, (name, color, expected)
+        elif name == "initial":
             assert np.ptp(color) < 4
         else:
             assert color[2] > 220 and color[0] < 30, (name, color)
@@ -122,7 +126,7 @@ def access(folder):
     return dict(actions=2, expanded_flag=next(r["expanded"] for r in report["ax-open"] if r["name"] == "Design"))
 
 
-def inspect(folder, scale, theme, native=False, metal=False):
+def inspect(folder, scale, theme, native=False, metal=False, *, palette=None):
     linux = not (native or metal)
     names = STEPS + (EXTRA if linux else [])
     selections = SELECTIONS + ([7, 8] if linux else [])
@@ -136,7 +140,7 @@ def inspect(folder, scale, theme, native=False, metal=False):
     assert log == expected, (folder, log)
     for name, selected in zip(names, selections):
         image = read(folder/(name+".png"), scale, metal)
-        results[name] = measure(image, scale, name, selected, theme)
+        results[name] = measure(image, scale, name, selected, theme, palette=palette)
     return dict(states=results, **({"access": access(folder)} if linux else {}))
 
 

@@ -1,0 +1,163 @@
+---
+import Frame from "../../layouts/Frame.astro";
+import "../../../../ports/web/layout.css";
+---
+<Frame title="Tint studio" description="Edit a color over black and white, try it under glass and move a popover around the canvas.">
+  <header class="air-page-intro">
+    <h1>Tint studio</h1>
+    <p class="air-page-lede">Choose Tint to mix a color. Lower the opacity to see it over white and black. Done saves the change here. Escape brings the previous color back.</p>
+  </header>
+  <noscript>Enable JavaScript to edit a tint. <a href="/showcase/studies/#palette">See the recorded samples.</a></noscript>
+  <div id="palette" hidden>
+    <section class="studio" aria-label="Tint studio">
+      <div class="board">
+        <canvas aria-hidden="true"></canvas><canvas aria-hidden="true" hidden></canvas>
+        <div id="lens" hidden></div>
+        <button id="details">Details</button>
+        <button id="edit">Tint</button>
+        <button id="reset">Reset</button>
+        <div id="totals" role="status"></div>
+      </div>
+      <dialog aria-label="Tint details">
+        <div class="info">
+          <div class="gl-row"><strong>Tint details</strong><span class="gl-spacer"></span><button id="done" autofocus>Done</button></div>
+          <div class="chip"></div>
+          <label class="gl-row">Anchor
+            <select id="anchor">
+              <option value="below">Below</option>
+              <option value="moved">Move right</option>
+              <option value="above">Above</option>
+              <option value="right">Trailing</option>
+              <option value="left">Leading</option>
+              <option value="flip">Flip at bottom</option>
+              <option value="corner">Near corner</option>
+            </select>
+          </label>
+          <label class="gl-row">Glass strength <input id="strength" type="range" step="5" value="50" /></label>
+        </div>
+      </dialog>
+      <div class="options gl-column">
+        <h2>Preview</h2>
+        <p class="gl-row"><span class="chip"></span><output id="color" aria-label="Hex color with opacity"></output></p>
+        <label><input id="alpha" type="checkbox" checked /> Allow opacity</label>
+        <label><input id="glass" type="checkbox" /> Show glass lens</label>
+        <span class="gl-divider"></span>
+        <p>Open Details to move the panel or adjust the strength of the lens.</p>
+        <small id="mode"></small>
+      </div>
+    </section>
+    <div class="air-page-actions">
+      <a href="/showcase/studies/#palette">Compare desktop captures</a>
+      <a href="/showcase/drawing/">Try gradients under glass</a>
+      <a href="/source/web-palette.txt">Browser measurements</a>
+      <a href="/source/web-guide.txt">Web integration guide</a>
+    </div>
+  </div>
+</Frame>
+<script>
+  import {mountColorPicker, mountPopover} from "../../../../ports/web/popover.mjs";
+  import {mountSurface, shapeLayer} from "../../../../ports/web/surface.mjs";
+  import shader from "../../../../shaders/glass.wgsl?raw";
+  const root = document.querySelector<HTMLElement>("#palette")!;
+  const get = (selector: string) => root.querySelector<HTMLElement>(selector)!;
+  const field = (selector: string) => root.querySelector<HTMLInputElement>(selector)!;
+  const board = get(".board"), details = get("#details"), lens = get("#lens");
+  const [art, canvas] = board.querySelectorAll("canvas");
+  const glass = field("#glass"), strength = field("#strength"), alpha = field("#alpha");
+  const anchor = root.querySelector<HTMLSelectElement>("#anchor")!;
+  const start = [34, 126, 146, 255];
+  let current = "", saved = 0, resets = 0;
+  const surface = mountSurface({art, canvas, shader, opaque: () => !glass.checked,
+    layers: [shapeLayer(lens, () => ({strength: strength.valueAsNumber / 100, continuous: true}))],
+    paintBackdrop(el: HTMLCanvasElement, dark: boolean) {
+      const ctx = el.getContext("2d")!;
+      ctx.setTransform(el.width / board.clientWidth, 0, 0, el.height / board.clientHeight, el.width/2, el.height/2);
+      ctx.fillStyle = dark ? "#202124" : "#f2f3f5";
+      ctx.fillRect(-board.clientWidth/2, -board.clientHeight/2, board.clientWidth, board.clientHeight);
+      const width = Math.min(280, board.clientWidth-32);
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(-width/2, -70, width, 140, 16);
+      ctx.clip();
+      ctx.fillStyle = "white";
+      ctx.fillRect(-width/2, -70, width/2, 140);
+      ctx.fillStyle = "black";
+      ctx.fillRect(0, -70, width/2, 140);
+      ctx.fillStyle = current;
+      ctx.fillRect(-width/2, -70, width, 140);
+      ctx.restore();
+    },
+    onState({mode, available}: {mode: string, available: boolean}) {
+      get("#mode").textContent = glass.checked ? mode : "Lens off";
+      glass.disabled = !available && !glass.checked;
+      strength.disabled = !available;
+    },
+  });
+  function preview(bytes: number[]) {
+    current = "#" + bytes.map(n => n.toString(16).padStart(2, "0")).join("");
+    get("#color").textContent = current;
+    root.style.setProperty("--tint", current);
+    surface.invalidate();
+  }
+  function count() { get("#totals").textContent = "Saved " + saved + " · Reset " + resets; }
+  const picker = mountColorPicker({
+    opener: get("#edit"), label: "Tint", value: start, boundary: board, edge: "top",
+    supportsOpacity: () => alpha.checked, onChange: preview, onCommit() { saved++; count(); },
+  });
+  const panel = mountPopover({opener: details, dialog: get("dialog"), initial: get("#done"), boundary: board, fallbackFocus: get("#edit"),
+    edge: () => ({above: "top", left: "leading", right: "trailing"}[anchor.value] ?? "bottom")});
+  anchor.addEventListener("change", () => { board.dataset.anchor = anchor.value; });
+  get("#done").addEventListener("click", () => panel.dismiss());
+  glass.addEventListener("change", () => { lens.hidden = !glass.checked; surface.invalidate(); });
+  strength.addEventListener("input", () => surface.invalidate());
+  get("#reset").addEventListener("click", () => {
+    picker.setValue(start);
+    preview(start);
+    resets++;
+    count();
+    board.dataset.anchor = anchor.value = "below";
+    get("#edit").focus({preventScroll: true});
+  });
+  preview(start);
+  count();
+  root.hidden = false;
+</script>
+<style>
+  .air-page-intro { padding-block: clamp(16px, 3vw, 36px); }
+  #palette { color: var(--air-ink); padding-bottom: 64px; overflow-wrap: anywhere; }
+  .studio { display: grid; grid-template-columns: minmax(0, 760px) minmax(208px, 260px); gap: clamp(22px, 4vw, 48px); }
+  .board { position: relative; isolation: isolate; height: max(540px, 24rem); border-radius: 22px; overflow: hidden; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+  #lens { position: absolute; top: 50%; left: 50%; width: min(72%, 308px); height: 74px; transform: translate(-50%, -50%); border-radius: 37px; }
+  canvas[hidden] + #lens { background: var(--air-surface); border: 1px solid var(--air-line); }
+  button, select { font: inherit; font-size: .95rem; color: inherit; cursor: pointer; background: var(--air-surface); border: 1px solid var(--air-line-control); border-radius: 18px; }
+  button:hover { background: var(--air-surface-hover); }
+  .board button { position: absolute; width: min(40%, max(88px, 5.5rem)); min-height: max(36px, 2.25rem); transform: translate(-50%,-50%); }
+  #details { top: 90px; left: 50%; }
+  [data-anchor="moved"] #details { left: min(76%, 50% + 90px); }
+  [data-anchor="corner"] #details { left: max(52px, 3rem); }
+  [data-anchor="flip"] #details, [data-anchor="above"] #details { top: calc(100% - 90px); }
+  [data-anchor="right"] #details { top: 50%; left: min(25%, 160px); }
+  [data-anchor="left"] #details { top: 50%; left: max(75%, 100% - 160px); }
+  #edit, #reset { top: calc(100% - 90px); }
+  #edit { left: min(24%, 100px); background: var(--air-action); color: var(--air-on-action); }
+  #reset { left: max(76%, 100% - 100px); }
+  #totals { position: absolute; bottom: 16px; width: 100%; text-align: center; font-size: .875rem; }
+  dialog { width: max(264px,16.5rem); min-height: min(216px, 40vh); --gl-panel: var(--air-surface); --gl-ink: var(--air-ink); font-size: .875rem; }
+  .info { display: grid; gap: 8px; }
+  .info label { justify-content: space-between; }
+  .info input, .info select { width: 52%; min-width: 0; height: 27px; }
+  #done { padding: 3px 12px; }
+  .chip { background: var(--tint); border-radius: 9px; }
+  .info .chip { height: 70px; margin-inline: 13px; }
+  .options.gl-column { align-items: stretch; gap: 16px; }
+  .options .chip { width: 40px; height: 40px; border: 1px solid var(--air-line); }
+  .options output { font-family: var(--air-font-mono); }
+  .options h2 { font-size: 1.3rem; font-weight: 550; margin: 0; }
+  .options p, small { color: var(--air-ink-secondary); margin: 0; line-height: 1.6; }
+  input { accent-color: var(--air-accent); }
+  @media (max-width: 58rem) { .studio { grid-template-columns: minmax(0, 760px); } }
+  @media (max-width: 36rem) {
+    [data-anchor="flip"] #details, [data-anchor="above"] #details { top: calc(100% - 170px); }
+  }
+</style>

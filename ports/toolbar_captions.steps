@@ -1,0 +1,17 @@
+start
+all:space
+tools:down
+pin:right
+share:down
+english:f1
+german:f1
+back:left
+again:right
+last:down
+invoke:enter
+reopen:space
+previous:right
+next:down
+second:enter
+cancel-menu:space
+dismiss:escape

@@ -1,0 +1,43 @@
+[
+  {
+    "step": "all",
+    "controls": [
+      {
+        "label": "More",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "More",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Previous / Next",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Pin / Copy / Share",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "Add",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  }
+]

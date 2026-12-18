@@ -1,0 +1,266 @@
+import {readGeometry} from "./adaptive.mjs";
+import {openGlassRenderer} from "./glass.mjs";
+import {materialPaint} from "./material.mjs";
+
+// Resolve the fallback's radius on each draw, after media queries and
+// layout have run. The current shader takes one circular radius per lens.
+export function shapeLayer(target, finish = () => ({})) {
+  return {target, material(box, scale) {
+    const css = getComputedStyle(target);
+    const value = css.borderTopLeftRadius;
+    if (![css.borderTopRightRadius, css.borderBottomLeftRadius, css.borderBottomRightRadius].every(r => r === value)
+        || !/^[\d.]+px$/.test(value)) {
+      throw new RangeError("A glass layer needs one uniform CSS length for all four corners");
+    }
+    const radius = Math.min(parseFloat(value), box.width / 2, box.height / 2);
+    return {...finish(box, scale), radius};
+  }};
+}
+
+// GlassSurface.default_shape resolves from the *current* short axis. A large
+// CSS length (unlike 50%) clamps to the same capsule for solid controls.
+export function defaultGlassLayer(target, finish = () => ({})) {
+  const original = target.style.borderRadius;
+  return {target,
+    present() { target.style.borderRadius = "99999px"; },
+    destroy() { target.style.borderRadius = original; },
+    material(box, scale) {
+      return {...finish(box, scale), radius: Math.min(box.width, box.height) / 2, continuous: true};
+    },
+  };
+}
+
+// Mix standard materials and refracting lenses in the same ordered stack.
+// Read the active profile on every draw so theme edits stay independent.
+export function materialLayer(target, thickness, profile = () => ({})) {
+  const present = materialPaint(target, thickness);
+  const layer = shapeLayer(target);
+  return {target, present, material(box, scale, dark) {
+    return {...layer.material(box, scale), standard: {...profile(dark), thickness}};
+  }};
+}
+
+// Draw a fade into the app's 2D backdrop before refraction. Hard edges
+// instead share the ordered shader pass with the controls above them.
+export function scrollEdgeLayer(target, viewport, {edge, axis = "vertical", profile = () => ({})}) {
+  if (!["start", "end"].includes(edge) || !["vertical", "horizontal"].includes(axis)) {
+    throw new RangeError("Invalid scroll edge or axis");
+  }
+  const horizontal = axis === "horizontal";
+  let hard = false, strength;
+  const layer = shapeLayer(target, () => ({strength, bend: 0}));
+  return {...layer, enabled: () => hard, backdrop(art, {dark, live, reduced}) {
+    const settings = profile();
+    const {style = "soft", opaque = false} = settings;
+    strength = Math.max(0, Math.min(1, settings.strength ?? .5));
+    hard = false;
+    if (style === "hidden" || (reduced && !opaque)) return;
+    const limit = horizontal ? viewport.scrollWidth - viewport.clientWidth : viewport.scrollHeight - viewport.clientHeight;
+    const pos = Math.min(limit, horizontal ? Math.abs(viewport.scrollLeft) : Math.max(0, viewport.scrollTop));
+    const depth = edge === "start" ? pos : limit - pos;
+    if (depth <= 0) return;
+    if (live && style === "hard" && !opaque) { hard = true; return; }
+    const source = readGeometry(art);
+    const {x, y, width, height} = readGeometry(target).relativeTo(source);
+    if (!width || !height) return;
+    const ctx = art.getContext("2d");
+    ctx.save();
+    ctx.setTransform(art.width / source.frame.width, 0, 0, art.height / source.frame.height, 0, 0);
+    const base = dark ? "#1e1e1e" : "#ffffff";
+    if (opaque) ctx.fillStyle = base;
+    else if (style === "hard") ctx.fillStyle = dark ? "#2c2c2c" : "#eaeaea";
+    else {
+      const reverse = (edge === "end") !== (horizontal && viewport.matches(":dir(rtl)"));
+      const dx = horizontal ? width : 0, dy = horizontal ? 0 : height;
+      const fade = reverse ? ctx.createLinearGradient(x + dx, y + dy, x, y)
+        : ctx.createLinearGradient(x, y, x + dx, y + dy);
+      fade.addColorStop(0, base);
+      fade.addColorStop(1, base + "00");
+      ctx.globalAlpha = Math.min(1, depth / (horizontal ? width : height)) * (.64 + .36 * strength);
+      ctx.fillStyle = fade;
+    }
+    ctx.fillRect(x, y, width, height);
+    ctx.restore();
+  }};
+}
+
+// Keep device identifiers, paths and raw browser errors out of the UI.
+const explanations = {
+  "insecure-context": "This page is not a secure context. Open it over HTTPS to use WebGPU.",
+  "missing-api": "This page is secure, but the browser did not expose WebGPU.",
+  "adapter-request": "The browser rejected the WebGPU adapter request.",
+  "no-adapter": "WebGPU is present, but the browser offered no compatible graphics adapter.",
+  "webgl-context": "WebGL 2 is also unavailable.",
+  "webgl-source": "The WebGL 2 translation does not match the requested glass shader.",
+  "webgl-pipeline": "The browser could not load or compile the WebGL 2 glass shader.",
+  "webgl-draw": "Drawing the WebGL 2 surface failed.",
+  "webgl-lost": "The WebGL 2 context was lost. Waiting for the browser to restore it.",
+  canvas: "The browser could not create a WebGPU canvas.",
+  "shader-load": "The glass shader could not be loaded or verified.",
+  "device-request": "The graphics adapter could not start a WebGPU device.",
+  pipeline: "WebGPU started, but the glass rendering pipeline could not be created.",
+  "device-lost": "The WebGPU device was lost again after recovery.",
+  "gpu-error": "The graphics device reported a WebGPU error.",
+  draw: "WebGPU started, but drawing the glass surface failed.",
+};
+
+// Both canvases share a CSS box. Anchors supply geometry in back-to-front order.
+// The host owns the art and controls. Invalidate on content or position changes.
+export function mountSurface({art, canvas, target, shader, paintBackdrop, material,
+  layers = [{target, material}], scrollSource, profiles, active, appearance, pixelRatio,
+  opaque = () => false, webgl = true, diagnostic, onState = () => {}}) {
+  const reduced = matchMedia("(prefers-reduced-transparency: reduce), (forced-colors: active)");
+  const contrast = matchMedia("(prefers-contrast: more)");
+  const dark = matchMedia("(prefers-color-scheme: dark)");
+  const isDark = () => appearance ? appearance() === "dark" : dark.matches;
+  if (pixelRatio !== undefined && (!Number.isFinite(pixelRatio) || pixelRatio <= 0)) {
+    throw new RangeError("Expected a positive pixel ratio");
+  }
+  let renderer = null;
+  let webgpuReason = null, webgpuBound = false;
+  let pending = false, failure = null, compatibility = false, frame = 0, paused = false;
+
+  function present(live, dark = isDark()) {
+    canvas.hidden = !live;
+    for (const anchor of layers) {
+      anchor.present?.({live, dark, contrast: contrast.matches});
+    }
+  }
+
+  // Allow one replacement per page. A failing adapter must never start a retry loop.
+  let attemptedRecovery = false;
+  function fallback(error, reason = webgpuReason ? "webgl-draw" : "draw") {
+    if (error) console.warn("Glassloom switched to an opaque surface", reason, error);
+    const recover = reason === "device-lost" && renderer !== null && !attemptedRecovery;
+    if (recover) attemptedRecovery = true;
+    renderer?.destroy();
+    renderer = null;
+    present(false);
+    failure = recover ? null : reason;
+    schedule();
+  }
+  async function prepare() {
+    pending = true;
+    try {
+      // A canvas cannot switch context types. Only try WebGL before a
+      // WebGPU context has been acquired, and reuse that choice on resume.
+      let next;
+      if (!webgpuReason) {
+        next = await openGlassRenderer(canvas, shader, fallback);
+        if (next.renderer) webgpuBound = true;
+        if (webgl && !webgpuBound && (next.reason === "missing-api" || next.reason === "no-adapter")) {
+          webgpuReason = next.reason;
+        }
+      }
+      if (webgpuReason) {
+        const {openWebGLRenderer} = await import("./webgl.mjs");
+        if (paused || reduced.matches || opaque()) return;
+        next = await openWebGLRenderer(canvas, shader);
+      }
+      if (paused || failure === "webgl-lost") next.renderer?.destroy();
+      else if (!next.renderer) fallback(next.error, next.reason);
+      else {
+        renderer = next.renderer;
+        compatibility = next.compatibility;
+      }
+    } catch (error) { fallback(error, webgpuReason ? "webgl-pipeline" : "gpu-error"); }
+    finally { pending = false; schedule(); }
+  }
+  function schedule() {
+    if (!frame && !paused) frame = requestAnimationFrame(paint);
+  }
+  function paint() {
+    frame = 0;
+    const backdrop = readGeometry(art);
+    const area = backdrop.frame;
+    if (!area.width || !area.height) return;
+    const scale = Math.min(pixelRatio ?? backdrop.scaleFactor, 3);
+    const w = Math.round(area.width * scale), h = Math.round(area.height * scale);
+    if (art.width !== w || art.height !== h) { art.width = w; art.height = h; }
+    const dark = isDark();
+    paintBackdrop(art, dark);
+    const solid = opaque() || reduced.matches;
+    if (!solid && !renderer && !failure && !pending) void prepare();
+    for (const layer of layers) {
+      layer.backdrop?.(art, {dark, live: !solid && !!renderer, reduced: reduced.matches});
+    }
+    if (!solid && renderer) {
+      try {
+        const stack = [];
+        const isActive = typeof active === "function" ? active() : active ?? true;
+        for (const anchor of layers) {
+          if (anchor.enabled && !anchor.enabled()) continue;
+          // Inactive fit choices stay measurable but must leave no glass behind.
+          if (anchor.target.closest("[data-gl-fit] > [inert]")) continue;
+          const anchorGeometry = readGeometry(anchor.target);
+          const box = anchorGeometry.frame;
+          if (!box.width || !box.height) continue;
+          const {x, y} = anchorGeometry.relativeTo(backdrop);
+          stack.push({profiles, active: isActive, ...anchor.material(box, scale, dark), x, y,
+            width: box.width, height: box.height, scale, dark, contrast: contrast.matches});
+        }
+        renderer.draw(art, stack);
+      } catch (error) { fallback(error); }
+    }
+    present(!solid && !!renderer, dark);
+    const backend = webgpuReason ? "WebGL 2" : "WebGPU";
+    const mode = solid ? "Opaque" : failure ? "Opaque · WebGPU unavailable"
+      : renderer ? backend + " · Shared glass shader" : "Checking " + backend + "…";
+    const reason = solid ? null : failure;
+    const detail = reason ? (webgpuReason ? explanations[webgpuReason] + " " : "") + explanations[reason]
+      : !solid && renderer && webgpuReason ? "Using WebGL 2 because " +
+        (webgpuReason === "no-adapter" ? "WebGPU offered no adapter." : "WebGPU is unavailable.")
+      : !solid && renderer && compatibility ? "Using a WebGPU compatibility adapter." : "";
+    if (diagnostic && diagnostic.textContent !== detail) {
+      diagnostic.textContent = detail;
+      diagnostic.hidden = !detail;
+    }
+    onState({mode, available: !reduced.matches && !failure, reason, detail,
+      backend: !solid && renderer ? backend : null, webgpuReason});
+  }
+  const observer = new ResizeObserver(schedule);
+  observer.observe(art);
+  for (const anchor of layers) observer.observe(anchor.target);
+  const events = new AbortController();
+  const options = {signal: events.signal};
+  canvas.addEventListener("webglcontextlost", event => {
+    if (!webgpuReason) return;
+    event.preventDefault();
+    fallback(null, "webgl-lost");
+  }, options);
+  canvas.addEventListener("webglcontextrestored", () => {
+    if (failure !== "webgl-lost") return;
+    failure = null;
+    schedule();
+  }, options);
+  for (const pref of [dark, contrast, reduced]) pref.addEventListener("change", schedule, options);
+  const unsubscribe = profiles?.subscribe(schedule);
+  if (typeof active === "function") {
+    window.addEventListener("focus", schedule, options);
+    window.addEventListener("blur", schedule, options);
+  }
+  window.addEventListener("resize", schedule, options);
+  scrollSource?.addEventListener("scroll", schedule, {...options, passive: true});
+  function suspend() {
+    paused = true;
+    cancelAnimationFrame(frame);
+    frame = 0;
+    renderer?.destroy();
+    renderer = null;
+    present(false);
+  }
+  window.addEventListener("pagehide", suspend, options);
+  window.addEventListener("pageshow", () => { paused = false; schedule(); }, options);
+  present(false);
+  schedule();
+  return {
+    invalidate: schedule,
+    destroy() {
+      suspend();
+      observer.disconnect();
+      events.abort();
+      unsubscribe?.();
+      for (const layer of layers) layer.destroy?.();
+    },
+  };
+}

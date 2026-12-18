@@ -1,0 +1,799 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "start",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "title",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "padded",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "desktop",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "lineend",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "newline",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "typex",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "typexy",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "top",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "across",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "two",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "cut",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "uncut",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "route",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "weather",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "tides",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "wrap",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "back",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "first",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "last",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "hide",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "restore",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reorder",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "west",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "swapped",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "return",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "order",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "narrow",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "cover",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "mirror",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "mini",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "inline",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "stack",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "wide",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "beside",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "clear",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "frost",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "next",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "collapsed",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "roundtrip",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "compactweather",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "compacttides",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "compactwrap",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "expand",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "original",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "focus",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "end",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "tail",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "room",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "fit",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "undo",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "undoagain",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "finish",
+      "window": 197116,
+      "title": "Atlas",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        704,
+        512
+      ]
+    }
+  ]
+}

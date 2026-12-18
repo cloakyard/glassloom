@@ -1,0 +1,559 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "start",
+      "window": 197058,
+      "title": "Writing Desk",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        540,
+        340
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "again",
+      "window": 197058,
+      "title": "Writing Desk",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        540,
+        340
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "draft",
+      "window": 131614,
+      "title": "Draft 1",
+      "windows": 2,
+      "dpi": 96,
+      "size": [
+        480,
+        300
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "select",
+      "window": 131614,
+      "title": "Draft 1",
+      "windows": 2,
+      "dpi": 96,
+      "size": [
+        480,
+        300
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "cut",
+      "window": 131614,
+      "title": "Draft 1",
+      "windows": 2,
+      "dpi": 96,
+      "size": [
+        480,
+        300
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "second",
+      "window": 131616,
+      "title": "Draft 2",
+      "windows": 3,
+      "dpi": 96,
+      "size": [
+        480,
+        300
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "replace",
+      "window": 131616,
+      "title": "Draft 2",
+      "windows": 3,
+      "dpi": 96,
+      "size": [
+        480,
+        300
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "paste",
+      "window": 131616,
+      "title": "Draft 2",
+      "windows": 3,
+      "dpi": 96,
+      "size": [
+        480,
+        300
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "undo",
+      "window": 131616,
+      "title": "Draft 2",
+      "windows": 3,
+      "dpi": 96,
+      "size": [
+        480,
+        300
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "redo",
+      "window": 131616,
+      "title": "Draft 2",
+      "windows": 3,
+      "dpi": 96,
+      "size": [
+        480,
+        300
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "save",
+      "window": 131616,
+      "title": "Draft 2",
+      "windows": 3,
+      "dpi": 96,
+      "size": [
+        480,
+        300
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "first",
+      "window": 131614,
+      "title": "Draft 1",
+      "windows": 3,
+      "dpi": 96,
+      "size": [
+        480,
+        300
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "restore",
+      "window": 131614,
+      "title": "Draft 1",
+      "windows": 3,
+      "dpi": 96,
+      "size": [
+        480,
+        300
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reuse",
+      "window": 131614,
+      "title": "Draft 1",
+      "windows": 3,
+      "dpi": 96,
+      "size": [
+        480,
+        300
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "back",
+      "window": 131616,
+      "title": "Draft 2",
+      "windows": 3,
+      "dpi": 96,
+      "size": [
+        480,
+        300
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "close",
+      "window": 197058,
+      "title": "Writing Desk",
+      "windows": 2,
+      "dpi": 96,
+      "size": [
+        540,
+        340
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reopen",
+      "window": 197152,
+      "title": "Draft 2",
+      "windows": 3,
+      "dpi": 96,
+      "size": [
+        480,
+        300
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "clean",
+      "window": 197152,
+      "title": "Draft 2",
+      "windows": 3,
+      "dpi": 96,
+      "size": [
+        480,
+        300
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "closed",
+      "window": 197058,
+      "title": "Writing Desk",
+      "windows": 2,
+      "dpi": 96,
+      "size": [
+        540,
+        340
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "remaining",
+      "window": 131614,
+      "title": "Draft 1",
+      "windows": 2,
+      "dpi": 96,
+      "size": [
+        480,
+        300
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "home",
+      "window": 197058,
+      "title": "Writing Desk",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        540,
+        340
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "panel",
+      "window": 197150,
+      "title": "Desk Tools",
+      "windows": 2,
+      "dpi": 96,
+      "size": [
+        360,
+        222
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "raised",
+      "window": 197150,
+      "title": "Desk Tools",
+      "windows": 2,
+      "dpi": 96,
+      "size": [
+        360,
+        222
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "maximum",
+      "window": 197150,
+      "title": "Desk Tools",
+      "windows": 2,
+      "dpi": 96,
+      "size": [
+        360,
+        222
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "minimum",
+      "window": 197150,
+      "title": "Desk Tools",
+      "windows": 2,
+      "dpi": 96,
+      "size": [
+        360,
+        222
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "tuned",
+      "window": 197150,
+      "title": "Desk Tools",
+      "windows": 2,
+      "dpi": 96,
+      "size": [
+        360,
+        222
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "hidden",
+      "window": 197058,
+      "title": "Writing Desk",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        540,
+        340
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "shown",
+      "window": 262686,
+      "title": "Desk Tools",
+      "windows": 2,
+      "dpi": 96,
+      "size": [
+        360,
+        222
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "dismissed",
+      "window": 197058,
+      "title": "Writing Desk",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        540,
+        340
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "review",
+      "window": 328222,
+      "title": "Review drafts",
+      "windows": 2,
+      "dpi": 96,
+      "size": [
+        420,
+        260
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "once",
+      "window": 328222,
+      "title": "Review drafts",
+      "windows": 2,
+      "dpi": 96,
+      "size": [
+        420,
+        260
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "cancel",
+      "window": 197058,
+      "title": "Writing Desk",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        540,
+        340
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "prompt",
+      "window": 393758,
+      "title": "Review drafts",
+      "windows": 2,
+      "dpi": 96,
+      "size": [
+        420,
+        260
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "confirm",
+      "window": 197058,
+      "title": "Writing Desk",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        540,
+        340
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "destructive",
+      "window": 459294,
+      "title": "Clear reviews",
+      "windows": 2,
+      "dpi": 96,
+      "size": [
+        420,
+        260
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "blocked",
+      "window": 459294,
+      "title": "Clear reviews",
+      "windows": 2,
+      "dpi": 96,
+      "size": [
+        420,
+        260
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "escape",
+      "window": 197058,
+      "title": "Writing Desk",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        540,
+        340
+      ]
+    }
+  ]
+}

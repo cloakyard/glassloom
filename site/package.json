@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "license": "MIT",
-  "packageManager": "npm@11.21.3",
+  "packageManager": "npm@12.2.3",
   "engines": {
     "node": ">=22.23.4"
   },
@@ -15,18 +15,29 @@
     "verify": "npm run build && npm run check:worker",
     "check:worker": "wrangler deploy --dry-run",
     "test:film-delivery": "node scripts/test-film-delivery.mjs",
+    "test:release-links": "node scripts/test-release-links.mjs",
     "test:docs": "node scripts/test-docs.mjs",
-    "test:showcase": "node scripts/test-showcase.mjs"
+    "test:web": "node scripts/test-web.mjs",
+    "test:web-consumer": "node scripts/test-web-consumer.mjs",
+    "test:calibration": "node scripts/test-calibration.mjs",
+    "test:showcase": "node scripts/test-showcase.mjs",
+    "build:offline": "node scripts/build-offline.mjs",
+    "test:offline": "node scripts/test-offline.mjs"
   },
   "dependencies": {
-    "@astrojs/starlight": "0.43.2",
-    "astro": "7.4.14"
+    "@astrojs/starlight": "0.43.3",
+    "astro": "7.5.2"
   },
   "devDependencies": {
+    "esbuild": "0.28.2",
     "github-slugger": "2.0.0",
     "mdast-util-from-markdown": "2.1.0",
     "mdast-util-to-string": "4.0.0",
-    "playwright": "1.65.2",
-    "wrangler": "4.171.1"
+    "playwright": "1.66.0",
+    "ultrahtml": "1.7.0",
+    "wrangler": "4.175.0"
+  },
+  "overrides": {
+    "css-what": "8.1.0"
   }
 }

@@ -23,7 +23,12 @@ impl From<bool> for CheckState {
 }
 
 #[cfg(gpui_accesskit)]
-impl From<CheckState> for gpui::Toggled {
+use gpui::Toggled;
+#[cfg(target_os = "windows")]
+use gpui::windows_accesskit::Toggled;
+
+#[cfg(any(gpui_accesskit, target_os = "windows"))]
+impl From<CheckState> for Toggled {
     fn from(state: CheckState) -> Self {
         match state {
             CheckState::Mixed => Self::Mixed,
@@ -99,6 +104,14 @@ impl GlassCheckbox {
             accent: None,
         }
     }
+    /// Center the box and its optional label in a reserved touch area.
+    /// Give the area at least the width of the labeled control. Only direct
+    /// taps use the padding. A mixed value resolves to checked as usual.
+    pub fn in_touch_target(self, size: gpui::Size<Pixels>) -> impl IntoElement {
+        let press = (!self.disabled).then(|| self.press.clone());
+        crate::touch::single_target(self, size, press)
+    }
+
     /// Keep the accessible name even when only the box is visible.
     pub fn labels_hidden(mut self, hidden: bool) -> Self {
         self.hidden_label = hidden;
@@ -291,6 +304,18 @@ impl RenderOnce for GlassCheckbox {
                 )
             })
             .child(face);
+        #[cfg(target_os = "windows")]
+        let control = {
+            let press = self.press.clone();
+            control.child(crate::windows_access::toggle_control(
+                crate::windows_access::Role::CheckBox,
+                self.label,
+                value.into(),
+                disabled,
+                focus.clone(),
+                move |w, cx| press(w, cx),
+            ))
+        };
         #[cfg(gpui_accesskit)]
         let control = control
             .role(gpui::Role::CheckBox)

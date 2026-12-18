@@ -1,7 +1,10 @@
 use glassloom::{
     GlassButton, GlassLayers, GlassList, GlassListRow, GlassListSection, GlassListState,
     GlassMaterial, GlassStack, GlassSurface,
-    gpui::{Context, FontWeight, KeyDownEvent, Render, Window, div, prelude::*, px, rgb},
+    gpui::{
+        App, Context, FocusHandle, FontWeight, KeyDownEvent, Render, Window, div, prelude::*, px,
+        rgb,
+    },
 };
 
 const LABELS: [&str; 11] = [
@@ -10,6 +13,7 @@ const LABELS: [&str; 11] = [
 ];
 
 pub struct Library {
+    root: FocusHandle,
     state: GlassListState,
     favorites: Vec<usize>,
     study: bool,
@@ -29,8 +33,15 @@ fn folder(id: usize) -> GlassListRow {
 }
 
 impl Library {
-    pub fn new(study: bool) -> Self {
+    pub fn new(study: bool, window: &mut Window, cx: &mut App) -> Self {
+        // Tab needs a dispatch path even before the first pointer action.
+        let root = cx.focus_handle();
+        #[cfg(gpui_accesskit)]
+        window.focus(&root, cx);
+        #[cfg(not(gpui_accesskit))]
+        window.focus(&root);
         let library = Self {
+            root,
             state: GlassListState::new(Some(1)),
             favorites: vec![1, 2],
             study,
@@ -146,6 +157,7 @@ impl Render for Library {
                         .child(self.details(w, cx)),
                 )
             })
+            .track_focus(&self.root)
             .on_key_down(GlassButton::handle_tab)
             .on_key_down(cx.listener(|view, event: &KeyDownEvent, _, cx| {
                 if event.keystroke.modifiers == Default::default() && !event.is_held {

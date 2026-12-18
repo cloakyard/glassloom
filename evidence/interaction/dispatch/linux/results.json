@@ -1,0 +1,686 @@
+{
+  "x11/1": {
+    "frames": 63,
+    "scale": 1,
+    "actionEdgesPt": {
+      "pinpull": [
+        [
+          30.0,
+          98.0
+        ]
+      ],
+      "pinopen": [
+        [
+          30.0,
+          116.0
+        ]
+      ],
+      "leading": [
+        [
+          30.0,
+          116.0
+        ]
+      ],
+      "trailing": [
+        [
+          588.0,
+          674.0
+        ],
+        [
+          500.0,
+          588.0
+        ]
+      ],
+      "armed": [
+        [
+          192.0,
+          674.0
+        ]
+      ],
+      "reverse": [
+        [
+          660.0,
+          674.0
+        ]
+      ],
+      "pullout": [
+        [
+          184.0,
+          674.0
+        ]
+      ],
+      "full": [
+        [
+          174.0,
+          674.0
+        ]
+      ],
+      "rtlpull": [
+        [
+          30.0,
+          116.0
+        ]
+      ],
+      "rtlopen": [
+        [
+          30.0,
+          116.0
+        ],
+        [
+          116.0,
+          204.0
+        ]
+      ]
+    },
+    "sheetHeightPt": {
+      "show": 176.0,
+      "middle": 350.0,
+      "scroll": 350.5,
+      "top": 350.0,
+      "small": 176.0,
+      "grab": 176.0,
+      "lift": 376.0,
+      "snap": 350.0,
+      "raise": 456.0,
+      "limit": 456.0,
+      "grabhigh": 456.0,
+      "lower": 302.0,
+      "interrupt": 456.0,
+      "release": 456.0,
+      "shrink": 350.0,
+      "next": 350.0,
+      "closefocus": 350.0,
+      "cycle": 350.0,
+      "previous": 350.0,
+      "readfocus": 350.0,
+      "back": 350.0,
+      "return": 350.0,
+      "pointer": 176.0,
+      "frosted": 176.0
+    },
+    "changedAreaPt2": {
+      "rowGlass": 82836.0,
+      "sheetGlass": 73116.0,
+      "scrolled": 28523.0,
+      "restored": 50864.0
+    },
+    "focus": {
+      "start": "Ferries to the outer islands",
+      "pinpress": "Ferries to the outer islands",
+      "pinpull": "Ferries to the outer islands",
+      "pinopen": "Ferries to the outer islands",
+      "pinned": "Ferries to the outer islands",
+      "trailing": "Ferries to the outer islands",
+      "cancel": "Ferries to the outer islands",
+      "leading": "Ferries to the outer islands",
+      "unpin": "Ferries to the outer islands",
+      "drag": "Ferries to the outer islands",
+      "armed": "Ferries to the outer islands",
+      "reverse": "Ferries to the outer islands",
+      "revert": "Ferries to the outer islands",
+      "vertical": "Ferries to the outer islands",
+      "downward": "Ferries to the outer islands",
+      "reject": "Ferries to the outer islands",
+      "pressout": "Ferries to the outer islands",
+      "pullout": "Ferries to the outer islands",
+      "outside": "Ferries to the outer islands",
+      "more": "Ferries to the outer islands",
+      "later": "Ferries to the outer islands",
+      "archivepress": "Ferries to the outer islands",
+      "full": "Ferries to the outer islands",
+      "archived": "A field guide to tide pools",
+      "show": "Trip details",
+      "middle": "Trip details",
+      "scroll": "Trip details",
+      "top": "Trip details",
+      "small": "Trip details",
+      "grab": "Trip details",
+      "lift": "Trip details",
+      "snap": "Trip details",
+      "raise": "Trip details",
+      "limit": "Trip details",
+      "grabhigh": "Trip details",
+      "lower": "Trip details",
+      "interrupt": "Trip details",
+      "release": "Trip details",
+      "shrink": "Trip details",
+      "next": "Read full",
+      "closefocus": "Close",
+      "cycle": "Trip details",
+      "previous": "Close",
+      "readfocus": "Read full",
+      "reader": "Trip reader",
+      "backfocus": "Back",
+      "backcycle": "Back",
+      "back": "Read full",
+      "reopen": "Trip reader",
+      "return": "Read full",
+      "dismiss": "A field guide to tide pools",
+      "pointer": "Trip details",
+      "backdrop": "A field guide to tide pools",
+      "mirror": "A field guide to tide pools",
+      "rtlpress": "A field guide to tide pools",
+      "rtlpull": "A field guide to tide pools",
+      "rtlopen": "A field guide to tide pools",
+      "rtllater": "A field guide to tide pools",
+      "clear": "A field guide to tide pools",
+      "frost": "A field guide to tide pools",
+      "frosted": "Trip details",
+      "closed": "A field guide to tide pools",
+      "reset": "Ferries to the outer islands"
+    }
+  },
+  "x11/2": {
+    "frames": 63,
+    "scale": 2,
+    "actionEdgesPt": {
+      "pinpull": [
+        [
+          30.0,
+          98.0
+        ]
+      ],
+      "pinopen": [
+        [
+          30.0,
+          116.0
+        ]
+      ],
+      "leading": [
+        [
+          30.0,
+          116.0
+        ]
+      ],
+      "trailing": [
+        [
+          588.0,
+          674.0
+        ],
+        [
+          500.0,
+          588.0
+        ]
+      ],
+      "armed": [
+        [
+          192.0,
+          674.0
+        ]
+      ],
+      "reverse": [
+        [
+          660.0,
+          674.0
+        ]
+      ],
+      "pullout": [
+        [
+          184.0,
+          674.0
+        ]
+      ],
+      "full": [
+        [
+          174.0,
+          674.0
+        ]
+      ],
+      "rtlpull": [
+        [
+          30.0,
+          116.0
+        ]
+      ],
+      "rtlopen": [
+        [
+          30.0,
+          116.0
+        ],
+        [
+          116.0,
+          204.0
+        ]
+      ]
+    },
+    "sheetHeightPt": {
+      "show": 176.0,
+      "middle": 350.0,
+      "scroll": 350.0,
+      "top": 350.0,
+      "small": 176.0,
+      "grab": 176.0,
+      "lift": 376.0,
+      "snap": 350.0,
+      "raise": 456.0,
+      "limit": 456.0,
+      "grabhigh": 456.0,
+      "lower": 302.0,
+      "interrupt": 456.0,
+      "release": 456.0,
+      "shrink": 350.0,
+      "next": 350.0,
+      "closefocus": 350.0,
+      "cycle": 350.0,
+      "previous": 350.0,
+      "readfocus": 350.0,
+      "back": 350.0,
+      "return": 350.0,
+      "pointer": 176.0,
+      "frosted": 176.0
+    },
+    "changedAreaPt2": {
+      "rowGlass": 82394.0,
+      "sheetGlass": 73132.0,
+      "scrolled": 22529.75,
+      "restored": 49528.75
+    },
+    "focus": {
+      "start": "Ferries to the outer islands",
+      "pinpress": "Ferries to the outer islands",
+      "pinpull": "Ferries to the outer islands",
+      "pinopen": "Ferries to the outer islands",
+      "pinned": "Ferries to the outer islands",
+      "trailing": "Ferries to the outer islands",
+      "cancel": "Ferries to the outer islands",
+      "leading": "Ferries to the outer islands",
+      "unpin": "Ferries to the outer islands",
+      "drag": "Ferries to the outer islands",
+      "armed": "Ferries to the outer islands",
+      "reverse": "Ferries to the outer islands",
+      "revert": "Ferries to the outer islands",
+      "vertical": "Ferries to the outer islands",
+      "downward": "Ferries to the outer islands",
+      "reject": "Ferries to the outer islands",
+      "pressout": "Ferries to the outer islands",
+      "pullout": "Ferries to the outer islands",
+      "outside": "Ferries to the outer islands",
+      "more": "Ferries to the outer islands",
+      "later": "Ferries to the outer islands",
+      "archivepress": "Ferries to the outer islands",
+      "full": "Ferries to the outer islands",
+      "archived": "A field guide to tide pools",
+      "show": "Trip details",
+      "middle": "Trip details",
+      "scroll": "Trip details",
+      "top": "Trip details",
+      "small": "Trip details",
+      "grab": "Trip details",
+      "lift": "Trip details",
+      "snap": "Trip details",
+      "raise": "Trip details",
+      "limit": "Trip details",
+      "grabhigh": "Trip details",
+      "lower": "Trip details",
+      "interrupt": "Trip details",
+      "release": "Trip details",
+      "shrink": "Trip details",
+      "next": "Read full",
+      "closefocus": "Close",
+      "cycle": "Trip details",
+      "previous": "Close",
+      "readfocus": "Read full",
+      "reader": "Trip reader",
+      "backfocus": "Back",
+      "backcycle": "Back",
+      "back": "Read full",
+      "reopen": "Trip reader",
+      "return": "Read full",
+      "dismiss": "A field guide to tide pools",
+      "pointer": "Trip details",
+      "backdrop": "A field guide to tide pools",
+      "mirror": "A field guide to tide pools",
+      "rtlpress": "A field guide to tide pools",
+      "rtlpull": "A field guide to tide pools",
+      "rtlopen": "A field guide to tide pools",
+      "rtllater": "A field guide to tide pools",
+      "clear": "A field guide to tide pools",
+      "frost": "A field guide to tide pools",
+      "frosted": "Trip details",
+      "closed": "A field guide to tide pools",
+      "reset": "Ferries to the outer islands"
+    }
+  },
+  "wayland/1": {
+    "frames": 63,
+    "scale": 1,
+    "actionEdgesPt": {
+      "pinpull": [
+        [
+          30.0,
+          98.0
+        ]
+      ],
+      "pinopen": [
+        [
+          30.0,
+          116.0
+        ]
+      ],
+      "leading": [
+        [
+          30.0,
+          116.0
+        ]
+      ],
+      "trailing": [
+        [
+          588.0,
+          674.0
+        ],
+        [
+          500.0,
+          588.0
+        ]
+      ],
+      "armed": [
+        [
+          192.0,
+          674.0
+        ]
+      ],
+      "reverse": [
+        [
+          660.0,
+          674.0
+        ]
+      ],
+      "pullout": [
+        [
+          184.0,
+          674.0
+        ]
+      ],
+      "full": [
+        [
+          174.0,
+          674.0
+        ]
+      ],
+      "rtlpull": [
+        [
+          30.0,
+          116.0
+        ]
+      ],
+      "rtlopen": [
+        [
+          30.0,
+          116.0
+        ],
+        [
+          116.0,
+          204.0
+        ]
+      ]
+    },
+    "sheetHeightPt": {
+      "show": 176.0,
+      "middle": 350.0,
+      "scroll": 350.5,
+      "top": 350.0,
+      "small": 176.0,
+      "grab": 176.0,
+      "lift": 376.0,
+      "snap": 350.0,
+      "raise": 456.0,
+      "limit": 456.0,
+      "grabhigh": 456.0,
+      "lower": 302.0,
+      "interrupt": 456.0,
+      "release": 456.0,
+      "shrink": 350.0,
+      "next": 350.0,
+      "closefocus": 350.0,
+      "cycle": 350.0,
+      "previous": 350.0,
+      "readfocus": 350.0,
+      "back": 350.0,
+      "return": 350.0,
+      "pointer": 176.0,
+      "frosted": 176.0
+    },
+    "changedAreaPt2": {
+      "rowGlass": 82836.0,
+      "sheetGlass": 73116.0,
+      "scrolled": 28523.0,
+      "restored": 50864.0
+    },
+    "focus": {
+      "start": "Ferries to the outer islands",
+      "pinpress": "Ferries to the outer islands",
+      "pinpull": "Ferries to the outer islands",
+      "pinopen": "Ferries to the outer islands",
+      "pinned": "Ferries to the outer islands",
+      "trailing": "Ferries to the outer islands",
+      "cancel": "Ferries to the outer islands",
+      "leading": "Ferries to the outer islands",
+      "unpin": "Ferries to the outer islands",
+      "drag": "Ferries to the outer islands",
+      "armed": "Ferries to the outer islands",
+      "reverse": "Ferries to the outer islands",
+      "revert": "Ferries to the outer islands",
+      "vertical": "Ferries to the outer islands",
+      "downward": "Ferries to the outer islands",
+      "reject": "Ferries to the outer islands",
+      "pressout": "Ferries to the outer islands",
+      "pullout": "Ferries to the outer islands",
+      "outside": "Ferries to the outer islands",
+      "more": "Ferries to the outer islands",
+      "later": "Ferries to the outer islands",
+      "archivepress": "Ferries to the outer islands",
+      "full": "Ferries to the outer islands",
+      "archived": "A field guide to tide pools",
+      "show": "Trip details",
+      "middle": "Trip details",
+      "scroll": "Trip details",
+      "top": "Trip details",
+      "small": "Trip details",
+      "grab": "Trip details",
+      "lift": "Trip details",
+      "snap": "Trip details",
+      "raise": "Trip details",
+      "limit": "Trip details",
+      "grabhigh": "Trip details",
+      "lower": "Trip details",
+      "interrupt": "Trip details",
+      "release": "Trip details",
+      "shrink": "Trip details",
+      "next": "Read full",
+      "closefocus": "Close",
+      "cycle": "Trip details",
+      "previous": "Close",
+      "readfocus": "Read full",
+      "reader": "Trip reader",
+      "backfocus": "Back",
+      "backcycle": "Back",
+      "back": "Read full",
+      "reopen": "Trip reader",
+      "return": "Read full",
+      "dismiss": "A field guide to tide pools",
+      "pointer": "Trip details",
+      "backdrop": "A field guide to tide pools",
+      "mirror": "A field guide to tide pools",
+      "rtlpress": "A field guide to tide pools",
+      "rtlpull": "A field guide to tide pools",
+      "rtlopen": "A field guide to tide pools",
+      "rtllater": "A field guide to tide pools",
+      "clear": "A field guide to tide pools",
+      "frost": "A field guide to tide pools",
+      "frosted": "Trip details",
+      "closed": "A field guide to tide pools",
+      "reset": "Ferries to the outer islands"
+    }
+  },
+  "wayland/2": {
+    "frames": 63,
+    "scale": 2,
+    "actionEdgesPt": {
+      "pinpull": [
+        [
+          30.0,
+          98.0
+        ]
+      ],
+      "pinopen": [
+        [
+          30.0,
+          116.0
+        ]
+      ],
+      "leading": [
+        [
+          30.0,
+          116.0
+        ]
+      ],
+      "trailing": [
+        [
+          588.0,
+          674.0
+        ],
+        [
+          500.0,
+          588.0
+        ]
+      ],
+      "armed": [
+        [
+          192.0,
+          674.0
+        ]
+      ],
+      "reverse": [
+        [
+          660.0,
+          674.0
+        ]
+      ],
+      "pullout": [
+        [
+          184.0,
+          674.0
+        ]
+      ],
+      "full": [
+        [
+          174.0,
+          674.0
+        ]
+      ],
+      "rtlpull": [
+        [
+          30.0,
+          116.0
+        ]
+      ],
+      "rtlopen": [
+        [
+          30.0,
+          116.0
+        ],
+        [
+          116.0,
+          204.0
+        ]
+      ]
+    },
+    "sheetHeightPt": {
+      "show": 176.0,
+      "middle": 350.0,
+      "scroll": 350.0,
+      "top": 350.0,
+      "small": 176.0,
+      "grab": 176.0,
+      "lift": 376.0,
+      "snap": 350.0,
+      "raise": 456.0,
+      "limit": 456.0,
+      "grabhigh": 456.0,
+      "lower": 302.0,
+      "interrupt": 456.0,
+      "release": 456.0,
+      "shrink": 350.0,
+      "next": 350.0,
+      "closefocus": 350.0,
+      "cycle": 350.0,
+      "previous": 350.0,
+      "readfocus": 350.0,
+      "back": 350.0,
+      "return": 350.0,
+      "pointer": 176.0,
+      "frosted": 176.0
+    },
+    "changedAreaPt2": {
+      "rowGlass": 82394.0,
+      "sheetGlass": 73132.0,
+      "scrolled": 22529.75,
+      "restored": 49528.75
+    },
+    "focus": {
+      "start": "Ferries to the outer islands",
+      "pinpress": "Ferries to the outer islands",
+      "pinpull": "Ferries to the outer islands",
+      "pinopen": "Ferries to the outer islands",
+      "pinned": "Ferries to the outer islands",
+      "trailing": "Ferries to the outer islands",
+      "cancel": "Ferries to the outer islands",
+      "leading": "Ferries to the outer islands",
+      "unpin": "Ferries to the outer islands",
+      "drag": "Ferries to the outer islands",
+      "armed": "Ferries to the outer islands",
+      "reverse": "Ferries to the outer islands",
+      "revert": "Ferries to the outer islands",
+      "vertical": "Ferries to the outer islands",
+      "downward": "Ferries to the outer islands",
+      "reject": "Ferries to the outer islands",
+      "pressout": "Ferries to the outer islands",
+      "pullout": "Ferries to the outer islands",
+      "outside": "Ferries to the outer islands",
+      "more": "Ferries to the outer islands",
+      "later": "Ferries to the outer islands",
+      "archivepress": "Ferries to the outer islands",
+      "full": "Ferries to the outer islands",
+      "archived": "A field guide to tide pools",
+      "show": "Trip details",
+      "middle": "Trip details",
+      "scroll": "Trip details",
+      "top": "Trip details",
+      "small": "Trip details",
+      "grab": "Trip details",
+      "lift": "Trip details",
+      "snap": "Trip details",
+      "raise": "Trip details",
+      "limit": "Trip details",
+      "grabhigh": "Trip details",
+      "lower": "Trip details",
+      "interrupt": "Trip details",
+      "release": "Trip details",
+      "shrink": "Trip details",
+      "next": "Read full",
+      "closefocus": "Close",
+      "cycle": "Trip details",
+      "previous": "Close",
+      "readfocus": "Read full",
+      "reader": "Trip reader",
+      "backfocus": "Back",
+      "backcycle": "Back",
+      "back": "Read full",
+      "reopen": "Trip reader",
+      "return": "Read full",
+      "dismiss": "A field guide to tide pools",
+      "pointer": "Trip details",
+      "backdrop": "A field guide to tide pools",
+      "mirror": "A field guide to tide pools",
+      "rtlpress": "A field guide to tide pools",
+      "rtlpull": "A field guide to tide pools",
+      "rtlopen": "A field guide to tide pools",
+      "rtllater": "A field guide to tide pools",
+      "clear": "A field guide to tide pools",
+      "frost": "A field guide to tide pools",
+      "frosted": "Trip details",
+      "closed": "A field guide to tide pools",
+      "reset": "Ferries to the outer islands"
+    }
+  }
+}

@@ -1,114 +1,20 @@
 //! A controlled horizontal slider. The lens changes shape independently of the hit area.
-use crate::{GlassSliderThumb, GlassSurface, focus, pair_motion::reduced_motion};
+use crate::{
+    GlassSliderThumb, GlassSurface, GlassValueRange, focus,
+    pair_motion::reduced_motion,
+    value_range::{Adjust, Input},
+};
 use gpui::{
     App, Bounds, Context, ElementId, FocusHandle, Hsla, KeyDownEvent, MouseButton, MouseMoveEvent,
     MouseUpEvent, Pixels, SharedString, Window, WindowAppearance, canvas, div, fill, point,
     prelude::*, px, rgb, rgba, size,
 };
-use std::{ops::RangeInclusive, rc::Rc, time::Instant};
+use std::{rc::Rc, time::Instant};
 
 type Change = Rc<dyn Fn(f64, &mut Window, &mut App)>;
 type Editing = Rc<dyn Fn(bool, &mut Window, &mut App)>;
 
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) struct Scale {
-    pub min: f64,
-    pub max: f64,
-    step: Option<f64>,
-}
-
-impl Scale {
-    fn new(range: RangeInclusive<f64>) -> Self {
-        Self::for_control(range, "slider")
-    }
-
-    pub(crate) fn for_control(range: RangeInclusive<f64>, control: &str) -> Self {
-        let (min, max) = range.into_inner();
-        assert!(
-            max > min && (max - min).is_finite(),
-            "{control} requires a finite increasing range"
-        );
-        Self {
-            min,
-            max,
-            step: None,
-        }
-    }
-
-    pub(crate) fn stepped(mut self, step: f64, control: &str) -> Self {
-        assert!(
-            step.is_finite() && step > 0. && (self.span() / step).is_finite(),
-            "{control} step must be finite and positive"
-        );
-        self.step = Some(step.min(self.span()));
-        self
-    }
-
-    fn span(self) -> f64 {
-        self.max - self.min
-    }
-
-    // Treat floating point noise at an exact multiple as a complete step.
-    fn intervals(self, step: f64) -> f64 {
-        let n = self.span() / step;
-        if (n - n.round()).abs() <= 4. * f64::EPSILON * n {
-            n.round()
-        } else {
-            n.ceil()
-        }
-    }
-
-    pub(crate) fn snap(self, value: f64) -> f64 {
-        if value.is_nan() || value <= self.min {
-            return self.min;
-        }
-        if value >= self.max {
-            return self.max;
-        }
-        let Some(step) = self.step else { return value };
-        // The upper endpoint remains reachable even for a partial last interval.
-        let low = self.min + ((value - self.min) / step).floor() * step;
-        let high = (low + step).min(self.max);
-        let n = ((value - self.min) / step).round();
-        let snapped =
-            if n >= self.intervals(step) || (high == self.max && value - low >= high - value) {
-                high
-            } else {
-                self.min + n * step
-            };
-        snapped.clamp(self.min, self.max)
-    }
-
-    pub(crate) fn fraction(self, value: f64) -> f32 {
-        ((self.snap(value) - self.min) / self.span()) as f32
-    }
-
-    pub(crate) fn increment(self) -> f64 {
-        self.step.unwrap_or(self.span() / 100.)
-    }
-
-    pub(crate) fn key(self, value: f64, key: &str) -> Option<f64> {
-        let by = match key {
-            "left" | "down" => -1.,
-            "right" | "up" => 1.,
-            "pageup" => 10.,
-            "pagedown" => -10.,
-            "home" => return Some(self.min),
-            "end" => return Some(self.max),
-            _ => return None,
-        };
-        if let Some(step) = self.step {
-            let index = if value >= self.max {
-                self.intervals(step)
-            } else {
-                ((value - self.min) / step).round()
-            };
-            Some(self.snap(self.min + (index + by) * step))
-        } else {
-            Some(self.snap(value + by * self.increment()))
-        }
-    }
-
+impl GlassValueRange {
     fn at(self, bounds: Bounds<Pixels>, x: Pixels) -> f64 {
         let fraction = (x - bounds.left() - px(15.)) / travel(bounds);
         self.snap(self.min + f64::from(fraction.clamp(0., 1.)) * self.span())
@@ -118,45 +24,6 @@ impl Scale {
 fn travel(bounds: Bounds<Pixels>) -> Pixels {
     (bounds.size.width - px(30.)).max(px(1.))
 }
-
-#[derive(Clone, Copy)]
-pub(crate) enum Input {
-    Pointer(f64),
-    Drag(f64),
-    Set(f64),
-    Key(&'static str),
-}
-
-impl Input {
-    pub(crate) fn resolve(
-        self,
-        scale: Scale,
-        old: f64,
-        last_pointer: &mut Option<f64>,
-    ) -> Option<f64> {
-        let next = match self {
-            // macOS repeats a stationary drag. The host may have rounded the
-            // last continuous request before rendering it back to us.
-            Self::Pointer(n) | Self::Drag(n) => {
-                if last_pointer.replace(n) == Some(n) {
-                    return None;
-                }
-                n
-            }
-            Self::Key(key) => scale.key(old, key)?,
-            Self::Set(n) => scale.snap(n),
-        };
-        if next == old {
-            return None;
-        }
-        if !matches!(self, Self::Pointer(_) | Self::Drag(_)) {
-            *last_pointer = None;
-        }
-        Some(next)
-    }
-}
-
-pub(crate) type Adjust = Rc<dyn Fn(Input, &mut Window, &mut App)>;
 
 // A short visual response to a continuous edit. Store fractions so a resize
 // scales both ends together. The app and accessibility always get the real value.
@@ -184,6 +51,12 @@ impl Follow {
     }
 }
 
+struct TouchEdit {
+    original: f64,
+    scale: GlassValueRange,
+    restore: Change,
+}
+
 struct State {
     follow: Option<Follow>,
     focus: FocusHandle,
@@ -192,13 +65,33 @@ struct State {
     last_pointer_value: Option<f64>,
     value: f64,
     editing: Option<Editing>,
+    touch: Option<TouchEdit>,
 }
 
 impl State {
+    fn begin(&mut self, x: Pixels, w: &mut Window, cx: &mut Context<Self>) {
+        self.follow = None;
+        self.last_pointer_value = None;
+        self.thumb.press(x);
+        if let Some(edit) = &self.editing {
+            edit(true, w, cx);
+        }
+        cx.notify();
+    }
+
     fn end(&mut self, w: &mut Window, cx: &mut Context<Self>) {
         if self.thumb.is_pressed() {
             self.follow = None;
             self.thumb.release();
+            // A successful release clears the touch before ending the edit.
+            // Interruptions undo only the preview still owned by this gesture.
+            if let Some(touch) = self.touch.take()
+                && self.value != touch.original
+                && self.last_pointer_value == Some(self.value)
+            {
+                self.value = touch.original;
+                (touch.restore)(touch.original, w, cx);
+            }
             cx.notify();
             if let Some(edit) = &self.editing {
                 edit(false, w, cx);
@@ -214,7 +107,7 @@ impl State {
 pub struct GlassSlider {
     id: ElementId,
     label: SharedString,
-    scale: Scale,
+    scale: GlassValueRange,
     value: f64,
     change: Change,
     editing: Option<Editing>,
@@ -230,17 +123,22 @@ pub struct GlassSlider {
 }
 
 impl GlassSlider {
+    /// Use this control's accessible name as the visible form label too.
+    pub fn labeled(self) -> crate::GlassLabeledContent {
+        crate::GlassLabeledContent::new(self.label.clone(), self).centered()
+    }
+
     pub fn new(
         id: impl Into<ElementId>,
         label: impl Into<SharedString>,
-        range: RangeInclusive<f64>,
+        range: impl Into<GlassValueRange>,
         value: f64,
         on_change: impl Fn(f64, &mut Window, &mut App) + 'static,
     ) -> Self {
         Self {
             id: id.into(),
             label: label.into(),
-            scale: Scale::new(range),
+            scale: range.into(),
             value,
             change: Rc::new(on_change),
             editing: None,
@@ -257,7 +155,7 @@ impl GlassSlider {
     }
     /// Snap to multiples of a positive step measured from the lower limit.
     pub fn step(mut self, step: f64) -> Self {
-        self.scale = self.scale.stepped(step, "slider");
+        self.scale = self.scale.step(step);
         self
     }
     /// Show tick marks for stepped values when there is space for them.
@@ -333,24 +231,33 @@ impl RenderOnce for GlassSlider {
                 last_pointer_value: None,
                 value,
                 editing: None,
+                touch: None,
             }
         });
         let focus = state.read(cx).focus.clone();
-        if disabled && focus.is_focused(window) {
-            #[cfg(gpui_accesskit)]
-            window.blur(cx);
-            #[cfg(not(gpui_accesskit))]
-            window.blur();
+        if disabled {
+            crate::focus::leave_disabled(&focus, window, cx);
         }
         let reduced = self.reduce_motion || reduced_motion(cx);
         let smooth = self.smooth_tracking && !reduced && !disabled;
         let (thumb, follow) = state.update(cx, |s, cx| {
+            if reduced {
+                s.thumb.settle_motion();
+            }
             if !smooth {
                 s.follow = None;
             }
+            // An app edit or a new range supersedes a touch, even if the
+            // platform delivers the release in a later frame.
+            let replaced = s
+                .touch
+                .as_ref()
+                .is_some_and(|t| t.scale != scale || s.value != value);
             s.value = value;
             s.editing = self.editing;
-            if disabled && s.thumb.is_pressed() {
+            if (disabled || replaced) && s.thumb.is_pressed() {
+                s.touch = None;
+                s.follow = None;
                 s.thumb = GlassSliderThumb::default();
                 if let Some(edit) = s.editing.clone() {
                     window.defer(cx, move |w, cx| edit(false, w, cx));
@@ -370,6 +277,7 @@ impl RenderOnce for GlassSlider {
         let track = self
             .track
             .unwrap_or_else(|| rgba(if dark { 0xffffff38 } else { 0x00000024 }).into());
+        let touch_change = self.change.clone();
         let change = self.change;
         let target = state.downgrade();
         let adjust: Adjust = Rc::new(move |input, w, cx| {
@@ -381,6 +289,12 @@ impl RenderOnce for GlassSlider {
                 return;
             };
             let next = target.update(cx, |s, cx| {
+                // Keys and assistive actions take over from the displayed
+                // value. Retire the touch even when the new value snaps to the
+                // same stop, so a late move or cancellation cannot replace it.
+                if matches!(input, Input::Key(_) | Input::Set(_)) && s.touch.take().is_some() {
+                    s.end(w, cx);
+                }
                 let next = input.resolve(scale, s.value, &mut s.last_pointer_value)?;
                 let previous = s.value;
                 s.follow = None;
@@ -407,9 +321,10 @@ impl RenderOnce for GlassSlider {
         let drag = adjust.clone();
         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
         let peer_spec = (self.label, focus.clone(), adjust.clone());
+        let touch_focus = focus.clone();
         let face = canvas(
-            |_, _, _| (),
-            move |bounds: Bounds<Pixels>, _, w, _cx| {
+            |_bounds, _window, _| _window.insert_hitbox(_bounds, gpui::HitboxBehavior::Normal),
+            move |bounds: Bounds<Pixels>, _hitbox, w, _cx| {
                 let length = travel(bounds);
                 let x = bounds.left() + px(15.);
                 let y = bounds.center().y;
@@ -434,7 +349,7 @@ impl RenderOnce for GlassSlider {
                     }
                 }
                 if self.ticks
-                    && let Some(step) = scale.step
+                    && let Some(step) = scale.step_size()
                 {
                     let intervals = scale.intervals(step);
                     if intervals <= f64::from(f32::from(length)) / 5. {
@@ -453,12 +368,13 @@ impl RenderOnce for GlassSlider {
                         }
                     }
                 }
-                thumb.paint(
+                thumb.paint_with_calibration(
                     point(x + offset, y),
                     Hsla::from(rgb(0xffffff)).opacity(opacity),
                     GlassSurface::at_strength(self.strength, px(16.)).opaque(self.opaque),
                     reduced,
                     w,
+                    crate::GlassCalibration::for_window(w, _cx),
                 );
                 tracking.update(_cx, |s, _| s.bounds = bounds);
                 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
@@ -482,8 +398,59 @@ impl RenderOnce for GlassSlider {
                     });
                 }
                 if !disabled {
+                    {
+                        use crate::touch::{self, Capture, Drag};
+                        let update = drag.clone();
+                        touch::on_drag(
+                            w,
+                            gpui::Axis::Horizontal,
+                            [_hitbox],
+                            tracking.clone(),
+                            |s| {
+                                if s.touch.is_some() {
+                                    Capture::Tracking
+                                } else if s.thumb.is_pressed() {
+                                    Capture::Blocked
+                                } else {
+                                    Capture::Available
+                                }
+                            },
+                            move |pressed, drag, w, cx| match drag {
+                                Drag::Start { at: x, .. } => {
+                                    focus::focus(&touch_focus, w, cx);
+                                    pressed.update(cx, |s, cx| {
+                                        s.touch = Some(TouchEdit {
+                                            original: s.value,
+                                            scale,
+                                            restore: touch_change.clone(),
+                                        });
+                                        s.begin(x, w, cx);
+                                    });
+                                    update(Input::Pointer(scale.at(bounds, x)), w, cx);
+                                }
+                                Drag::Move(x) => {
+                                    pressed.update(cx, |s, cx| {
+                                        s.thumb.move_to(x);
+                                        cx.notify();
+                                    });
+                                    update(Input::Drag(scale.at(bounds, x)), w, cx);
+                                }
+                                Drag::End(x) => {
+                                    update(Input::Pointer(scale.at(bounds, x)), w, cx);
+                                    pressed.update(cx, |s, cx| {
+                                        s.touch = None;
+                                        s.end(w, cx);
+                                    });
+                                }
+                                Drag::Cancel => pressed.update(cx, |s, cx| s.end(w, cx)),
+                            },
+                        );
+                    }
                     w.on_mouse_event(move |e: &MouseMoveEvent, phase, w, cx| {
-                        if !phase.capture() || !tracking.read(cx).thumb.is_pressed() {
+                        if !phase.capture()
+                            || !tracking.read(cx).thumb.is_pressed()
+                            || tracking.read(cx).touch.is_some()
+                        {
                             return;
                         }
                         if e.pressed_button != Some(MouseButton::Left) {
@@ -505,40 +472,30 @@ impl RenderOnce for GlassSlider {
             .w_full()
             .min_w(px(32.))
             .h(px(26.))
-            .child(face);
+            .child(face)
+            .when(disabled, |el| {
+                // Do not let a click on an unavailable input move keyboard focus
+                // to the nearest focusable ancestor.
+                el.on_mouse_down(MouseButton::Left, |_, w, _| w.prevent_default())
+            });
         #[cfg(target_os = "windows")]
         let control = {
-            use crate::windows_access::{self, Action, ActionData, Node, Role};
-            let mut node = Node::new(Role::Slider);
-            node.set_label(self.label.to_string());
-            node.set_orientation(gpui::windows_accesskit::Orientation::Horizontal);
-            node.set_min_numeric_value(scale.min);
-            node.set_max_numeric_value(scale.max);
-            node.set_numeric_value(value);
-            node.set_numeric_value_step(scale.increment());
-            node.set_numeric_value_jump((10. * scale.increment()).min(scale.span()));
-            if disabled {
-                node.set_disabled();
-                node.set_read_only();
-            } else {
-                node.add_action(Action::Focus);
-                node.add_action(Action::SetValue);
-            }
-            let handle = focus.clone();
+            use crate::windows_access::{NumericRange, Role};
+            let range = NumericRange {
+                role: Role::Slider,
+                orientation: gpui::windows_accesskit::Orientation::Horizontal,
+                min: scale.min,
+                max: scale.max,
+                value,
+                step: scale.increment(),
+                disabled,
+            };
             let set = adjust.clone();
-            control.relative().child(windows_access::control(
-                None,
-                None,
-                node,
-                Some(handle.clone()),
-                move |request, w, cx| match (request.action, request.data) {
-                    (Action::Focus, _) => focus::focus(&handle, w, cx),
-                    (Action::SetValue, Some(ActionData::NumericValue(n))) if n.is_finite() => {
-                        set(Input::Set(n), w, cx)
-                    }
-                    _ => {}
-                },
-            ))
+            control
+                .relative()
+                .child(range.element(&self.label, &focus, move |n, w, cx| {
+                    set(Input::Set(n), w, cx)
+                }))
         };
         #[cfg(gpui_accesskit)]
         let control = control
@@ -577,7 +534,7 @@ impl RenderOnce for GlassSlider {
             let released = state.clone();
             let up = adjust.clone();
             let release = move |e: &MouseUpEvent, w: &mut Window, cx: &mut App| {
-                if !released.read(cx).thumb.is_pressed() {
+                if !released.read(cx).thumb.is_pressed() || released.read(cx).touch.is_some() {
                     return;
                 }
                 up(
@@ -591,16 +548,11 @@ impl RenderOnce for GlassSlider {
                 .tab_stop(true)
                 .cursor_pointer()
                 .on_mouse_down(MouseButton::Left, move |e, w, cx| {
+                    if pressed.read(cx).touch.is_some() {
+                        return;
+                    }
                     focus::focus(&focus, w, cx);
-                    pressed.update(cx, |s, cx| {
-                        s.follow = None;
-                        s.last_pointer_value = None;
-                        s.thumb.press(e.position.x);
-                        if let Some(edit) = &s.editing {
-                            edit(true, w, cx);
-                        }
-                        cx.notify();
-                    });
+                    pressed.update(cx, |s, cx| s.begin(e.position.x, w, cx));
                     down(
                         Input::Pointer(scale.at(pressed.read(cx).bounds, e.position.x)),
                         w,
@@ -632,12 +584,8 @@ impl RenderOnce for GlassSlider {
 mod tests {
     use super::*;
 
-    fn discrete(min: f64, max: f64, step: f64) -> Scale {
-        Scale {
-            min,
-            max,
-            step: Some(step),
-        }
+    fn discrete(min: f64, max: f64, step: f64) -> GlassValueRange {
+        GlassValueRange::new(min..=max).step(step)
     }
 
     #[test]
@@ -682,7 +630,7 @@ mod tests {
 
     #[test]
     fn rounded_host_echo_does_not_repeat_a_stationary_request() {
-        let scale = Scale::new(0.0..=100.);
+        let scale = GlassValueRange::new(0.0..=100.);
         let mut last = None;
         let drag = Input::Drag(37.125);
         assert_eq!(drag.resolve(scale, 50., &mut last), Some(37.125));
@@ -726,13 +674,35 @@ mod tests {
         assert_eq!(scale.snap(95.), 100.);
         assert_eq!(scale.key(100., "left"), Some(90.));
         assert_eq!(scale.key(90., "right"), Some(100.));
+        // The computed final stop can be just below the declared bound.
+        // Getting to the maximum must never need an extra key or repeat.
+        let tenths = discrete(0., 0.9, 0.3);
+        assert_eq!(tenths.key(0.6, "right"), Some(0.9));
+        assert_eq!(tenths.snap(3. * 0.3), 0.9);
+        assert_eq!(tenths.key(0.9, "left"), Some(0.6));
         let decimal = discrete(0.1, 0.4, 0.1);
-        assert!((decimal.key(0.4, "left").unwrap() - 0.3).abs() < 1e-12);
+        assert_eq!(decimal.key(0.4, "left"), Some(0.3));
+    }
+
+    #[test]
+    fn decimal_stops_agree_with_host_values_without_rounding_arbitrary_ranges() {
+        let tenths = discrete(0., 1., 0.1);
+        // A different bit pattern also triggers an unnecessary assistive edit.
+        assert_eq!(tenths.key(0.5, "right"), Some(0.6));
+        assert_eq!(tenths.snap(0.55), 0.6);
+        assert_eq!(Input::Set(0.6).resolve(tenths, 0.6, &mut None), None);
+        let offset = discrete(-0.35, 0.58, 0.1);
+        assert_eq!(offset.key(-0.05, "up"), Some(0.05));
+        assert_eq!(offset.key(0.58, "down"), Some(0.55));
+        let thirds = tenths.step(1. / 3.);
+        assert_eq!(thirds.snap(0.7), 2. / 3.);
+        let tiny = discrete(0., 1e-18, 1e-20);
+        assert_eq!(tiny.snap(2e-20), 2e-20);
     }
 
     #[test]
     fn continuous_pointer_values_and_keyboard_limits() {
-        let scale = Scale::new(0.0..=1.0);
+        let scale = GlassValueRange::new(0.0..=1.0);
         assert_eq!(scale.snap(0.12345), 0.12345);
         assert_eq!(scale.key(0., "pageup"), Some(0.1));
         assert_eq!(scale.key(1., "pagedown"), Some(0.9));
@@ -743,13 +713,13 @@ mod tests {
     }
 
     #[test]
-    #[should_panic(expected = "slider requires a finite increasing range")]
+    #[should_panic(expected = "finite increasing range")]
     fn reject_empty_range() {
-        Scale::new(1.0..=1.0);
+        GlassValueRange::new(1.0..=1.0);
     }
 
     #[test]
-    #[should_panic(expected = "slider step")]
+    #[should_panic(expected = "step must be finite")]
     fn reject_invalid_step() {
         GlassSlider::new("invalid", "Invalid", 0.0..=1.0, 0., |_, _, _| {}).step(0.);
     }

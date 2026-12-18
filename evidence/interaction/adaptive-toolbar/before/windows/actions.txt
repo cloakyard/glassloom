@@ -1,0 +1,7 @@
+action 520 Add
+action 360 Next
+action 640 Previous
+action 640 Next
+action 640 Pin
+action 640 Share
+action 640 Add

@@ -1,0 +1,368 @@
+{
+  "frames": 67,
+  "scale": 1,
+  "selectionUTF16": {
+    "start": [
+      0,
+      0
+    ],
+    "title": [
+      0,
+      10
+    ],
+    "bold": [
+      0,
+      10
+    ],
+    "mixed": [
+      0,
+      19
+    ],
+    "uniform": [
+      0,
+      19
+    ],
+    "undoformat": [
+      0,
+      19
+    ],
+    "redoformat": [
+      0,
+      19
+    ],
+    "italic": [
+      0,
+      19
+    ],
+    "underline": [
+      0,
+      19
+    ],
+    "center": [
+      0,
+      19
+    ],
+    "right": [
+      0,
+      19
+    ],
+    "left": [
+      0,
+      19
+    ],
+    "plain": [
+      0,
+      19
+    ],
+    "restart": [
+      0,
+      0
+    ],
+    "lineend": [
+      10,
+      10
+    ],
+    "newline": [
+      11,
+      11
+    ],
+    "typex": [
+      12,
+      12
+    ],
+    "typexy": [
+      13,
+      13
+    ],
+    "undotype": [
+      11,
+      11
+    ],
+    "redotype": [
+      13,
+      13
+    ],
+    "top": [
+      0,
+      0
+    ],
+    "across": [
+      0,
+      11
+    ],
+    "two": [
+      0,
+      13
+    ],
+    "cut": [
+      0,
+      0
+    ],
+    "uncut": [
+      0,
+      13
+    ],
+    "recut": [
+      0,
+      0
+    ],
+    "paste": [
+      13,
+      13
+    ],
+    "restore": [
+      0,
+      0
+    ],
+    "first": [
+      11,
+      15
+    ],
+    "second": [
+      28,
+      32
+    ],
+    "third": [
+      253,
+      257
+    ],
+    "wrapped": [
+      11,
+      15
+    ],
+    "previous": [
+      253,
+      257
+    ],
+    "replace": [
+      257,
+      257
+    ],
+    "unreplace": [
+      11,
+      257
+    ],
+    "rereplace": [
+      257,
+      257
+    ],
+    "last": [
+      303,
+      303
+    ],
+    "lastline": [
+      295,
+      303
+    ],
+    "page": [
+      28,
+      28
+    ],
+    "begin": [
+      0,
+      0
+    ],
+    "wheel": [
+      0,
+      0
+    ],
+    "backwheel": [
+      0,
+      0
+    ],
+    "reset": [
+      0,
+      0
+    ],
+    "press": [
+      0,
+      0
+    ],
+    "drag": [
+      0,
+      26
+    ],
+    "release": [
+      0,
+      26
+    ],
+    "unicode": [
+      46,
+      46
+    ],
+    "emoji": [
+      60,
+      60
+    ],
+    "grapheme": [
+      58,
+      60
+    ],
+    "removeemoji": [
+      58,
+      58
+    ],
+    "undoemoji": [
+      58,
+      60
+    ],
+    "paragraph": [
+      61,
+      61
+    ],
+    "wrapend": [
+      147,
+      147
+    ],
+    "wrapnext": [
+      147,
+      147
+    ],
+    "wrapstart": [
+      147,
+      147
+    ],
+    "wrapselect": [
+      147,
+      230
+    ],
+    "find": [
+      147,
+      230
+    ],
+    "replacebox": [
+      147,
+      230
+    ],
+    "backfield": [
+      147,
+      230
+    ],
+    "square": [
+      147,
+      230
+    ],
+    "round": [
+      147,
+      230
+    ],
+    "capsule": [
+      147,
+      230
+    ],
+    "clear": [
+      147,
+      230
+    ],
+    "frost": [
+      147,
+      230
+    ],
+    "nomatch": [
+      147,
+      230
+    ],
+    "queryundo": [
+      147,
+      230
+    ],
+    "finish": [
+      0,
+      0
+    ]
+  },
+  "changedAreaPt2": {
+    "bold": 573.0,
+    "extendBold": 449.0,
+    "italic": 678.0,
+    "underline": 124.0,
+    "newline": 12517.0,
+    "typing": 86.0,
+    "wheel": 14255.0,
+    "replace": 2031.0,
+    "drag": 3163.0,
+    "emoji": 399.0,
+    "crossWrap": 54.0,
+    "rounded": 152.0,
+    "capsule": 635.0,
+    "editorGlass": 104318.0,
+    "findGlass": 2373.0,
+    "replacementGlass": 2720.0
+  },
+  "firstGlyphXPt": {
+    "left": 1.0,
+    "center": 248.0,
+    "right": 494.0
+  },
+  "focus": {},
+  "swiftui": {
+    "start": {
+      "selectionUTF16": [
+        0,
+        0
+      ],
+      "paragraphs": 14
+    },
+    "title": {
+      "selectionUTF16": [
+        0,
+        10
+      ],
+      "paragraphs": 14,
+      "swiftuiBoundsPt": [
+        4,
+        0,
+        66,
+        17
+      ],
+      "glassloomBoundsPt": [
+        11,
+        8,
+        65,
+        20
+      ]
+    },
+    "lineend": {
+      "selectionUTF16": [
+        10,
+        10
+      ],
+      "paragraphs": 14
+    },
+    "newline": {
+      "selectionUTF16": [
+        11,
+        11
+      ],
+      "paragraphs": 15
+    },
+    "typex": {
+      "selectionUTF16": [
+        12,
+        12
+      ],
+      "paragraphs": 15
+    },
+    "typexy": {
+      "selectionUTF16": [
+        13,
+        13
+      ],
+      "paragraphs": 15
+    },
+    "two": {
+      "selectionUTF16": [
+        0,
+        13
+      ],
+      "paragraphs": 15
+    },
+    "cut": {
+      "selectionUTF16": [
+        0,
+        0
+      ],
+      "paragraphs": 14
+    }
+  }
+}

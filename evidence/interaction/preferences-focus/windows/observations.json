@@ -1,0 +1,3441 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "open",
+      "window": 197090,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Preferences",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            575
+          ]
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Preferences",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            575
+          ]
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Show notification previews on the lock screen",
+            "enabled": true,
+            "rect": [
+              486,
+              120,
+              54,
+              24
+            ],
+            "toggle": "On"
+          },
+          {
+            "role": "Spinner",
+            "name": "Repeat alerts",
+            "enabled": true,
+            "rect": [
+              520,
+              165,
+              20,
+              24
+            ],
+            "range": {
+              "value": 1,
+              "step": 1,
+              "readOnly": false,
+              "min": 0,
+              "max": 5,
+              "page": 5
+            }
+          },
+          {
+            "role": "Group",
+            "name": "Notification sound",
+            "enabled": true,
+            "rect": [
+              381,
+              289,
+              159,
+              24
+            ],
+            "selection": [
+              "Bell"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Bell",
+            "enabled": true,
+            "rect": [
+              381,
+              289,
+              53,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Drop",
+            "enabled": true,
+            "rect": [
+              434,
+              289,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Ping",
+            "enabled": true,
+            "rect": [
+              487,
+              289,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "Slider",
+            "name": "Alert volume",
+            "enabled": true,
+            "rect": [
+              100,
+              358,
+              440,
+              26
+            ],
+            "range": {
+              "value": 0.5,
+              "step": 0.1,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "start",
+      "window": 197090,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Preferences",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            575
+          ]
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Show notification previews on the lock screen",
+          "enabled": true,
+          "rect": [
+            486,
+            120,
+            54,
+            24
+          ],
+          "toggle": "On"
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Show notification previews on the lock screen",
+            "enabled": true,
+            "rect": [
+              486,
+              120,
+              54,
+              24
+            ],
+            "toggle": "On"
+          },
+          {
+            "role": "Spinner",
+            "name": "Repeat alerts",
+            "enabled": true,
+            "rect": [
+              520,
+              165,
+              20,
+              24
+            ],
+            "range": {
+              "value": 1,
+              "step": 1,
+              "readOnly": false,
+              "min": 0,
+              "max": 5,
+              "page": 5
+            }
+          },
+          {
+            "role": "Group",
+            "name": "Notification sound",
+            "enabled": true,
+            "rect": [
+              381,
+              289,
+              159,
+              24
+            ],
+            "selection": [
+              "Bell"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Bell",
+            "enabled": true,
+            "rect": [
+              381,
+              289,
+              53,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Drop",
+            "enabled": true,
+            "rect": [
+              434,
+              289,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Ping",
+            "enabled": true,
+            "rect": [
+              487,
+              289,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "Slider",
+            "name": "Alert volume",
+            "enabled": true,
+            "rect": [
+              100,
+              358,
+              440,
+              26
+            ],
+            "range": {
+              "value": 0.5,
+              "step": 0.1,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "off",
+      "window": 197090,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Preferences",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            575
+          ]
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Show notification previews on the lock screen",
+          "enabled": true,
+          "rect": [
+            486,
+            120,
+            54,
+            24
+          ],
+          "toggle": "Off"
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Show notification previews on the lock screen",
+            "enabled": true,
+            "rect": [
+              486,
+              120,
+              54,
+              24
+            ],
+            "toggle": "Off"
+          },
+          {
+            "role": "Spinner",
+            "name": "Repeat alerts",
+            "enabled": true,
+            "rect": [
+              520,
+              165,
+              20,
+              24
+            ],
+            "range": {
+              "value": 1,
+              "step": 1,
+              "readOnly": false,
+              "min": 0,
+              "max": 5,
+              "page": 5
+            }
+          },
+          {
+            "role": "Group",
+            "name": "Notification sound",
+            "enabled": true,
+            "rect": [
+              381,
+              289,
+              159,
+              24
+            ],
+            "selection": [
+              "Bell"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Bell",
+            "enabled": true,
+            "rect": [
+              381,
+              289,
+              53,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Drop",
+            "enabled": true,
+            "rect": [
+              434,
+              289,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Ping",
+            "enabled": true,
+            "rect": [
+              487,
+              289,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "Slider",
+            "name": "Alert volume",
+            "enabled": true,
+            "rect": [
+              100,
+              358,
+              440,
+              26
+            ],
+            "range": {
+              "value": 0.5,
+              "step": 0.1,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "repeat",
+      "window": 197090,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Preferences",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            575
+          ]
+        },
+        "focused": {
+          "role": "Spinner",
+          "name": "Repeat alerts",
+          "enabled": true,
+          "rect": [
+            520,
+            165,
+            20,
+            24
+          ],
+          "range": {
+            "value": 1,
+            "step": 1,
+            "readOnly": false,
+            "min": 0,
+            "max": 5,
+            "page": 5
+          }
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Show notification previews on the lock screen",
+            "enabled": true,
+            "rect": [
+              486,
+              120,
+              54,
+              24
+            ],
+            "toggle": "Off"
+          },
+          {
+            "role": "Spinner",
+            "name": "Repeat alerts",
+            "enabled": true,
+            "rect": [
+              520,
+              165,
+              20,
+              24
+            ],
+            "range": {
+              "value": 1,
+              "step": 1,
+              "readOnly": false,
+              "min": 0,
+              "max": 5,
+              "page": 5
+            }
+          },
+          {
+            "role": "Group",
+            "name": "Notification sound",
+            "enabled": true,
+            "rect": [
+              381,
+              289,
+              159,
+              24
+            ],
+            "selection": [
+              "Bell"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Bell",
+            "enabled": true,
+            "rect": [
+              381,
+              289,
+              53,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Drop",
+            "enabled": true,
+            "rect": [
+              434,
+              289,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Ping",
+            "enabled": true,
+            "rect": [
+              487,
+              289,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "Slider",
+            "name": "Alert volume",
+            "enabled": true,
+            "rect": [
+              100,
+              358,
+              440,
+              26
+            ],
+            "range": {
+              "value": 0.5,
+              "step": 0.1,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "twice",
+      "window": 197090,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Preferences",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            575
+          ]
+        },
+        "focused": {
+          "role": "Spinner",
+          "name": "Repeat alerts",
+          "enabled": true,
+          "rect": [
+            520,
+            165,
+            20,
+            24
+          ],
+          "range": {
+            "value": 2,
+            "step": 1,
+            "readOnly": false,
+            "min": 0,
+            "max": 5,
+            "page": 5
+          }
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Show notification previews on the lock screen",
+            "enabled": true,
+            "rect": [
+              486,
+              120,
+              54,
+              24
+            ],
+            "toggle": "Off"
+          },
+          {
+            "role": "Spinner",
+            "name": "Repeat alerts",
+            "enabled": true,
+            "rect": [
+              520,
+              165,
+              20,
+              24
+            ],
+            "range": {
+              "value": 2,
+              "step": 1,
+              "readOnly": false,
+              "min": 0,
+              "max": 5,
+              "page": 5
+            }
+          },
+          {
+            "role": "Group",
+            "name": "Notification sound",
+            "enabled": true,
+            "rect": [
+              381,
+              289,
+              159,
+              24
+            ],
+            "selection": [
+              "Bell"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Bell",
+            "enabled": true,
+            "rect": [
+              381,
+              289,
+              53,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Drop",
+            "enabled": true,
+            "rect": [
+              434,
+              289,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Ping",
+            "enabled": true,
+            "rect": [
+              487,
+              289,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "Slider",
+            "name": "Alert volume",
+            "enabled": true,
+            "rect": [
+              100,
+              358,
+              440,
+              26
+            ],
+            "range": {
+              "value": 0.5,
+              "step": 0.1,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "sound",
+      "window": 197090,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Preferences",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            575
+          ]
+        },
+        "focused": {
+          "role": "RadioButton",
+          "name": "Bell",
+          "enabled": true,
+          "rect": [
+            381,
+            289,
+            53,
+            24
+          ],
+          "selected": true
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Show notification previews on the lock screen",
+            "enabled": true,
+            "rect": [
+              486,
+              120,
+              54,
+              24
+            ],
+            "toggle": "Off"
+          },
+          {
+            "role": "Spinner",
+            "name": "Repeat alerts",
+            "enabled": true,
+            "rect": [
+              520,
+              165,
+              20,
+              24
+            ],
+            "range": {
+              "value": 2,
+              "step": 1,
+              "readOnly": false,
+              "min": 0,
+              "max": 5,
+              "page": 5
+            }
+          },
+          {
+            "role": "Group",
+            "name": "Notification sound",
+            "enabled": true,
+            "rect": [
+              381,
+              289,
+              159,
+              24
+            ],
+            "selection": [
+              "Bell"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Bell",
+            "enabled": true,
+            "rect": [
+              381,
+              289,
+              53,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Drop",
+            "enabled": true,
+            "rect": [
+              434,
+              289,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Ping",
+            "enabled": true,
+            "rect": [
+              487,
+              289,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "Slider",
+            "name": "Alert volume",
+            "enabled": true,
+            "rect": [
+              100,
+              358,
+              440,
+              26
+            ],
+            "range": {
+              "value": 0.5,
+              "step": 0.1,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "next",
+      "window": 197090,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Preferences",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            575
+          ]
+        },
+        "focused": {
+          "role": "RadioButton",
+          "name": "Drop",
+          "enabled": true,
+          "rect": [
+            434,
+            289,
+            53,
+            24
+          ],
+          "selected": false
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Show notification previews on the lock screen",
+            "enabled": true,
+            "rect": [
+              486,
+              120,
+              54,
+              24
+            ],
+            "toggle": "Off"
+          },
+          {
+            "role": "Spinner",
+            "name": "Repeat alerts",
+            "enabled": true,
+            "rect": [
+              520,
+              165,
+              20,
+              24
+            ],
+            "range": {
+              "value": 2,
+              "step": 1,
+              "readOnly": false,
+              "min": 0,
+              "max": 5,
+              "page": 5
+            }
+          },
+          {
+            "role": "Group",
+            "name": "Notification sound",
+            "enabled": true,
+            "rect": [
+              381,
+              289,
+              159,
+              24
+            ],
+            "selection": [
+              "Bell"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Bell",
+            "enabled": true,
+            "rect": [
+              381,
+              289,
+              53,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Drop",
+            "enabled": true,
+            "rect": [
+              434,
+              289,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Ping",
+            "enabled": true,
+            "rect": [
+              487,
+              289,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "Slider",
+            "name": "Alert volume",
+            "enabled": true,
+            "rect": [
+              100,
+              358,
+              440,
+              26
+            ],
+            "range": {
+              "value": 0.5,
+              "step": 0.1,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "drop",
+      "window": 197090,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Preferences",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            575
+          ]
+        },
+        "focused": {
+          "role": "RadioButton",
+          "name": "Drop",
+          "enabled": true,
+          "rect": [
+            434,
+            289,
+            53,
+            24
+          ],
+          "selected": true
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Show notification previews on the lock screen",
+            "enabled": true,
+            "rect": [
+              486,
+              120,
+              54,
+              24
+            ],
+            "toggle": "Off"
+          },
+          {
+            "role": "Spinner",
+            "name": "Repeat alerts",
+            "enabled": true,
+            "rect": [
+              520,
+              165,
+              20,
+              24
+            ],
+            "range": {
+              "value": 2,
+              "step": 1,
+              "readOnly": false,
+              "min": 0,
+              "max": 5,
+              "page": 5
+            }
+          },
+          {
+            "role": "Group",
+            "name": "Notification sound",
+            "enabled": true,
+            "rect": [
+              381,
+              289,
+              159,
+              24
+            ],
+            "selection": [
+              "Drop"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Bell",
+            "enabled": true,
+            "rect": [
+              381,
+              289,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Drop",
+            "enabled": true,
+            "rect": [
+              434,
+              289,
+              53,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Ping",
+            "enabled": true,
+            "rect": [
+              487,
+              289,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "Slider",
+            "name": "Alert volume",
+            "enabled": true,
+            "rect": [
+              100,
+              358,
+              440,
+              26
+            ],
+            "range": {
+              "value": 0.5,
+              "step": 0.1,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "volume",
+      "window": 197090,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Preferences",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            575
+          ]
+        },
+        "focused": {
+          "role": "Slider",
+          "name": "Alert volume",
+          "enabled": true,
+          "rect": [
+            100,
+            358,
+            440,
+            26
+          ],
+          "range": {
+            "value": 0.5,
+            "step": 0.1,
+            "readOnly": false,
+            "min": 0,
+            "max": 1,
+            "page": 1
+          }
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Show notification previews on the lock screen",
+            "enabled": true,
+            "rect": [
+              486,
+              120,
+              54,
+              24
+            ],
+            "toggle": "Off"
+          },
+          {
+            "role": "Spinner",
+            "name": "Repeat alerts",
+            "enabled": true,
+            "rect": [
+              520,
+              165,
+              20,
+              24
+            ],
+            "range": {
+              "value": 2,
+              "step": 1,
+              "readOnly": false,
+              "min": 0,
+              "max": 5,
+              "page": 5
+            }
+          },
+          {
+            "role": "Group",
+            "name": "Notification sound",
+            "enabled": true,
+            "rect": [
+              381,
+              289,
+              159,
+              24
+            ],
+            "selection": [
+              "Drop"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Bell",
+            "enabled": true,
+            "rect": [
+              381,
+              289,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Drop",
+            "enabled": true,
+            "rect": [
+              434,
+              289,
+              53,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Ping",
+            "enabled": true,
+            "rect": [
+              487,
+              289,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "Slider",
+            "name": "Alert volume",
+            "enabled": true,
+            "rect": [
+              100,
+              358,
+              440,
+              26
+            ],
+            "range": {
+              "value": 0.5,
+              "step": 0.1,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "louder",
+      "window": 197090,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Preferences",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            575
+          ]
+        },
+        "focused": {
+          "role": "Slider",
+          "name": "Alert volume",
+          "enabled": true,
+          "rect": [
+            100,
+            358,
+            440,
+            26
+          ],
+          "range": {
+            "value": 0.6,
+            "step": 0.1,
+            "readOnly": false,
+            "min": 0,
+            "max": 1,
+            "page": 1
+          }
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Show notification previews on the lock screen",
+            "enabled": true,
+            "rect": [
+              486,
+              120,
+              54,
+              24
+            ],
+            "toggle": "Off"
+          },
+          {
+            "role": "Spinner",
+            "name": "Repeat alerts",
+            "enabled": true,
+            "rect": [
+              520,
+              165,
+              20,
+              24
+            ],
+            "range": {
+              "value": 2,
+              "step": 1,
+              "readOnly": false,
+              "min": 0,
+              "max": 5,
+              "page": 5
+            }
+          },
+          {
+            "role": "Group",
+            "name": "Notification sound",
+            "enabled": true,
+            "rect": [
+              381,
+              289,
+              159,
+              24
+            ],
+            "selection": [
+              "Drop"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Bell",
+            "enabled": true,
+            "rect": [
+              381,
+              289,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Drop",
+            "enabled": true,
+            "rect": [
+              434,
+              289,
+              53,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Ping",
+            "enabled": true,
+            "rect": [
+              487,
+              289,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "Slider",
+            "name": "Alert volume",
+            "enabled": true,
+            "rect": [
+              100,
+              358,
+              440,
+              26
+            ],
+            "range": {
+              "value": 0.6,
+              "step": 0.1,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "wrap",
+      "window": 197090,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Preferences",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            575
+          ]
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Show notification previews on the lock screen",
+          "enabled": true,
+          "rect": [
+            486,
+            120,
+            54,
+            24
+          ],
+          "toggle": "Off"
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Show notification previews on the lock screen",
+            "enabled": true,
+            "rect": [
+              486,
+              120,
+              54,
+              24
+            ],
+            "toggle": "Off"
+          },
+          {
+            "role": "Spinner",
+            "name": "Repeat alerts",
+            "enabled": true,
+            "rect": [
+              520,
+              165,
+              20,
+              24
+            ],
+            "range": {
+              "value": 2,
+              "step": 1,
+              "readOnly": false,
+              "min": 0,
+              "max": 5,
+              "page": 5
+            }
+          },
+          {
+            "role": "Group",
+            "name": "Notification sound",
+            "enabled": true,
+            "rect": [
+              381,
+              289,
+              159,
+              24
+            ],
+            "selection": [
+              "Drop"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Bell",
+            "enabled": true,
+            "rect": [
+              381,
+              289,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Drop",
+            "enabled": true,
+            "rect": [
+              434,
+              289,
+              53,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Ping",
+            "enabled": true,
+            "rect": [
+              487,
+              289,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "Slider",
+            "name": "Alert volume",
+            "enabled": true,
+            "rect": [
+              100,
+              358,
+              440,
+              26
+            ],
+            "range": {
+              "value": 0.6,
+              "step": 0.1,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "back",
+      "window": 197090,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Preferences",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            575
+          ]
+        },
+        "focused": {
+          "role": "Slider",
+          "name": "Alert volume",
+          "enabled": true,
+          "rect": [
+            100,
+            358,
+            440,
+            26
+          ],
+          "range": {
+            "value": 0.6,
+            "step": 0.1,
+            "readOnly": false,
+            "min": 0,
+            "max": 1,
+            "page": 1
+          }
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Show notification previews on the lock screen",
+            "enabled": true,
+            "rect": [
+              486,
+              120,
+              54,
+              24
+            ],
+            "toggle": "Off"
+          },
+          {
+            "role": "Spinner",
+            "name": "Repeat alerts",
+            "enabled": true,
+            "rect": [
+              520,
+              165,
+              20,
+              24
+            ],
+            "range": {
+              "value": 2,
+              "step": 1,
+              "readOnly": false,
+              "min": 0,
+              "max": 5,
+              "page": 5
+            }
+          },
+          {
+            "role": "Group",
+            "name": "Notification sound",
+            "enabled": true,
+            "rect": [
+              381,
+              289,
+              159,
+              24
+            ],
+            "selection": [
+              "Drop"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Bell",
+            "enabled": true,
+            "rect": [
+              381,
+              289,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Drop",
+            "enabled": true,
+            "rect": [
+              434,
+              289,
+              53,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Ping",
+            "enabled": true,
+            "rect": [
+              487,
+              289,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "Slider",
+            "name": "Alert volume",
+            "enabled": true,
+            "rect": [
+              100,
+              358,
+              440,
+              26
+            ],
+            "range": {
+              "value": 0.6,
+              "step": 0.1,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "focus-switch",
+      "window": 197090,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Preferences",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            575
+          ]
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Show notification previews on the lock screen",
+          "enabled": true,
+          "rect": [
+            486,
+            120,
+            54,
+            24
+          ],
+          "toggle": "Off"
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Show notification previews on the lock screen",
+            "enabled": true,
+            "rect": [
+              486,
+              120,
+              54,
+              24
+            ],
+            "toggle": "Off"
+          },
+          {
+            "role": "Spinner",
+            "name": "Repeat alerts",
+            "enabled": true,
+            "rect": [
+              520,
+              165,
+              20,
+              24
+            ],
+            "range": {
+              "value": 2,
+              "step": 1,
+              "readOnly": false,
+              "min": 0,
+              "max": 5,
+              "page": 5
+            }
+          },
+          {
+            "role": "Group",
+            "name": "Notification sound",
+            "enabled": true,
+            "rect": [
+              381,
+              289,
+              159,
+              24
+            ],
+            "selection": [
+              "Drop"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Bell",
+            "enabled": true,
+            "rect": [
+              381,
+              289,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Drop",
+            "enabled": true,
+            "rect": [
+              434,
+              289,
+              53,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Ping",
+            "enabled": true,
+            "rect": [
+              487,
+              289,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "Slider",
+            "name": "Alert volume",
+            "enabled": true,
+            "rect": [
+              100,
+              358,
+              440,
+              26
+            ],
+            "range": {
+              "value": 0.6,
+              "step": 0.1,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "focus-volume",
+      "window": 197090,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Preferences",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            575
+          ]
+        },
+        "focused": {
+          "role": "Slider",
+          "name": "Alert volume",
+          "enabled": true,
+          "rect": [
+            100,
+            358,
+            440,
+            26
+          ],
+          "range": {
+            "value": 0.6,
+            "step": 0.1,
+            "readOnly": false,
+            "min": 0,
+            "max": 1,
+            "page": 1
+          }
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Show notification previews on the lock screen",
+            "enabled": true,
+            "rect": [
+              486,
+              120,
+              54,
+              24
+            ],
+            "toggle": "Off"
+          },
+          {
+            "role": "Spinner",
+            "name": "Repeat alerts",
+            "enabled": true,
+            "rect": [
+              520,
+              165,
+              20,
+              24
+            ],
+            "range": {
+              "value": 2,
+              "step": 1,
+              "readOnly": false,
+              "min": 0,
+              "max": 5,
+              "page": 5
+            }
+          },
+          {
+            "role": "Group",
+            "name": "Notification sound",
+            "enabled": true,
+            "rect": [
+              381,
+              289,
+              159,
+              24
+            ],
+            "selection": [
+              "Drop"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Bell",
+            "enabled": true,
+            "rect": [
+              381,
+              289,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Drop",
+            "enabled": true,
+            "rect": [
+              434,
+              289,
+              53,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Ping",
+            "enabled": true,
+            "rect": [
+              487,
+              289,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "Slider",
+            "name": "Alert volume",
+            "enabled": true,
+            "rect": [
+              100,
+              358,
+              440,
+              26
+            ],
+            "range": {
+              "value": 0.6,
+              "step": 0.1,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "set-volume",
+      "window": 197090,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Preferences",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            575
+          ]
+        },
+        "focused": {
+          "role": "Slider",
+          "name": "Alert volume",
+          "enabled": true,
+          "rect": [
+            100,
+            358,
+            440,
+            26
+          ],
+          "range": {
+            "value": 0.8,
+            "step": 0.1,
+            "readOnly": false,
+            "min": 0,
+            "max": 1,
+            "page": 1
+          }
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Show notification previews on the lock screen",
+            "enabled": true,
+            "rect": [
+              486,
+              120,
+              54,
+              24
+            ],
+            "toggle": "Off"
+          },
+          {
+            "role": "Spinner",
+            "name": "Repeat alerts",
+            "enabled": true,
+            "rect": [
+              520,
+              165,
+              20,
+              24
+            ],
+            "range": {
+              "value": 2,
+              "step": 1,
+              "readOnly": false,
+              "min": 0,
+              "max": 5,
+              "page": 5
+            }
+          },
+          {
+            "role": "Group",
+            "name": "Notification sound",
+            "enabled": true,
+            "rect": [
+              381,
+              289,
+              159,
+              24
+            ],
+            "selection": [
+              "Drop"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Bell",
+            "enabled": true,
+            "rect": [
+              381,
+              289,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Drop",
+            "enabled": true,
+            "rect": [
+              434,
+              289,
+              53,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Ping",
+            "enabled": true,
+            "rect": [
+              487,
+              289,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "Slider",
+            "name": "Alert volume",
+            "enabled": true,
+            "rect": [
+              100,
+              358,
+              440,
+              26
+            ],
+            "range": {
+              "value": 0.8,
+              "step": 0.1,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "pane",
+      "window": 197090,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Preferences",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            575
+          ]
+        },
+        "focused": {
+          "role": "Slider",
+          "name": "Alert volume",
+          "enabled": true,
+          "rect": [
+            100,
+            225,
+            440,
+            26
+          ],
+          "range": {
+            "value": 0.8,
+            "step": 0.1,
+            "readOnly": false,
+            "min": 0,
+            "max": 1,
+            "page": 1
+          }
+        },
+        "controls": [
+          {
+            "role": "Group",
+            "name": "Notification sound",
+            "enabled": true,
+            "rect": [
+              381,
+              156,
+              159,
+              24
+            ],
+            "selection": [
+              "Drop"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Bell",
+            "enabled": true,
+            "rect": [
+              381,
+              156,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Drop",
+            "enabled": true,
+            "rect": [
+              434,
+              156,
+              53,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Ping",
+            "enabled": true,
+            "rect": [
+              487,
+              156,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "Slider",
+            "name": "Alert volume",
+            "enabled": true,
+            "rect": [
+              100,
+              225,
+              440,
+              26
+            ],
+            "range": {
+              "value": 0.8,
+              "step": 0.1,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "compact",
+      "window": 197090,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Preferences",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            575
+          ]
+        },
+        "focused": {
+          "role": "Slider",
+          "name": "Alert volume",
+          "enabled": true,
+          "rect": [
+            213,
+            225,
+            214,
+            26
+          ],
+          "range": {
+            "value": 0.8,
+            "step": 0.1,
+            "readOnly": false,
+            "min": 0,
+            "max": 1,
+            "page": 1
+          }
+        },
+        "controls": [
+          {
+            "role": "Group",
+            "name": "Notification sound",
+            "enabled": true,
+            "rect": [
+              268,
+              156,
+              159,
+              24
+            ],
+            "selection": [
+              "Drop"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Bell",
+            "enabled": true,
+            "rect": [
+              268,
+              156,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Drop",
+            "enabled": true,
+            "rect": [
+              321,
+              156,
+              53,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Ping",
+            "enabled": true,
+            "rect": [
+              374,
+              156,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "Slider",
+            "name": "Alert volume",
+            "enabled": true,
+            "rect": [
+              213,
+              225,
+              214,
+              26
+            ],
+            "range": {
+              "value": 0.8,
+              "step": 0.1,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "large",
+      "window": 197090,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Preferences",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            575
+          ]
+        },
+        "focused": {
+          "role": "Slider",
+          "name": "Alert volume",
+          "enabled": true,
+          "rect": [
+            213,
+            225,
+            214,
+            26
+          ],
+          "range": {
+            "value": 0.8,
+            "step": 0.1,
+            "readOnly": false,
+            "min": 0,
+            "max": 1,
+            "page": 1
+          }
+        },
+        "controls": [
+          {
+            "role": "Group",
+            "name": "Notification sound",
+            "enabled": true,
+            "rect": [
+              268,
+              151,
+              159,
+              24
+            ],
+            "selection": [
+              "Drop"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Bell",
+            "enabled": true,
+            "rect": [
+              268,
+              151,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Drop",
+            "enabled": true,
+            "rect": [
+              321,
+              151,
+              53,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Ping",
+            "enabled": true,
+            "rect": [
+              374,
+              151,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "Slider",
+            "name": "Alert volume",
+            "enabled": true,
+            "rect": [
+              213,
+              225,
+              214,
+              26
+            ],
+            "range": {
+              "value": 0.8,
+              "step": 0.1,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "short",
+      "window": 197090,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Preferences",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            575
+          ]
+        },
+        "focused": {
+          "role": "Slider",
+          "name": "Alert volume",
+          "enabled": true,
+          "rect": [
+            213,
+            141,
+            214,
+            26
+          ],
+          "range": {
+            "value": 0.8,
+            "step": 0.1,
+            "readOnly": false,
+            "min": 0,
+            "max": 1,
+            "page": 1
+          }
+        },
+        "controls": [
+          {
+            "role": "Group",
+            "name": "Notification sound",
+            "enabled": true,
+            "rect": [
+              268,
+              67,
+              159,
+              24
+            ],
+            "selection": [
+              "Drop"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Bell",
+            "enabled": true,
+            "rect": [
+              268,
+              67,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Drop",
+            "enabled": true,
+            "rect": [
+              321,
+              67,
+              53,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Ping",
+            "enabled": true,
+            "rect": [
+              374,
+              67,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "Slider",
+            "name": "Alert volume",
+            "enabled": true,
+            "rect": [
+              213,
+              141,
+              214,
+              26
+            ],
+            "range": {
+              "value": 0.8,
+              "step": 0.1,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "mirror",
+      "window": 197090,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Preferences",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            575
+          ]
+        },
+        "focused": {
+          "role": "Slider",
+          "name": "Alert volume",
+          "enabled": true,
+          "rect": [
+            213,
+            141,
+            214,
+            26
+          ],
+          "range": {
+            "value": 0.8,
+            "step": 0.1,
+            "readOnly": false,
+            "min": 0,
+            "max": 1,
+            "page": 1
+          }
+        },
+        "controls": [
+          {
+            "role": "Group",
+            "name": "Notification sound",
+            "enabled": true,
+            "rect": [
+              213,
+              67,
+              159,
+              24
+            ],
+            "selection": [
+              "Drop"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Bell",
+            "enabled": true,
+            "rect": [
+              213,
+              67,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Drop",
+            "enabled": true,
+            "rect": [
+              266,
+              67,
+              53,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Ping",
+            "enabled": true,
+            "rect": [
+              319,
+              67,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "Slider",
+            "name": "Alert volume",
+            "enabled": true,
+            "rect": [
+              213,
+              141,
+              214,
+              26
+            ],
+            "range": {
+              "value": 0.8,
+              "step": 0.1,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "first",
+      "window": 197090,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Preferences",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            575
+          ]
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Show notification previews on the lock screen",
+          "enabled": true,
+          "rect": [
+            213,
+            89,
+            54,
+            24
+          ],
+          "toggle": "Off"
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Show notification previews on the lock screen",
+            "enabled": true,
+            "rect": [
+              213,
+              89,
+              54,
+              24
+            ],
+            "toggle": "Off"
+          },
+          {
+            "role": "Spinner",
+            "name": "Repeat alerts",
+            "enabled": true,
+            "rect": [
+              213,
+              153,
+              20,
+              19
+            ],
+            "range": {
+              "value": 2,
+              "step": 1,
+              "readOnly": false,
+              "min": 0,
+              "max": 5,
+              "page": 5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "on",
+      "window": 197090,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Preferences",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            575
+          ]
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Show notification previews on the lock screen",
+          "enabled": true,
+          "rect": [
+            213,
+            89,
+            54,
+            24
+          ],
+          "toggle": "On"
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Show notification previews on the lock screen",
+            "enabled": true,
+            "rect": [
+              213,
+              89,
+              54,
+              24
+            ],
+            "toggle": "On"
+          },
+          {
+            "role": "Spinner",
+            "name": "Repeat alerts",
+            "enabled": true,
+            "rect": [
+              213,
+              153,
+              20,
+              19
+            ],
+            "range": {
+              "value": 2,
+              "step": 1,
+              "readOnly": false,
+              "min": 0,
+              "max": 5,
+              "page": 5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "second",
+      "window": 197090,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Preferences",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            575
+          ]
+        },
+        "focused": {
+          "role": "Spinner",
+          "name": "Repeat alerts",
+          "enabled": true,
+          "rect": [
+            213,
+            143,
+            20,
+            24
+          ],
+          "range": {
+            "value": 2,
+            "step": 1,
+            "readOnly": false,
+            "min": 0,
+            "max": 5,
+            "page": 5
+          }
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Show notification previews on the lock screen",
+            "enabled": true,
+            "rect": [
+              213,
+              79,
+              54,
+              24
+            ],
+            "toggle": "On"
+          },
+          {
+            "role": "Spinner",
+            "name": "Repeat alerts",
+            "enabled": true,
+            "rect": [
+              213,
+              143,
+              20,
+              24
+            ],
+            "range": {
+              "value": 2,
+              "step": 1,
+              "readOnly": false,
+              "min": 0,
+              "max": 5,
+              "page": 5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "third",
+      "window": 197090,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Preferences",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            575
+          ]
+        },
+        "focused": {
+          "role": "RadioButton",
+          "name": "Drop",
+          "enabled": true,
+          "rect": [
+            266,
+            143,
+            53,
+            24
+          ],
+          "selected": true
+        },
+        "controls": [
+          {
+            "role": "Group",
+            "name": "Notification sound",
+            "enabled": true,
+            "rect": [
+              213,
+              143,
+              159,
+              24
+            ],
+            "selection": [
+              "Drop"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Bell",
+            "enabled": true,
+            "rect": [
+              213,
+              143,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Drop",
+            "enabled": true,
+            "rect": [
+              266,
+              143,
+              53,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Ping",
+            "enabled": true,
+            "rect": [
+              319,
+              143,
+              53,
+              24
+            ],
+            "selected": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "fourth",
+      "window": 197090,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Preferences",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            575
+          ]
+        },
+        "focused": {
+          "role": "Slider",
+          "name": "Alert volume",
+          "enabled": true,
+          "rect": [
+            213,
+            141,
+            214,
+            26
+          ],
+          "range": {
+            "value": 0.8,
+            "step": 0.1,
+            "readOnly": false,
+            "min": 0,
+            "max": 1,
+            "page": 1
+          }
+        },
+        "controls": [
+          {
+            "role": "Group",
+            "name": "Notification sound",
+            "enabled": true,
+            "rect": [
+              213,
+              67,
+              159,
+              24
+            ],
+            "selection": [
+              "Drop"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Bell",
+            "enabled": true,
+            "rect": [
+              213,
+              67,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Drop",
+            "enabled": true,
+            "rect": [
+              266,
+              67,
+              53,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Ping",
+            "enabled": true,
+            "rect": [
+              319,
+              67,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "Slider",
+            "name": "Alert volume",
+            "enabled": true,
+            "rect": [
+              213,
+              141,
+              214,
+              26
+            ],
+            "range": {
+              "value": 0.8,
+              "step": 0.1,
+              "readOnly": false,
+              "min": 0,
+              "max": 1,
+              "page": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reverse",
+      "window": 197090,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Preferences",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            575
+          ]
+        },
+        "focused": {
+          "role": "RadioButton",
+          "name": "Drop",
+          "enabled": true,
+          "rect": [
+            266,
+            98,
+            53,
+            24
+          ],
+          "selected": true
+        },
+        "controls": [
+          {
+            "role": "Group",
+            "name": "Notification sound",
+            "enabled": true,
+            "rect": [
+              213,
+              98,
+              159,
+              24
+            ],
+            "selection": [
+              "Drop"
+            ]
+          },
+          {
+            "role": "RadioButton",
+            "name": "Bell",
+            "enabled": true,
+            "rect": [
+              213,
+              98,
+              53,
+              24
+            ],
+            "selected": false
+          },
+          {
+            "role": "RadioButton",
+            "name": "Drop",
+            "enabled": true,
+            "rect": [
+              266,
+              98,
+              53,
+              24
+            ],
+            "selected": true
+          },
+          {
+            "role": "RadioButton",
+            "name": "Ping",
+            "enabled": true,
+            "rect": [
+              319,
+              98,
+              53,
+              24
+            ],
+            "selected": false
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "previous",
+      "window": 197090,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Preferences",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            575
+          ]
+        },
+        "focused": {
+          "role": "Spinner",
+          "name": "Repeat alerts",
+          "enabled": true,
+          "rect": [
+            213,
+            69,
+            20,
+            24
+          ],
+          "range": {
+            "value": 2,
+            "step": 1,
+            "readOnly": false,
+            "min": 0,
+            "max": 5,
+            "page": 5
+          }
+        },
+        "controls": [
+          {
+            "role": "Spinner",
+            "name": "Repeat alerts",
+            "enabled": true,
+            "rect": [
+              213,
+              69,
+              20,
+              24
+            ],
+            "range": {
+              "value": 2,
+              "step": 1,
+              "readOnly": false,
+              "min": 0,
+              "max": 5,
+              "page": 5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "return",
+      "window": 197090,
+      "title": "Preferences",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        536
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Preferences",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            656,
+            575
+          ]
+        },
+        "focused": {
+          "role": "Button",
+          "name": "Show notification previews on the lock screen",
+          "enabled": true,
+          "rect": [
+            213,
+            89,
+            54,
+            24
+          ],
+          "toggle": "On"
+        },
+        "controls": [
+          {
+            "role": "Button",
+            "name": "Show notification previews on the lock screen",
+            "enabled": true,
+            "rect": [
+              213,
+              89,
+              54,
+              24
+            ],
+            "toggle": "On"
+          },
+          {
+            "role": "Spinner",
+            "name": "Repeat alerts",
+            "enabled": true,
+            "rect": [
+              213,
+              153,
+              20,
+              19
+            ],
+            "range": {
+              "value": 2,
+              "step": 1,
+              "readOnly": false,
+              "min": 0,
+              "max": 5,
+              "page": 5
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

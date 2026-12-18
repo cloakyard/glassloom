@@ -1,0 +1,64 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "standard",
+      "window": 1048964,
+      "title": "Glass paths",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        360
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "offset",
+      "window": 1048964,
+      "title": "Glass paths",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        360
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reversed",
+      "window": 1048964,
+      "title": "Glass paths",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        360
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "restored",
+      "window": 1048964,
+      "title": "Glass paths",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        560,
+        360
+      ]
+    }
+  ]
+}

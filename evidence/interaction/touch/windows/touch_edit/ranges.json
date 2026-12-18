@@ -1,0 +1,302 @@
+{
+  "2": {
+    "value": "Cafe\u0301 trail",
+    "selected": "",
+    "start_utf16": 11,
+    "rectangles": [
+      {
+        "x": 55.0,
+        "y": 2.0,
+        "w": 0.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Trail name",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "6": {
+    "value": "Cafe\u0301 trail",
+    "selected": "",
+    "start_utf16": 11,
+    "rectangles": [
+      {
+        "x": 55.0,
+        "y": 2.0,
+        "w": 0.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Trail name",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "11": {
+    "value": "Cafe\u0301 trail",
+    "selected": "trail",
+    "start_utf16": 6,
+    "rectangles": [
+      {
+        "x": 34.0,
+        "y": 2.0,
+        "w": 21.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Trail name",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "16": {
+    "value": "Cafe\u0301 trail",
+    "selected": "trail",
+    "start_utf16": 6,
+    "rectangles": [
+      {
+        "x": 34.0,
+        "y": 2.0,
+        "w": 21.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "21": {
+    "value": "Cafe\u0301 trail",
+    "selected": "trail",
+    "start_utf16": 6,
+    "rectangles": [
+      {
+        "x": 34.0,
+        "y": 2.0,
+        "w": 21.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "25": {
+    "value": "Cafe\u0301 trail",
+    "selected": "trail",
+    "start_utf16": 6,
+    "rectangles": [
+      {
+        "x": 34.0,
+        "y": 2.0,
+        "w": 21.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Gate code",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "27": {
+    "value": "Cafe\u0301 trail",
+    "selected": "trail",
+    "start_utf16": 6,
+    "rectangles": [
+      {
+        "x": 34.0,
+        "y": 2.0,
+        "w": 21.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "30": {
+    "value": "Cafe\u0301 trail",
+    "selected": "Cafe\u0301",
+    "start_utf16": 0,
+    "rectangles": [
+      {
+        "x": 5.0,
+        "y": 2.0,
+        "w": 25.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Trail name",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "33": {
+    "value": "Cafe\u0301 trail",
+    "selected": "Cafe\u0301",
+    "start_utf16": 0,
+    "rectangles": [
+      {
+        "x": 5.0,
+        "y": 2.0,
+        "w": 25.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Trail name",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "37": {
+    "value": "Cafe\u0301 trail",
+    "selected": "Cafe\u0301",
+    "start_utf16": 0,
+    "rectangles": [
+      {
+        "x": 5.0,
+        "y": 2.0,
+        "w": 25.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Trail name",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "40": {
+    "value": "Cafe\u0301 trail",
+    "selected": "Cafe\u0301 trail",
+    "start_utf16": 0,
+    "rectangles": [
+      {
+        "x": 5.0,
+        "y": 2.0,
+        "w": 50.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Trail name",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "43": {
+    "value": "Cafe\u0301 trail",
+    "selected": "Cafe\u0301 trail",
+    "start_utf16": 0,
+    "rectangles": [
+      {
+        "x": 5.0,
+        "y": 2.0,
+        "w": 50.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "46": {
+    "value": "Cafe\u0301 trail",
+    "selected": "Cafe\u0301 trail",
+    "start_utf16": 0,
+    "rectangles": [
+      {
+        "x": 5.0,
+        "y": 2.0,
+        "w": 50.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "51": {
+    "value": "Cafe\u0301 trail",
+    "selected": "Cafe\u0301 trail",
+    "start_utf16": 0,
+    "rectangles": [
+      {
+        "x": 5.0,
+        "y": 2.0,
+        "w": 50.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  },
+  "53": {
+    "value": "Cafe\u0301 trail",
+    "selected": "Cafe\u0301 trail",
+    "start_utf16": 0,
+    "rectangles": [
+      {
+        "x": 5.0,
+        "y": 2.0,
+        "w": 50.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Route",
+    "password": {
+      "protected": true,
+      "has_text_pattern": false,
+      "has_value_pattern": false,
+      "children": 0
+    }
+  }
+}

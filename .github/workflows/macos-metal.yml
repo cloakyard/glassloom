@@ -1,0 +1,93 @@
+name: Metal glass replay
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev]
+    paths:
+      - '.github/workflows/macos-metal.yml'
+      - 'patches/gpui-0.2.2-*.patch'
+      - 'patches/glass.rs'
+      - 'scripts/prepare'
+      - 'patches/desktop_touch.rs'
+      - 'patches/touch_events.rs'
+      - 'patches/mac_touch.rs'
+      - 'scripts/renderer-patches.py'
+      - 'scripts/metal-replay.py'
+      - 'scripts/metal-window.py'
+      - 'scripts/frame_study.py'
+      - 'src/frame_study.rs'
+      - 'reference/FrameTrace.m'
+      - 'scripts/replay-metal'
+      - 'scripts/glass_replay.py'
+      - 'scripts/button_optics.py'
+      - 'scripts/button_scroll_metrics.py'
+      - 'scripts/scroll_metrics.py'
+      - 'scripts/toolbar_metrics.py'
+      - 'scripts/toolbar_motion.py'
+      - 'scripts/toolbar_diffusion.py'
+      - 'scripts/toolbar_layers.py'
+      - 'scripts/layer_metrics.py'
+      - 'scripts/layer_travel.py'
+      - 'scripts/stripe_metrics.py'
+      - 'reference/groups/texture.csv'
+      - 'reference/groups/field.csv'
+      - 'reference/interaction/MetalReplay.m'
+      - 'reference/interaction/MetalRegion.rs'
+      - 'patches/glass_region.rs'
+      - 'patches/glass_sampling.rs'
+      - 'reference/groups/*.png'
+
+permissions:
+  contents: read
+
+jobs:
+  motion:
+    runs-on: macos-26
+    timeout-minutes: 20
+    env:
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - name: Check for a Metal device before building
+        run: |
+          xcrun swift -e 'import Foundation; import Metal; let devices = MTLCopyAllDevices(); print(devices.map { $0.name }); if devices.isEmpty { exit(1) }'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            crates/glassloom
+            src
+            patches
+            ports/windows/renderer
+            reference
+            scripts
+            shaders
+            evidence/interaction/button/scroll/paired/stripes
+            evidence/interaction/button/scroll/exposure/photos
+            evidence/interaction/content/text
+            evidence/interaction/content/photo
+            evidence/interaction/content/layers
+            evidence/interaction/field/light/swiftui
+            evidence/interaction/field/dark/swiftui
+            evidence/interaction/refraction/texture
+            evidence/interaction/refraction/texture-vertical
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            target/debug
+          restore-keys: macos-26-menu-v1-
+          key: macos-26-menu-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'patches/*.rs') }}
+      - name: Draw with GPUI Metal and compare against SwiftUI
+        run: |
+          python3 -m venv "$RUNNER_TEMP/grade"
+          "$RUNNER_TEMP/grade/bin/python" -m pip install Pillow numpy
+          PYTHON="$RUNNER_TEMP/grade/bin/python" ./scripts/replay-metal
+      - name: Check the copies made by live GPUI windows
+        run: python3 scripts/metal-window.py target/metal-motion --capture target/debug/glassloom-probe
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: metal-motion
+          path: target/metal-motion/
+          if-no-files-found: warn

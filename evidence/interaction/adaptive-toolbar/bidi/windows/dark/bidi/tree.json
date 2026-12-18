@@ -1,0 +1,958 @@
+[
+  {
+    "step": "start",
+    "controls": [
+      {
+        "label": "بيروت Paris 24 والوجهات المحفوظة للرحلة القادمة",
+        "role": "text",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "المزيد من الإجراءات",
+        "role": "button",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "ar-city",
+    "controls": [
+      {
+        "label": "بيروت",
+        "role": "text",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "المزيد من الإجراءات",
+        "role": "button",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "trip",
+    "controls": [
+      {
+        "label": "Paris 24",
+        "role": "text",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "المزيد من الإجراءات",
+        "role": "button",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "ar-mixed",
+    "controls": [
+      {
+        "label": "بيروت Paris 24",
+        "role": "text",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "المزيد من الإجراءات",
+        "role": "button",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "dots",
+    "controls": [
+      {
+        "label": "…",
+        "role": "text",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "المزيد من الإجراءات",
+        "role": "button",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "change",
+    "controls": [
+      {
+        "label": "…",
+        "role": "text",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "פעולות נוספות",
+        "role": "button",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "he-mixed",
+    "controls": [
+      {
+        "label": "חיפה Paris 24",
+        "role": "text",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "פעולות נוספות",
+        "role": "button",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "he-city",
+    "controls": [
+      {
+        "label": "חיפה",
+        "role": "text",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "פעולות נוספות",
+        "role": "button",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "he-long",
+    "controls": [
+      {
+        "label": "חיפה Paris 24 והיעדים השמורים לטיול הבא",
+        "role": "text",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "פעולות נוספות",
+        "role": "button",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "ar-long",
+    "controls": [
+      {
+        "label": "بيروت Paris 24 والوجهات المحفوظة للرحلة القادمة",
+        "role": "text",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "المزيد من الإجراءات",
+        "role": "button",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "all",
+    "controls": [
+      {
+        "label": "المزيد من الإجراءات",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "العودة إلى الوجهة السابقة / الانتقال إلى الوجهة التالية",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "تثبيت الوجهة في الشريط الجانبي / نسخ عنوان الوجهة إلى الحافظة / مشاركة Paris 24 مع المسافرين الآخرين",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "إضافة وجهة جديدة",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "tools",
+    "controls": [
+      {
+        "label": "المزيد من الإجراءات",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "العودة إلى الوجهة السابقة / الانتقال إلى الوجهة التالية",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "تثبيت الوجهة في الشريط الجانبي / نسخ عنوان الوجهة إلى الحافظة / مشاركة Paris 24 مع المسافرين الآخرين",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "تثبيت الوجهة في الشريط الجانبي / نسخ عنوان الوجهة إلى الحافظة / مشاركة Paris 24 مع المسافرين الآخرين",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "تثبيت الوجهة في الشريط الجانبي",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "نسخ عنوان الوجهة إلى الحافظة",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "مشاركة Paris 24 مع المسافرين الآخرين",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "إضافة وجهة جديدة",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "pin",
+    "controls": [
+      {
+        "label": "المزيد من الإجراءات",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "العودة إلى الوجهة السابقة / الانتقال إلى الوجهة التالية",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "تثبيت الوجهة في الشريط الجانبي / نسخ عنوان الوجهة إلى الحافظة / مشاركة Paris 24 مع المسافرين الآخرين",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "تثبيت الوجهة في الشريط الجانبي / نسخ عنوان الوجهة إلى الحافظة / مشاركة Paris 24 مع المسافرين الآخرين",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "تثبيت الوجهة في الشريط الجانبي",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "نسخ عنوان الوجهة إلى الحافظة",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "مشاركة Paris 24 مع المسافرين الآخرين",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "إضافة وجهة جديدة",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "share",
+    "controls": [
+      {
+        "label": "المزيد من الإجراءات",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "العودة إلى الوجهة السابقة / الانتقال إلى الوجهة التالية",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "تثبيت الوجهة في الشريط الجانبي / نسخ عنوان الوجهة إلى الحافظة / مشاركة Paris 24 مع المسافرين الآخرين",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "تثبيت الوجهة في الشريط الجانبي / نسخ عنوان الوجهة إلى الحافظة / مشاركة Paris 24 مع المسافرين الآخرين",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "تثبيت الوجهة في الشريط الجانبي",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "نسخ عنوان الوجهة إلى الحافظة",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "مشاركة Paris 24 مع المسافرين الآخرين",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "إضافة وجهة جديدة",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "he-share",
+    "controls": [
+      {
+        "label": "פעולות נוספות",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "חזרה אל היעד הקודם / מעבר אל היעד הבא",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "הצמדת היעד לסרגל הצד / העתקת כתובת היעד ללוח / שיתוף Paris 24 עם הנוסעים האחרים",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "הצמדת היעד לסרגל הצד / העתקת כתובת היעד ללוח / שיתוף Paris 24 עם הנוסעים האחרים",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "הצמדת היעד לסרגל הצד",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "העתקת כתובת היעד ללוח",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "שיתוף Paris 24 עם הנוסעים האחרים",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "הוספת יעד חדש",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "ar-share",
+    "controls": [
+      {
+        "label": "المزيد من الإجراءات",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "العودة إلى الوجهة السابقة / الانتقال إلى الوجهة التالية",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "تثبيت الوجهة في الشريط الجانبي / نسخ عنوان الوجهة إلى الحافظة / مشاركة Paris 24 مع المسافرين الآخرين",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "تثبيت الوجهة في الشريط الجانبي / نسخ عنوان الوجهة إلى الحافظة / مشاركة Paris 24 مع المسافرين الآخرين",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "تثبيت الوجهة في الشريط الجانبي",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "نسخ عنوان الوجهة إلى الحافظة",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "مشاركة Paris 24 مع المسافرين الآخرين",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "إضافة وجهة جديدة",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "invoke",
+    "controls": [
+      {
+        "label": "بيروت Paris 24 والوجهات المحفوظة للرحلة القادمة",
+        "role": "text",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "المزيد من الإجراءات",
+        "role": "button",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "hebrew",
+    "controls": [
+      {
+        "label": "חיפה Paris 24 והיעדים השמורים לטיול הבא",
+        "role": "text",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "פעולות נוספות",
+        "role": "button",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "open",
+    "controls": [
+      {
+        "label": "פעולות נוספות",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "חזרה אל היעד הקודם / מעבר אל היעד הבא",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "הצמדת היעד לסרגל הצד / העתקת כתובת היעד ללוח / שיתוף Paris 24 עם הנוסעים האחרים",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "הוספת יעד חדש",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "previous",
+    "controls": [
+      {
+        "label": "פעולות נוספות",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "חזרה אל היעד הקודם / מעבר אל היעד הבא",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "חזרה אל היעד הקודם / מעבר אל היעד הבא",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "חזרה אל היעד הקודם",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "מעבר אל היעד הבא",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "הצמדת היעד לסרגל הצד / העתקת כתובת היעד ללוח / שיתוף Paris 24 עם הנוסעים האחרים",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "הוספת יעד חדש",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "next",
+    "controls": [
+      {
+        "label": "פעולות נוספות",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "חזרה אל היעד הקודם / מעבר אל היעד הבא",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "חזרה אל היעד הקודם / מעבר אל היעד הבא",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "חזרה אל היעד הקודם",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "מעבר אל היעד הבא",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "הצמדת היעד לסרגל הצד / העתקת כתובת היעד ללוח / שיתוף Paris 24 עם הנוסעים האחרים",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "הוספת יעד חדש",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "second",
+    "controls": [
+      {
+        "label": "חיפה Paris 24 והיעדים השמורים לטיול הבא",
+        "role": "text",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "פעולות נוספות",
+        "role": "button",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "again",
+    "controls": [
+      {
+        "label": "פעולות נוספות",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "חזרה אל היעד הקודם / מעבר אל היעד הבא",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "הצמדת היעד לסרגל הצד / העתקת כתובת היעד ללוח / שיתוף Paris 24 עם הנוסעים האחרים",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "הוספת יעד חדש",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "organize",
+    "controls": [
+      {
+        "label": "פעולות נוספות",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "חזרה אל היעד הקודם / מעבר אל היעד הבא",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "הצמדת היעד לסרגל הצד / העתקת כתובת היעד ללוח / שיתוף Paris 24 עם הנוסעים האחרים",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "הצמדת היעד לסרגל הצד / העתקת כתובת היעד ללוח / שיתוף Paris 24 עם הנוסעים האחרים",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "הצמדת היעד לסרגל הצד",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "העתקת כתובת היעד ללוח",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "שיתוף Paris 24 עם הנוסעים האחרים",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "הוספת יעד חדש",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "pin-again",
+    "controls": [
+      {
+        "label": "פעולות נוספות",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "חזרה אל היעד הקודם / מעבר אל היעד הבא",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "הצמדת היעד לסרגל הצד / העתקת כתובת היעד ללוח / שיתוף Paris 24 עם הנוסעים האחרים",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "הצמדת היעד לסרגל הצד / העתקת כתובת היעד ללוח / שיתוף Paris 24 עם הנוסעים האחרים",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "הצמדת היעד לסרגל הצד",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "העתקת כתובת היעד ללוח",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "שיתוף Paris 24 עם הנוסעים האחרים",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "הוספת יעד חדש",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "last",
+    "controls": [
+      {
+        "label": "פעולות נוספות",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "חזרה אל היעד הקודם / מעבר אל היעד הבא",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "הצמדת היעד לסרגל הצד / העתקת כתובת היעד ללוח / שיתוף Paris 24 עם הנוסעים האחרים",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "הצמדת היעד לסרגל הצד / העתקת כתובת היעד ללוח / שיתוף Paris 24 עם הנוסעים האחרים",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "הצמדת היעד לסרגל הצד",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "העתקת כתובת היעד ללוח",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "label": "שיתוף Paris 24 עם הנוסעים האחרים",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "הוספת יעד חדש",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "return",
+    "controls": [
+      {
+        "label": "פעולות נוספות",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "חזרה אל היעד הקודם / מעבר אל היעד הבא",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "הצמדת היעד לסרגל הצד / העתקת כתובת היעד ללוח / שיתוף Paris 24 עם הנוסעים האחרים",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "הוספת יעד חדש",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "dismiss",
+    "controls": [
+      {
+        "label": "חיפה Paris 24 והיעדים השמורים לטיול הבא",
+        "role": "text",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "label": "פעולות נוספות",
+        "role": "button",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "label": "Library",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  }
+]

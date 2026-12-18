@@ -1,0 +1,713 @@
+[
+  {
+    "controls": {
+      "Resize journals": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 387,
+        "AXMinValue": 159,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 181,
+        "rect": [
+          178,
+          92,
+          7,
+          380
+        ],
+        "writable": true
+      },
+      "Resize pages": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 417,
+        "AXMinValue": 211,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 239,
+        "rect": [
+          418,
+          92,
+          7,
+          380
+        ],
+        "writable": true
+      }
+    },
+    "events": [],
+    "focused": "Waypoints",
+    "step": "wide",
+    "windowHeight": 472,
+    "windowWidth": 840
+  },
+  {
+    "controls": {
+      "Resize journals": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 387,
+        "AXMinValue": 159,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 181,
+        "rect": [
+          178,
+          92,
+          7,
+          380
+        ],
+        "writable": true
+      },
+      "Resize pages": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 417,
+        "AXMinValue": 211,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 239,
+        "rect": [
+          418,
+          92,
+          7,
+          380
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXFocusedUIElementChanged",
+        "target": "Resize journals"
+      }
+    ],
+    "focused": "Resize journals",
+    "step": "sidebar",
+    "windowHeight": 472,
+    "windowWidth": 840
+  },
+  {
+    "controls": {
+      "Resize journals": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 387,
+        "AXMinValue": 159,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 205,
+        "rect": [
+          202,
+          92,
+          7,
+          380
+        ],
+        "writable": true
+      },
+      "Resize pages": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 393,
+        "AXMinValue": 211,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 239,
+        "rect": [
+          442,
+          92,
+          7,
+          380
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXValueChanged",
+        "target": "Resize journals"
+      }
+    ],
+    "focused": "Resize journals",
+    "step": "widen",
+    "windowHeight": 472,
+    "windowWidth": 840
+  },
+  {
+    "controls": {
+      "Resize journals": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 387,
+        "AXMinValue": 159,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 205,
+        "rect": [
+          202,
+          92,
+          7,
+          380
+        ],
+        "writable": true
+      },
+      "Resize pages": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 393,
+        "AXMinValue": 211,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 239,
+        "rect": [
+          442,
+          92,
+          7,
+          380
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXFocusedUIElementChanged",
+        "target": "Resize pages"
+      }
+    ],
+    "focused": "Resize pages",
+    "step": "content",
+    "windowHeight": 472,
+    "windowWidth": 840
+  },
+  {
+    "controls": {
+      "Resize journals": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 387,
+        "AXMinValue": 159,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 205,
+        "rect": [
+          202,
+          92,
+          7,
+          380
+        ],
+        "writable": true
+      },
+      "Resize pages": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 393,
+        "AXMinValue": 211,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 247,
+        "rect": [
+          450,
+          92,
+          7,
+          380
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXValueChanged",
+        "target": "Resize pages"
+      }
+    ],
+    "focused": "Resize pages",
+    "step": "increment",
+    "windowHeight": 472,
+    "windowWidth": 840
+  },
+  {
+    "controls": {},
+    "events": [],
+    "focused": "Coast",
+    "step": "compact",
+    "windowHeight": 472,
+    "windowWidth": 320
+  },
+  {
+    "controls": {},
+    "events": [],
+    "focused": "Low tide",
+    "step": "pages",
+    "windowHeight": 472,
+    "windowWidth": 320
+  },
+  {
+    "controls": {},
+    "events": [],
+    "focused": "Pages for Low tide",
+    "step": "note",
+    "windowHeight": 472,
+    "windowWidth": 320
+  },
+  {
+    "controls": {},
+    "events": [],
+    "focused": "Coast",
+    "step": "back",
+    "windowHeight": 472,
+    "windowWidth": 320
+  },
+  {
+    "controls": {},
+    "events": [],
+    "focused": "Blue hour",
+    "step": "journal",
+    "windowHeight": 472,
+    "windowWidth": 320
+  },
+  {
+    "controls": {},
+    "events": [],
+    "focused": "Pages for Juniper pass",
+    "step": "entry",
+    "windowHeight": 472,
+    "windowWidth": 320
+  },
+  {
+    "controls": {
+      "Resize pages": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 239,
+        "AXMinValue": 211,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 239,
+        "rect": [
+          236,
+          92,
+          7,
+          380
+        ],
+        "writable": true
+      }
+    },
+    "events": [],
+    "focused": "Pages for Juniper pass",
+    "step": "pair",
+    "windowHeight": 472,
+    "windowWidth": 480
+  },
+  {
+    "controls": {
+      "Resize pages": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 239,
+        "AXMinValue": 211,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 239,
+        "rect": [
+          236,
+          92,
+          7,
+          380
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXFocusedUIElementChanged",
+        "target": "Resize pages"
+      }
+    ],
+    "focused": "Resize pages",
+    "step": "pair-focus",
+    "windowHeight": 472,
+    "windowWidth": 480
+  },
+  {
+    "controls": {
+      "Resize pages": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 239,
+        "AXMinValue": 211,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 231,
+        "rect": [
+          228,
+          92,
+          7,
+          380
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXValueChanged",
+        "target": "Resize pages"
+      }
+    ],
+    "focused": "Resize pages",
+    "step": "pair-edit",
+    "windowHeight": 472,
+    "windowWidth": 480
+  },
+  {
+    "controls": {},
+    "events": [],
+    "focused": "Pages for Juniper pass",
+    "step": "detail",
+    "windowHeight": 472,
+    "windowWidth": 320
+  },
+  {
+    "controls": {
+      "Resize journals": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 387,
+        "AXMinValue": 159,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 205,
+        "rect": [
+          202,
+          92,
+          7,
+          380
+        ],
+        "writable": true
+      },
+      "Resize pages": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 393,
+        "AXMinValue": 211,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 231,
+        "rect": [
+          434,
+          92,
+          7,
+          380
+        ],
+        "writable": true
+      }
+    },
+    "events": [],
+    "focused": "Pages for Juniper pass",
+    "step": "restored",
+    "windowHeight": 472,
+    "windowWidth": 840
+  },
+  {
+    "controls": {
+      "Resize journals": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 387,
+        "AXMinValue": 159,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 205,
+        "rect": [
+          202,
+          92,
+          7,
+          380
+        ],
+        "writable": true
+      },
+      "Resize pages": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 393,
+        "AXMinValue": 211,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 231,
+        "rect": [
+          434,
+          92,
+          7,
+          380
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXFocusedUIElementChanged",
+        "target": "Resize journals"
+      }
+    ],
+    "focused": "Resize journals",
+    "step": "refocus",
+    "windowHeight": 472,
+    "windowWidth": 840
+  },
+  {
+    "controls": {
+      "Resize journals": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 387,
+        "AXMinValue": 159,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 205,
+        "rect": [
+          631,
+          92,
+          7,
+          380
+        ],
+        "writable": true
+      },
+      "Resize pages": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 393,
+        "AXMinValue": 211,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 231,
+        "rect": [
+          399,
+          92,
+          7,
+          380
+        ],
+        "writable": true
+      }
+    },
+    "events": [],
+    "focused": "Resize journals",
+    "step": "mirrored",
+    "windowHeight": 472,
+    "windowWidth": 840
+  },
+  {
+    "controls": {
+      "Resize journals": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 387,
+        "AXMinValue": 159,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 213,
+        "rect": [
+          623,
+          92,
+          7,
+          380
+        ],
+        "writable": true
+      },
+      "Resize pages": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 385,
+        "AXMinValue": 211,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 231,
+        "rect": [
+          391,
+          92,
+          7,
+          380
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXValueChanged",
+        "target": "Resize journals"
+      }
+    ],
+    "focused": "Resize journals",
+    "step": "physical-left",
+    "windowHeight": 472,
+    "windowWidth": 840
+  },
+  {
+    "controls": {
+      "Resize journals": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 387,
+        "AXMinValue": 159,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 181,
+        "rect": [
+          655,
+          92,
+          7,
+          380
+        ],
+        "writable": true
+      },
+      "Resize pages": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 417,
+        "AXMinValue": 211,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 239,
+        "rect": [
+          415,
+          92,
+          7,
+          380
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXValueChanged",
+        "target": "Resize pages"
+      },
+      {
+        "event": "AXValueChanged",
+        "target": "Resize journals"
+      }
+    ],
+    "focused": "Resize journals",
+    "step": "reset",
+    "windowHeight": 472,
+    "windowWidth": 840
+  },
+  {
+    "controls": {
+      "Resize journals": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": true,
+        "AXMaxValue": 387,
+        "AXMinValue": 159,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 189,
+        "rect": [
+          647,
+          92,
+          7,
+          380
+        ],
+        "writable": true
+      },
+      "Resize pages": {
+        "actions": [
+          "AXDecrement",
+          "AXIncrement"
+        ],
+        "AXEnabled": true,
+        "AXFocused": false,
+        "AXMaxValue": 409,
+        "AXMinValue": 211,
+        "AXOrientation": "AXVerticalOrientation",
+        "AXValue": 239,
+        "rect": [
+          407,
+          92,
+          7,
+          380
+        ],
+        "writable": true
+      }
+    },
+    "events": [
+      {
+        "event": "AXValueChanged",
+        "target": "Resize journals"
+      }
+    ],
+    "focused": "Resize journals",
+    "step": "fresh",
+    "windowHeight": 472,
+    "windowWidth": 840
+  }
+]

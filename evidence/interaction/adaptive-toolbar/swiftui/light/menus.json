@@ -1,0 +1,46 @@
+[
+  [
+    {
+      "children" : [
+        "Pin",
+        "Copy",
+        "Share"
+      ],
+      "enabled" : true,
+      "label" : "Pin \/ Copy \/ Share"
+    },
+    {
+      "children" : [
+
+      ],
+      "enabled" : true,
+      "label" : "Add"
+    }
+  ],
+  [
+    {
+      "children" : [
+        "Previous",
+        "Next"
+      ],
+      "enabled" : true,
+      "label" : "Previous \/ Next"
+    },
+    {
+      "children" : [
+        "Pin",
+        "Copy",
+        "Share"
+      ],
+      "enabled" : true,
+      "label" : "Pin \/ Copy \/ Share"
+    },
+    {
+      "children" : [
+
+      ],
+      "enabled" : true,
+      "label" : "Add"
+    }
+  ]
+]

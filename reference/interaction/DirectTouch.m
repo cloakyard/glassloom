@@ -1,0 +1,237 @@
+// Linked only into replay copies of the public examples. AppKit doesn't
+// provide a constructor for hardware NSTouch samples. Stand in for the two
+// objects the responder reads, leaving GPUIView and the rest of the app live.
+#import <AppKit/AppKit.h>
+#include <math.h>
+#include <stdint.h>
+
+@interface GLContact : NSObject
+@property(nonatomic, strong) NSString *identity;
+@property(nonatomic) NSPoint point;
+@end
+
+@implementation GLContact
+- (NSTouchType)type { return _identity ? NSTouchTypeDirect : NSTouchTypeIndirect; }
+- (NSPoint)locationInView:(NSView *)view {
+    if (!_identity) abort();
+    return NSMakePoint(NSMinX(view.bounds) + _point.x, NSMaxY(view.bounds) - _point.y);
+}
+@end
+
+@interface GLFrame : NSObject
+@property(nonatomic, strong) GLContact *sample;
+@property(nonatomic, strong) NSView *view;
+@property(nonatomic) NSTouchPhase phase;
+@property(nonatomic) NSTimeInterval timestamp;
+@end
+
+@implementation GLFrame
+- (NSEventModifierFlags)modifierFlags { return 0; }
+- (NSSet *)touchesMatchingPhase:(NSTouchPhase)phase inView:(NSView *)view {
+    if (phase != _phase || view != _view) abort();
+    // An unrelated indirect sample must never join the direct gesture.
+    return [NSSet setWithObjects:_sample, [GLContact new], nil];
+}
+@end
+
+static NSView *findView(NSView *root) {
+    if ([root isKindOfClass:NSClassFromString(@"GPUIView")]) return root;
+    for (NSView *child in root.subviews) {
+        NSView *match = findView(child);
+        if (match) return match;
+    }
+    return nil;
+}
+
+// The runner supplies a compact list of contacts and accessibility actions.
+// Read native peers after each frame so a transient wrong value can't be
+// concealed by a later rollback or an extra callback.
+static NSArray *steps;
+static NSDictionary<NSString *, NSView *> *peers(NSView *view) {
+    NSMutableDictionary *peers = [NSMutableDictionary dictionary];
+    for (NSView *child in view.subviews) {
+        if (!child.isAccessibilityElement || !child.accessibilityLabel.length) continue;
+        if (peers[child.accessibilityLabel]) abort();
+        peers[child.accessibilityLabel] = child;
+    }
+    return peers;
+}
+
+static void record(NSView *view) {
+    NSDictionary *nodes = peers(view);
+    NSMutableDictionary *frame = [NSMutableDictionary dictionary];
+    for (NSString *name in nodes) {
+        NSView *node = nodes[name];
+        NSMutableDictionary *item = [@{@"value": node.accessibilityValue ?: [NSNull null],
+                                       @"role": node.accessibilityRole,
+                                       @"focused": @(node.isAccessibilityFocused)} mutableCopy];
+        if ([node.accessibilityRole isEqual:NSAccessibilityOutlineRole]) {
+            NSArray *rows = node.accessibilityVisibleRows;
+            NSMutableArray *visible = [NSMutableArray array], *selected = [NSMutableArray array];
+            CGFloat height = 0;
+            for (id row in rows) height = MAX(height, NSHeight([row accessibilityFrame]));
+            for (id row in rows) {
+                if (NSHeight([row accessibilityFrame]) == height)
+                    [visible addObject:[row accessibilityLabel]];
+                if ([row isAccessibilitySelected]) [selected addObject:[row accessibilityLabel]];
+            }
+            item[@"visible"] = visible;
+            item[@"selected"] = selected;
+            item[@"height"] = @(height);
+            for (id column in node.accessibilityColumns) {
+                if ([[column accessibilityLabel] isEqual:@"Recording"])
+                    item[@"width"] = @(NSWidth([column accessibilityFrame]));
+            }
+        }
+        if ([node.accessibilityRole isEqual:NSAccessibilityCheckBoxRole]) {
+            item[@"enabled"] = @(node.isAccessibilityEnabled);
+        }
+        if ([node.accessibilityRole isEqual:NSAccessibilityRadioGroupRole]) {
+            NSMutableArray *choices = [NSMutableArray array];
+            for (NSView *choice in node.subviews) {
+                if (!choice.isAccessibilityElement) continue;
+                [choices addObject:@[choice.accessibilityLabel, @(choice.isAccessibilityEnabled),
+                                     choice.accessibilityValue]];
+            }
+            item[@"choices"] = choices;
+        }
+        if ([node.accessibilityRole isEqual:NSAccessibilityMenuItemRole]) {
+            item[@"height"] = @(NSHeight(node.frame));
+            item[@"enabled"] = @(node.isAccessibilityEnabled);
+        }
+        if ([node.accessibilityRole isEqual:NSAccessibilitySplitterRole]) {
+            item[@"size"] = @[@(NSWidth(node.frame)), @(NSHeight(node.frame))];
+            item[@"min"] = node.accessibilityMinValue;
+            item[@"max"] = node.accessibilityMaxValue;
+            item[@"vertical"] = @(node.accessibilityOrientation == NSAccessibilityOrientationVertical);
+            item[@"enabled"] = @(node.isAccessibilityEnabled);
+        }
+        frame[name] = item;
+    }
+    NSData *data = [NSJSONSerialization dataWithJSONObject:frame options:NSJSONWritingSortedKeys error:nil];
+    printf("ax %s\n", [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding].UTF8String);
+    fflush(stdout);
+}
+
+static void perform(NSView *view, NSArray *step, NSTimeInterval time) {
+    NSString *action = step[0];
+    if ([action isEqual:@"hold"] || [action isEqual:@"still"]) return;
+    if ([action isEqual:@"fling"] || [action isEqual:@"catch"]) {
+        // Group both moves and the lift before the next AX snapshot.
+        NSInteger y = [step[2] integerValue], dy = [step[3] integerValue];
+        perform(view, @[@"down", step[1], @(y)], time - 0.032);
+        for (int i = 1; i <= 2; i++) {
+            perform(view, @[@"move", step[1], @(y + i*dy)], time - (2-i)*0.016);
+        }
+        perform(view, @[@"up", step[1], @(y + 2*dy)], time);
+        if ([action isEqual:@"catch"]) {
+            perform(view, @[@"down", @115, @167], time);
+            perform(view, @[@"up", @115, @167], time);
+        }
+        return;
+    }
+    if ([action isEqual:@"resize"]) {
+        [view.window setContentSize:NSMakeSize([step[1] doubleValue], [step[2] doubleValue])];
+        return;
+    }
+    if ([action hasPrefix:@"ax-"]) {
+        NSView *node = peers(view)[step[1]];
+        if (!node) {
+            NSLog(@"Missing control for %@, present peers %@", step, peers(view).allKeys);
+            abort();
+        }
+        if ([action isEqual:@"ax-set"]) [node setAccessibilityValue:step[2]];
+        else if ([action isEqual:@"ax-focus"]) [node setAccessibilityFocused:YES];
+        else if ([action isEqual:@"ax-inc"] && [node accessibilityPerformIncrement]) return;
+        else if ([action isEqual:@"ax-dec"] && [node accessibilityPerformDecrement]) return;
+        else if ([action isEqual:@"ax-press"] && [node accessibilityPerformPress]) return;
+        else abort();
+        return;
+    }
+    GLFrame *frame = [GLFrame new];
+    frame.timestamp = time;
+    frame.view = view;
+    frame.sample = [GLContact new];
+    // Equal identities in distinct objects exercise the native lifetime rules.
+    NSNumber *finger = step.count == 4 ? step[3] : @1;
+    frame.sample.identity = [[NSMutableString alloc] initWithFormat:@"contact-%@", finger];
+    frame.sample.point = NSMakePoint([step[1] doubleValue], [step[2] doubleValue]);
+    NSEvent *event = (NSEvent *)(id)frame;
+    if ([action isEqual:@"down"]) {
+        frame.phase = NSTouchPhaseBegan;
+        [view touchesBeganWithEvent:event];
+    } else if ([action isEqual:@"move"]) {
+        frame.phase = NSTouchPhaseMoved;
+        [view touchesMovedWithEvent:event];
+    } else if ([action isEqual:@"up"]) {
+        frame.phase = NSTouchPhaseEnded;
+        [view touchesEndedWithEvent:event];
+    } else if ([action isEqual:@"cancel"]) {
+        frame.phase = NSTouchPhaseCancelled;
+        [view touchesCancelledWithEvent:event];
+    } else abort();
+}
+
+// A tap can cross a row boundary without crossing the eight-point
+// movement threshold. Keep both AX observations, but do not spend two
+// 200 ms waits plus their readback time against the 500 ms hold timer.
+static BOOL driftingTap(size_t index) {
+    if (index + 2 >= steps.count) return NO;
+    NSArray *down = steps[index], *move = steps[index + 1], *up = steps[index + 2];
+    if (down.count != 3 || move.count != 3 || up.count != 3 ||
+        ![down[0] isEqual:@"down"] || ![move[0] isEqual:@"move"] || ![up[0] isEqual:@"up"] ||
+        ![up[1] isEqual:move[1]] || ![up[2] isEqual:move[2]]) return NO;
+    return hypot([move[1] doubleValue] - [down[1] doubleValue],
+                 [move[2] doubleValue] - [down[2] doubleValue]) <= 8;
+}
+
+static void advance(size_t index) {
+    static size_t tapLift = SIZE_MAX;
+    static NSTimeInterval tapStart;
+    NSView *view = findView(NSApp.keyWindow.contentView);
+    if (!view && !index) {
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 4),
+                       dispatch_get_main_queue(), ^{ advance(0); });
+        return;
+    }
+    if (!(view.allowedTouchTypes & NSTouchTypeMaskDirect)) abort();
+    record(view);
+    if (index == steps.count) {
+        puts("replay complete");
+        exit(0);
+    }
+    printf("sample %zu\n", index);
+    fflush(stdout);
+    NSTimeInterval now = NSProcessInfo.processInfo.systemUptime;
+    if (driftingTap(index)) {
+        tapLift = index + 2;
+        tapStart = now;
+    } else if (index == tapLift) {
+        printf("drifting tap %zu duration %.3f ms\n", index - 2, (now - tapStart) * 1000);
+        fflush(stdout);
+        if (now - tapStart >= 0.5) {
+            NSLog(@"Tap replay reached the long-press deadline before lift");
+            exit(1);
+        }
+        tapLift = SIZE_MAX;
+    }
+    perform(view, steps[index], now);
+    NSString *action = steps[index][0];
+    int64_t delay = [action isEqual:@"hold"] || [action isEqual:@"still"] ? 600 : 200;
+    if ([action isEqual:@"fling"]) delay = 1400;
+    if (tapLift != SIZE_MAX) delay = 80;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, delay * NSEC_PER_MSEC),
+                   dispatch_get_main_queue(), ^{ advance(index + 1); });
+}
+
+__attribute__((constructor)) static void installReplay(void) {
+    if (!getenv("GLASSLOOM_APPKIT_REPLAY")) return;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC),
+                   dispatch_get_main_queue(), ^{
+        NSString *sequence = NSProcessInfo.processInfo.environment[@"GLASSLOOM_APPKIT_REPLAY"];
+        steps = [NSJSONSerialization JSONObjectWithData:[sequence dataUsingEncoding:NSUTF8StringEncoding]
+                                              options:0 error:nil];
+        if (!steps.count) abort();
+        advance(0);
+    });
+}

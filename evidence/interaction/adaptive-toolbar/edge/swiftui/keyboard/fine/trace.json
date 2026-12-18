@@ -1,0 +1,154 @@
+[
+  {
+    "step": "start",
+    "requested": 640,
+    "actual": 640,
+    "ms": 0,
+    "paints": 37,
+    "observed": "edge 640 idle Previous Next Pin Copy Share Add"
+  },
+  {
+    "step": "held-0",
+    "requested": 532,
+    "actual": 532,
+    "ms": 1769,
+    "paints": 54,
+    "observed": "edge 532 held Previous Next Pin Copy Share"
+  },
+  {
+    "step": "held-1",
+    "requested": 536,
+    "actual": 536,
+    "ms": 2324,
+    "paints": 60,
+    "observed": "edge 536 held Previous Next Pin Copy Share"
+  },
+  {
+    "step": "held-2",
+    "requested": 537,
+    "actual": 537,
+    "ms": 2829,
+    "paints": 66,
+    "observed": "edge 537 held Previous Next Pin Copy Share Add"
+  },
+  {
+    "step": "held-3",
+    "requested": 538,
+    "actual": 538,
+    "ms": 3304,
+    "paints": 72,
+    "observed": "edge 538 held Previous Next Pin Copy Share Add"
+  },
+  {
+    "step": "held-4",
+    "requested": 539,
+    "actual": 539,
+    "ms": 3858,
+    "paints": 79,
+    "observed": "edge 539 held Previous Next Pin Copy Share Add"
+  },
+  {
+    "step": "held-5",
+    "requested": 540,
+    "actual": 540,
+    "ms": 4404,
+    "paints": 86,
+    "observed": "edge 540 held Previous Next Pin Copy Share Add"
+  },
+  {
+    "step": "held-6",
+    "requested": 541,
+    "actual": 541,
+    "ms": 4909,
+    "paints": 91,
+    "observed": "edge 541 held Previous Next Pin Copy Share Add"
+  },
+  {
+    "step": "held-7",
+    "requested": 542,
+    "actual": 542,
+    "ms": 5443,
+    "paints": 96,
+    "observed": "edge 542 held Previous Next Pin Copy Share Add"
+  },
+  {
+    "step": "held-8",
+    "requested": 543,
+    "actual": 543,
+    "ms": 5994,
+    "paints": 103,
+    "observed": "edge 543 held Previous Next Pin Copy Share Add"
+  },
+  {
+    "step": "held-9",
+    "requested": 544,
+    "actual": 544,
+    "ms": 6525,
+    "paints": 108,
+    "observed": "edge 544 held Previous Next Pin Copy Share Add"
+  },
+  {
+    "step": "held-10",
+    "requested": 545,
+    "actual": 545,
+    "ms": 7102,
+    "paints": 114,
+    "observed": "edge 545 held Previous Next Pin Copy Share Add"
+  },
+  {
+    "step": "held-11",
+    "requested": 546,
+    "actual": 546,
+    "ms": 7710,
+    "paints": 119,
+    "observed": "edge 546 held Previous Next Pin Copy Share Add"
+  },
+  {
+    "step": "held-12",
+    "requested": 547,
+    "actual": 547,
+    "ms": 8242,
+    "paints": 124,
+    "observed": "edge 547 held Previous Next Pin Copy Share Add"
+  },
+  {
+    "step": "held-13",
+    "requested": 548,
+    "actual": 548,
+    "ms": 8783,
+    "paints": 132,
+    "observed": "edge 548 held Previous Next Pin Copy Share Add"
+  },
+  {
+    "step": "held-14",
+    "requested": 549,
+    "actual": 549,
+    "ms": 9416,
+    "paints": 137,
+    "observed": "edge 549 held Previous Next Pin Copy Share Add"
+  },
+  {
+    "step": "held-15",
+    "requested": 552,
+    "actual": 552,
+    "ms": 9884,
+    "paints": 143,
+    "observed": "edge 552 held Previous Next Pin Copy Share Add"
+  },
+  {
+    "step": "release-0",
+    "requested": 552,
+    "actual": 552,
+    "ms": 10119,
+    "paints": 146,
+    "observed": "edge 552 idle Previous Next Pin Copy Share Add"
+  },
+  {
+    "step": "settled-0",
+    "requested": 552,
+    "actual": 552,
+    "ms": 10900,
+    "paints": 157,
+    "observed": "edge 552 idle Previous Next Pin Copy Share Add"
+  }
+]

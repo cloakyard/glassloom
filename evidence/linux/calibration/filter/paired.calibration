@@ -1,0 +1,4 @@
+glassloom-calibration-v2
+group.edge.falloff=1
+light.group.edge.filter=0.1254902
+dark.group.edge.filter=1

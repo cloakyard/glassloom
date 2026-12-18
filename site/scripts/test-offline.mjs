@@ -1,0 +1,347 @@
+import assert from "node:assert/strict";
+import {mkdtemp,rm} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {pathToFileURL} from "node:url";
+import {chromium,firefox,webkit} from "playwright";
+import {buildOffline} from "./build-offline.mjs";
+import {disableGlassAPIs} from "./opaque-rendering.mjs";
+
+async function exercise(page,name,live) {
+  const el = selector => page.locator(selector);
+  const tap = selector => el(selector).tap();
+  if (name === "palette" && live) {
+    await page.waitForFunction(() => !document.querySelector("#glass").disabled);
+    await tap("#glass");
+  }
+  const status = {web:"#render-status",palette:"#mode",library:"[data-renderer]"}[name] ?? "#renderer";
+  const expected = live ? "WebGL 2" : name === "palette" ? "Lens off" : "Opaque";
+  await page.waitForFunction(([id,text]) => document.querySelector(id)?.textContent.includes(text),[status,expected]);
+  switch (name) {
+  case "calibration": {
+    await el("#activity").selectOption("inactive");
+    assert.equal(await el("#scene").inputValue(),"steps");
+    assert(await el("#scene").isDisabled());
+    await el("#appearance").selectOption("dark");
+    await el("#brightness").fill("24");
+    await page.waitForFunction(text => document.querySelector("#renderer").textContent.includes(text),expected);
+    assert.equal(await el("#difference").isEnabled(),live);
+    if (live) {
+      await tap("#difference");
+      await page.waitForFunction(() => document.querySelector("#label").hidden);
+      assert(Number.isFinite(Number(await el("#rim-error").innerText())));
+    } else assert.equal(await el("#rim-error").innerText(),"—");
+    await tap("#reset");
+    assert.equal(await el("#brightness").inputValue(),"0");
+    break;
+  }
+  case "waypoints": {
+    await tap('[data-book="1"]');
+    assert(await el('[data-index="1"] [data-page="0"]').evaluate(el => el === document.activeElement));
+    const pages = page.getByRole("region", {name:"Pages",exact:true});
+    assert.equal(await pages.getByRole("heading").innerText(),"Highlands");
+    await tap('[data-index="1"] [data-page="2"]');
+    const note = page.getByRole("region", {name:"Note",exact:true});
+    assert.equal(await note.getByRole("heading").innerText(),"Last light");
+    await el("#draft").fill("Return before dusk");
+    await tap("#remember");
+    assert(!await el("#remember").isChecked());
+    assert.match(await el("#memory").innerText(), /stay in this page/);
+    await tap('[data-to="sidebar"]');
+    await tap('[data-book="0"]');
+    await tap('[data-index="0"] [data-page="0"]');
+    assert.equal(await note.getByRole("heading").innerText(),"Low tide");
+    await tap("#mirror");
+    await tap('[data-to="sidebar"]');
+    await tap('[data-book="1"]');
+    await tap('[data-index="1"] [data-page="2"]');
+    assert.equal(await el("#draft").inputValue(),"Return before dusk");
+    assert.equal(await el("#columns [role=separator]:visible").count(),0);
+    assert(await el("#columns").evaluate(el => el.scrollWidth <= el.clientWidth));
+    break;
+  }
+  case "dispatch": {
+    const message = el(".message").first();
+    await message.tap();
+    await el(".gl-sheet[open]").waitFor();
+    await el("#grip").press("End");
+    assert.equal(await el("#grip").getAttribute("aria-valuenow"),"456");
+    await tap("#read");
+    await el(".gl-cover[open]").waitFor();
+    assert.equal(await el("#headline").textContent(),await message.getAttribute("aria-label"));
+    await tap("#back");
+    await tap("#close");
+    assert(await message.evaluate(node => node === document.activeElement));
+    break;
+  }
+  case "daybreak": {
+    const press = name => page.getByRole("button",{name,exact:true}).tap();
+    await press("Step");
+    assert.equal(await el("#time").textContent(),"0.30 s");
+    await press("Peaks");
+    await el('#daybreak[data-state="ready"]').waitFor();
+    assert.equal(await el("#scene").textContent(),"Peaks");
+    break;
+  }
+  case "atlas": {
+    const stop = await el("#stop").textContent();
+    await tap("#next");
+    assert.notEqual(await el("#stop").textContent(),stop);
+    await tap("#notes");
+    await el("#journal").fill("Check the tide 🌊");
+    await tap("#weather");
+    await tap("#notes");
+    assert.equal(await el("#journal").inputValue(),"Check the tide 🌊");
+    break;
+  }
+  case "shapes":
+    await page.getByRole("button",{name:"All nine"}).tap();
+    assert.equal(await el(".sample:visible").count(),9);
+    await tap("#tuning summary");
+    assert.equal(await el("#highlight").isEnabled(),live);
+    if (live) {
+      await el("#highlight").tap({position:{x:16,y:20}});
+      assert(Number(await el("#highlight").inputValue()) < 100);
+      await tap("#restore");
+      assert.equal(await el("#highlight-value").textContent(),"100%");
+    }
+    break;
+  case "almanac":
+    await tap("#arrival .gl-calendar-forward");
+    await el('#arrival [data-date="2024-02-29"]').tap({position:{x:2,y:2}});
+    assert.equal(await el("#arrival-date").innerText(),"2024-02-29");
+    break;
+  case "web":
+    await el("#volume").tap({position:{x:5,y:12}});
+    assert.equal(await el("#volume").getAttribute("aria-valuetext"),"0%");
+    break;
+  case "splits":
+    await tap("#preview-height");
+    await el("#preview-height").fill("265.5");
+    await el("#note").fill("Lake light");
+    await tap("#save");
+    assert.match(await el("#status").innerText(), /page only/);
+    await tap("#reset");
+    await tap("#restore");
+    assert.equal(await el("#preview-height").inputValue(), "265.5");
+    assert.equal(await page.getByRole("separator", {name:"Preview height"}).getAttribute("aria-valuenow"), "265.5");
+    await tap("#next");
+    assert.equal(await el("#note").inputValue(),"");
+    await el(".view").first().tap();
+    assert.equal(await el("#note").inputValue(),"Lake light");
+    break;
+  case "scroll-bars": {
+    await tap("#middle");
+    const selected = page.getByRole("option",{name:"Sample 17",exact:true});
+    await selected.tap();
+    const offset = await el("#samples").evaluate(node => node.scrollTop);
+    await tap("#details");
+    assert.equal(await el("#name").textContent(),"Sample 17");
+    const layout = el("#layout"), divider = el("#divider");
+    let touch;
+    if (live) {
+      // Keep a real captured touch active as the inspector replaces the
+      // samples. A late lift must leave the saved width and selection alone.
+      await page.setViewportSize({width:620,height:844});
+      await page.waitForFunction(() => document.querySelector("#divider").ariaValueNow === "200");
+      await divider.scrollIntoViewIfNeeded();
+      const session = await page.context().newCDPSession(page);
+      const box = await divider.boundingBox();
+      const x = box.x+box.width/2, y = box.y+box.height/2;
+      touch = (type, dx) => session.send("Input.dispatchTouchEvent", {type,
+        touchPoints:dx == null ? [] : [{x:x+dx, y}]});
+      await touch("touchStart", 0);
+      await touch("touchMove", -36);
+      await page.waitForFunction(() => Number(document.querySelector("#divider").ariaValueNow) > 220);
+    }
+    await layout.evaluate(node => node.style.width = "300px");
+    await el("#layout[data-gl-inspector-only]").waitFor();
+    if (touch) await touch("touchEnd");
+    assert(await el("#frame").isHidden());
+    assert(await el("#done").evaluate(node => node === document.activeElement));
+    assert.equal(await el("#pane-size").textContent(), "");
+    await tap("#done");
+    assert(await el("#panel").isHidden());
+    assert(await el("#details").evaluate(node => node === document.activeElement));
+    await selected.waitFor();
+    assert.equal(await el("#samples").evaluate(node => node.scrollTop), offset);
+    await layout.evaluate(node => node.style.removeProperty("width"));
+    if (live) {
+      await tap("#details");
+      await divider.waitFor();
+      assert.equal(await divider.getAttribute("aria-valuenow"), "200");
+      await tap("#done");
+      await page.setViewportSize({width:390,height:844});
+    }
+    break;
+  }
+  case "studio":
+    await tap("#new");
+    await page.getByRole("textbox",{name:"Title"}).fill("Cedar");
+    await page.getByRole("button",{name:"Save",exact:true}).tap();
+    assert.match(await el("#saved1").innerText(),/Cedar/);
+    break;
+  case "quill": {
+    const initial = await el("#editor").inputValue();
+    await tap("#next");
+    await tap('[data-style="bold"]');
+    assert.equal(await el(".gl-text-runs span").innerText(),"Blue");
+    await tap("#new");
+    await el("#editor").fill("Café by the lake");
+    await el("#draft").selectOption("North pier");
+    assert.equal(await el("#editor").inputValue(),initial);
+    await tap("#undo");
+    assert.equal(await el(".gl-text-runs span").count(),0);
+    await el("#draft").selectOption("Draft 1");
+    assert.equal(await el("#editor").inputValue(),"Café by the lake");
+    break;
+  }
+  case "search":
+    await tap("#query");
+    await page.keyboard.insertText("la");
+    await page.getByText("Water",{exact:true}).tap();
+    await page.getByRole("option",{name:"Lagoon"}).tap();
+    assert.equal(await el("#query").inputValue(),"Lagoon");
+    await tap("#clear");
+    assert.deepEqual(await el("#results strong").allTextContents(),["Lake","Lagoon"]);
+    assert(await el("#query").evaluate(input => input === document.activeElement));
+    break;
+  case "notebook":
+    await el("#commands button").first().tap();
+    await page.getByRole("menu").waitFor();
+    break;
+  case "library": {
+    const link = page.getByRole("link",{name:"New library tab"});
+    assert.equal(await link.evaluate(el => el.href),page.url());
+    await tap("[data-next]");
+    assert.equal(await el("[data-title]").innerText(),"Lagoon");
+    await tap("[data-actions]");
+    await tap("[data-remove]");
+    await tap("[data-cancel]");
+    await tap("[data-open-settings]");
+    await page.getByRole("switch").tap();
+    await page.getByRole("radio",{name:"Large"}).tap();
+    await page.getByRole("button",{name:"Done"}).tap();
+    assert.equal(await el("[data-title]").innerText(),"Lagoon");
+    assert.equal(await el(".settings-bar [data-summary]").innerText(),"Home · Previews off · Large · 50%");
+    break;
+  }
+  case "folders": {
+    const saved = el('#tree [data-key="2"]');
+    if (live) {
+      const session = await page.context().newCDPSession(page);
+      const {x,y,width,height} = await saved.boundingBox();
+      const contact = {x:x + width - 16,y:y + height / 2};
+      const menu = page.getByRole("menu");
+      await session.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[contact]});
+      await menu.waitFor();
+      await session.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+      const box = await menu.boundingBox();
+      assert(box.x + box.width <= page.viewportSize().width - 12);
+    } else {
+      await saved.tap();
+      await saved.press("Shift+F10");
+    }
+    await page.getByRole("menuitem",{name:"Move to top"}).tap();
+    assert.equal(await page.getByRole("treeitem").first().getAttribute("data-key"),"2");
+    assert.equal(await el("#selection").innerText(),live ? "Inbox selected" : "Saved selected");
+    break;
+  }
+  case "table": {
+    const position = el("#position"), library = el("#releases");
+    const order = async () => (await library.getAttribute("data-order")).split(",");
+    const select = id => el('.gl-table-row[data-key="' + id + '"]').tap({position:{x:105, y:15}});
+    const move = async n => {
+      await position.tap();
+      await position.fill(String(n));
+      await tap("#move button");
+    };
+    await tap(".gl-table-disclosure");
+    await select(14);
+    assert(await position.isDisabled());
+    await tap("#manual");
+    assert.equal(await position.getAttribute("max"), "2");
+    const original = await order();
+    await move(3);
+    assert.deepEqual(await order(), original);
+    await move(2);
+    assert.deepEqual((await order()).slice(0,4), ["1", "15", "14", "2"]);
+    assert.equal(await el("#moved").innerText(), "Blue Hour moved to 2 of 2");
+    await select(1);
+    assert.equal(await position.getAttribute("max"), "13");
+    await move(13);
+    assert.deepEqual(await order(), [...original.slice(3), "1", "15", "14"]);
+    assert.equal(await library.getAttribute("data-selection"), "1");
+    assert.equal(await position.inputValue(), "13");
+    await tap("#reset");
+    assert(await position.isDisabled());
+    await tap("#genre");
+    assert.equal(await el("#genre").innerText(),"Show Genre");
+    assert(await el("#genre-width").isDisabled());
+    await tap("#genre");
+    // With all three columns at their minimum, there is no room to
+    // resize. Give the table enough space and use the native field.
+    await page.setViewportSize({width:640,height:844});
+    await tap("#reset");
+    await tap("#genre-width");
+    await el("#genre-width").fill("158.5");
+    await el("#genre-width").press("Enter");
+    assert.equal(await page.getByRole("separator",{name:"Resize Genre"}).getAttribute("aria-valuenow"),"158.5");
+    await page.setViewportSize({width:390,height:844});
+    break;
+  }
+  case "palette":
+    await tap("#edit");
+    await page.getByRole("dialog",{name:"Tint",exact:true}).waitFor();
+    break;
+  default:
+    assert.fail("Missing offline interaction for "+name);
+  }
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1),name);
+}
+
+async function check(engine,directory,names) {
+  const live = engine === chromium;
+  const browser = await engine.launch(live ? {args:["--use-angle=swiftshader","--enable-unsafe-swiftshader"]} : {});
+  try {
+    const page = await browser.newPage({hasTouch:true,offline:true,viewport:{width:390,height:844},
+      isMobile:engine !== firefox,deviceScaleFactor:2});
+    page.setDefaultTimeout(12000);
+    // Replay the two null adapter responses observed on Android. Other engines
+    // exercise the same files without a graphics context.
+    if (live) await page.addInitScript(() => Object.defineProperty(navigator,"gpu",{
+      value:{requestAdapter:async () => null},
+    }));
+    else await page.addInitScript(disableGlassAPIs);
+    const errors = [], requests = [];
+    page.on("pageerror",error => errors.push(error.message));
+    page.on("request",r => requests.push(r.url()));
+    for (const name of names) {
+      const file = pathToFileURL(join(directory,name+".html")).href;
+      // Keep browser startup and file decoding separate from the tighter
+      // interaction deadlines, especially with software graphics.
+      await page.goto(file, {timeout: 45000});
+      try {
+        await exercise(page,name,live);
+        assert.deepEqual(errors,[]);
+        // Firefox does not emit a request for the local document itself.
+        assert.equal(page.url(),file);
+        // Daybreak decodes its own canvas through a local object URL.
+        // It never needs a sibling file or a connection.
+        const landscape = url => name === "daybreak" && url.startsWith("blob:");
+        assert.deepEqual(requests.splice(0).filter(url => url !== file && !landscape(url)),[]);
+      } catch (error) {
+        console.error(engine.name(),name,errors,requests,await page.locator("#mode,#renderer,#render-status").allTextContents());
+        throw error;
+      }
+    }
+    console.log(engine.name(),names.length,"offline touch demos passed",live ? "WebGL 2" : "opaque");
+  } finally { await browser.close(); }
+}
+
+const temp = await mkdtemp(join(tmpdir(),"glassloom-offline-"));
+try {
+  const directory = join(temp,"demos");
+  const names = await buildOffline(directory);
+  for (const engine of [chromium,firefox,webkit]) await check(engine,directory,names);
+} finally { await rm(temp,{recursive:true,force:true}); }

@@ -1,0 +1,140 @@
+---
+import Frame from "../../layouts/Frame.astro";
+import DocumentGlass from "../../components/DocumentGlass.astro";
+import "../../../../ports/web/documents.css";
+import "../../../../ports/web/presentation.css";
+const mail = [
+  ["MT","Mira Tan","Ferries to the outer islands","08:25","#15557b"],
+  ["JK","Jon Kim","A field guide to tide pools","09:10","#016c60"],
+  ["ES","Elena Silva","Notes from the lighthouse","11:30","#994041"],
+  ["NW","Noah West","Trail maps for Sunday","13:05","#543f85"],
+];
+const route = [
+  ["North pier","Meet at the blue shelter beside the clock."],
+  ["Harbor crossing","Keep the paper tickets for the ride back."],
+  ["West beach","Look for the rock arch at the waterline."],
+  ["Tide pools","Follow the boardwalk to the last set of steps."],
+  ["Lookout","The footpath climbs above the old signal station."],
+  ["Lunch stop","Picnic tables are just beyond the lighthouse."],
+  ["Return ferry","Leave time for the short walk back to the dock."],
+  ["South steps","The last bus leaves from the library."],
+];
+---
+<Frame title="Dispatch" description="Swipe across an inbox, resize a glass sheet and open a full-screen trip reader with touch or keyboard.">
+  <header class="air-page-intro">
+    <h1>Dispatch</h1>
+    <p class="air-page-lede">Swipe a message to reveal actions. A long swipe pins or archives it. Tap a message to open its itinerary, then drag the handle to adjust the sheet.</p>
+  </header>
+  <noscript>Enable JavaScript to open the inbox.</noscript>
+  <section class="gl-documents" id="dispatch" aria-label="Dispatch" hidden>
+    <div class="gl-doc-board inbox">
+      <canvas aria-hidden="true"></canvas><canvas aria-hidden="true" hidden></canvas>
+      <div class="mast"><strong>Coastal letters</strong><span id="count" role="status"></span></div>
+      <div class="tools">
+        <strong>Inbox</strong>
+        <button id="mirror" data-gl-lens aria-pressed="false">Mirror</button>
+        <button id="frost" data-gl-lens aria-pressed="false">Frost</button>
+        <button id="reset" data-gl-lens>Reset</button>
+      </div>
+      <div class="letters">
+        {mail.map(([initials,name,title,time,color]) => (
+          <div class="gl-swipe" data-gl-lens>
+            <button class="message" aria-label={title} aria-describedby="instructions">
+              <span class="avatar" style={{backgroundColor:color}}>{initials}</span>
+              <span class="byline"><strong>{name}</strong><span>{title}</span></span>
+              <span class="stamp">{time}</span>
+            </button>
+          </div>
+        ))}
+        <p id="empty" hidden>All caught up</p>
+      </div>
+      <p id="instructions">Left or Right reveals actions. Tab to choose one. Enter opens the message. Escape closes the current view.</p>
+    </div>
+    <dialog class="gl-sheet" aria-label="Trip details">
+      <div class="gl-doc-board" data-gl-panel>
+        <canvas aria-hidden="true"></canvas><canvas aria-hidden="true" hidden></canvas>
+        <div id="grip" aria-label="Trip details" aria-describedby="resize-help"></div>
+        <div class="trip-tools">
+          <strong id="subject"></strong><button id="read">Read full</button><button id="close">Close</button>
+        </div>
+        <div id="itinerary" tabindex="-1">
+          {route.map(([place,hint],index) => <div class="stop"><span>{index+1}</span><div><strong>{place}</strong><p>{hint}</p></div></div>)}
+        </div>
+        <span id="resize-help" hidden>Drag or use Up and Down to resize. Scroll to see more stops.</span>
+      </div>
+    </dialog>
+    <dialog class="gl-cover" aria-label="Trip reader">
+      <article id="reader" tabindex="-1" aria-label="Trip reader">
+        <div class="sky">
+          <div class="mast"><strong>Coastal letters</strong><button id="back">Back</button></div>
+          <h2 id="headline"></h2><p id="author"></p>
+        </div>
+        <div class="story"><h3>A day along the coast</h3>
+          {route.map(([,hint],i) => i%2 === 0 && <p>{hint} {route[i+1][1]}</p>)}
+        </div>
+      </article>
+    </dialog>
+    <DocumentGlass />
+    <p>Mirror swaps the action edges. Frost switches between clear and frosted glass. Reset brings back archived messages. The inbox stays on this page.</p>
+    <div class="air-page-actions">
+      <a href="/showcase/studies/#dispatch">Desktop recordings</a>
+      <a href="/source/web-dispatch.txt">Browser measurements</a>
+    </div>
+  </section>
+</Frame>
+<script>
+  import {mountDispatch} from "../../dispatch";
+  mountDispatch(document.querySelector<HTMLElement>("#dispatch")!);
+</script>
+<style>
+  .air-page-intro { padding-bottom: 0; }
+  #dispatch { max-width: 704px; }
+  .mast, .tools, .message, .trip-tools, .stop { display: flex; align-items: center; gap: 12px; }
+  .mast { padding: 0 28px; min-height: 54px; justify-content: space-between; flex-wrap: wrap; }
+  .inbox .mast { background: var(--paper); }
+  .mast strong { font-size: 18px; letter-spacing: -.02em; }
+  .tools { min-height: 66px; padding-inline: 28px; }
+  .tools strong { font-size: 22px; margin-right: auto; }
+  .letters { display: grid; gap: 12px; padding: 0 28px; }
+  .gl-swipe { min-width: 0; background: var(--paper); border-radius: 16px; }
+  .gl-swipe .message { display: flex; position: relative; width: 100%; height: 66px; border: none;
+    border-radius: 16px; padding: 0 16px; background: transparent; text-align: start; }
+  .avatar, .stop > span { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: white; }
+  .byline { display: grid; flex: 1; min-width: 0; }
+  .byline strong { font-size: 16px; }
+  .byline span, #subject { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .stamp { font-variant-numeric: tabular-nums; font-size: 13px; border-radius: 16px; padding: 5px 12px; }
+  .stamp[data-state=pin] { background: #176458; color: white; }
+  .stamp[data-state=later] { background: #734e91; color: white; }
+  #instructions { margin: 22px 28px; font-size: 13px; }
+  #empty { text-align: center; padding-block: 72px; }
+  [data-gl-panel] { height: 100%; display: flex; flex-direction: column; }
+  #grip { flex-shrink: 0; }
+  .trip-tools { padding: 0 20px 12px; border-bottom: 1px solid var(--line); }
+  #subject { flex: 1; font-size: 17px; }
+  .stop { padding: 12px 20px; }
+  .stop > span { width: 30px; height: 30px; background: var(--selected); }
+  .stop p { margin: 2px 0 0; }
+  #itinerary { overflow: auto; overscroll-behavior: contain; }
+  #reader { min-height: 100%; color: var(--ink); }
+  #reader:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .sky { color: white; background: radial-gradient(circle at 82% 34%,#ffdc96 0 38px,transparent 39px),
+    linear-gradient(125deg,#133952 25%,#277f86); padding: max(env(safe-area-inset-top),14px) max(5vw,18px) 32px; }
+  .sky .mast { padding: 0; }
+  .sky h2 { max-width: 70%; margin: 42px 0 12px; color: inherit; font-size: clamp(1.6rem,4vw,3rem); }
+  #back { border: 1px solid #ffffff66; border-radius: 30px; padding: 10px 20px; background: #15374d; color: white; cursor: pointer; }
+  .story { max-width: 64ch; margin: auto; padding: 22px; font: 18px/1.6 Georgia,serif; }
+  .story h3 { font: bold 22px system-ui,sans-serif; }
+  @container (max-width: 550px) {
+    .tools, .mast { padding: 10px 12px; gap: 6px; flex-wrap: wrap; }
+    .tools strong { font-size: 17px; }
+    .tools button { padding-inline: 9px; }
+    .letters { padding-inline: 10px; }
+    .gl-swipe .message { padding-inline: 10px; gap: 8px; }
+    .stamp { padding-inline: 6px; font-size: 12px; }
+    #instructions { margin: 18px; }
+    .trip-tools { padding-inline: 12px; gap: 6px; }
+    #subject { font-size: 14px; }
+  }
+  @container (max-width: 325px) { .avatar { display: none; } }
+</style>

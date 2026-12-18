@@ -1,6 +1,6 @@
 ## Install from crates.io
 
-Add the 0.1.0 developer preview to your Rust app from crates.io. Run this command in the directory containing your app’s `Cargo.toml`.
+The published developer preview is 0.1.0. The [0.2.0 candidate and upgrade guide](../release/0.2.0/README.md) cover the upcoming release, including tables and touch. To install the published version, use Cargo. Run this command in the directory containing your app’s `Cargo.toml`.
 
 ```sh
 cargo add glassloom@0.1.0
@@ -42,13 +42,23 @@ Use `glassloom::gpui` for the window, entities and elements passed to Glassloom.
 
 The 0.1.x series preserves the public Rust calls in the [external consumer test](../crates/glassloom/tests/api_0_1.rs), the GPUI re-export and the material stops at 0, 0.5 and 1. Breaking changes to these calls require a new minor version and a migration guide. Pixel calibration, motion timing and the measured support of each backend can evolve. Use `cargo update -p glassloom` to take available updates within your app’s version requirement. The [release verification](../release/0.1.0/verification.md) records platform coverage.
 
+The 0.2 candidate keeps these calls and adds controls with their own [consumer test](../crates/glassloom/tests/api_dev.rs). The packaged 0.2 consumer runs both suites. For custom HTTP clients on macOS and Windows, remove the old `type_name` implementation and import `anyhow::Result` directly. See the [migration steps](../release/0.2.0/README.md). To rehearse packaging after a dependency change, run `python3 scripts/check-registry prepare-dev target/development` with a new output directory. Cargo generates a fresh lockfile for the combined development workspace and uses it for packaging and the publish dry run. Reproducing a release with `prepare` still uses the reviewed lockfile under `release/<version>/`. The [release workflow](../.github/workflows/release-candidate.yml) rebuilds the candidate on dev and checks the reviewed archive hashes before exercising the same files on three desktop hosts.
+
 ## Prepare the macOS Metal preview
 
 Install Xcode and a stable Rust toolchain. The macOS preview was built with Rust 1.100.1 and Xcode 27.2. In the [first app](#start-a-standalone-app), `glassloom::gpui::Application::new()` selects the Metal renderer. The separate [native SwiftUI comparisons](#compare-a-change-against-swiftui) require macOS 26 or newer and its SDK.
 
+### Handle direct touches in AppKit
+
+Touch support requires the [development checkout](../README.md#development). The GPUI view opts into direct contacts. It keeps the existing handling for indirect trackpad gestures. Leave touch delivery to the view so the host does not turn a tap into an extra click.
+
+GPUI tracks the contact by its AppKit identity across events. Positions are logical points in the view, independent of backing scale. A stationary tap activates on release. Holding a list or table row for 500 ms offers its context action. After 8 pt of movement, a slider, switch, divider or table row grip can claim its own axis. A swipe across that axis scrolls the parent. A fast swipe can continue after lift. Touch a [moving page](#scroll-with-direct-touch) to stop it. A second contact cancels the edit. Wait for both fingers to lift before starting another drag.
+
+To repeat the [406 recorded states](../evidence/interaction/touch/macos/touch.json) on a Mac with Xcode, Rust and Python 3, run `./scripts/compare-touch-appkit` in a graphical session. Keep the example windows in front. The runner links a test helper into the ranges, switch, split, menu, calendar, rows, `touch_targets` and `touch_edit` examples. It feeds simulated samples to the AppKit responder and records accessibility values and callbacks in `target/appkit-touch`. Run `./scripts/compare-touch-appkit --check-recorded` with Python 3 on any desktop to check the saved actions, roles, values and callbacks. Physical delivery, trackpad behavior and VoiceOver announcements require separate checks.
+
 ## Add the crate to an app
 
-After 0.1.0 is published, add this registry dependency under `[dependencies]` in your app’s `Cargo.toml`. It is equivalent to `cargo add glassloom@0.1.0`.
+For the published preview, add this registry dependency under `[dependencies]` in your app’s `Cargo.toml`. It is equivalent to `cargo add glassloom@0.1.0`.
 
 ```toml
 [dependencies]
@@ -65,13 +75,51 @@ Use `glassloom::gpui::Application::with_platform(glassloom::gpui_linux::current_
 
 ### Linux renderer studies
 
-The Linux renderer [limits each backdrop copy](research.md#linux-backdrop-copies) to the area the lens samples. On readable Vulkan surfaces it [draws directly into the window](research.md#direct-linux-rendering). Render-only surfaces use an intermediate texture automatically.
+The Linux renderer [limits backdrop copies](research.md#linux-backdrop-copies) using the same sampling rules as Metal and D3D11. Regular capsules use a smaller margin. A custom vertical button keeps the whole backdrop for contrast sampling. On readable Vulkan surfaces it [draws directly into the window](research.md#direct-linux-rendering). Render-only surfaces use an intermediate texture automatically.
 
-Run `./scripts/compare-linux --regions` with Docker to compare full copies, local copies and direct rendering on software Vulkan. For a controlled 2× slider test, run `./scripts/compare-linux --slider --load` with CPUs 0 and 1 available to Docker and `PYTHON` pointing to the measurement environment. This exercises both rendering paths on X11 and Wayland in both launch orders. The normal `--slider` test keeps its stricter checks on every moving frame.
+Run `./scripts/compare-linux --regions` with Docker to compare full copies, local copies and direct rendering on software Vulkan. For a controlled 2× slider test, run `./scripts/compare-linux --slider --load` with CPUs 0 and 1 available to Docker and `PYTHON` pointing to the measurement environment. This exercises both rendering paths on X11 and Wayland in both launch orders. The load and trace fixtures capture uncompressed RGB during each drag and encode the images after release. They compare the settled result with a conventional PNG capture. The load verifier writes `capture.json` with start and end times before it checks motion, so a late sample still leaves a [timing report](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/README.md#slider-capture-timing). The normal `--slider` test keeps its stricter checks on every moving frame.
+
+To inspect the [Wayland drag timings](research.md#wayland-slider-presentation) offline, generate a self-contained viewer with the measurement environment. Select a capture to see its recorded window and the corresponding events. The viewer opens on the seventh light drag after CPU paint.
+
+```sh
+python3 scripts/verify-slider-presentation.py evidence/interaction/slider/presentation \
+    --check-recorded --report target/slider-presentation.html
+```
+
+For fresh 2× recordings on CPUs 0 and 1, use the following commands. The fixture enables the Linux `presentation-probe` feature for the trace example. It requires a Wayland compositor supporting `wp_presentation` on `CLOCK_MONOTONIC`. The ordinary slider never waits for feedback.
+
+```sh
+./scripts/compare-linux --slider --presentation target/slider-wayland
+python3 scripts/verify-slider-presentation.py target/slider-wayland \
+    --pack target/slider-archive --report target/slider-fresh.html
+```
 
 To reproduce the visual checks on a machine with Docker, run `./scripts/compare-linux` for light windows or `GLASS_APPEARANCE=dark ./scripts/compare-linux` for dark windows. The dark suite changes the GTK settings portal in a private session while each window is open and verifies the return to light. It builds the lab and captures real GPUI client windows under Xvfb/Openbox and headless Sway using Mesa software Vulkan. Pass an output directory to retain the screenshots, adapter logs and comparison sheet at a known path. To compare with a fresh native run, use `python3 ports/linux/verify.py LINUX_CAPTURES --native MACOS_CAPTURES` with NumPy and Pillow installed.
 
+### Linux desktop preferences
+
+The development renderer shares one desktop settings listener across the windows on an X11 or Wayland connection. It gives the initial color scheme, motion and contrast requests up to 100 ms in total. When the portal replies on time, `window.appearance()` already has the requested theme on the first draw. With a slow or missing service a fresh process can start in light mode. Late replies and live changes refresh open windows automatically.
+
+The Linux port follows the XDG Settings portal’s `org.freedesktop.appearance contrast` preference. Read `window.increased_contrast()` for the value used by the current frame. Glass surfaces, joined groups and lifted thumbs automatically use the high-contrast finish. When the window loses focus the surface becomes diffuse. Inactive Clear keeps the same diffuse response in either contrast mode. Your profile keeps its rim width, reflection and saturation edits and shows them again when standard contrast returns. A missing contrast preference leaves standard contrast in effect.
+
+On desktops that expose the GTK portal’s `org.gnome.desktop.interface enable-animations` setting, disabling animations makes `cx.reduce_motion()` return `true`. Call `cx.set_reduce_motion(true)` to suppress decorative motion throughout your app. Calling it with `false` clears only the app request. A control’s `.reduce_motion(true)` still takes precedence. The renderer leaves the desktop setting alone.
+
+In the Linux glass lab press **D** to compare the continuous default shape with a circular-ended capsule. Press **I** to set the inactive refraction scale to zero, or **U** to turn off refraction for the surface. Press the same key again to restore the previous setting. These three shortcuts apply to the single surface. Press **G** to inspect the joined layouts.
+
+Run `./scripts/compare-linux --preferences` to [check focus changes, joined surfaces and live preferences during a drag](research.md#linux-desktop-contrast). Run `./scripts/compare-linux --menu --appearance` for the startup and live theme cases. Use `./scripts/compare-linux --indicators --system-motion` in both appearances to [check motion and accessibility](research.md#linux-desktop-motion).
+
 ## Check Clear reflections
+
+### Read a glass comparison
+
+The [0.2 preview film](../site/public/media/glassloom-0.2-preview.mp4) compares the same 248 × 76 pt capsule over a contour chart at 2×. Pause at 0:12 for Clear or 0:18 for Regular. Follow the orange line across the top edge, then compare how much detail remains visible under the label.
+
+| Light appearance | Interior | Outer 2 pt | Interior on the shifted chart | Rim on the shifted chart |
+| --- | ---: | ---: | ---: | ---: |
+| Clear | 5.00 | 16.37 | 5.30 | 15.44 |
+| Regular | 6.37 | 16.02 | 6.18 | 16.10 |
+
+These are mean absolute differences per RGB channel from the active SwiftUI reference, out of 255. Lower is closer. The interior excludes the label and rim. Moving the chart tests a different part of the backdrop. Compare the original captures before compression, with the same scale, appearance and accessibility settings. Frosted uses a custom composition and intermediate strengths have no direct SwiftUI reference.
 
 The [Clear rim comparison](research.md#clear-rim-calibration) covers the ordinary active surface below Regular strength. The appearance scale and control APIs are unchanged.
 
@@ -115,17 +163,23 @@ cargo test --locked -p glassloom --features windows-glass --test d3d11
 cargo run --locked -p glassloom --features windows-glass --example surface
 ```
 
-The test calls the Windows shader compiler and reads back a striped image from Direct3D WARP at feature level 10.1. Check that both tests ran. The tonal test uses the six original references in the repository checkout. A non-Windows host skips it. It checks clipping, half opacity, overlapping lenses and three target allocations. It fails on shader errors even if an app could fall back to solid paint.
+In the development checkout, native Windows builds with `windows-glass` compile the shared glass HLSL during the build. Cargo picks up changes to both the generated shader and the compiler helper. Cross-compiling for Windows from another OS keeps a runtime compiler and reuses the first shader pair across windows and resizes. The published 0.1.0 archive predates this change. [First menu measurements](research.md#first-menu-opening-on-windows)
+
+On Windows the suite runs six shared planning tests and five D3D11 tests. The native tests check shader reuse, clipping, opacity, overlapping paint, light and dark color charts, moving button reflections and [backdrop sharing](research.md#windows-backdrop-copies). The readbacks use Direct3D WARP at feature level 10.1. Any shader failure fails the test even if the app could recover with a solid fill. Other hosts skip the suite.
 
 In the example, look for the orange stripe bending through the capsule behind “Soundings”. Resize the window and move it between displays. Run again without `--features windows-glass` for the opaque control. Record the adapter, display scale and any shader errors with the captures. The hosted Windows workflow also compares the two live builds across resize and replays 13 Settings states against SwiftUI. It uses the Microsoft Basic Render Driver at 100% display scaling. [Windows workflow](https://github.com/cloakyard/glassloom/blob/dev/.github/workflows/windows-glass.yml)
 
-To save the six tonal crops locally, run these commands in Git Bash. Pillow and NumPy are the only Python dependencies for the optical grader.
+To save and grade all 18 crops, moving button strips and backdrop comparisons, run these commands in Git Bash. Pillow and NumPy are the only Python dependencies for the optical grader.
 
 ```sh
 export GLASSLOOM_WARP_OUTPUT="$PWD/target/windows-study/warp"
 cargo test --locked -p glassloom --features windows-glass --test d3d11
-python scripts/verify-windows.py target/windows-study/warp --warp
+python scripts/verify-windows.py target/windows-study/warp --warp --contrast
+python scripts/button_optics.py target/windows-study/warp/motion
+python scripts/verify-windows-snapshots.py target/windows-study/warp/snapshots.json
 ```
+
+The last command compares nine layouts with the saved Metal copy counts and areas, then checks overlapping controls in both paint orders. Its timings include upload and readback on the software renderer. Windows hardware latency still needs a separate presentation measurement.
 
 ### Compare drawing on Windows
 
@@ -157,6 +211,43 @@ python3 scripts/verify-windows-progress-groups.py dark --capture target/windows-
 ```
 
 Use `--check-recorded` in place of `--capture target/windows-study` to regrade the archived Windows runs. The indicator comparison converts native captures through their embedded display profile to sRGB and matches the 2× Mac grid to the 96 DPI Windows grid. Window readbacks provide the Windows motion samples. The grouped control check measures the visible bridge separately from the buttons that receive clicks and drags. [Progress and capacity](research.md#windows-progress-and-capacity) · [Grouped toolbar input](research.md#windows-grouped-toolbar-input)
+
+### Replay Windows layout and range controls
+
+Use a Windows test desktop in Light mode at 100% display scaling. Start in the prepared checkout with Git Bash. The [replay](../ports/windows/components.py) moves the real pointer, sends keys and temporarily changes app appearance. Leave the foreground windows unobstructed until it restores the original appearance.
+
+```sh
+python -m pip install -r ports/windows/requirements.txt
+cargo build --locked -p glassloom --features windows-glass --example collections --example adaptive --example paths --example splits --example stepper --example slider
+python ports/windows/components.py target/debug/examples target/components
+python scripts/verify-windows-components.py --capture target/components
+```
+
+Use `python3 scripts/verify-windows-components.py --check-recorded` on any desktop with Pillow and NumPy to regrade the [archived results](research.md#windows-layout-and-range-controls). Add `--study splits` to isolate one example. The [workflow](../.github/workflows/windows-components.yml) also saves the desktop and compiler versions.
+
+The stepper, slider and both dividers expose numeric values, limits, orientation and small changes through UI Automation. Use `RangeValue.SetValue` for an absolute change. Read the value back after the redraw because the control can snap or clamp it. The Windows dividers expose a writable slider with the role description `splitter`. Its orientation is the direction of travel. For example, the divider between columns moves horizontally.
+
+### Use a Windows touchscreen
+
+Touch support is included in the 0.2 candidate on `dev`. The published 0.1.0 package predates this work. Follow the [Windows touchscreen setup](../README.md#windows-touchscreen-example) to try the standalone slider with or without D3D11 refraction.
+
+Leave `WM_POINTER` delivery to GPUI. Translating those contacts into extra mouse messages in the host can activate a control twice.
+
+An [open menu](#add-a-glass-menu) takes the contact immediately. Elsewhere a stationary contact becomes a left-button press and release when the finger lifts. Once movement exceeds 8 logical pixels, the slider, switch or divider under the starting point can claim a drag along its axis. Otherwise, the enclosing view receives pixel scrolling along the dominant axis. The first scroll includes the distance already travelled. A second finger cancels the gesture until all contacts lift.
+
+The pen tip uses the same drag handlers with a two-pixel threshold in logical coordinates. Pen contact takes over a finger preview and rolls it back. A finger landing during a stroke cannot take over that edit. Windows keeps handling hover and strokes started with a barrel button, inverted pen or eraser. Pressing the barrel button during a tip drag restores the previous value. Lift the tip before starting a new edit. A mouse press, lost pointer capture, window deactivation or a DPI change interrupts the direct edit. Hold a row for 500 ms to request its context menu. A fast swipe in a [scroll view](#scroll-with-direct-touch) can continue after lift. Pinch gestures remain open. See [the linked range replay](#replay-linked-range-input) for the Windows test procedure.
+
+To exercise the [switch](../evidence/interaction/touch/windows/switch/toggle.json), [split panes](../evidence/interaction/touch/windows/splits/ranges.json), [menu](../evidence/interaction/touch/windows/menu/observations.json), [calendar](../evidence/interaction/touch/windows/calendar/calendar.json), [playback controls](../evidence/interaction/touch/windows/touch_targets/touch_targets.json), [text selection](../evidence/interaction/touch/windows/touch_edit/ranges.json) and [Field Recordings example](../evidence/interaction/touch/windows/rows/rows.json), use the same [Windows test desktop](#replay-windows-layout-and-range-controls). Leave it idle while the driver injects touch, pointer and keyboard input and reads UI Automation.
+
+```sh
+cargo build --locked -p glassloom --features windows-glass --example splits --example switch --example menu --example calendar --example rows --example touch_targets --example touch_edit
+python ports/windows/control_touch.py target/debug/examples target/components/touch
+python ports/windows/control_touch.py target/debug/examples target/components/pen --pen
+```
+
+The pen study places the editor near the upper left of the screen to leave room below it for system input panels. Keep both study windows unobscured while they run. The driver checks the foreground window and hit target before each sample. To check only the [saved pen run](../evidence/interaction/touch/windows/pen/environment.json), use `python3 ports/windows/touch_checks.py --pen`. Append `target/components/pen` to check your own recording.
+
+On any platform with Pillow, run `python3 ports/windows/touch_checks.py` to check visible rows, selection, column widths, calendar focus, menu items, thumb and divider positions against accessible state and committed callbacks. Pass a directory such as `target/components/touch` to check a fresh run.
 
 ## Put glass behind content
 
@@ -190,6 +281,60 @@ On translucent glass the helper returns the window’s usual black or white text
 
 Radius and bounds are in logical pixels. The crate clamps the radius to half the short side. `GlassSurface` reads the current window appearance as it paints. Dark and vibrant-dark windows use the Dark Aqua calibration. In the Metal and Linux wgpu previews, GPUI also redraws glass when window focus changes. An inactive window softens the backdrop, suppresses the bright rim and keeps the app’s selected strength. Returning focus restores the active treatment. `opaque(true)` selects a solid fill for the same appearance. On macOS the patched window follows Reduce Transparency automatically, even while idle. Other platforms need the host to supply the preference through `.opaque(true)`. A renderer without the backdrop operation defaults to an appearance-based solid fill. This primitive supplies the material only. Give interactive hosts their normal keyboard, focus, action and accessibility behavior. A complete application lives in `crates/glassloom/examples/surface.rs`.
 
+## Choose a standard material
+
+In a browser, pass `materialLayer(panel, "regular")` before any glass buttons in the surface's layer list. Give the panel the `gl-material` class, one CSS corner radius and `gl-material-secondary` on secondary text. The [Web profiles](../ports/web/material.mjs) choose the ink and solid fallback for the current appearance. [Tune the five thicknesses](../site/src/pages/showcase/materials.astro) and [compare their measurements](../evidence/web/material.json).
+
+On `dev`, use a standard material for a flat, blurred background. The five choices in `GlassMaterialThickness` run from `UltraThin` through `Thin`, `Regular`, `Thick` and `UltraThick`. Thicker materials hide more detail behind the content. Use `GlassSurface` when you want the refracting edges and highlights of Liquid Glass.
+
+```rust
+use glassloom::{
+    GlassMaterialSurface, GlassMaterialThickness,
+    gpui::{Window, div, prelude::*, px},
+};
+
+fn summary(window: &Window) -> impl IntoElement {
+    let surface = GlassMaterialSurface::new(GlassMaterialThickness::Thick, px(16.));
+    let ink = surface.foreground(window);
+    div().relative().w(px(300.)).h(px(96.))
+        .child(surface)
+        .child(div().p_4()
+            .child(div().text_color(ink.primary).child("Island guide"))
+            .child(div().text_color(ink.secondary).child("Eight stops")))
+}
+```
+
+Resolve the foreground after configuring the surface on each render. The default follows the window. Use `.appearance(WindowAppearance::Dark)` for a local dark background. The same override selects the matching profile and text colors. Use `.opaque(true)` to request a solid treatment. macOS Reduce Transparency and Windows builds without `windows-glass` also select the solid palette.
+
+For a sheet, call `.material(GlassMaterialThickness::Regular)` on the presentation. The content callback receives the appropriate primary foreground. Calling `.strength(...)` switches back to Liquid Glass. For a pinned bar, pass `GlassScrollEdgeStyle::Material(GlassMaterialThickness::Thin)` to `edge_style`. The surface appears when content scrolls behind the bar.
+
+### Tune a material profile
+
+Use the same `GlassProfiles` you install for controls. The following settings adjust only flat materials and leave the solid palette intact.
+
+| GlassParameter | Saved key | Default | Range |
+| --- | --- | --- | --- |
+| MaterialBlurScale | `material.blur.scale` | 1 | 0 to 2 |
+| MaterialTintScale | `material.tint.scale` | 1 | 0 to 2 |
+| MaterialBrightness | `material.brightness` | 0 | −64 to 64 in 8-bit channel levels |
+| MaterialSaturation | `material.saturation` | 1.3 | 0 to 2 |
+
+```rust
+use glassloom::{GlassParameter, GlassProfiles, gpui::App};
+
+fn soften_dark_backgrounds(cx: &mut App) -> Result<(), String> {
+    let mut profiles = *GlassProfiles::current(cx);
+    profiles.dark.set(GlassParameter::MaterialBlurScale, 1.2)?;
+    profiles.dark.set(GlassParameter::MaterialSaturation, 1.05)?;
+    profiles.apply(cx);
+    Ok(())
+}
+```
+
+Run the [material chart](../crates/glassloom/examples/material/scene.rs) with `cargo run --locked --manifest-path ports/linux/Cargo.toml --example material` on Linux, or `cargo run --locked -p glassloom --example material` on Mac. On Windows add `--features windows-glass` for live backgrounds. Press B for the bare chart, S to swap colors, D for appearance and O for solid fills. Press C to remove color, T to halve tint opacity, P to change brightness or U to remove blur. R restores the profiles. Check text over your actual backdrop, especially after lowering tint opacity.
+
+[Compare recorded materials](research.md#standard-material-thicknesses) for the solid SwiftUI reference and the provisional live blur measurements.
+
 ## Edit single-line fields
 
 Run the [fields example](../crates/glassloom/examples/fields.rs) with `cargo run --locked -p glassloom --example fields` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example fields` on Linux. Click Name, type `lake`, press Shift–Left twice and copy. Press Right and paste. You should see `lakeke`. Tab to Password and enter test text. Return submits once and selects it. Shift–Tab selects the name.
@@ -212,6 +357,66 @@ The [example view](../crates/glassloom/examples/fields/scene.rs) subscribes to `
 
 To move by word in Name or search, use Option–Left or Option–Right on Mac and Ctrl–Left or Ctrl–Right on Linux. Hold Shift to extend the selection. Use the same modifier with Backspace or Delete to delete toward the previous word start or the next word end. In a masked field, these shortcuts treat the entire value as one unit to avoid disclosing word boundaries.
 
+On the development branch, `GlassTextField`, `GlassTextEditor` and `GlassSearch` handle direct touches automatically. Tap to position the caret on lift. Hold for half a second to select a word, then drag to extend the selection. Reverse across the word to extend the other end. Swipe before the hold to scroll a long note.
+
+After lifting, drag either blue handle to adjust the selection. Moving one handle past the other reverses the selection. To select beyond the visible text, keep your finger near the left or right edge of a single-line field or search box. In a multiline editor, use the top or bottom edge. Moving farther into the edge speeds up scrolling. Bring the finger back into the middle or lift to stop.
+
+In text that mixes writing directions, a single selection can highlight several separate parts of a line. For example, in “A אבג B” the start handle for the Hebrew word sits on its right. Tap either side of the word to place the caret there. Left and Right follow the letters on screen. Shift selection, word commands and deletion use text order. Up and Down in a note remember the horizontal position, even when a shorter line intervenes.
+
+A second finger cancels an active selection drag and restores the prior range and scroll position. A keyboard command or an input method can take over before lift. A late release cannot move the new caret. A hold on `GlassSecureField` selects the entire value. It has no handles that might disclose word boundaries.
+
+Try the [Trail notes example](../crates/glassloom/examples/touch_edit/scene.rs) in a prepared checkout. Hold “Visible” and drag to the end of the next line. Start another hold, then touch the screen with a second finger. The original two-line selection should return.
+
+```sh
+# macOS or Windows
+cargo run --locked -p glassloom --example touch_edit
+
+# Linux
+cargo run --locked --manifest-path ports/linux/Cargo.toml --example touch_edit
+```
+
+Repeat the [Wayland](../evidence/interaction/edit/linux/wayland-touch.json) or [X11](../evidence/interaction/edit/linux/x11-touch.json) study with `scripts/compare-touch-wayland --edit` or `scripts/compare-touch-x11 --edit`. The [AppKit](../evidence/interaction/touch/macos/touch.json) and [Windows](../evidence/interaction/touch/windows/touch_edit/ranges.json) recordings cover the same 54 samples, including handle drags and reversal.
+
+Pass `--mixed` to Trail notes to start with “A אבג B” in both the title and the note. The note includes a paragraph that wraps, a combining accent and a final line below the viewport. Select the last word to bring it into view. In a note, try a long Hebrew paragraph with an English word at the beginning of the next visual row. Left enters that word at its right edge. Arrow movement follows the painted letters even when a row begins in a different writing direction from the surrounding paragraph. Copying the selection returns the original text in document order.
+
+For a [repeatable check](research.md#wrapping-and-accessibility-in-mixed-text), run `scripts/compare-touch-wayland --direction` or `scripts/compare-touch-x11 --direction` on Linux. Each runs in an isolated session and writes JSON to standard output. In `atspi.geometry`, each scale has character and range bounds in physical pixels relative to the window. Each rectangle lists the left edge, top edge, width and height. The offsets count Unicode scalars. A soft wrap adds no characters. Point `ATSPI_PYTHON` at a Python interpreter with PyGObject and the AT-SPI bindings if your default interpreter lacks them. On macOS and Windows, [prepare the desktop renderer](../README.md#development), then run `cargo run --locked -p glassloom --example touch_edit -- --check-text` to exercise the platform text layout in a window.
+
+The desktop editor uses the resolved font’s ligature carets where available. The direction check loads a [small test font](../scripts/make-caret-font.py) and checks the system font as well. For the installed Noto Sans 2.004 comparison, prefix either Linux direction command with `GLASSLOOM_CHECK_NOTO=1`. Other versions can have different metrics.
+
+While an input method is composing, text may change several times before the user commits it. Committing a replacement creates one undo entry. Cancelling restores the displaced selection, including its formatting. On a prepared Linux host with [Fcitx and XIM](../evidence/interaction/adaptive-toolbar/search/README.md#reproduce), Sway, grim, jq and wtype, run `scripts/compare-edit-composition-linux` to replay both input paths. It prints the directory containing the new recordings. Run `python3 scripts/verify-edit-composition.py` with Pillow and NumPy to check the saved Linux, Windows and macOS recordings without a display.
+
+The Wayland run uses Fcitx 5 with its Wayland input method, Pinyin and Classic UI modules. Install `fcitx5-remote` alongside the server. The script starts a private session with two headless Sway outputs. It keeps a conversion open while moving the editor from 1× to 2× and back, then checks commit, Undo, cancellation and Redo. The [panel recordings](../evidence/interaction/edit/linux/wayland-panel/tree.json) include each output scale, the committed cursor rectangle and the popup’s relative rectangle. A separate [Japanese replay](../evidence/interaction/edit/linux/wayland-ime/2/reflow.json) exercises a soft wrap, selects a character inside the conversion and checks that a request to hide the caret leaves the underline and text in place.
+
+On macOS, build the example and run these commands in an interactive session. The [external client](../reference/interaction/TextAX.swift) needs Accessibility permission to query the example. It reads the keyboard measurements from `direction.json` alongside its output.
+
+```sh
+cargo build --locked -p glassloom --example touch_edit
+python3 scripts/compare-edit-direction target/debug/examples/touch_edit target/appkit-touch/direction.json
+xcrun swiftc reference/interaction/TextAX.swift -o target/text-ax
+target/text-ax target/debug/examples/touch_edit target/appkit-touch/text-ax.json
+```
+
+Run `./scripts/compare-edit-appkit` on a Mac with Xcode to compare the text input client’s first rectangle and UTF-16 range with Accessibility. The script links the test client into its own build of the example and saves seven measurements in `target/appkit-touch/text-input.json`. To check that file on any platform, pass its path to `python3 scripts/verify-edit-composition.py --appkit`.
+
+On a prepared Windows desktop at 100% scaling, leave the example in front and run the following commands from the repository root.
+
+```powershell
+python -m pip install -r ports/windows/requirements.txt
+cargo build --locked -p glassloom --features windows-glass --example touch_edit
+python ports/windows/edit_ime.py target/components/ime --example target/debug/examples/touch_edit.exe
+```
+
+The replay supplies Japanese text, sends composition and DPI messages to the example and reads the placement requests back from Windows. It leaves the desktop scaling and keyboard layout unchanged. Run `python3 ports/windows/edit_ime.py evidence/interaction/edit/windows/ime` to check just the [saved Windows session](../evidence/interaction/edit/windows/ime/environment.json). To check the visible candidate window, use a separate desktop session with Apple Pinyin – Simplified on macOS or Microsoft Pinyin in Chinese mode on Windows. Select the source before starting. Each command launches the example and types `zhongguo` in two controls. Keep the example in front and leave the keyboard and pointer idle.
+
+- On macOS, run `./scripts/compare-edit-pinyin` from the repository root. Only the GitHub-hosted Mac job can temporarily enable the bundled Pinyin mode. It restores the previous source on completion. To check the saved field and document conversions along with the other recorded desktop composition tests, run `python3 scripts/verify-edit-composition.py`.
+- On Windows, use the same example build as above and run `python ports/windows/edit_pinyin.py target/debug/examples/touch_edit.exe target/components/pinyin`.
+
+Check `pinyin.json` under `target/appkit-touch` or `target/components/pinyin`. A result of `unavailable` means the session did not measure a panel. Run `python3 scripts/candidate_panels.py` with the path to the JSON file to verify a completed recording. The check looks for one window beside each marked range that appears during conversion and disappears after Space commits 中国.
+
+Run `python3 ports/windows/direction_access.py --check-recorded evidence/interaction/edit/windows/mixed-text` with NumPy and Pillow to compare [six field selections](../evidence/interaction/edit/windows/mixed-text/selections.json) and [five document selections](../evidence/interaction/edit/windows/mixed-text/document/selections.json) with the screenshots on any platform. Windows records rectangles relative to the control and selection offsets in UTF-16 units. To capture fresh selections on Windows, install `ports/windows/requirements.txt`, build the example and run `python ports/windows/direction_access.py target/debug/examples/touch_edit.exe target/mixed-text`. Leave the example window in front.
+
+To [check scale changes](../evidence/interaction/edit/windows/text-dpi/environment.json) on any platform, run `python3 ports/windows/direction_access.py --dpi --check-recorded evidence/interaction/edit/windows/text-dpi`. To record them on a Windows desktop at 100% scaling, run `python ports/windows/direction_access.py --dpi target/debug/examples/touch_edit.exe target/text-dpi`. The example receives DPI change messages at 125%, 150%, 200% and 100%. The desktop setting stays unchanged. The client checks the previous selection before making another one.
+
 In plain fields and search, drag inside the field to select text, Shift-click to extend the selection, double-click for a word or triple-click for the line. Double-clicking masked text selects the whole value.
 
 Use Command–Z on Mac or Ctrl–Z elsewhere to undo. Add Shift to redo. Ctrl–Y also redoes on Linux and Windows. Consecutive typing and repeated deletions form groups. Undo restores replaced or deleted text and selects it. Editing after Undo discards the redo branch. See the [pointer and undo study](research.md#pointer-selection-and-undo).
@@ -220,17 +425,82 @@ Plain editors keep up to 100 groups and 1 MiB of inserted and removed text combi
 
 Linux fields and search shape text at 12 pt when GPUI resolves the default regular system font to DejaVu Sans. An explicit font family keeps the usual 13 pt size. Selection, caret placement and clicks all use the resulting glyph positions. The [width comparison](research.md#linux-field-typography) includes samples where the difference grew.
 
-On Linux, `GlassTextField` exposes plain text, caret and selection over AT-SPI. A client can change the caret or select a range. AT-SPI counts Unicode code points, while `selection_utf16()` counts UTF-16 units. The password field exposes its role and label without a readable text value.
+On macOS, the pinned GPUI renderer exposes `GlassTextField`, `GlassSearch` and `GlassTextEditor` through AppKit. Use the prompt to identify the field. Accessibility ranges count UTF-16 units. Setting `AXSelectedTextRange` selects the range and setting `AXSelectedText` replaces it. Read `AXBoundsForRange` for the visible portion in screen coordinates. A range crossing a line break or a change in direction can enclose an unselected gap. Query individual graphemes for precise placement. `GlassSecureField` exposes its label and secure role without copying the secret into the accessibility view.
 
-On Windows, `GlassTextField` exposes the document, caret, selection and range rectangles through UI Automation’s Text pattern. A client can select a word or move by character. An ordinary typed key replaces the selected range and Ctrl–Z restores it. `GlassSecureField` exposes a named password control. Keep the prompts meaningful for both fields. [Windows text ranges](research.md#windows-text-ranges)
+On Linux, `GlassTextField` exposes plain text, caret and selection over AT-SPI. A client can change the caret or select a range across changes in writing direction. AT-SPI counts Unicode code points, while `selection_utf16()` counts UTF-16 units. The password field exposes its role and label without a readable text value.
+
+On Windows, `GlassTextField` exposes the document, caret, selection and range rectangles through UI Automation’s Text pattern. A client can select a word or move by character. In mixed text, a single selection can return multiple rectangles. Read all of them when placing a highlight. An ordinary typed key replaces the selected range and Ctrl–Z restores it. `GlassSecureField` exposes a named password control. Keep the prompts meaningful for both fields. [Windows text ranges](research.md#windows-text-ranges)
 
 **Masked input is experimental.** Use synthetic values while evaluating it. The secure field paints one dot per grapheme, blocks Copy and Cut and declines platform text-range reads. It accepts Paste. The host can read the original with `expose_secret()`. Values live in ordinary memory without guaranteed erasure. OS secure keyboard entry, password manager support, input methods and screen reader disclosure still need work and testing.
 
 The default clipboard belongs to the system. Pass `.private_clipboard(board.clone())` to each constructor's result with a shared `GlassFieldClipboard::default()` to keep transfers inside your app. The [comparison](research.md#single-line-fields) uses this option on Mac.
 
+## Edit a styled note
+
+On the development branch, keep a `GlassTextEditor` entity for each open note. It shares input handling, the clipboard and undo with text fields. Return inserts a paragraph. Tab moves to the next control. The editor wraps long lines and scrolls within the height you give it.
+
+```rust
+use glassloom::{
+    GlassFieldClipboard, GlassTextEditor, GlassTextFormattingCommand as Format,
+    GlassTextInputBorderShape, gpui::{Context, Window, px},
+};
+
+fn make_note(
+    window: &mut Window,
+    cx: &mut Context<GlassTextEditor>,
+    board: GlassFieldClipboard,
+) -> GlassTextEditor {
+    let mut note = GlassTextEditor::new("Notes", window, cx)
+        .height(px(216.))
+        .border_shape(GlassTextInputBorderShape::RoundedRectangle(px(12.)))
+        .strength(0.5)
+        .private_clipboard(board);
+    note.set_text("North pier\nBlue ink", cx);
+    note.select_utf16(0..10, cx);
+    note.format(Format::Bold, cx);
+    note
+}
+```
+
+Create the entity with `cx.new(|cx| make_note(window, cx, board.clone()))`. Read `command_state(Format::Bold)` when drawing the toolbar. Applying Bold to a mixed selection makes the whole selection bold. Bold, Italic, Underline and Clear need selected text. Alignment applies to the whole document. Use Command on Mac or Ctrl on Linux and Windows with B, I or U.
+
+Use `find_next("Blue", false, cx)` to search forward from the selection, or pass `true` to search backward. Search wraps and matches literal, case-sensitive text. `replace_all("Blue", "Gold", cx)` returns the match count. One Undo reverses all replacements and restores the styles between them. The editor defers these commands while an input method owns a marked range.
+
+### Save and reopen a note
+
+Call `document()` to get an owned `GlassTextDocument`. Store its `text()`, `spans()` and `alignment()` together. Reconstruct it with `GlassTextDocument::new(text, spans, alignment)?` before calling `set_document(document, cx)`. Opening resets history and places the caret at the end. Use `set_text` to discard all styles.
+
+Selection offsets count UTF-16 units. Each `GlassTextSpan::bytes` range indexes the UTF-8 string directly. For example, 🌊 takes two selection units and four bytes. Use LF line breaks and ordered, nonempty ranges that do not overlap. Invalid offsets fail validation before the editor changes.
+
+Two editors that share a `GlassFieldClipboard` transfer the selected styles and keep the receiving document’s alignment. Single-line fields and the system clipboard transfer plain text. Masked fields still block Copy and Cut.
+
+### Tune the note layout
+
+On `dev`, call `.metrics(GlassTextEditorMetrics::desktop())` for 14 pt text, 17 pt rows, a 5 pt horizontal inset, no vertical padding and a 10 pt scrollbar. The default keeps 20 pt rows, 11 pt horizontal and 8 pt vertical padding, and a 3 pt scrollbar. Customize any of those five fields with a struct update.
+
+For an open document, call `editor.set_metrics(Some(metrics), cx)` in the entity update. Pass `None` to restore the default. Painting, wrapping, caret travel, pointer hit testing and input method bounds all use the same resolved metrics. Changing them preserves the text, selection and undo history. A selection can move to another visual row after reflow.
+
+### Change the surface during editing
+
+`GlassTextEditor`, `GlassTextField` and `GlassSecureField` accept the same `border_shape` and `strength` builders. Use `set_strength(Some(value), cx)` to adjust the shared glass from 0 for Clear to 1 for Frosted. Pass `None` for the standard fill. Use `set_border_shape(shape, cx)` to change the outline and focus ring without recreating the field. The [Quill example](../crates/glassloom/examples/quill/scene.rs) applies one strength to the note and two search controls. Its Capsule option rounds the short inputs fully and gives the note a 24 pt radius.
+
+Run `cargo run --locked -p glassloom --example quill` on Mac. Add `--features windows-glass` on Windows. On Linux use `cargo run --locked --manifest-path ports/linux/Cargo.toml --example quill`. [Compare recorded edits](research.md#editing-in-quill) across desktops.
+
 ## Open a searchable library window
 
 Run `cargo run --locked -p glassloom --example library` in the macOS development workspace. Select a place, resize the window, then press Command-F and type “p”. Choose Next to select Pine. New Window opens a fresh list with Lake selected. Close it to return to Pine. The Linux and Windows examples use Ctrl-F.
+
+On the development branch, a `GlassList` with one section uses its nonblank title as the accessible name on Mac, Windows and Linux. Choose a title that describes the whole list. After filtering, Tab announces “Places tree” and Down announces “Pine” in the [Linux Orca replay](research.md#orca-speech-in-the-place-library). Lists with multiple sections keep their individual headings.
+
+On Mac, the list presents an AppKit outline. Use a stable ID for each folder, even when its position changes. AppKit can request a range of folders in the expanded tree through `AXRows`, including folders outside the viewport. Insertion and reordering preserve the identity of a retained folder. Expanding a folder uses the same host callback as clicking its disclosure arrow. When a branch closes, a hidden selection stays in the model and the outline takes focus until the selection belongs to the expanded tree again. Simply scrolling a selected row out of view leaves it in `AXSelectedRows`.
+
+For a Linux speech replay, run `./scripts/compare-linux --library --orca x11` and repeat with `wayland`. Both record the reader’s speech requests, audio and focused controls at 1× and 2×. The Wayland fixture keeps one US keyboard attached to headless Sway while Orca uses the shared Xwayland display. Add `--settings-button` to activate the accessible Open Settings button instead of pressing Ctrl-comma. A missing key echo still fails the test, even when Settings passes. [Listen to the comparisons](../evidence/interaction/library-speech/keymap/README.md) or [review the controls](research.md#wayland-keyboard-mapping-and-echo).
+
+To compare Linux display backends from a development checkout, run `cargo run --locked --manifest-path ports/linux/Cargo.toml --example library` and repeat with `-- --x11` when an X display is available. The flag selects GPUI’s X11 backend for the example only. Without the flag GPUI keeps its normal display selection.
+
+Add `--delivery` to either Orca replay to compare the app and reader connections, then test Ctrl-W and Ctrl-F. Closing Settings should announce the Place Library window. Find should select and read the original query. [Compare key echo and restored focus](../evidence/interaction/library-speech/delivery/README.md). On the tested Sway desktop, switching only the app to XWayland left the missing echo unchanged.
+
+The Linux development build uses AccessKit 0.25.2 and its Unix adapter 0.24.2. The published 0.1.0 package still uses the earlier adapter. The [AT-SPI replay](../evidence/interaction/atspi/README.md) checks the enabled and sensitive flags separately from the click action for toolbar buttons, Route and the Layers menu. The `--delivery` replay also checks the structure of cache messages sent by the library. Applications keep their existing keyboard handling.
 
 Use `GlassWindowGroup::new(options, view)` to define a scene. Each call to `group.open(cx)` returns a task with the new window handle or an opening error. The example calls `.detach_and_log_err(cx)` as it opens the window. Create the search field and list selection inside the view factory so each window owns its state.
 
@@ -289,7 +559,66 @@ Run `cargo run --locked -p glassloom --example library` on Mac or `cargo run --l
 
 On Windows, give each switch, segmented picker and slider a name in its constructor. Store the value in the host and update it in the control’s callback. A UI Automation client can toggle the switch, read the picker’s selected item and set the slider through the standard range pattern. For example, a slider with range `0.0..=1.0` and `.step(0.05)` accepts `0.75` and advances to `0.80` on Right. In a form without its own Tab binding, attach `.on_key_down(GlassButton::handle_tab)` to the common container. The picker is one Tab stop. Left and Right move focus between segments and Space commits the focused segment. [Settings comparison](research.md#assistive-editing-in-settings)
 
+### Manage document and utility windows
+
+Keep a scene definition in application state. Each clone addresses the same instance. Calling `show(cx)` again during opening coalesces the requests. After a close the next show rebuilds the view. Use `is_open()` for the requested visibility and `handle()` when you need a constructed window. Minimized windows still count as open.
+
+```rust
+let tools = GlassWindow::utility(tool_options, build_tools);
+let drafts = GlassDocumentGroup::new(draft_options, build_editor);
+
+// In the desk's render method, with these definitions stored on self
+let strength = self.records.read(cx).strength;
+let records = self.records.clone();
+let new_draft = self.drafts
+    .new_document_button("new", "New Draft", move |cx| allocate(&records, cx))
+    .strength(strength);
+let toggle = self.tools.visibility_toggle("tools", "Tools").strength(strength);
+```
+
+- Use `GlassWindow::new` for a single ordinary window. A utility requests floating placement. The window manager decides stacking and activation. On Wayland give related windows the same app ID and request activation while the initiating input surface is alive.
+- Use `drafts.open(key, cx)` to return to a document. Both factories receive the key by reference. Keep saved contents in the model and undo history in the editor. Resolve file aliases and unsaved changes in the app before dismissing. Each close discards the view.
+- Use `GlassAlertScene::new(title, message, confirm, respond)` for a standalone modeless confirmation. Its callback receives a `SheetAction` and the app on release. Return accepts a normal action. Set `.destructive(true)` to require an explicit choice. Pass the current `.strength(value)` before showing a new alert. For a parent-bound prompt, use `GlassSheet`.
+
+Run the [Writing Desk example](../crates/glassloom/examples/studio/scene.rs) with `cargo run --locked -p glassloom --example studio` from the development checkout. Cut North from Draft 1, create a second draft, paste and save. Switch back to the first draft and undo. Change Glass strength in Tools and reopen the panel. The saved titles and strength last for this session. [Compare recorded windows](research.md#writing-desk-windows).
+
+### Import and organize documents
+
+The [Folio example](../crates/glassloom/examples/folio/scene.rs) uses a fresh sample folder on each launch. Select Plan, export it, then rename or move the file. Choose Browse… to open the host's chooser. The other actions use the app's own picker. Both paths use the same file operations.
+
+```rust
+let launch = documents.launch_scene(options, |group, window, cx| {
+    cx.new(|cx| Library::new(group, window, cx))
+});
+launch.show(cx);
+
+// In the launch window's render method
+let view = GlassDocumentLaunchView::new("Recent", preview)
+    .edit_control(GlassButton::edit("edit", editing, change_mode))
+    .recent(open_last)
+    .template(new_note)
+    .strength(0.65);
+```
+
+Keep the scene and the recent-file model in app state. The view applies one glass strength to its recent, template and edit buttons. Pass the same setting to controls inside your preview. A `GlassRenameButton` entity selects the current name on entry. Handle `GlassRenameEvent::Submitted` by validating the new name and updating the model after a successful rename. Return and Escape both restore button focus. Use `GlassFieldClipboard::paste_button` for one app-local text value and render again when it changes.
+
+```rust
+let import = GlassFileImporter::new(["txt", "md"]).multiple(true).prompt(cx);
+let export = GlassFileExporter::new(shelf, "Plan.txt")?.prompt(bytes, cx);
+let relocate = GlassFileMover::new(source).prompt(cx);
+```
+
+Start one task from its corresponding action. Await it and distinguish `Ok(Some(value))`, `Ok(None)` for cancellation and `Err(error)`. With a custom picker call the synchronous `finish` on a worker. Pass selected paths to the importer, a destination path and bytes to the exporter, or a directory to the mover. Use `rename` for a single filename in the current folder.
+
+- Import checks extensions after selection. It rejects the whole batch for a directory, a file symlink or an unsupported extension. Validate the contents in your app.
+- Export stages the bytes beside the destination. It adds the suggested extension if missing and rejects a conflicting extension. An existing file stays intact even if the chooser offers to replace it.
+- Move and rename require the same filesystem and a free destination name. Report failures and keep the old model intact.
+
+[Compare file operations](research.md#file-operations-in-folio) across the recorded desktops.
+
 ## Search a collection
+
+Try [Place search](../site/src/pages/showcase/search.astro) on the Web. The [browser controller](../ports/web/search.mjs) takes a native text input, an empty listbox with a unique ID and a synchronous matching function. Use the optional radio group to narrow results. Each selection calls the host once. The same editor stays mounted while the page resizes. Tab to the scope and use Left or Right if the browser reserves Control + Page Up and Page Down for switching tabs.
 
 Run the [search example](../crates/glassloom/examples/search.rs) with `cargo run --locked -p glassloom --example search` on Mac, `cargo run --locked -p glassloom --features windows-glass --example search` on Windows, or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example search` on Linux. Focus Find places, type `la`, press Down twice and press Return. Escape clears the completed query. Choose Water and type `laz` to see the empty state. Backspace restores the filtered results.
 
@@ -314,17 +643,23 @@ fn search<T: 'static>(window: &mut Window, cx: &mut Context<T>) -> Entity<GlassS
 }
 ```
 
-Mount the entity with `.child(self.search.clone())`. Give it the full toolbar width and let the suggestion panel overlap the results. The field is right-aligned. The toolbar occupies 52 pt plus 36 pt when scopes are visible. Use `cx.observe` to rerender your results from `.query()` and `.scope()`. Subscribe to `GlassSearchSubmit` for an explicit search action. The [working scene](../crates/glassloom/examples/search/scene.rs) shows both callbacks and uses `GlassContentUnavailableView::search(query)` when no rows match.
+For a standalone search bar, mount the entity with `.child(self.search.clone())`. Give it the full toolbar width and let the suggestion panel overlap the results. The field is right-aligned. The toolbar occupies 52 pt plus 36 pt when scopes are visible. Use `cx.observe` to rerender your results from `.query()` and `.scope()`. Subscribe to `GlassSearchSubmit` for an explicit search action. The [working scene](../crates/glassloom/examples/search/scene.rs) shows both callbacks and uses `GlassContentUnavailableView::search(query)` when no rows match.
 
-Use a descriptive prompt such as “Find places”. Windows UI Automation exposes it as the edit control’s name. Setting its value updates the query and refreshes the open suggestions. Text clients can select a range for replacement, and Escape after a completion dismisses the field. [Windows search comparison](research.md#windows-search-and-nested-scrolling)
+Use a descriptive prompt such as “Find places”. It names the field for accessibility clients on macOS, Windows and Linux. The scopes act as radio buttons. Clients can activate a scope or a completion while the same editor keeps the query.
 
-The provider supplies up to eight visible suggestions. Call `.refresh(cx)` when the underlying data changes. `.set_query(text, cx)` replaces the text and closes suggestions without submitting. Keep expensive lookups outside the render path. Keyboard completion emits one submit event per Return. The [SwiftUI comparison](research.md#search-and-completion) records an extra callback in the native fixture.
+Glassloom displays up to eight suggestions. Call `.refresh(cx)` when the underlying data changes. `.set_query(text, cx)` replaces the text and closes suggestions without submitting. Keep expensive lookups outside the render path.
 
-This preview draws in the content area of a fixed-size window. Text entry uses GPUI’s input handler. Full grapheme editing, clipboard commands, live IME composition and assistive navigation of scopes and suggestions still need comparison.
+- **Ctrl+Page Down** and **Ctrl+Page Up** cycle forward and backward through the scopes, wrap at either end and refresh suggestions for the current query.
+- **Down** starts at the first suggestion. **Up** starts at the last. The selected row scrolls into view. Moving the pointer over a different row leaves the keyboard selection intact.
+- **Return** submits the selected completion or the typed query if no completion is selected. A click or an accessibility action submits that specific row. Each activation emits one `GlassSearchSubmit`. The [SwiftUI comparison](research.md#search-and-completion) records an extra callback in the native fixture.
+
+To put search next to commands, pass the same entity to [an adaptive toolbar](#adapt-a-toolbar-to-available-width). Both arrangements use GPUI’s input handler. Read `.selection_utf16()` for a half-open range in UTF-16 code units. For example, `2..6` selects `Lake` in `🌊Lake`. While an input method is composing text, the field leaves navigation keys to the input method and pauses suggestions. The [resize and accessibility study](research.md#search-composition-and-accessibility) covers AppKit, Wayland, X11 with Fcitx Pinyin and Linux speech. On Linux, use the prepared GPUI tree so the input method receives updated coordinates after the field scrolls or changes width. Full grapheme editing and clipboard comparisons remain open.
 
 ## Navigate between views
 
 Run the [navigation example](../crates/glassloom/examples/navigation.rs) with `cargo run --locked -p glassloom --example navigation` on Mac, `cargo run --locked -p glassloom --features windows-glass --example navigation` on Windows, or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example navigation` on Linux. Open an album and a photo, choose Home, then Restore. Switch to Folders, select Favorites and hide the sidebar. Return to Library to find the same photo.
+
+For the experimental Web port, try [Photo navigation](../site/src/pages/showcase/navigation.astro). The [JavaScript controllers](../ports/web/navigation.mjs) keep tabs, path and folder selection independent. The host can save each snapshot in browser history and restore it silently on Back, Forward or reload. See the [browser guide](../ports/web/README.md) for the markup and the [SwiftUI comparison](../evidence/web/navigation.json) for keyboard and compact behavior.
 
 Store a `GlassNavigationStack<Route>` in your GPUI view. The root has an empty path. Call `.destination(...)` during render to build the current page. For example, this view opens a numbered album from the root.
 
@@ -359,9 +694,205 @@ impl Render for Library {
 
 Use `.pop()` for Back. It returns `None` at the root. Save the vector from `.pop_to_root()` and pass it to `.replace(saved)` to restore the path. For restoration across launches, your application must persist the routes and validate them against current data.
 
-The [two-tab example](../crates/glassloom/examples/navigation/scene.rs) keeps the selected tab, folder and path in the host. Pass the selected key to `GlassTabView::new`, update it in the callback and call `cx.notify()`. Add each page with `.tab(GlassTab::new(key, title, build))`. Use unique, stable keys. On Windows, UI Automation clients can read the selected tab and use `SelectionItem.Select()` to switch pages. Selecting the current tab keeps the path and does not call the selection handler again. Only the selected builder runs. When activating a focused `GlassNavigationLink` removes it from the page, Glassloom moves focus through the remaining tab order. Give distinct controls stable IDs and keep Back mounted when it survives the page change. A missing tab key leaves the body empty. Keep any state you need after switching tabs in the host or a retained entity.
+The [two-tab example](../crates/glassloom/examples/navigation/scene.rs) keeps the selected tab, folder and path in the host. Pass the selected key to `GlassTabView::new`, update it in the callback and call `cx.notify()`. Add each page with `.tab(GlassTab::new(key, title, build))`. Use unique, stable keys. On Windows, UI Automation clients can read the selected tab and use `SelectionItem.Select()` to switch pages. Selecting the current tab keeps the path and does not call the selection handler again. Only the selected builder runs. When activating a focused `GlassNavigationLink` removes it from the page, Glassloom moves focus through the remaining tab order. Give distinct controls stable IDs and keep Back mounted when it survives the page change. In a flat view a missing tab key leaves the body empty. Keep any state you need after switching tabs in the host or a retained entity.
 
-Give the view a bounded parent. Set `GlassNavigationSplitView::new(sidebar, detail).sidebar_width(px(176.))` to reserve a column. Pass `.detail_only(true)` to remove it and let the detail fill the view. The host controls collapse. See the [SwiftUI comparison](research.md#navigation-and-restoration) for what was measured.
+Give the view a bounded parent. Set `GlassNavigationSplitView::new(sidebar, detail).sidebar_width(px(176.))` to reserve a column. Pass `.detail_only(true)` to remove it and let the detail fill the view. See the [SwiftUI comparison](research.md#navigation-and-restoration) for the two-column baseline.
+
+The [Waypoints example](../crates/glassloom/examples/waypoints.rs) adds a middle pane with `.content(pages)` and gives the dividers stable identities with `.resizable("journals", on_resize)`. Run `cargo run --locked -p glassloom --example waypoints` or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example waypoints` on Linux. Narrow the window and use 1, 2 and 3 to switch destinations. Press R to mirror the layout and 0 to reset both widths.
+
+To keep pane sizes between launches, set `GLASSLOOM_WAYPOINTS_DIR` to an existing private directory and run the example twice. Resize a column, quit and reopen. The [example’s preferences](../crates/glassloom/examples/waypoints/layout.rs) write only a format version and two logical widths to `waypoints-layout.json`. Press 0 to save the defaults. Without a directory, edits last for the session. Use one writer per directory. A malformed or unknown layout at startup leaves the file untouched and the controls usable.
+
+- Supply the current parent width and a `GlassNavigationColumn` to `.adaptive(width, preferred)`. Without this call the view keeps its requested columns. The default minimum widths are 144, 180 and 240 points. Change them with `.minimum_widths(sidebar, content, detail)`.
+- Keep the preferred destination with your selection. With room for two columns the view shows content and detail. Requesting the sidebar shows sidebar and content so the user can go back. Below the pair's minimum only the preferred destination remains. Read `.visible_columns()` for the logical order when building navigation actions.
+- `GlassNavigationVisibility::DoubleColumn` hides the sidebar of a three-column view. `DetailOnly` always shows the detail. Mirroring with `.layout_direction(...)` changes the physical order and arrow keys.
+- The resize callback receives the column, width, window and app. Save each width in your view and pass it to `.sidebar_width(...)` or `.content_width(...)` on every render. The host can replace either preference while the view stays mounted. Widths include the one-point rule. The splitter exposes the pane alone to accessibility clients. Use `.resize_labels(...)` to name both dividers. Linux exposes the live numeric range during a drag and announces the pane size when a change commits. Use a distinct label for each pane so the user can identify a change made without moving focus.
+- Pass `.resize_revision(reset_number)` to the navigation view and increment the number when restoring or resetting a layout. Both dividers discard any pending drag, even when the saved widths equal the current preferences. Keep the number stable during ordinary renders and resize callbacks.
+- To return focus to the selected page, keep a stable focus handle on its button and register it with `.focus_target(GlassNavigationColumn::Content, &selected_page)`. Register the corresponding control in each destination. Fixed columns need `.focus_scope("journals")`. Resizable columns already have a scope.
+- If a layout change removes the focused control, the view tries the preferred visible column or, if hidden, the last visible column. When the target is absent or outside the tab order, normal traversal takes over. A surviving control keeps focus. The view also respects focus moved by the host.
+
+## Add a status item
+
+Keep one `GlassMenuBarExtra` on the view. Mount its trigger in the toolbar and add its overlay last in the full-size root. Both the desktop entry and the trigger open at this anchor in the owning window.
+
+```rust
+use glassloom::{
+    GlassCommandGroup, GlassCommandMenu, GlassMenuBarExtra,
+    gpui::{App, px, size},
+};
+
+fn capture(cx: &mut App) -> GlassMenuBarExtra {
+    let menu = GlassCommandMenu::new("Capture")
+        .group(GlassCommandGroup::import_from_devices());
+    GlassMenuBarExtra::new("Capture", menu, size(px(288.), px(162.)), cx)
+        .strength(0.68)
+        .content_backing(0.72)
+}
+```
+
+Call `extra.install(w, cx)` once, await the task and store the returned `GlassStatusItem` on the view. Dropping it removes the registration. Keep `extra.trigger("status")` available if the desktop lacks a status area. To dismiss the surface when the application loses focus, call `extra.dismiss(w, cx)` from a window activation observer.
+
+Register handlers for `glassloom::commands::{TakePhoto, ScanDocument, AddSketch}` on the active view only when the source supports them. The menu checks availability before moving focus. A scanner can offer just Scan Document. With no handlers all three commands are disabled. Your application manages device discovery, permissions, cancellation and the imported data. The example uses local sample images.
+
+Switch to `extra.set_style(GlassMenuBarStyle::Panel, w, cx)` for a custom view. Build it in `extra.overlay("capture-layer", || self.panel(cx))` and track `extra.panel_focus()` on its first enabled control. Adjust `.strength()` for the trigger and presentation together. Use `.content_backing()` to improve panel contrast over artwork.
+
+Use `GlassToolbar::default_item` to add a Sidebar, Inspector or Customize action from `GlassDefaultToolbarItem`. Move it with `.place_default(Sidebar, GlassToolbarPlacement::Trailing)`, hide it with `.remove_default(Sidebar)` or provide your own element with `.replace_default(Sidebar, button)`. Keep the layout and action handlers on the host. These roles belong to the Glassloom toolbar.
+
+Try the [Lightbox example](../crates/glassloom/examples/lightbox/scene.rs) or [compare desktop controls](research.md#desktop-controls-in-lightbox).
+
+## Share a postcard
+
+Keep a `GlassShareLink` on the view for each opener. Create it once with `GlassShareLink::new(cx)`. Supply the current item to its button during render. Place the overlay last in the same bounded root so it can cover the content and restore focus on dismissal.
+
+```rust
+use glassloom::{
+    GlassImage, GlassShareItem, GlassShareLink, GlassSharePreview,
+    gpui::{div, prelude::*},
+};
+
+fn postcard(link: &GlassShareLink, image: GlassImage, icon: GlassImage) -> impl IntoElement + use<> {
+    let preview = GlassSharePreview::new("Evening on the bay")
+        .image(image)
+        .icon(icon);
+    let item = GlassShareItem::url("https://example.org/trails?bay=west")
+        .unwrap()
+        .preview(preview);
+
+    div().relative().size_full()
+        .child(link.button("post", "Share", item).prominent(true))
+        .child(link.overlay("review"))
+}
+```
+
+Use `GlassShareItem::text` for a nonblank selection or `GlassShareItem::url` for an HTTP or HTTPS link without credentials. Both return `None` for invalid input. Review and copy use the same canonical URL. Text keeps its original whitespace on the clipboard. The compact row condenses whitespace and truncates long values. Show the full content in the host when users need to inspect it before sharing.
+
+The preview prefers a cropped image, then a fitted icon, then a type marker. Neither bitmap travels with the item. Use `item.review()` for an inline copy of the row. The sheet follows the shared glass profile and supports `.strength()`, `.material()` and `.opaque()`.
+
+Opening the sheet captures the item, destination and completion handler together. An active review or pending handoff blocks another presentation on the same link. Use `.on_finish()` to handle `Cancelled`, `Copied`, `HandedOff`, `Unavailable` or `Failed`. Escape, Cancel and a click outside the sheet dismiss the review. Use `.destination(label, callback)` to supply an app chooser returning a GPUI task.
+
+On macOS the system picker reports the chosen service or cancellation. Windows reports when the share flyout requests the data. Linux asks the OpenURI portal to choose a handler for a recipient-free email draft. Installed handlers and portal support vary. A handoff can still be cancelled in the receiving app. Never use it as a delivery receipt.
+
+Try the [Postcard example](../crates/glassloom/examples/postcard/scene.rs) or [compare the recorded reviews](research.md#sharing-in-postcard).
+
+## Swipe rows and present details
+
+Give each item a stable ID and a retained focus handle. Put passive content in a bounded row. Keep the model and the presentation in the host, so a change in row order or glass strength preserves the open sheet.
+
+```rust
+use glassloom::{
+    GlassPresentation, GlassPresentationDetent::Height, GlassSwipeAction, GlassSwipeActions,
+    gpui::{App, FocusHandle, Window, div, prelude::*, px, rgb},
+};
+
+fn details() -> GlassPresentation {
+    GlassPresentation::sheet("Trip details", [176., 350., 456.].map(|h| Height(px(h))))
+}
+
+fn message(
+    id: usize,
+    title: &'static str,
+    focus: &FocusHandle,
+    sheet: &GlassPresentation,
+    strength: f32,
+    archive: impl Fn(&mut Window, &mut App) + 'static,
+) -> GlassSwipeActions {
+    let opener = focus.clone();
+    let details = sheet.clone();
+    GlassSwipeActions::new(("message", id), title, div().child(title))
+        .track_focus(focus)
+        .strength(strength)
+        .on_activate(move |w, cx| details.present(&opener, w, cx))
+        .trailing(GlassSwipeAction::new("Archive", archive).tint(rgb(0xb13d40)))
+}
+```
+
+Left and Right reveal the physical edges. Set `layout_direction` to swap the leading and trailing actions. Tab visits visible buttons. Return activates the closed row or the first revealed action. Escape closes the actions. Choose dark tints for the white labels. To opt into firing the first action on release, add `.allows_full_swipe(true)` to that action. If it removes the row, move focus to a surviving row or a fallback control in the callback.
+
+Render the overlay last in a bounded, relative container. Use the same strength for the row and the sheet. The sheet reserves space for its grip and supplies a foreground color for the resolved glass. Adjust `content_backing` between 0 and 1 to control how much of the background shows through. A sheet defaults to 0.85. A plain `GlassSurface` defaults to 0.
+
+```rust
+let details = sheet.clone().strength(strength).overlay("details", |layout| {
+    div()
+        .w(layout.content.width)
+        .h(layout.content.height)
+        .text_color(layout.foreground)
+        .child("Trip details")
+});
+div().relative().size_full().child(inbox).child(details)
+```
+
+Use `Height` for points, `Fraction` for a share of the host, or `Medium` and `Large` for half and full height. The sheet resolves stops again on resize. Put scrollable content inside the supplied content area. At the scroll boundary the sheet can take the next wheel event. Use `select` to change the stop from code and `on_change` to observe committed changes.
+
+A `GlassPresentation::full_screen_cover("Trip reader")` fills its host and leaves the desktop window mode alone. Render it after the sheet. Pass the opening button’s focus handle to `present` and call `dismiss` on the cover to restore that button. With `.interactive_dismissal(false)`, supply an explicit way to close the presentation.
+
+See the [Dispatch example](../crates/glassloom/examples/dispatch/scene.rs) for a working inbox with a scrollable itinerary and nested reader. [Compare recorded actions](research.md#swipe-actions-and-sheets-in-dispatch).
+
+## Group tabs and arrange panes
+
+Try [Atlas in a browser](../site/src/pages/showcase/atlas.astro). The [Web dock](../ports/web/navigation.mjs) keeps the selected key while a section is hidden. Switching the accessory between expanded and inline preserves its button and focus. The [pane controller](../ports/web/panes.mjs) uses both minimum sizes, the gap and the available aspect ratio to choose columns, rows or an overlay. Resize or mirror the chart without rebuilding the journal.
+
+On `dev`, use a section or bottom accessory to give a tab view a shared glass bar. Keep the selected key and any long-lived entities in the host. In the [Atlas example](../crates/glassloom/examples/atlas/scene.rs), Notes keeps its selection and undo history even while Route fills the content area.
+
+```rust
+use glassloom::{
+    GlassTab, GlassTabAccessoryPlacement, GlassTabBarMetrics, GlassTabSection, GlassTabView,
+    gpui::{App, Window, div, prelude::*, px},
+};
+
+fn destinations(
+    selected: usize,
+    select: impl Fn(usize, &mut Window, &mut App) + 'static,
+    compact: bool,
+    saved_order: &[usize],
+    strength: f32,
+) -> GlassTabView<usize> {
+    let journal = GlassTabSection::new("Logbook")
+        .tab(GlassTab::new(1, "Notes", || div().child("North pier")))
+        .tab(GlassTab::new(2, "Route", || div().child("Coastal walk")))
+        .order(saved_order);
+    GlassTabView::new("walk", selected, select)
+        .section(journal)
+        .section(GlassTabSection::new("Forecast")
+            .tab(GlassTab::new(3, "Tides", || div().child("High water"))))
+        .bar_metrics(GlassTabBarMetrics {
+            tab_height: px(36.),
+            ..Default::default()
+        })
+        .strength(strength)
+        .minimized(compact)
+        .bottom_accessory(|placement| {
+            div().child(match placement {
+                GlassTabAccessoryPlacement::Expanded => "Next stop · Blue cove",
+                GlassTabAccessoryPlacement::Inline => "2/3",
+            })
+        })
+}
+```
+
+Update the selected key and notify the host in `select`. The bar is one keyboard stop. Left and Right wrap through visible tabs across sections. Home and End jump to the ends. Use `.visible(false)` on a tab or section to hide it. With a bottom bar, `.visible_selection()` falls back to the first visible key without changing the host's selection. Showing the hidden section restores its key unless the user chose another one. Saved order ignores unknown keys and appends new destinations in declaration order.
+
+### Measure the bar
+
+Call `.bar_layout()` before placing the view to read the bar height, bottom content inset, header height and accessory placement. The tab view already reserves the inset for its own body. Use the value to align a separate overlay or neighboring view. The query leaves the destination and accessory builders untouched.
+
+With default metrics, section labels and an accessory, the expanded bar measures 106 pt and the inline bar 44 pt. Both reserve another 8 pt above the glass. The host sets `.minimized(true)` when it wants the compact layout. The last visible tab disappearing moves the accessory to its own row. An empty bar without an accessory reserves zero space. Use `GlassTabBarMetrics` to tune padding, gaps, row heights and the three corner radii. The panel resolves one `GlassSurface` and its foreground for all groups. Pass the same strength to any adjacent glass.
+
+### Adapt the content area
+
+```rust
+use glassloom::{GlassArrangementView, gpui::{IntoElement, px, size}};
+
+fn route(map: impl IntoElement, detail: impl IntoElement, rtl: bool) -> GlassArrangementView {
+    GlassArrangementView::new(map, detail)
+        .minimum_sizes(size(px(300.), px(158.)), size(px(160.), px(92.)))
+        .secondary_fraction(0.32)
+        .gap(px(12.))
+        .right_to_left(rtl)
+}
+```
+
+Give the arrangement a bounded parent. At 472 × 282 pt both splits fit, so the wider axis wins. At 471 × 282 pt the panes stack. Below both minimums the detail overlays the trailing or bottom edge. Use `.overlay(true)` to force this behavior. Right-to-left placement mirrors horizontal frames. The secondary view intercepts pointer events within its bounds. Inspect `.frames(available)` for the same local bounds and placement the renderer will use.
+
+Run `cargo run --locked -p glassloom --example atlas` on Mac. Add `--features windows-glass` on Windows. On Linux run `cargo run --locked --manifest-path ports/linux/Cargo.toml --example atlas`. [Compare recorded layouts](research.md#adaptive-tabs-in-atlas) and follow the note through two edits and a change of pane size.
 
 ## Build a settings form
 
@@ -378,9 +909,7 @@ fn notifications(
     let rows = GlassForm::columns()
         .row(GlassLabeledContent::text("Delivery", "Immediately"))
         .row(GlassLabeledContent::text("Preview", "When unlocked"))
-        .row(GlassLabeledContent::new("Play sounds",
-            GlassSwitch::new("sounds", "Play sounds", sounds, changed)
-        ).centered());
+        .row(GlassSwitch::new("sounds", "Play sounds", sounds, changed).labeled());
 
     div().w(px(360.)).text_size(px(13.)).line_height(px(16.))
         .child(GlassGroupBox::new("Notifications")
@@ -394,7 +923,55 @@ A `GlassGroupBox` adds a heading and subtle fill that deepens when nested. To sh
 
 Run the [Notifications example](../crates/glassloom/examples/forms.rs) with `cargo run --locked -p glassloom --example forms` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example forms` on Linux. On Windows run `cargo run --locked -p glassloom --features windows-glass --example forms`. Click Play sounds, or Tab to the switch and press Space. Press C to inspect the [layout probes](../crates/glassloom/examples/forms/scene.rs) and [SwiftUI measurements](research.md#settings-forms).
 
+### Group controls into sections
+
+Use `GlassForm::grouped()` for a settings pane that can change width. Each section has a heading, a rounded body with dividers and an optional note. The controls stay mounted as the layout changes. Calling `.labeled()` on a switch, stepper, segmented picker or slider uses the same string for its visible label and accessible name.
+
+```rust
+use glassloom::{
+    GlassForm, GlassFormSection, GlassLabeledContent, GlassMaterialSurface,
+    GlassMaterialThickness, GlassScrollReader, GlassSlider, GlassSwitch,
+};
+use glassloom::gpui::{prelude::*, px, size};
+
+fn preferences(
+    previews: GlassSwitch,
+    volume: GlassSlider,
+    reader: &GlassScrollReader,
+) -> impl IntoElement {
+    GlassForm::grouped()
+        .material(GlassMaterialSurface::new(GlassMaterialThickness::Thin, px(11.)))
+        .section(GlassFormSection::new("Notifications")
+            .inline(previews.labeled())
+            .row(GlassLabeledContent::text("Delivery", "Immediately"))
+            .footer("Hidden previews still show the sender."))
+        .section(GlassFormSection::new("Sound")
+            .stacked(volume.labeled()))
+        .scrollable("preferences", reader, size(px(500.), px(192.)))
+}
+```
+
+Choose the row according to how the control should fit.
+
+| Method | When the section gets narrow |
+| --- | --- |
+| `.inline(row)` | Reserve the control's width and wrap the label beside it. Works well for switches and steppers. |
+| `.row(row)` or `.rows(rows)` | Move the value below its label when they no longer fit side by side. Use for a picker or a read-only value. |
+| `.stacked(row)` | Always place the value below the label and give it the full content width. Use for a slider or text field. |
+
+Allow 20 pt on each side of the form and another 10 pt inside each section. A fixed-size control still needs to fit within that content width. Keep the control values and stable IDs in your view. Call `.mirrored()` on the form to reverse the row positions while preserving the focus order. Omit `.material(...)` for a plain tinted section. The standard material uses the shared appearance profile and honors Reduce Transparency.
+
+For a short pane, store one `GlassScrollReader::new()` per form in your view. Pass it to `.scrollable()` with the available width and height in logical pixels. Reuse the reader and ID when resizing. If the pane sometimes fits all its rows, keep the same scrolling container at both sizes. Removing and recreating the container can replace accessible controls while they have focus. Omit this last call when the parent already handles scrolling.
+
+The form keeps every row mounted. When focus moves, the pane scrolls just enough to show the label, control and focus ring. If the label takes too much space, the control gets priority. Changing the text size or width can move the focused row and bring it into view again. You can still scroll away with the wheel. Page Up and Page Down scroll a pane when the focused control leaves them unused. A focused slider uses those keys to change its value. For large collections of equal-height cells, use `GlassScrollView::items` for virtualization and index jumps.
+
+On Mac, enable Keyboard Navigation in System Settings to include the form controls when tabbing. Tab visits the sound picker once. The arrow keys move focus between options. Space selects the focused option. Use the selection callback to persist that choice.
+
+Run the [Preferences example](../crates/glassloom/examples/preferences/scene.rs) with `cargo run --locked -p glassloom --example preferences` on Mac. Add `--features windows-glass` on Windows. On Linux use `cargo run --locked --manifest-path ports/linux/Cargo.toml --example preferences`. Press **N** to change width, **R** to mirror, **L** for larger labels, **M** to change the material and **G** for layout markers. Keys **1** through **4** focus the four controls. Press **S** for a scrolling pane, then **4** to reach the slider. Use **H** to change the height and **1** to return to the switch. [Compare grouped settings](research.md#grouped-settings) across desktops.
+
 ## Lay out a glass panel
+
+For the Web port, try [Glass layout](../site/src/pages/showcase/layout.astro). Load [layout.css](../ports/web/layout.css) from the same versioned folder as the browser modules. Use `.gl-row` and `.gl-column` for stacks, `.gl-spacer` for flexible space, `.gl-divider` for a separator and `.gl-layers` for overlapping controls. The [surface host](../ports/web/surface.mjs) exports `shapeLayer` to read a control’s CSS radius and apply it to the shared shader. [Browser measurements](../evidence/web/layout.json) cover the wide and narrow layouts, clipped hits and shape boundaries.
 
 Use `GlassStack::horizontal()` for a row and `GlassStack::vertical()` for a column. Both center their children and use an 8 pt gap by default. Set a width on the row so flexible space can push values to the far edge. Each `.spacer(minimum)` shares the remaining space along the stack’s axis. A `.divider()` draws a one-point rule across the stack and follows the window appearance.
 
@@ -428,6 +1005,8 @@ Reproduce the [stack comparison](research.md#stack-spacing-and-layer-order) with
 
 ## Resize two panes
 
+In the [Web workspace](../site/src/pages/showcase/splits.astro), an outer split sets the width of the view list. An inner split controls the preview height. Use [mountSplitPanes](../ports/web/panes.mjs) on a bounded box with two children. Save the preferred size after a user change so a temporary clamp in a narrow parent cannot replace it. The inspector uses the same pointer capture and keyboard behavior. During a touch drag, an arrow key discards the provisional width and steps from the saved one. Lifting the finger afterwards has no effect.
+
 Use `GlassSplitView::horizontal` for a sidebar and detail view. Use `GlassSplitView::vertical` to put a preview above notes. Each pane accepts any GPUI element. The split fills its parent, so give the parent a definite size.
 
 ```rust
@@ -448,9 +1027,25 @@ fn workspace() -> impl IntoElement {
 
 A stable ID keeps the leading size while the split stays mounted. Without an initial size, both panes share the available space equally until one reaches its minimum. Allow room for both minimums and a 1 pt divider. A smaller parent clips the trailing pane. To remember a size across launches, save the logical width or height from `.on_resize(|size, window, cx| { /* update your view */ })` and pass it back to `.initial_size(...)` on the next mount.
 
-Drag the divider or use the arrow keys along its axis in 8 pt steps. Home and End go to the limits. Attach `GlassButton::handle_tab` to the enclosing focus scope for Tab traversal, as in the [nested example](../crates/glassloom/examples/splits.rs). Run `cargo run --locked -p glassloom --example splits`. The [comparison](research.md#resizable-split-views) covers pointer input on Mac and Linux and extra keyboard and accessibility checks on Linux.
+Use `.controlled_size(size)` when the host owns the leading pane size. In `.on_resize(...)`, save each accepted size and request a render. Pass that size back on each render. Use `.controlled_size(None)` to return to equal sharing while mounted. A host can keep an `Option<Pixels>` per axis and pass it straight through. A changed host preference cancels a drag on that divider without sending a callback, even if the user releases the pointer later. A smaller window can temporarily constrain the pane without overwriting its preferred size. Both size methods exclude the one-point divider. To interrupt a drag even when the host restores the same size, change `.resize_revision(reset_number)` on that split.
+
+On `dev`, pass `.layout_direction(GlassLayoutDirection::RightToLeft)` to place the leading pane on the right. Its saved width moves with it. A physical Left arrow moves the rule left, so the right pane grows. An accessibility increment always grows the leading pane. A vertical split keeps the preview above the notes in either direction. Press **R** in the [nested example](../crates/glassloom/examples/splits.rs) to try it. **E** returns both axes to equal shares. **0** sets the library to 170 pt and lets the other two panes share the height.
+
+The nested example and the [inspector host](../crates/glassloom/examples/scroll_bars.rs) use session sizes by default. To try a relaunch, point `GLASSLOOM_PANES_DIR` at an existing private directory and run the same example twice. The [example storage code](../crates/glassloom/examples/support/pane_file.rs) writes `splits-layout.json` and `inspector-layout.json` separately. Each file holds a format version and logical dimensions. A null dimension means equal shares. The examples leave malformed or newer files alone and use session sizes. Use one writer per file. The background writer checks for intervening edits before replacement but takes no lock.
+
+During a drag the view previews the new size. In the 0.2 candidate, `.on_resize` fires once on release if the displayed size changed. It previously fired during movement. Escape, focus loss or contact cancellation discards the preview. Moving or resizing the parent along the split axis also cancels the drag, as does changing the axis, layout direction or limits. The previous preference survives, including equal sharing. Keyboard and accessibility changes still commit immediately.
+
+On a Mac with Xcode, Rust and Python 3, run `./scripts/compare-split-access` from a graphical session with Accessibility permission. Keep the windows in front. A separate client operates the [nested dividers](../evidence/interaction/splits/macos/accessibility/splits.json) and [resizable inspector](../evidence/interaction/splits/macos/accessibility/scroll_bars.json) through the system Accessibility API. It checks focus, range limits, grip positions and notifications. Run `./scripts/compare-split-access --check-recorded` on any desktop to check the saved observations.
+
+On macOS, Windows and the Linux preview, the divider has a 44 × 44 pt touch target at the center of the 1 pt rule. The 7 pt mouse target stays narrow. Drag along the resize axis to adjust the split. Swipe parallel to the rule to scroll the enclosing view. A second contact cancels the drag.
+
+On macOS, the divider exposes the size of the leading pane and its limits through `AXSplitter`. Its orientation describes the rule. A vertical rule between columns adjusts width. Accessible increment and decrement change the size by 8 pt. Setting a value outside the range selects the nearest limit.
+
+Drag the divider or use the arrow keys along its axis in 8 pt steps. Home and End go to the limits. Attach `GlassButton::handle_tab` to the enclosing focus scope for Tab traversal. Run `cargo run --locked -p glassloom --example splits`. The [comparison](research.md#resizable-split-views) covers pointer input on Mac and Linux and extra keyboard and accessibility checks on Linux. The [AppKit study](#handle-direct-touches-in-appkit) checks both divider frames, values and actions.
 
 ## Adapt to available space
+
+Try [Adaptive layout](../site/src/pages/showcase/adaptive.astro) in the browser. The [Web layout module](../ports/web/adaptive.mjs) measures each alternative inside a wrapper. It keeps rejected alternatives inert and transfers focus between controls with the same `data-fit-focus` value. Use `readGeometry(element)` for a snapshot or `mountGeometryReader` to follow size and scroll changes. The glass renderer uses the same measurements for its layers.
 
 Give `GlassViewThatFits` a bounded parent and put the most informative alternative first. Use `.horizontal()` to test width, `.vertical()` to test height, or `.both()` to check both. The last child appears even if it overflows. Set `.overflow_hidden()` on the parent if you need clipping.
 
@@ -505,7 +1100,48 @@ Stops are sorted and clamped to 0–1. A single color fills the frame. Empty sto
 
 Run the [glass backdrop example](../crates/glassloom/examples/gradients.rs) with `cargo run --locked -p glassloom --example gradients` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example gradients` on Linux. Press C to cycle through the fills. Append `-- --study` to see the [SwiftUI comparison](research.md#adaptive-color-and-gradients).
 
+### Animate a mesh behind a control
+
+The [Daybreak example](../crates/glassloom/examples/daybreak/scene.rs) combines a sky, a moving sun and an image with a transparent background. A `GlassSurface` sits above the scenery. Its phase label and the glass buttons read the same strength. Use Clear and Frost to compare both ends of the range.
+
+```rust
+use glassloom::{GlassColor, GlassMeshGradient, gpui::point};
+
+let sky = GlassMeshGradient::new(2, 2, [
+    (point(0., 0.), GlassColor::rgb(0x192955)),
+    (point(1., 0.), GlassColor::rgb(0x3979a3)),
+    (point(0., 1.), GlassColor::rgb(0xff907a)),
+    (point(1., 1.), GlassColor::rgb(0xffda8c)),
+]).expect("convex mesh").max_raster_edge(256);
+```
+
+Supply points in row order. Keep the outer edges on the unit square. With three or more rows and columns you can move the interior points. The constructor rejects folded cells. The optional raster limit trades detail for less CPU work while moving. A repeated border keeps magnified pixels from picking up another image in the GPU atlas.
+
+### Play and interrupt a timeline
+
+Keep one clock in view state. Start it in an action with `clock.play(Instant::now())` and notify the view. Call `clock.tick(reduce, window, cx)` once per render. Sample every track with that frame’s `elapsed` time.
+
+```rust
+use glassloom::{GlassInterpolation::Smooth, GlassKeyframeAnimator,
+    GlassPhaseAnimator, GlassTimelineView};
+use std::time::Duration;
+
+let half = Duration::from_millis(600);
+let path = GlassKeyframeAnimator::new([112., 158.])
+    .then([352., 80.], half, Smooth)
+    .then([592., 158.], half, Smooth);
+let phases = GlassPhaseAnimator::new("Rising", half).then("Setting", half);
+let mut clock = GlassTimelineView::new(path.duration());
+clock.set_interval(Some(Duration::from_millis(50)));
+```
+
+The clock skips missed ticks. Pausing stores the elapsed time. Seeking while paused lets people inspect intermediate frames even with Reduce Motion. Automatic playback settles at the last frame when motion is reduced. For a reversal use `path.retarget(frame.elapsed, destination, duration, Smooth)`. Start the returned track at zero with its own duration. Its first value is the previous position. The new easing curve starts at zero velocity.
+
+[Compare Daybreak frames](research.md#daybreak-playback) for the paused position, reversal and final redraw.
+
 ## Draw a bitmap behind glass
+
+For Web, try [Images and gradients](../site/src/pages/showcase/drawing.astro). The [Canvas helpers](../ports/web/drawing.mjs) use logical bounds, an independent source scale and a normalized alignment point. The [drawing replay](../evidence/web/drawing.json) measures both the artwork and the lens over it.
 
 Prepare a `GlassImage` in your view state from decoded, tightly packed sRGB RGBA bytes with straight alpha. Supply the asset’s pixel dimensions and its pixels per logical point. The constructor returns `None` for an invalid scale, empty dimensions or a byte count that disagrees with the dimensions. This example takes a 64 × 40 source at 2×, with an intrinsic size of 32 × 20 pt.
 
@@ -535,7 +1171,26 @@ To give people control over the glass, pass a value from your appearance setting
 
 To compare sizes on the same backdrop, run `cargo run --locked -p glassloom --example images -- --clear-chart` on Mac. On Linux use `cargo run --locked --manifest-path ports/linux/Cargo.toml --example images -- --clear-chart`. Press C to cycle through the bare chart, Clear, quarter strength, Regular, Frosted and back to Clear. [Clear capsule size study](research.md#clear-refraction-across-capsule-sizes)
 
-On Linux CPU adapters, a window whose first glass frame contains only ordinary active surfaces automatically uses a smaller pipeline. Subsequent changes of strength reuse it. A later button or group can require the general shader on first use. To measure the first draw on your Linux setup, run `./scripts/compare-linux --images --clear-chart --first-draw` with the repository’s software Vulkan fixture. [Native and Linux timings](research.md#first-clear-draw-on-software-vulkan)
+On Linux CPU adapters, a window whose first glass frame contains only ordinary active surfaces automatically uses a smaller pipeline. The [standalone shader](research.md#immediate-menu-opening-during-shader-preparation) comes from the shared WGSL. Changes to strength, highlight, halo, rim width and saturation reuse the same pipeline. A later button, group or inactive surface can require the general shader on first use. To measure the first draw on your Linux setup, run `./scripts/compare-linux --images --clear-chart --first-draw` with the repository’s software Vulkan fixture. [Native and Linux timings](research.md#first-clear-draw-on-software-vulkan)
+
+### Load and refresh an image
+
+Create `cx.new(|_| GlassAsyncImage::default())` once. Render the entity to fit the image in its parent, or observe it and read `phase()`, `image()` and `error()` to show your own states.
+
+```rust
+artwork.update(cx, |image, cx| {
+    image.load(async move {
+        let bytes = std::fs::read(path)?;
+        GlassImageData::from_encoded(&bytes, 1.)
+    }, cx);
+});
+```
+
+The future runs on the background executor. Encoded input uses the image formats enabled in the application and accepts the first frame up to 4096 pixels on each axis. For generated content use `GlassImageData::from_rgba8`. Keep network policy, timeouts and source caching in the app.
+
+- Use `load` to replace the current request and clear the previous image. An obsolete result cannot overwrite the new one.
+- Use `refresh` to keep the last good image visible. It returns false while busy. Failure and cancellation leave that image intact.
+- Wrap the viewport with `GlassRefreshable::new(id, content, refresh)`. The content closure receives pull progress from zero to one. Enable the gesture only at the top of the scroll range while idle. Releasing below the 64-point default threshold or outside the viewport cancels. Route an accessible button to the same action.
 
 ## Draw a path in a canvas
 
@@ -608,6 +1263,8 @@ Run the shapes example with `-- --motion` and press C to move the background. Ru
 
 ## Build a sidebar
 
+Try the [Web folder browser](../site/src/pages/showcase/folders.astro). The [collection controllers](../ports/web/collections.mjs) key rows by stable string IDs. Reversing Favorites preserves each draft and its selection. Hiding a selected descendant moves the keyboard cursor to a visible ancestor until the branch reopens. [Browser replay](../evidence/web/folders.json)
+
 Store a `GlassListState` in the host view. Give each row a unique, stable integer ID across the entire list. The selected ID and expanded branches survive sorting, insertion and collapse. Use the change callback to store the new state and notify the view.
 
 ```rust
@@ -642,7 +1299,13 @@ impl Render for Library {
 
 Initialize with `GlassListState::new(Some(1))` to preselect Inbox. Call `set_expanded(2, true)` to open Projects. A count of zero hides the badge. An empty section title omits its heading. You can pass an iterator of rows to `.rows()` or `.children()`. Use model IDs instead of positions in that iterator. When deleting the selected row, choose its replacement or clear `selection` in your host.
 
-Click a row to focus the list. Up and Down skip headings. Right opens a branch and Left closes it or moves to the parent. The chevron toggles a branch independently of selection. The list flattens open branches and renders fixed 32 pt rows through a virtualized viewport. It currently supports single selection. The Linux disclosure button announces its next action by name. The expanded flag and Mac assistive navigation remain open.
+Click a row to focus the list. Up and Down skip headings. Right opens a branch and Left closes it or moves to the parent. The chevron toggles a branch independently of selection. The list flattens open branches and renders a virtualized viewport with 32 pt rows by default. It currently supports single selection. The Linux disclosure button announces its next action by name. The expanded flag and Mac assistive navigation remain open.
+
+On `dev`, import `glassloom::GlassRowSize` and call `.row_size(GlassRowSize::Touch)` on a `GlassList` or `GlassTable`. Touch spacing reserves 44 pt for each row and widens the disclosure control. List headings have the same height as rows. Use `GlassRowSize::Desktop` to restore 32 pt list rows and 24 pt table rows. The host chooses when to change spacing. Switching from touch to a mouse or keyboard keeps the layout in place.
+
+A tap must start and finish on the same row or disclosure control. If a filter puts a different row under a held finger, lifting it leaves selection unchanged. Drag vertically to scroll. Try both layouts in the [Field Recordings example](../crates/glassloom/examples/rows.rs) and its [list and table view](../crates/glassloom/examples/rows/scene.rs).
+
+Attach `on_context_menu` to either control to offer actions on a held row. Glassloom passes the stable row ID and the window point to the same handler as a right-click. Open `GlassMenu::open_at` in that callback for 44 pt commands. The selection stays put until your app changes it. Lifting over a command leaves the menu open. Tap again to run it, or tap outside to dismiss. A disclosure button keeps its own tap and a move grip can still start a drag after a pause.
 
 Run the [sidebar example](../crates/glassloom/examples/sidebar.rs) with `cargo run --locked -p glassloom --example sidebar` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example sidebar` on Linux. Select Saved, reverse the favorites and add Shared. Saved stays selected as its row moves. The [scene](../crates/glassloom/examples/sidebar/scene.rs) also shows how to handle removal.
 
@@ -650,7 +1313,156 @@ On Windows run `cargo run --locked -p glassloom --features windows-glass --examp
 
 For the [native sidebar comparison](research.md#sidebar-selection-and-disclosure), run `./scripts/compare-sidebar` on a 2× Mac. Run `./scripts/compare-linux --sidebar` on the Docker host and repeat with `GLASS_APPEARANCE=dark`. Regrade the saved evidence with `./scripts/check-preview`.
 
+## Build a table
+
+Try the [music library](../site/src/pages/showcase/table.astro) in a browser. Open Albums, sort by Tracks and switch to Manual order to move rows. The [Web integration guide](../ports/web/README.md) describes the JavaScript API, custom cells and how the app accepts or rejects a move.
+
+Keep the data and interaction state separate so a scroll or selection change can reuse the same rows. These APIs are part of the 0.2 candidate on `dev`. Build from the checkout to try them.
+
+```rust
+use glassloom::{
+    GlassTable, GlassTableColumn, GlassTableData, GlassTableRow, GlassTableState,
+    GlassDisclosureTableRow,
+    gpui::{Context, Render, Window, prelude::*, px},
+};
+
+struct Releases {
+    data: GlassTableData,
+    state: GlassTableState,
+}
+
+impl Releases {
+    fn new() -> Self {
+        let albums = GlassDisclosureTableRow::new(
+            GlassTableRow::new(1).text("title", "Albums"),
+            [GlassTableRow::new(2).text("title", "Echo").number("tracks", 7)],
+        );
+        let data = GlassTableData::new(
+            [
+                GlassTableColumn::new("title", "Title", px(260.)).min_width(px(120.)),
+                GlassTableColumn::new("tracks", "Tracks", px(96.)).trailing(true),
+            ],
+            [albums.into(), GlassTableRow::new(3).text("title", "Cascade").number("tracks", 12)],
+        );
+        let mut state = GlassTableState::default();
+        state.set_expanded(1, true);
+        Self { data, state }
+    }
+}
+
+impl Render for Releases {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let owner = cx.weak_entity();
+        let editor = cx.weak_entity();
+        GlassTable::new("library", "Releases", &self.data, &self.state, move |next, _, cx| {
+            let _ = owner.update(cx, |view, cx| {
+                view.state = next;
+                cx.notify();
+            });
+        })
+        .on_move_rows(move |request, _, cx| {
+            let _ = editor.update(cx, |view, cx| {
+                if view.data.move_rows(request) {
+                    cx.notify();
+                }
+            });
+        })
+        .size(px(480.), px(264.))
+        .multiple_selection(true)
+        .position_editor(true)
+        .width_editor(true)
+        .reorderable_columns(true)
+    }
+}
+```
+
+Give every row a permanent integer ID, including children of collapsed rows. Use column keys that stay the same when titles are translated. When replacing a snapshot, call `new_data.reconcile(&mut state)` to drop removed rows from the selection. Closing a branch preserves selection inside it. `visible_rows` returns the expanded order, including offscreen rows. Only cells that intersect the viewport run their builders.
+
+Click a header to sort siblings. Numbers sort numerically and missing values stay last. A custom cell’s label supplies its accessible name and text sort key. Drag a divider to resize, or press Escape during a drag to cancel. Use `min_width` and `max_width` to bound each column. To toggle a column in a running table use `data.toggle_column(&mut state, "tracks", px(480.))` with the full table width. The remaining columns share the difference until each reaches its limit. Read the fitted widths with `table.column_widths()`. Use `state.set_column_visible` for initial preferences and `state.reset_widths()` to discard saved sizes. Keep enough room for the visible column minimums plus 37 points of horizontal insets. Narrower tables clip the trailing content.
+
+### Enter a column width
+
+Enable `.width_editor(true)` independently of column reordering. Press F6 to reach the headings, choose a column with the arrow keys and press F2. You can also right-click a heading, press and hold it on a touchscreen or tap the divider after it. The last visible column has no trailing divider. A fixed divider cannot open the editor.
+
+The panel selects the fitted width in points and shows the available range. Type a whole or fractional value with a decimal point or comma. Apply and Return commit a valid change once. An incomplete, unchanged or out-of-range value keeps Apply disabled. Escape cancels the draft. Focus returns to the edited heading. Its accessible name includes the column position and the fitted width, so the user can check the result after Apply or Cancel. Press Escape again to return to the rows.
+
+For a custom control, use the full table width passed to `.size(...)`. For example, a host can apply a saved width to the live layout with the following check.
+
+```rust
+let table_width = px(480.);
+if let Some(range) = data.column_width_range(&state, "title", table_width) {
+    let proposed = px(218.5);
+    if (range.min..=range.max).contains(&proposed) {
+        data.resize_column(&mut state, "title", proposed, table_width);
+    }
+}
+```
+
+The range accounts for the current order and how much space columns to the right can give up or absorb. `resize_column` returns `false` without changing state if no divider exists, the width is unchanged or the requested value cannot fit. Use `state.set_width` for an initial preference. It does not redistribute space during a live edit. Changing the data, state or fitted layout while the field is open discards the draft.
+
+### Move columns
+
+With `.reorderable_columns(true)`, drag the heading past a neighboring heading’s midpoint. The insertion line shows the destination. Release inside the header to commit, or press Escape to cancel. A tap on a sortable heading still sorts. The outline disclosure stays in the first visible column from the declaration, even if you move that column to the right.
+
+Press F6 from a row to focus the sorted heading or the first visible heading. Use Left, Right, Home or End to navigate. Hold Alt with those keys to move the focused column. Space or Return sorts it. Escape, Down or F6 returns to the rows. The row selection stays intact.
+
+To move a column programmatically, call `data.move_column(&mut state, "tracks", 1)`. Positions count visible columns from one. The method returns `false` for a hidden or unknown column, an invalid position or a no-op. Store `data.column_order(&state)` with your app’s preferences, including hidden keys. Use `data.restore_column_order(&mut state, keys)` to ignore duplicates and removed keys and append new columns in declaration order. Call `state.reset_column_order()` to restore that order and keep widths, visibility and sorting. Save preferred widths separately by key.
+
+### Use touch in a table
+
+To try touch input, run `cargo run --locked -p glassloom --example rows` on macOS or Windows. On Linux, use `cargo run --locked --manifest-path ports/linux/Cargo.toml --example rows`. Open Clip 01 and select Clip 02. Drag the striped grip on Clip 01 below Clip 03. Both rows move together and Clip 02 stays selected. Tap Seconds to sort, scroll the rows and toggle Touch spacing. The visible area stays anchored to the first row until it reaches an edge.
+
+Drag horizontally near a column divider to preview new widths. The table accepts a touch up to 12 pt on either side, limited to half the adjacent column. The host gets one change on release if the fitted widths changed. Escape, a second finger or a replacement snapshot discards the preview.
+
+With `GlassRowSize::Touch` and `on_move`, a 44 pt grip appears on rows that have siblings. It needs at least 88 pt in the last visible column. Drag the grip vertically to move a row. Hold it near the top or bottom of the table to scroll. Release over a valid gap to send one move request. Cancelling restores the starting scroll position. Swipe anywhere else on the row to scroll normally. Sorting hides the grips.
+
+### Select and move rows
+
+Use Left and Right for disclosure and Up and Down to move through the expanded rows. With multiple selection enabled, Shift extends a range and Command-click toggles a row on Mac. Use Control-click on Linux and Windows. Attach `on_context_menu` to handle a hold or right-click on a row, or Shift-F10 on the current visible row.
+
+On `dev`, use `GlassTableData::select_row` inside the command callback. Pass the current data and the ID captured when the menu opened. The command returns false if that row disappeared or its parent closed. Notify the view after changing the host state.
+
+```rust
+use glassloom::{GlassTableData, GlassTableSelection, GlassTableState};
+
+fn select_range(data: &GlassTableData, state: &mut GlassTableState, target: usize) -> bool {
+    data.select_row(state, target, GlassTableSelection::Range)
+}
+```
+
+`Replace`, `Add`, `Remove` and `Toggle` set the anchor. Use `Range` to replace the selection or `AddRange` to retain other selections. Both follow the current sort and disclosure order, including rows outside the viewport. A hidden anchor starts a fresh range at the target. `current()` tracks the cursor even after removing that row from the selection. Read `selection()` for membership and call `state.select(None)` to clear it. The [Field Recordings example](../crates/glassloom/examples/rows/scene.rs) exposes these actions through a row menu.
+
+On the development branch, combine `multiple_selection(true)` with `on_move_rows` to move selected siblings together. Drag a selected row with the mouse or use its grip in the touch layout. A plain click still selects just that row. The host gets one `GlassTableGroupMove` with `rows` in manual order, `parent` and the first unmoved sibling to insert `before`. Apply it once with `move_rows` and keep the existing state so the cursor and range anchor follow the same IDs. Each selected folder keeps its descendants.
+
+With `.position_editor(true)` and `.on_move_rows(...)`, select rows in manual order and press Return. The popover selects the current starting position for replacement. Scattered rows start with an empty field. For two of thirteen siblings, enter 12 to place them last. Move stays disabled for 13, fractional values and unchanged positions. Tab and Shift-Tab cycle through available controls. Return submits the field or activates the focused button. Escape, Cancel and a press outside the panel discard the draft. Changing the host snapshot or selection also closes it.
+
+For a touch or mouse command, give the table a stable `FocusHandle` with `.track_focus(&focus)`. In a button callback call `focus.dispatch_action(&EditTablePosition, window, cx)`. Import `EditTablePosition` from `glassloom`. The [Music Library toolbar](../crates/glassloom/examples/table/scene.rs) switches from Manual order to Move… and reserves a 44 pt tap target on the shared glass surface. Closing the editor returns focus to the table. Accept the request with `data.move_rows(request)` and notify the view. The table reveals the whole moved selection when it fits. If its height, including expanded descendants between the rows, exceeds the viewport, the table reveals the cursor instead.
+
+To report an accepted move, give `GlassText` a stable ID and set `.announce_changes(true)` on committed status updates. Keep that option off when previewing input. The example derives the displayed position from the updated sibling order. A single-line `GlassTextField` accepts `.height(px(44.))` to give the editor a larger hit area.
+
+Alt-Up and Alt-Down shift a contiguous selection one place. To gather scattered rows, drag them or offer a position control. Read `data.selection_position(&state)` for the one-based range `1..=max_start`. A scattered selection has no `current` position. Pass the desired first position to `data.selection_move_to(&state, position)`. For example, moving rows two and four of five to position three gives the order 1, 3, 2, 4, 5. The [Music Library](../crates/glassloom/examples/table/scene.rs) uses the same API for its top and bottom commands and `adjacent_selection_move` for single steps.
+
+Disable the command if the request is absent. Sorting, different parents, hidden or missing members and selecting every sibling prevent a group move. The table never silently drops a member. Rows outside the viewport remain eligible. Use either `on_move_rows` or `on_move`. Installing a handler replaces the previous one.
+
+With `on_move` installed, drag a row with the mouse above or below a sibling or press Alt-Up or Alt-Down with a single row selected. A folder takes its subtree with it. The callback receives a `GlassTableMove` containing a row ID, its parent ID and the sibling to insert before. A missing parent means the root. A missing destination means append. The host can apply, persist or reject this request. Escape and drops outside the table or across parents leave the order unchanged. Clear the active sort with `state.clear_sort()` to resume manual ordering.
+
+Hold a dragged row near the top or bottom of the body to scroll. The insertion line follows the rows under the pointer. Release to send a single request, or press Escape to return to the starting scroll position. Losing focus or replacing the data during the drag also cancels the move and restores the scroll position. The header and scrollbar stay outside the drop area.
+
+For an accessible alternative, use `data.adjacent_move(&state, row, GlassTableMoveDirection::Up)` and `GlassTableMoveDirection::Down` to build the same requests as the keyboard shortcuts. A missing request means the row is unknown, the table is sorted or there is no sibling in that direction. Use `GlassMenu::disabled_item` in that case. Resolve the request again when activating a command if the host can change the data while the menu is open.
+
+### Inspect table accessibility
+
+On Mac, AppKit exposes the table name, sort direction, visible cells, selection and disclosure state. Give custom cells a readable label. The first visible column supplies the row name. Hide a column through the table state so its cells disappear from both the layout and the accessibility tree.
+
+Both tables and lists expose the full expanded order through `AXRows`. Use `AXVisibleRows` for rows that intersect the viewport. Only those rows have painted bounds and cells. A client can request `AXScrollToVisible` without changing the selection. Pressing a row selects it and scrolls it into view. Use stable IDs across edits so an action on a retained row follows that item when it moves. A reference to a deleted row or a child of a collapsed branch can no longer act on its old position.
+
+In the example, right-click Cascade and choose **Move to top** to switch from title sorting to manual order. Press Shift-F10 and choose **Move down**, then **Move up** from the same menu. Drag Cascade below Dawn, then press Alt-Up. Use Shift-F10 and **Hide Genre** to see how the widths redistribute. Both the menu and the toolbar use Glassloom’s shared material.
+
+Run the [table example](../crates/glassloom/examples/table.rs) with `cargo run --locked -p glassloom --example table` on Mac. Add `--features windows-glass` on Windows. On Linux run `cargo run --locked --manifest-path ports/linux/Cargo.toml --example table`. The [library scene](../crates/glassloom/examples/table/scene.rs) puts a shared glass toolbar above a solid table so the selected text remains legible. [Compare desktop recordings](research.md#table-selection-and-column-resizing)
+
 ## Scroll through a collection
+
+Try the [Web color browser](../site/src/pages/showcase/collections.astro). The [collection controllers](../ports/web/collections.mjs) use stable string IDs for edits, selection and jumps. Give the viewport a bounded size. Use `mountLazyCollection` for custom cells or `mountLazyPicker` for a single selection with arrow keys. Both use native scrolling. A fixed cell size lets the reader position an offscreen item without building the intervening rows.
 
 Keep one `GlassScrollReader` in your view for each viewport. Pass it to `GlassScrollView::vertical` or `GlassScrollView::horizontal` with a stable ID and the viewport length. One lane makes a stack. More lanes give you columns in a vertical grid or rows in a horizontal grid.
 
@@ -682,6 +1494,69 @@ Run the [swatch browser](../crates/glassloom/examples/collections.rs) with `carg
 
 Run `./scripts/compare-collections` on a 2× Mac. Repeat `./scripts/compare-linux --collections` in light and with `GLASS_APPEARANCE=dark` on the Docker host. The [collection study](research.md#scrolling-and-grid-placement) describes the measured states and remaining gaps.
 
+### Pin controls and show an inspector
+
+In [Glass at the scroll edge](../site/src/pages/showcase/scroll-bars.astro), the Web collection measures the pinned bars before aligning jumps. The [surface](../ports/web/surface.mjs) draws visible samples and fades before its glass pass. The [inspector](../ports/web/navigation.mjs) keeps the preferred width through dismissal, mirrors the divider under right-to-left layout and stacks below the content in narrow windows.
+
+On the development branch, give a scroll view a `GlassSafeAreaBar` at either end. Each bar takes its extent and any GPUI element. A vertical view reserves height at the top and bottom. A horizontal view reserves width on the left and right.
+
+```rust
+use glassloom::{
+    GlassSafeAreaBar, GlassScrollEdgeStyle, GlassScrollReader, GlassScrollView,
+    gpui::{div, prelude::*, px, size},
+};
+
+fn palette(reader: &GlassScrollReader, details: impl IntoElement,
+           top: impl IntoElement, strength: f32) -> impl IntoElement {
+    GlassScrollView::vertical("samples", reader, px(400.))
+        .start_bar(GlassSafeAreaBar::new(px(56.), details).strength(strength))
+        .end_bar(GlassSafeAreaBar::new(px(44.), top)
+            .edge_style(GlassScrollEdgeStyle::Hard)
+            .strength(strength))
+        .items(48, size(px(320.), px(40.)), |index, _, _| {
+            div().child(format!("Sample {}", index + 1))
+        })
+}
+```
+
+Here the first item starts at 56 pt. A centered jump targets 206 pt, halfway through the remaining 300 pt. Rows pass under the controls while scrolling. The bar receives clicks and lets wheel events reach the viewport. These insets also work with `content` for variable-sized children.
+
+`GlassScrollEdgeStyle::Soft` fades toward the outer edge. `Hard` uses the window’s shared glass calibration without refraction. `Hidden` keeps the controls and insets while removing the edge background. On Mac, Reduce Transparency suppresses the automatic edge effect and glass controls supply their own solid faces. Use `.opaque(true)` on a visible edge for an explicit solid background. Pass the same strength to the bar and its glass controls to tune them together.
+
+Keep a `GlassInspector` in the window’s view state. Configure it once with `.column_width(px(164.), px(200.), px(280.))` for the minimum, initial and maximum widths. Call `inspector.view("details", main, || panel)` on each render. The closure runs only while the panel is open. Use `GlassGeometryReader` for content that depends on the remaining width.
+
+Call `inspector.present(&opener, &initial, window, cx)` with focus handles for the opening button and a control in the pane. Drag the divider or use Left and Right while it has focus. Home and End choose the width limits. The inspector keeps the chosen width on reopening. Set `.layout_direction(GlassLayoutDirection::RightToLeft)` to place it on the left. An unhandled Escape or `inspector.dismiss(window, cx)` closes the pane and restores focus.
+
+Register `.on_resize(|width, window, cx| { /* save width */ })` for committed changes. Call `inspector.restore_width(width, window)` to apply a saved size while open or closed. It returns false for a nonfinite or out-of-range width. An accepted restore cancels a pending drag, even at the current width, without moving focus or calling the handler. In the example, **0** restores 200 pt and **R** mirrors the inspector.
+
+To adapt to narrow windows, set `.content_minimum(px(160.))` and pass the parent's current width to `inspector.clone().adaptive(available_width)` on each render. Use `window.viewport_size().width` only for a full-window host. With a 164 pt panel minimum and a 1 pt rule, `.is_compact()` becomes true below 325 pt. An open panel then fills the region. Provide a **Done** button, keep the opener’s focus handle alive and keep main content state outside the temporary view. Widening the parent brings the main view back and reapplies the preferred width within the available space.
+
+Run the [palette example](../crates/glassloom/examples/scroll_bars/scene.rs) with `cargo run --locked -p glassloom --example scroll_bars`. Press **M** to center Sample 17, **E** to jump to the end or **T** to return to the start. Choose a row and open **Details** to adjust the glass. **S**, **H** and **V** select soft, hard and hidden edges. **A** changes the axis and **G** switches between lazy and eager content. The index shortcuts apply to lazy rows. [Compare the recorded positions](research.md#pinned-bars-and-inspector-resizing).
+
+### Anchor a popover and edit a color
+
+Try the [Web tint studio](../site/src/pages/showcase/palette.astro). The [browser controllers](../ports/web/popover.mjs) use a native dialog. The color picker sends live changes through `onChange`, restores the previous value on cancellation and calls `onCommit` on Done. The [Web recording](../evidence/web/palette.json) measures panel positions and the same composites over white and black.
+
+Keep one `GlassColorPicker` in the view that owns the selection. Create it with `GlassColorPicker::new("Tint", initial, cx)` and register the callbacks there. Render the trigger inside your layout and the overlay last in a full-window relative container. Putting the overlay outside a scroll view lets it follow a moving button without inheriting the row’s clipping rectangle.
+
+```rust
+use glassloom::{GlassColorPicker, GlassPopoverEdge};
+use glassloom::gpui::{div, prelude::*};
+
+fn editor(tint: &GlassColorPicker, strength: f32) -> impl IntoElement {
+    let picker = tint.clone().edge(GlassPopoverEdge::Top).strength(strength);
+    div().relative().size_full()
+        .child(picker.button("tint"))
+        .child(picker.overlay("tint-editor"))
+}
+```
+
+Use `.on_change` for live previews and `.on_commit` for persistence. Done commits once. Cancel, Escape, a click outside or a disappearing anchor revert the preview. An outside click closes the panel without activating the button underneath. `set_color(color, window)` replaces the model value and updates the rollback point without calling either callback. `.supports_opacity(false)` hides the alpha control and preserves the existing opacity.
+
+For custom content, keep a `GlassPopover::new(size(px(264.), px(216.)))` and two focus handles. Wrap the trigger in `.anchor(trigger)`, call `.present(&opener, &initial, window, cx)` from its action and mount `.overlay("details", || content)` after the page. Give the initial control the matching focus handle. Tab and Shift+Tab cycle within the popover. Call `.dismiss(window, cx)` to close it. Leading and trailing follow `.layout_direction(...)`. The panel can flip to another side or scroll its content when the window is too small.
+
+Run the [Tint studio example](../crates/glassloom/examples/palette/scene.rs) with `cargo run --locked -p glassloom --example palette`. Open Details and press **M** to move it, **T** to place it above, **R** or **L** to place it beside the button and **B** to return. Adjust Glass strength, close the panel and open Tint. The picker, buttons and sliders share that strength. Press **A** with the picker closed to toggle opacity editing. [Compare positions and colors](research.md#anchored-popovers-and-live-color).
+
 ## Scroll variable-sized content
 
 Use `GlassScrollView::content` for a row or column whose children have different sizes. Keep a `GlassScrollReader` in the host view and use the same element ID on each render. In this horizontal example the viewport is 320 pt wide and 64 pt high. The four bands add up to 400 pt, leaving 80 pt of travel.
@@ -705,9 +1580,46 @@ For a column, pass the viewport height to `vertical`, the viewport width to `con
 
 Run the [scroll example](../crates/glassloom/examples/scroll_glass.rs) with `cargo run --locked -p glassloom --example scroll_glass` on Mac, `cargo run --locked -p glassloom --features windows-glass --example scroll_glass` on Windows, or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example scroll_glass` on Linux. Scroll horizontally over the upper capsules and vertically over the lower ones. The [scene](../crates/glassloom/examples/scroll_glass/scene.rs) shows how to hold glass in place while content moves underneath. The [wheel study](research.md#wheel-input-behind-glass) measures direction, timing and the three materials.
 
-Give each nested viewport its own reader and stable element ID. With `content`, a child consumes an aligned wheel event whenever it can move, including the step that reaches its edge. The next event in that direction can move the parent. When the pointer is over a perpendicular child and the dominant axis of a precise diagonal matches the parent, the parent moves by twice that component, up to its scroll limit. Equal components select the vertical axis.
+Give each nested viewport its own reader and stable element ID. With either `content` or `items`, a child consumes an aligned wheel event whenever it can move, including the step that reaches its edge. The next event in that direction can move the parent. When the pointer is over a perpendicular child and the dominant axis of a precise diagonal matches the parent, the parent moves by twice that component, up to its scroll limit. Equal components select the vertical axis.
 
 Append `-- --nested` to the scroll example for a vertical page, or `-- --horizontal-page` for a horizontal page. Scroll over the left capsule (vertical column), the right capsule (horizontal row) and the exposed page at the right. Compare the resulting offsets with the [SwiftUI wheel study](research.md#nested-wheel-routing).
+
+### Scroll with direct touch
+
+Keep the reader alive across renders and use a different reader for each child. Lists, tables and lazy grids use the same routing as ordinary content. A vertical drag over a horizontal strip can scroll the page. A drag along the strip stays horizontal even if the finger crosses into a different control.
+
+A gesture stays with the scroll views under the initial contact. Keep the same reader when repainting a page. Give a replacement page its own reader, even if it uses the same element ID. This stops a drag or fling when the old view closes. A child that stays mounted can still hand scrolling to its original parent at an edge.
+
+A fast swipe can coast after lift. A touch during motion stops the page without activating the control under the finger. A new tap after the page stops activates it normally. Pause briefly before lifting for a precise stop. Using the wheel, pressing a key or resizing the window interrupts momentum. Leave the operating system in charge of trackpad momentum.
+
+Run `scripts/compare-touch-wayland --nested` and `scripts/compare-touch-x11 --nested` to check the [painted positions](research.md#touch-momentum-and-nested-scrolling). The replays need Sway or Xvfb respectively and a working Vulkan device. The AppKit and Windows procedures use the [Field Recordings example](../crates/glassloom/examples/rows.rs) to check which rows remain visible after a fling. Windows also compares the scrollbar with UI Automation.
+
+## Size controls for touch
+
+Use a larger touch target when people can alternate between a touchscreen and a mouse. The [playback settings example](../crates/glassloom/examples/touch_targets/scene.rs) reserves space around each control and keeps the face compact. To try it in a prepared checkout, choose the command for your platform.
+
+```sh
+# macOS or Windows
+cargo run --locked -p glassloom --example touch_targets
+
+# Linux
+cargo run --locked --manifest-path ports/linux/Cargo.toml --example touch_targets
+```
+
+Import `size` and `px` from `glassloom::gpui`. Apply the target after setting the label, state and availability.
+
+| Control | Last builder call | Behavior |
+| --- | --- | --- |
+| Button or checkbox | `.in_touch_target(size(px(170.), px(44.)))` | Center the entire control, including its label. Allow enough room for the longest translation. |
+| Switch | `.in_touch_target(size(px(80.), px(44.)))` | Start a horizontal drag in the padding or tap to toggle. A vertical swipe can still scroll the parent. |
+| Stepper | `.in_touch_target(size(px(44.), px(88.)))` | Give each arrow 44 × 44 pt. A hold changes the value once on release. The midpoint belongs to the lower arrow. |
+| Segmented picker | `.touch_targets(size(px(80.), px(44.)))` | Set the minimum for **each** option. All options grow together to fit the longest label. |
+
+A tap must start and finish on the same enabled action. Mouse clicks in the extra padding do nothing. Keyboard focus and accessibility follow the visible controls.
+
+To check the boundary, tap the upper half of the stepper near its right edge. The count should increase even outside the arrow. Press there again just above the midpoint and lift just below it. The count should stay put. Try the same point with a mouse.
+
+Compare the [AppKit frames](../evidence/interaction/touch/macos/touch.json) and [Windows accessibility states](../evidence/interaction/touch/windows/touch_targets/touch_targets.json). On Linux use `scripts/compare-touch-wayland --targets` or `scripts/compare-touch-x11 --targets` to repeat the [Wayland](../evidence/interaction/targets/linux/wayland-touch.json) and [X11](../evidence/interaction/targets/linux/x11-touch.json) tests with touch, mouse and keyboard.
 
 ## Add a glass button
 
@@ -725,6 +1637,8 @@ let button = GlassButton::new("soundings", "Soundings", move |_, cx| {
 }).control_size(GlassButtonSize::Regular);
 div().child(button)
 ```
+
+On `dev`, use `button.in_touch_target(size(px(132.), px(44.)))` as the last builder step to [reserve a larger tap area](#size-controls-for-touch).
 
 Omit `.control_size(...)` to keep the original 28 pt Large button. The [five desktop sizes](research.md#glass-button-sizes) set the face height, horizontal padding, label size and focus ring together. On a shared surface, explicit bounds take precedence and only the font size changes. The material strength is independent of button size.
 
@@ -905,6 +1819,144 @@ cargo run --locked --manifest-path ports/linux/Cargo.toml --example button_sizes
 The [SwiftUI comparison](research.md#prominent-glass-button) covers the standard blue accent. macOS reads the system accent. Other platforms use blue. Expect differences on light backdrops and with custom accents.
 
 On a 2× Mac with Keyboard Navigation off, use `./scripts/compare-button --prominent` for input and `./scripts/compare-button --prominent --tones` for the four backdrops. For focused replays, append `--keyboard-navigation` to the single-button command or run `./scripts/compare-button --prominent --sizes --keyboard-navigation`. This option temporarily changes the desktop setting and restores it on exit. On Linux, run `./scripts/compare-linux --button-prominent` and repeat with `GLASS_APPEARANCE=dark`.
+
+## Adapt a toolbar to available width
+
+Try the [Web toolbar](../site/src/pages/showcase/toolbar.astro). The [toolbar controller](../ports/web/toolbar.mjs) reads groups in document order. Set `data-spacer="flexible"` or specify a fixed gap in CSS pixels on the following group. Set `data-priority` to keep a group visible for longer. When the browser moves a focused command into More, widening the toolbar returns focus to that command.
+
+Use `GlassToolbar::titled` for a window title, `GlassToolbar::search` for an editable search field or `GlassToolbar::adaptive` for other leading content. All three keep commands reachable as a pane narrows. Define each command once with a stable ID, a label, an icon and an action. The icon appears in the row. The label supplies its accessible name and its text in the More menu.
+
+```rust
+use glassloom::{
+    GlassAdaptiveToolbar, GlassControlGroup, GlassToolbar, GlassToolbarAction,
+    GlassToolbarSpacer, gpui::{App, Window},
+};
+
+fn tools(
+    can_go_back: bool,
+    back: impl Fn(&mut Window, &mut App) + 'static,
+    next: impl Fn(&mut Window, &mut App) + 'static,
+    add: impl Fn(&mut Window, &mut App) + 'static,
+) -> GlassAdaptiveToolbar {
+    let navigation = GlassControlGroup::new("navigation")
+        .priority(1)
+        .action(GlassToolbarAction::new("back", "Previous", "‹", back)
+            .disabled(!can_go_back))
+        .action(GlassToolbarAction::new("next", "Next", "›", next));
+    let create = GlassControlGroup::new("create")
+        .action(GlassToolbarAction::new("new", "Add", "+", add));
+
+    GlassToolbar::titled("tools", "Places")
+        .trailing()
+        .group(navigation)
+        .spacer(GlassToolbarSpacer::Flexible)
+        .group(create)
+        .strength(0.5)
+}
+```
+
+Use a bounded parent at least one button diameter wide. By default the buttons are 36 pt wide and the bar is 52 pt high. Use unique command IDs across all groups. Each group shares one glass capsule. The toolbar's `.strength(...)` and `.opaque(true)` apply to the capsules, trigger and menu panels together.
+
+The single-line title uses a 232 pt budget when deciding which groups fit. Long titles shorten with an ellipsis. With `.trailing()`, the title can grow into free space at wide sizes. While More is visible, extra space goes before it so the remaining groups stay in place. For a different budget or a custom element, use `GlassToolbar::adaptive("tools", leading, px(120.))`.
+
+To keep an edit alive as commands move into More, create the [search entity](#search-a-collection) once in your view constructor. Pass it to the toolbar on each render. This example takes the same command group used above.
+
+```rust
+use glassloom::{GlassAdaptiveToolbar, GlassControlGroup, GlassSearch, GlassToolbar};
+use glassloom::gpui::{Entity, px};
+
+fn tools(search: &Entity<GlassSearch>, commands: GlassControlGroup) -> GlassAdaptiveToolbar {
+    GlassToolbar::search("tools", search, px(232.))
+        .trailing()
+        .group(commands)
+        .strength(0.5)
+}
+```
+
+The 232 pt budget reserves room for the editor before admitting command groups. The field can shrink once all groups are in More. Below 112 pt it drops the magnifier. Below 72 pt it drops the clear button too. The field shares the toolbar’s glass strength, opaque fallback and button diameter. Scopes and up to eight completions open over the content below. Down scrolls the highlighted suggestion into view and Return submits it.
+
+Try the Places example with `-- --search-study`. Type `lake`, hold Shift and press Left twice. F6, F5 and F8 narrow the pane to 520, 360 and 240 pt. F7 restores the full width. Type `g` to replace the selected letters. You should see `lag`. Press Down and F1 to see the same selection at 132 pt. Return chooses Lagoon. Tab reaches More and Shift-Tab returns to the editor. The [SwiftUI comparison](research.md#editing-search-during-toolbar-resizing) explains why focus differs in a native window toolbar.
+
+To tune the glass while the app runs, try the [search toolbar sampler](../crates/glassloom/examples/search_toolbar.rs). Type `s`, press Down twice and press Return to choose Sunrise. Drag the slider between Clear and Frosted and watch the stripes behind the editor and arrows. Turn on Opaque background and narrow the window. More now uses the same solid face as the editor and inline commands. The disabled slider retains its setting. Turn opacity off to restore it. The [X11 and Wayland recordings](../evidence/interaction/adaptive-toolbar/search/README.md#shared-material) compare five strength settings at both widths.
+
+```sh
+# macOS
+cargo run --locked -p glassloom --example search_toolbar
+# Windows
+cargo run --locked -p glassloom --features windows-glass --example search_toolbar
+# Linux
+cargo run --locked --manifest-path ports/linux/Cargo.toml --example search_toolbar
+```
+
+Set `.strength(value)` on the adaptive toolbar to override the strength of every inline group, the field, More and its menu. Without this override, groups keep their own strength. The field and overflow use Regular. Setting `.opaque(true)` on either the toolbar or a group keeps that group opaque. The menu panel retains its own corner radius and shadow.
+
+The leading inset defaults to zero. If your content runs under window controls, use `.leading_inset(px(96.))` to reserve part of the budget for them. The example value leaves 136 pt for text and puts it at x=108 after the standard 12 pt margin. Choose the value for your own window. A separate system titlebar usually needs no inset.
+
+Use `GlassToolbarMetrics` to tune layout separately from the glass material. The same dimensions control which groups fit, the painted capsules, the button targets and More. This example makes a 48 pt bar with 32 pt buttons. Import `GlassToolbarMetrics` from `glassloom` and apply the settings with `.metrics(metrics)` on the adaptive toolbar.
+
+```rust
+let metrics = GlassToolbarMetrics {
+    diameter: px(32.),
+    action_gap: px(6.),
+    restore_margin: px(8.),
+    live_restore_margin: px(0.),
+    ..Default::default()
+};
+```
+
+`group_gap` and `flexible_gap` set the default group separation and minimum flexible space. `overflow_gap` and `flexible_overflow_gap` apply next to More. A fixed spacer still controls the gap between its inline groups. The two return margins control when the last command leaves More and becomes an inline button again.
+
+- `restore_margin` defaults to 12 pt for a pane changing inside a fixed window or a width requested with `Window::resize`. This keeps a command from switching back and forth near the boundary.
+- `live_restore_margin` defaults to zero for window-manager resizing. The button returns as soon as it fits. This includes dragging a border and tiling the window.
+
+The toolbar compares its own width with the window width on each change. When both change and the delivered width differs from the app's request, it uses the live margin. A platform that clamps an app request can also take this route. Use equal margins if your app wants identical behavior in both cases. When updating an exhaustive `GlassToolbarMetrics` literal, add the new field or use `..Default::default()`. Rerun the platform preparation script for the matching GPUI changes.
+
+The [edge drag measurements](research.md#dragging-the-window-edge) show why the defaults differ. Run the example with `-- --edge-study` to start with Share focused and print each painted width. Drag the right border below 530 pt and back. The example observes the window and leaves resizing to the desktop.
+
+Higher priorities stay inline longer. For ties the last group moves first. A single command moves directly into More. Multiple commands move together into a submenu named after their labels. Use `.overflow_label(...)` on a group to localize its submenu title, or on the toolbar to name More. Changing the order of hidden commands dismisses the menu. A resize that keeps the same hidden commands preserves the selection and repositions the submenu.
+
+Give an action a stable host handle with `.track_focus(&next_focus)` when the application needs to focus that button programmatically. Use the handle while the button is inline. When the focused command moves into overflow, More receives focus. Expanding the toolbar restores the selected command by ID, including a different command chosen with the arrow keys. Moving focus outside the toolbar cancels that return. Removing a focused inline action uses the shared button traversal policy.
+
+Use `.track_overflow_focus(&more_focus)` with a stable handle to observe or focus More while it is visible. To leave focus in the window when the command disappears, supply `.focus_on_collapse(&window_root)`. Attach the handle to a persistent ancestor with `.track_focus(&window_root)`. A root created with `cx.focus_handle().tab_stop(false)` can receive shortcuts without joining Tab traversal. Widening the window leaves focus there. If the supplied target is unavailable at collapse, the toolbar uses More.
+
+To try [live caption changes](research.md#localized-toolbar-titles-and-menus), run the example with `-- --caption-study`. Press Space, Down, Right and Down. The selection skips disabled Copy and reaches Share. F1 switches between English and German while the menu is open. Changing labels preserves focus when command IDs and order stay the same. The shared menu lays out neighboring panels side by side and keeps the full accessible name even when the visible text is shortened.
+
+Try `-- --focus-study` with the example below. Press F5, Space, Right and Down to select Next in the submenu. Press F6 to widen the pane, then Space to invoke Next inline. See [the focus comparison](research.md#focus-during-toolbar-resizing) for the macOS accessibility difference.
+
+`GlassToolbarSpacer::Fixed(px(16.))` reserves a specific gap before the next group. Flexible spacers share extra space. Use `.trailing()` to keep primary actions together at the trailing edge. A flexible space before a collapsed trailing group can still expand up to More.
+
+Set `.layout_direction(GlassLayoutDirection::RightToLeft)` on the adaptive toolbar to put the title on the right. The leading inset moves with the title. The toolbar supplies the direction to its groups, buttons, More trigger and overflow menu. Keep actions in reading order and keep their IDs stable across direction changes.
+
+```rust
+use glassloom::{GlassAdaptiveToolbar, GlassControlGroup, GlassLayoutDirection, GlassToolbar};
+
+fn places(navigation: GlassControlGroup) -> GlassAdaptiveToolbar {
+    GlassToolbar::titled("places", "Places")
+        .layout_direction(GlassLayoutDirection::RightToLeft)
+        .leading_inset(glassloom::gpui::px(96.))
+        .trailing()
+        .group(navigation)
+}
+```
+
+The direction defaults to `LeftToRight`. Standalone `GlassControlGroup`, `GlassToolbarGroup`, `GlassToolbar` and `GlassMenu` also accept `.layout_direction(...)`. Supply localized strings and any directional artwork in the app. A plain toolbar places its children in reading order. Set the direction on any custom children that need their own layout.
+
+Try the [direction replay](research.md#right-to-left-toolbars) with `-- --direction-study`. Press F5 to narrow the pane and Space to open More. Press Down, Left and Down to reach Share, skipping disabled Copy. Press F1 twice to switch directions while the submenu remains open. F7 returns Share to the toolbar with focus.
+
+Pass translated strings in logical reading order. Keep each command ID the same across languages. Glassloom measures the shaped title, cuts at a grapheme boundary and keeps the full title available as static text. A mixed title such as `بيروت Paris 24` starts with the city on the right. The Latin name and digits read left to right. In a longer title the ellipsis belongs at the left edge.
+
+Try the [Arabic and Hebrew replay](research.md#mixed-script-toolbar-text) with `-- --bidi-study`. F2, F3 and F4 show the city, the Latin name with digits and the combined title. F5 restores the long title. Press Space, Down, Left and Down to select Share. F1 changes the language while Share remains selected. Return invokes the same command in either language.
+
+Resize the [Places example](https://github.com/cloakyard/glassloom/blob/dev/crates/glassloom/examples/adaptive_toolbar/scene.rs) and try the same action in both locations. Add `-- --study` for the fixed pane widths used in the [desktop comparison](research.md#adaptive-toolbar-commands). Add `-- --resize-study` to resize the example window automatically, print each sampled toolbar and exit. Use a desktop that permits the window to request its client size at 1× scale.
+
+```sh
+# macOS
+cargo run --locked -p glassloom --example adaptive_toolbar
+# Linux
+cargo run --locked --manifest-path ports/linux/Cargo.toml --example adaptive_toolbar
+# Windows
+cargo run --locked -p glassloom --features windows-glass --example adaptive_toolbar
+```
 
 ## Group two toolbar buttons
 
@@ -1109,9 +2161,73 @@ python3 scripts/verify-content.py evidence/interaction/lines/photos --field
 
 Store `GlassPairMotion::new(px(8.))` in the host view. On each command, call `set_target` and notify the view. For repeated presses, calculate the next value from `target()` so that each click counts even while the buttons are moving. During render, pass `f32::from(self.motion.gap(window, cx))` as the first argument to the `toolbar` helper above. That one sample drives both the glass and the controls.
 
-Changing the target during a transition starts a new smooth spring from the last displayed gap. The helper requests frames until the gap settles. It jumps to the target when macOS Reduce Motion or the Linux GPUI app’s motion flag is enabled. Call `finish()` after setting the target for an immediate layout change. [Animated example](../crates/glassloom/examples/toolbar.rs) · [Motion implementation](../crates/glassloom/src/pair_motion.rs)
+Changing the target during a transition starts a new smooth spring from the last displayed gap. The helper requests frames until the gap settles. It jumps to the target when macOS Reduce Motion is enabled or when the [Linux desktop or app](#linux-desktop-preferences) requests reduced motion. Call `finish()` after setting the target for an immediate layout change. [Animated example](../crates/glassloom/examples/toolbar.rs) · [Motion implementation](../crates/glassloom/src/pair_motion.rs)
 
 Use `./scripts/compare-groups --motion` under the same conditions as the settled comparison. With the desktop preference off, `--reduced` exercises an app-level request for immediate changes in both windows. With macOS Reduce Motion already enabled, `--system-reduced` checks the system preference and the SwiftUI environment. Set `PYTHON` to an environment with NumPy and Pillow with WebP support. To grade the saved frames again, run `python3 scripts/verify-group-motion.py evidence/interaction/group-motion/retarget`. Run `python3 scripts/verify-group-motion.py evidence/interaction/group-motion/reduced-system --system-reduced` to check the saved system replay without changing any settings. Add `--video` to regenerate the quarter-speed clips with FFmpeg and a recent Pillow version. [Motion measurements](research.md#toolbar-motion-and-interruption)
+
+## Choose calendar dates
+
+Use `GlassDatePicker` for one required date. Use `GlassMultiDatePicker` for a set that can span months. Both show a Gregorian month on one glass surface. The day buttons share the surface, so you can tune the whole grid with `.strength(fraction)` or request a solid background with `.opaque(true)`.
+
+In a view with an `arrival: GlassDate` field, keep the control’s ID stable and store the new date in the callback. A `GlassDate` is a civil day in years 1 through 9999. Its constructor returns `None` for invalid dates.
+
+```rust
+use glassloom::{GlassCalendarSize, GlassDate, GlassDatePicker, GlassDateRange};
+
+let day = |n| GlassDate::new(2024, 2, n).unwrap();
+let open = GlassDateRange::new(day(1)..=day(29)).excluding([day(14), day(28)]);
+let view = cx.weak_entity();
+let arrival = GlassDatePicker::new("arrival", self.arrival, move |date, _, cx| {
+    let _ = view.update(cx, |view, cx| {
+        view.arrival = date;
+        cx.notify();
+    });
+})
+.range(open)
+.size(GlassCalendarSize::Desktop)
+.first_weekday(1)
+.today(day(12))
+.strength(0.65);
+```
+
+For several dates, store a `BTreeSet<GlassDate>`. The second argument is a starting day. Keep it stable to retain the page while the selection changes. Change it to reveal another month. The callback receives the entire updated set, including choices on other pages.
+
+```rust
+use glassloom::GlassMultiDatePicker;
+
+let view = cx.weak_entity();
+let sessions = GlassMultiDatePicker::new(
+    "sessions", day(6), self.sessions.clone(),
+    move |dates, _, cx| {
+        let _ = view.update(cx, |view, cx| {
+            view.sessions = dates;
+            cx.notify();
+        });
+    },
+);
+```
+
+Choose a layout with `.size(...)`. The default is `GlassCalendarSize::Large`. On `dev`, use `GlassCalendarSize::Touch` for 44 pt day cells and paging arrows. Call `size.extent()` on a `GlassCalendarSize` to reserve space before rendering. If you match all variants in an existing app, add an arm for `Touch`.
+
+| Layout | Picker size | Day tap area | Visible day button |
+| --- | --- | --- | --- |
+| Desktop | 138 × 148 pt | 18.5 × 18 pt | 16 pt |
+| Large | 308 × 328 pt | 40 × 38 pt | 30 pt |
+| Touch | 336 × 366 pt | 44 × 44 pt | 30 pt |
+
+The three layouts share selection and focus handling. On touch, the full cell accepts the tap. An unavailable day keeps its own space. In Desktop, neighboring dates provide context only. Supply a local date with `.today(date)` to mark it. The dot between the Desktop month arrows moves focus to that date if available. The host owns time zone conversion and decides what to retain when a range shrinks.
+
+Tab visits one day in the grid. Arrow keys move by day or week, skipping unavailable dates. Home and End go to the first and last available dates in the month. Page Up and Page Down change months. Hold Shift to change years. Space or Return commits the focused day. January 31 can page through February and back to a 31-day month without losing the preferred day.
+
+On `dev`, swipe horizontally across the day grid to page one month on release. Swipe left to advance in a left-to-right calendar and right to advance in a right-to-left calendar. This moves focus without changing the selection. Return to the starting point or add a second finger to cancel. Vertical motion scrolls the parent. Use `.swipe_to_page(false)` on either picker to leave both axes to the enclosing view.
+
+Pass `GlassCalendarLabels` to `.labels(...)` for translated month names, abbreviated headings, weekday labels and navigation actions. Supply weekdays in Sunday-first order, even with `.first_weekday(1)` for Monday. Use `.layout_direction(GlassLayoutDirection::RightToLeft)` to reverse the columns, arrows and horizontal keys together.
+
+Run `cargo run --locked -p glassloom --example calendar` on macOS or Windows. On Linux, use `cargo run --locked --manifest-path ports/linux/Cargo.toml --example calendar`. The [calendar example](../crates/glassloom/examples/calendar.rs) opens on January 31. Swipe twice to reach March 31 without changing the arrival date. Use Mirror to reverse paging or Sessions to try the compact multi-date picker, where February 29 is unavailable.
+
+The [Almanac example](../crates/glassloom/examples/almanac/scene.rs) uses `GlassMenu::toolbar_title` to change terms and `GlassHelpLink::new` to open a popover. Give Help a descriptive name such as “Calendar help” and track the opener’s focus so dismissal can return to it. [Compare calendar selections](research.md#calendar-selection-in-almanac) for Large and Desktop against SwiftUI.
+
+In a browser, try [Almanac](../site/src/pages/showcase/almanac.astro). Import `mountDatePicker` and `mountMultiDatePicker` from the Web package and load its `layout.css`. Supply civil dates as `YYYY-MM-DD` strings. Pass one `value` for arrival, or an `anchor` and an array of dates for sessions. Both expose `cursor` separately from `value`. Set `swipe: false` to leave horizontal gestures to the browser. Use `picker.layer(profile)` for each calendar in one shared surface. The [browser measurements](../evidence/web/almanac.json) compare the selected days with the desktop recordings.
 
 ## Add a segmented picker
 
@@ -1133,7 +2249,13 @@ let picker = GlassSegmentedPicker::new(
 div().child(picker)
 ```
 
-Dragging previews the segment under the pointer. Releasing inside commits the choice. Releasing outside cancels. Left and Right move the keyboard focus ring and wrap at either end. Space selects the focused segment. An out-of-range index leaves every option unselected, as the preview does when the strength slider sits between presets.
+Use `.disabled_option(1, is_mid_unavailable)` to keep Mid visible while making it unavailable. Indices start at zero. You can call the method for several options. The whole-picker setting `.disabled(true)` takes precedence. An out-of-range selection leaves every segment unselected.
+
+Left and Right move the ring through available choices and wrap. Space commits. Escape cancels a pending arrow-key choice or a press while the picker has focus. A drag commits on release over an available option. Releasing outside or over a disabled option cancels it.
+
+If the selected option becomes unavailable, the app keeps its stored index. The picker dims the selected face and puts the ring on an available choice. No change callback fires until the user commits a different choice. When every choice is unavailable, Tab skips the picker. Disabling the focused picker or switch hands focus to the next available control.
+
+Try this in [Preferences](../crates/glassloom/examples/preferences/scene.rs). Press **3** to focus the sound picker, **Right** to preview Drop and **D** to toggle its availability. **A** locks the sound picker, **V** locks previews and **B** locks both notification controls. Press the same key again to unlock. [Compare a cancelled edit](https://glassloom.cloakyard.com/showcase/studies/#preferences).
 
 The default track follows the measured translucent Mac control. Call `.strength(fraction)` to paint the app’s Clear–Regular–Frosted material behind it. Use `.opaque(reduce_transparency)`, `.disabled(is_disabled)`, `.accent(color)`, or `.track_focus(&handle)` to supply host settings. Each option gets the same width, based on the longest label. [Complete example](../crates/glassloom/examples/picker.rs) · [Native comparison](research.md#desktop-segmented-picker)
 
@@ -1221,7 +2343,9 @@ GlassSwitch::new("soundings", "Soundings", self.selected, move |on, _, cx| {
 
 Click or press Space while focused to toggle. During a drag, crossing the midpoint changes the preview. The callback runs on release if the value changed. Dragging back to the original side cancels the change. Releasing past the far end can still commit. Allow room around the 54 × 24 pt track for the lifted thumb, which extends outside the hit area.
 
-For a drag, the pointer’s position at release decides which side wins, even if the last movement event pointed the other way. Escape leaves a held drag active. Removing the switch cancels it, even when you put it back with the same ID before release.
+For a drag, the pointer’s position at release decides which side wins, even if the last movement event pointed the other way. Escape leaves a held mouse drag active. Removing the switch cancels it, even when you put it back with the same ID before release.
+
+On macOS, Windows and Linux, tap the switch to toggle it or drag horizontally to preview a side. Reversing the drag back to its starting side leaves the value alone. Escape, a second contact or an interrupted touch cancels the preview. Space or an accessibility activation during a touch drag toggles the committed setting once. Lifting the finger afterward has no effect. A vertical swipe goes to the scrolling parent. X11 selects enabled direct-touch devices individually and retains pointer input when a subscription fails. Trackpads keep their existing gesture handling.
 
 Disabling the switch cancels a pending gesture by default. To follow the [Mac switch during a temporary interruption](research.md#switch-release-and-interruption), use `.finish_drag_when_disabled(true)`. A drag that already began can then request a change on release **even while disabled**. The thumb turns white on the preview side while disabled and lifts again if you re-enable it before release. New presses, Space and accessibility clicks stay blocked. Keep the default when disabling must prevent any further callback.
 
@@ -1234,7 +2358,7 @@ cargo run --locked -p glassloom --example switch
 cargo run --locked --manifest-path ports/linux/Cargo.toml --example switch
 ```
 
-[Complete example](../crates/glassloom/examples/switch.rs) · [Native comparison](research.md#desktop-glass-switch)
+[Complete example](../crates/glassloom/examples/switch.rs) · [Native comparison](research.md#desktop-glass-switch) · [Replay switch motion](#replay-switch-motion)
 
 Run `./scripts/compare-switch` with the button replay’s macOS permissions on a 2× display with blue accent, standard contrast, transparency and motion. Leave both windows focused during their turns. The script prints the capture directory. With NumPy and Pillow installed, use `python3 scripts/verify-switch.py evidence/interaction/switch` to check the saved run offline. Add `--video` with FFmpeg and Pillow 10.1 or newer to regenerate both half-speed clips. For fresh Linux accessibility and pixel checks, run `./scripts/compare-linux --switch` and `GLASS_APPEARANCE=dark ./scripts/compare-linux --switch` with Docker.
 
@@ -1264,7 +2388,7 @@ for theme in light dark; do
 done
 ```
 
-On the Linux preview, a visible switch that can lift asks GPUI to prepare glass in the background after the first frame. This happens once per window renderer when no glass has drawn yet. Opaque, disabled and motion-free switches skip the request. If a [press arrives during startup](research.md#first-switch-press-on-linux), the thumb follows the same spring and lift with a translucent fill and outline while the renderer prepares the lens. This temporary fill has no backdrop blur or refraction. On software Vulkan, the worker prepares a [smaller lens shader](research.md#faster-switch-refraction-on-software-vulkan) immediately. If the first draw stalls the window, the rising fade can take longer to complete. Pointer travel and release keep their original timing. No app timer or extra callback is needed.
+On the Linux preview, a visible switch that can lift asks GPUI to prepare glass in the background after the first frame. A switch added after a menu can reuse its prepared surface shader. Opaque, disabled and motion-free switches skip the request. If a [press arrives during startup](research.md#first-switch-press-on-linux), the thumb follows the same spring and lift with a translucent fill and outline while the renderer prepares the lens. This temporary fill has no backdrop blur or refraction. When the switch is the first control to request glass on software Vulkan, the worker prepares a [smaller lens shader](research.md#faster-switch-refraction-on-software-vulkan). If the first draw stalls the window, the rising fade can take longer to complete. Pointer travel and release keep their original timing. No app timer or extra callback is needed.
 
 Use `./scripts/compare-linux --switch --first-press` to capture a first press and a repeat after the window has been visible for a second. Add `--cold` to skip preparation in the test binary. Append `--immediate` to either command to remove the pause. Use `--startup` instead to connect the pointer while the window opens, or `--startup-turn` to drag right, reverse and release before the long holds. Use `GLASS_APPEARANCE=dark` for the dark recordings. The verifier uses the measurement Python environment and the archived SwiftUI and Metal recordings.
 
@@ -1298,7 +2422,37 @@ GlassMenu::new("layers", "Layers")
 
 Click or press Space to open. Up and Down skip disabled rows and stop at the ends. Press Return to run the highlighted command. Drag between rows in an open menu to choose on release. Moving off the panel clears the highlight. Escape and an outside click dismiss the menu. The trigger keeps keyboard focus unless your action moves it.
 
-Pass a stable `.track_focus(&handle)` to focus the trigger from your view. The popup stays inside the GPUI window and can scroll when space is limited. Use `.strength(fraction)` on the panel for Clear (0), Regular (0.5, the default) or Frosted (1), including intermediate values. Set `.opaque(true)` for a solid fallback, `.accent(color)` for the highlight or `.disabled(true)` to disable the trigger.
+Use `.submenu` to group commands. The closure builds a `GlassMenuItems` list, so it can contain more submenus, disabled commands and dividers. An empty list becomes a disabled row. The same builder works with `.open_at` on a row context menu.
+
+```rust
+use glassloom::GlassMenu;
+
+GlassMenu::new("layers", "Layers")
+    .submenu("Style", |style| {
+        style.item("Ink", |_, _| println!("Ink"))
+            .separator()
+            .submenu("Weight", |weight| {
+                weight.item("Fine", |_, _| println!("Fine"))
+                    .disabled_item("Medium")
+                    .item("Heavy", |_, _| println!("Heavy"))
+            })
+    })
+    .strength(0.35)
+```
+
+Each panel inherits the same glass strength, window calibration, accent and opaque fallback. The active row uses the accent. Ancestor rows turn gray so you can follow the path back.
+
+Pause on a submenu with the arrow keys or type its prefix to preview the child. The default delay is 200 ms. Use `.submenu_delay(Some(std::time::Duration::from_millis(150)))` to change it, or `.submenu_delay(None)` to require explicit keyboard entry. While previewing, Down moves to the next available sibling. In left-to-right layouts, Right enters the child and Left returns one level. With `.layout_direction(GlassLayoutDirection::RightToLeft)`, Left enters and Right returns. The keys follow reading direction even when the panel must open on the opposite side to fit the window. Return enters the child and selects the first available command. Escape returns one level without immediately previewing the branch again. Selecting a command closes every panel before the action runs.
+
+Hover opens a branch immediately. With a mouse, you can hold the trigger, move through the open panels and release over a command. When moving diagonally toward an open panel, you can cross adjacent rows without closing the panel. Pause over another row to select it.
+
+On the desktop previews, tap the trigger to open 44 pt command rows. Open with the mouse or keyboard for compact 24 pt rows. The row height stays fixed until dismissal, so switching input does not move a command under your finger. Tap a branch to enter it. Lift on the original enabled row to run its command. Tapping outside dismisses the menu and consumes the tap.
+
+Drag vertically to scroll a long panel. Moving more than 8 logical pixels cancels the tap even if you return to the starting point. A second finger, a change in keyboard selection or a renamed row also prevents a stale release from choosing a command. In the [Linux menu replay](research.md#touch-in-desktop-menus), try these sequences with `./scripts/compare-touch-wayland --menu` under Sway or `./scripts/compare-touch-x11 --menu` with Xvfb.
+
+Type a prefix in the active panel to highlight a command. Repeating the initial cycles through matches. A pause longer than 750 ms starts a new prefix. Home and End select the first and last available commands. Try the [three-level example](research.md#nested-menu-commands) by appending `-- --submenus` to a command below.
+
+Pass a stable `.track_focus(&handle)` to focus the trigger from your view. With macOS Keyboard Navigation off, opening the menu by mouse gives the popup temporary keyboard focus and leaves the trigger ring hidden. Closing it restores the previous focus when that control is still present. The popup stays inside the GPUI window and can scroll when space is limited. Use `.strength(fraction)` on the panel for Clear (0), Regular (0.5, the default) or Frosted (1), including intermediate values. Set `.opaque(true)` for a solid fallback, `.accent(color)` for the highlight or `.disabled(true)` to disable the trigger.
 
 ```sh
 # macOS
@@ -1309,9 +2463,46 @@ cargo run --locked -p glassloom --features windows-glass --example menu
 cargo run --locked --manifest-path ports/linux/Cargo.toml --example menu
 ```
 
+When the menu opens over a uniform color, pass that same opaque sRGB value to `.opaque_backdrop()`. The trigger and every panel use the hint when Reduce Transparency is on or you choose `.opaque(true)`. The hint leaves live glass enabled under normal settings. Missing, translucent or invalid hints give a neutral panel and trigger. The enabled label and arrow use black or white ink chosen for contrast against the trigger fill. The solid path never samples pixels behind the window.
+
+```rust
+use glassloom::{GlassMenu, gpui::{div, prelude::*, rgb}};
+
+let background = rgb(0x388fa3);
+div().size_full().bg(background).child(
+    GlassMenu::new("layers", "Layers")
+        .opaque_backdrop(background)
+        .item("Depth contours", |_, _| println!("Toggle contours"))
+        .item("Soundings", |_, _| println!("Toggle soundings"))
+)
+```
+
+Use `GlassMenuSurface` when a custom popover or material preview needs to share the menu’s glass, corners and shadow. Its `element` returns a GPUI div. Size it or supply children. The element draws the material only. Use `GlassMenu` for commands, submenus, keyboard tracking and accessibility.
+
+```rust
+use glassloom::{GlassMenu, GlassMenuSurface, gpui::{prelude::*, px, rgb}};
+
+let panel = GlassMenuSurface::default().strength(0.5);
+let preview = panel.element(window, cx).w(px(157.)).h(px(165.));
+let commands = GlassMenu::new("layers", "Layers")
+    .surface(panel)
+    .opaque_trigger_backdrop(rgb(0x388fa3))
+    .item("Soundings", |_, _| println!("Toggle soundings"));
+```
+
+For a toolbar above an image, `.opaque_trigger_backdrop(toolbar_color)` lets the trigger keep its own host color. This override takes precedence over the shared hint. If your app owns the image, you can give `panel.opaque_backdrop(mean_color)` a representative sRGB color from the expected panel area. Cache it when the source or crop changes. The [texture example](../crates/glassloom/examples/calibration/menu_texture.rs) does this only for solid rendering. Omit the panel hint when the background is unknown. Every submenu inherits the same style and hint. A panel that opens over a different part of the image may need a different tint.
+
+Try the [solid menu study](research.md#opaque-menu-colors) by appending `-- --submenus --opaque` to the example command. To repeat the background sweep on a 1× Mac with Reduce Motion and Reduce Transparency on, Increase Contrast and Keyboard Navigation off, run `./scripts/compare-menu --tones`. The command leaves desktop settings untouched. For Linux, use `./scripts/compare-linux --menu --tree --opaque` in each appearance.
+
+Use `./scripts/compare-menu --textures` under the 2× conditions below to measure [textured backgrounds](../evidence/interaction/menu/textures/README.md). Add `--calibration target/glassloom.calibration` to apply your saved profile to Glassloom. The script keeps a copy alongside the paired captures. Pass `--textures --reduced` on the 1× host with the same settings as the solid sweep. Inspect host error independently of face, rim, corner and full-panel errors. Only the 2× run with transparency enabled measures live refraction.
+
 For a [native comparison](research.md#desktop-glass-menu), use a 2× Mac with Keyboard Navigation on, blue accent and standard contrast, motion and transparency. Run `./scripts/compare-menu` with the button replay’s recording permissions. Keep the test windows in front. The optional `--keyboard-navigation` flag uses Accessibility permission to enable the desktop preference temporarily and restore it after the SwiftUI captures. The default leaves system settings alone.
 
+For the three-level variant, run `./scripts/compare-menu --tree` under the same conditions. The replay opens Style and Weight, returns to the parent, reopens Weight, skips Medium and chooses Heavy. It reopens Layers, types “so” and presses Escape. The [grader](../scripts/verify-menu-native-tree.py) saves each application's action counts, visible focus ring, highlight bounds and image differences in `results.json` before reporting any mismatches. For the separate [1× opaque comparison](../evidence/interaction/menu/tree/previews/README.md), enable Reduce Motion and Reduce Transparency, leave Increase Contrast and Keyboard Navigation off and run `./scripts/compare-menu --tree --reduced`. Both keyboard comparisons use the US layout. The scripts check the recorded settings. The reduced run leaves desktop preferences untouched.
+
 Windows UI Automation clients can invoke the menu button, focus an enabled command to highlight it, then press Return or invoke it directly. Escape closes the menu and returns focus to the trigger. [Windows comparison](research.md#windows-menu-activation)
+
+On Linux software Vulkan, a visible, enabled glass trigger can [prepare the first panel](research.md#first-menu-opening-on-linux) automatically. Opaque menus and Reduce Transparency skip that work. If a switch and a menu request preparation in the same frame, one worker prepares the lifted switch lens first, then the menu. You can [place them in either paint order](research.md#menus-and-switches-in-one-window) or [reveal one control later](research.md#controls-that-appear-later). The renderer prepares only missing variants. The panel uses the current window calibration when it opens.
 
 Recheck saved captures with NumPy and Pillow 10.1 or newer. Use Docker for a fresh Linux run.
 
@@ -1323,7 +2514,38 @@ python3 scripts/verify-menu.py evidence/interaction/menu/linux/dark --linux dark
 GLASS_APPEARANCE=dark ./scripts/compare-linux --menu
 ```
 
+### Route application commands
+
+Use one command set for keyboard shortcuts, a window’s glass menus and the macOS menu bar. Keep the application state in the window or editor that handles the action. For example, a note can be archived only while pinned.
+
+```rust
+use glassloom::{GlassCommand, GlassCommandGroup, GlassCommandMenu, GlassCommands, gpui};
+
+gpui::actions!(notes, [PinNote, ArchiveCopy]);
+
+fn note_commands() -> GlassCommands {
+    let notebook = GlassCommandMenu::new("Notebook").group(
+        GlassCommandGroup::new("note")
+            .item(GlassCommand::shortcut("Pin Note", PinNote, "shift-cmd-p", "ctrl-shift-p"))
+            .item(GlassCommand::shortcut("Archive Copy", ArchiveCopy, "shift-cmd-k", "ctrl-shift-k")),
+    );
+    GlassCommands::new([notebook, GlassCommandMenu::edit(), GlassCommandMenu::view()]).unwrap()
+}
+```
+
+Call `commands.bind_keys(cx)` once at startup. Use one valid GPUI keystroke per platform family. The command set rejects repeated menu titles, repeated group IDs within a menu and duplicate keys on the current platform. Keep a clone of the set for each window. Render each menu with `menu.trigger(("command", index)).strength(strength)`. The triggers and panels use the existing `GlassMenu` implementation. On macOS, append each `menu.native_menu()` to the host’s application menus, then pass the entire list to `cx.set_menus`. Keep the application menu with Quit first.
+
+Attach `.on_action` listeners on the focused path. Register the Archive Copy listener only when the note is pinned. Notify after changing the pin so the next menu opening sees the new handlers. The glass menu takes a snapshot of availability when it opens. A pointer opening from a field preserves its focus handle. Choosing a command restores the rendered target and checks availability again before dispatch. Moving focus to the trigger itself first changes the target.
+
+- Use `.place(anchor, GlassCommandPlacement::After, group)` to extend a menu. `Before` and `Replace` use the same anchor. Replacement preserves the anchor ID and removes the old bindings from the new definition. Finish composing before binding keys.
+- Handle `commands::ToggleSidebar`, `ToggleInspector`, `ToggleToolbar` and `CustomizeToolbar` in the view that owns those controls. For a custom Window menu, combine `GlassCommandGroup::sidebar()`, `inspector()` and `toolbar()` in any order.
+- The Edit menu routes Undo, Redo, Cut, Copy, Paste and Select All to the focused field or search control. Marked text suspends these handlers. Masked input never exports text or stores undo history. Paste checks the clipboard on activation.
+
+Run the [Field Notes example](../crates/glassloom/examples/notebook/scene.rs) with `cargo run --locked -p glassloom --example notebook` from the development checkout. The two fields share a private clipboard. Try selecting the title, cutting it from Edit and pressing Command+Z on Mac or Ctrl+Z elsewhere. Open the inspector and adjust Glass strength to change the menu and toolbar controls together. [Compare recorded commands](research.md#commands-in-field-notes)
+
 ## Present a confirmation sheet
+
+The [Web folder browser](../site/src/pages/showcase/folders.astro) uses a native modal dialog. Its [confirmation controller](../ports/web/controls.mjs) focuses Cancel on entry and restores the opener on exit. The example opts into Return to reset the view. Space activates the focused button.
 
 Keep an `Option<GlassSheet>` and a stable opener `FocusHandle` in your view. Give the opener that handle with `.track_focus(&self.opener)`. In the opening action, create one presentation and notify the view.
 
@@ -1549,6 +2771,65 @@ Like the [Mac timer comparison](research.md#timed-progress), `.circular()` displ
 
 In the indicators example, press T to fill, D to count down, S to step without easing and 3 to interrupt at 50%. Add `-- --study` to see the bar and spinner together. Run `./scripts/compare-indicators --timed` in front on Mac and repeat with `GLASS_TIMER_BACKGROUND=1` for inactive windows. Use `./scripts/compare-linux --indicators --timed` for Linux and repeat with `GLASS_APPEARANCE=dark`.
 
+## Link a slider, stepper and gauge
+
+In the development checkout, give the controls a single `GlassValueRange` and keep the value in the host view. For example, a 0–100 setting can use steps of five. The same normalized value sets the material strength on the slider thumb, stepper and preview.
+
+```rust
+use glassloom::{GlassGauge, GlassSlider, GlassStepper, GlassSurface, GlassValueRange};
+use glassloom::gpui::{App, Window, px};
+
+let range = GlassValueRange::new(0.0..=100.).step(5.);
+let strength = range.fraction(self.value);
+let view = cx.weak_entity();
+let change = move |value, _: &mut Window, cx: &mut App| {
+    let _ = view.update(cx, |host, cx| {
+        host.value = value;
+        cx.notify();
+    });
+};
+let slider = GlassSlider::new("slider", "Glass strength", range, self.value, change.clone())
+    .strength(strength);
+let stepper = GlassStepper::new("stepper", "Fine adjustment", range, self.value, change)
+    .strength(strength);
+let gauge = GlassGauge::new("gauge", "Current strength", range, self.value);
+let preview = GlassSurface::at_strength(strength, px(22.));
+```
+
+Place the preview in a sized, positioned container over visible content. The [complete example](https://github.com/cloakyard/glassloom/blob/dev/crates/glassloom/examples/ranges.rs) uses two colored stripes. Tab moves between inputs. Press D to toggle the slider or S to toggle the stepper. Disabling the focused input ends the gesture and moves focus to the next available tab stop. Re-enabling the stepper while the pointer is down cannot resume an old repeat. If the last input is disabled, focus the host so its shortcuts keep working. The example uses a root focus handle outside the tab order for this case.
+
+Use `range.snap(raw)` when importing a value from another source. The step starts at the lower bound. Both endpoints are reachable even with a short last interval, and a midpoint rounds up. `fraction` snaps first and returns a number from 0 to 1. For decimal steps such as `0.1`, the range uses integral units when the lower bound and step round-trip at a safe decimal scale. A host value of `0.6` and six steps from zero then agree exactly. Other ranges retain floating-point arithmetic. Passing a plain inclusive range still works. Without a specified step the slider and gauge remain continuous and the stepper uses increments of one, capped at the span.
+
+```sh
+# macOS
+cargo run --locked -p glassloom --example ranges
+# Windows
+cargo run --locked -p glassloom --features windows-glass --example ranges
+# Linux
+cargo run --locked --manifest-path ports/linux/Cargo.toml --example ranges
+```
+
+### Replay linked range input
+
+Use the [recorded comparison](https://github.com/cloakyard/glassloom/blob/dev/docs/research.md#linked-range-controls) on any desktop with NumPy and Pillow. This checks the [Windows touch sequence](../evidence/interaction/ranges/windows/touch/touch.json) alongside the Windows and X11 mouse and keyboard runs.
+
+```sh
+python3 scripts/verify-ranges.py --check-recorded
+```
+
+For a live X11 run, use `./scripts/compare-ranges-linux` with the Linux port prerequisites, Xvfb, xauth, xdotool, ImageMagick, D-Bus, AT-SPI and Python GObject bindings for Atspi 2.0. Set `ATSPI_PYTHON` if the bindings need a different interpreter. Each scale starts a fresh virtual display.
+
+On an isolated Windows test desktop at 100% scaling, use the [Windows replay prerequisites](#replay-windows-layout-and-range-controls). The driver changes the application appearance temporarily, takes over the pointer and injects touch contacts with `InjectTouchInput`. The example accepts synthetic DPI changes only with `--study`, which the driver supplies.
+
+```sh
+cargo build --locked -p glassloom --features windows-glass --example ranges
+python ports/windows/ranges.py target/debug/examples/ranges.exe target/ranges
+python scripts/verify-ranges.py --windows target/ranges
+python ports/windows/ranges_pen.py target/debug/examples/ranges.exe target/ranges/pen
+```
+
+The touch pass compares all three UI Automation values during a vertical swipe, a cancelled preview, a stepper tap, keyboard and mouse edits and a drag at simulated 192 DPI. It also sends an arrow key and UI Automation writes during live drags. The log must contain one end callback per edit, even when an assistive write confirms the preview. Inspect `target/ranges/touch/ranges.json`, `app.log` and `touch.json` together. The pen pass uses `InjectSyntheticPointerInput`. It sends `WM_CANCELMODE` during a preview and checks for rollback before the tip lifts. It also requests a cancelled release in a separate stroke. The debug build records the pointer flags received in `target/ranges/pen/pen.json`. Check physical touch, pen and display transitions separately.
+
 ## Add a stepper
 
 Use `GlassStepper` for a quantity with a lower and upper limit. Keep the current value in your view and display it beside the arrows. Supply a stable ID and an accessible label even when the visible label lives elsewhere.
@@ -1616,7 +2897,9 @@ Add `.smooth_tracking(true)` to ease the thumb and filled track during a pointer
 
 Smooth tracking requires an active three-buffer Mac window. Reduce Motion, two-buffer windows and other backends use direct tracking. For direct tracking with [an early redraw](research.md#slider-position-after-a-reversal), leave smoothing off and call `glassloom::request_glass_frame(window)` immediately after `cx.notify()` in the callback.
 
-Arrow keys change the value by one step, or 1% of a continuous range. Page Up and Page Down move ten increments. Home and End select the limits. The example routes Tab at the window root. Use `.track_focus(&self.focus)` to supply a focus handle. For pointer gestures, `.on_editing_change(...)` reports the start and end of tracking. Escape ends tracking and keeps the last published value. Dragging past either end clamps the value.
+Arrow keys change the value by one step, or 1% of a continuous range. Page Up and Page Down move ten increments. Home and End select the limits. The example routes Tab at the window root. Use `.track_focus(&self.focus)` to supply a focus handle. Use `.on_editing_change(...)` to observe the start and end of tracking. Escape ends a mouse drag and keeps the last published value. Dragging past either end clamps the value.
+
+On macOS, Windows or Linux with Wayland or XInput 2.2 and newer, tap the track or drag horizontally. Vertical swipes pass through to a scrolling parent. A drag sends each new value to the host. Escape, focus loss or contact cancellation sends the starting value back if the gesture still owns the preview. Rendering a different value or range ends the gesture and preserves the app’s update. A keyboard or accessibility adjustment ends the touch edit before applying the new value. An arrow key starts from the displayed value. Later movement and release from the old contact have no effect. See the [Wayland input replay](../evidence/interaction/splits/linux/wayland-touch.json) and [X11 input replay](../evidence/interaction/splits/linux/x11-touch.json).
 
 Pass `.opaque(true)` for reduced transparency and `.reduce_motion(true)` to suppress stretch while retaining the held lens. Use `.disabled(true)` to disable input.
 
@@ -1865,11 +3148,23 @@ Use `spacing.short.outward.agreement.first` to distinguish first positions seen 
 
 #### Measure moving button exposure
 
-To reproduce the [moving button comparison](research.md#button-exposure-under-moving-stripes) and the [sustained wheel study](research.md#moving-grayscale-stripes-and-display-cadence), keep the same Mac settings and run `./scripts/compare-button --stripes`, then `./scripts/compare-button --stripes --reverse`. The second command reverses both the 60 and 120 Hz requests and the two GPUI schedules. Check `display_link.delivered_hz` for the actual input cadence. A request cannot force the panel to a particular rate. Both live commands report the remaining stripe misses with a nonzero exit status after saving measurements. Keep `request_glass_frame` optional. A separate dark Brick replay stopped one point short despite receiving the last event. Verify the final settled position as well as intermediate frames.
+To reproduce the [moving button comparison](research.md#button-exposure-under-moving-stripes) and the [sustained wheel study](research.md#moving-grayscale-stripes-and-display-cadence), keep the same Mac settings and run `./scripts/compare-button --stripes`, then `./scripts/compare-button --stripes --reverse`. The second command reverses both the 60 and 120 Hz requests and the two GPUI schedules. Check `display_link.delivered_hz` for the actual input cadence. A request cannot force the panel to a particular rate. The live commands save measurements before reporting any missed limits with a nonzero exit status. Keep `request_glass_frame` optional. A separate dark Brick replay stopped one point short despite receiving the last event. Verify the final settled position as well as intermediate frames.
 
 The exposure adjustment is automatic for active buttons at standard contrast. The foreground and strength APIs stay the same. Use `./scripts/compare-button --input` for Camera and Brick. On Linux, run `./scripts/compare-linux --button-stripes` and repeat with `GLASS_APPEARANCE=dark`. These captures use the same pattern and a scripted return trip.
 
 Run `python3 scripts/verify-button-exposure.py` to regrade both orders, the photographs, the out-of-order Brick recording and both Linux appearances offline. This checks reproducibility, including the remaining side motion and light capture discrepancies. To compare a new sweep against a previous build, pass `--stripes --baseline PREVIOUS_RUN` to `scripts/verify-button-scroll.py NEW_RUN`. Add `--video` to render the three columns with FFmpeg. Each run needs the same stripe pattern, scale and OS build.
+
+The [new side reflection](research.md#reflection-at-the-button-edge) follows the shared `GlassParameter::HighlightScale` setting. Try 0, 1 and 2 over a neutral pattern at standard contrast. At zero the outside sample stops contributing. The button still refracts its background. This adjustment applies to an active standalone button and leaves the Clear and Frosted endpoints unchanged.
+
+Use the following commands to regrade the stored Windows and Linux captures and render the current portable lens against the same SwiftUI positions. The first command requires NumPy and Pillow. The other commands use the WebGPU setup below.
+
+```sh
+python3 scripts/verify-button-reflection.py
+python3 scripts/check_wgsl.py evidence/macos
+python3 scripts/check_wgsl.py evidence/macos/dark
+```
+
+Append `--hlsl` to either shader command to test translated HLSL. The Windows workflow also runs the material directly on D3D11 WARP. Those comparisons exclude the label. Use the paired live Mac capture below for label response, missed positions and timing.
 
 To measure [side motion on the display](research.md#button-rim-motion-on-the-display), use the same setup with screen recording access. Compare `paired.window` and `paired.display` on their shared consecutive positions. The signed pixel insets in `change_by_inset_px` run from the outer shadow to the inner reflection. Check `display_default` for the direct SwiftUI comparison.
 
@@ -1968,6 +3263,287 @@ fn tinted_surface(amount: f32, appearance: WindowAppearance) -> GlassSurface {
 
 This helper leaves the desktop slider alone. At 50% tint it returns 0.75 in light mode and 0.55 in dark mode. It approximates active Regular glass. Keep `at_strength` for the full Clear through Frosted range. On Mac, Reduce Transparency takes priority over either choice, including when `.opaque(false)` is set. Use the [surface and foreground example](#put-glass-behind-content) to opt into the darker reduced Clear treatment.
 
+### Calibrate a shared glass profile
+
+The development checkout adds `GlassCalibration`. The published 0.1.0 crate predates this API. Use a profile to tune the rendering of every glass surface in one GPUI app. Keep the user’s chosen material strength on the surface or control.
+
+```rust
+use glassloom::{GlassCalibration, GlassParameter, gpui::App};
+
+fn tune_glass(cx: &mut App) -> Result<(), String> {
+    let mut profile = *GlassCalibration::current(cx);
+    profile.set(GlassParameter::FrostScale, 0.99)?;
+    profile.set(GlassParameter::RimWidthScale, 1.05)?;
+    profile.set(GlassParameter::HighlightScale, 0.95)?;
+    profile.set(GlassParameter::SliderRefraction, 3.25)?;
+    profile.apply(cx);
+    Ok(())
+}
+```
+
+Call `apply` at startup or in an event handler. A changed profile refreshes all windows in that app. `GlassCalibration::default().apply(cx)` restores the built-in values. A `GlassSurface` added as a child, glass shapes, search fields, grouped toolbars and the glass treatments of sheets, pickers and steppers inherit the profile. Buttons and menus also adjust their brightness. A button’s explicit `.strength(...)` takes precedence over the profile’s button strength.
+
+A custom canvas can pass `GlassCalibration::for_window(window, cx)` as the last argument to `surface.paint_with_calibration(bounds, window, profile)` or `thumb.paint_with_calibration(center, color, surface, reduced_motion, window, profile)`. Pass a local profile for an independent comparison. The original manual `paint` calls use the built-in defaults because they receive only a window.
+
+- Frost interpolates between Clear, Regular and Frosted, with separate stops for inactive windows. The global frost and refraction scales affect all lenses. The [group refraction scale](#measure-group-refraction) applies only to multi-member surfaces. A standalone surface keeps a shorter edge ray as its inactive material gets stronger. At the default settings a large surface samples up to 45 pt inward on Clear, 30 pt on Regular and 22.5 pt on Frosted. The reach is capped at 62.5% of the shorter side. Inactive groups, buttons, menus and lifted thumbs keep refraction off.
+- Adjust **Inactive refraction scale** with `GlassParameter::InactiveRefractionScale` or the profile key `inactive.refraction.scale`. It multiplies the inactive surface displacement from 0× to 2× and defaults to 1× in older profiles. After scaling, displacement is capped at 62.5% of the shorter side. Inactive groups, buttons, menus and thumbs stay flat. Set it to zero to restore the unbent diffuse treatment without changing active glass. Use `.refraction(false)` to opt out in both window states.
+- Surface refraction displaces the backdrop inward. Slider and switch refraction use positive magnitudes for the opposite direction on lift. Zero displacement also leaves the shader’s minifying path. Lengths are in logical points. Brightness is an additive channel offset divided by 255.
+- Growth and stretch change the drawn thumbs. Each control still owns its hit area, input, timing and motion preferences. Solid fills and paired label contrast retain their existing color rules.
+
+#### Tune glass by appearance
+
+Use `GlassProfiles` to share most settings and vary selected ones by window appearance. Each control reads the active profile when it paints. Vibrant windows use the matching light or dark settings. The example keeps the same group edge falloff and applies less filtering in light windows.
+
+```rust
+use glassloom::{GlassParameter, GlassProfiles, gpui::App};
+
+fn tune_edges(cx: &mut App) -> Result<(), String> {
+    let mut profiles = *GlassProfiles::current(cx);
+    profiles.set(GlassParameter::GroupEdgeFalloff, 1.)?;
+    profiles.light.set(GlassParameter::GroupEdgeFilter, 32. / 255.)?;
+    profiles.dark.set(GlassParameter::GroupEdgeFilter, 1.)?;
+    profiles.apply(cx);
+    Ok(())
+}
+```
+
+Use `profiles.set(...)` for a shared edit. All other light and dark differences survive. Applying a single `GlassCalibration` replaces both profiles. `GlassCalibration::current(cx)` reads the application appearance. Use `GlassCalibration::for_window(window, cx)` when painting a particular window.
+
+To try this [paired profile](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/filter/paired.calibration), load a copy in the [workbench](#try-the-calibration-workbench). Choose **Layers** and switch the system appearance. The inspector shows **32 / 255** in [light](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/filter/light-load.png) and **255 / 255** in [dark](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/filter/dark-auto.png). The [nine filter settings](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/README.md#filter-by-appearance) show how a softer edge affects overlapping toolbars. These are experimental values. Both controls still default to zero.
+
+#### Tune the reflection and color
+
+These four multipliers default to 1. Older profiles inherit that value. A single edit reaches the surface, grouped glass, buttons and menus, and raised slider and switch thumbs. The renderer keeps each shape’s reflection pattern.
+
+| Parameter | Profile key | Range | What to look for |
+| --- | --- | --- | --- |
+| `RimWidthScale` | `rim.width.scale` | 0.25–2 | The distance the reflected light extends into the glass. The silhouette and refraction stay fixed. |
+| `HighlightScale` | `highlight.scale` | 0–2 | The narrow, directional highlight on the edge. |
+| `HaloScale` | `halo.scale` | 0–2 | The softer glow extending inward from that edge. |
+| `Saturation` | `saturation` | 0–2 | The color of the glass before brightness. Zero gives a gray face and leaves the foreground alone. |
+
+Start on a contour background. Set the halo to zero to isolate the highlight, then reverse the two settings. Compare the width at both scales before changing saturation. Inactive windows retain their diffuse treatment and respond only to saturation among these four controls. Where Increase Contrast is supported, it bypasses all four. Reduce Transparency and opaque surfaces keep their solid treatment.
+
+#### Try the calibration workbench
+
+For a quick comparison, start the [showcase](https://github.com/cloakyard/glassloom/tree/dev/site) with `npm --prefix site run dev` and open `/showcase/calibration/`. The browser uses the same profile keys as Rust. Choose a material, adjust the finish, then compare the rim against the interior on tonal steps. **Save profiles** exports both appearances. You can load the result directly in your app.
+
+```rust
+use glassloom::{GlassProfiles, gpui::App};
+
+fn load_profiles(text: &str, cx: &mut App) -> Result<(), String> {
+    text.parse::<GlassProfiles>()?.apply(cx);
+    Ok(())
+}
+```
+
+To try those edits in the desktop workbench, copy the saved file to `target/glassloom.calibration` and press **L**. Keep a copy of any previous edits first. The browser needs WebGPU or WebGL 2 for live measurements. It can still read and save profiles on an opaque surface.
+
+[Build the calibration workbench for your desktop](https://github.com/cloakyard/glassloom/blob/dev/docs/research.md#build-the-calibration-workbench) from a development checkout. It reads the original macOS captures from the repository.
+
+Compare the recorded SwiftUI capsule above the live Glassloom surface. Select a material, then press **T** to switch between contours and tonal steps. Drag a parameter or use its arrow keys for finer adjustments. Hold the sample button, open the menu and drag the slider and switch to check the control responses. Move focus to another window to see inactive frost. The recorded reference is an active 2× window. For visual checks use the same appearance at 2× with standard contrast and transparency.
+
+Select **Menus** or press **U** to [compare solid menus](../evidence/interaction/menu/finish/README.md). Choose one of six backgrounds or press **T** to cycle. The left image is the SwiftUI window at 1×. Open **Layers** on the right to inspect a real menu. The readings show the face, outer rim and both trigger fills even while the menu is closed. Use **B** to compare with defaults without discarding edits. Press Escape before using workbench shortcuts. Material and variation selectors for the other studies are in the inspector.
+
+In **Menus**, choose **Textures** or press **V**. The left panel stays visible while you drag a parameter. The right side opens a real menu using the same `GlassMenuSurface`. Press **T** to move through stripes, a 7 pt shift, coffee and rasterized text. The preview uses the 157 × 165 pt Mac menu bounds. The interactive menu sizes itself to the local font. With Reduce Transparency on, both use the solid fallback.
+
+| Parameter | Profile key | Default | Effect |
+| --- | --- | --- | --- |
+| `MenuOpaqueTint` | `menu.opaque.tint` | 1 | Move the panel from neutral at 0 to its measured color response at 1. |
+| `MenuOpaqueRim` | `menu.opaque.rim` | 1 | Move both edges from the face color at 0 to the measured highlight at 1. |
+| `MenuOpaqueClosed` | `menu.opaque.closed` | 19/255 | Blend the resting trigger toward black in light mode or white in dark mode. |
+| `MenuOpaqueOpen` | `menu.opaque.open` | 42/255 | Set the blend while the menu is open. Both trigger settings accept 0 through 1. |
+| `MenuPanelRadius` | `menu.panel.radius` | 13 pt | Set a radius from 0 to 16 pt for solid and live panels and their shadows at every depth. |
+| `MenuFrostScale` | `menu.frost.scale` | 1 | Multiply the shared frost radius for menus by 0 through 2. |
+| `MenuRefractionScale` | `menu.refraction.scale` | 1 | Multiply active menu displacement by 0 through 2. Inactive windows keep displacement off. |
+| `MenuSaturationScale` | `menu.saturation.scale` | 1 | Multiply shared saturation by 0 through 2. The result caps at 2. |
+| `MenuShadowOpacity` | `menu.shadow.opacity` | 41/255 | Set shadow opacity from 0 to 1 for live and solid panels. |
+
+Use **Textures** for the three optical scales and the current appearance’s `menu.light.brightness` or `menu.dark.brightness`. Brightness offsets compensate for the popup shadow, which darkens the sampled backdrop. Both modes expose radius and shadow. Older profiles use the defaults for omitted settings. Enter fractions as decimals in the profile file. The four opaque settings leave live glass unchanged.
+
+To match a custom accessory, resolve colors from the same window profile. The foreground includes its alpha. Draw it over the returned fill.
+
+```rust
+let profiles = GlassProfiles::current(cx);
+let appearance = window.appearance();
+let [face, rim] = profiles.opaque_menu_colors(appearance, Some(background));
+let [fill, foreground] =
+    profiles.opaque_menu_trigger_colors(appearance, Some(background), is_open);
+```
+
+Under **Apply edits to**, select **Both** to change a parameter in both appearances, or **Light** or **Dark** to edit just the current appearance. The latter follows the window. A suffix on a parameter marks a value that differs across appearances. **R** resets all parameters in the selected scope.
+
+**B** toggles the defaults without losing edits. **S** saves both edited profiles to `target/glassloom.calibration` even while comparing defaults. **L** reloads the file and selects the current appearance for editing if the profiles differ, or **Both** if they match. Append `-- path/to/file` to select a different save and reload path. The app starts with defaults. A failed reload leaves the previous profile intact.
+
+To try an exaggerated reflection, copy the [sample profile](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/finish.calibration) to the workbench’s save path and press **L**. Compare with the [2× dark appearance capture](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/finish.png). Keep a separate copy of any edits you want to retain.
+
+Use `text.parse::<GlassProfiles>()` for either file version. `profiles.to_string()` writes v1 when both profiles match and v2 when they differ. A single `GlassCalibration` reads and writes v1 only. In v2 a plain key sets both appearances. Prefix it with `light.` or `dark.` to set just one. Assigning the same parameter to the same appearance twice fails, even if one assignment uses a plain key.
+
+```text
+glassloom-calibration-v2
+group.edge.falloff=1
+light.group.edge.filter=0.1254902
+dark.group.edge.filter=1
+```
+
+`GlassParameter::ALL` provides stable file keys and editing ranges. Missing keys inherit defaults. Unknown or repeated keys, non-finite values and out-of-range numbers fail validation.
+
+For quantitative comparisons, save the profile and run the matching material probe. The scripts retain the input profile beside the captures and use the existing verification thresholds. These runs grade the material. Check control motion and input separately.
+
+```sh
+# macOS with a graphical session and the SwiftUI reference
+./scripts/compare-native --calibration target/glassloom.calibration
+
+# Linux with Docker
+./scripts/compare-linux --calibration target/glassloom.calibration
+GLASS_APPEARANCE=dark ./scripts/compare-linux --calibration target/glassloom.calibration
+
+# WebGPU and WebGL 2 with Playwright Chromium
+python3 scripts/verify-web-glass.py --calibration target/glassloom.calibration --report target/web-results.json
+```
+
+#### Replay slider motion
+
+In the [workbench](#try-the-calibration-workbench), press **M** or choose **Slider**. Pick **Fast drag** from the phase menu, then press **P** to play or pause. Playback starts at ¼×. Use **[** and **]** to step through SwiftUI frames or drag the timeline to a specific millisecond. Seeking pauses playback.
+
+Pause during a reversal and adjust `thumb.stretch` or `slider.growth`. Press **B** to compare the same instant with the defaults. The [edited example](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/motion/edited.png) exaggerates both settings to make the change easy to see.
+
+| Row | What it shows |
+| --- | --- |
+| SwiftUI | The last frame presented by the native Mac slider at the selected time. |
+| Glassloom · Metal | A separate Mac recording aligned by pointer command. Each recording has its own frame times, so stepping can leave this row unchanged. |
+| Glassloom · Live profile | The production thumb drawn with your profile and the recorded SwiftUI input sequence. Its box gives the drawing dimensions and its center follows the simulated pointer. |
+
+**Metal − SwiftUI** compares the visible widths and centers at a horizontal cut 4 pt above the track center. Positive differences mean wider or farther right. The live drawing skips OS input delivery and presentation delays. A gap between the simulated pointer and a recorded frame cannot measure input latency.
+
+To measure all three rows, save the paused client area as a PNG at 2× without resizing or color conversion. The [verifier](https://github.com/cloakyard/glassloom/blob/dev/scripts/verify-calibration-motion.py) checks both recordings pixel for pixel against the original frames. It needs Pillow and NumPy. Use `--appearance dark` for a dark window.
+
+```sh
+python3 scripts/verify-calibration-motion.py --capture target/paused.png --appearance light
+python3 scripts/verify-calibration-motion.py --check-recorded
+```
+
+For a custom replay, call `press_at(x, time)`, `move_at(x, time)` and `release_at(time)` on a `GlassSliderThumb` in chronological order. Use one `Instant` origin for the sequence. Call `sample_at(time, reduce_motion)` on the state after the last input at or before that time. The resulting `GlassSliderThumbFrame` can be measured with `size(&profile)` and drawn repeatedly with `paint(center, color, surface, window, &profile)` without advancing the animation. Restore an earlier state or replay the inputs when seeking backward.
+
+#### Replay switch motion
+
+Press **W** or choose **Switch** in the [workbench](#try-the-calibration-workbench). Choose **Turn · 150 ms** in the phase menu, then step forward with **]** to watch the glass reverse direction. The other turns start after nominal holds of 90 and 230 ms. **P** plays or pauses. You can also scrub through the early releases in both directions.
+
+- Press **T** to compare **Standard** with **Reduced** at the same time after the last input. Each recording has its own timestamps. If a hold is shorter, playback stops just before the next command. The desktop preference stays unchanged.
+- Try `switch.growth` and `thumb.stretch` with **Standard** selected. **B** compares your profile with the defaults. The live switch uses the same spring and painter as `GlassSwitch`. Its **Value** stays on the committed side while the thumb previews a drag.
+- **Rim** measures the span between the dark edges of the lifted glass. **White** measures the solid thumb across its middle. The workbench reports differences only when both recordings show the same feature. The live box describes geometry. The [paused captures](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/README.md#switch-motion-playback) show how that differs from the visible pixels.
+
+For a color comparison, pause late in **Lift** before the first drag. Keep the standard 52 × 32 pt lifted geometry and vary the finish. Save the 2× client area without resizing. The `--held` check measures the upper and lower arcs, flanks and interior against SwiftUI. Omit it for moving frames.
+
+```sh
+python3 scripts/verify-calibration-motion.py --capture target/held.png --study switch --held
+python3 scripts/verify-calibration-motion.py --capture target/turn.png --study reduced-switch --appearance dark
+```
+
+For custom timelines, start with `GlassSwitchThumb::new(checked, time)`. Pass the committed value to `press_at`, the preview side to `drag_at` and the resulting value to `release_at`. Each takes a Boolean, an `Instant` and a `GlassSwitchMotion`. Use `Glass` for the lifted lens, `Slide` for macOS reduced travel with a white thumb and `Instant` for an immediate jump. Save a copy after each input. Calling `sample_at(time)` on a saved state returns a `GlassSwitchFrame` with `size(&profile)`, `offset()` and `paint(center, window, &profile)`. The center argument is the track center. Use `GlassSwitch` for interactive input, focus and accessibility.
+
+#### Measure group refraction
+
+Press **G** or choose **Stripes** in the [workbench](#try-the-calibration-workbench). The live specimen uses a `GlassToolbarGroup` with two 44 pt circular buttons, an 8 pt gap and 32 pt joining spacing. The [Mac recordings](https://github.com/cloakyard/glassloom/tree/dev/evidence/interaction/refraction/scroll-repeat) move the stripes 64 pt forward and back. Playback matches the stripe position visible above the glass in each window. **P** pauses or resumes, **[** and **]** step by SwiftUI frame, and the phase menu jumps to each 32 pt period. Use this view to compare the bend as a stripe crosses an edge. Each run has its own presentation clock.
+
+Adjust **Group refraction scale** or set `GlassParameter::GroupRefractionScale` in your profile. A surface with two or more members multiplies `surface.refraction` by `refraction.scale` and `group.refraction.scale`. The group multiplier accepts 0 to 2 and defaults to 1, including in older profiles. Set it to zero to check the group without refraction. Single surfaces, standalone buttons, menus and lifted thumbs keep their previous values.
+
+Tune a shared toolbar separately with **Group highlight scale** and **Group rim width scale**. The first multiplies `highlight.scale` and controls the directional crest, including color reflected from beyond the rim. The second multiplies `rim.width.scale` and controls how far that reflection extends inward. The combined values stay within 0–2 and 0.25–2 respectively. Both multipliers default to 1, including when reading older profiles. The edits affect active groups. Standalone buttons and other controls keep their shared finish.
+
+To tune [color through overlapping groups](research.md#color-through-overlapping-toolbars), choose **Layers** and adjust the three group multipliers below. They affect active groups and default to 1. The product with the shared setting stays within 0 to 2. Loading an older profile keeps its shared values.
+
+| Workbench control | Profile key | Rust parameter | Effect |
+| --- | --- | --- | --- |
+| Group frost scale | `group.frost.scale` | `GroupFrostScale` | Scales the blur radius from the material curve and `frost.scale`. |
+| Group saturation scale | `group.saturation.scale` | `GroupSaturationScale` | Scales `saturation`. At zero the face loses its color. |
+| Group halo scale | `group.halo.scale` | `GroupHaloScale` | Scales `halo.scale` independently of the narrow highlight. |
+
+For example, these settings soften the highlight and broaden the rim in dark windows. Load them in the workbench or use `GlassParameter::GroupHighlightScale` and `GlassParameter::GroupRimWidthScale` on `profiles.dark`.
+
+```text
+glassloom-calibration-v2
+dark.group.highlight.scale=0.75
+dark.group.rim.width.scale=1.25
+```
+
+Setting the group highlight to zero leaves the broad glow and the refracted face. Switching refraction off removes the outward color sample. The directional crest still responds to the highlight control. Increase Contrast keeps the system finish.
+
+For finer control, keep the group scale at 1 and try the [edge profile](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/group-edge/tuned.calibration). Pass a copy of the file as the workbench path and press **L**. **B** compares with the original rendering at the same position. The four group settings below range from 0 to 1 and default to 0. Older profiles inherit those defaults.
+
+| Parameter | Profile key | Effect at 1 |
+| --- | --- | --- |
+| `GroupEdgeFalloff` | `group.edge.falloff` | Changes how displacement decays near the edge. Mixed circles share part of the largest radius at the outermost edge. |
+| `GroupEdgeFilter` | `group.edge.filter` | Softens fine detail where the ray changes fastest. The filter fades out 2 pt inside the glass. |
+| `GroupEdgeDiffusion` | `group.edge.diffusion` | Softens the refracted detail and spreads the outward reflection up to 2 pt inside the rim. |
+| `GroupShadow` | `group.shadow` | Casts a soft shadow below the group. It fades to zero within 10 pt of the contour, even on a vertical toolbar. |
+
+The inspector adjusts each setting in steps of 1/255. The effects peak at Regular and fade toward Clear and Frosted. Inactive windows, opaque surfaces and increased contrast suppress them. Falloff, filtering and diffusion require refraction. The [edge measurements](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/README.md#group-edge-control) cover pairs and mixed trios.
+
+To compare moving highlights, load the [diffusion profile](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/diffusion/diffusion.calibration) with **L** and press **A** for Layers. Use **B** to compare the upper arcs with the original. In your app, `profile.set(GlassParameter::GroupEdgeDiffusion, 1.)?` applies to grouped glass using that profile. To limit it to dark mode, use `dark.group.edge.diffusion=1` in a paired profile. [Motion and overlap measurements](research.md#diffusion-at-the-group-edge) explain why it stays off by default.
+
+To isolate the shadow, load the [shadow profile](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/shadow/shadow.calibration) and press **A** for Layers. Compare the area below the right pair with **B**. In your app, use `profile.set(GlassParameter::GroupShadow, 1.)?`. The shadow works with `.refraction(false)` and respects the parent clip. Allow 10 pt of clearance around the group to see the entire effect. The [photo comparison](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/README.md#group-shadow) also shows how a later group picks up this shadow.
+
+If you construct a patched `gpui::GlassLens` directly, use `group_edge: Default::default()` for the original behavior. For custom values, use `gpui::GlassGroupEdge::new(falloff, filtering).with_diffusion(spread).with_shadow(amount)`. The two-argument constructor keeps both diffusion and shadow off. Direct `GlassGroupEdge` literals need `diffusion: 0` and `shadow: 0` to retain their previous appearance.
+
+Press **T** for **Sweep**. Read left to right across the rows. Each sample moves the background by 2 pt. The last sample returns to the starting stripe pattern. Use **B** to compare defaults and **S** to save your edits. For measurement, keep the window active at 2× with standard contrast and transparency. Move the pointer off the glass and save the full client area as a PNG at its original resolution, without color conversion.
+
+```sh
+python3 scripts/verify-calibration-stripes.py --capture target/sweep.png --appearance light
+python3 scripts/verify-calibration-stripes.py --check-recorded
+```
+
+Use `--appearance dark` for the dark reference. The [measurements](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/README.md#group-refraction) report the left and right edges separately, starting 0.25 pt inside each edge and moving inward in 0.5 pt steps. A positive value means an inward shift. Check the mean and maximum displacement errors alongside the face and rim color errors. The change scores compare neighboring positions. They do not measure frame timing.
+
+To check a result at a fixed screen position, start **Playback** at step 0 and save `00.png`. Press **]** twice between captures through step 32, saving `02.png`, `04.png` and so on in the same directory. Keep the window size and profile unchanged. The verifier checks both recorded lanes pixel for pixel and scores the live one.
+
+```sh
+python3 scripts/verify-calibration-stripes.py --playback target/positions --appearance light
+```
+
+For detailed edge measurements, advance **one** step per capture and keep every image from `00.png` through `32.png`. With a 2 pt step, changing the starting position can reverse the sign of the apparent error. The full run reports the first 2 pt of each edge across all 32 positions and the even and odd subsets separately.
+
+```sh
+python3 scripts/verify-calibration-stripes.py --playback target/positions --every-point --appearance light
+```
+
+#### Compare overlapping toolbars
+
+Choose **Layers** in the [workbench](#try-the-calibration-workbench) or press **A**. The first row shows two independent `GlassToolbarGroup` controls. The second row draws both groups in each order. Watch the inner rim and the plus and minus signs beneath it. The small green square is painted last and should stay sharp. Use **B** to compare the original glass with your profile while paused.
+
+- **D** cycles through Coffee, Cat, Rocket and Text. **P** plays or pauses the 64 pt scroll and return. **[** and **]** move one step. **N** advances to the next 16-step stop and wraps from 128 to 0. The slider seeks in either direction.
+- **T** switches between a fixed 8 pt gap and a sweep. At steps 0, 16, 32, 48 and 64 the gap is 8, −8, 8, 32 and 8 pt. The return retraces the same geometry. A negative gap overlaps buttons within a pair. The two independent groups keep their own centers and paint order.
+- Click **−** or **+** on any toolbar to adjust the gap for all four views in 1 pt steps, from −12 through 32 pt. This holds the selected gap while the background scrolls. **T** resumes the sweep.
+
+With the bundled recordings, the SwiftUI row appears only for matching photographs at an 8 pt gap and a shift of 0, 32 or 64 pt. The [workbench capture](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/layers/workbench.png) shows both orders. The source Mac captures are converted to sRGB for display and measurement. To add reference images for text and other gaps, [capture a native layer sweep](#capture-a-native-layer-sweep). The [layer measurements](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/README.md#overlapping-toolbars) separate single groups, intersections and the effect of swapping the order.
+
+For a 2× desktop, keep the window active with standard contrast and transparency. Move the pointer away from the controls. Capture unscaled client PNGs as described in the measurements. Use a separate output folder for each new run.
+
+```sh
+python3 scripts/verify-calibration-layers.py --capture target/layer-frames --output target/layer-results
+python3 scripts/verify-calibration-layers.py --check-recorded
+```
+
+#### Capture a native layer sweep
+
+On a 2× Mac with macOS 26 or later, allow screen recording and keep the test windows active. Use standard contrast, transparency and motion. From a prepared checkout, choose the default, [paired](#tune-glass-by-appearance) or shadow-only Metal profile. SwiftUI uses standard Regular glass in every run.
+
+```sh
+./scripts/compare-groups --layer-sweep
+./scripts/compare-groups --calibration evidence/linux/calibration/filter/paired.calibration --layer-sweep
+./scripts/compare-groups --calibration evidence/linux/calibration/shadow/shadow.calibration --layer-sweep
+```
+
+Each run visits nine stops on Coffee, Cat, Rocket and Text in both appearances. It captures the bare background, each toolbar alone and both paint orders. The text is the same raster image in both renderers. The verifier checks focus, display profile, artwork, symbol positions and the foreground mark, then writes `layer-sweep.json` and two sRGB atlases in the printed run directory. The measurements cover settled positions. For the return, the verifier keeps the actual frames and reports how far they differ from the corresponding forward frames.
+
+Set `RUN` to the printed directory. To compare the archived Linux profiles with the same SwiftUI images and inspect the sweep in the workbench, run these commands from the checkout root.
+
+```sh
+python3 scripts/verify-calibration-sweep.py --check-recorded --native "$RUN"
+GLASSLOOM_LAYER_REFERENCE="$RUN" cargo run --locked -p glassloom --example calibration
+```
+
+The first command writes `layer-sweep-linux.json` alongside the Mac captures. It compares the original, fully filtered, paired and shadow-only profiles. The shadow score measures each renderer’s change from its own bare backdrop, 1 to 10 pt outside the lower arcs. In the workbench press **A** for Layers, **T** for the gap sweep and **N** for each stop. **D** changes the backdrop. The reference row appears only at the captured step and gap. Without `GLASSLOOM_LAYER_REFERENCE` the workbench uses the bundled photo references. See the [Linux measurements and capture instructions](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/README.md#paired-layer-sweep).
+
 ### Replay the preference comparison
 
 Run `./scripts/compare-preferences --paired` on a 2× Mac with the same OS build as the recorded reference, standard contrast, Reduce Transparency off and Reduce Motion off. It captures the app’s opaque setting across 21 strengths on two backgrounds in each appearance. The desktop settings stay unchanged. Keep the window in front. Regrade the saved comparison with `python3 scripts/verify-paired-opaque.py evidence/macos/preferences/paired --check-recorded`.
@@ -1998,7 +3574,8 @@ Use this matrix to choose a preview backend. The archived checks cover the confi
 | --- | --- | --- | --- |
 | macOS Metal | Live glass, Clear, Regular and composed Frosted. SwiftUI comparisons on an M2 Max at 2×. | Pointer, keyboard and selected accessibility actions, including AXSlider. Screen reader announcements remain open. | [32 runs at 1080p and 4K](research.md#metal-frame-times). No idle submissions. All runs exceeded the p95 latency budget. |
 | Linux wgpu | Cargo selects the Linux renderer. X11 and Wayland on Mesa llvmpipe at 1× and 2× in light and dark. | Keyboard, AT-SPI actions and slider interruption checked. Physical input devices and screen readers still need testing. | Software Vulkan only. Hardware timing and fractional scaling remain open. |
-| Windows | Opaque by default. Opt-in D3D11 glass passed six WARP readbacks against SwiftUI. | The 96 DPI light Settings replay matched 13 SwiftUI states. Windows accessibility and physical GPU testing remain open. | Unmeasured. |
+| Windows | Opaque by default. Opt-in D3D11 glass passed [18 WARP readbacks](https://github.com/cloakyard/glassloom/actions/runs/49068128200) against SwiftUI, including high contrast and inactive windows. | The 96 DPI light Settings replay matched 13 SwiftUI states. Windows accessibility and physical GPU testing remain open. | Unmeasured. |
+| Web prototype | [Glass in motion](../site/src/pages/showcase/layers.astro), [Place Library](../site/src/pages/showcase/library.astro) and [Settings](../site/src/pages/showcase/web.astro) with an app-provided backdrop, WebGPU, a WebGL 2 fallback and an opaque mode. The 0.1.0 Cargo package targets desktops. | Keyboard, pointer and [emulated touch](../evidence/web/library.json) in Chromium, Firefox and WebKit. [Orca and zoom](../evidence/web/access.json) cover the Library on X11. [Pinyin](../evidence/web/ime.json) covers Chromium and Firefox. Physical touch remains open. | Chromium software comparisons cover [WebGPU capsules](../evidence/web/glass/results.json), [WebGL 2 capsules](../evidence/web/webgl/results.json) and [scrolling, overlap and scaling](../evidence/web/motion/results.json). Hardware timings remain open. |
 
 To check the archived results on a clean checkout, use Python 3 with Pillow and NumPy. Run these commands from the repository root.
 
@@ -2011,6 +3588,37 @@ PYTHON=target/glass-python/bin/python ./scripts/check-preview
 The check compares the Mac material and refraction captures with SwiftUI, reads the recorded Mac accessibility actions, verifies the Linux slider values against its pixels and recomputes the Metal frame report. A successful exit means the evidence is reproducible. The final lines show how many runs met the latency target. No desktop settings change during this check.
 
 For a fresh comparison, use the [SwiftUI setup](#compare-a-change-against-swiftui) and run `./scripts/compare-native`, `./scripts/compare-pointer` and `./scripts/check-slider-access` on a Mac with the necessary capture and accessibility access. For Linux, run `./scripts/compare-linux` and `./scripts/compare-linux --slider` in Docker, then repeat each with `GLASS_APPEARANCE=dark`. See [the Linux setup](#use-the-linux-wgpu-port) for the separate dependency and platform requirements.
+
+### Replay the Metal shader
+
+The development renderer shares backdrop copies between independent controls. The [Metal backdrop study](research.md#sharing-metal-backdrops) compares it with a separate crop for each lens and with full-window copies. To repeat it in a development checkout, use a Mac with Metal, Xcode and Rust, plus a Python environment with NumPy and Pillow. No display recording permission is needed.
+
+```sh
+./scripts/replay-metal target/metal-motion
+```
+
+The command builds the GPUI probe, checks the generated bindings and renders [moving button and toolbar backdrops](research.md#replaying-the-metal-shader-on-moving-backdrops) at 2×. Inspect `results.json` for button scores, `toolbar.json` for the face, rim, reflection and shadow, and `regions.json` for the earlier per-lens copies. The `batches.json` report records the new copy sizes, pass counts, paired GPU samples and pixel differences from both ordered references. These GPU samples exclude presentation. Keep using the frame study below for latency and dropped updates.
+
+To check the live renderer, leave the test window in front and Increase Contrast off. The probe respects the current Reduce Transparency setting for the component tests. Run these commands from the same checkout after the replay.
+
+```sh
+python3 scripts/metal-window.py target/metal-motion --capture "${CARGO_TARGET_DIR:-target}/debug/glassloom-probe"
+python3 scripts/metal-window.py target/metal-motion
+```
+
+The probe opens four 960 × 540 pt windows in turn. The first three show the same moving photo and 24 labeled controls with opaque backgrounds, independent glass or a shared group per row. With Reduce Transparency on, all three should record zero glass copies. The fourth window submits explicit GPUI lenses to exercise the renderer even on a virtual Mac that always requests a solid background. This fixture leaves the system setting and component policy unchanged.
+
+Each drawable records lens count, copies and source pixels. The check compares the GPUI lenses to the offscreen plan at the same backing scale and rejects submissions in the last second at rest. Use the [release build on a physical Mac](#measure-frame-times) for presentation timing.
+
+Compare `shadow.json` with `toolbar.json` to see the effect of setting `GlassParameter::GroupShadow` to 1. The lossless `*-shadow.webp` files store the decrease in each RGB channel. Subtract them from the corresponding toolbar strips to recover the shaded frames.
+
+Inspect `layers.json` for the two isolated pairs and both paint orders, with and without the shadow. The host draws the first pair’s symbols before the next pair samples the scene. The `stripes.json` report measures displacement, rim color and motion in four layouts along both axes.
+
+On any supported host, run `python3 scripts/verify-button-reflection.py` to regrade the earlier Metal and Windows captures and verify the Linux motion recordings. Run `python3 scripts/verify-toolbar-reflection.py` to reconstruct and regrade the [group reflection comparison](research.md#reflections-on-grouped-controls), including every crop in the viewer. The archive keeps the previous Metal samples and lossless per-channel XOR differences for the revised shader.
+
+The [overlapping toolbar replay](research.md#both-paint-orders-in-motion) draws the glass, symbols and foreground mark in one GPU submission per view. Read `travel.json` to inspect the change at the crossing as the gap varies. The top half of each `*-travel.webp` contains the 33 positions in both orders. The lower half stores the differences needed to recover the shadow pass with a bitwise XOR.
+
+Run `python3 scripts/verify-layer-color.py` to regrade the Metal captures against SwiftUI and check the moving crossings. The [portable shader commands](#measure-moving-button-exposure) also check the same crossings against Metal. Use `--hlsl` to include the generated Windows shader.
 
 ## Measure frame times
 
@@ -2093,7 +3701,7 @@ PYTHON=target/glass-python/bin/python ./scripts/compare-native --contrast increa
 target/glass-python/bin/python scripts/verify-contrast.py INCREASED_RUN increased --require-calibrated --standard-run STANDARD_RUN
 ```
 
-Use the same Mac, scale, and OS build for both runs, with Reduce Transparency off and Reduce Motion matched. The Metal preview reads Increase Contrast automatically at startup and when the setting changes. Existing `GlassSurface` calls pick up the material response at the app’s selected strength. The explicit `opaque(true)` setting continues to bypass the glass pass. The Linux window port currently supplies standard contrast.
+Use the same Mac, scale, and OS build for both runs, with Reduce Transparency off and Reduce Motion matched. The Metal preview reads Increase Contrast automatically at startup and when the setting changes. Existing `GlassSurface` calls pick up the material response at the app’s selected strength. The explicit `opaque(true)` setting continues to bypass the glass pass. The development [Linux port](#linux-desktop-preferences) follows the desktop contrast preference through the portal.
 
 The verifier checks the macOS preference, the SwiftUI environment, the interior and rim, and the foreground text at all 21 strengths. Open `verified/light-contrast.png` and `verified/dark-contrast.png` after the paired run. To reproduce the key-to-inactive window comparison while Increase Contrast is enabled, run the following command.
 

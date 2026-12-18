@@ -1,0 +1,6 @@
+glassloom-calibration-v1
+menu.opaque.tint=0
+menu.opaque.rim=0
+menu.opaque.closed=0.25
+menu.opaque.open=0.5
+menu.panel.radius=7

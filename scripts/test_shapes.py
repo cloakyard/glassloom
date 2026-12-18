@@ -28,6 +28,23 @@ class ShapeTest(unittest.TestCase):
         with self.assertRaises(AssertionError):
             study["compare"](reference, trial, 2, "wide")
 
+    def test_windows_path_coverage_improves_the_ellipse_in_both_appearances(self):
+        root = study["REFERENCE"]
+        for theme in ("light", "dark"):
+            def border(folder, scale=1):
+                return study["tiles"](study["read"](folder / "border.png", scale), theme, "border")
+
+            native = border(root / theme / "swiftui", 2)
+            previous = border(root / "windows/before-path-coverage" / theme)
+            current = border(root / "windows" / theme)
+            before = study["compare"](native, previous, 1, "border", differences={})
+            # Light now meets the unmodified 1× target. Only the dark ellipse
+            # may fall short, and it must still improve on four samples.
+            gaps = {}
+            after = study["compare"](native, current, 1, "border", differences=gaps)
+            self.assertGreater(after["ellipse"]["overlap"], before["ellipse"]["overlap"], theme)
+            self.assertLessEqual(gaps.keys(), {"border/ellipse"} if theme == "dark" else set())
+
     def test_a_filled_shape_is_not_a_border(self):
         with self.assertRaises(AssertionError):
             study["tiles"](study["read"](ROOT/"wide.png", 2), "light", "border")

@@ -1,0 +1,75 @@
+---
+// The SwiftUI form recording uses solid markers in place of text to
+// separate column alignment from font metrics.
+---
+<details>
+  <summary>Compare form spacing with SwiftUI</summary>
+  <p>The two inset tiles share a group. In the form below them, all three rows share the same label column.</p>
+  <label>Layout
+    <select id="arrangement">
+      <option value="wide">Wide</option>
+      <option value="compact">Compact</option>
+      <option value="mirrored">Right to left</option>
+    </select>
+  </label>
+  <div class="frame" role="region" aria-label="Form alignment" tabindex="0">
+    <div id="markers">
+      <div class="boxes">
+        <button class="gl-box-title red" aria-label="outer" style="width:72px;height:14px"></button>
+        <div class="gl-box-body">
+          <button class="gl-box-title green" aria-label="inner" style="width:48px;height:12px"></button>
+          <div class="gl-box-body">
+            <button class="blue" aria-label="nested" style="width:56px;height:18px"></button>
+          </div>
+        </div>
+      </div>
+      <div class="gl-row grouped">
+        <div class="gl-group">
+          <button class="red" aria-label="group-a" style="width:34px;height:12px"></button>
+          <button class="green" aria-label="group-b" style="width:46px;height:18px"></button>
+        </div>
+        <button class="blue" aria-label="sibling" style="width:28px;height:14px"></button>
+      </div>
+      <div class="gl-form">
+        <div class="gl-group">
+          <div class="gl-field">
+            <button class="red" aria-label="first-label" style="width:44px;height:12px"></button>
+            <button class="blue" aria-label="first" style="width:72px;height:24px"></button>
+          </div>
+          <div class="gl-field">
+            <button class="green longest" aria-label="second-label"></button>
+            <button class="blue" aria-label="second" style="width:40px;height:16px"></button>
+          </div>
+        </div>
+        <div class="gl-field">
+          <button class="red" aria-label="third-label" style="width:64px;height:14px"></button>
+          <button class="blue" aria-label="third" style="width:52px;height:20px"></button>
+        </div>
+      </div>
+      <div class="gl-row single">
+        <button class="red" aria-label="label" style="width:80px;height:14px"></button>
+        <button class="green" aria-label="value" style="width:60px;height:22px"></button>
+      </div>
+    </div>
+  </div>
+  <output id="marker-hit">Press a tile to see its role.</output>
+</details>
+<style>
+  details { margin: 24px 0; }
+  summary { font-weight: 550; cursor: pointer; }
+  .frame { max-width: 100%; margin: 16px 0; overflow: auto; }
+  #markers { position: relative; width: 520px; height: 352px; background: light-dark(#f0f0f0, #292929); }
+  #markers > div { position: absolute; left: 24px; width: 472px; }
+  #markers[data-compact] > div { width: 256px; }
+  .boxes { top: 16px; }
+  .gl-row { justify-content: center; }
+  .gl-row.grouped { top: 102px; gap: 6px; --gl-group-inset: 4px; }
+  .gl-form { top: 142px; }
+  .longest { width: 96px; height: 20px; }
+  [data-compact] .longest { width: 68px; }
+  .single { top: 300px; }
+  button { display: block; appearance: none; border: none; border-radius: 0; padding: 0; cursor: pointer; }
+  .red { background: #ff4040; }
+  .green { background: #1fcc80; }
+  .blue { background: #2673ff; }
+</style>

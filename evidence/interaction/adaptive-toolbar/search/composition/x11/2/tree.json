@@ -1,0 +1,275 @@
+[
+  {
+    "step": "seed",
+    "window": [
+      0,
+      72,
+      1280,
+      480
+    ],
+    "candidate": null,
+    "text": "la",
+    "caret": 2,
+    "selections": [],
+    "focused": true,
+    "options": [
+      "Lake",
+      "Lagoon",
+      "Larch"
+    ]
+  },
+  {
+    "step": "mark",
+    "window": [
+      0,
+      72,
+      1280,
+      480
+    ],
+    "candidate": [
+      115,
+      153,
+      364,
+      34
+    ],
+    "text": "lazhong guo",
+    "caret": 11,
+    "selections": [],
+    "focused": true,
+    "options": []
+  },
+  {
+    "step": "compact",
+    "window": [
+      0,
+      72,
+      480,
+      480
+    ],
+    "candidate": [
+      115,
+      153,
+      364,
+      34
+    ],
+    "text": "lazhong guo",
+    "caret": 11,
+    "selections": [],
+    "focused": true,
+    "options": []
+  },
+  {
+    "step": "narrow",
+    "window": [
+      0,
+      72,
+      360,
+      480
+    ],
+    "candidate": [
+      94,
+      153,
+      364,
+      34
+    ],
+    "text": "lazhong guo",
+    "caret": 11,
+    "selections": [],
+    "focused": true,
+    "options": []
+  },
+  {
+    "step": "restore",
+    "window": [
+      0,
+      72,
+      1280,
+      480
+    ],
+    "candidate": [
+      115,
+      153,
+      364,
+      34
+    ],
+    "text": "lazhong guo",
+    "caret": 11,
+    "selections": [],
+    "focused": true,
+    "options": []
+  },
+  {
+    "step": "commit",
+    "window": [
+      0,
+      72,
+      1280,
+      480
+    ],
+    "candidate": null,
+    "text": "la中国",
+    "caret": 4,
+    "selections": [],
+    "focused": true,
+    "options": []
+  },
+  {
+    "step": "cancel",
+    "window": [
+      0,
+      72,
+      1280,
+      480
+    ],
+    "candidate": [
+      167,
+      153,
+      322,
+      34
+    ],
+    "text": "la中国shui",
+    "caret": 8,
+    "selections": [],
+    "focused": true,
+    "options": []
+  },
+  {
+    "step": "discard",
+    "window": [
+      0,
+      72,
+      1280,
+      480
+    ],
+    "candidate": null,
+    "text": "la中国",
+    "caret": 4,
+    "selections": [],
+    "focused": true,
+    "options": []
+  },
+  {
+    "step": "undo",
+    "window": [
+      0,
+      72,
+      1280,
+      480
+    ],
+    "candidate": null,
+    "text": "la",
+    "caret": 2,
+    "selections": [],
+    "focused": true,
+    "options": [
+      "Lake",
+      "Lagoon",
+      "Larch"
+    ]
+  },
+  {
+    "step": "redo",
+    "window": [
+      0,
+      72,
+      1280,
+      480
+    ],
+    "candidate": null,
+    "text": "la中国",
+    "caret": 4,
+    "selections": [],
+    "focused": true,
+    "options": []
+  },
+  {
+    "step": "select",
+    "window": [
+      0,
+      72,
+      1280,
+      480
+    ],
+    "candidate": null,
+    "text": "la中国",
+    "caret": 4,
+    "selections": [
+      [
+        0,
+        4
+      ]
+    ],
+    "focused": true,
+    "options": []
+  },
+  {
+    "step": "overwrite",
+    "window": [
+      0,
+      72,
+      1280,
+      480
+    ],
+    "candidate": [
+      94,
+      153,
+      364,
+      34
+    ],
+    "text": "zhong guo",
+    "caret": 9,
+    "selections": [],
+    "focused": true,
+    "options": []
+  },
+  {
+    "step": "replace",
+    "window": [
+      0,
+      72,
+      1280,
+      480
+    ],
+    "candidate": null,
+    "text": "中国",
+    "caret": 2,
+    "selections": [],
+    "focused": true,
+    "options": []
+  },
+  {
+    "step": "undo-replace",
+    "window": [
+      0,
+      72,
+      1280,
+      480
+    ],
+    "candidate": null,
+    "text": "la中国",
+    "caret": 4,
+    "selections": [
+      [
+        0,
+        4
+      ]
+    ],
+    "focused": true,
+    "options": []
+  },
+  {
+    "step": "redo-replace",
+    "window": [
+      0,
+      72,
+      1280,
+      480
+    ],
+    "candidate": null,
+    "text": "中国",
+    "caret": 2,
+    "selections": [],
+    "focused": true,
+    "options": []
+  }
+]

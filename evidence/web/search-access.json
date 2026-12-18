@@ -1,0 +1,360 @@
+{
+  "reader": "Orca version 48.1, AT-SPI2 version: 2.56.2",
+  "environment": "Isolated Xvfb and AT-SPI per browser, opaque surfaces, generated speech text",
+  "browsers": {
+    "chromium": {
+      "version": "159.0.8154.6",
+      "steps": {
+        "sticky": {
+          "target": "Focus mode is sticky",
+          "utterances": [
+            "Focus mode is sticky."
+          ]
+        },
+        "filtered": {
+          "target": "3 places",
+          "utterances": [
+            "3 places · All Arrows browse suggestions."
+          ]
+        },
+        "first": {
+          "target": "Lake",
+          "utterances": [
+            "Lake."
+          ]
+        },
+        "next": {
+          "target": "Lagoon",
+          "utterances": [
+            "Lagoon."
+          ]
+        },
+        "water-clear": {
+          "target": "Clear search",
+          "utterances": [
+            "Clear search button."
+          ]
+        },
+        "water-group": {
+          "target": "All",
+          "utterances": [
+            "All selected radio button."
+          ]
+        },
+        "water": {
+          "target": "Water",
+          "utterances": [
+            "Water selected radio button."
+          ]
+        },
+        "water-field": {
+          "target": "Find places",
+          "utterances": [
+            "Find places editable combo box Find places."
+          ]
+        },
+        "last": {
+          "target": "Lagoon",
+          "utterances": [
+            "Lagoon."
+          ]
+        },
+        "miss": {
+          "target": "No results",
+          "utterances": [
+            "No results · Water Arrows browse suggestions."
+          ]
+        },
+        "delete": {
+          "target": "2 places",
+          "utterances": [
+            "2 places · Water Arrows browse suggestions."
+          ]
+        },
+        "all-clear": {
+          "target": "Clear search",
+          "utterances": [
+            "Clear search button."
+          ]
+        },
+        "all-group": {
+          "target": "Water",
+          "utterances": [
+            "Water selected radio button."
+          ]
+        },
+        "all": {
+          "target": "All",
+          "utterances": [
+            "All selected radio button."
+          ]
+        },
+        "all-field": {
+          "target": "Find places",
+          "utterances": [
+            "Find places editable combo box Find places."
+          ]
+        },
+        "bottom": {
+          "target": "Larch",
+          "utterances": [
+            "Larch."
+          ]
+        },
+        "accept": {
+          "target": "Larch",
+          "utterances": [
+            "Larch · 1 place · All Arrows browse suggestions."
+          ]
+        },
+        "clear": {
+          "target": "Clear search",
+          "utterances": [
+            "Clear search button."
+          ]
+        },
+        "restore": {
+          "target": "4 places",
+          "utterances": [
+            "4 places · All Arrows browse suggestions.",
+            "4 places · All"
+          ]
+        }
+      }
+    },
+    "firefox": {
+      "version": "162.0",
+      "steps": {
+        "sticky": {
+          "target": "Focus mode is sticky",
+          "utterances": [
+            "Focus mode is sticky."
+          ]
+        },
+        "filtered": {
+          "target": "3 places",
+          "utterances": [
+            "3 places · All Arrows browse suggestions."
+          ]
+        },
+        "first": {
+          "target": "Lake",
+          "utterances": [
+            "Lake."
+          ]
+        },
+        "next": {
+          "target": "Lagoon",
+          "utterances": [
+            "Lagoon."
+          ]
+        },
+        "water-clear": {
+          "target": "Clear search",
+          "utterances": [
+            "Clear search button."
+          ]
+        },
+        "water-group": {
+          "target": "All",
+          "utterances": [
+            "All selected radio button."
+          ]
+        },
+        "water": {
+          "target": "Water",
+          "utterances": [
+            "Water selected radio button."
+          ]
+        },
+        "water-field": {
+          "target": "Find places",
+          "utterances": [
+            "Find places editable combo box Find places."
+          ]
+        },
+        "last": {
+          "target": "Lagoon",
+          "utterances": [
+            "Lagoon."
+          ]
+        },
+        "miss": {
+          "target": "No results",
+          "utterances": [
+            "No results · Water Arrows browse suggestions."
+          ]
+        },
+        "delete": {
+          "target": "2 places",
+          "utterances": [
+            "2 places · Water Arrows browse suggestions."
+          ]
+        },
+        "all-clear": {
+          "target": "Clear search",
+          "utterances": [
+            "Clear search button."
+          ]
+        },
+        "all-group": {
+          "target": "Water",
+          "utterances": [
+            "Water selected radio button."
+          ]
+        },
+        "all": {
+          "target": "All",
+          "utterances": [
+            "All selected radio button."
+          ]
+        },
+        "all-field": {
+          "target": "Find places",
+          "utterances": [
+            "Find places editable combo box Find places."
+          ]
+        },
+        "bottom": {
+          "target": "Larch",
+          "utterances": [
+            "Larch."
+          ]
+        },
+        "accept": {
+          "target": "Larch",
+          "utterances": [
+            "Larch · 1 place · All Arrows browse suggestions."
+          ]
+        },
+        "clear": {
+          "target": "Clear search",
+          "utterances": [
+            "Clear search button."
+          ]
+        },
+        "restore": {
+          "target": "4 places",
+          "utterances": [
+            "4 places · All Arrows browse suggestions.",
+            "4 places · All"
+          ]
+        }
+      }
+    },
+    "webkit": {
+      "version": "27.2",
+      "steps": {
+        "sticky": {
+          "target": "Focus mode is sticky",
+          "utterances": [
+            "Focus mode is sticky."
+          ]
+        },
+        "filtered": {
+          "target": "expanded",
+          "utterances": [
+            "expanded"
+          ]
+        },
+        "first": {
+          "target": "Lake",
+          "utterances": [
+            "Lake."
+          ]
+        },
+        "next": {
+          "target": "Lagoon",
+          "utterances": [
+            "Lagoon."
+          ]
+        },
+        "water-clear": {
+          "target": "Clear search",
+          "utterances": [
+            "Clear search button."
+          ]
+        },
+        "water-field": {
+          "target": "2 places · Water",
+          "utterances": [
+            "2 places · Water Arrows browse suggestions."
+          ]
+        },
+        "last": {
+          "target": "Lagoon",
+          "utterances": [
+            "Lagoon."
+          ]
+        },
+        "miss": {
+          "target": "No results",
+          "utterances": [
+            "No results · Water Arrows browse suggestions."
+          ]
+        },
+        "delete": {
+          "target": "expanded",
+          "utterances": [
+            "expanded"
+          ]
+        },
+        "all-clear": {
+          "target": "Clear search",
+          "utterances": [
+            "Clear search button."
+          ]
+        },
+        "all-field": {
+          "target": "3 places · All",
+          "utterances": [
+            "3 places · All Arrows browse suggestions."
+          ]
+        },
+        "bottom": {
+          "target": "Larch",
+          "utterances": [
+            "Larch."
+          ]
+        },
+        "accept": {
+          "target": "collapsed",
+          "utterances": [
+            "Find places editable combo box collapsed"
+          ]
+        },
+        "clear": {
+          "target": "Clear search",
+          "utterances": [
+            "Clear search button."
+          ]
+        },
+        "restore": {
+          "target": "4 places",
+          "utterances": [
+            "4 places · All Arrows browse suggestions."
+          ]
+        }
+      },
+      "radios": [
+        {
+          "label": "All",
+          "checked": true
+        },
+        {
+          "label": "Water",
+          "checked": true
+        },
+        {
+          "label": "Water",
+          "checked": true
+        },
+        {
+          "label": "All",
+          "checked": true
+        }
+      ],
+      "limitation": "AT-SPI radio focus and selection, spoken scope on field return. Expansion and collapse speech do not confirm typed counts or acceptance by name."
+    }
+  }
+}

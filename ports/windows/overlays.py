@@ -4,6 +4,8 @@ from contextlib import nullcontext
 import json
 from pathlib import Path
 
+from PIL import Image, ImageChops
+
 from appearance import dark_apps
 from desktop import desktop
 from library_workflows import operate
@@ -81,6 +83,59 @@ def menu(executable, folder):
         snap("client-choose")
 
 
+def nested_menu(executable, folder):
+    """Exercise the actual UIA menu tree, including all open ancestors."""
+    states = {}
+    with desktop(executable, folder, inspect_controls=True, arguments=("--submenus",)) as (capture, key, _, _, _):
+        hwnd = capture("initial", "Glass menu", 1)
+
+        def check(step, focus, menus, result="None / 0"):
+            assert capture(step, "Glass menu", 1) == hwnd
+            record_state(folder, states, step, "menu")
+            assert states[step] == result, (step, states)
+            snapshot = json.loads((folder / "observations.json").read_text())["states"][-1]["automation"]
+            assert snapshot["focused"]["name"] == focus, (step, snapshot)
+            nodes = snapshot["controls"]
+            assert {n["name"] for n in nodes if n["role"] == "Menu"} == set(menus), step
+            commands = [n for n in nodes if n["role"] == "MenuItem"]
+            expected = set()
+            if "Layers" in menus:
+                expected.update(("Depth contours", "Currents", "Style", "Unavailable", "Soundings", "Reset view"))
+            if "Style" in menus:
+                expected.update(("No fill", "Ink", "Weight"))
+            if "Weight" in menus:
+                expected.update(("Fine", "Medium", "Heavy"))
+            assert sorted(n["name"] for n in commands) == sorted(expected), (step, commands)
+            for item in commands:
+                enabled = item["name"] not in ("Currents", "No fill", "Unavailable", "Medium")
+                assert item["enabled"] == item["invoke"] == enabled, (step, item)
+            return snapshot
+
+        operate(hwnd, "invoke", "Button", "Layers")
+        # The screenshot precedes the UIA query. On a cold launch the image
+        # can still show the closed trigger. Keep it and sample again before
+        # requesting another command so the two panels cannot be confused.
+        check("layers-first", "Layers", ["Layers"])
+        opened = check("layers", "Layers", ["Layers"])
+        panel, = [n for n in opened["controls"] if n["role"] == "Menu"]
+        x, y, width, height = map(round, panel["rect"])
+        box = (x, y, x+width, y+height)
+        with Image.open(folder/"initial.png") as rest, Image.open(folder/"layers.png") as painted:
+            change = ImageChops.difference(rest.crop(box).convert("RGB"), painted.crop(box).convert("RGB"))
+            assert sum(change.convert("L").histogram()[12:]) > 250, "Root menu did not become visible"
+        operate(hwnd, "invoke", "MenuItem", "Style")
+        check("style", "Ink", ["Layers", "Style"])
+        operate(hwnd, "invoke", "MenuItem", "Weight")
+        check("weight", "Fine", ["Layers", "Style", "Weight"])
+        key(hwnd, 0x25)  # Left returns to the command which opened this panel.
+        check("back", "Weight", ["Layers", "Style"])
+        key(hwnd, 0x27)
+        key(hwnd, 0x28)
+        check("skip", "Heavy", ["Layers", "Style", "Weight"])
+        key(hwnd, 0x0D)
+        check("return", "Layers", [], "Heavy / 1")
+
+
 def sheet(executable, folder):
     states = {}
     with desktop(executable, folder, inspect_controls=True, arguments=["--study"]) as (capture, key, click, _, _):
@@ -119,3 +174,4 @@ if __name__ == "__main__":
         with dark_apps() if theme == "dark" else nullcontext():
             for name, replay in (("menu", menu), ("sheet", sheet)):
                 replay(args.bin / (name + ".exe"), args.output / f"{name}-{theme}")
+            nested_menu(args.bin / "menu.exe", args.output / f"menu-tree-{theme}")

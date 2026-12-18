@@ -1,0 +1,1150 @@
+[
+  {
+    "controls": [
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "بيروت Paris 24 والوجهات المحفوظة للرحلة القادمة",
+        "role": "AXStaticText"
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "label": "المزيد من الإجراءات",
+        "role": "AXMenuButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Library",
+        "role": "AXButton"
+      }
+    ],
+    "key": true,
+    "keyboardNavigation": false,
+    "responder": "GPUIView",
+    "step": "start"
+  },
+  {
+    "controls": [
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "بيروت",
+        "role": "AXStaticText"
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "label": "المزيد من الإجراءات",
+        "role": "AXMenuButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Library",
+        "role": "AXButton"
+      }
+    ],
+    "key": true,
+    "keyboardNavigation": false,
+    "responder": "GPUIView",
+    "step": "ar-city"
+  },
+  {
+    "controls": [
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "Paris 24",
+        "role": "AXStaticText"
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "label": "المزيد من الإجراءات",
+        "role": "AXMenuButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Library",
+        "role": "AXButton"
+      }
+    ],
+    "key": true,
+    "keyboardNavigation": false,
+    "responder": "GPUIView",
+    "step": "trip"
+  },
+  {
+    "controls": [
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "بيروت Paris 24",
+        "role": "AXStaticText"
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "label": "المزيد من الإجراءات",
+        "role": "AXMenuButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Library",
+        "role": "AXButton"
+      }
+    ],
+    "key": true,
+    "keyboardNavigation": false,
+    "responder": "GPUIView",
+    "step": "ar-mixed"
+  },
+  {
+    "controls": [
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "…",
+        "role": "AXStaticText"
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "label": "المزيد من الإجراءات",
+        "role": "AXMenuButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Library",
+        "role": "AXButton"
+      }
+    ],
+    "key": true,
+    "keyboardNavigation": false,
+    "responder": "GPUIView",
+    "step": "dots"
+  },
+  {
+    "controls": [
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "…",
+        "role": "AXStaticText"
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "label": "פעולות נוספות",
+        "role": "AXMenuButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Library",
+        "role": "AXButton"
+      }
+    ],
+    "key": true,
+    "keyboardNavigation": false,
+    "responder": "GPUIView",
+    "step": "change"
+  },
+  {
+    "controls": [
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "חיפה Paris 24",
+        "role": "AXStaticText"
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "label": "פעולות נוספות",
+        "role": "AXMenuButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Library",
+        "role": "AXButton"
+      }
+    ],
+    "key": true,
+    "keyboardNavigation": false,
+    "responder": "GPUIView",
+    "step": "he-mixed"
+  },
+  {
+    "controls": [
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "חיפה",
+        "role": "AXStaticText"
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "label": "פעולות נוספות",
+        "role": "AXMenuButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Library",
+        "role": "AXButton"
+      }
+    ],
+    "key": true,
+    "keyboardNavigation": false,
+    "responder": "GPUIView",
+    "step": "he-city"
+  },
+  {
+    "controls": [
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "חיפה Paris 24 והיעדים השמורים לטיול הבא",
+        "role": "AXStaticText"
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "label": "פעולות נוספות",
+        "role": "AXMenuButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Library",
+        "role": "AXButton"
+      }
+    ],
+    "key": true,
+    "keyboardNavigation": false,
+    "responder": "GPUIView",
+    "step": "he-long"
+  },
+  {
+    "controls": [
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "بيروت Paris 24 والوجهات المحفوظة للرحلة القادمة",
+        "role": "AXStaticText"
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "label": "المزيد من الإجراءات",
+        "role": "AXMenuButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Library",
+        "role": "AXButton"
+      }
+    ],
+    "key": true,
+    "keyboardNavigation": false,
+    "responder": "GPUIView",
+    "step": "ar-long"
+  },
+  {
+    "controls": [
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "بيروت Paris 24 والوجهات المحفوظة للرحلة القادمة",
+        "role": "AXStaticText"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "المزيد من الإجراءات",
+        "role": "AXMenuButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Library",
+        "role": "AXButton"
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "label": "العودة إلى الوجهة السابقة / الانتقال إلى الوجهة التالية",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "تثبيت الوجهة في الشريط الجانبي / نسخ عنوان الوجهة إلى الحافظة / مشاركة Paris 24 مع المسافرين الآخرين",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "إضافة وجهة جديدة",
+        "role": "AXMenuItem"
+      }
+    ],
+    "key": true,
+    "keyboardNavigation": false,
+    "responder": "GPUIView",
+    "step": "all"
+  },
+  {
+    "controls": [
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "بيروت Paris 24 والوجهات المحفوظة للرحلة القادمة",
+        "role": "AXStaticText"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "المزيد من الإجراءات",
+        "role": "AXMenuButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Library",
+        "role": "AXButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "العودة إلى الوجهة السابقة / الانتقال إلى الوجهة التالية",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "label": "تثبيت الوجهة في الشريط الجانبي / نسخ عنوان الوجهة إلى الحافظة / مشاركة Paris 24 مع المسافرين الآخرين",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "إضافة وجهة جديدة",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "تثبيت الوجهة في الشريط الجانبي",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "نسخ عنوان الوجهة إلى الحافظة",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "مشاركة Paris 24 مع المسافرين الآخرين",
+        "role": "AXMenuItem"
+      }
+    ],
+    "key": true,
+    "keyboardNavigation": false,
+    "responder": "GPUIView",
+    "step": "tools"
+  },
+  {
+    "controls": [
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "بيروت Paris 24 والوجهات المحفوظة للرحلة القادمة",
+        "role": "AXStaticText"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "المزيد من الإجراءات",
+        "role": "AXMenuButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Library",
+        "role": "AXButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "العودة إلى الوجهة السابقة / الانتقال إلى الوجهة التالية",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "تثبيت الوجهة في الشريط الجانبي / نسخ عنوان الوجهة إلى الحافظة / مشاركة Paris 24 مع المسافرين الآخرين",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "إضافة وجهة جديدة",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "label": "تثبيت الوجهة في الشريط الجانبي",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "نسخ عنوان الوجهة إلى الحافظة",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "مشاركة Paris 24 مع المسافرين الآخرين",
+        "role": "AXMenuItem"
+      }
+    ],
+    "key": true,
+    "keyboardNavigation": false,
+    "responder": "GPUIView",
+    "step": "pin"
+  },
+  {
+    "controls": [
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "بيروت Paris 24 والوجهات المحفوظة للرحلة القادمة",
+        "role": "AXStaticText"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "المزيد من الإجراءات",
+        "role": "AXMenuButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Library",
+        "role": "AXButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "العودة إلى الوجهة السابقة / الانتقال إلى الوجهة التالية",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "تثبيت الوجهة في الشريط الجانبي / نسخ عنوان الوجهة إلى الحافظة / مشاركة Paris 24 مع المسافرين الآخرين",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "إضافة وجهة جديدة",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "تثبيت الوجهة في الشريط الجانبي",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "نسخ عنوان الوجهة إلى الحافظة",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "label": "مشاركة Paris 24 مع المسافرين الآخرين",
+        "role": "AXMenuItem"
+      }
+    ],
+    "key": true,
+    "keyboardNavigation": false,
+    "responder": "GPUIView",
+    "step": "share"
+  },
+  {
+    "controls": [
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "חיפה Paris 24 והיעדים השמורים לטיול הבא",
+        "role": "AXStaticText"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "פעולות נוספות",
+        "role": "AXMenuButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Library",
+        "role": "AXButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "חזרה אל היעד הקודם / מעבר אל היעד הבא",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "הצמדת היעד לסרגל הצד / העתקת כתובת היעד ללוח / שיתוף Paris 24 עם הנוסעים האחרים",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "הוספת יעד חדש",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "הצמדת היעד לסרגל הצד",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "העתקת כתובת היעד ללוח",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "label": "שיתוף Paris 24 עם הנוסעים האחרים",
+        "role": "AXMenuItem"
+      }
+    ],
+    "key": true,
+    "keyboardNavigation": false,
+    "responder": "GPUIView",
+    "step": "he-share"
+  },
+  {
+    "controls": [
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "بيروت Paris 24 والوجهات المحفوظة للرحلة القادمة",
+        "role": "AXStaticText"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "المزيد من الإجراءات",
+        "role": "AXMenuButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Library",
+        "role": "AXButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "العودة إلى الوجهة السابقة / الانتقال إلى الوجهة التالية",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "تثبيت الوجهة في الشريط الجانبي / نسخ عنوان الوجهة إلى الحافظة / مشاركة Paris 24 مع المسافرين الآخرين",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "إضافة وجهة جديدة",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "تثبيت الوجهة في الشريط الجانبي",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "نسخ عنوان الوجهة إلى الحافظة",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "label": "مشاركة Paris 24 مع المسافرين الآخرين",
+        "role": "AXMenuItem"
+      }
+    ],
+    "key": true,
+    "keyboardNavigation": false,
+    "responder": "GPUIView",
+    "step": "ar-share"
+  },
+  {
+    "controls": [
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "بيروت Paris 24 والوجهات المحفوظة للرحلة القادمة",
+        "role": "AXStaticText"
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "label": "المزيد من الإجراءات",
+        "role": "AXMenuButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Library",
+        "role": "AXButton"
+      }
+    ],
+    "key": true,
+    "keyboardNavigation": false,
+    "responder": "GPUIView",
+    "step": "invoke"
+  },
+  {
+    "controls": [
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "חיפה Paris 24 והיעדים השמורים לטיול הבא",
+        "role": "AXStaticText"
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "label": "פעולות נוספות",
+        "role": "AXMenuButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Library",
+        "role": "AXButton"
+      }
+    ],
+    "key": true,
+    "keyboardNavigation": false,
+    "responder": "GPUIView",
+    "step": "hebrew"
+  },
+  {
+    "controls": [
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "חיפה Paris 24 והיעדים השמורים לטיול הבא",
+        "role": "AXStaticText"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "פעולות נוספות",
+        "role": "AXMenuButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Library",
+        "role": "AXButton"
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "label": "חזרה אל היעד הקודם / מעבר אל היעד הבא",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "הצמדת היעד לסרגל הצד / העתקת כתובת היעד ללוח / שיתוף Paris 24 עם הנוסעים האחרים",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "הוספת יעד חדש",
+        "role": "AXMenuItem"
+      }
+    ],
+    "key": true,
+    "keyboardNavigation": false,
+    "responder": "GPUIView",
+    "step": "open"
+  },
+  {
+    "controls": [
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "חיפה Paris 24 והיעדים השמורים לטיול הבא",
+        "role": "AXStaticText"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "פעולות נוספות",
+        "role": "AXMenuButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Library",
+        "role": "AXButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "חזרה אל היעד הקודם / מעבר אל היעד הבא",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "הצמדת היעד לסרגל הצד / העתקת כתובת היעד ללוח / שיתוף Paris 24 עם הנוסעים האחרים",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "הוספת יעד חדש",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "label": "חזרה אל היעד הקודם",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "מעבר אל היעד הבא",
+        "role": "AXMenuItem"
+      }
+    ],
+    "key": true,
+    "keyboardNavigation": false,
+    "responder": "GPUIView",
+    "step": "previous"
+  },
+  {
+    "controls": [
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "חיפה Paris 24 והיעדים השמורים לטיול הבא",
+        "role": "AXStaticText"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "פעולות נוספות",
+        "role": "AXMenuButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Library",
+        "role": "AXButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "חזרה אל היעד הקודם / מעבר אל היעד הבא",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "הצמדת היעד לסרגל הצד / העתקת כתובת היעד ללוח / שיתוף Paris 24 עם הנוסעים האחרים",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "הוספת יעד חדש",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "חזרה אל היעד הקודם",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "label": "מעבר אל היעד הבא",
+        "role": "AXMenuItem"
+      }
+    ],
+    "key": true,
+    "keyboardNavigation": false,
+    "responder": "GPUIView",
+    "step": "next"
+  },
+  {
+    "controls": [
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "חיפה Paris 24 והיעדים השמורים לטיול הבא",
+        "role": "AXStaticText"
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "label": "פעולות נוספות",
+        "role": "AXMenuButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Library",
+        "role": "AXButton"
+      }
+    ],
+    "key": true,
+    "keyboardNavigation": false,
+    "responder": "GPUIView",
+    "step": "second"
+  },
+  {
+    "controls": [
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "חיפה Paris 24 והיעדים השמורים לטיול הבא",
+        "role": "AXStaticText"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "פעולות נוספות",
+        "role": "AXMenuButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Library",
+        "role": "AXButton"
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "label": "חזרה אל היעד הקודם / מעבר אל היעד הבא",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "הצמדת היעד לסרגל הצד / העתקת כתובת היעד ללוח / שיתוף Paris 24 עם הנוסעים האחרים",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "הוספת יעד חדש",
+        "role": "AXMenuItem"
+      }
+    ],
+    "key": true,
+    "keyboardNavigation": false,
+    "responder": "GPUIView",
+    "step": "again"
+  },
+  {
+    "controls": [
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "חיפה Paris 24 והיעדים השמורים לטיול הבא",
+        "role": "AXStaticText"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "פעולות נוספות",
+        "role": "AXMenuButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Library",
+        "role": "AXButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "חזרה אל היעד הקודם / מעבר אל היעד הבא",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "label": "הצמדת היעד לסרגל הצד / העתקת כתובת היעד ללוח / שיתוף Paris 24 עם הנוסעים האחרים",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "הוספת יעד חדש",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "הצמדת היעד לסרגל הצד",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "העתקת כתובת היעד ללוח",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "שיתוף Paris 24 עם הנוסעים האחרים",
+        "role": "AXMenuItem"
+      }
+    ],
+    "key": true,
+    "keyboardNavigation": false,
+    "responder": "GPUIView",
+    "step": "organize"
+  },
+  {
+    "controls": [
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "חיפה Paris 24 והיעדים השמורים לטיול הבא",
+        "role": "AXStaticText"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "פעולות נוספות",
+        "role": "AXMenuButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Library",
+        "role": "AXButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "חזרה אל היעד הקודם / מעבר אל היעד הבא",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "הצמדת היעד לסרגל הצד / העתקת כתובת היעד ללוח / שיתוף Paris 24 עם הנוסעים האחרים",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "הוספת יעד חדש",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "label": "הצמדת היעד לסרגל הצד",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "העתקת כתובת היעד ללוח",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "שיתוף Paris 24 עם הנוסעים האחרים",
+        "role": "AXMenuItem"
+      }
+    ],
+    "key": true,
+    "keyboardNavigation": false,
+    "responder": "GPUIView",
+    "step": "pin-again"
+  },
+  {
+    "controls": [
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "חיפה Paris 24 והיעדים השמורים לטיול הבא",
+        "role": "AXStaticText"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "פעולות נוספות",
+        "role": "AXMenuButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Library",
+        "role": "AXButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "חזרה אל היעד הקודם / מעבר אל היעד הבא",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "הצמדת היעד לסרגל הצד / העתקת כתובת היעד ללוח / שיתוף Paris 24 עם הנוסעים האחרים",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "הוספת יעד חדש",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "הצמדת היעד לסרגל הצד",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "העתקת כתובת היעד ללוח",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "label": "שיתוף Paris 24 עם הנוסעים האחרים",
+        "role": "AXMenuItem"
+      }
+    ],
+    "key": true,
+    "keyboardNavigation": false,
+    "responder": "GPUIView",
+    "step": "last"
+  },
+  {
+    "controls": [
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "חיפה Paris 24 והיעדים השמורים לטיול הבא",
+        "role": "AXStaticText"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "פעולות נוספות",
+        "role": "AXMenuButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Library",
+        "role": "AXButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "חזרה אל היעד הקודם / מעבר אל היעד הבא",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "label": "הצמדת היעד לסרגל הצד / העתקת כתובת היעד ללוח / שיתוף Paris 24 עם הנוסעים האחרים",
+        "role": "AXMenuItem"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "הוספת יעד חדש",
+        "role": "AXMenuItem"
+      }
+    ],
+    "key": true,
+    "keyboardNavigation": false,
+    "responder": "GPUIView",
+    "step": "return"
+  },
+  {
+    "controls": [
+      {
+        "enabled": false,
+        "focused": false,
+        "label": "חיפה Paris 24 והיעדים השמורים לטיול הבא",
+        "role": "AXStaticText"
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "label": "פעולות נוספות",
+        "role": "AXMenuButton"
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "label": "Library",
+        "role": "AXButton"
+      }
+    ],
+    "key": true,
+    "keyboardNavigation": false,
+    "responder": "GPUIView",
+    "step": "dismiss"
+  }
+]

@@ -1,0 +1,146 @@
+---
+import WindowStudy from "./WindowStudy.astro";
+import mac from "../../../evidence/interaction/preferences-focus/mac/results.json";
+import before from "../../../evidence/interaction/preferences-focus/before/x11/utterances.json";
+import x11 from "../../../evidence/interaction/preferences-focus/linux/x11/1/utterances.json";
+import wayland from "../../../evidence/interaction/preferences-focus/linux/wayland/1/utterances.json";
+const speech = [
+  ["sound", "Tab to the picker"], ["next", "Move right"], ["drop", "Press Space"],
+  ["louder", "Raise the volume"], ["third", "Return to the picker"],
+] as const;
+const announcement = (lines: string[]) => lines.filter(line => !["tab", "space"].includes(line)).at(-1) ?? "No announcement";
+
+const captures = import.meta.glob<string>("../../../evidence/interaction/preferences/{mac,windows,linux/{wayland,x11}/1}/*.png",
+  { eager: true, query: "?url", import: "default" });
+const native = import.meta.glob<string>("../../../evidence/interaction/preferences/mac/swiftui/*.png",
+  { eager: true, query: "?url", import: "default" });
+const sounds = import.meta.glob<string>("../../../evidence/interaction/preferences-availability/linux/x11/1/*.png",
+  { eager: true, query: "?url", import: "default" });
+const interruptions = [
+  ["Arrow key", "preview", "cancel", "Right arrow", "Escape", "The ring moves to Drop and back. Bell keeps its blue fill and remains selected."],
+  ["Held press", "hold", "cancel-hold", "Hold down Ping", "Escape while holding", "Ping darkens under the pointer. Escape clears the shading. Releasing the button leaves Bell selected."],
+  ["Disabled choice", "choose-drop", "unavailable-selection", "Select Drop", "Disable Drop", "Drop keeps its selection with a dimmer fill. Bell takes keyboard focus."],
+] as const;
+const pairs = [
+  ["Width", "hidden", "compact", "500 pt wide", "274 pt wide", "The preview switch keeps its focus as the label wraps. The sound picker moves below its label."],
+  ["Text size", "shown", "large", "13 pt text", "17 pt text", "The switch stays beside the label. The rest of the section moves down to make room."],
+  ["Mirror", "large", "mirrored", "Labels on the left", "Labels on the right", "The controls change sides. The keyboard still reaches them in the original order."],
+  ["Switch", "mirrored", "mirrored-off", "Previews on", "Previews off", "Space changes the switch after both the width and reading direction change."],
+  ["Stepper", "stepper", "twice", "Repeat once", "Repeat twice", "The Up arrow changes the repeat count. The note under Notifications updates with it."],
+  ["Picker", "next", "drop", "Move to Drop", "Select Drop", "The Right arrow moves focus to the next segment. Space commits the choice."],
+  ["Volume", "volume", "louder", "50% volume", "60% volume", "The slider spans the section. Its value stays visible in the footer."],
+  ["Material", "louder", "material", "Plain sections", "Thin material", "The section background changes while the focused slider keeps its value."],
+  ["Pointer", "restored", "pointer", "Previews off", "Previews on", "After returning from the layout study, clicking the switch updates the original setting."],
+  ["Wide markers", "markers", "reverse-wide", "Leading labels", "Mirrored labels", "At 500 pt the three red labels and three blue values match the SwiftUI rectangles."],
+  ["Compact markers", "narrow", "reverse", "Wrapped values", "Mirrored values", "The second red label stays 186 pt wide. Its value occupies the next line, adding 24 pt to the section."],
+  ["Scroll limits", "marker-pane", "marker-end", "Top of pane", "Bottom of pane", "The middle row stays visible throughout the 87 pt scroll. The first and last rows take turns inside the 192 pt pane."],
+  ["Page Down", "pane", "page-down", "Notifications", "Sound", "Page Down scrolls to Sound while the switch keeps keyboard focus. Page Up brings the same switch back."],
+  ["Focus", "page-up", "bottom", "Focus the switch", "Focus the slider", "Pressing 4 focuses the slider. The pane scrolls just far enough to show its label and focus ring."],
+  ["Page Up", "bottom", "page-edit", "50% volume", "100% volume", "The slider handles Page Up before the form can scroll. The label and focus ring stay in place."],
+  ["Reflow", "page-edit", "reflow", "500 pt wide", "274 pt wide", "The sound picker wraps to a new line and the pane follows the focused slider."],
+  ["Height", "enlarged", "short", "192 pt high", "108 pt high", "The pane keeps the focused slider in view as the available height shrinks."],
+  ["Scrolled switch", "glass-top", "glass-click", "Previews on", "Previews off", "After returning to the first row, a click hits the switch in its new position on the mirrored Thin material."],
+] as const;
+const dimensions = () => [640, 536];
+const reference = [["wide", "Settings"], ["markers", "Wide markers"], ["narrow", "Compact markers"], ["marker-pane", "Top of pane"], ["marker-end", "Bottom of pane"]] as const;
+---
+<WindowStudy id="preferences" title="Grouped settings" initial="hidden" {pairs} {captures} {dimensions}>
+  <p slot="intro">Follow the focused setting as a pane narrows or gets shorter. Compare how the switch and slider respond to the same page keys.</p>
+  <details class="native-form">
+    <summary>Compare the Mac layout with SwiftUI</summary>
+    <p>Both recordings use a 1× Mac with Reduce Transparency enabled. In the narrow pane SwiftUI shows 118 pt of the second fixed label. Glassloom keeps all 186 pt visible.</p>
+    {reference.map(([step, title]) => <div class="reference-row">
+      <div><strong>SwiftUI · {title}</strong>
+        <img width="640" height="536" loading="lazy" src={native["../../../evidence/interaction/preferences/mac/swiftui/"+step+".png"]} alt={"SwiftUI · "+title} />
+      </div>
+      <div><strong>Glassloom · {title}</strong>
+        <div class="content">
+          <img width="640" height="568" loading="lazy" src={captures["../../../evidence/interaction/preferences/mac/"+step+".png"]} alt={"Glassloom · "+title} />
+        </div>
+      </div>
+    </div>)}
+  </details>
+  <details class="form-access">
+    <summary>Compare focus and Orca announcements</summary>
+    <p>In a separate 28-step run, Mac accessibility, Windows UI Automation and Linux AT-SPI agreed on all {mac.moves} focus moves. The Mac had Keyboard Navigation on. Moving right focused Drop while Bell was still selected.</p>
+    <p>These are the last words Orca logged for each action at 1×, with key echoes omitted.</p>
+    <ol>
+      {speech.map(([step, action]) => <li data-action={step}>
+        <strong>{action} <span>· Focus on {mac.focus[step]}</span></strong>
+        <dl>
+          <div><dt>Earlier X11</dt><dd>{announcement(before.states[step])}</dd></div>
+          <div><dt>X11</dt><dd>{announcement(x11.states[step])}</dd></div>
+          <div><dt>Wayland</dt><dd>{announcement(wayland.states[step])}</dd></div>
+        </dl>
+      </li>)}
+    </ol>
+    <p>Both Linux sessions reported the selection change on Space. On Wayland, Orca used a separate display for its keyboard map and only read the selection when focus returned. VoiceOver and Narrator still need testing.</p>
+    <div class="study-links">
+      <a href="/source/preferences-focus-mac.txt">Mac focus</a>
+      <a href="/source/preferences-focus-windows.txt">Windows focus</a>
+      <a href="/source/preferences-focus-linux.txt">Linux focus</a>
+    </div>
+  </details>
+  <details class="form-choices">
+    <summary>Compare focus and selection during an interrupted edit</summary>
+    <p>These sound rows come from the same X11 recording at 1×. Follow the blue outline for keyboard focus and the solid fill for the saved choice.</p>
+    <fieldset class="picker">
+      <legend>Interaction</legend>
+      <div class="air-segments">
+        {interruptions.map(([title, key], i) => <label class="air-segment">
+          <input type="radio" name="preferences-interruption" value={key} checked={i === 0} /><span>{title}</span>
+        </label>)}
+      </div>
+    </fieldset>
+    {interruptions.map(([, first, last, left, right, detail]) => <div data-interruption={first}>
+      <div class="reference-row">
+        {[first, last].map((step, i) => {
+          const src = sounds["../../../evidence/interaction/preferences-availability/linux/x11/1/" + step + ".png"];
+          if (!src) throw new Error("Missing sound row capture " + step);
+          return <div>
+            <strong>{i ? right : left}</strong>
+            <div class="sound-row">
+              <img width="640" height="536" loading="lazy" src={src} data-step={step} alt="" />
+            </div>
+          </div>;
+        })}
+      </div>
+      <p>{detail}</p>
+    </div>)}
+    <div class="study-links">
+      <a href="/source/component-picker-mac.txt">Mac picker results</a>
+      <a href="/source/component-picker-linux.txt">Linux picker results</a>
+      <a href="/source/component-picker-windows.txt">Windows picker results</a>
+    </div>
+  </details>
+  <Fragment slot="links">
+    <a href="/docs/build-a-settings-form/">Build a settings form</a>
+    <a href="/source/preferences.rs.txt">Preferences example</a>
+  </Fragment>
+</WindowStudy>
+<style>
+  summary { cursor: pointer; font-weight: 550; }
+  .form-access, .form-choices { margin-block: var(--air-space-16); }
+  .form-access p, .form-choices p { margin-block: var(--air-space-12); }
+  .form-choices:not(:has([value="preview"]:checked)) [data-interruption="preview"],
+  .form-choices:not(:has([value="hold"]:checked)) [data-interruption="hold"],
+  .form-choices:not(:has([value="choose-drop"]:checked)) [data-interruption="choose-drop"] { display: none; }
+  .form-access ol { margin: 0; padding: 0; list-style: none; }
+  .form-access li { padding-block: var(--air-space-12); border-block: 1px solid var(--air-line); }
+  .form-access li + li { border-block-start: 0; }
+  .form-access dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: var(--air-space-8); margin: var(--air-space-8) 0 0; }
+  .form-access dt, .form-access span { font-size: var(--air-text-label); color: var(--air-ink-secondary); font-weight: 400; }
+  .form-access dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  .reference-row { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); margin-block: 20px; }
+  .reference-row img { display: block; width: 100%; height: auto; }
+  /* Keep the complete sound row at (90, 279) in each 640 × 536 capture. */
+  .sound-row { aspect-ratio: 460 / 44; overflow: hidden; margin-block-start: var(--air-space-8); }
+  .sound-row img {
+    inline-size: calc(100% * 640 / 460);
+    max-inline-size: none;
+    transform: translate(calc(-100% * 90 / 640), calc(-100% * 279 / 536));
+  }
+  /* Hide the 32 pt GPUI title bar so both content areas have the same origin. */
+  .content { aspect-ratio: 640 / 536; overflow: hidden; }
+  .content img { transform: translateY(calc(-100% * 32 / 568)); }
+</style>

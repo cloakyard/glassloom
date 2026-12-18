@@ -1,0 +1,38 @@
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -1472,4 +1472,5 @@
+     rem_size_override_stack: SmallVec<[Pixels; 8]>,
+     pub(crate) viewport_size: Size<Pixels>,
++    requested_width: Option<Pixels>,
+     layout_engine: Option<TaffyLayoutEngine>,
+     pub(crate) root: Option<AnyView>,
+@@ -2683,4 +2684,5 @@
+             rem_size_override_stack: SmallVec::new(),
+             viewport_size: content_size,
++            requested_width: None,
+             layout_engine: Some(TaffyLayoutEngine::new()),
+             root: None,
+@@ -3405,5 +3407,9 @@
+             }
+         }
+-        self.viewport_size = self.platform_window.content_size();
++        let size = self.platform_window.content_size();
++        if size.width != self.viewport_size.width && self.requested_width != Some(size.width) {
++            self.requested_width = None;
++        }
++        self.viewport_size = size;
+         cx.sync_window_update_display(self);
+         self.mouse_position = self.platform_window.mouse_position();
+@@ -3525,4 +3531,12 @@
+     /// Set the content size of the window.
+     pub fn resize(&mut self, size: Size<Pixels>) {
++        self.requested_width = Some(size.width);
+         self.platform_window.resize(size);
++    }
++
++    /// Whether the current logical width matches the application's resize
++    /// request. A different delivered width clears the request. This does
++    /// not imply a mouse is down for other changes (e.g. window tiling).
++    pub fn viewport_width_was_requested(&self) -> bool {
++        self.requested_width == Some(self.viewport_size.width)
+     }

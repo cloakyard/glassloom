@@ -3,8 +3,6 @@ import argparse
 from contextlib import nullcontext
 from pathlib import Path
 
-from appearance import dark_apps
-from desktop import desktop
 
 STUDIES = {
     "images": ("center", "start", "end", "overflow", "glass", "restored"),
@@ -18,7 +16,18 @@ POINTS = Path(__file__).resolve().parents[2] / "reference/interaction/shapes.poi
 def witnesses(example, stage, dark):
     if example != "shapes":
         color = (25, 35, 54) if dark else (238, 241, 248)
-        return [((8, 8), color), ((550, 350), color)]
+        pixels = [((8, 8), color), ((550, 350), color)]
+        if example == "images":
+            # The background alone can still belong to the previous layout.
+            # Check exposed artwork outside the tall clip, then the crop anchor.
+            tile = (48, 56, 71) if dark else (215, 220, 228)
+            sea = (45, 122, 163)
+            pixels.append(((207, 129), sea if stage == "overflow" else color))
+            pixels.append(((280, 149), {"start": tile, "end": (255, 178, 77)}.get(stage, sea)))
+            if stage == "restored":
+                # Wait for the original artwork to reappear after the lens.
+                pixels.append(((462, 302), (18, 79, 101)))
+        return pixels
     if stage in ("wide", "tall", "border", "restored"):
         return [((8, 8), (41, 41, 41) if dark else (240, 240, 240)), ((8, 340), (31, 92, 117))]
     if stage in ("curves", "circular"):
@@ -27,6 +36,8 @@ def witnesses(example, stage, dark):
 
 
 def replay(example, executable, folder, theme, clipped=False):
+    from desktop import desktop
+
     title = "Glass " + example
     args = ["--study"] if example == "gradients" else []
     stages = STUDIES[example]
@@ -47,6 +58,8 @@ def replay(example, executable, folder, theme, clipped=False):
 
 
 if __name__ == "__main__":
+    from appearance import dark_apps
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("bin", type=Path)
     parser.add_argument("output", type=Path)

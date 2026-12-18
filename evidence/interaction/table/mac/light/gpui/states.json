@@ -1,0 +1,638 @@
+[
+  {
+    "state": "initial",
+    "selection": 0,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      242.0,
+      172.0,
+      109.0
+    ],
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ]
+  },
+  {
+    "state": "parent",
+    "selection": 1,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      242.0,
+      172.0,
+      109.0
+    ],
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ]
+  },
+  {
+    "state": "expanded",
+    "selection": 1,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      242.0,
+      172.0,
+      109.0
+    ],
+    "ids": [
+      1,
+      14,
+      15,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ]
+  },
+  {
+    "state": "child",
+    "selection": 14,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      242.0,
+      172.0,
+      109.0
+    ],
+    "ids": [
+      1,
+      14,
+      15,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ]
+  },
+  {
+    "state": "sibling",
+    "selection": 15,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      242.0,
+      172.0,
+      109.0
+    ],
+    "ids": [
+      1,
+      14,
+      15,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ]
+  },
+  {
+    "state": "ancestor",
+    "selection": 1,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      242.0,
+      172.0,
+      109.0
+    ],
+    "ids": [
+      1,
+      14,
+      15,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ]
+  },
+  {
+    "state": "collapsed",
+    "selection": 1,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      242.0,
+      172.0,
+      109.0
+    ],
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ]
+  },
+  {
+    "state": "next",
+    "selection": 2,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      242.0,
+      172.0,
+      109.0
+    ],
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ]
+  },
+  {
+    "state": "numeric",
+    "selection": 2,
+    "column": "tracks",
+    "descending": false,
+    "widths": [
+      242.0,
+      172.0,
+      109.0
+    ],
+    "ids": [
+      10,
+      5,
+      13,
+      12,
+      7,
+      3,
+      11,
+      8,
+      6,
+      2,
+      9,
+      4,
+      1
+    ]
+  },
+  {
+    "state": "reverse",
+    "selection": 2,
+    "column": "tracks",
+    "descending": true,
+    "widths": [
+      242.0,
+      172.0,
+      109.0
+    ],
+    "ids": [
+      1,
+      4,
+      9,
+      2,
+      6,
+      8,
+      11,
+      3,
+      7,
+      12,
+      13,
+      5,
+      10
+    ]
+  },
+  {
+    "state": "restored",
+    "selection": 2,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      242.0,
+      172.0,
+      109.0
+    ],
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ]
+  },
+  {
+    "state": "wider",
+    "selection": 2,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      278.0,
+      161.0,
+      84.0
+    ],
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ]
+  },
+  {
+    "state": "reset",
+    "selection": 2,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      242.0,
+      161.0,
+      120.0
+    ],
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ]
+  },
+  {
+    "state": "open-click",
+    "selection": 2,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      242.0,
+      161.0,
+      120.0
+    ],
+    "ids": [
+      1,
+      14,
+      15,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ]
+  },
+  {
+    "state": "choose",
+    "selection": 14,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      242.0,
+      161.0,
+      120.0
+    ],
+    "ids": [
+      1,
+      14,
+      15,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ]
+  },
+  {
+    "state": "close-click",
+    "selection": 14,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      242.0,
+      161.0,
+      120.0
+    ],
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ]
+  },
+  {
+    "state": "near",
+    "selection": 8,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      242.0,
+      161.0,
+      120.0
+    ],
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ]
+  },
+  {
+    "state": "nine",
+    "selection": 9,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      242.0,
+      161.0,
+      120.0
+    ],
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ]
+  },
+  {
+    "state": "ten",
+    "selection": 10,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      242.0,
+      161.0,
+      120.0
+    ],
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ]
+  },
+  {
+    "state": "eleven",
+    "selection": 11,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      242.0,
+      161.0,
+      120.0
+    ],
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ]
+  },
+  {
+    "state": "twelve",
+    "selection": 12,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      242.0,
+      161.0,
+      120.0
+    ],
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ]
+  },
+  {
+    "state": "last",
+    "selection": 13,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      242.0,
+      161.0,
+      120.0
+    ],
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ]
+  },
+  {
+    "state": "limit",
+    "selection": 13,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      242.0,
+      161.0,
+      120.0
+    ],
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ]
+  },
+  {
+    "state": "back",
+    "selection": 12,
+    "column": "title",
+    "descending": false,
+    "widths": [
+      242.0,
+      161.0,
+      120.0
+    ],
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ]
+  }
+]

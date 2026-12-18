@@ -1,4 +1,6 @@
 //! Capture the consuming toolbar example on the same layout sweep as the native reference.
+#[path = "../crates/glassloom/examples/calibration/layer_pair.rs"]
+mod layer_pair;
 #[path = "../crates/glassloom/examples/toolbar/pair.rs"]
 mod pair;
 use glassloom::GlassPairMotion;
@@ -103,34 +105,15 @@ impl Render for Specimen {
                     .size_full(),
                 );
             }
+            let center = (160., 200.);
             for &side in &self.layers {
                 let view = cx.weak_entity();
-                scene = scene.child(
-                    div()
-                        .id(("pair", (side + 1) as usize))
-                        .absolute()
-                        .left(px((112 + 36 * side) as f32))
-                        .top(px((178 + 8 * side) as f32))
-                        .child(pair::toolbar(
-                            Axis::Horizontal,
-                            &[44., 44.],
-                            [8.; 2],
-                            32.,
-                            move |i, _, cx| {
-                                let _ = view.update(cx, |view, _| view.actions[i] += 1);
-                            },
-                        )),
-                );
+                scene = scene.child(layer_pair::group(center, side, gap, move |i, _, cx| {
+                    let _ = view.update(cx, |view, _| view.actions[i] += 1);
+                }));
             }
             return scene.when(!self.layers.contains(&0), |el| {
-                el.child(
-                    div()
-                        .absolute()
-                        .left(px(158.))
-                        .top(px(198.))
-                        .size(px(4.))
-                        .bg(rgb(0x33cc99)),
-                )
+                el.child(layer_pair::marker(center))
             });
         }
         for (row, spacing) in [0., 16., 32., 32.].into_iter().enumerate() {
@@ -256,7 +239,8 @@ extern "C" fn change_gap(context: *mut c_void, gap: i32) {
 
 pub fn run(directory: PathBuf, dark: bool, flag: &str) {
     let lines = flag == "--capture-lines";
-    let field = flag == "--capture-field";
+    let sweep = flag == "--capture-layer-sweep";
+    let field = sweep || flag == "--capture-field";
     let settle = flag == "--capture-settle";
     let live = settle || flag == "--capture-live-text";
     let layers = flag == "--capture-layers" || field || lines;
@@ -278,10 +262,19 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
     let trio = mixed || flag == "--capture-trio";
     std::fs::create_dir_all(&directory).unwrap();
     Application::new().run(move |cx: &mut App| {
+        if sweep {
+            crate::probe_profile::install(cx);
+        }
         let mut photos = std::collections::HashMap::new();
         if field {
-            for name in ["coffee", "chelsea", "rocket"] {
-                let bytes = std::fs::read(format!("reference/groups/{name}.png")).unwrap();
+            for name in ["coffee", "chelsea", "rocket", "text"] {
+                let file = match name {
+                    "text" if !sweep => continue,
+                    "text" if dark => "page-dark",
+                    "text" => "page-light",
+                    _ => name,
+                };
+                let bytes = std::fs::read(format!("reference/groups/{file}.png")).unwrap();
                 photos.insert(
                     name,
                     gpui::Image::from_bytes(gpui::ImageFormat::Png, bytes)
@@ -354,7 +347,9 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
             return;
         }
         cx.spawn(async move |cx| {
-            let cases = if lines {
+            let cases = if sweep {
+                include_str!("../reference/groups/layer-sweep.csv")
+            } else if lines {
                 include_str!("../reference/groups/lines.csv")
             } else if field {
                 include_str!("../reference/groups/field.csv")
@@ -391,7 +386,9 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                 let mut fields = entry.split(',');
                 let name = fields.next().unwrap();
                 let first = fields.next().unwrap();
-                let gap = if field || lines {
+                let gap = if sweep {
+                    fields.next().unwrap().parse().unwrap()
+                } else if field || lines {
                     8.
                 } else {
                     first.parse().unwrap()
@@ -440,6 +437,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                     .timer(Duration::from_millis(
                         if layers
                             && (name == "backdrop"
+                                || name == "coffee-000-bare"
                                 || name == "live-00-bare"
                                 || name == "slate-00-bare")
                         {

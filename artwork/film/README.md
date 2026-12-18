@@ -1,18 +1,56 @@
-# The cover shot
+# Glassloom 0.2 film
 
-Fieldwork is a small Rust photo viewer for choosing a cover. The film follows one take from its macOS window. Fieldwork lets you drag its numeric zoom readout without moving keyboard focus. ScreenCaptureKit omits the system cursor. Both shots use the window footage directly. The moving slider thumb, zoom percentage and magnified surf show the edit. The gesture log sets the musical accents and the start of the close-up replay. Both landscapes were generated for the example. [Fieldwork source](../../crates/glassloom/examples/fieldwork.rs) · [Finished film](../../site/public/media/glassloom-0.1-preview.mp4)
+[Film](../../site/public/media/glassloom-0.2-preview.mp4) · [18-second vertical film](vertical.mp4) · [English captions](../../site/public/media/glassloom-0.2.vtt) · [Transcript and chapters](../../site/src/pages/showcase/preview.astro) · [Original Fieldwork film](../../site/public/media/glassloom-0.1-preview.mp4)
 
-## Render the introduction
+## Orbit
 
-The retained 30 fps window recording, gesture log and instrument samples are the production inputs. With Python 3, NumPy, Pillow and FFmpeg available, run this command from the repository root.
+Orbit is a scripted music player designed for this film. Its two record sleeves, spinning vinyl and lake at sunset are original illustrations. The [player](player.py) animates the controls and track change. The [landscape renderer](horizon.py) prepares the sky and mountain layers, then [a fragment shader](horizon.wgsl) adds an orbit and moving reflections.
+
+Each glass pass uses the unmodified [Glassloom shader](../../shaders/glass.wgsl) and [replay parameters](../../scripts/glass_replay.py). Overlapping surfaces sample the previous composite, including the waveform under the seek handle and the mini player behind its controls. The film renders offline through wgpu. It illustrates the material. For measured GPU time on actual controls, see the [Metal toolbar experiment](../../docs/research.md#metal-frame-times).
+
+| Time | What to watch |
+| --- | --- |
+| 0:00 | Three playback buttons meet at the rim, then the central glyph changes to pause. |
+| 0:04 | The camera pulls back to reveal Afterglow by June Vale. |
+| 0:09 | A clear handle travels across a minute of the waveform. |
+| 0:13 | The queue opens. A second glass layer highlights Blue Hour. |
+| 0:18 | The sleeve changes and the sun becomes an eclipse. |
+| 0:22 | Five sliders take shape over a translucent equalizer. |
+| 0:26 | The light on the playback controls changes as the mini player moves across the lake. |
+| 0:30 and 0:32 | A hard wipe compares the same area of [Clear](../../evidence/macos/clear-rim) and [Regular](../../evidence/interaction/scroll-glass/regular-rim/charts) at 2×. Both sides are original macOS captures. Errors come from the uncompressed windows. |
+| 0:34 | The playback group returns with macOS, Windows, Linux and Web rendering paths. [Platform details and limits](../../README.md#platform-support) |
+| 0:40 | The sun sets behind the group. The site and crate addresses appear. |
+
+## Rebuild
+
+Run from the repository root with Python 3, NumPy, Pillow, wgpu-py 0.33, FFmpeg with libx264 and an adapter compatible with wgpu. The checked-in film used Mesa lavapipe on Linux with Liberation Sans, Liberation Serif Italic, DejaVu Sans, DejaVu Serif Italic and DejaVu Sans Mono. The renderer can also use macOS system fonts.
 
 ```sh
+python3 scripts/verify-clear-rim.py evidence/macos/clear-rim --check-recorded
+python3 scripts/verify-capsule-rim.py evidence/interaction/scroll-glass/regular-rim --check-recorded
 python3 scripts/render-preview-film.py
+python3 scripts/render-preview-film.py --export Glassloom-0.2-Orbit.mp4
+python3 scripts/render-preview-film.py --vertical Glassloom-0.2-Orbit-Short.mp4
+npm --prefix site ci
+npm --prefix site run verify
 ```
 
-The renderer writes a 24-second 1080p H.264 film with a 48 kHz stereo AAC mix and a WebP poster to `site/public/media/`. Its type uses the macOS system fonts and falls back to DejaVu Sans, Serif Italic and Sans Mono where available. The English captions live beside the film. Update their timings and the [transcript](../../site/src/pages/showcase/preview.astro) when editing.
+By default the renderer streams frames to FFmpeg. For a repeat encode, `--plates DIRECTORY` reads pre-rendered 1920 × 1080 JPEG frames numbered from `0000.jpg` to `1319.jpg`, skipping frames 900–1019 for the native comparisons. The checked-in cut used quality 97 with 4:4:4 chroma for those intermediates.
 
-## Record a new take on macOS
+The [timeline](chapters.json) defines chapter boundaries and inspection frames. The landscape cut has 1,320 frames at 30 fps, 48 kHz stereo AAC, a poster in `site/public/media/` and two README comparisons here. The optional `--export` command copies the audio and video and embeds English captions and eleven chapters. Choose new filenames for exports.
+
+The [portrait edit](portrait.py) renders Orbit through a narrower camera, rearranges the player for 720 × 1280 and takes four excerpts from the score. Review the short before replacing `artwork/film/vertical.mp4`. It stays outside the site bundle.
+
+With the local Worker running on port 8787 and the Playwright browsers installed, check both film editions, the captions, the seek targets and the material scores.
+
+```sh
+npm --prefix site run test:film-delivery
+SITE_URL=http://127.0.0.1:8787 npm --prefix site run test:showcase -- --preview-only
+```
+
+## Earlier Fieldwork footage
+
+The archived Fieldwork take belongs to an earlier cut. To update that recording on macOS, use the following steps.
 
 In a Glassloom development checkout with the renderer prepared, build the example and recorder. The recorder requires macOS 15 or newer and permission to capture its window and send accessibility input. Keep the Fieldwork window visible and uncovered for the nine-second take. Choose a new directory for each recording.
 
@@ -31,7 +69,7 @@ cp target/fieldwork-take/events.json artwork/film/fieldwork.json
 
 ## Music
 
-The original arrangement in [score.py](score.py) starts with upright piano. Plucked bass and a swung shaker enter as the photo viewer opens. A short marimba phrase rises with the zoom, and the last chord rings out over the selected print. The timing of the marimba accents comes from the recorded application events.
+The original [120 BPM score](score.py) layers piano, plucked bass, marimba and shaker with synthesized chimes. The chimes follow the play button, heart, seek handle and track selection. A soft synthesized kick joins the bass as the player opens and drops out during the track change and macOS comparisons.
 
 The instrument recordings come from the CC0 Versilian Studios Chamber Orchestra Community Edition. Each source was trimmed to at most five seconds, resampled to 32 kHz and stored as 16-bit FLAC. [Pinned VSCO 2 CE recordings and credits](https://github.com/sgossner/VSCO-2-CE/tree/440300901dfe9275fd84e0b7763af1f8443ae62e)
 

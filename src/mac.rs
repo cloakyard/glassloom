@@ -151,3 +151,12 @@ pub fn capture(window: &Window, path: &Path) -> oneshot::Receiver<bool> {
     }
     receiver
 }
+
+pub fn notebook_menu(path: &Path, title: &str) {
+    unsafe extern "C" {
+        fn probe_notebook_menu(file: *const c_char, command: *const c_char);
+    }
+    let file = CString::new(path.as_os_str().as_encoded_bytes()).unwrap();
+    let command = CString::new(title).unwrap();
+    unsafe { probe_notebook_menu(file.as_ptr(), command.as_ptr()) }
+}

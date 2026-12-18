@@ -1,0 +1,116 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+example=studio
+verifier=
+displays="x11 wayland urgent"
+appearance=light
+if [[ ${1:-} == --folio ]]; then
+    shift
+    example=folio
+    displays="x11 wayland"
+    export GLASS_FOLIO=1
+elif [[ ${1:-} == --library-settings || ${1:-} == --library-settings-return ]]; then
+    example=library
+    verifier=${1#--}
+    shift
+    displays="x11 wayland"
+    appearance=${GLASS_APPEARANCE:-light}
+    [[ $appearance == light || $appearance == dark ]] || { echo "Expected light or dark" >&2; exit 2; }
+    export GLASS_LIBRARY=1 GLASS_LIBRARY_SETTINGS=1
+    if [[ $verifier == library-settings-return ]]; then export GLASS_LIBRARY_SETTINGS=return; fi
+elif [[ ${1:-} == --preferences-focus || ${1:-} == --preferences-availability ]]; then
+    verifier=${1#--}
+    shift
+    example=preferences
+    displays="x11 wayland"
+    export GLASS_GROUPED_FORM=1 GLASS_PREFERENCES_FOCUS=1
+    if [[ $verifier == preferences-availability ]]; then export GLASS_PREFERENCES_AVAILABILITY=1; fi
+elif [[ ${1:-} == --preferences ]]; then
+    shift
+    example=preferences
+    verifier=grouped-form
+    displays="x11 wayland"
+    export GLASS_GROUPED_FORM=1
+elif [[ ${1:-} == --material ]]; then
+    shift
+    example=material
+    displays="x11 wayland"
+    export GLASS_MATERIAL=1
+elif [[ ${1:-} == --lightbox ]]; then
+    shift
+    example=lightbox
+    displays="x11 wayland"
+    export GLASS_LIGHTBOX=1
+elif [[ ${1:-} == --postcard ]]; then
+    shift
+    example=postcard
+    displays="x11 wayland"
+    export GLASS_POSTCARD=1
+elif [[ ${1:-} == --dispatch ]]; then
+    shift
+    example=dispatch
+    displays="x11 wayland"
+    export GLASS_DISPATCH=1
+elif [[ ${1:-} == --atlas ]]; then
+    shift
+    example=atlas
+    displays="x11 wayland"
+    export GLASS_ATLAS=1
+elif [[ ${1:-} == --quill ]]; then
+    shift
+    example=quill
+    displays="x11 wayland"
+    export GLASS_QUILL=1
+elif [[ ${1:-} == --almanac ]]; then
+    shift
+    example=almanac
+    displays="x11 wayland"
+    export GLASS_ALMANAC=1
+elif [[ ${1:-} == --daybreak ]]; then
+    shift
+    example=daybreak
+    displays="x11 wayland"
+    export GLASS_DAYBREAK=1
+fi
+if [[ $# == 0 ]]; then
+    cargo build --locked --manifest-path ports/linux/Cargo.toml --example "$example" --example fixture_pointer
+fi
+examples=${1:-${CARGO_TARGET_DIR:-ports/linux/target}/debug/examples}
+if [[ $example == library ]]; then unset GLASS_STUDIO; else export GLASS_STUDIO=1; fi
+export GLASS_FIXTURE_POINTER
+GLASS_FIXTURE_POINTER=$(realpath "$examples/fixture_pointer")
+unset DISPLAY WAYLAND_DISPLAY SWAYSOCK
+dir=$(mktemp -d "$PWD/target/$example.XXXXXX")
+echo "$example: $dir"
+homes=$(mktemp -d)
+trap 'rm -rf "$homes"' EXIT
+for display in $displays; do
+    backend=$display
+    export GLASS_STUDIO_URGENT=0
+    if [[ $display == urgent ]]; then
+        backend=wayland
+        export GLASS_STUDIO_URGENT=1
+    fi
+    for scale in 1 2; do
+        dest="$dir/$display/$scale"
+        if [[ $example == library ]]; then dest="$dir/$display-$scale"; fi
+        mkdir -p "$dest" "$homes/$display-$scale"
+        HOME="$homes/$display-$scale" GLASS_SCALE="$scale" GLASS_APPEARANCE="$appearance" \
+            dbus-run-session -- ports/linux/capture "$backend" "$dest" "$examples/$example" \
+            >"$dest/session.log" 2>&1 || { tail -15 "$dest/session.log"; exit 1; }
+    done
+done
+if [[ $example == library ]]; then
+    "${PYTHON:-python3}" "scripts/verify-$verifier.py" "$dir" --linux "$appearance"
+    exit 0
+fi
+if [[ $example == folio ]]; then
+    dest="$dir/portal"
+    mkdir -p "$dest" "$homes/portal"
+    HOME="$homes/portal" GLASS_FOLIO_PORTAL=1 GLASS_SCALE=1 GLASS_APPEARANCE=light \
+        dbus-run-session -- ports/linux/capture x11 "$dest" "$examples/folio" \
+        >"$dest/session.log" 2>&1 || { tail -15 "$dest/session.log"; exit 1; }
+    "${PYTHON:-python3}" scripts/verify-folio-portal.py "$dest" --comparison "$dir/x11/1"
+fi
+"${PYTHON:-python3}" "scripts/verify-${verifier:-$example}.py" --linux "$dir"

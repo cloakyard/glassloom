@@ -1,0 +1,26 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -541,3 +541,3 @@
+-accesskit = { version = "0.24.0", features = ["enumn"] }
++accesskit = { version = "0.25.2", features = ["enumn"] }
+ accesskit_macos = "0.26.0"
+-accesskit_unix = "0.22"
++accesskit_unix = "0.24.2"
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -1995,5 +1995,5 @@
+             let initial_tree = accesskit::TreeUpdate {
+                 nodes: vec![(ROOT_NODE_ID, initial_root_node)],
+-                tree: Some(accesskit::Tree::new(ROOT_NODE_ID)),
++                tree: Some(accesskit::TreeInfo::new(ROOT_NODE_ID)),
+                 tree_id: accesskit::TreeId::ROOT,
+                 focus: ROOT_NODE_ID,
+--- a/crates/gpui/src/window/a11y.rs
++++ b/crates/gpui/src/window/a11y.rs
+@@ -579,5 +579,5 @@
+         let update = TreeUpdate {
+             nodes,
+-            tree: Some(accesskit::Tree::new(ROOT_NODE_ID)),
++            tree: Some(accesskit::TreeInfo::new(ROOT_NODE_ID)),
+             tree_id: accesskit::TreeId::ROOT,
+             focus,

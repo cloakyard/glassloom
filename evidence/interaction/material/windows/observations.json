@@ -1,0 +1,574 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "light-normal",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "light-bare",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "light-visible",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "light-shift",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "light-restored",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "light-gray",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "light-other",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "light-gray-back",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "light-reset",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "light-sharp",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "light-blur-reset",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "light-tint",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "light-tint-reset",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "light-tone",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "light-tone-reset",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "light-opaque",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "light-opaque-shift",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "light-opaque-restored",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "light-live",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "dark-normal",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "dark-bare",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "dark-visible",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "dark-shift",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "dark-restored",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "dark-gray",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "dark-other",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "dark-gray-back",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "dark-reset",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "dark-sharp",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "dark-blur-reset",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "dark-tint",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "dark-tint-reset",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "dark-tone",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "dark-tone-reset",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "dark-opaque",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "dark-opaque-shift",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "dark-opaque-restored",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "dark-live",
+      "window": 458848,
+      "title": "Materials",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        480
+      ]
+    }
+  ]
+}

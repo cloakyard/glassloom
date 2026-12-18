@@ -1,0 +1,854 @@
+{
+  "summary": {
+    "x11": {
+      "pairs": 4,
+      "faster": 4,
+      "median_ms": [
+        612.06,
+        275.86
+      ]
+    },
+    "wayland": {
+      "pairs": 4,
+      "faster": 4,
+      "median_ms": [
+        536.94,
+        248.63
+      ]
+    },
+    "immediate": {
+      "pairs": 4,
+      "faster": 3,
+      "median_ms": [
+        575.52,
+        527.99
+      ]
+    }
+  },
+  "windows": {
+    "x11-1/reveal": {
+      "trace": [
+        "glass-worker launch_us=117",
+        "glass-pipeline ordinary=false build_us=32629",
+        "glass-prepared 16x16 submit_us=215194",
+        "action reveal true",
+        "glass-worker launch_us=105",
+        "glass-pipeline ordinary=true build_us=184096",
+        "glass-prepared 16x16 submit_us=291330",
+        "action reveal false",
+        "action reveal true",
+        "glass-ready true",
+        "glass-target 360x340 direct=true",
+        "action menu",
+        "action switch true"
+      ],
+      "events": {
+        "menu_ms": 260.69
+      },
+      "hashes": {
+        "rest": "5925515788b4ab945bd46e496144ba4742e0789e3f721cb195ef60a87d238c90",
+        "added": "f4e6b10fd45a4e5fa6ea94ad6d9b30796c8b9da0ef0a7d15defe4b35b2f4c057",
+        "removed": "5925515788b4ab945bd46e496144ba4742e0789e3f721cb195ef60a87d238c90",
+        "again": "f4e6b10fd45a4e5fa6ea94ad6d9b30796c8b9da0ef0a7d15defe4b35b2f4c057",
+        "opened": "d2753da94be73107f68a053cd42d162137b8908f2db920fba128270262487b9d",
+        "held": "5034e48e0d6590333460b0a898c75cb2a3dfe9a3f1abbb12913341f4892f3eb5",
+        "end": "2470e6a2750c7015b09c2dd43512fc01347e5ed60321e1beadc8c45e2f1b338e"
+      },
+      "initial": "5925515788b4ab945bd46e496144ba4742e0789e3f721cb195ef60a87d238c90",
+      "black_start": true,
+      "previous": {
+        "trace": [
+          "glass-worker launch_us=125",
+          "glass-pipeline ordinary=false build_us=31823",
+          "glass-prepared 16x16 submit_us=229352",
+          "action reveal true",
+          "action reveal false",
+          "action reveal true",
+          "glass-ready true",
+          "glass-target 360x340 direct=true",
+          "glass-pipeline ordinary=true build_us=199658",
+          "action menu",
+          "action switch true"
+        ],
+        "events": {
+          "menu_ms": 729.28
+        },
+        "hashes": {
+          "rest": "5925515788b4ab945bd46e496144ba4742e0789e3f721cb195ef60a87d238c90",
+          "added": "f4e6b10fd45a4e5fa6ea94ad6d9b30796c8b9da0ef0a7d15defe4b35b2f4c057",
+          "removed": "5925515788b4ab945bd46e496144ba4742e0789e3f721cb195ef60a87d238c90",
+          "again": "f4e6b10fd45a4e5fa6ea94ad6d9b30796c8b9da0ef0a7d15defe4b35b2f4c057",
+          "opened": "d2753da94be73107f68a053cd42d162137b8908f2db920fba128270262487b9d",
+          "held": "5034e48e0d6590333460b0a898c75cb2a3dfe9a3f1abbb12913341f4892f3eb5",
+          "end": "2470e6a2750c7015b09c2dd43512fc01347e5ed60321e1beadc8c45e2f1b338e"
+        },
+        "initial": "5925515788b4ab945bd46e496144ba4742e0789e3f721cb195ef60a87d238c90",
+        "black_start": true
+      }
+    },
+    "x11-1/after-switch": {
+      "trace": [
+        "glass-worker launch_us=50",
+        "glass-pipeline ordinary=false build_us=23462",
+        "glass-prepared 16x16 submit_us=174085",
+        "glass-ready true",
+        "glass-target 360x340 direct=true",
+        "action switch true",
+        "action reveal true",
+        "glass-worker launch_us=83",
+        "glass-pipeline ordinary=true build_us=191655",
+        "glass-prepared 16x16 submit_us=292785",
+        "action reveal false",
+        "action reveal true",
+        "action menu"
+      ],
+      "events": {
+        "menu_ms": 237.66
+      },
+      "hashes": {
+        "rest": "5925515788b4ab945bd46e496144ba4742e0789e3f721cb195ef60a87d238c90",
+        "added": "b1a248fadd1d37929ffb31b768f8aea66da57191d009272cd0ef4a48e5c939d8",
+        "removed": "bab0d7a02e0fb878b780162cbd26757233c70699485a163b760f324b4e897415",
+        "again": "b1a248fadd1d37929ffb31b768f8aea66da57191d009272cd0ef4a48e5c939d8",
+        "opened": "ee4fb63c509d70b9586b4525482ce0647c683fcc2ac7224eb9b9ee293b31fac4",
+        "held": "1228a4cb2d0e4ccebb21f63dee202f928ce124e5a7c82b1a3b6aae8007541360",
+        "end": "2470e6a2750c7015b09c2dd43512fc01347e5ed60321e1beadc8c45e2f1b338e"
+      },
+      "initial": "5925515788b4ab945bd46e496144ba4742e0789e3f721cb195ef60a87d238c90",
+      "black_start": true,
+      "previous": {
+        "trace": [
+          "glass-worker launch_us=47",
+          "glass-pipeline ordinary=false build_us=30000",
+          "glass-prepared 16x16 submit_us=242530",
+          "glass-ready true",
+          "glass-target 360x340 direct=true",
+          "action switch true",
+          "action reveal true",
+          "action reveal false",
+          "action reveal true",
+          "glass-pipeline ordinary=true build_us=214807",
+          "action menu"
+        ],
+        "events": {
+          "menu_ms": 548.78
+        },
+        "hashes": {
+          "rest": "5925515788b4ab945bd46e496144ba4742e0789e3f721cb195ef60a87d238c90",
+          "added": "b1a248fadd1d37929ffb31b768f8aea66da57191d009272cd0ef4a48e5c939d8",
+          "removed": "bab0d7a02e0fb878b780162cbd26757233c70699485a163b760f324b4e897415",
+          "again": "b1a248fadd1d37929ffb31b768f8aea66da57191d009272cd0ef4a48e5c939d8",
+          "opened": "ee4fb63c509d70b9586b4525482ce0647c683fcc2ac7224eb9b9ee293b31fac4",
+          "held": "1228a4cb2d0e4ccebb21f63dee202f928ce124e5a7c82b1a3b6aae8007541360",
+          "end": "2470e6a2750c7015b09c2dd43512fc01347e5ed60321e1beadc8c45e2f1b338e"
+        },
+        "initial": "5925515788b4ab945bd46e496144ba4742e0789e3f721cb195ef60a87d238c90",
+        "black_start": true
+      }
+    },
+    "x11-1/after-menu": {
+      "trace": [
+        "glass-worker launch_us=121",
+        "glass-pipeline ordinary=true build_us=230581",
+        "glass-prepared 16x16 submit_us=444111",
+        "glass-ready true",
+        "glass-target 360x340 direct=true",
+        "action menu",
+        "action reveal true",
+        "action reveal false",
+        "action reveal true",
+        "action switch true"
+      ],
+      "events": {
+        "menu_ms": 293.75
+      },
+      "hashes": {
+        "rest": "6a06ac6df49d22a407ee9b93ffb4b45bff62a2a71bf1ac0d1fcff1c628d195b8",
+        "added": "a41ed5c2573adf9d8c350f7e8e9a5eb7e1f0313089cb0086acacfb80fc9afb87",
+        "removed": "5b32dc9a19643bc6645c33698b0455daecd4dab096b074b12335710f087150de",
+        "again": "a41ed5c2573adf9d8c350f7e8e9a5eb7e1f0313089cb0086acacfb80fc9afb87",
+        "opened": "a64a86a3b89d28a99c1fd33c45ba38445703d7647a4561188323595d07d7d837",
+        "held": "5034e48e0d6590333460b0a898c75cb2a3dfe9a3f1abbb12913341f4892f3eb5",
+        "end": "2470e6a2750c7015b09c2dd43512fc01347e5ed60321e1beadc8c45e2f1b338e"
+      },
+      "initial": "6a06ac6df49d22a407ee9b93ffb4b45bff62a2a71bf1ac0d1fcff1c628d195b8",
+      "black_start": true
+    },
+    "x11-1/immediate": {
+      "trace": [
+        "glass-worker launch_us=45",
+        "glass-pipeline ordinary=false build_us=21907",
+        "glass-prepared 16x16 submit_us=186931",
+        "glass-ready true",
+        "glass-target 360x340 direct=true",
+        "action switch true",
+        "action reveal true",
+        "glass-worker launch_us=49",
+        "glass-pipeline ordinary=true build_us=218203",
+        "glass-prepared 16x16 submit_us=346899",
+        "action menu"
+      ],
+      "events": {
+        "workers_before_press": 2,
+        "prepared_before_press": 1,
+        "menu_ms": 575.48,
+        "visible_to_press_ms": 21.96
+      },
+      "hashes": {
+        "rest": "5925515788b4ab945bd46e496144ba4742e0789e3f721cb195ef60a87d238c90",
+        "added": "b1a248fadd1d37929ffb31b768f8aea66da57191d009272cd0ef4a48e5c939d8",
+        "opened": "ee4fb63c509d70b9586b4525482ce0647c683fcc2ac7224eb9b9ee293b31fac4",
+        "held": "1228a4cb2d0e4ccebb21f63dee202f928ce124e5a7c82b1a3b6aae8007541360",
+        "end": "2470e6a2750c7015b09c2dd43512fc01347e5ed60321e1beadc8c45e2f1b338e"
+      },
+      "initial": "5925515788b4ab945bd46e496144ba4742e0789e3f721cb195ef60a87d238c90",
+      "black_start": true,
+      "previous": {
+        "trace": [
+          "glass-worker launch_us=52",
+          "glass-pipeline ordinary=false build_us=26402",
+          "glass-prepared 16x16 submit_us=223589",
+          "glass-ready true",
+          "glass-target 360x340 direct=true",
+          "action switch true",
+          "action reveal true",
+          "glass-pipeline ordinary=true build_us=220036",
+          "action menu"
+        ],
+        "events": {
+          "workers_before_press": 1,
+          "prepared_before_press": 1,
+          "menu_ms": 604.44,
+          "visible_to_press_ms": 23.01
+        },
+        "hashes": {
+          "rest": "5925515788b4ab945bd46e496144ba4742e0789e3f721cb195ef60a87d238c90",
+          "added": "b1a248fadd1d37929ffb31b768f8aea66da57191d009272cd0ef4a48e5c939d8",
+          "opened": "ee4fb63c509d70b9586b4525482ce0647c683fcc2ac7224eb9b9ee293b31fac4",
+          "held": "1228a4cb2d0e4ccebb21f63dee202f928ce124e5a7c82b1a3b6aae8007541360",
+          "end": "2470e6a2750c7015b09c2dd43512fc01347e5ed60321e1beadc8c45e2f1b338e"
+        },
+        "initial": "5925515788b4ab945bd46e496144ba4742e0789e3f721cb195ef60a87d238c90",
+        "black_start": true
+      }
+    },
+    "x11-2/reveal": {
+      "trace": [
+        "glass-worker launch_us=44",
+        "glass-pipeline ordinary=false build_us=25909",
+        "glass-prepared 16x16 submit_us=192102",
+        "action reveal true",
+        "glass-worker launch_us=290",
+        "glass-pipeline ordinary=true build_us=181551",
+        "glass-prepared 16x16 submit_us=289448",
+        "action reveal false",
+        "action reveal true",
+        "glass-ready true",
+        "glass-target 720x680 direct=true",
+        "action menu",
+        "action switch true"
+      ],
+      "events": {
+        "menu_ms": 320.61
+      },
+      "hashes": {
+        "rest": "e99da7f9125676732d25d69d7eb21ccc5c93ad5ed5b1f3b7944fc63ebe580484",
+        "added": "cdc53bd152514c930d59cb2833806875c0fd22c768d6f3fb89b6c2308853031c",
+        "removed": "e99da7f9125676732d25d69d7eb21ccc5c93ad5ed5b1f3b7944fc63ebe580484",
+        "again": "cdc53bd152514c930d59cb2833806875c0fd22c768d6f3fb89b6c2308853031c",
+        "opened": "36a63bb700d7b4da856eee46186c6a9ba782d5e0a29235125ca0c171d867d3cc",
+        "held": "0ba93ce41900a034d1635a66573b7d38428c3dc591375fb2f5edd703af4f06d7",
+        "end": "afe079bca531d421256ee31e2db7cc22c46576ed767c366cf2019699e221fb08"
+      },
+      "initial": "e99da7f9125676732d25d69d7eb21ccc5c93ad5ed5b1f3b7944fc63ebe580484",
+      "black_start": true,
+      "previous": {
+        "trace": [
+          "glass-worker launch_us=78",
+          "glass-pipeline ordinary=false build_us=28299",
+          "glass-prepared 16x16 submit_us=201005",
+          "action reveal true",
+          "action reveal false",
+          "action reveal true",
+          "glass-ready true",
+          "glass-target 720x680 direct=true",
+          "glass-pipeline ordinary=true build_us=194691",
+          "action menu",
+          "action switch true"
+        ],
+        "events": {
+          "menu_ms": 650.33
+        },
+        "hashes": {
+          "rest": "e99da7f9125676732d25d69d7eb21ccc5c93ad5ed5b1f3b7944fc63ebe580484",
+          "added": "cdc53bd152514c930d59cb2833806875c0fd22c768d6f3fb89b6c2308853031c",
+          "removed": "e99da7f9125676732d25d69d7eb21ccc5c93ad5ed5b1f3b7944fc63ebe580484",
+          "again": "cdc53bd152514c930d59cb2833806875c0fd22c768d6f3fb89b6c2308853031c",
+          "opened": "36a63bb700d7b4da856eee46186c6a9ba782d5e0a29235125ca0c171d867d3cc",
+          "held": "0ba93ce41900a034d1635a66573b7d38428c3dc591375fb2f5edd703af4f06d7",
+          "end": "afe079bca531d421256ee31e2db7cc22c46576ed767c366cf2019699e221fb08"
+        },
+        "initial": "e99da7f9125676732d25d69d7eb21ccc5c93ad5ed5b1f3b7944fc63ebe580484",
+        "black_start": true
+      }
+    },
+    "x11-2/after-switch": {
+      "trace": [
+        "glass-worker launch_us=67",
+        "glass-pipeline ordinary=false build_us=24045",
+        "glass-prepared 16x16 submit_us=203468",
+        "glass-ready true",
+        "glass-target 720x680 direct=true",
+        "action switch true",
+        "action reveal true",
+        "glass-worker launch_us=128",
+        "glass-pipeline ordinary=true build_us=184136",
+        "glass-prepared 16x16 submit_us=284885",
+        "action reveal false",
+        "action reveal true",
+        "action menu"
+      ],
+      "events": {
+        "menu_ms": 291.03
+      },
+      "hashes": {
+        "rest": "e99da7f9125676732d25d69d7eb21ccc5c93ad5ed5b1f3b7944fc63ebe580484",
+        "added": "956a60b0e7b824120c018f3eceec26f8c4d9728a4325c09479938e3f2d31d51c",
+        "removed": "ab3ac2622bdb59e419acbdbdd7af70ead2ee852d12e87ac1b40e5e3ddba0c507",
+        "again": "956a60b0e7b824120c018f3eceec26f8c4d9728a4325c09479938e3f2d31d51c",
+        "opened": "8984cefda029cd6658493985e565d7e5882b6c935639371d8f0225cde06bfd20",
+        "held": "842f7b7f20f943f21eb949bf4d002bfcdbb45cc7d9129146bd36c1c185cdd6b7",
+        "end": "afe079bca531d421256ee31e2db7cc22c46576ed767c366cf2019699e221fb08"
+      },
+      "initial": "e99da7f9125676732d25d69d7eb21ccc5c93ad5ed5b1f3b7944fc63ebe580484",
+      "black_start": true,
+      "previous": {
+        "trace": [
+          "glass-worker launch_us=67",
+          "glass-pipeline ordinary=false build_us=29932",
+          "glass-prepared 16x16 submit_us=197310",
+          "glass-ready true",
+          "glass-target 720x680 direct=true",
+          "action switch true",
+          "action reveal true",
+          "action reveal false",
+          "action reveal true",
+          "glass-pipeline ordinary=true build_us=175736",
+          "action menu"
+        ],
+        "events": {
+          "menu_ms": 573.79
+        },
+        "hashes": {
+          "rest": "e99da7f9125676732d25d69d7eb21ccc5c93ad5ed5b1f3b7944fc63ebe580484",
+          "added": "956a60b0e7b824120c018f3eceec26f8c4d9728a4325c09479938e3f2d31d51c",
+          "removed": "ab3ac2622bdb59e419acbdbdd7af70ead2ee852d12e87ac1b40e5e3ddba0c507",
+          "again": "956a60b0e7b824120c018f3eceec26f8c4d9728a4325c09479938e3f2d31d51c",
+          "opened": "8984cefda029cd6658493985e565d7e5882b6c935639371d8f0225cde06bfd20",
+          "held": "842f7b7f20f943f21eb949bf4d002bfcdbb45cc7d9129146bd36c1c185cdd6b7",
+          "end": "afe079bca531d421256ee31e2db7cc22c46576ed767c366cf2019699e221fb08"
+        },
+        "initial": "e99da7f9125676732d25d69d7eb21ccc5c93ad5ed5b1f3b7944fc63ebe580484",
+        "black_start": true
+      }
+    },
+    "x11-2/after-menu": {
+      "trace": [
+        "glass-worker launch_us=56",
+        "glass-pipeline ordinary=true build_us=204434",
+        "glass-prepared 16x16 submit_us=412856",
+        "glass-ready true",
+        "glass-target 720x680 direct=true",
+        "action menu",
+        "action reveal true",
+        "action reveal false",
+        "action reveal true",
+        "action switch true"
+      ],
+      "events": {
+        "menu_ms": 299.03
+      },
+      "hashes": {
+        "rest": "9f1accf9e9005328c52078e04f8010b211894927bcde6e258806643f724165fa",
+        "added": "a1bf898adecc12318be3f37cbe998291e581c00cc8fb97ab2ba7050cae2538fc",
+        "removed": "939664dbc88e347d42c6dbc0086ea1f0b059816cfcda4fc593664e0964840307",
+        "again": "a1bf898adecc12318be3f37cbe998291e581c00cc8fb97ab2ba7050cae2538fc",
+        "opened": "b7f7e118d304842a27b32b63f42dcd45b8193238a3ac58afb58442e487675786",
+        "held": "0ba93ce41900a034d1635a66573b7d38428c3dc591375fb2f5edd703af4f06d7",
+        "end": "afe079bca531d421256ee31e2db7cc22c46576ed767c366cf2019699e221fb08"
+      },
+      "initial": "9f1accf9e9005328c52078e04f8010b211894927bcde6e258806643f724165fa",
+      "black_start": true
+    },
+    "x11-2/immediate": {
+      "trace": [
+        "glass-worker launch_us=46",
+        "glass-pipeline ordinary=false build_us=23654",
+        "glass-prepared 16x16 submit_us=206769",
+        "glass-ready true",
+        "glass-target 720x680 direct=true",
+        "action switch true",
+        "action reveal true",
+        "glass-worker launch_us=57",
+        "glass-pipeline ordinary=true build_us=186998",
+        "glass-prepared 16x16 submit_us=547178",
+        "action menu"
+      ],
+      "events": {
+        "workers_before_press": 2,
+        "prepared_before_press": 1,
+        "menu_ms": 541.45,
+        "visible_to_press_ms": 24.58
+      },
+      "hashes": {
+        "rest": "e99da7f9125676732d25d69d7eb21ccc5c93ad5ed5b1f3b7944fc63ebe580484",
+        "added": "956a60b0e7b824120c018f3eceec26f8c4d9728a4325c09479938e3f2d31d51c",
+        "opened": "8984cefda029cd6658493985e565d7e5882b6c935639371d8f0225cde06bfd20",
+        "held": "842f7b7f20f943f21eb949bf4d002bfcdbb45cc7d9129146bd36c1c185cdd6b7",
+        "end": "afe079bca531d421256ee31e2db7cc22c46576ed767c366cf2019699e221fb08"
+      },
+      "initial": "e99da7f9125676732d25d69d7eb21ccc5c93ad5ed5b1f3b7944fc63ebe580484",
+      "black_start": true,
+      "previous": {
+        "trace": [
+          "glass-worker launch_us=91",
+          "glass-pipeline ordinary=false build_us=25839",
+          "glass-prepared 16x16 submit_us=210358",
+          "glass-ready true",
+          "glass-target 720x680 direct=true",
+          "action switch true",
+          "action reveal true",
+          "glass-pipeline ordinary=true build_us=208349",
+          "action menu"
+        ],
+        "events": {
+          "workers_before_press": 1,
+          "prepared_before_press": 1,
+          "menu_ms": 592.6,
+          "visible_to_press_ms": 29.05
+        },
+        "hashes": {
+          "rest": "e99da7f9125676732d25d69d7eb21ccc5c93ad5ed5b1f3b7944fc63ebe580484",
+          "added": "956a60b0e7b824120c018f3eceec26f8c4d9728a4325c09479938e3f2d31d51c",
+          "opened": "8984cefda029cd6658493985e565d7e5882b6c935639371d8f0225cde06bfd20",
+          "held": "842f7b7f20f943f21eb949bf4d002bfcdbb45cc7d9129146bd36c1c185cdd6b7",
+          "end": "afe079bca531d421256ee31e2db7cc22c46576ed767c366cf2019699e221fb08"
+        },
+        "initial": "e99da7f9125676732d25d69d7eb21ccc5c93ad5ed5b1f3b7944fc63ebe580484",
+        "black_start": true
+      }
+    },
+    "wayland-1/reveal": {
+      "trace": [
+        "glass-worker launch_us=57",
+        "glass-pipeline ordinary=false build_us=30339",
+        "glass-prepared 16x16 submit_us=274540",
+        "action reveal true",
+        "glass-worker launch_us=335",
+        "glass-pipeline ordinary=true build_us=197912",
+        "glass-prepared 16x16 submit_us=308789",
+        "action reveal false",
+        "action reveal true",
+        "glass-ready true",
+        "glass-target 360x340 direct=true",
+        "action menu",
+        "action switch true"
+      ],
+      "events": {
+        "menu_ms": 240.63
+      },
+      "hashes": {
+        "rest": "4709b8283c408ba7dd79a1f81697f3460d80643cb3a43ddce4d0a2ecc9149fb9",
+        "added": "f4e6b10fd45a4e5fa6ea94ad6d9b30796c8b9da0ef0a7d15defe4b35b2f4c057",
+        "removed": "5925515788b4ab945bd46e496144ba4742e0789e3f721cb195ef60a87d238c90",
+        "again": "f4e6b10fd45a4e5fa6ea94ad6d9b30796c8b9da0ef0a7d15defe4b35b2f4c057",
+        "opened": "6717f579474217e6790f50d09aaa0df4086501da66c2d5cae32f64966da66278",
+        "held": "ca9e97dcbfbb5304ed3d509e8c165ab04cbc6c1daf406c814fe53af5b2a8a197",
+        "end": "daaae1006359279a3a46a70de5e74ea8330e0cca4e6ac8332179b41aeb6530a6"
+      },
+      "initial": "4709b8283c408ba7dd79a1f81697f3460d80643cb3a43ddce4d0a2ecc9149fb9",
+      "black_start": false,
+      "previous": {
+        "trace": [
+          "glass-worker launch_us=52",
+          "glass-pipeline ordinary=false build_us=23366",
+          "glass-prepared 16x16 submit_us=191856",
+          "action reveal true",
+          "action reveal false",
+          "action reveal true",
+          "glass-ready true",
+          "glass-target 360x340 direct=true",
+          "glass-pipeline ordinary=true build_us=199067",
+          "action menu",
+          "action switch true"
+        ],
+        "events": {
+          "menu_ms": 528.77
+        },
+        "hashes": {
+          "rest": "4709b8283c408ba7dd79a1f81697f3460d80643cb3a43ddce4d0a2ecc9149fb9",
+          "added": "f4e6b10fd45a4e5fa6ea94ad6d9b30796c8b9da0ef0a7d15defe4b35b2f4c057",
+          "removed": "5925515788b4ab945bd46e496144ba4742e0789e3f721cb195ef60a87d238c90",
+          "again": "f4e6b10fd45a4e5fa6ea94ad6d9b30796c8b9da0ef0a7d15defe4b35b2f4c057",
+          "opened": "6717f579474217e6790f50d09aaa0df4086501da66c2d5cae32f64966da66278",
+          "held": "ca9e97dcbfbb5304ed3d509e8c165ab04cbc6c1daf406c814fe53af5b2a8a197",
+          "end": "daaae1006359279a3a46a70de5e74ea8330e0cca4e6ac8332179b41aeb6530a6"
+        },
+        "initial": "4709b8283c408ba7dd79a1f81697f3460d80643cb3a43ddce4d0a2ecc9149fb9",
+        "black_start": false
+      }
+    },
+    "wayland-1/after-switch": {
+      "trace": [
+        "glass-worker launch_us=57",
+        "glass-pipeline ordinary=false build_us=26763",
+        "glass-prepared 16x16 submit_us=219266",
+        "glass-ready true",
+        "glass-target 360x340 direct=true",
+        "action switch true",
+        "action reveal true",
+        "glass-worker launch_us=43",
+        "glass-pipeline ordinary=true build_us=259832",
+        "glass-prepared 16x16 submit_us=386082",
+        "action reveal false",
+        "action reveal true",
+        "action menu"
+      ],
+      "events": {
+        "menu_ms": 233.55
+      },
+      "hashes": {
+        "rest": "4709b8283c408ba7dd79a1f81697f3460d80643cb3a43ddce4d0a2ecc9149fb9",
+        "added": "b1a248fadd1d37929ffb31b768f8aea66da57191d009272cd0ef4a48e5c939d8",
+        "removed": "bab0d7a02e0fb878b780162cbd26757233c70699485a163b760f324b4e897415",
+        "again": "b1a248fadd1d37929ffb31b768f8aea66da57191d009272cd0ef4a48e5c939d8",
+        "opened": "f44419feff0c76a6210e6fc1766f47dfc1bd4c6526ca701d4186f497b83620e7",
+        "held": "cacf0b5b6d8ab4f466e4af3836ee451a9be6377cc3e4b8619be5cef05a95f335",
+        "end": "daaae1006359279a3a46a70de5e74ea8330e0cca4e6ac8332179b41aeb6530a6"
+      },
+      "initial": "4709b8283c408ba7dd79a1f81697f3460d80643cb3a43ddce4d0a2ecc9149fb9",
+      "black_start": false,
+      "previous": {
+        "trace": [
+          "glass-worker launch_us=46",
+          "glass-pipeline ordinary=false build_us=25594",
+          "glass-prepared 16x16 submit_us=191548",
+          "glass-ready true",
+          "glass-target 360x340 direct=true",
+          "action switch true",
+          "action reveal true",
+          "action reveal false",
+          "action reveal true",
+          "glass-pipeline ordinary=true build_us=198538",
+          "action menu"
+        ],
+        "events": {
+          "menu_ms": 517.71
+        },
+        "hashes": {
+          "rest": "4709b8283c408ba7dd79a1f81697f3460d80643cb3a43ddce4d0a2ecc9149fb9",
+          "added": "b1a248fadd1d37929ffb31b768f8aea66da57191d009272cd0ef4a48e5c939d8",
+          "removed": "bab0d7a02e0fb878b780162cbd26757233c70699485a163b760f324b4e897415",
+          "again": "b1a248fadd1d37929ffb31b768f8aea66da57191d009272cd0ef4a48e5c939d8",
+          "opened": "f44419feff0c76a6210e6fc1766f47dfc1bd4c6526ca701d4186f497b83620e7",
+          "held": "cacf0b5b6d8ab4f466e4af3836ee451a9be6377cc3e4b8619be5cef05a95f335",
+          "end": "daaae1006359279a3a46a70de5e74ea8330e0cca4e6ac8332179b41aeb6530a6"
+        },
+        "initial": "4709b8283c408ba7dd79a1f81697f3460d80643cb3a43ddce4d0a2ecc9149fb9",
+        "black_start": false
+      }
+    },
+    "wayland-1/after-menu": {
+      "trace": [
+        "glass-worker launch_us=52",
+        "glass-pipeline ordinary=true build_us=224994",
+        "glass-prepared 16x16 submit_us=442638",
+        "glass-ready true",
+        "glass-target 360x340 direct=true",
+        "action menu",
+        "action reveal true",
+        "action reveal false",
+        "action reveal true",
+        "action switch true"
+      ],
+      "events": {
+        "menu_ms": 241.06
+      },
+      "hashes": {
+        "rest": "ab9627d586527d40819a27c4cf325fc18363041d8e7098b6226daaa989814796",
+        "added": "a41ed5c2573adf9d8c350f7e8e9a5eb7e1f0313089cb0086acacfb80fc9afb87",
+        "removed": "5b32dc9a19643bc6645c33698b0455daecd4dab096b074b12335710f087150de",
+        "again": "a41ed5c2573adf9d8c350f7e8e9a5eb7e1f0313089cb0086acacfb80fc9afb87",
+        "opened": "e8c2e6f9959ea55c5ca16072b25b31598e7ceb7dfbe9ae532867f4783de8228f",
+        "held": "ca9e97dcbfbb5304ed3d509e8c165ab04cbc6c1daf406c814fe53af5b2a8a197",
+        "end": "daaae1006359279a3a46a70de5e74ea8330e0cca4e6ac8332179b41aeb6530a6"
+      },
+      "initial": "ab9627d586527d40819a27c4cf325fc18363041d8e7098b6226daaa989814796",
+      "black_start": false
+    },
+    "wayland-1/immediate": {
+      "trace": [
+        "glass-worker launch_us=65",
+        "glass-pipeline ordinary=false build_us=26104",
+        "glass-prepared 16x16 submit_us=56917",
+        "glass-ready true",
+        "glass-target 360x340 direct=true",
+        "action switch true",
+        "action reveal true",
+        "glass-worker launch_us=51",
+        "glass-pipeline ordinary=true build_us=209163",
+        "glass-prepared 16x16 submit_us=524321",
+        "action menu"
+      ],
+      "events": {
+        "workers_before_press": 2,
+        "prepared_before_press": 1,
+        "menu_ms": 514.53,
+        "visible_to_press_ms": 16.71
+      },
+      "hashes": {
+        "rest": "4709b8283c408ba7dd79a1f81697f3460d80643cb3a43ddce4d0a2ecc9149fb9",
+        "added": "b1a248fadd1d37929ffb31b768f8aea66da57191d009272cd0ef4a48e5c939d8",
+        "opened": "f44419feff0c76a6210e6fc1766f47dfc1bd4c6526ca701d4186f497b83620e7",
+        "held": "cacf0b5b6d8ab4f466e4af3836ee451a9be6377cc3e4b8619be5cef05a95f335",
+        "end": "daaae1006359279a3a46a70de5e74ea8330e0cca4e6ac8332179b41aeb6530a6"
+      },
+      "initial": "4709b8283c408ba7dd79a1f81697f3460d80643cb3a43ddce4d0a2ecc9149fb9",
+      "black_start": false,
+      "previous": {
+        "trace": [
+          "glass-worker launch_us=98",
+          "glass-pipeline ordinary=false build_us=30829",
+          "glass-prepared 16x16 submit_us=198015",
+          "glass-ready true",
+          "glass-target 360x340 direct=true",
+          "action switch true",
+          "action reveal true",
+          "glass-pipeline ordinary=true build_us=187411",
+          "action menu"
+        ],
+        "events": {
+          "workers_before_press": 1,
+          "prepared_before_press": 1,
+          "menu_ms": 511.08,
+          "visible_to_press_ms": 16.03
+        },
+        "hashes": {
+          "rest": "4709b8283c408ba7dd79a1f81697f3460d80643cb3a43ddce4d0a2ecc9149fb9",
+          "added": "b1a248fadd1d37929ffb31b768f8aea66da57191d009272cd0ef4a48e5c939d8",
+          "opened": "f44419feff0c76a6210e6fc1766f47dfc1bd4c6526ca701d4186f497b83620e7",
+          "held": "cacf0b5b6d8ab4f466e4af3836ee451a9be6377cc3e4b8619be5cef05a95f335",
+          "end": "daaae1006359279a3a46a70de5e74ea8330e0cca4e6ac8332179b41aeb6530a6"
+        },
+        "initial": "4709b8283c408ba7dd79a1f81697f3460d80643cb3a43ddce4d0a2ecc9149fb9",
+        "black_start": false
+      }
+    },
+    "wayland-2/reveal": {
+      "trace": [
+        "glass-worker launch_us=109",
+        "glass-pipeline ordinary=false build_us=30083",
+        "glass-prepared 16x16 submit_us=193945",
+        "action reveal true",
+        "glass-worker launch_us=54",
+        "glass-pipeline ordinary=true build_us=187776",
+        "glass-prepared 16x16 submit_us=296214",
+        "action reveal false",
+        "action reveal true",
+        "glass-ready true",
+        "glass-target 720x680 direct=true",
+        "action menu",
+        "action switch true"
+      ],
+      "events": {
+        "menu_ms": 256.63
+      },
+      "hashes": {
+        "rest": "c3cdea25b5aef3127a85837dca5199bf7ba0061a68e048449549656390d70057",
+        "added": "cdc53bd152514c930d59cb2833806875c0fd22c768d6f3fb89b6c2308853031c",
+        "removed": "e99da7f9125676732d25d69d7eb21ccc5c93ad5ed5b1f3b7944fc63ebe580484",
+        "again": "cdc53bd152514c930d59cb2833806875c0fd22c768d6f3fb89b6c2308853031c",
+        "opened": "c1a7c6cd0306152171b3edfed1d1f4a81f0eda96e512a3828e30521abf26904e",
+        "held": "71dde1d2095a6b5b4aa075f8219161ce487780fe17061050cda2e6f748462f89",
+        "end": "8dec6d559c03745aed2a4b552ceeff350f2fb06133d4a04ceddab0643b78946b"
+      },
+      "initial": "c3cdea25b5aef3127a85837dca5199bf7ba0061a68e048449549656390d70057",
+      "black_start": false,
+      "previous": {
+        "trace": [
+          "glass-worker launch_us=98",
+          "glass-pipeline ordinary=false build_us=36558",
+          "glass-prepared 16x16 submit_us=196094",
+          "action reveal true",
+          "action reveal false",
+          "action reveal true",
+          "glass-ready true",
+          "glass-target 720x680 direct=true",
+          "glass-pipeline ordinary=true build_us=221300",
+          "action menu",
+          "action switch true"
+        ],
+        "events": {
+          "menu_ms": 545.34
+        },
+        "hashes": {
+          "rest": "c3cdea25b5aef3127a85837dca5199bf7ba0061a68e048449549656390d70057",
+          "added": "cdc53bd152514c930d59cb2833806875c0fd22c768d6f3fb89b6c2308853031c",
+          "removed": "e99da7f9125676732d25d69d7eb21ccc5c93ad5ed5b1f3b7944fc63ebe580484",
+          "again": "cdc53bd152514c930d59cb2833806875c0fd22c768d6f3fb89b6c2308853031c",
+          "opened": "c1a7c6cd0306152171b3edfed1d1f4a81f0eda96e512a3828e30521abf26904e",
+          "held": "71dde1d2095a6b5b4aa075f8219161ce487780fe17061050cda2e6f748462f89",
+          "end": "8dec6d559c03745aed2a4b552ceeff350f2fb06133d4a04ceddab0643b78946b"
+        },
+        "initial": "c3cdea25b5aef3127a85837dca5199bf7ba0061a68e048449549656390d70057",
+        "black_start": false
+      }
+    },
+    "wayland-2/after-switch": {
+      "trace": [
+        "glass-worker launch_us=70",
+        "glass-pipeline ordinary=false build_us=31064",
+        "glass-prepared 16x16 submit_us=188681",
+        "glass-ready true",
+        "glass-target 720x680 direct=true",
+        "action switch true",
+        "action reveal true",
+        "glass-worker launch_us=92",
+        "glass-pipeline ordinary=true build_us=184767",
+        "glass-prepared 16x16 submit_us=289610",
+        "action reveal false",
+        "action reveal true",
+        "action menu"
+      ],
+      "events": {
+        "menu_ms": 332.88
+      },
+      "hashes": {
+        "rest": "c3cdea25b5aef3127a85837dca5199bf7ba0061a68e048449549656390d70057",
+        "added": "956a60b0e7b824120c018f3eceec26f8c4d9728a4325c09479938e3f2d31d51c",
+        "removed": "ab3ac2622bdb59e419acbdbdd7af70ead2ee852d12e87ac1b40e5e3ddba0c507",
+        "again": "956a60b0e7b824120c018f3eceec26f8c4d9728a4325c09479938e3f2d31d51c",
+        "opened": "698585642df3a20a83377be709319e413be4bddfcd698062f6c259e413ee6c20",
+        "held": "d404d88573fc8b617cdaaac91d055c9bfb174da4d21a31df0aa66f0bb1b796f4",
+        "end": "8dec6d559c03745aed2a4b552ceeff350f2fb06133d4a04ceddab0643b78946b"
+      },
+      "initial": "c3cdea25b5aef3127a85837dca5199bf7ba0061a68e048449549656390d70057",
+      "black_start": false,
+      "previous": {
+        "trace": [
+          "glass-worker launch_us=51",
+          "glass-pipeline ordinary=false build_us=29459",
+          "glass-prepared 16x16 submit_us=216300",
+          "glass-ready true",
+          "glass-target 720x680 direct=true",
+          "action switch true",
+          "action reveal true",
+          "action reveal false",
+          "action reveal true",
+          "glass-pipeline ordinary=true build_us=208875",
+          "action menu"
+        ],
+        "events": {
+          "menu_ms": 545.12
+        },
+        "hashes": {
+          "rest": "c3cdea25b5aef3127a85837dca5199bf7ba0061a68e048449549656390d70057",
+          "added": "956a60b0e7b824120c018f3eceec26f8c4d9728a4325c09479938e3f2d31d51c",
+          "removed": "ab3ac2622bdb59e419acbdbdd7af70ead2ee852d12e87ac1b40e5e3ddba0c507",
+          "again": "956a60b0e7b824120c018f3eceec26f8c4d9728a4325c09479938e3f2d31d51c",
+          "opened": "698585642df3a20a83377be709319e413be4bddfcd698062f6c259e413ee6c20",
+          "held": "d404d88573fc8b617cdaaac91d055c9bfb174da4d21a31df0aa66f0bb1b796f4",
+          "end": "8dec6d559c03745aed2a4b552ceeff350f2fb06133d4a04ceddab0643b78946b"
+        },
+        "initial": "c3cdea25b5aef3127a85837dca5199bf7ba0061a68e048449549656390d70057",
+        "black_start": false
+      }
+    },
+    "wayland-2/after-menu": {
+      "trace": [
+        "glass-worker launch_us=57",
+        "glass-pipeline ordinary=true build_us=208631",
+        "glass-prepared 16x16 submit_us=408047",
+        "glass-ready true",
+        "glass-target 720x680 direct=true",
+        "action menu",
+        "action reveal true",
+        "action reveal false",
+        "action reveal true",
+        "action switch true"
+      ],
+      "events": {
+        "menu_ms": 222.78
+      },
+      "hashes": {
+        "rest": "c15bc9686f3917817c04d13b873c57f336528e54e1be7cfb1c749b832625fd14",
+        "added": "a1bf898adecc12318be3f37cbe998291e581c00cc8fb97ab2ba7050cae2538fc",
+        "removed": "939664dbc88e347d42c6dbc0086ea1f0b059816cfcda4fc593664e0964840307",
+        "again": "a1bf898adecc12318be3f37cbe998291e581c00cc8fb97ab2ba7050cae2538fc",
+        "opened": "e04157d0e31b225d1404e6678a724e0a306f3a1399443670509500ffebae03a0",
+        "held": "71dde1d2095a6b5b4aa075f8219161ce487780fe17061050cda2e6f748462f89",
+        "end": "8dec6d559c03745aed2a4b552ceeff350f2fb06133d4a04ceddab0643b78946b"
+      },
+      "initial": "c15bc9686f3917817c04d13b873c57f336528e54e1be7cfb1c749b832625fd14",
+      "black_start": false
+    },
+    "wayland-2/immediate": {
+      "trace": [
+        "glass-worker launch_us=122",
+        "glass-pipeline ordinary=false build_us=38286",
+        "glass-prepared 16x16 submit_us=196077",
+        "glass-ready true",
+        "glass-target 720x680 direct=true",
+        "action switch true",
+        "action reveal true",
+        "glass-worker launch_us=46",
+        "glass-pipeline ordinary=true build_us=193860",
+        "glass-prepared 16x16 submit_us=310092",
+        "action menu"
+      ],
+      "events": {
+        "workers_before_press": 2,
+        "prepared_before_press": 1,
+        "menu_ms": 508.28,
+        "visible_to_press_ms": 16.09
+      },
+      "hashes": {
+        "rest": "c3cdea25b5aef3127a85837dca5199bf7ba0061a68e048449549656390d70057",
+        "added": "956a60b0e7b824120c018f3eceec26f8c4d9728a4325c09479938e3f2d31d51c",
+        "opened": "698585642df3a20a83377be709319e413be4bddfcd698062f6c259e413ee6c20",
+        "held": "d404d88573fc8b617cdaaac91d055c9bfb174da4d21a31df0aa66f0bb1b796f4",
+        "end": "8dec6d559c03745aed2a4b552ceeff350f2fb06133d4a04ceddab0643b78946b"
+      },
+      "initial": "c3cdea25b5aef3127a85837dca5199bf7ba0061a68e048449549656390d70057",
+      "black_start": false,
+      "previous": {
+        "trace": [
+          "glass-worker launch_us=46",
+          "glass-pipeline ordinary=false build_us=28755",
+          "glass-prepared 16x16 submit_us=209432",
+          "glass-ready true",
+          "glass-target 720x680 direct=true",
+          "action switch true",
+          "action reveal true",
+          "glass-pipeline ordinary=true build_us=224007",
+          "action menu"
+        ],
+        "events": {
+          "workers_before_press": 1,
+          "prepared_before_press": 1,
+          "menu_ms": 558.44,
+          "visible_to_press_ms": 24.8
+        },
+        "hashes": {
+          "rest": "c3cdea25b5aef3127a85837dca5199bf7ba0061a68e048449549656390d70057",
+          "added": "956a60b0e7b824120c018f3eceec26f8c4d9728a4325c09479938e3f2d31d51c",
+          "opened": "698585642df3a20a83377be709319e413be4bddfcd698062f6c259e413ee6c20",
+          "held": "d404d88573fc8b617cdaaac91d055c9bfb174da4d21a31df0aa66f0bb1b796f4",
+          "end": "8dec6d559c03745aed2a4b552ceeff350f2fb06133d4a04ceddab0643b78946b"
+        },
+        "initial": "c3cdea25b5aef3127a85837dca5199bf7ba0061a68e048449549656390d70057",
+        "black_start": false
+      }
+    }
+  }
+}

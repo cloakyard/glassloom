@@ -1,0 +1,146 @@
+{
+  "chromium": {
+    "version": "160.0.8195.19",
+    "notebook": {
+      "renderer": "WebGPU · Shared glass shader",
+      "restored": [
+        204,
+        304
+      ]
+    },
+    "scores": {
+      "light-1": {
+        "pointer_states": 15,
+        "max_column_error_pt": 0.5,
+        "max_row_error_pt": 0.5,
+        "divider_thickness_pt": 1,
+        "keyboard_states": 7,
+        "host_changes": 2,
+        "checked_focus_and_values": 24
+      },
+      "light-2": {
+        "pointer_states": 15,
+        "max_column_error_pt": 0,
+        "max_row_error_pt": 0,
+        "divider_thickness_pt": 1,
+        "keyboard_states": 7,
+        "host_changes": 2,
+        "checked_focus_and_values": 24
+      },
+      "dark-1": {
+        "pointer_states": 15,
+        "max_column_error_pt": 0.5,
+        "max_row_error_pt": 0.5,
+        "divider_thickness_pt": 1,
+        "keyboard_states": 7,
+        "host_changes": 2,
+        "checked_focus_and_values": 24
+      },
+      "dark-2": {
+        "pointer_states": 15,
+        "max_column_error_pt": 0,
+        "max_row_error_pt": 0,
+        "divider_thickness_pt": 1,
+        "keyboard_states": 7,
+        "host_changes": 2,
+        "checked_focus_and_values": 24
+      }
+    }
+  },
+  "firefox": {
+    "version": "162.0",
+    "notebook": {
+      "renderer": "Opaque · WebGPU unavailable",
+      "restored": [
+        204,
+        304
+      ]
+    },
+    "scores": {
+      "light-1": {
+        "pointer_states": 15,
+        "max_column_error_pt": 0.5,
+        "max_row_error_pt": 0.5,
+        "divider_thickness_pt": 1,
+        "keyboard_states": 7,
+        "host_changes": 2,
+        "checked_focus_and_values": 24
+      },
+      "light-2": {
+        "pointer_states": 15,
+        "max_column_error_pt": 0,
+        "max_row_error_pt": 0,
+        "divider_thickness_pt": 1,
+        "keyboard_states": 7,
+        "host_changes": 2,
+        "checked_focus_and_values": 24
+      },
+      "dark-1": {
+        "pointer_states": 15,
+        "max_column_error_pt": 0.5,
+        "max_row_error_pt": 0.5,
+        "divider_thickness_pt": 1,
+        "keyboard_states": 7,
+        "host_changes": 2,
+        "checked_focus_and_values": 24
+      },
+      "dark-2": {
+        "pointer_states": 15,
+        "max_column_error_pt": 0,
+        "max_row_error_pt": 0,
+        "divider_thickness_pt": 1,
+        "keyboard_states": 7,
+        "host_changes": 2,
+        "checked_focus_and_values": 24
+      }
+    }
+  },
+  "webkit": {
+    "version": "27.2",
+    "notebook": {
+      "renderer": "Opaque · WebGPU unavailable",
+      "restored": [
+        204,
+        304
+      ]
+    },
+    "scores": {
+      "light-1": {
+        "pointer_states": 15,
+        "max_column_error_pt": 0.5,
+        "max_row_error_pt": 0.5,
+        "divider_thickness_pt": 1,
+        "keyboard_states": 7,
+        "host_changes": 2,
+        "checked_focus_and_values": 24
+      },
+      "light-2": {
+        "pointer_states": 15,
+        "max_column_error_pt": 0,
+        "max_row_error_pt": 0,
+        "divider_thickness_pt": 1,
+        "keyboard_states": 7,
+        "host_changes": 2,
+        "checked_focus_and_values": 24
+      },
+      "dark-1": {
+        "pointer_states": 15,
+        "max_column_error_pt": 0.5,
+        "max_row_error_pt": 0.5,
+        "divider_thickness_pt": 1,
+        "keyboard_states": 7,
+        "host_changes": 2,
+        "checked_focus_and_values": 24
+      },
+      "dark-2": {
+        "pointer_states": 15,
+        "max_column_error_pt": 0,
+        "max_row_error_pt": 0,
+        "divider_thickness_pt": 1,
+        "keyboard_states": 7,
+        "host_changes": 2,
+        "checked_focus_and_values": 24
+      }
+    }
+  }
+}

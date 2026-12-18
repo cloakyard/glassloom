@@ -1,0 +1,31 @@
+rows station 0 true
+rows station 2 true
+rows clip 0 true manual
+rows clip 2 true manual
+rows menu Station 3
+rows menu Clip 3
+rows choose Clip 3
+rows clip 2 true manual
+rows menu Clip 3
+rows Add Clip 3 {2, 3}
+rows menu Clip 3
+rows Remove Clip 3 {2}
+rows menu Clip 1
+rows Range Clip 1 {1, 2, 3}
+rows menu Clip 1
+rows choose Clip 0
+rows clip 2 true manual
+rows move 1
+rows move 3
+rows clip 2 true seconds-asc
+rows clip 20 true seconds-asc
+rows menu Clip 18
+rows Range Clip 18 {18, 19, 20}
+rows clip 20 true seconds-asc
+rows clip 20 true seconds-desc
+rows spacing false
+rows clip 3 true seconds-desc
+rows spacing true
+rows clip 4 true seconds-desc
+rows clip 4 true seconds-desc
+rows station 3 true

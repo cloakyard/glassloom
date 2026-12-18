@@ -1,0 +1,227 @@
+{
+  "chromium": {
+    "version": "160.0.8195.19",
+    "light": {
+      "steps": 40,
+      "downloads": {
+        "saved": {
+          "path": "Shelf/Plan.txt",
+          "bytes": 26
+        },
+        "renamed": {
+          "path": "Shelf/2.txt",
+          "bytes": 26
+        },
+        "archived": {
+          "path": "Archive/2.txt",
+          "bytes": 26
+        },
+        "clipped": {
+          "path": "Shelf/Clipping.txt",
+          "bytes": 27
+        }
+      },
+      "focus": {
+        "cancel": "Notes",
+        "escape": "Rename",
+        "renamed": "Rename",
+        "reader": "Close",
+        "returned": "Read",
+        "import": "Cancel",
+        "abort": "Notes",
+        "edit": "Done",
+        "forget": "Done",
+        "done": "Notes"
+      },
+      "bytePreservingImport": true,
+      "rejectedBatch": true,
+      "touchForget": true
+    },
+    "dark": {
+      "steps": 40,
+      "downloads": {
+        "saved": {
+          "path": "Shelf/Plan.txt",
+          "bytes": 26
+        },
+        "renamed": {
+          "path": "Shelf/2.txt",
+          "bytes": 26
+        },
+        "archived": {
+          "path": "Archive/2.txt",
+          "bytes": 26
+        },
+        "clipped": {
+          "path": "Shelf/Clipping.txt",
+          "bytes": 27
+        }
+      },
+      "focus": {
+        "cancel": "Notes",
+        "escape": "Rename",
+        "renamed": "Rename",
+        "reader": "Close",
+        "returned": "Read",
+        "import": "Cancel",
+        "abort": "Notes",
+        "edit": "Done",
+        "forget": "Done",
+        "done": "Notes"
+      },
+      "bytePreservingImport": true,
+      "rejectedBatch": true,
+      "touchForget": true
+    }
+  },
+  "firefox": {
+    "version": "162.0",
+    "light": {
+      "steps": 40,
+      "downloads": {
+        "saved": {
+          "path": "Shelf/Plan.txt",
+          "bytes": 26
+        },
+        "renamed": {
+          "path": "Shelf/2.txt",
+          "bytes": 26
+        },
+        "archived": {
+          "path": "Archive/2.txt",
+          "bytes": 26
+        },
+        "clipped": {
+          "path": "Shelf/Clipping.txt",
+          "bytes": 27
+        }
+      },
+      "focus": {
+        "cancel": "Notes",
+        "escape": "Rename",
+        "renamed": "Rename",
+        "reader": "Close",
+        "returned": "Read",
+        "import": "Cancel",
+        "abort": "Notes",
+        "edit": "Done",
+        "forget": "Done",
+        "done": "Notes"
+      },
+      "bytePreservingImport": true,
+      "rejectedBatch": true,
+      "touchForget": true
+    },
+    "dark": {
+      "steps": 40,
+      "downloads": {
+        "saved": {
+          "path": "Shelf/Plan.txt",
+          "bytes": 26
+        },
+        "renamed": {
+          "path": "Shelf/2.txt",
+          "bytes": 26
+        },
+        "archived": {
+          "path": "Archive/2.txt",
+          "bytes": 26
+        },
+        "clipped": {
+          "path": "Shelf/Clipping.txt",
+          "bytes": 27
+        }
+      },
+      "focus": {
+        "cancel": "Notes",
+        "escape": "Rename",
+        "renamed": "Rename",
+        "reader": "Close",
+        "returned": "Read",
+        "import": "Cancel",
+        "abort": "Notes",
+        "edit": "Done",
+        "forget": "Done",
+        "done": "Notes"
+      },
+      "bytePreservingImport": true,
+      "rejectedBatch": true,
+      "touchForget": true
+    }
+  },
+  "webkit": {
+    "version": "27.2",
+    "light": {
+      "steps": 40,
+      "downloads": {
+        "saved": {
+          "path": "Shelf/Plan.txt",
+          "bytes": 26
+        },
+        "renamed": {
+          "path": "Shelf/2.txt",
+          "bytes": 26
+        },
+        "archived": {
+          "path": "Archive/2.txt",
+          "bytes": 26
+        },
+        "clipped": {
+          "path": "Shelf/Clipping.txt",
+          "bytes": 27
+        }
+      },
+      "focus": {
+        "cancel": "Notes",
+        "escape": "Rename",
+        "renamed": "Rename",
+        "reader": "Close",
+        "returned": "Read",
+        "import": "Cancel",
+        "abort": "Notes",
+        "edit": "Done",
+        "forget": "Done",
+        "done": "Notes"
+      },
+      "bytePreservingImport": true,
+      "rejectedBatch": true,
+      "touchForget": true
+    },
+    "dark": {
+      "steps": 40,
+      "downloads": {
+        "saved": {
+          "path": "Shelf/Plan.txt",
+          "bytes": 26
+        },
+        "renamed": {
+          "path": "Shelf/2.txt",
+          "bytes": 26
+        },
+        "archived": {
+          "path": "Archive/2.txt",
+          "bytes": 26
+        },
+        "clipped": {
+          "path": "Shelf/Clipping.txt",
+          "bytes": 27
+        }
+      },
+      "focus": {
+        "cancel": "Notes",
+        "escape": "Rename",
+        "renamed": "Rename",
+        "reader": "Close",
+        "returned": "Read",
+        "import": "Cancel",
+        "abort": "Notes",
+        "edit": "Done",
+        "forget": "Done",
+        "done": "Notes"
+      },
+      "bytePreservingImport": true,
+      "rejectedBatch": true,
+      "touchForget": true
+    }
+  }
+}

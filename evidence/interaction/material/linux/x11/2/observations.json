@@ -1,0 +1,572 @@
+[
+  {
+    "state": "light-normal",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "light-bare",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "light-visible",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "light-shift",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "light-restored",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "light-gray",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "light-other",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "light-gray-back",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "light-reset",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "light-sharp",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "light-blur-reset",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "light-tint",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "light-tint-reset",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "light-tone",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "light-tone-reset",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "light-opaque",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "light-opaque-shift",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "light-opaque-restored",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "light-live",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "dark-normal",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "dark-bare",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "dark-visible",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "dark-shift",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "dark-restored",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "dark-gray",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "dark-other",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "dark-gray-back",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "dark-reset",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "dark-sharp",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "dark-blur-reset",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "dark-tint",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "dark-tint-reset",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "dark-tone",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "dark-tone-reset",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "dark-opaque",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "dark-opaque-shift",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "dark-opaque-restored",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "dark-live",
+    "window": "8388609",
+    "title": "Materials",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Materials",
+        "role": "frame",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  }
+]

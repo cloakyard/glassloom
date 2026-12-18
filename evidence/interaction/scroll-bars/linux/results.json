@@ -1,0 +1,346 @@
+{
+  "wayland/dark/1": {
+    "appearance": "dark",
+    "scale": 1.0,
+    "rows_pt": {
+      "first": [
+        56.0,
+        96.0
+      ],
+      "centered": [
+        186.0,
+        226.0
+      ],
+      "last": [
+        316.0,
+        356.0
+      ]
+    },
+    "max_boundary_error_pt": 0.0,
+    "edge_mae_from_hidden_rgb": {
+      "soft": 35.32,
+      "hard": 15.47
+    },
+    "inspector_widths_pt": {
+      "inspect": 200.0,
+      "drag": 240.0,
+      "reopen": 280.0,
+      "leading": 280.0,
+      "rtl-drag": 228.0,
+      "close": 0.0
+    },
+    "focus": {
+      "inspect": "Done",
+      "drag": "Resize inspector",
+      "dismiss": "Details",
+      "done": "Details",
+      "close": "Details"
+    },
+    "strength": {
+      "faint": 0.15,
+      "dense": 0.85,
+      "reset": 0.5
+    }
+  },
+  "wayland/dark/2": {
+    "appearance": "dark",
+    "scale": 2.0,
+    "rows_pt": {
+      "first": [
+        56.0,
+        96.0
+      ],
+      "centered": [
+        186.0,
+        226.0
+      ],
+      "last": [
+        316.0,
+        356.0
+      ]
+    },
+    "max_boundary_error_pt": 0.0,
+    "edge_mae_from_hidden_rgb": {
+      "soft": 35.31,
+      "hard": 15.44
+    },
+    "inspector_widths_pt": {
+      "inspect": 200.0,
+      "drag": 240.0,
+      "reopen": 280.0,
+      "leading": 280.0,
+      "rtl-drag": 228.0,
+      "close": 0.0
+    },
+    "focus": {
+      "inspect": "Done",
+      "drag": "Resize inspector",
+      "dismiss": "Details",
+      "done": "Details",
+      "close": "Details"
+    },
+    "strength": {
+      "faint": 0.15,
+      "dense": 0.85,
+      "reset": 0.5
+    }
+  },
+  "wayland/light/1": {
+    "appearance": "light",
+    "scale": 1.0,
+    "rows_pt": {
+      "first": [
+        56.0,
+        96.0
+      ],
+      "centered": [
+        186.0,
+        226.0
+      ],
+      "last": [
+        316.0,
+        356.0
+      ]
+    },
+    "max_boundary_error_pt": 0.0,
+    "edge_mae_from_hidden_rgb": {
+      "soft": 56.85,
+      "hard": 70.03
+    },
+    "inspector_widths_pt": {
+      "inspect": 200.0,
+      "drag": 240.0,
+      "reopen": 280.0,
+      "leading": 280.0,
+      "rtl-drag": 228.0,
+      "close": 0.0
+    },
+    "focus": {
+      "inspect": "Done",
+      "drag": "Resize inspector",
+      "dismiss": "Details",
+      "done": "Details",
+      "close": "Details"
+    },
+    "strength": {
+      "faint": 0.15,
+      "dense": 0.85,
+      "reset": 0.5
+    }
+  },
+  "wayland/light/2": {
+    "appearance": "light",
+    "scale": 2.0,
+    "rows_pt": {
+      "first": [
+        56.0,
+        96.0
+      ],
+      "centered": [
+        186.0,
+        226.0
+      ],
+      "last": [
+        316.0,
+        356.0
+      ]
+    },
+    "max_boundary_error_pt": 0.0,
+    "edge_mae_from_hidden_rgb": {
+      "soft": 56.82,
+      "hard": 70.03
+    },
+    "inspector_widths_pt": {
+      "inspect": 200.0,
+      "drag": 240.0,
+      "reopen": 280.0,
+      "leading": 280.0,
+      "rtl-drag": 228.0,
+      "close": 0.0
+    },
+    "focus": {
+      "inspect": "Done",
+      "drag": "Resize inspector",
+      "dismiss": "Details",
+      "done": "Details",
+      "close": "Details"
+    },
+    "strength": {
+      "faint": 0.15,
+      "dense": 0.85,
+      "reset": 0.5
+    }
+  },
+  "x11/1": {
+    "appearance": "light",
+    "scale": 1.0,
+    "rows_pt": {
+      "first": [
+        56.0,
+        96.0
+      ],
+      "centered": [
+        186.0,
+        226.0
+      ],
+      "last": [
+        316.0,
+        356.0
+      ]
+    },
+    "max_boundary_error_pt": 0.0,
+    "edge_mae_from_hidden_rgb": {
+      "soft": 56.85,
+      "hard": 70.03
+    },
+    "inspector_widths_pt": {
+      "inspect": 200.0,
+      "drag": 240.0,
+      "reopen": 280.0,
+      "leading": 280.0,
+      "rtl-drag": 228.0,
+      "close": 0.0
+    },
+    "focus": {
+      "inspect": "Done",
+      "drag": "Resize inspector",
+      "dismiss": "Details",
+      "done": "Details",
+      "close": "Details"
+    },
+    "strength": {
+      "faint": 0.15,
+      "dense": 0.85,
+      "reset": 0.5
+    }
+  },
+  "x11/1.25": {
+    "appearance": "light",
+    "scale": 1.25,
+    "rows_pt": {
+      "first": [
+        56.0,
+        96.0
+      ],
+      "centered": [
+        186.4,
+        226.4
+      ],
+      "last": [
+        316.0,
+        356.0
+      ]
+    },
+    "max_boundary_error_pt": 0.4,
+    "edge_mae_from_hidden_rgb": {
+      "soft": 56.84,
+      "hard": 69.9
+    },
+    "inspector_widths_pt": {
+      "inspect": 200.0,
+      "drag": 240.0,
+      "reopen": 280.0,
+      "leading": 280.0,
+      "rtl-drag": 228.0,
+      "close": 0.0
+    },
+    "focus": {
+      "inspect": "Done",
+      "drag": "Resize inspector",
+      "dismiss": "Details",
+      "done": "Details",
+      "close": "Details"
+    },
+    "strength": {
+      "faint": 0.15,
+      "dense": 0.85,
+      "reset": 0.5
+    }
+  },
+  "x11/1.5": {
+    "appearance": "light",
+    "scale": 1.5,
+    "rows_pt": {
+      "first": [
+        56.0,
+        96.0
+      ],
+      "centered": [
+        186.0,
+        226.0
+      ],
+      "last": [
+        316.0,
+        356.0
+      ]
+    },
+    "max_boundary_error_pt": 0.0,
+    "edge_mae_from_hidden_rgb": {
+      "soft": 56.84,
+      "hard": 69.72
+    },
+    "inspector_widths_pt": {
+      "inspect": 200.0,
+      "drag": 240.0,
+      "reopen": 280.0,
+      "leading": 280.0,
+      "rtl-drag": 228.0,
+      "close": 0.0
+    },
+    "focus": {
+      "inspect": "Done",
+      "drag": "Resize inspector",
+      "dismiss": "Details",
+      "done": "Details",
+      "close": "Details"
+    },
+    "strength": {
+      "faint": 0.1,
+      "dense": 0.9,
+      "reset": 0.5
+    }
+  },
+  "x11/2": {
+    "appearance": "light",
+    "scale": 2.0,
+    "rows_pt": {
+      "first": [
+        56.0,
+        96.0
+      ],
+      "centered": [
+        186.0,
+        226.0
+      ],
+      "last": [
+        316.0,
+        356.0
+      ]
+    },
+    "max_boundary_error_pt": 0.0,
+    "edge_mae_from_hidden_rgb": {
+      "soft": 56.82,
+      "hard": 70.03
+    },
+    "inspector_widths_pt": {
+      "inspect": 200.0,
+      "drag": 240.0,
+      "reopen": 280.0,
+      "leading": 280.0,
+      "rtl-drag": 228.0,
+      "close": 0.0
+    },
+    "focus": {
+      "inspect": "Done",
+      "drag": "Resize inspector",
+      "dismiss": "Details",
+      "done": "Details",
+      "close": "Details"
+    },
+    "strength": {
+      "faint": 0.15,
+      "dense": 0.85,
+      "reset": 0.5
+    }
+  }
+}

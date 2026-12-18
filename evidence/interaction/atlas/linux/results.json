@@ -1,0 +1,2306 @@
+{
+  "x11/1": {
+    "titleBoundsPt": [
+      5,
+      0,
+      68,
+      17
+    ],
+    "frames": 53,
+    "scale": 1,
+    "selectionUTF16": {
+      "start": [
+        0,
+        0
+      ],
+      "title": [
+        0,
+        10
+      ],
+      "padded": [
+        0,
+        10
+      ],
+      "desktop": [
+        0,
+        10
+      ],
+      "lineend": [
+        10,
+        10
+      ],
+      "newline": [
+        11,
+        11
+      ],
+      "typex": [
+        12,
+        12
+      ],
+      "typexy": [
+        13,
+        13
+      ],
+      "top": [
+        0,
+        0
+      ],
+      "across": [
+        0,
+        11
+      ],
+      "two": [
+        0,
+        13
+      ],
+      "cut": [
+        0,
+        0
+      ],
+      "uncut": [
+        0,
+        13
+      ],
+      "route": [
+        0,
+        13
+      ],
+      "weather": [
+        0,
+        13
+      ],
+      "tides": [
+        0,
+        13
+      ],
+      "wrap": [
+        0,
+        13
+      ],
+      "back": [
+        0,
+        13
+      ],
+      "first": [
+        0,
+        13
+      ],
+      "last": [
+        0,
+        13
+      ],
+      "hide": [
+        0,
+        13
+      ],
+      "restore": [
+        0,
+        13
+      ],
+      "reorder": [
+        0,
+        13
+      ],
+      "west": [
+        0,
+        13
+      ],
+      "swapped": [
+        0,
+        13
+      ],
+      "return": [
+        0,
+        13
+      ],
+      "order": [
+        0,
+        13
+      ],
+      "narrow": [
+        0,
+        13
+      ],
+      "cover": [
+        0,
+        13
+      ],
+      "mirror": [
+        0,
+        13
+      ],
+      "mini": [
+        0,
+        13
+      ],
+      "inline": [
+        0,
+        13
+      ],
+      "stack": [
+        0,
+        13
+      ],
+      "wide": [
+        0,
+        13
+      ],
+      "beside": [
+        0,
+        13
+      ],
+      "clear": [
+        0,
+        13
+      ],
+      "frost": [
+        0,
+        13
+      ],
+      "next": [
+        0,
+        13
+      ],
+      "collapsed": [
+        0,
+        13
+      ],
+      "roundtrip": [
+        0,
+        13
+      ],
+      "compactweather": [
+        0,
+        13
+      ],
+      "compacttides": [
+        0,
+        13
+      ],
+      "compactwrap": [
+        0,
+        13
+      ],
+      "expand": [
+        0,
+        13
+      ],
+      "original": [
+        0,
+        13
+      ],
+      "focus": [
+        0,
+        0
+      ],
+      "end": [
+        306,
+        306
+      ],
+      "tail": [
+        298,
+        306
+      ],
+      "room": [
+        298,
+        306
+      ],
+      "fit": [
+        298,
+        306
+      ],
+      "undo": [
+        11,
+        11
+      ],
+      "undoagain": [
+        10,
+        10
+      ],
+      "finish": [
+        0,
+        0
+      ]
+    },
+    "changedAreaPt2": {
+      "titleInset": 19346.0,
+      "lastLineInset": 19082.0,
+      "newline": 14540.0,
+      "cut": 15894.0,
+      "mirror": 87537.0,
+      "inlineCount": 168.0,
+      "expandedStop": 544.0,
+      "firstLeg": 4744.0,
+      "secondLeg": 13408.0,
+      "returnLeg": 30700.0,
+      "barGlass": 14362.0,
+      "detailGlass": 25483.0
+    },
+    "solidHighlightPt": {
+      "title": [
+        5.0,
+        1.0,
+        68.0,
+        16.0
+      ],
+      "padded": [
+        11.0,
+        8.0,
+        68.0,
+        20.0
+      ],
+      "tail": [
+        5.0,
+        199.0,
+        57.0,
+        16.0
+      ],
+      "room": [
+        11.0,
+        188.0,
+        57.0,
+        20.0
+      ]
+    },
+    "selectedTabCenterXPt": {
+      "start": 108.0,
+      "title": 108.0,
+      "padded": 108.0,
+      "desktop": 108.0,
+      "lineend": 108.0,
+      "newline": 108.0,
+      "typex": 108.0,
+      "typexy": 108.0,
+      "top": 108.0,
+      "across": 108.0,
+      "two": 108.0,
+      "cut": 108.0,
+      "uncut": 108.0,
+      "route": 269.0,
+      "weather": 434.0,
+      "tides": 594.0,
+      "wrap": 108.0,
+      "back": 594.0,
+      "first": 108.0,
+      "last": 594.0,
+      "hide": 189.0,
+      "restore": 594.0,
+      "reorder": 594.0,
+      "west": 108.0,
+      "swapped": 268.0,
+      "return": 108.0,
+      "order": 269.0,
+      "narrow": 269.0,
+      "cover": 269.0,
+      "mirror": 269.0,
+      "mini": 187.0,
+      "inline": 187.0,
+      "stack": 187.0,
+      "wide": 187.0,
+      "beside": 187.0,
+      "clear": 269.0,
+      "frost": 269.0,
+      "next": 269.0,
+      "collapsed": 187.0,
+      "roundtrip": 187.0,
+      "compactweather": 298.0,
+      "compacttides": 404.0,
+      "compactwrap": 81.0,
+      "expand": 108.0,
+      "original": 108.0,
+      "focus": 108.0,
+      "end": 108.0,
+      "tail": 108.0,
+      "room": 108.0,
+      "fit": 108.0,
+      "undo": 108.0,
+      "undoagain": 108.0,
+      "finish": 108.0
+    },
+    "charts": {
+      "route": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "weather": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "tides": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "back": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "last": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "restore": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "reorder": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "west": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "return": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "order": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "narrow": {
+        "placement": "below",
+        "primaryLeftRightBottomPt": [
+          194.0,
+          510.0,
+          278.0
+        ]
+      },
+      "cover": {
+        "placement": "trailing overlay",
+        "primaryLeftRightBottomPt": [
+          194.0,
+          510.0,
+          382.0
+        ]
+      },
+      "mirror": {
+        "placement": "trailing overlay",
+        "primaryLeftRightBottomPt": [
+          194.0,
+          510.0,
+          382.0
+        ]
+      },
+      "mini": {
+        "placement": "bottom overlay",
+        "primaryLeftRightBottomPt": [
+          194.0,
+          510.0,
+          444.0
+        ]
+      },
+      "inline": {
+        "placement": "bottom overlay",
+        "primaryLeftRightBottomPt": [
+          194.0,
+          510.0,
+          444.0
+        ]
+      },
+      "stack": {
+        "placement": "below",
+        "primaryLeftRightBottomPt": [
+          194.0,
+          510.0,
+          326.0
+        ]
+      },
+      "wide": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          242.0,
+          680.0,
+          444.0
+        ]
+      },
+      "beside": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          444.0
+        ]
+      },
+      "clear": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "frost": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "next": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "collapsed": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          444.0
+        ]
+      },
+      "roundtrip": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          444.0
+        ]
+      },
+      "compactweather": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          444.0
+        ]
+      },
+      "compacttides": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          444.0
+        ]
+      }
+    },
+    "focus": {
+      "start": "Journal",
+      "title": "Journal",
+      "padded": "Journal",
+      "desktop": "Journal",
+      "lineend": "Journal",
+      "newline": "Journal",
+      "typex": "Journal",
+      "typexy": "Journal",
+      "top": "Journal",
+      "across": "Journal",
+      "two": "Journal",
+      "cut": "Journal",
+      "uncut": "Journal",
+      "route": "Route",
+      "weather": "Weather",
+      "tides": "Tides",
+      "wrap": "Notes",
+      "back": "Tides",
+      "first": "Notes",
+      "last": "Tides",
+      "hide": "Notes",
+      "restore": "Tides",
+      "reorder": "Tides",
+      "west": "Route",
+      "swapped": "Notes",
+      "return": "Route",
+      "order": "Route",
+      "narrow": "Route",
+      "cover": "Route",
+      "mirror": "Route",
+      "mini": "Route",
+      "inline": "Next stop",
+      "stack": "Next stop",
+      "wide": "Next stop",
+      "beside": "Next stop",
+      "clear": "Next stop",
+      "frost": "Next stop",
+      "next": "Next stop",
+      "collapsed": "Next stop",
+      "roundtrip": "Next stop",
+      "compactweather": "Weather",
+      "compacttides": "Tides",
+      "compactwrap": "Notes",
+      "expand": "Notes",
+      "original": "Notes",
+      "focus": "Journal",
+      "end": "Journal",
+      "tail": "Journal",
+      "room": "Journal",
+      "fit": "Journal",
+      "undo": "Journal",
+      "undoagain": "Journal",
+      "finish": "Journal"
+    }
+  },
+  "x11/2": {
+    "titleBoundsPt": [
+      5.0,
+      0.0,
+      68.0,
+      17.0
+    ],
+    "frames": 53,
+    "scale": 2,
+    "selectionUTF16": {
+      "start": [
+        0,
+        0
+      ],
+      "title": [
+        0,
+        10
+      ],
+      "padded": [
+        0,
+        10
+      ],
+      "desktop": [
+        0,
+        10
+      ],
+      "lineend": [
+        10,
+        10
+      ],
+      "newline": [
+        11,
+        11
+      ],
+      "typex": [
+        12,
+        12
+      ],
+      "typexy": [
+        13,
+        13
+      ],
+      "top": [
+        0,
+        0
+      ],
+      "across": [
+        0,
+        11
+      ],
+      "two": [
+        0,
+        13
+      ],
+      "cut": [
+        0,
+        0
+      ],
+      "uncut": [
+        0,
+        13
+      ],
+      "route": [
+        0,
+        13
+      ],
+      "weather": [
+        0,
+        13
+      ],
+      "tides": [
+        0,
+        13
+      ],
+      "wrap": [
+        0,
+        13
+      ],
+      "back": [
+        0,
+        13
+      ],
+      "first": [
+        0,
+        13
+      ],
+      "last": [
+        0,
+        13
+      ],
+      "hide": [
+        0,
+        13
+      ],
+      "restore": [
+        0,
+        13
+      ],
+      "reorder": [
+        0,
+        13
+      ],
+      "west": [
+        0,
+        13
+      ],
+      "swapped": [
+        0,
+        13
+      ],
+      "return": [
+        0,
+        13
+      ],
+      "order": [
+        0,
+        13
+      ],
+      "narrow": [
+        0,
+        13
+      ],
+      "cover": [
+        0,
+        13
+      ],
+      "mirror": [
+        0,
+        13
+      ],
+      "mini": [
+        0,
+        13
+      ],
+      "inline": [
+        0,
+        13
+      ],
+      "stack": [
+        0,
+        13
+      ],
+      "wide": [
+        0,
+        13
+      ],
+      "beside": [
+        0,
+        13
+      ],
+      "clear": [
+        0,
+        13
+      ],
+      "frost": [
+        0,
+        13
+      ],
+      "next": [
+        0,
+        13
+      ],
+      "collapsed": [
+        0,
+        13
+      ],
+      "roundtrip": [
+        0,
+        13
+      ],
+      "compactweather": [
+        0,
+        13
+      ],
+      "compacttides": [
+        0,
+        13
+      ],
+      "compactwrap": [
+        0,
+        13
+      ],
+      "expand": [
+        0,
+        13
+      ],
+      "original": [
+        0,
+        13
+      ],
+      "focus": [
+        0,
+        0
+      ],
+      "end": [
+        306,
+        306
+      ],
+      "tail": [
+        298,
+        306
+      ],
+      "room": [
+        298,
+        306
+      ],
+      "fit": [
+        298,
+        306
+      ],
+      "undo": [
+        11,
+        11
+      ],
+      "undoagain": [
+        10,
+        10
+      ],
+      "finish": [
+        0,
+        0
+      ]
+    },
+    "changedAreaPt2": {
+      "titleInset": 15166.5,
+      "lastLineInset": 14949.25,
+      "newline": 11064.0,
+      "cut": 12438.25,
+      "mirror": 87467.25,
+      "inlineCount": 148.5,
+      "expandedStop": 425.75,
+      "firstLeg": 4625.75,
+      "secondLeg": 13139.5,
+      "returnLeg": 30429.75,
+      "barGlass": 14270.5,
+      "detailGlass": 25387.25
+    },
+    "solidHighlightPt": {
+      "title": [
+        5.0,
+        1.0,
+        68.0,
+        16.0
+      ],
+      "padded": [
+        11.0,
+        8.0,
+        68.0,
+        20.0
+      ],
+      "tail": [
+        5.0,
+        199.0,
+        57.0,
+        16.0
+      ],
+      "room": [
+        11.0,
+        188.0,
+        57.0,
+        20.0
+      ]
+    },
+    "selectedTabCenterXPt": {
+      "start": 108.5,
+      "title": 108.5,
+      "padded": 108.5,
+      "desktop": 108.5,
+      "lineend": 108.5,
+      "newline": 108.5,
+      "typex": 108.5,
+      "typexy": 108.5,
+      "top": 108.5,
+      "across": 108.5,
+      "two": 108.5,
+      "cut": 108.5,
+      "uncut": 108.5,
+      "route": 269.0,
+      "weather": 435.0,
+      "tides": 595.0,
+      "wrap": 108.5,
+      "back": 595.0,
+      "first": 108.5,
+      "last": 595.0,
+      "hide": 190.0,
+      "restore": 595.0,
+      "reorder": 595.0,
+      "west": 108.5,
+      "swapped": 269.0,
+      "return": 108.5,
+      "order": 269.0,
+      "narrow": 269.0,
+      "cover": 269.0,
+      "mirror": 269.0,
+      "mini": 187.5,
+      "inline": 187.5,
+      "stack": 187.5,
+      "wide": 187.5,
+      "beside": 187.5,
+      "clear": 269.0,
+      "frost": 269.0,
+      "next": 269.0,
+      "collapsed": 187.5,
+      "roundtrip": 187.5,
+      "compactweather": 299.0,
+      "compacttides": 404.5,
+      "compactwrap": 81.5,
+      "expand": 108.5,
+      "original": 108.5,
+      "focus": 108.5,
+      "end": 108.5,
+      "tail": 108.5,
+      "room": 108.5,
+      "fit": 108.5,
+      "undo": 108.5,
+      "undoagain": 108.5,
+      "finish": 108.5
+    },
+    "charts": {
+      "route": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "weather": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "tides": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "back": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "last": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "restore": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "reorder": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "west": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "return": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "order": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "narrow": {
+        "placement": "below",
+        "primaryLeftRightBottomPt": [
+          194.0,
+          510.0,
+          278.0
+        ]
+      },
+      "cover": {
+        "placement": "trailing overlay",
+        "primaryLeftRightBottomPt": [
+          194.0,
+          510.0,
+          382.0
+        ]
+      },
+      "mirror": {
+        "placement": "trailing overlay",
+        "primaryLeftRightBottomPt": [
+          194.0,
+          510.0,
+          382.0
+        ]
+      },
+      "mini": {
+        "placement": "bottom overlay",
+        "primaryLeftRightBottomPt": [
+          194.0,
+          510.0,
+          444.0
+        ]
+      },
+      "inline": {
+        "placement": "bottom overlay",
+        "primaryLeftRightBottomPt": [
+          194.0,
+          510.0,
+          444.0
+        ]
+      },
+      "stack": {
+        "placement": "below",
+        "primaryLeftRightBottomPt": [
+          194.0,
+          510.0,
+          326.0
+        ]
+      },
+      "wide": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          242.0,
+          680.0,
+          444.0
+        ]
+      },
+      "beside": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          444.0
+        ]
+      },
+      "clear": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "frost": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "next": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "collapsed": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          444.0
+        ]
+      },
+      "roundtrip": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          444.0
+        ]
+      },
+      "compactweather": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          444.0
+        ]
+      },
+      "compacttides": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          444.0
+        ]
+      }
+    },
+    "focus": {
+      "start": "Journal",
+      "title": "Journal",
+      "padded": "Journal",
+      "desktop": "Journal",
+      "lineend": "Journal",
+      "newline": "Journal",
+      "typex": "Journal",
+      "typexy": "Journal",
+      "top": "Journal",
+      "across": "Journal",
+      "two": "Journal",
+      "cut": "Journal",
+      "uncut": "Journal",
+      "route": "Route",
+      "weather": "Weather",
+      "tides": "Tides",
+      "wrap": "Notes",
+      "back": "Tides",
+      "first": "Notes",
+      "last": "Tides",
+      "hide": "Notes",
+      "restore": "Tides",
+      "reorder": "Tides",
+      "west": "Route",
+      "swapped": "Notes",
+      "return": "Route",
+      "order": "Route",
+      "narrow": "Route",
+      "cover": "Route",
+      "mirror": "Route",
+      "mini": "Route",
+      "inline": "Next stop",
+      "stack": "Next stop",
+      "wide": "Next stop",
+      "beside": "Next stop",
+      "clear": "Next stop",
+      "frost": "Next stop",
+      "next": "Next stop",
+      "collapsed": "Next stop",
+      "roundtrip": "Next stop",
+      "compactweather": "Weather",
+      "compacttides": "Tides",
+      "compactwrap": "Notes",
+      "expand": "Notes",
+      "original": "Notes",
+      "focus": "Journal",
+      "end": "Journal",
+      "tail": "Journal",
+      "room": "Journal",
+      "fit": "Journal",
+      "undo": "Journal",
+      "undoagain": "Journal",
+      "finish": "Journal"
+    }
+  },
+  "wayland/1": {
+    "titleBoundsPt": [
+      5,
+      0,
+      68,
+      17
+    ],
+    "frames": 53,
+    "scale": 1,
+    "selectionUTF16": {
+      "start": [
+        0,
+        0
+      ],
+      "title": [
+        0,
+        10
+      ],
+      "padded": [
+        0,
+        10
+      ],
+      "desktop": [
+        0,
+        10
+      ],
+      "lineend": [
+        10,
+        10
+      ],
+      "newline": [
+        11,
+        11
+      ],
+      "typex": [
+        12,
+        12
+      ],
+      "typexy": [
+        13,
+        13
+      ],
+      "top": [
+        0,
+        0
+      ],
+      "across": [
+        0,
+        11
+      ],
+      "two": [
+        0,
+        13
+      ],
+      "cut": [
+        0,
+        0
+      ],
+      "uncut": [
+        0,
+        13
+      ],
+      "route": [
+        0,
+        13
+      ],
+      "weather": [
+        0,
+        13
+      ],
+      "tides": [
+        0,
+        13
+      ],
+      "wrap": [
+        0,
+        13
+      ],
+      "back": [
+        0,
+        13
+      ],
+      "first": [
+        0,
+        13
+      ],
+      "last": [
+        0,
+        13
+      ],
+      "hide": [
+        0,
+        13
+      ],
+      "restore": [
+        0,
+        13
+      ],
+      "reorder": [
+        0,
+        13
+      ],
+      "west": [
+        0,
+        13
+      ],
+      "swapped": [
+        0,
+        13
+      ],
+      "return": [
+        0,
+        13
+      ],
+      "order": [
+        0,
+        13
+      ],
+      "narrow": [
+        0,
+        13
+      ],
+      "cover": [
+        0,
+        13
+      ],
+      "mirror": [
+        0,
+        13
+      ],
+      "mini": [
+        0,
+        13
+      ],
+      "inline": [
+        0,
+        13
+      ],
+      "stack": [
+        0,
+        13
+      ],
+      "wide": [
+        0,
+        13
+      ],
+      "beside": [
+        0,
+        13
+      ],
+      "clear": [
+        0,
+        13
+      ],
+      "frost": [
+        0,
+        13
+      ],
+      "next": [
+        0,
+        13
+      ],
+      "collapsed": [
+        0,
+        13
+      ],
+      "roundtrip": [
+        0,
+        13
+      ],
+      "compactweather": [
+        0,
+        13
+      ],
+      "compacttides": [
+        0,
+        13
+      ],
+      "compactwrap": [
+        0,
+        13
+      ],
+      "expand": [
+        0,
+        13
+      ],
+      "original": [
+        0,
+        13
+      ],
+      "focus": [
+        0,
+        0
+      ],
+      "end": [
+        306,
+        306
+      ],
+      "tail": [
+        298,
+        306
+      ],
+      "room": [
+        298,
+        306
+      ],
+      "fit": [
+        298,
+        306
+      ],
+      "undo": [
+        11,
+        11
+      ],
+      "undoagain": [
+        10,
+        10
+      ],
+      "finish": [
+        0,
+        0
+      ]
+    },
+    "changedAreaPt2": {
+      "titleInset": 19346.0,
+      "lastLineInset": 19082.0,
+      "newline": 14540.0,
+      "cut": 15894.0,
+      "mirror": 87537.0,
+      "inlineCount": 168.0,
+      "expandedStop": 544.0,
+      "firstLeg": 4744.0,
+      "secondLeg": 13408.0,
+      "returnLeg": 30700.0,
+      "barGlass": 14362.0,
+      "detailGlass": 25483.0
+    },
+    "solidHighlightPt": {
+      "title": [
+        5.0,
+        1.0,
+        68.0,
+        16.0
+      ],
+      "padded": [
+        11.0,
+        8.0,
+        68.0,
+        20.0
+      ],
+      "tail": [
+        5.0,
+        199.0,
+        57.0,
+        16.0
+      ],
+      "room": [
+        11.0,
+        188.0,
+        57.0,
+        20.0
+      ]
+    },
+    "selectedTabCenterXPt": {
+      "start": 108.0,
+      "title": 108.0,
+      "padded": 108.0,
+      "desktop": 108.0,
+      "lineend": 108.0,
+      "newline": 108.0,
+      "typex": 108.0,
+      "typexy": 108.0,
+      "top": 108.0,
+      "across": 108.0,
+      "two": 108.0,
+      "cut": 108.0,
+      "uncut": 108.0,
+      "route": 269.0,
+      "weather": 434.0,
+      "tides": 594.0,
+      "wrap": 108.0,
+      "back": 594.0,
+      "first": 108.0,
+      "last": 594.0,
+      "hide": 189.0,
+      "restore": 594.0,
+      "reorder": 594.0,
+      "west": 108.0,
+      "swapped": 268.0,
+      "return": 108.0,
+      "order": 269.0,
+      "narrow": 269.0,
+      "cover": 269.0,
+      "mirror": 269.0,
+      "mini": 187.0,
+      "inline": 187.0,
+      "stack": 187.0,
+      "wide": 187.0,
+      "beside": 187.0,
+      "clear": 269.0,
+      "frost": 269.0,
+      "next": 269.0,
+      "collapsed": 187.0,
+      "roundtrip": 187.0,
+      "compactweather": 298.0,
+      "compacttides": 404.0,
+      "compactwrap": 81.0,
+      "expand": 108.0,
+      "original": 108.0,
+      "focus": 108.0,
+      "end": 108.0,
+      "tail": 108.0,
+      "room": 108.0,
+      "fit": 108.0,
+      "undo": 108.0,
+      "undoagain": 108.0,
+      "finish": 108.0
+    },
+    "charts": {
+      "route": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "weather": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "tides": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "back": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "last": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "restore": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "reorder": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "west": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "return": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "order": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "narrow": {
+        "placement": "below",
+        "primaryLeftRightBottomPt": [
+          194.0,
+          510.0,
+          278.0
+        ]
+      },
+      "cover": {
+        "placement": "trailing overlay",
+        "primaryLeftRightBottomPt": [
+          194.0,
+          510.0,
+          382.0
+        ]
+      },
+      "mirror": {
+        "placement": "trailing overlay",
+        "primaryLeftRightBottomPt": [
+          194.0,
+          510.0,
+          382.0
+        ]
+      },
+      "mini": {
+        "placement": "bottom overlay",
+        "primaryLeftRightBottomPt": [
+          194.0,
+          510.0,
+          444.0
+        ]
+      },
+      "inline": {
+        "placement": "bottom overlay",
+        "primaryLeftRightBottomPt": [
+          194.0,
+          510.0,
+          444.0
+        ]
+      },
+      "stack": {
+        "placement": "below",
+        "primaryLeftRightBottomPt": [
+          194.0,
+          510.0,
+          326.0
+        ]
+      },
+      "wide": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          242.0,
+          680.0,
+          444.0
+        ]
+      },
+      "beside": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          444.0
+        ]
+      },
+      "clear": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "frost": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "next": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "collapsed": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          444.0
+        ]
+      },
+      "roundtrip": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          444.0
+        ]
+      },
+      "compactweather": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          444.0
+        ]
+      },
+      "compacttides": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          444.0
+        ]
+      }
+    },
+    "focus": {
+      "start": "Journal",
+      "title": "Journal",
+      "padded": "Journal",
+      "desktop": "Journal",
+      "lineend": "Journal",
+      "newline": "Journal",
+      "typex": "Journal",
+      "typexy": "Journal",
+      "top": "Journal",
+      "across": "Journal",
+      "two": "Journal",
+      "cut": "Journal",
+      "uncut": "Journal",
+      "route": "Route",
+      "weather": "Weather",
+      "tides": "Tides",
+      "wrap": "Notes",
+      "back": "Tides",
+      "first": "Notes",
+      "last": "Tides",
+      "hide": "Notes",
+      "restore": "Tides",
+      "reorder": "Tides",
+      "west": "Route",
+      "swapped": "Notes",
+      "return": "Route",
+      "order": "Route",
+      "narrow": "Route",
+      "cover": "Route",
+      "mirror": "Route",
+      "mini": "Route",
+      "inline": "Next stop",
+      "stack": "Next stop",
+      "wide": "Next stop",
+      "beside": "Next stop",
+      "clear": "Next stop",
+      "frost": "Next stop",
+      "next": "Next stop",
+      "collapsed": "Next stop",
+      "roundtrip": "Next stop",
+      "compactweather": "Weather",
+      "compacttides": "Tides",
+      "compactwrap": "Notes",
+      "expand": "Notes",
+      "original": "Notes",
+      "focus": "Journal",
+      "end": "Journal",
+      "tail": "Journal",
+      "room": "Journal",
+      "fit": "Journal",
+      "undo": "Journal",
+      "undoagain": "Journal",
+      "finish": "Journal"
+    }
+  },
+  "wayland/2": {
+    "titleBoundsPt": [
+      5.0,
+      0.0,
+      68.0,
+      17.0
+    ],
+    "frames": 53,
+    "scale": 2,
+    "selectionUTF16": {
+      "start": [
+        0,
+        0
+      ],
+      "title": [
+        0,
+        10
+      ],
+      "padded": [
+        0,
+        10
+      ],
+      "desktop": [
+        0,
+        10
+      ],
+      "lineend": [
+        10,
+        10
+      ],
+      "newline": [
+        11,
+        11
+      ],
+      "typex": [
+        12,
+        12
+      ],
+      "typexy": [
+        13,
+        13
+      ],
+      "top": [
+        0,
+        0
+      ],
+      "across": [
+        0,
+        11
+      ],
+      "two": [
+        0,
+        13
+      ],
+      "cut": [
+        0,
+        0
+      ],
+      "uncut": [
+        0,
+        13
+      ],
+      "route": [
+        0,
+        13
+      ],
+      "weather": [
+        0,
+        13
+      ],
+      "tides": [
+        0,
+        13
+      ],
+      "wrap": [
+        0,
+        13
+      ],
+      "back": [
+        0,
+        13
+      ],
+      "first": [
+        0,
+        13
+      ],
+      "last": [
+        0,
+        13
+      ],
+      "hide": [
+        0,
+        13
+      ],
+      "restore": [
+        0,
+        13
+      ],
+      "reorder": [
+        0,
+        13
+      ],
+      "west": [
+        0,
+        13
+      ],
+      "swapped": [
+        0,
+        13
+      ],
+      "return": [
+        0,
+        13
+      ],
+      "order": [
+        0,
+        13
+      ],
+      "narrow": [
+        0,
+        13
+      ],
+      "cover": [
+        0,
+        13
+      ],
+      "mirror": [
+        0,
+        13
+      ],
+      "mini": [
+        0,
+        13
+      ],
+      "inline": [
+        0,
+        13
+      ],
+      "stack": [
+        0,
+        13
+      ],
+      "wide": [
+        0,
+        13
+      ],
+      "beside": [
+        0,
+        13
+      ],
+      "clear": [
+        0,
+        13
+      ],
+      "frost": [
+        0,
+        13
+      ],
+      "next": [
+        0,
+        13
+      ],
+      "collapsed": [
+        0,
+        13
+      ],
+      "roundtrip": [
+        0,
+        13
+      ],
+      "compactweather": [
+        0,
+        13
+      ],
+      "compacttides": [
+        0,
+        13
+      ],
+      "compactwrap": [
+        0,
+        13
+      ],
+      "expand": [
+        0,
+        13
+      ],
+      "original": [
+        0,
+        13
+      ],
+      "focus": [
+        0,
+        0
+      ],
+      "end": [
+        306,
+        306
+      ],
+      "tail": [
+        298,
+        306
+      ],
+      "room": [
+        298,
+        306
+      ],
+      "fit": [
+        298,
+        306
+      ],
+      "undo": [
+        11,
+        11
+      ],
+      "undoagain": [
+        10,
+        10
+      ],
+      "finish": [
+        0,
+        0
+      ]
+    },
+    "changedAreaPt2": {
+      "titleInset": 15166.5,
+      "lastLineInset": 14949.25,
+      "newline": 11064.0,
+      "cut": 12438.25,
+      "mirror": 87467.25,
+      "inlineCount": 148.5,
+      "expandedStop": 425.75,
+      "firstLeg": 4625.75,
+      "secondLeg": 13139.5,
+      "returnLeg": 30429.75,
+      "barGlass": 14270.5,
+      "detailGlass": 25387.25
+    },
+    "solidHighlightPt": {
+      "title": [
+        5.0,
+        1.0,
+        68.0,
+        16.0
+      ],
+      "padded": [
+        11.0,
+        8.0,
+        68.0,
+        20.0
+      ],
+      "tail": [
+        5.0,
+        199.0,
+        57.0,
+        16.0
+      ],
+      "room": [
+        11.0,
+        188.0,
+        57.0,
+        20.0
+      ]
+    },
+    "selectedTabCenterXPt": {
+      "start": 108.5,
+      "title": 108.5,
+      "padded": 108.5,
+      "desktop": 108.5,
+      "lineend": 108.5,
+      "newline": 108.5,
+      "typex": 108.5,
+      "typexy": 108.5,
+      "top": 108.5,
+      "across": 108.5,
+      "two": 108.5,
+      "cut": 108.5,
+      "uncut": 108.5,
+      "route": 269.0,
+      "weather": 435.0,
+      "tides": 595.0,
+      "wrap": 108.5,
+      "back": 595.0,
+      "first": 108.5,
+      "last": 595.0,
+      "hide": 190.0,
+      "restore": 595.0,
+      "reorder": 595.0,
+      "west": 108.5,
+      "swapped": 269.0,
+      "return": 108.5,
+      "order": 269.0,
+      "narrow": 269.0,
+      "cover": 269.0,
+      "mirror": 269.0,
+      "mini": 187.5,
+      "inline": 187.5,
+      "stack": 187.5,
+      "wide": 187.5,
+      "beside": 187.5,
+      "clear": 269.0,
+      "frost": 269.0,
+      "next": 269.0,
+      "collapsed": 187.5,
+      "roundtrip": 187.5,
+      "compactweather": 299.0,
+      "compacttides": 404.5,
+      "compactwrap": 81.5,
+      "expand": 108.5,
+      "original": 108.5,
+      "focus": 108.5,
+      "end": 108.5,
+      "tail": 108.5,
+      "room": 108.5,
+      "fit": 108.5,
+      "undo": 108.5,
+      "undoagain": 108.5,
+      "finish": 108.5
+    },
+    "charts": {
+      "route": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "weather": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "tides": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "back": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "last": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "restore": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "reorder": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "west": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "return": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "order": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "narrow": {
+        "placement": "below",
+        "primaryLeftRightBottomPt": [
+          194.0,
+          510.0,
+          278.0
+        ]
+      },
+      "cover": {
+        "placement": "trailing overlay",
+        "primaryLeftRightBottomPt": [
+          194.0,
+          510.0,
+          382.0
+        ]
+      },
+      "mirror": {
+        "placement": "trailing overlay",
+        "primaryLeftRightBottomPt": [
+          194.0,
+          510.0,
+          382.0
+        ]
+      },
+      "mini": {
+        "placement": "bottom overlay",
+        "primaryLeftRightBottomPt": [
+          194.0,
+          510.0,
+          444.0
+        ]
+      },
+      "inline": {
+        "placement": "bottom overlay",
+        "primaryLeftRightBottomPt": [
+          194.0,
+          510.0,
+          444.0
+        ]
+      },
+      "stack": {
+        "placement": "below",
+        "primaryLeftRightBottomPt": [
+          194.0,
+          510.0,
+          326.0
+        ]
+      },
+      "wide": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          242.0,
+          680.0,
+          444.0
+        ]
+      },
+      "beside": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          444.0
+        ]
+      },
+      "clear": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "frost": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "next": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          382.0
+        ]
+      },
+      "collapsed": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          444.0
+        ]
+      },
+      "roundtrip": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          444.0
+        ]
+      },
+      "compactweather": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          444.0
+        ]
+      },
+      "compacttides": {
+        "placement": "beside",
+        "primaryLeftRightBottomPt": [
+          24.0,
+          462.0,
+          444.0
+        ]
+      }
+    },
+    "focus": {
+      "start": "Journal",
+      "title": "Journal",
+      "padded": "Journal",
+      "desktop": "Journal",
+      "lineend": "Journal",
+      "newline": "Journal",
+      "typex": "Journal",
+      "typexy": "Journal",
+      "top": "Journal",
+      "across": "Journal",
+      "two": "Journal",
+      "cut": "Journal",
+      "uncut": "Journal",
+      "route": "Route",
+      "weather": "Weather",
+      "tides": "Tides",
+      "wrap": "Notes",
+      "back": "Tides",
+      "first": "Notes",
+      "last": "Tides",
+      "hide": "Notes",
+      "restore": "Tides",
+      "reorder": "Tides",
+      "west": "Route",
+      "swapped": "Notes",
+      "return": "Route",
+      "order": "Route",
+      "narrow": "Route",
+      "cover": "Route",
+      "mirror": "Route",
+      "mini": "Route",
+      "inline": "Next stop",
+      "stack": "Next stop",
+      "wide": "Next stop",
+      "beside": "Next stop",
+      "clear": "Next stop",
+      "frost": "Next stop",
+      "next": "Next stop",
+      "collapsed": "Next stop",
+      "roundtrip": "Next stop",
+      "compactweather": "Weather",
+      "compacttides": "Tides",
+      "compactwrap": "Notes",
+      "expand": "Notes",
+      "original": "Notes",
+      "focus": "Journal",
+      "end": "Journal",
+      "tail": "Journal",
+      "room": "Journal",
+      "fit": "Journal",
+      "undo": "Journal",
+      "undoagain": "Journal",
+      "finish": "Journal"
+    }
+  }
+}

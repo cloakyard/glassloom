@@ -1,0 +1,24 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1424,6 +1424,21 @@
+   if (coverage == 0.0) {
+     if (shadow == 0.0) discard_fragment();
+     return float4(0.0, 0.0, 0.0, shadow * q.background.solid.a);
++  }
++  // Standard materials use the same half-step 1:3:3:1 filter as glass.wgsl.
++  if (q.glass_members == 0) {
++    float2 extent = float2(backdrop.get_width(), backdrop.get_height());
++    float lod = log2(max(q.glass_frost, 1.0));
++    float3 blurred = 0.0;
++    for (int y = -3; y <= 3; y += 2) {
++      for (int x = -3; x <= 3; x += 2) {
++        float weight = (abs(x) == 1 ? 3.0 : 1.0) * (abs(y) == 1 ? 3.0 : 1.0);
++        float2 uv = (pixel + float2(x, y) * (0.25 * q.glass_frost)) / extent;
++        blurred += backdrop.sample(linear, uv, level(lod)).rgb * (weight / 64.0);
++      }
++    }
++    float3 face = mix(glass_saturation(blurred, saturation), float3(q.glass_brightness), q.glass_strength);
++    return float4(saturate(face), coverage * q.background.solid.a);
+   }
+   // Fitted to the displacement of a diagonal transect across the native capsule.
+   float depth = saturate(-distance / max(0.55 * radius, q.glass_scale));

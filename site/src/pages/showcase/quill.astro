@@ -1,0 +1,112 @@
+---
+import {readFile} from "node:fs/promises";
+import Frame from "../../layouts/Frame.astro";
+import DocumentGlass from "../../components/DocumentGlass.astro";
+import "../../../../ports/web/documents.css";
+const note = await readFile("../crates/glassloom/examples/quill/note.txt", "utf8");
+---
+<Frame title="Quill" description="Write and format notes, search across paragraphs and switch between drafts with independent undo histories.">
+  <header class="air-page-intro">
+    <h1>Quill</h1>
+    <p class="air-page-lede">Select a passage to style it, or find the three mentions of Blue. Each draft keeps its own selection and undo history.</p>
+  </header>
+  <noscript>Enable JavaScript to edit notes.</noscript>
+  <section class="gl-documents" id="quill" aria-label="Quill" hidden>
+    <div class="gl-doc-board">
+      <canvas aria-hidden="true"></canvas><canvas aria-hidden="true" hidden></canvas>
+      <div class="desk">
+        <select id="draft" aria-label="Document"></select>
+        <button id="new" data-gl-lens>New draft</button>
+        <button id="save" data-gl-lens>Save</button>
+        <button id="close" data-gl-lens>Close</button>
+        <button id="download">Download</button>
+      </div>
+      <div id="workspace">
+        <div class="tools">
+          <div role="group" aria-label="Text formatting">
+            <button data-style="bold" aria-label="Bold"><b>B</b></button>
+            <button data-style="italic" aria-label="Italic"><i>I</i></button>
+            <button data-style="underline" aria-label="Underline"><u>U</u></button>
+            <button data-style="plain">Plain</button>
+          </div>
+          <div role="group" aria-label="Alignment">
+            {["left","center","right"].map(side =>
+              <button data-align={side} aria-label={"Align " + side}>
+                <svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true">
+                  <path d="M1 2h16M1 10h16" stroke="currentColor" stroke-width="1.7" />
+                  <path d="M1 6h10M1 14h10" stroke="currentColor" stroke-width="1.7"
+                    transform={"translate(" + ({left:0,center:3,right:6}[side]) + " 0)"} />
+                </svg>
+              </button>)}
+          </div>
+          <div role="group" aria-label="History">
+            <button id="undo">Undo</button><button id="redo">Redo</button>
+          </div>
+        </div>
+        <div class="gl-text-editor" data-gl-lens>
+          <textarea id="editor" aria-label="Notes" spellcheck="false" wrap="soft" data-note={note}></textarea>
+        </div>
+        <div class="find" role="search">
+          <input id="query" aria-label="Find" value="Blue" data-gl-lens />
+          <input id="with" aria-label="Replace with" value="Gold" data-gl-lens />
+          <button id="previous">Previous</button>
+          <button id="next">Next</button>
+          <button id="replace">Replace all</button>
+        </div>
+        <div class="tools">
+          <div role="group" aria-label="Field shape">
+            {["Square","Round","Capsule"].map(shape => <button data-border={shape}>{shape}</button>)}
+          </div>
+          <div role="group" aria-label="App clipboard">
+            <button id="cut">Cut</button><button id="paste">Paste</button>
+          </div>
+          <button id="reset">Revert</button>
+        </div>
+        <div class="foot"><span id="status" role="status"></span><span id="count"></span></div>
+      </div>
+      <p id="empty" hidden>Choose a saved document or start a new draft.</p>
+      <dialog class="gl-file-dialog" aria-label="Discard unsaved changes">
+        <h3>Discard unsaved changes?</h3>
+        <p>The last saved version stays in this session.</p>
+        <div class="gl-file-footer"><button id="cancel">Cancel</button><button id="discard">Discard changes</button></div>
+      </dialog>
+    </div>
+    <DocumentGlass />
+    <p>Save keeps the current draft in this tab until reload. Revert restores that saved version. Download keeps a plain text file without formatting. Cut and Paste share an app clipboard. Keyboard shortcuts use the browser clipboard.</p>
+    <div class="air-page-actions">
+      <a href="/showcase/studies/#quill">Desktop recordings</a>
+      <a href="/source/web-quill.txt">Browser measurements</a>
+    </div>
+  </section>
+</Frame>
+<script>
+  import {mountQuill} from "../../quill";
+  mountQuill(document.querySelector<HTMLElement>("#quill")!);
+</script>
+<style>
+  .air-page-intro { padding-bottom: 0; }
+  #quill { max-width: 672px; }
+  .gl-doc-board { padding: 14px 18px; }
+  .desk, .tools, .find, .foot, [role=group] { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .desk, .tools, .find { margin-block: 4px 12px; }
+  .tools { justify-content: space-between; gap: 8px; }
+  select { max-width: 100%; flex: 1; min-width: 130px; border: 1px solid var(--line); border-radius: 10px;
+    padding: 8px; color: var(--ink); background: var(--paper); font: inherit; font-weight: 600; }
+  button { font-size: 13px; min-width: 38px; padding: 6px 11px; }
+  button svg { display: block; }
+  .tools button { padding-inline: 9px; border-radius: 10px; }
+  .find input { border: 1px solid var(--line); min-height: 38px; flex: 1 1 100px; min-width: 0; width: 100%; padding: 6px 12px;
+    border-radius: 10px; background: var(--paper); }
+  .find[data-shape="Square"] input { border-radius: 0px; }
+  .find[data-shape="Capsule"] input { border-radius: 24px; }
+  .foot { justify-content: space-between; font-size: 13px; }
+  #count { font-variant-numeric: tabular-nums; }
+  @container (max-width: 590px) {
+    .gl-doc-board { padding: 10px; }
+    .desk select { flex-basis: 100%; }
+    .desk, .find { justify-content: space-between; }
+    .find input { flex-basis: 45%; }
+    button, .tools button { padding-inline: 7px; }
+    .tools { gap: 6px; }
+  }
+</style>

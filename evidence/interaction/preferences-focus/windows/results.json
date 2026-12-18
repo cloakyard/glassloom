@@ -1,0 +1,33 @@
+{
+  "focus": {
+    "open": "Preferences",
+    "start": "Show notification previews on the lock screen",
+    "off": "Show notification previews on the lock screen",
+    "repeat": "Repeat alerts",
+    "twice": "Repeat alerts",
+    "sound": "Bell",
+    "next": "Drop",
+    "drop": "Drop",
+    "volume": "Alert volume",
+    "louder": "Alert volume",
+    "wrap": "Show notification previews on the lock screen",
+    "back": "Alert volume",
+    "focus-switch": "Show notification previews on the lock screen",
+    "focus-volume": "Alert volume",
+    "set-volume": "Alert volume",
+    "pane": "Alert volume",
+    "compact": "Alert volume",
+    "large": "Alert volume",
+    "short": "Alert volume",
+    "mirror": "Alert volume",
+    "first": "Show notification previews on the lock screen",
+    "on": "Show notification previews on the lock screen",
+    "second": "Repeat alerts",
+    "third": "Drop",
+    "fourth": "Alert volume",
+    "reverse": "Drop",
+    "previous": "Repeat alerts",
+    "return": "Show notification previews on the lock screen"
+  },
+  "moves": 16
+}

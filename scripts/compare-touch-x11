@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# Xvfb exercises XI2 selection and scale negotiation. Simulated touch samples
+# enter the production XInput mapper before the same controls used on Wayland.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+example=fixture_touch
+if [[ ${1:-} == --direction ]]; then
+    example=touch_edit
+    shift
+elif [[ ${1:-} == --table ]]; then
+    export GLASS_TOUCH_TABLE=1
+    shift
+elif [[ ${1:-} == --rows ]]; then
+    GLASS_TOUCH_ROWS=$(python3 -B scripts/rows_touch.py)
+    export GLASS_TOUCH_ROWS
+    # Allow all 208 steps at 2× under software rendering. The gesture
+    # deadlines inside the example stay the same.
+    export GLASS_REPLAY_TIMEOUT=${GLASS_REPLAY_TIMEOUT:-150s}
+    shift
+elif [[ ${1:-} == --edit ]]; then
+    GLASS_TOUCH_EDIT=$(python3 -B scripts/edit_touch.py)
+    export GLASS_TOUCH_EDIT
+    # Budget for all 256 steps on a software renderer. Individual
+    # hold and drag deadlines are checked inside the fixture.
+    export GLASS_REPLAY_TIMEOUT=180s
+    shift
+elif [[ ${1:-} == --targets ]]; then
+    GLASS_TOUCH_TARGETS=$(python3 -B scripts/targets_touch.py)
+    export GLASS_TOUCH_TARGETS
+    shift
+elif [[ ${1:-} == --navigation ]]; then
+    export GLASS_TOUCH_NAVIGATION=1
+    shift
+elif [[ ${1:-} == --nested ]]; then
+    export GLASS_TOUCH_NESTED=1
+    shift
+elif [[ ${1:-} == --menu ]]; then
+    export GLASS_TOUCH_MENU=1
+    shift
+fi
+if [[ $# == 0 ]]; then
+    ./scripts/prepare-linux >&2
+    cargo build --locked --manifest-path ports/linux/Cargo.toml --example "$example"
+fi
+binary=$(realpath "${1:-${CARGO_TARGET_DIR:-ports/linux/target}/debug/examples/$example}")
+if [[ $example == touch_edit ]]; then
+    export GLASS_EDIT_EXAMPLE="$binary" GLASS_REPLAY_TIMEOUT=90s
+    binary="$PWD/ports/linux/record-direction"
+fi
+run=$(mktemp -d)
+trap 'rm -rf "$run"' EXIT
+unset DISPLAY WAYLAND_DISPLAY SWAYSOCK
+export XDG_SESSION_TYPE=x11
+for scale in 1 1.25 1.5 2; do
+    dir="$run/$scale"
+    mkdir -m700 "$dir"
+    HOME="$dir" XDG_RUNTIME_DIR="$dir" GPUI_X11_SCALE_FACTOR=$scale \
+        xvfb-run -a -s '-screen 0 1920x1280x24 -nolisten tcp' dbus-run-session -- \
+        bash -ec 'timeout "${GLASS_REPLAY_TIMEOUT:-30s}" "$1" --x11 > "$HOME/report.json"' replay "$binary" \
+        > "$dir/events.log" 2>&1 || {
+            tail -n 28 "$dir/events.log" >&2
+            exit 1
+        }
+done
+if [[ $example == touch_edit ]]; then
+    "${ATSPI_PYTHON:-python3}" -B ports/linux/direction_access.py --collect "$run"
+    exit 0
+fi
+"${PYTHON:-python3}" - "$run" <<'PY'
+import json, os, sys
+from pathlib import Path
+results = {}
+study = next((name for name in ("table", "rows", "targets", "edit", "nested", "menu", "navigation")
+              if os.environ.get(f"GLASS_TOUCH_{name.upper()}")), "splits")
+reference = json.loads(Path(f"evidence/interaction/{study}/linux/wayland-touch.json").read_text())["scales"]["1"]
+for scale in ("1", "1.25", "1.5", "2"):
+    report = json.loads((Path(sys.argv[1])/scale/"report.json").read_text())
+    expected = dict(reference, scale=float(scale))
+    if report != expected:
+        raise SystemExit(f"X11 scale {scale} differs from Wayland\n{report}\nexpected {expected}")
+    results[scale] = report
+print(json.dumps({"input": "XI2 subscription on Xvfb with simulated direct contacts, mouse and keyboard through GPUI",
+                  "scales": results}, indent=2))
+PY

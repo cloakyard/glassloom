@@ -3,6 +3,8 @@
 mod grid;
 #[path = "../crates/glassloom/examples/indicators/scene.rs"]
 mod indicators;
+#[path = "../crates/glassloom/examples/calibration/menu_texture.rs"]
+mod menu_texture;
 #[path = "../crates/glassloom/examples/sheet/nested.rs"]
 mod nested;
 use glassloom::{
@@ -38,10 +40,13 @@ struct Specimen {
     switch_renders: i32,
     sheet: Option<GlassSheet>,
     sheet_interrupts: bool,
+    menu_tree: bool,
+    menu_scene: Option<usize>,
+    textures: menu_texture::Textures,
     nested: Option<gpui::Entity<nested::NestedSheet>>,
     grid: Option<gpui::Entity<grid::ButtonGrid>>,
     opaque_percent: Option<u8>,
-    button_tone: Option<u32>,
+    control_tone: Option<u32>,
     fallback: FocusHandle,
     fallback_actions: i32,
     cancelled: i32,
@@ -86,7 +91,7 @@ impl Specimen {
 }
 
 impl Render for Specimen {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let view = cx.weak_entity();
         if let Some(grid) = &self.grid {
             let root = div().size_full().child(grid.clone());
@@ -212,22 +217,69 @@ impl Render for Specimen {
                     });
                 }
             };
-            return div().size_full().relative().bg(rgb(0x388fa3)).child(
+            let backdrop = rgb(self.control_tone.unwrap_or(0x388fa3));
+            let menu = GlassMenu::new("layers", "Layers")
+                .track_focus(&self.focus)
+                .item("Depth contours", select(1))
+                .disabled_item("Currents");
+            let menu = if self.menu_tree {
+                menu.submenu("Style", |style| {
+                    style
+                        .disabled_item("No fill")
+                        .item("Ink", select(5))
+                        .separator()
+                        .submenu("Weight", |weight| {
+                            weight
+                                .item("Fine", select(6))
+                                .disabled_item("Medium")
+                                .item("Heavy", select(7))
+                        })
+                })
+                .disabled_item("Unavailable")
+            } else {
+                menu
+            };
+            let menu = menu
+                .item("Soundings", select(3))
+                .separator()
+                .item("Reset view", select(4));
+            let mut host = div().size_full().relative().bg(backdrop);
+            let menu = if let Some(scene) = self.menu_scene {
+                let dark = matches!(
+                    window.appearance(),
+                    gpui::WindowAppearance::Dark | gpui::WindowAppearance::VibrantDark
+                );
+                let card = self
+                    .textures
+                    .card(std::path::Path::new("."), scene, dark, cx)
+                    .expect("menu reference artwork");
+                let surface = glassloom::GlassMenuSurface::default();
+                let menu = if surface.is_opaque(window) {
+                    menu.opaque_backdrop(self.textures.panel_color(&card))
+                        .opaque_trigger_backdrop(backdrop)
+                } else {
+                    menu
+                };
+                host = host.child(
+                    div()
+                        .absolute()
+                        .left(px(52.))
+                        .top(px(103.))
+                        .child(card.element()),
+                );
+                menu
+            } else {
+                menu.opaque_backdrop(backdrop)
+            };
+            return host.child(
                 div()
                     .absolute()
                     .top(px(78.))
                     .w_full()
+                    .when(self.menu_tree, |el| el.w(px(284.)))
                     .flex()
                     .justify_center()
-                    .child(
-                        GlassMenu::new("layers", "Layers")
-                            .track_focus(&self.focus)
-                            .item("Depth contours", select(1))
-                            .disabled_item("Currents")
-                            .item("Soundings", select(3))
-                            .separator()
-                            .item("Reset view", select(4)),
-                    ),
+                    .child(menu),
             );
         }
         if self.control == Control::Indicators {
@@ -385,7 +437,7 @@ impl Render for Specimen {
         div()
             .size_full()
             .relative()
-            .bg(rgb(self.button_tone.unwrap_or(if self.alternate {
+            .bg(rgb(self.control_tone.unwrap_or(if self.alternate {
                 0xa3617a
             } else {
                 0x388fa3
@@ -653,7 +705,11 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
             }
             match op {
                 10..=13 if v.control == Control::Checkbox => v.selection = (op - 10) as usize,
-                1 if matches!(v.control, Control::Button | Control::Checkbox) => {
+                1 if matches!(
+                    v.control,
+                    Control::Button | Control::Checkbox | Control::Menu
+                ) =>
+                {
                     GlassButton::focus_for_navigation(&v.focus, w, cx)
                 }
                 1 => w.focus(&v.focus),
@@ -673,11 +729,19 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
                     v.actions += i32::from(v.selection != 0);
                     v.selection = 0;
                 }
+                0x02000000..=0x02000003 if v.control == Control::Menu => {
+                    let scene = (op - 0x02000000) as usize;
+                    assert!(scene < menu_texture::NAMES.len());
+                    v.menu_scene = Some(scene);
+                }
+                0x01000000..=0x01ffffff if v.control == Control::Menu => {
+                    v.control_tone = Some(op as u32 & 0xffffff);
+                }
                 80..=86 if v.control == Control::Button => {
                     let tones = [
                         0x388fa3, 0x252830, 0xeee7d6, 0xa3617a, 0x858585, 0xd59f36, 0x4261c7,
                     ];
-                    v.button_tone = Some(tones[(op - 80) as usize]);
+                    v.control_tone = Some(tones[(op - 80) as usize]);
                 }
                 5 if v.control == Control::Button => {
                     v.disabled = false;
@@ -735,9 +799,15 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
         "--capture-picker" => Control::Picker,
         _ => Control::Button,
     };
+    let menu_tree =
+        control == Control::Menu && std::env::var("GLASS_MENU_SUBMENUS").as_deref() == Ok("1");
     std::fs::create_dir_all(&directory).unwrap();
     Application::new().run(move |cx: &mut App| {
-        let bounds = Bounds::centered(None, size(px(360.), px(340.)), cx);
+        if control == Control::Menu {
+            crate::probe_profile::install(cx);
+        }
+        let width = if menu_tree { 640. } else { 360. };
+        let bounds = Bounds::centered(None, size(px(width), px(340.)), cx);
         let handle = cx
             .open_window(
                 WindowOptions {
@@ -747,11 +817,14 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                 },
                 |_, cx| {
                     cx.new(|cx| Specimen {
+                        menu_tree,
+                        menu_scene: None,
+                        textures: Default::default(),
                         focus: cx.focus_handle(),
                         actions: 0,
                         switch_renders: 0,
                         sheet: None,
-                        button_tone: None,
+                        control_tone: None,
                         opaque_percent: std::env::var("GLASS_BUTTON_OPAQUE_PERCENT")
                             .ok()
                             .map(|v| v.parse().expect("button strength in percent")),

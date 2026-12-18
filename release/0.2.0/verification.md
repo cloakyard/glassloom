@@ -1,0 +1,39 @@
+# 0.2.0 candidate verification
+
+The [release rehearsal](https://github.com/cloakyard/glassloom/actions/runs/50312040078) passed for the archives from [91ac8d9e](https://github.com/cloakyard/glassloom/commit/91ac8d9e15e9eb8dad5e7469d6a9f6087d0baf28). macOS, Linux and Windows installed them from the candidate registry. Publication and clean public installs remain open.
+
+## Archive identity
+
+Rust 1.100.1 packaged Glassloom and 12 renderer dependencies using the [reviewed lockfile](Cargo.lock). Cargo’s workspace publish dry run produced identical bytes. The [independent Ubuntu rebuild](https://github.com/cloakyard/glassloom/actions/runs/50312040078/job/155192511804) matched all [13 SHA-256 checksums](SHA256SUMS). Each consumer verifies the transferred archives, adds only `glassloom` as a direct dependency and resolves the renderer for its host.
+
+The [Linux material change](../../evidence/performance/materials/README.md) and updated [Orbit artwork link](../../crates/glassloom/README.md) affected three archives. Glassloom, the Linux host and its wgpu renderer have new hashes. The other ten match the [previous candidate](https://github.com/cloakyard/glassloom/blob/6535d6280a91819d8d3dacf3ba183a15a68615d2/release/0.2.0/SHA256SUMS).
+
+## Packaged apps
+
+All three hosts ran the toolbar example from the installed README as a Rustdoc test. They built their windows from the installed `examples/slider.rs`. The API counts below exclude the README test.
+
+| Runner | Selected packages | Original API | Additional API | Window and input checks |
+| --- | ---: | ---: | ---: | --- |
+| [macOS 26 arm64](https://github.com/cloakyard/glassloom/actions/runs/50312040078/job/155192840771) | 2 | 16 passed | 28 passed | The running AXSlider matched the [reference](../../evidence/interaction/slider/macos/ax.json). It took focus, stepped from 50 to 55 and back, snapped 73 to 75 and clamped −5 and 110 to 0 and 100. |
+| [Ubuntu 24.04 x86-64](https://github.com/cloakyard/glassloom/actions/runs/50312040078/job/155192840565) | 12 | 16 passed | 28 passed | Xvfb and AT-SPI reported a 0–100 slider in steps of 5. The initial value was 50. Writing 73, 2, 98 and 49 returned 75, 0, 100 and 50. |
+| [Windows Server 2022 MSVC](https://github.com/cloakyard/glassloom/actions/runs/50312040078/job/155192840898) | 2 | 16 passed per build | 27 passed per build | Opaque and D3D11 builds both ran the slider and surface checks. One file operation test is Unix-only. |
+
+On Windows the two samples behind Clear measured RGB (134, 209, 199) and (255, 204, 155). Opaque returned (229, 233, 235) at both locations. Switching on glass changed 15,481 capsule pixels. Both variants preserved the sampled region through resize and restoration at 96 DPI. This verifies the feature switch. It gives no estimate of physical GPU timing or error against SwiftUI.
+
+The desktop renderer is unchanged from the [last three-host run](https://github.com/cloakyard/glassloom/actions/runs/50306002965). The [Metal replay](https://github.com/cloakyard/glassloom/actions/runs/50306003071) and [D3D11 readback](../../evidence/windows/warp/regions/mips/warp.txt) matched full-frame draws exactly when alternating Frosted and Clear on a reused texture. The two larger Clear cases stayed within 1/255 per channel. The [recorded comparisons](../../docs/research.md#filtering-depth-per-pass) include 18 Metal scenes and 15 WARP scenes.
+
+## Browser prototype
+
+The [standalone Web build](../../evidence/web/consumer.json) passed on Chromium, Firefox and WebKit. It ships separately. The [native comparison and optical replay](https://github.com/cloakyard/glassloom/actions/runs/50313413772) check 2,592 Rust and JavaScript parameter combinations and 24 registered frames per browser renderer. The [workbench](../../ports/web/README.md#measure-a-saved-profile) also checks 18 selectable scenes per renderer, including Frosted and inactive windows. The [ordered layer check](../../site/scripts/capture-web-glass.mjs) compared shared snapshots with one fresh image per control. The pixels matched on both browser renderers, including overlapping foregrounds, clipped minification and [all 81 four-layer material combinations](../../evidence/web/filtering.csv). All 18 [offline demos](../../site/scripts/test-offline.mjs) passed on Chromium with WebGL 2 on SwiftShader and on Firefox and WebKit with opaque rendering. Hardware and mobile browser behavior still require device checks.
+
+## Publication checks
+
+On December 18, 2026 the [production preview](https://glassloom.cloakyard.com/showcase/preview/) returned HTTP 200 but still selected the 0.1 film. The 0.2 poster and captions returned 404. The candidate Worker passed all five README routes, the Orbit media checks, full downloads and byte-range seeking locally. Repeat [the site check](README.md#before-publishing) against production after deployment.
+
+The crates.io preflight found all 13 versions pending. The reviewed 0.2 lockfile no longer includes `proc-macro-error2`. The macOS desktop renderer and nine dependencies still use `block 0.1.6`.
+
+## Follow-up
+
+- Address Cargo’s future-compatibility warning for `block 0.1.6` on macOS before changing the supported Rust toolchain.
+- Track optical and hardware validation in the [roadmap](../../docs/roadmap.md#release-milestones).
+- After publication, match public index entries and downloads against the reviewed checksums. Record the [public installs](README.md#before-announcing) separately.

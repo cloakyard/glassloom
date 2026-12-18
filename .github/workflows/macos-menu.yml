@@ -1,0 +1,167 @@
+name: macOS menu comparison
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev]
+    paths:
+      - '.github/workflows/macos-menu.yml'
+      - 'reference/interaction/MenuReference.swift'
+      - 'reference/interaction/MenuReplay.swift'
+      - 'reference/groups/stripes.png'
+      - 'reference/groups/coffee.png'
+      - 'reference/groups/page-*.png'
+      - 'scripts/prepare'
+      - 'patches/gpui-0.2.2-glass-*.patch'
+      - 'patches/glass_region.rs'
+      - 'patches/glass_sampling.rs'
+      - 'scripts/compare-menu'
+      - 'scripts/verify-menu-native-tree.py'
+      - 'scripts/verify-menu-tones.py'
+      - 'scripts/verify-menu-textures.py'
+      - 'crates/glassloom/examples/calibration/menu_texture.rs'
+      - 'src/control_study.rs'
+      - 'crates/glassloom/src/calibration.rs'
+      - 'crates/glassloom/src/lib.rs'
+      - 'crates/glassloom/src/menu.rs'
+      - 'crates/glassloom/src/shape.rs'
+      - 'crates/glassloom/src/menu/**'
+
+permissions:
+  contents: read
+
+jobs:
+  menu:
+    runs-on: macos-26
+    timeout-minutes: 25
+    env:
+      GLASS_MENU_SUBMENUS: '1'
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            crates/glassloom
+            src
+            patches
+            ports/windows/renderer
+            reference
+            scripts
+            shaders
+      - name: Record display host and Metal availability
+        id: host
+        run: |
+          mkdir -p target/menu-study
+          metal=$(xcrun swift -e 'import Metal; print(MTLCreateSystemDefaultDevice() != nil)')
+          echo "metal=$metal" >> "$GITHUB_OUTPUT"
+          { sw_vers; xcodebuild -version; uname -m; echo "Metal=$metal"; git rev-parse HEAD; } | tee target/menu-study/host.txt
+      - name: Replay nested menus in SwiftUI
+        timeout-minutes: 4
+        run: |
+          xcrun swiftc reference/interaction/{ControlRecording,MenuReplay,MenuReference}.swift \
+            -target "$(uname -m)-apple-macos26.0" -o "$RUNNER_TEMP/native"
+          for theme in light dark; do
+            directory="$PWD/target/menu-study/$theme/swiftui"
+            mkdir -p "$directory"
+            "$RUNNER_TEMP/native" "$directory" "$theme"
+            cat "$directory/events.json"
+          done
+      - name: Sample SwiftUI panels over independent backgrounds
+        timeout-minutes: 3
+        env:
+          GLASS_MENU_TONES: '1'
+        run: |
+          for theme in light dark; do
+            directory="$PWD/target/menu-study/tones/$theme/swiftui"
+            mkdir -p "$directory"
+            "$RUNNER_TEMP/native" "$directory" "$theme"
+          done
+      - name: Replay textured SwiftUI menu hosts
+        timeout-minutes: 2
+        env:
+          GLASS_MENU_TEXTURES: '1'
+        run: |
+          for theme in light dark; do
+            directory="$PWD/target/menu-study/textures/$theme/swiftui"
+            mkdir -p "$directory"
+            "$RUNNER_TEMP/native" "$directory" "$theme"
+          done
+      - name: Isolate menu typeahead input in SwiftUI
+        timeout-minutes: 2
+        env:
+          GLASS_MENU_TYPING: '1'
+        run: |
+          directory="$PWD/target/menu-study/typing/swiftui"
+          mkdir -p "$directory"
+          "$RUNNER_TEMP/native" "$directory" light
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: native-menus
+          path: target/menu-study/
+          if-no-files-found: error
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: cargo-cache
+        with:
+          path: |
+            ~/.cargo/registry
+            target/debug
+          restore-keys: macos-26-menu-v1-
+          key: macos-26-menu-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'patches/*.rs') }}
+      - name: Build the macOS probe and its Swift bridge
+        if: "!cancelled()"
+        run: |
+          ./scripts/prepare
+          cargo build --locked -p glassloom-probe
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        if: steps.cargo-cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            ~/.cargo/registry
+            target/debug
+          key: ${{ steps.cargo-cache.outputs.cache-primary-key }}
+      - name: Replay nested menus in GPUI
+        if: steps.host.outputs.metal == 'true'
+        timeout-minutes: 3
+        run: |
+          for theme in light dark; do
+            directory="$PWD/target/menu-study/$theme/gpui"
+            mkdir -p "$directory"
+            target/debug/glassloom-probe --capture-menu "$directory" "$theme"
+          done
+      - name: Sample GlassMenu over the same backgrounds
+        if: steps.host.outputs.metal == 'true'
+        timeout-minutes: 3
+        env:
+          GLASS_MENU_TONES: '1'
+        run: |
+          for theme in light dark; do
+            directory="$PWD/target/menu-study/tones/$theme/gpui"
+            mkdir -p "$directory"
+            target/debug/glassloom-probe --capture-menu "$directory" "$theme"
+          done
+      - name: Replay textured GPUI menu hosts
+        if: steps.host.outputs.metal == 'true'
+        timeout-minutes: 2
+        env:
+          GLASS_MENU_TEXTURES: '1'
+        run: |
+          for theme in light dark; do
+            directory="$PWD/target/menu-study/textures/$theme/gpui"
+            mkdir -p "$directory"
+            target/debug/glassloom-probe --capture-menu "$directory" "$theme"
+          done
+      - name: Compare keyboard input, focus and panel geometry
+        if: steps.host.outputs.metal == 'true'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/grade"
+          "$RUNNER_TEMP/grade/bin/python" -m pip install Pillow numpy
+          "$RUNNER_TEMP/grade/bin/python" scripts/verify-menu-native-tree.py target/menu-study --reduced
+          "$RUNNER_TEMP/grade/bin/python" scripts/verify-menu-tones.py target/menu-study/tones --finish
+          "$RUNNER_TEMP/grade/bin/python" scripts/verify-menu-textures.py target/menu-study/textures --reduced
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && steps.host.outputs.metal == 'true'
+        with:
+          name: paired-menus
+          path: target/menu-study/

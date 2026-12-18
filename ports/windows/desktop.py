@@ -7,7 +7,7 @@ import subprocess
 import os
 import time
 
-from window_pixels import client_image, missing_client_band
+from window_pixels import client_image, frame_ready
 from contextlib import contextmanager
 
 
@@ -137,22 +137,7 @@ def desktop(executable, output, *, inspect_controls=False, inspect_button=None, 
                     if any(user.WindowFromPoint(wintypes.POINT(origin.x + x, origin.y + y)) != hwnd for x, y in corners):
                         continue
                     image = client_image(hwnd, rect.right, rect.bottom)
-                    if (witness_pixels or title in ("Glass menu", "Glass sheet", "Glass search", "Glass scroll views", "Place Library", "Glass navigation", "Glass forms", "Glass sidebar", "Glass stacks", "Glass button sizes")) and missing_client_band(image):
-                        continue
-                    if witness_pixels:
-                        if all(max(abs(a-b) for a, b in zip(image.getpixel(pos), rgb)) <= 2
-                               for pos, rgb in witness_pixels):
-                            break
-                        continue
-                    colors = image.getcolors(rect.right * rect.bottom)
-                    if title == "Glass scroll views":
-                        palette_area = sum(count for count, rgb in colors if rgb in allowed)
-                        if palette_area > rect.right * rect.bottom * .80:
-                            break
-                        continue
-                    area, rgb = max(colors)
-                    match = any(max(abs(a-b) for a, b in zip(rgb, color)) <= 2 for color in allowed)
-                    if match and area > rect.right * rect.bottom * .35:
+                    if frame_ready(image, allowed, witness_pixels, multicolor=title == "Glass scroll views"):
                         break
                 else:
                     raise RuntimeError("No unobscured frame with the expected background: " + step)
@@ -162,7 +147,9 @@ def desktop(executable, output, *, inspect_controls=False, inspect_button=None, 
                 x, y = initial_positions.setdefault(hwnd, (origin.x, origin.y))
                 states.append(dict(translation_px=[origin.x-x, origin.y-y], state=step, window=hwnd, title=title, windows=count,
                                    dpi=user.GetDpiForWindow(hwnd), size=list(image.size)))
-                if inspect_controls or inspect_button:
+                if callable(inspect_controls):
+                    states[-1]["automation"] = inspect_controls(hwnd, origin)
+                elif inspect_controls or inspect_button:
                     probe = Path(__file__).with_name("read-controls.ps1")
                     raw = subprocess.check_output(["powershell.exe", "-NoProfile", "-NonInteractive",
                                                    "-File", str(probe), str(hwnd), "-ClientX", str(origin.x),

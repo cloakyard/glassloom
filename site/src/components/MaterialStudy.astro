@@ -1,0 +1,60 @@
+---
+import WindowStudy from "./WindowStudy.astro";
+import mac from "../../../evidence/interaction/material/mac/results.json";
+import light from "../../../evidence/interaction/material/swiftui/light-normal.png?url";
+import dark from "../../../evidence/interaction/material/swiftui/dark-normal.png?url";
+const captures = import.meta.glob<string>("../../../evidence/interaction/material/{mac,windows,linux/{wayland,x11}/1}/{light-normal,dark-normal,light-bare,light-visible,light-shift,light-restored,light-sharp,light-blur-reset,light-gray,light-reset,light-tint,light-tint-reset,light-tone,light-tone-reset,light-opaque,light-opaque-shift,dark-sharp,dark-blur-reset,dark-tint,dark-tint-reset,dark-tone,dark-tone-reset,dark-other,dark-gray-back,dark-opaque,dark-opaque-shift,dark-opaque-restored,dark-live}.png",
+  { eager: true, query: "?url", import: "default" });
+const pairs = [
+  ["Appearance", "light-normal", "dark-normal", "Light materials", "Dark materials", "Each chart runs from Ultra thin at the top to Ultra thick at the bottom. The small rectangles sample primary and secondary text colors."],
+  ["Backdrop", "light-bare", "light-visible", "Bare color bands", "All five surfaces", "Look at the narrow black and white bars. In the translucent runs, the stripes lose contrast as thickness increases."],
+  ["Swap", "light-shift", "light-restored", "Swap the colors", "Restore the backdrop", "The background changes under the same five surfaces. Solid materials keep their original colors throughout."],
+  ["Blur", "light-sharp", "light-blur-reset", "Blur disabled", "Default blur", "Follow the stripes on the right. Half-step sampling keeps them from returning under thicker materials on a 2× display."],
+  ["Chroma", "light-gray", "light-reset", "No saturation", "Default saturation", "With saturation at zero the translucent backgrounds turn gray. The bare bands above each surface keep their color."],
+  ["Tint", "light-tint", "light-tint-reset", "Half tint opacity", "Default opacity", "Reducing the neutral tint lets more of the backdrop through. The blur radius stays the same."],
+  ["Brightness", "light-tone", "light-tone-reset", "Darker tint", "Reset light profile", "Lowering the light tint by 24 levels has its largest effect on the thickest row."],
+  ["Solid", "light-opaque", "light-opaque-shift", "Opaque light materials", "Swap the colors", "The solid faces and both ink samples stay fixed. Only the exposed parts of the backdrop change."],
+  ["Dark blur", "dark-sharp", "dark-blur-reset", "Unfiltered stripes", "Default dark blur", "The dark profile uses the same blur footprint. Its stronger tint leaves less stripe contrast at the top."],
+  ["Dark tint", "dark-tint", "dark-tint-reset", "Half tint opacity", "Default opacity", "Compare the pale band behind the two ink samples. The row labels stay on the same baseline."],
+  ["Dark tone", "dark-tone", "dark-tone-reset", "Lighter tint", "Reset dark profile", "Raising the dark tint by 24 levels brightens the bottom row more than the top."],
+  ["Isolation", "dark-other", "dark-gray-back", "Unchanged light profile", "Return to grayscale dark", "Changing saturation in the dark profile leaves the light profile intact. Switching back restores the dark edit."],
+  ["Dark solid", "dark-opaque", "dark-opaque-shift", "Opaque dark materials", "Shift the backdrop", "The darkest face measures 32 in each sRGB channel. The lightest measures 56. Moving the colors leaves those readings unchanged."],
+  ["Live", "dark-opaque-restored", "dark-live", "Explicit solid fill", "Follow the system", "Turning off explicit opacity restores the live sample on Linux and Windows. The Mac keeps its solid fill because Reduce Transparency is on."],
+] as const;
+const dimensions = () => [640, 480];
+const names = ["Ultra thin", "Thin", "Regular", "Thick", "Ultra thick"];
+---
+<WindowStudy id="material" title="Five material thicknesses" initial="light-normal" {pairs} {captures} {dimensions}>
+  <p slot="intro">Choose Windows, Wayland or X11 to see the backdrop blur. The Mac ran with Reduce Transparency on, so its colors stay solid when the backdrop or the blur changes. <a href="/showcase/materials/">Tune the materials in your browser.</a></p>
+  <details class="solid-comparison">
+    <summary>Compare solid colors with SwiftUI</summary>
+    <p>All 30 neutral samples matched the Mac reference on every desktop. Each group below lists the face, primary ink and secondary ink in sRGB. The three channels have equal values.</p>
+    {(["light", "dark"] as const).map(theme => <section>
+      <h3>{theme === "light" ? "Light" : "Dark"} appearance</h3>
+      <div class="compare">
+        <div><strong>SwiftUI</strong>
+          <img src={theme === "light" ? light : dark} alt={`SwiftUI · ${theme} solid fills and ink swatches`} width="640" height="480" loading="lazy" />
+        </div>
+        <div><strong>Glassloom on Mac</strong>
+          <img src={captures["../../../evidence/interaction/material/mac/" + theme + "-opaque.png"]} alt={`Glassloom · ${theme} solid fills and ink swatches`} width="640" height="512" loading="lazy" />
+        </div>
+      </div>
+      <dl>{mac[theme].solidRGB.map(([face, primary, secondary], i) => <div>
+        <dt>{names[i]}</dt><dd>{face} / {primary} / {secondary}</dd>
+      </div>)}</dl>
+    </section>)}
+  </details>
+  <Fragment slot="links">
+    <a href="/docs/choose-a-standard-material/">Use a material</a>
+    <a href="/source/material.rs.txt">Glassloom chart</a>
+    <a href="/source/material.swift.txt">SwiftUI chart</a>
+  </Fragment>
+</WindowStudy>
+<style>
+  summary { cursor: pointer; font-weight: 600; }
+  .compare, dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--air-space-16); }
+  .compare div { display: grid; align-content: space-between; gap: var(--air-space-8); }
+  .compare img { max-width: 100%; height: auto; border-radius: var(--air-radius-control); }
+  dl { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+  dd { font-variant-numeric: tabular-nums; margin: 0; }
+</style>

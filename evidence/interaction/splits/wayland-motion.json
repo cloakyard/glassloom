@@ -1,0 +1,467 @@
+{
+  "backend": "wayland",
+  "examples": {
+    "splits": {
+      "interaction": {
+        "runs": {
+          "1": {
+            "states": 14,
+            "centers": 28,
+            "maxErrorPixels": 0.5,
+            "layout": {
+              "version": 1,
+              "libraryWidth": 170.0,
+              "previewHeight": null
+            },
+            "dragReadbackMs": {
+              "pending": 100.71,
+              "mirrored": 71.36
+            },
+            "motion": {
+              "column": {
+                "offsets": [
+                  8,
+                  16,
+                  16,
+                  24,
+                  32,
+                  48,
+                  56,
+                  64,
+                  72,
+                  64,
+                  56,
+                  56,
+                  48,
+                  32,
+                  32
+                ],
+                "centers": 30,
+                "maxErrorPixels": 0.5,
+                "durationMs": 482.38,
+                "distinct": 8
+              },
+              "row": {
+                "offsets": [
+                  0,
+                  8,
+                  16,
+                  24,
+                  32,
+                  40,
+                  48,
+                  56,
+                  64,
+                  64,
+                  64,
+                  56,
+                  48,
+                  48,
+                  32
+                ],
+                "centers": 30,
+                "maxErrorPixels": 0.5,
+                "durationMs": 729.44,
+                "distinct": 9
+              }
+            },
+            "speech": {
+              "reader": "Orca version 48.1, AT-SPI2 version: 2.56.2, Session: wayland",
+              "states": {
+                "initial": [],
+                "column": [
+                  "vertical splitter Library width.",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter"
+                ],
+                "width": [
+                  "Library width, 194 points"
+                ],
+                "row": [
+                  "horizontal splitter Preview height.",
+                  "horizontal splitter",
+                  "horizontal splitter",
+                  "horizontal splitter",
+                  "horizontal splitter",
+                  "horizontal splitter",
+                  "horizontal splitter",
+                  "horizontal splitter",
+                  "horizontal splitter",
+                  "horizontal splitter",
+                  "horizontal splitter",
+                  "horizontal splitter",
+                  "horizontal splitter"
+                ],
+                "height": [
+                  "Preview height, 263.5 points"
+                ],
+                "keyboard": [
+                  "Preview height, 271.5 points",
+                  "horizontal splitter"
+                ],
+                "pending": [
+                  "horizontal splitter"
+                ],
+                "cancel": [
+                  "horizontal splitter"
+                ],
+                "late-release": [],
+                "equal": [
+                  "horizontal splitter"
+                ],
+                "mirror": [],
+                "mirrored": [
+                  "vertical splitter Library width.",
+                  "vertical splitter"
+                ],
+                "reset": [
+                  "vertical splitter"
+                ],
+                "release": []
+              },
+              "focusChecks": 3,
+              "committedSizes": 3,
+              "bareRoles": 30
+            }
+          },
+          "2": {
+            "states": 14,
+            "centers": 28,
+            "maxErrorPixels": 0.0,
+            "layout": {
+              "version": 1,
+              "libraryWidth": 170.0,
+              "previewHeight": null
+            },
+            "dragReadbackMs": {
+              "pending": 490.44,
+              "mirrored": 159.83
+            },
+            "motion": {
+              "column": {
+                "offsets": [
+                  0,
+                  8,
+                  16,
+                  24,
+                  32,
+                  40,
+                  48,
+                  56,
+                  64,
+                  72,
+                  64,
+                  56,
+                  48,
+                  40,
+                  32
+                ],
+                "centers": 30,
+                "maxErrorPixels": 0.0,
+                "durationMs": 3319.87,
+                "distinct": 10
+              },
+              "row": {
+                "offsets": [
+                  0,
+                  8,
+                  16,
+                  24,
+                  32,
+                  40,
+                  48,
+                  56,
+                  64,
+                  72,
+                  64,
+                  56,
+                  48,
+                  40,
+                  32
+                ],
+                "centers": 30,
+                "maxErrorPixels": 0.0,
+                "durationMs": 1631.72,
+                "distinct": 10
+              }
+            },
+            "speech": {
+              "reader": "Orca version 48.1, AT-SPI2 version: 2.56.2, Session: wayland",
+              "states": {
+                "initial": [],
+                "column": [
+                  "vertical splitter Library width.",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter"
+                ],
+                "width": [
+                  "Library width, 194 points"
+                ],
+                "row": [
+                  "horizontal splitter Preview height.",
+                  "horizontal splitter",
+                  "horizontal splitter",
+                  "horizontal splitter",
+                  "horizontal splitter",
+                  "horizontal splitter",
+                  "horizontal splitter",
+                  "horizontal splitter",
+                  "horizontal splitter",
+                  "horizontal splitter",
+                  "horizontal splitter",
+                  "horizontal splitter",
+                  "horizontal splitter",
+                  "horizontal splitter",
+                  "horizontal splitter",
+                  "horizontal splitter"
+                ],
+                "height": [
+                  "Preview height, 263.5 points"
+                ],
+                "keyboard": [
+                  "Preview height, 271.5 points",
+                  "horizontal splitter"
+                ],
+                "pending": [
+                  "horizontal splitter"
+                ],
+                "cancel": [
+                  "horizontal splitter"
+                ],
+                "late-release": [],
+                "equal": [
+                  "horizontal splitter"
+                ],
+                "mirror": [],
+                "mirrored": [
+                  "vertical splitter Library width.",
+                  "vertical splitter"
+                ],
+                "reset": [
+                  "vertical splitter"
+                ],
+                "release": []
+              },
+              "focusChecks": 3,
+              "committedSizes": 3,
+              "bareRoles": 32
+            }
+          }
+        }
+      }
+    },
+    "scroll_bars": {
+      "interaction": {
+        "runs": {
+          "1": {
+            "states": 13,
+            "centers": 8,
+            "maxErrorPixels": 0.0,
+            "layout": {
+              "version": 1,
+              "width": 232.0
+            },
+            "dragReadbackMs": {
+              "pending": 109.94
+            },
+            "motion": {
+              "panel": {
+                "offsets": [
+                  0,
+                  0,
+                  0,
+                  16,
+                  16,
+                  32,
+                  32,
+                  48,
+                  56,
+                  64,
+                  72,
+                  56,
+                  56,
+                  48,
+                  40
+                ],
+                "centers": 15,
+                "maxErrorPixels": 0.0,
+                "durationMs": 638.58,
+                "distinct": 8
+              }
+            },
+            "speech": {
+              "reader": "Orca version 48.1, AT-SPI2 version: 2.56.2, Session: wayland",
+              "states": {
+                "open": [
+                  "Done button."
+                ],
+                "panel": [
+                  "vertical splitter Resize inspector.",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter"
+                ],
+                "width": [
+                  "Resize inspector, 224 points"
+                ],
+                "keyboard": [
+                  "Resize inspector, 232 points",
+                  "vertical splitter"
+                ],
+                "mirror": [],
+                "pending": [
+                  "vertical splitter"
+                ],
+                "compact": [
+                  "Color samples frame",
+                  "Done button."
+                ],
+                "late-release": [],
+                "wide": [
+                  "Done button."
+                ],
+                "narrow": [
+                  "Done button."
+                ],
+                "dismiss": [
+                  "Details button."
+                ],
+                "reopen": [
+                  "Done button."
+                ],
+                "restore": [
+                  "Done button."
+                ]
+              },
+              "focusChecks": 5,
+              "committedSizes": 2,
+              "bareRoles": 12
+            }
+          },
+          "2": {
+            "states": 13,
+            "centers": 8,
+            "maxErrorPixels": 0.0,
+            "layout": {
+              "version": 1,
+              "width": 232.0
+            },
+            "dragReadbackMs": {
+              "pending": 667.81
+            },
+            "motion": {
+              "panel": {
+                "offsets": [
+                  0,
+                  0,
+                  8,
+                  16,
+                  24,
+                  32,
+                  48,
+                  56,
+                  64,
+                  64,
+                  72,
+                  64,
+                  56,
+                  48,
+                  40
+                ],
+                "centers": 15,
+                "maxErrorPixels": 0.0,
+                "durationMs": 1744.92,
+                "distinct": 10
+              }
+            },
+            "speech": {
+              "reader": "Orca version 48.1, AT-SPI2 version: 2.56.2, Session: wayland",
+              "states": {
+                "open": [
+                  "Done button."
+                ],
+                "panel": [
+                  "vertical splitter Resize inspector.",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter",
+                  "vertical splitter"
+                ],
+                "width": [
+                  "Resize inspector, 224 points"
+                ],
+                "keyboard": [
+                  "Resize inspector, 232 points",
+                  "vertical splitter"
+                ],
+                "mirror": [],
+                "pending": [
+                  "vertical splitter"
+                ],
+                "compact": [
+                  "Color samples frame",
+                  "Done button."
+                ],
+                "late-release": [],
+                "wide": [
+                  "Done button."
+                ],
+                "narrow": [
+                  "Done button."
+                ],
+                "dismiss": [
+                  "Details button."
+                ],
+                "reopen": [
+                  "Done button."
+                ],
+                "restore": [
+                  "Done button."
+                ]
+              },
+              "focusChecks": 5,
+              "committedSizes": 2,
+              "bareRoles": 16
+            }
+          }
+        }
+      }
+    }
+  }
+}

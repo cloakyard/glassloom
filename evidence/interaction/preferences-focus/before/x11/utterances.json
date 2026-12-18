@@ -1,0 +1,102 @@
+{
+  "reader": "Orca version 48.1, AT-SPI2 version: 2.56.2, Session: x11",
+  "display": "x11",
+  "states": {
+    "open": [],
+    "start": [
+      "1",
+      "Preferences",
+      "Show notification previews on the lock screen toggle button pressed."
+    ],
+    "off": [
+      "space",
+      "not pressed"
+    ],
+    "repeat": [
+      "tab",
+      "Repeat alerts spin button 1."
+    ],
+    "twice": [
+      "2"
+    ],
+    "sound": [
+      "tab",
+      "Notification sound"
+    ],
+    "next": [],
+    "drop": [
+      "space"
+    ],
+    "volume": [
+      "tab",
+      "Alert volume horizontal slider 0.5 50 percent."
+    ],
+    "louder": [
+      "0.6000000000000001"
+    ],
+    "wrap": [
+      "tab",
+      "Show notification previews on the lock screen toggle button not pressed."
+    ],
+    "back": [
+      "left shift",
+      "Alert volume horizontal slider 0.6000000000000001 60 percent."
+    ],
+    "focus-switch": [
+      "Show notification previews on the lock screen toggle button not pressed."
+    ],
+    "focus-volume": [
+      "Alert volume horizontal slider 0.6000000000000001 60 percent."
+    ],
+    "set-volume": [
+      "0.8"
+    ],
+    "pane": [
+      "s"
+    ],
+    "compact": [
+      "n"
+    ],
+    "large": [
+      "l"
+    ],
+    "short": [
+      "h"
+    ],
+    "mirror": [
+      "r"
+    ],
+    "first": [
+      "tab",
+      "Show notification previews on the lock screen toggle button not pressed."
+    ],
+    "on": [
+      "space",
+      "pressed"
+    ],
+    "second": [
+      "tab",
+      "Repeat alerts spin button 2."
+    ],
+    "third": [
+      "tab",
+      "Notification sound"
+    ],
+    "fourth": [
+      "tab",
+      "Alert volume horizontal slider 0.8 80 percent."
+    ],
+    "reverse": [
+      "left shift",
+      "Notification sound"
+    ],
+    "previous": [
+      "left shift",
+      "Repeat alerts spin button 2."
+    ],
+    "return": [
+      "left shift",
+      "Show notification previews on the lock screen toggle button pressed."
+    ]
+  }
+}

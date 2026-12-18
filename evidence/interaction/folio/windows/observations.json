@@ -1,0 +1,604 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "start",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "plan",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "export",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "cancel",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "again",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "saved",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "repeat",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "conflict",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "rename",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "escape",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "retry",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "typed",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "renamed",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "move",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "stay",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "relocate",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "archived",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reader",
+      "window": 196754,
+      "title": "Folio Reader",
+      "windows": 2,
+      "dpi": 96,
+      "size": [
+        480,
+        300
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "returned",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "import",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "abort",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "mixed",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "text",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "invalid",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "rejected",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "choose",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "river",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "ridge",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "imported",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "edit",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "mark",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "forget",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "done",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "recent",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "copy",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "paste",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "clip",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "clipped",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "notes",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "restore",
+      "window": 393492,
+      "title": "Folio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        696,
+        430
+      ]
+    }
+  ]
+}

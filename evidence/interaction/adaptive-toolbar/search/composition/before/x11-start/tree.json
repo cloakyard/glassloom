@@ -1,0 +1,34 @@
+[
+  {
+    "step": "seed",
+    "window": [
+      0,
+      72,
+      640,
+      240
+    ],
+    "candidate": null,
+    "text": "la",
+    "caret": 2,
+    "focused": true,
+    "options": [
+      "Lake",
+      "Lagoon",
+      "Larch"
+    ]
+  },
+  {
+    "step": "mark",
+    "window": [
+      0,
+      72,
+      640,
+      240
+    ],
+    "candidate": null,
+    "text": "lazhongguo",
+    "caret": 10,
+    "focused": true,
+    "options": []
+  }
+]

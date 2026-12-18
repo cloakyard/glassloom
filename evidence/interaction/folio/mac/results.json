@@ -1,0 +1,40 @@
+{
+  "frames": 40,
+  "scale": 1,
+  "fileChanges": {
+    "saved": [
+      "Shelf/Plan.txt"
+    ],
+    "renamed": [
+      "Shelf/2.txt"
+    ],
+    "archived": [
+      "Archive/2.txt"
+    ],
+    "clipped": [
+      "Archive/2.txt",
+      "Shelf/Clipping.txt"
+    ]
+  },
+  "cancellations": [
+    "cancel",
+    "escape",
+    "stay",
+    "abort"
+  ],
+  "rejected": [
+    "conflict",
+    "rejected"
+  ],
+  "changedAreaPt2": {
+    "template": 954.0,
+    "rename": 623.0,
+    "move": 319.0,
+    "multiSelect": 1972.0,
+    "selectedRow": 1774.0,
+    "forget": 120.0,
+    "pasteEnabled": 158.0,
+    "pastedTitle": 1214.0
+  },
+  "accessibilityTrees": 0
+}

@@ -1,0 +1,2661 @@
+[
+  {
+    "state": "start",
+    "window": "5",
+    "title": "Writing Desk",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Show Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      }
+    ]
+  },
+  {
+    "state": "again",
+    "window": "5",
+    "title": "Writing Desk",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Show Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      }
+    ]
+  },
+  {
+    "state": "draft",
+    "window": "6",
+    "title": "Draft 1",
+    "windows": 2,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Show Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Save",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Writing desk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "select",
+    "window": "6",
+    "title": "Draft 1",
+    "windows": 2,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Show Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Save",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Writing desk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "cut",
+    "window": "6",
+    "title": "Draft 1",
+    "windows": 2,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Show Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": false
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": ""
+      },
+      {
+        "name": "Save",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Writing desk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "second",
+    "window": "7",
+    "title": "Draft 2",
+    "windows": 3,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Show Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "focused": false,
+        "enabled": true,
+        "value": ""
+      },
+      {
+        "name": "Save",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Writing desk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "Lake",
+        "selection": [
+          0,
+          4
+        ]
+      },
+      {
+        "name": "Save",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Writing desk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "replace",
+    "window": "7",
+    "title": "Draft 2",
+    "windows": 3,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Show Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "focused": false,
+        "enabled": true,
+        "value": ""
+      },
+      {
+        "name": "Save",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Writing desk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "Lake",
+        "selection": [
+          0,
+          4
+        ]
+      },
+      {
+        "name": "Save",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Writing desk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "paste",
+    "window": "7",
+    "title": "Draft 2",
+    "windows": 3,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Show Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "focused": false,
+        "enabled": true,
+        "value": ""
+      },
+      {
+        "name": "Save",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Writing desk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "North"
+      },
+      {
+        "name": "Save",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Writing desk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "undo",
+    "window": "7",
+    "title": "Draft 2",
+    "windows": 3,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Show Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "focused": false,
+        "enabled": true,
+        "value": ""
+      },
+      {
+        "name": "Save",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Writing desk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "Lake",
+        "selection": [
+          0,
+          4
+        ]
+      },
+      {
+        "name": "Save",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Writing desk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "redo",
+    "window": "7",
+    "title": "Draft 2",
+    "windows": 3,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Show Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "focused": false,
+        "enabled": true,
+        "value": ""
+      },
+      {
+        "name": "Save",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Writing desk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "North"
+      },
+      {
+        "name": "Save",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Writing desk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "save",
+    "window": "7",
+    "title": "Draft 2",
+    "windows": 3,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Show Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "focused": false,
+        "enabled": true,
+        "value": ""
+      },
+      {
+        "name": "Save",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Writing desk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "North"
+      },
+      {
+        "name": "Save",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Writing desk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "first",
+    "window": "6",
+    "title": "Draft 1",
+    "windows": 3,
+    "assisted": {
+      "previous": "Draft 2",
+      "requested": "Draft 1"
+    },
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Show Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": ""
+      },
+      {
+        "name": "Save",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Writing desk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "focused": false,
+        "enabled": true,
+        "value": "North"
+      },
+      {
+        "name": "Save",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Writing desk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "restore",
+    "window": "6",
+    "title": "Draft 1",
+    "windows": 3,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Show Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Save",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Writing desk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "focused": false,
+        "enabled": true,
+        "value": "North"
+      },
+      {
+        "name": "Save",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Writing desk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "reuse",
+    "window": "6",
+    "title": "Draft 1",
+    "windows": 3,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Show Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Save",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Writing desk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "focused": false,
+        "enabled": true,
+        "value": "North"
+      },
+      {
+        "name": "Save",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Writing desk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "back",
+    "window": "7",
+    "title": "Draft 2",
+    "windows": 3,
+    "assisted": {
+      "previous": "Draft 1",
+      "requested": "Draft 2"
+    },
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Show Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "focused": false,
+        "enabled": true,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Save",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Writing desk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Save",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Writing desk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "close",
+    "window": "5",
+    "title": "Writing Desk",
+    "windows": 2,
+    "assisted": {
+      "previous": "Draft 1",
+      "requested": "Writing Desk"
+    },
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Show Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "focused": false,
+        "enabled": true,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Save",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Writing desk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "reopen",
+    "window": "8",
+    "title": "Draft 2",
+    "windows": 3,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Show Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "focused": false,
+        "enabled": true,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Save",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Writing desk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Save",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Writing desk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "clean",
+    "window": "8",
+    "title": "Draft 2",
+    "windows": 3,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Show Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "focused": false,
+        "enabled": true,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Save",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Writing desk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Save",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Writing desk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "closed",
+    "window": "5",
+    "title": "Writing Desk",
+    "windows": 2,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Show Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "focused": false,
+        "enabled": true,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Save",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Writing desk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "remaining",
+    "window": "6",
+    "title": "Draft 1",
+    "windows": 2,
+    "assisted": {
+      "previous": "Writing Desk",
+      "requested": "Draft 1"
+    },
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Show Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Save",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Writing desk",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "home",
+    "window": "5",
+    "title": "Writing Desk",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Show Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "panel",
+    "window": "9",
+    "title": "Desk Tools",
+    "windows": 2,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Hide Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "focused": true,
+        "enabled": true,
+        "value": 0.5
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "raised",
+    "window": "9",
+    "title": "Desk Tools",
+    "windows": 2,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Hide Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "focused": true,
+        "enabled": true,
+        "value": 0.5
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "maximum",
+    "window": "9",
+    "title": "Desk Tools",
+    "windows": 2,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Hide Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "focused": true,
+        "enabled": true,
+        "value": 1.0
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "minimum",
+    "window": "9",
+    "title": "Desk Tools",
+    "windows": 2,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Hide Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "focused": true,
+        "enabled": true,
+        "value": 0.0
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "tuned",
+    "window": "9",
+    "title": "Desk Tools",
+    "windows": 2,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Hide Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "focused": true,
+        "enabled": true,
+        "value": 1.0
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "hidden",
+    "window": "5",
+    "title": "Writing Desk",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Show Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "shown",
+    "window": "10",
+    "title": "Desk Tools",
+    "windows": 2,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Hide Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "focused": true,
+        "enabled": true,
+        "value": 1.0
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "dismissed",
+    "window": "5",
+    "title": "Writing Desk",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Show Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "review",
+    "window": "11",
+    "title": "Review drafts",
+    "windows": 2,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Show Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review drafts",
+        "role": "alert",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "once",
+    "window": "11",
+    "title": "Review drafts",
+    "windows": 2,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Show Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review drafts",
+        "role": "alert",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "cancel",
+    "window": "5",
+    "title": "Writing Desk",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Show Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "prompt",
+    "window": "12",
+    "title": "Review drafts",
+    "windows": 2,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Show Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review drafts",
+        "role": "alert",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "confirm",
+    "window": "5",
+    "title": "Writing Desk",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Show Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "destructive",
+    "window": "13",
+    "title": "Clear reviews",
+    "windows": 2,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Show Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear reviews",
+        "role": "dialog",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "blocked",
+    "window": "13",
+    "title": "Clear reviews",
+    "windows": 2,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Show Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear reviews",
+        "role": "dialog",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Clear",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "escape",
+    "window": "5",
+    "title": "Writing Desk",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "New Draft",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Show Tools",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Review",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 1",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Open 2",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "All Drafts",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  }
+]

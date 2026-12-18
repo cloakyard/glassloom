@@ -1,0 +1,2326 @@
+{
+  "live/light/x11-1": {
+    "mapped": "9ad6d843d102d2df7863c0f994cb950fd9b294e03133411efc7263d720d47501",
+    "steps": {
+      "initial": {
+        "renders": [
+          "light",
+          "light",
+          "light"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "9ad6d843d102d2df7863c0f994cb950fd9b294e03133411efc7263d720d47501"
+      },
+      "opened": {
+        "renders": [
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "87ad8fe6e87f193346aee825a082d9b1f9d284ff1f7689a987b5a1261b073581"
+      },
+      "changed": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "8a1e3f2c662e896407f5136787dbb63377d770927bbdf4888a7494d04f44687f"
+      },
+      "restored": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "87ad8fe6e87f193346aee825a082d9b1f9d284ff1f7689a987b5a1261b073581"
+      },
+      "selected": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "Fine / 1"
+        ]
+      }
+    },
+    "menus": [
+      "Layers",
+      "Style",
+      "Weight"
+    ],
+    "focused": [
+      "Fine"
+    ]
+  },
+  "live/light/x11-2": {
+    "mapped": "9807a382c7bb672f6cee482349f5995c07f464c8ab4b492b01ecf535a419d9b8",
+    "steps": {
+      "initial": {
+        "renders": [
+          "light",
+          "light",
+          "light"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "9807a382c7bb672f6cee482349f5995c07f464c8ab4b492b01ecf535a419d9b8"
+      },
+      "opened": {
+        "renders": [
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "6078c6990c4b167321b17bf802f4f46233c5b3b108dd5d0484a3c6e2a7479cc5"
+      },
+      "changed": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "38608282dbc513d98ba0e538a9de17e2dba63ab2ff7350bce8e65bec2acdc6a8"
+      },
+      "restored": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "6078c6990c4b167321b17bf802f4f46233c5b3b108dd5d0484a3c6e2a7479cc5"
+      },
+      "selected": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "Fine / 1"
+        ]
+      }
+    },
+    "menus": [
+      "Layers",
+      "Style",
+      "Weight"
+    ],
+    "focused": [
+      "Fine"
+    ]
+  },
+  "live/light/wayland-1": {
+    "mapped": "9ad6d843d102d2df7863c0f994cb950fd9b294e03133411efc7263d720d47501",
+    "steps": {
+      "initial": {
+        "renders": [
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "9ad6d843d102d2df7863c0f994cb950fd9b294e03133411efc7263d720d47501"
+      },
+      "opened": {
+        "renders": [
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "87ad8fe6e87f193346aee825a082d9b1f9d284ff1f7689a987b5a1261b073581"
+      },
+      "changed": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "8a1e3f2c662e896407f5136787dbb63377d770927bbdf4888a7494d04f44687f"
+      },
+      "restored": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "87ad8fe6e87f193346aee825a082d9b1f9d284ff1f7689a987b5a1261b073581"
+      },
+      "selected": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "Fine / 1"
+        ]
+      }
+    },
+    "menus": [
+      "Layers",
+      "Style",
+      "Weight"
+    ],
+    "focused": [
+      "Fine"
+    ]
+  },
+  "live/light/wayland-2": {
+    "mapped": "9807a382c7bb672f6cee482349f5995c07f464c8ab4b492b01ecf535a419d9b8",
+    "steps": {
+      "initial": {
+        "renders": [
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "9807a382c7bb672f6cee482349f5995c07f464c8ab4b492b01ecf535a419d9b8"
+      },
+      "opened": {
+        "renders": [
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "6078c6990c4b167321b17bf802f4f46233c5b3b108dd5d0484a3c6e2a7479cc5"
+      },
+      "changed": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "38608282dbc513d98ba0e538a9de17e2dba63ab2ff7350bce8e65bec2acdc6a8"
+      },
+      "restored": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "6078c6990c4b167321b17bf802f4f46233c5b3b108dd5d0484a3c6e2a7479cc5"
+      },
+      "selected": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "Fine / 1"
+        ]
+      }
+    },
+    "menus": [
+      "Layers",
+      "Style",
+      "Weight"
+    ],
+    "focused": [
+      "Fine"
+    ]
+  },
+  "live/dark/x11-1": {
+    "mapped": "76d7c8349477a8aa54052cb11c19c877923e5a88db5b54823964840605d251a7",
+    "steps": {
+      "initial": {
+        "renders": [
+          "dark",
+          "dark",
+          "dark"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "76d7c8349477a8aa54052cb11c19c877923e5a88db5b54823964840605d251a7"
+      },
+      "opened": {
+        "renders": [
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "8a1e3f2c662e896407f5136787dbb63377d770927bbdf4888a7494d04f44687f"
+      },
+      "changed": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "87ad8fe6e87f193346aee825a082d9b1f9d284ff1f7689a987b5a1261b073581"
+      },
+      "restored": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "8a1e3f2c662e896407f5136787dbb63377d770927bbdf4888a7494d04f44687f"
+      },
+      "selected": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "Fine / 1"
+        ]
+      }
+    },
+    "menus": [
+      "Layers",
+      "Style",
+      "Weight"
+    ],
+    "focused": [
+      "Fine"
+    ]
+  },
+  "live/dark/x11-2": {
+    "mapped": "d6f1373fdeeda0ce537c22055fd454dc40524c00e222e8a03a6629a422786881",
+    "steps": {
+      "initial": {
+        "renders": [
+          "dark",
+          "dark",
+          "dark"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "d6f1373fdeeda0ce537c22055fd454dc40524c00e222e8a03a6629a422786881"
+      },
+      "opened": {
+        "renders": [
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "38608282dbc513d98ba0e538a9de17e2dba63ab2ff7350bce8e65bec2acdc6a8"
+      },
+      "changed": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "6078c6990c4b167321b17bf802f4f46233c5b3b108dd5d0484a3c6e2a7479cc5"
+      },
+      "restored": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "38608282dbc513d98ba0e538a9de17e2dba63ab2ff7350bce8e65bec2acdc6a8"
+      },
+      "selected": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "Fine / 1"
+        ]
+      }
+    },
+    "menus": [
+      "Layers",
+      "Style",
+      "Weight"
+    ],
+    "focused": [
+      "Fine"
+    ]
+  },
+  "live/dark/wayland-1": {
+    "mapped": "76d7c8349477a8aa54052cb11c19c877923e5a88db5b54823964840605d251a7",
+    "steps": {
+      "initial": {
+        "renders": [
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "76d7c8349477a8aa54052cb11c19c877923e5a88db5b54823964840605d251a7"
+      },
+      "opened": {
+        "renders": [
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "8a1e3f2c662e896407f5136787dbb63377d770927bbdf4888a7494d04f44687f"
+      },
+      "changed": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "87ad8fe6e87f193346aee825a082d9b1f9d284ff1f7689a987b5a1261b073581"
+      },
+      "restored": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "8a1e3f2c662e896407f5136787dbb63377d770927bbdf4888a7494d04f44687f"
+      },
+      "selected": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "Fine / 1"
+        ]
+      }
+    },
+    "menus": [
+      "Layers",
+      "Style",
+      "Weight"
+    ],
+    "focused": [
+      "Fine"
+    ]
+  },
+  "live/dark/wayland-2": {
+    "mapped": "d6f1373fdeeda0ce537c22055fd454dc40524c00e222e8a03a6629a422786881",
+    "steps": {
+      "initial": {
+        "renders": [
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "d6f1373fdeeda0ce537c22055fd454dc40524c00e222e8a03a6629a422786881"
+      },
+      "opened": {
+        "renders": [
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "38608282dbc513d98ba0e538a9de17e2dba63ab2ff7350bce8e65bec2acdc6a8"
+      },
+      "changed": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "6078c6990c4b167321b17bf802f4f46233c5b3b108dd5d0484a3c6e2a7479cc5"
+      },
+      "restored": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "38608282dbc513d98ba0e538a9de17e2dba63ab2ff7350bce8e65bec2acdc6a8"
+      },
+      "selected": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "Fine / 1"
+        ]
+      }
+    },
+    "menus": [
+      "Layers",
+      "Style",
+      "Weight"
+    ],
+    "focused": [
+      "Fine"
+    ]
+  },
+  "live/late/x11-1": {
+    "mapped": "9ad6d843d102d2df7863c0f994cb950fd9b294e03133411efc7263d720d47501",
+    "steps": {
+      "initial": {
+        "renders": [
+          "light",
+          "light",
+          "light"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "9ad6d843d102d2df7863c0f994cb950fd9b294e03133411efc7263d720d47501"
+      },
+      "recovered": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "76d7c8349477a8aa54052cb11c19c877923e5a88db5b54823964840605d251a7"
+      },
+      "opened": {
+        "renders": [
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "8a1e3f2c662e896407f5136787dbb63377d770927bbdf4888a7494d04f44687f"
+      },
+      "changed": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "87ad8fe6e87f193346aee825a082d9b1f9d284ff1f7689a987b5a1261b073581"
+      },
+      "restored": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "8a1e3f2c662e896407f5136787dbb63377d770927bbdf4888a7494d04f44687f"
+      },
+      "selected": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "Fine / 1"
+        ]
+      }
+    },
+    "menus": [
+      "Layers",
+      "Style",
+      "Weight"
+    ],
+    "focused": [
+      "Fine"
+    ]
+  },
+  "live/late/x11-2": {
+    "mapped": "9807a382c7bb672f6cee482349f5995c07f464c8ab4b492b01ecf535a419d9b8",
+    "steps": {
+      "initial": {
+        "renders": [
+          "light",
+          "light",
+          "light"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "9807a382c7bb672f6cee482349f5995c07f464c8ab4b492b01ecf535a419d9b8"
+      },
+      "recovered": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "d6f1373fdeeda0ce537c22055fd454dc40524c00e222e8a03a6629a422786881"
+      },
+      "opened": {
+        "renders": [
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "38608282dbc513d98ba0e538a9de17e2dba63ab2ff7350bce8e65bec2acdc6a8"
+      },
+      "changed": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "6078c6990c4b167321b17bf802f4f46233c5b3b108dd5d0484a3c6e2a7479cc5"
+      },
+      "restored": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "38608282dbc513d98ba0e538a9de17e2dba63ab2ff7350bce8e65bec2acdc6a8"
+      },
+      "selected": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "Fine / 1"
+        ]
+      }
+    },
+    "menus": [
+      "Layers",
+      "Style",
+      "Weight"
+    ],
+    "focused": [
+      "Fine"
+    ]
+  },
+  "live/late/wayland-1": {
+    "mapped": "9ad6d843d102d2df7863c0f994cb950fd9b294e03133411efc7263d720d47501",
+    "steps": {
+      "initial": {
+        "renders": [
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "9ad6d843d102d2df7863c0f994cb950fd9b294e03133411efc7263d720d47501"
+      },
+      "recovered": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "76d7c8349477a8aa54052cb11c19c877923e5a88db5b54823964840605d251a7"
+      },
+      "opened": {
+        "renders": [
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "8a1e3f2c662e896407f5136787dbb63377d770927bbdf4888a7494d04f44687f"
+      },
+      "changed": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "87ad8fe6e87f193346aee825a082d9b1f9d284ff1f7689a987b5a1261b073581"
+      },
+      "restored": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "8a1e3f2c662e896407f5136787dbb63377d770927bbdf4888a7494d04f44687f"
+      },
+      "selected": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "Fine / 1"
+        ]
+      }
+    },
+    "menus": [
+      "Layers",
+      "Style",
+      "Weight"
+    ],
+    "focused": [
+      "Fine"
+    ]
+  },
+  "live/late/wayland-2": {
+    "mapped": "9807a382c7bb672f6cee482349f5995c07f464c8ab4b492b01ecf535a419d9b8",
+    "steps": {
+      "initial": {
+        "renders": [
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "9807a382c7bb672f6cee482349f5995c07f464c8ab4b492b01ecf535a419d9b8"
+      },
+      "recovered": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "d6f1373fdeeda0ce537c22055fd454dc40524c00e222e8a03a6629a422786881"
+      },
+      "opened": {
+        "renders": [
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "38608282dbc513d98ba0e538a9de17e2dba63ab2ff7350bce8e65bec2acdc6a8"
+      },
+      "changed": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "6078c6990c4b167321b17bf802f4f46233c5b3b108dd5d0484a3c6e2a7479cc5"
+      },
+      "restored": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "38608282dbc513d98ba0e538a9de17e2dba63ab2ff7350bce8e65bec2acdc6a8"
+      },
+      "selected": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "Fine / 1"
+        ]
+      }
+    },
+    "menus": [
+      "Layers",
+      "Style",
+      "Weight"
+    ],
+    "focused": [
+      "Fine"
+    ]
+  },
+  "live/absent/x11-1": {
+    "mapped": "9ad6d843d102d2df7863c0f994cb950fd9b294e03133411efc7263d720d47501",
+    "steps": {
+      "initial": {
+        "renders": [
+          "light",
+          "light"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "9ad6d843d102d2df7863c0f994cb950fd9b294e03133411efc7263d720d47501"
+      }
+    }
+  },
+  "live/absent/x11-2": {
+    "mapped": "9807a382c7bb672f6cee482349f5995c07f464c8ab4b492b01ecf535a419d9b8",
+    "steps": {
+      "initial": {
+        "renders": [
+          "light",
+          "light"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "9807a382c7bb672f6cee482349f5995c07f464c8ab4b492b01ecf535a419d9b8"
+      }
+    }
+  },
+  "live/absent/wayland-1": {
+    "mapped": "9ad6d843d102d2df7863c0f994cb950fd9b294e03133411efc7263d720d47501",
+    "steps": {
+      "initial": {
+        "renders": [
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "9ad6d843d102d2df7863c0f994cb950fd9b294e03133411efc7263d720d47501"
+      }
+    }
+  },
+  "live/absent/wayland-2": {
+    "mapped": "9807a382c7bb672f6cee482349f5995c07f464c8ab4b492b01ecf535a419d9b8",
+    "steps": {
+      "initial": {
+        "renders": [
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "9807a382c7bb672f6cee482349f5995c07f464c8ab4b492b01ecf535a419d9b8"
+      }
+    }
+  },
+  "opaque/light/x11-1": {
+    "mapped": "74101fa12ffbaf7d031ae67537b5e495a33f91f35925885b6560ef1eec2f5aef",
+    "steps": {
+      "initial": {
+        "renders": [
+          "light",
+          "light",
+          "light"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "74101fa12ffbaf7d031ae67537b5e495a33f91f35925885b6560ef1eec2f5aef"
+      },
+      "opened": {
+        "renders": [
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "b525bf8e08ff239141b287572823ce2db440787e1081ed738681bab3440db3f9"
+      },
+      "changed": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "d8b1220e4da7ff5b8d345d061f87b334c51ac23c212b44b81b85bc6fba4f7c4f"
+      },
+      "restored": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "b525bf8e08ff239141b287572823ce2db440787e1081ed738681bab3440db3f9"
+      },
+      "selected": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "Fine / 1"
+        ]
+      }
+    },
+    "menus": [
+      "Layers",
+      "Style",
+      "Weight"
+    ],
+    "focused": [
+      "Fine"
+    ]
+  },
+  "opaque/light/x11-2": {
+    "mapped": "ea589fcafd7ae39405745c642503a152968c19af7c89c0e8e34a988375e0f6ff",
+    "steps": {
+      "initial": {
+        "renders": [
+          "light",
+          "light",
+          "light",
+          "light"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "ea589fcafd7ae39405745c642503a152968c19af7c89c0e8e34a988375e0f6ff"
+      },
+      "opened": {
+        "renders": [
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "1bf01242e8aa1d0766f571ac9f22c3df8d6b79dd81948d0f91bd8fa3ec5565f0"
+      },
+      "changed": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "0573402ac6a7863332146e3e6737c6736ac28bc72590223b3a9d69d2fae3ef9e"
+      },
+      "restored": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "1bf01242e8aa1d0766f571ac9f22c3df8d6b79dd81948d0f91bd8fa3ec5565f0"
+      },
+      "selected": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "Fine / 1"
+        ]
+      }
+    },
+    "menus": [
+      "Layers",
+      "Style",
+      "Weight"
+    ],
+    "focused": [
+      "Fine"
+    ]
+  },
+  "opaque/light/wayland-1": {
+    "mapped": "74101fa12ffbaf7d031ae67537b5e495a33f91f35925885b6560ef1eec2f5aef",
+    "steps": {
+      "initial": {
+        "renders": [
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "74101fa12ffbaf7d031ae67537b5e495a33f91f35925885b6560ef1eec2f5aef"
+      },
+      "opened": {
+        "renders": [
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "b525bf8e08ff239141b287572823ce2db440787e1081ed738681bab3440db3f9"
+      },
+      "changed": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "d8b1220e4da7ff5b8d345d061f87b334c51ac23c212b44b81b85bc6fba4f7c4f"
+      },
+      "restored": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "b525bf8e08ff239141b287572823ce2db440787e1081ed738681bab3440db3f9"
+      },
+      "selected": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "Fine / 1"
+        ]
+      }
+    },
+    "menus": [
+      "Layers",
+      "Style",
+      "Weight"
+    ],
+    "focused": [
+      "Fine"
+    ]
+  },
+  "opaque/light/wayland-2": {
+    "mapped": "ea589fcafd7ae39405745c642503a152968c19af7c89c0e8e34a988375e0f6ff",
+    "steps": {
+      "initial": {
+        "renders": [
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "ea589fcafd7ae39405745c642503a152968c19af7c89c0e8e34a988375e0f6ff"
+      },
+      "opened": {
+        "renders": [
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "1bf01242e8aa1d0766f571ac9f22c3df8d6b79dd81948d0f91bd8fa3ec5565f0"
+      },
+      "changed": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "0573402ac6a7863332146e3e6737c6736ac28bc72590223b3a9d69d2fae3ef9e"
+      },
+      "restored": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "1bf01242e8aa1d0766f571ac9f22c3df8d6b79dd81948d0f91bd8fa3ec5565f0"
+      },
+      "selected": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "Fine / 1"
+        ]
+      }
+    },
+    "menus": [
+      "Layers",
+      "Style",
+      "Weight"
+    ],
+    "focused": [
+      "Fine"
+    ]
+  },
+  "opaque/dark/x11-1": {
+    "mapped": "06483c9519e47907a128d077afff00fd0261ea18d6222a891fb60eeed9b33cc8",
+    "steps": {
+      "initial": {
+        "renders": [
+          "dark",
+          "dark",
+          "dark"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "06483c9519e47907a128d077afff00fd0261ea18d6222a891fb60eeed9b33cc8"
+      },
+      "opened": {
+        "renders": [
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "d8b1220e4da7ff5b8d345d061f87b334c51ac23c212b44b81b85bc6fba4f7c4f"
+      },
+      "changed": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "b525bf8e08ff239141b287572823ce2db440787e1081ed738681bab3440db3f9"
+      },
+      "restored": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "d8b1220e4da7ff5b8d345d061f87b334c51ac23c212b44b81b85bc6fba4f7c4f"
+      },
+      "selected": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "Fine / 1"
+        ]
+      }
+    },
+    "menus": [
+      "Layers",
+      "Style",
+      "Weight"
+    ],
+    "focused": [
+      "Fine"
+    ]
+  },
+  "opaque/dark/x11-2": {
+    "mapped": "996b537a13d8500e0583ee55911adf45cb9be6c6ee790433580398c10e4c98ca",
+    "steps": {
+      "initial": {
+        "renders": [
+          "dark",
+          "dark",
+          "dark",
+          "dark"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "996b537a13d8500e0583ee55911adf45cb9be6c6ee790433580398c10e4c98ca"
+      },
+      "opened": {
+        "renders": [
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "0573402ac6a7863332146e3e6737c6736ac28bc72590223b3a9d69d2fae3ef9e"
+      },
+      "changed": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "1bf01242e8aa1d0766f571ac9f22c3df8d6b79dd81948d0f91bd8fa3ec5565f0"
+      },
+      "restored": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "0573402ac6a7863332146e3e6737c6736ac28bc72590223b3a9d69d2fae3ef9e"
+      },
+      "selected": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "Fine / 1"
+        ]
+      }
+    },
+    "menus": [
+      "Layers",
+      "Style",
+      "Weight"
+    ],
+    "focused": [
+      "Fine"
+    ]
+  },
+  "opaque/dark/wayland-1": {
+    "mapped": "06483c9519e47907a128d077afff00fd0261ea18d6222a891fb60eeed9b33cc8",
+    "steps": {
+      "initial": {
+        "renders": [
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "06483c9519e47907a128d077afff00fd0261ea18d6222a891fb60eeed9b33cc8"
+      },
+      "opened": {
+        "renders": [
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "d8b1220e4da7ff5b8d345d061f87b334c51ac23c212b44b81b85bc6fba4f7c4f"
+      },
+      "changed": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "b525bf8e08ff239141b287572823ce2db440787e1081ed738681bab3440db3f9"
+      },
+      "restored": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "d8b1220e4da7ff5b8d345d061f87b334c51ac23c212b44b81b85bc6fba4f7c4f"
+      },
+      "selected": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "Fine / 1"
+        ]
+      }
+    },
+    "menus": [
+      "Layers",
+      "Style",
+      "Weight"
+    ],
+    "focused": [
+      "Fine"
+    ]
+  },
+  "opaque/dark/wayland-2": {
+    "mapped": "996b537a13d8500e0583ee55911adf45cb9be6c6ee790433580398c10e4c98ca",
+    "steps": {
+      "initial": {
+        "renders": [
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "996b537a13d8500e0583ee55911adf45cb9be6c6ee790433580398c10e4c98ca"
+      },
+      "opened": {
+        "renders": [
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "0573402ac6a7863332146e3e6737c6736ac28bc72590223b3a9d69d2fae3ef9e"
+      },
+      "changed": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "1bf01242e8aa1d0766f571ac9f22c3df8d6b79dd81948d0f91bd8fa3ec5565f0"
+      },
+      "restored": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "0573402ac6a7863332146e3e6737c6736ac28bc72590223b3a9d69d2fae3ef9e"
+      },
+      "selected": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "Fine / 1"
+        ]
+      }
+    },
+    "menus": [
+      "Layers",
+      "Style",
+      "Weight"
+    ],
+    "focused": [
+      "Fine"
+    ]
+  },
+  "opaque/late/x11-1": {
+    "mapped": "74101fa12ffbaf7d031ae67537b5e495a33f91f35925885b6560ef1eec2f5aef",
+    "steps": {
+      "initial": {
+        "renders": [
+          "light",
+          "light",
+          "light"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "74101fa12ffbaf7d031ae67537b5e495a33f91f35925885b6560ef1eec2f5aef"
+      },
+      "recovered": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "06483c9519e47907a128d077afff00fd0261ea18d6222a891fb60eeed9b33cc8"
+      },
+      "opened": {
+        "renders": [
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "d8b1220e4da7ff5b8d345d061f87b334c51ac23c212b44b81b85bc6fba4f7c4f"
+      },
+      "changed": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "b525bf8e08ff239141b287572823ce2db440787e1081ed738681bab3440db3f9"
+      },
+      "restored": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "d8b1220e4da7ff5b8d345d061f87b334c51ac23c212b44b81b85bc6fba4f7c4f"
+      },
+      "selected": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "Fine / 1"
+        ]
+      }
+    },
+    "menus": [
+      "Layers",
+      "Style",
+      "Weight"
+    ],
+    "focused": [
+      "Fine"
+    ]
+  },
+  "opaque/late/x11-2": {
+    "mapped": "ea589fcafd7ae39405745c642503a152968c19af7c89c0e8e34a988375e0f6ff",
+    "steps": {
+      "initial": {
+        "renders": [
+          "light",
+          "light",
+          "light"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "ea589fcafd7ae39405745c642503a152968c19af7c89c0e8e34a988375e0f6ff"
+      },
+      "recovered": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "996b537a13d8500e0583ee55911adf45cb9be6c6ee790433580398c10e4c98ca"
+      },
+      "opened": {
+        "renders": [
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "0573402ac6a7863332146e3e6737c6736ac28bc72590223b3a9d69d2fae3ef9e"
+      },
+      "changed": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "1bf01242e8aa1d0766f571ac9f22c3df8d6b79dd81948d0f91bd8fa3ec5565f0"
+      },
+      "restored": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "0573402ac6a7863332146e3e6737c6736ac28bc72590223b3a9d69d2fae3ef9e"
+      },
+      "selected": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "Fine / 1"
+        ]
+      }
+    },
+    "menus": [
+      "Layers",
+      "Style",
+      "Weight"
+    ],
+    "focused": [
+      "Fine"
+    ]
+  },
+  "opaque/late/wayland-1": {
+    "mapped": "74101fa12ffbaf7d031ae67537b5e495a33f91f35925885b6560ef1eec2f5aef",
+    "steps": {
+      "initial": {
+        "renders": [
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "74101fa12ffbaf7d031ae67537b5e495a33f91f35925885b6560ef1eec2f5aef"
+      },
+      "recovered": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "06483c9519e47907a128d077afff00fd0261ea18d6222a891fb60eeed9b33cc8"
+      },
+      "opened": {
+        "renders": [
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "d8b1220e4da7ff5b8d345d061f87b334c51ac23c212b44b81b85bc6fba4f7c4f"
+      },
+      "changed": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "b525bf8e08ff239141b287572823ce2db440787e1081ed738681bab3440db3f9"
+      },
+      "restored": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "d8b1220e4da7ff5b8d345d061f87b334c51ac23c212b44b81b85bc6fba4f7c4f"
+      },
+      "selected": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "Fine / 1"
+        ]
+      }
+    },
+    "menus": [
+      "Layers",
+      "Style",
+      "Weight"
+    ],
+    "focused": [
+      "Fine"
+    ]
+  },
+  "opaque/late/wayland-2": {
+    "mapped": "ea589fcafd7ae39405745c642503a152968c19af7c89c0e8e34a988375e0f6ff",
+    "steps": {
+      "initial": {
+        "renders": [
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "ea589fcafd7ae39405745c642503a152968c19af7c89c0e8e34a988375e0f6ff"
+      },
+      "recovered": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "996b537a13d8500e0583ee55911adf45cb9be6c6ee790433580398c10e4c98ca"
+      },
+      "opened": {
+        "renders": [
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark",
+          "dark"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "0573402ac6a7863332146e3e6737c6736ac28bc72590223b3a9d69d2fae3ef9e"
+      },
+      "changed": {
+        "renders": [
+          "light"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "1bf01242e8aa1d0766f571ac9f22c3df8d6b79dd81948d0f91bd8fa3ec5565f0"
+      },
+      "restored": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "None / 0"
+        ],
+        "rgb": "0573402ac6a7863332146e3e6737c6736ac28bc72590223b3a9d69d2fae3ef9e"
+      },
+      "selected": {
+        "renders": [
+          "dark"
+        ],
+        "states": [
+          "Fine / 1"
+        ]
+      }
+    },
+    "menus": [
+      "Layers",
+      "Style",
+      "Weight"
+    ],
+    "focused": [
+      "Fine"
+    ]
+  },
+  "opaque/absent/x11-1": {
+    "mapped": "74101fa12ffbaf7d031ae67537b5e495a33f91f35925885b6560ef1eec2f5aef",
+    "steps": {
+      "initial": {
+        "renders": [
+          "light",
+          "light"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "74101fa12ffbaf7d031ae67537b5e495a33f91f35925885b6560ef1eec2f5aef"
+      }
+    }
+  },
+  "opaque/absent/x11-2": {
+    "mapped": "ea589fcafd7ae39405745c642503a152968c19af7c89c0e8e34a988375e0f6ff",
+    "steps": {
+      "initial": {
+        "renders": [
+          "light",
+          "light"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "ea589fcafd7ae39405745c642503a152968c19af7c89c0e8e34a988375e0f6ff"
+      }
+    }
+  },
+  "opaque/absent/wayland-1": {
+    "mapped": "74101fa12ffbaf7d031ae67537b5e495a33f91f35925885b6560ef1eec2f5aef",
+    "steps": {
+      "initial": {
+        "renders": [
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "74101fa12ffbaf7d031ae67537b5e495a33f91f35925885b6560ef1eec2f5aef"
+      }
+    }
+  },
+  "opaque/absent/wayland-2": {
+    "mapped": "ea589fcafd7ae39405745c642503a152968c19af7c89c0e8e34a988375e0f6ff",
+    "steps": {
+      "initial": {
+        "renders": [
+          "light",
+          "light",
+          "light",
+          "light",
+          "light",
+          "light"
+        ],
+        "states": [
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0",
+          "None / 0"
+        ],
+        "rgb": "ea589fcafd7ae39405745c642503a152968c19af7c89c0e8e34a988375e0f6ff"
+      }
+    }
+  }
+}

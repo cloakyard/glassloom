@@ -1,0 +1,6125 @@
+[
+  {
+    "state": "start",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Journal",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "North pier\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCaf\u00e9 \u00b7 e\u0301 \u00b7 \ud83c\udf0a\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end."
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "title",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Journal",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "North pier\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCaf\u00e9 \u00b7 e\u0301 \u00b7 \ud83c\udf0a\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end.",
+        "selection": [
+          0,
+          10
+        ]
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "padded",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Journal",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "North pier\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCaf\u00e9 \u00b7 e\u0301 \u00b7 \ud83c\udf0a\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end.",
+        "selection": [
+          0,
+          10
+        ]
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "desktop",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Journal",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "North pier\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCaf\u00e9 \u00b7 e\u0301 \u00b7 \ud83c\udf0a\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end.",
+        "selection": [
+          0,
+          10
+        ]
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "lineend",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Journal",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "North pier\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCaf\u00e9 \u00b7 e\u0301 \u00b7 \ud83c\udf0a\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end."
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "newline",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Journal",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "North pier\n\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCaf\u00e9 \u00b7 e\u0301 \u00b7 \ud83c\udf0a\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end."
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "typex",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Journal",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "North pier\nx\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCaf\u00e9 \u00b7 e\u0301 \u00b7 \ud83c\udf0a\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end."
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "typexy",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Journal",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "North pier\nxy\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCaf\u00e9 \u00b7 e\u0301 \u00b7 \ud83c\udf0a\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end."
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "top",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Journal",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "North pier\nxy\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCaf\u00e9 \u00b7 e\u0301 \u00b7 \ud83c\udf0a\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end."
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "across",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Journal",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "North pier\nxy\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCaf\u00e9 \u00b7 e\u0301 \u00b7 \ud83c\udf0a\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end.",
+        "selection": [
+          0,
+          11
+        ]
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "two",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Journal",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "North pier\nxy\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCaf\u00e9 \u00b7 e\u0301 \u00b7 \ud83c\udf0a\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end.",
+        "selection": [
+          0,
+          13
+        ]
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "cut",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Journal",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCaf\u00e9 \u00b7 e\u0301 \u00b7 \ud83c\udf0a\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end."
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "uncut",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Journal",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "North pier\nxy\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCaf\u00e9 \u00b7 e\u0301 \u00b7 \ud83c\udf0a\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end.",
+        "selection": [
+          0,
+          13
+        ]
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "route",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": true,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "weather",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": true,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "tides",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": true,
+        "enabled": true,
+        "selected": true
+      }
+    ]
+  },
+  {
+    "state": "wrap",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Journal",
+        "role": "entry",
+        "focused": false,
+        "enabled": true,
+        "value": "North pier\nxy\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCaf\u00e9 \u00b7 e\u0301 \u00b7 \ud83c\udf0a\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end.",
+        "selection": [
+          0,
+          13
+        ]
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": true,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "back",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": true,
+        "enabled": true,
+        "selected": true
+      }
+    ]
+  },
+  {
+    "state": "first",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Journal",
+        "role": "entry",
+        "focused": false,
+        "enabled": true,
+        "value": "North pier\nxy\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCaf\u00e9 \u00b7 e\u0301 \u00b7 \ud83c\udf0a\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end.",
+        "selection": [
+          0,
+          13
+        ]
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": true,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "last",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": true,
+        "enabled": true,
+        "selected": true
+      }
+    ]
+  },
+  {
+    "state": "hide",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Journal",
+        "role": "entry",
+        "focused": false,
+        "enabled": true,
+        "value": "North pier\nxy\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCaf\u00e9 \u00b7 e\u0301 \u00b7 \ud83c\udf0a\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end.",
+        "selection": [
+          0,
+          13
+        ]
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": true,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "restore",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": true,
+        "enabled": true,
+        "selected": true
+      }
+    ]
+  },
+  {
+    "state": "reorder",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": true,
+        "enabled": true,
+        "selected": true
+      }
+    ]
+  },
+  {
+    "state": "west",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": true,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "swapped",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Journal",
+        "role": "entry",
+        "focused": false,
+        "enabled": true,
+        "value": "North pier\nxy\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCaf\u00e9 \u00b7 e\u0301 \u00b7 \ud83c\udf0a\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end.",
+        "selection": [
+          0,
+          13
+        ]
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": true,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "return",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": true,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "order",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": true,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "narrow",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": true,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "cover",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": true,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "mirror",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": true,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "mini",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": true,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "inline",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "stack",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "wide",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "beside",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "clear",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "frost",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "next",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "collapsed",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "roundtrip",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "compactweather",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": true,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "compacttides",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": true,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "compactwrap",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Journal",
+        "role": "entry",
+        "focused": false,
+        "enabled": true,
+        "value": "North pier\nxy\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCaf\u00e9 \u00b7 e\u0301 \u00b7 \ud83c\udf0a\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end.",
+        "selection": [
+          0,
+          13
+        ]
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": true,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "expand",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Journal",
+        "role": "entry",
+        "focused": false,
+        "enabled": true,
+        "value": "North pier\nxy\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCaf\u00e9 \u00b7 e\u0301 \u00b7 \ud83c\udf0a\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end.",
+        "selection": [
+          0,
+          13
+        ]
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": true,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "original",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Journal",
+        "role": "entry",
+        "focused": false,
+        "enabled": true,
+        "value": "North pier\nxy\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCaf\u00e9 \u00b7 e\u0301 \u00b7 \ud83c\udf0a\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end.",
+        "selection": [
+          0,
+          13
+        ]
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": true,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "focus",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Journal",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "North pier\nxy\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCaf\u00e9 \u00b7 e\u0301 \u00b7 \ud83c\udf0a\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end."
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "end",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Journal",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "North pier\nxy\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCaf\u00e9 \u00b7 e\u0301 \u00b7 \ud83c\udf0a\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end."
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "tail",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Journal",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "North pier\nxy\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCaf\u00e9 \u00b7 e\u0301 \u00b7 \ud83c\udf0a\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end.",
+        "selection": [
+          297,
+          305
+        ]
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "room",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Journal",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "North pier\nxy\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCaf\u00e9 \u00b7 e\u0301 \u00b7 \ud83c\udf0a\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end.",
+        "selection": [
+          297,
+          305
+        ]
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "fit",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Journal",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "North pier\nxy\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCaf\u00e9 \u00b7 e\u0301 \u00b7 \ud83c\udf0a\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end.",
+        "selection": [
+          297,
+          305
+        ]
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "undo",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Journal",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "North pier\n\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCaf\u00e9 \u00b7 e\u0301 \u00b7 \ud83c\udf0a\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end."
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "undoagain",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Journal",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "North pier\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCaf\u00e9 \u00b7 e\u0301 \u00b7 \ud83c\udf0a\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end."
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "state": "finish",
+    "window": "8388609",
+    "title": "Atlas",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Padded",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Mini",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Swap",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Hide",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Slim",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Overlay",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Flip",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Frost",
+        "role": "toggle button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Journal",
+        "role": "entry",
+        "focused": true,
+        "enabled": true,
+        "value": "North pier\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCaf\u00e9 \u00b7 e\u0301 \u00b7 \ud83c\udf0a\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end."
+      },
+      {
+        "name": "Next stop",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Logbook",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Notes",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": true
+      },
+      {
+        "name": "Route",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Forecast",
+        "role": "page tab list",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Weather",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      },
+      {
+        "name": "Tides",
+        "role": "page tab",
+        "focused": false,
+        "enabled": true,
+        "selected": false
+      }
+    ]
+  }
+]

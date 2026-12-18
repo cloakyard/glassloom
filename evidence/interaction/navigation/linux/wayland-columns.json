@@ -1,0 +1,160 @@
+{
+  "platform": "Linux Wayland",
+  "units": "Logical pane widths excluding rules, then focused accessible name",
+  "states": {
+    "initial": [
+      [
+        181.0,
+        239.0
+      ],
+      "Waypoints"
+    ],
+    "widen": [
+      [
+        205.0,
+        239.0
+      ],
+      "Resize journals"
+    ],
+    "dragging": [
+      [
+        205.0,
+        291.0
+      ],
+      "Resize pages"
+    ],
+    "cancelled": [
+      [
+        205.0,
+        239.0
+      ],
+      "Resize pages"
+    ],
+    "step": [
+      [
+        205.0,
+        247.0
+      ],
+      "Resize pages"
+    ],
+    "compact": [
+      [],
+      "Coast"
+    ],
+    "pages": [
+      [],
+      "Low tide"
+    ],
+    "note": [
+      [],
+      "Pages for Low tide"
+    ],
+    "back": [
+      [],
+      "Coast"
+    ],
+    "journal": [
+      [],
+      "Blue hour"
+    ],
+    "entry": [
+      [],
+      "Pages for Juniper pass"
+    ],
+    "pair": [
+      [
+        239.0
+      ],
+      "Pages for Juniper pass"
+    ],
+    "restored": [
+      [
+        205.0,
+        247.0
+      ],
+      "Pages for Juniper pass"
+    ],
+    "mirrored": [
+      [
+        205.0,
+        247.0
+      ],
+      "Pages for Juniper pass"
+    ],
+    "rtl-step": [
+      [
+        213.0,
+        247.0
+      ],
+      "Resize journals"
+    ],
+    "accessible": [
+      [
+        213.0,
+        305.0
+      ],
+      "Resize journals"
+    ],
+    "before-reset": [
+      [
+        261.0,
+        305.0
+      ],
+      "Resize journals"
+    ],
+    "reset": [
+      [
+        181.0,
+        239.0
+      ],
+      "Resize journals"
+    ],
+    "late-release": [
+      [
+        181.0,
+        239.0
+      ],
+      "Resize journals"
+    ],
+    "after-reset": [
+      [
+        189.0,
+        239.0
+      ],
+      "Resize journals"
+    ]
+  },
+  "maxDividerErrorPixels": {
+    "1": 0.0,
+    "2": 0.0
+  },
+  "stateCount": 40,
+  "dividerCount": 54,
+  "earlyFrames": {
+    "1": {
+      "step": "previous layout",
+      "compact": "intermediate layout",
+      "note": "previous layout",
+      "journal": "previous layout",
+      "pair": "black edge",
+      "restored": "black edge",
+      "mirrored": "previous layout",
+      "accessible": "previous layout",
+      "before-reset": "previous layout"
+    },
+    "2": {
+      "dragging": "previous layout",
+      "compact": "intermediate layout",
+      "journal": "previous layout",
+      "entry": "previous layout",
+      "pair": "black edge",
+      "restored": "black edge",
+      "mirrored": "previous layout",
+      "rtl-step": "previous layout",
+      "accessible": "previous layout",
+      "before-reset": "previous layout",
+      "reset": "previous layout",
+      "after-reset": "previous layout"
+    }
+  }
+}

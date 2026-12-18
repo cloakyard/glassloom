@@ -38,11 +38,13 @@ class Installer(unittest.TestCase):
         self.reject("linux", "destination already exists")
         self.assertTrue(self.dest.is_symlink())
 
-    def test_bad_mac_archive(self):
-        self.reject("macos", "GPUI archive checksum mismatch")
+    def test_bad_desktop_archive(self):
+        for platform in ("macos", "windows"):
+            with self.subTest(platform=platform):
+                self.reject(platform, "GPUI archive checksum mismatch")
 
     def test_bad_linux_archive(self):
         self.reject("linux", "Zed archive checksum mismatch")
 
     def test_unsupported_backend(self):
-        self.reject("windows", "invalid choice")
+        self.reject("web", "invalid choice")

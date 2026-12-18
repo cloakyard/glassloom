@@ -1,0 +1,89 @@
+---
+import Frame from "../../layouts/Frame.astro";
+const transport = ["Dawn", "Noon", "Dusk", "Back", "Play", "Pause", "Step", "Reduce"];
+const artwork = ["Coast", "Peaks", "Slow", "Cancel", "Missing", "Refresh", "Clear", "Frost"];
+---
+<Frame title="Daybreak" description="Move the sun through a changing sky, reverse its course and pull down to refresh the landscape.">
+  <header class="air-page-intro">
+    <h1>Daybreak</h1>
+    <p class="air-page-lede">Press Play to cross the sky. Choose Coast or Peaks, then pull down on the landscape to switch views.</p>
+  </header>
+  <noscript>Enable JavaScript to draw the landscape.</noscript>
+  <section id="daybreak" aria-label="Daybreak" hidden>
+    <div class="board">
+      <div id="sky" role="img" aria-label="First light" aria-describedby="description">
+        <canvas aria-hidden="true"></canvas><canvas aria-hidden="true" hidden></canvas>
+        <div id="phase">First light</div>
+        <div id="pull"></div>
+      </div>
+      <div id="deck">
+        <canvas aria-hidden="true"></canvas><canvas aria-hidden="true" hidden></canvas>
+        {[transport, artwork].map((names, i) => (
+          <div class="row" role="group" aria-label={i ? "Landscape and glass" : "Playback"}>
+            {names.map(name => <button type="button">{name}</button>)}
+          </div>
+        ))}
+      </div>
+      <div class="readout">
+        <strong id="scene">Sky</strong>
+        <span id="status" role="status"></span>
+        <span id="time"></span>
+      </div>
+    </div>
+    <div class="settings">
+      <label for="strength">Glass strength <output id="percent" for="strength">50%</output></label>
+      <input id="strength" type="range" min="0" max="100" step="5" value="50" />
+      <label><input id="opaque" type="checkbox" /> Opaque</label>
+      <span id="renderer"></span>
+      <small id="diagnostic" role="status" hidden></small>
+    </div>
+    <p id="description">Step advances 300 milliseconds. Back sets a return trip from the current position. Reduce skips automatic motion and keeps manual steps available.</p>
+    <p>Slow starts a four-second load. Cancel it or choose another view before it finishes. Missing tries an unreadable image. Refresh retries with a working landscape.</p>
+    <div class="air-page-actions">
+      <a href="/showcase/studies/#daybreak">Desktop recordings</a>
+      <a href="/source/web-daybreak.txt">Browser measurements</a>
+    </div>
+  </section>
+</Frame>
+<script>
+  import {mountDaybreak} from "../../daybreak";
+  mountDaybreak(document.querySelector<HTMLElement>("#daybreak")!);
+</script>
+<style>
+  .air-page-intro { padding-bottom: 0; }
+  #daybreak { max-width: 704px; margin-block: 2rem; }
+  .board { container-type: inline-size; border-radius: 18px; overflow: hidden; box-shadow: 0 2px 5px #13233812, 0 14px 40px #13233814;
+    color-scheme: light dark; color: light-dark(#192f47, #eff4ff); font: 14px/1.35 system-ui, sans-serif; }
+  #sky, #deck { position: relative; isolation: isolate; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+  #sky { aspect-ratio: 704 / 304; user-select: none; cursor: grab; }
+  #sky:active { cursor: grabbing; }
+  #phase { position: absolute; left: 2.5568%; top: 5.921%; width: 146px; height: 44px; border-radius: 22px;
+    display: grid; place-items: center; background: #eaf0fa; color: #122249; font-weight: 550; }
+  #sky canvas:not([hidden]) + #phase { background: transparent; color: white; text-shadow: 0 1px 3px #14274ac9; }
+  #pull { position: absolute; inset: 0 auto auto 0; height: 8px; background: white; }
+  #deck { padding: 0 4px; }
+  .row { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); align-items: center; min-height: 60px; }
+  button { position: relative; display: grid; place-items: center; margin: 0 4px; min-width: 0; min-height: 34px;
+    padding: 5px 2px; border: 1px solid #8897b246; border-radius: 30px; cursor: pointer;
+    font: 500 13px/1.25 system-ui, sans-serif; color: inherit; background: light-dark(#fff,#384151); }
+  button::after { content: ""; position: absolute; inset: -5px 0; }
+  #deck canvas:not([hidden]) ~ .row button:not([aria-pressed="true"]) { background: transparent; border-color: transparent; }
+  #deck button[aria-pressed="true"] { background: #1265c0; color: white; }
+  button:disabled { opacity: .5; cursor: default; }
+  button:enabled:hover { box-shadow: inset 0 0 0 1px #578ee6; }
+  button:enabled:active { box-shadow: inset 0 0 0 30px #4088ec40; }
+  .readout { display: flex; min-height: 50px; align-items: center; padding-inline: 18px; gap: 12px;
+    font-size: 13px; background: light-dark(#f0f3f8,#212734); }
+  #time { margin-inline-start: auto; min-width: 52px; text-align: end; font-variant-numeric: tabular-nums; }
+  .settings { display: flex; flex-wrap: wrap; align-items: center; margin: 1.5rem 0; gap: 12px; font-size: .9rem; }
+  #strength { min-width: 110px; flex: 1; margin: 0; }
+  @container (max-width: 620px) {
+    #phase { width: clamp(84px, 24cqw, 140px); height: clamp(28px, 8cqw, 40px); font-size: 12px; }
+    #deck { padding-block: 5px; }
+    .row { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 48px; }
+    .readout { padding-inline: 10px; gap: 8px; font-size: 12px; }
+  }
+  @container (max-width: 280px) { .row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (forced-colors: active) { button[aria-pressed="true"] { outline: 2px solid Highlight; } }
+</style>

@@ -1,0 +1,566 @@
+{
+  "light/focus": {
+    "scale": 1,
+    "actions": [
+      "action 520 Next",
+      "action 640 Share",
+      "action 640 Share"
+    ],
+    "early": {
+      "collapsed": {
+        "focus": [
+          "More"
+        ],
+        "paint_matches": true
+      },
+      "partial": {
+        "focus": [
+          "Next"
+        ],
+        "paint_matches": true
+      },
+      "wide": {
+        "focus": [
+          "Next"
+        ],
+        "paint_matches": true
+      },
+      "moved": {
+        "focus": [
+          "More"
+        ],
+        "paint_matches": true
+      },
+      "same-items": {
+        "focus": [
+          "Share"
+        ],
+        "paint_matches": true
+      },
+      "more-items": {
+        "focus": [
+          "More"
+        ],
+        "paint_matches": true
+      },
+      "restored": {
+        "focus": [
+          "Share"
+        ],
+        "paint_matches": true
+      },
+      "hide": {
+        "focus": [
+          "More"
+        ],
+        "paint_matches": true
+      },
+      "outside": {
+        "focus": [
+          "Library"
+        ],
+        "paint_matches": true
+      },
+      "everything": {
+        "focus": [
+          "More"
+        ],
+        "paint_matches": true
+      },
+      "promoted": {
+        "focus": [
+          "Share"
+        ],
+        "paint_matches": true
+      }
+    },
+    "transitions": [
+      {
+        "step": "start",
+        "focus": "Next",
+        "role": "AXButton",
+        "toolbar_ring_x_pt": 422.0
+      },
+      {
+        "step": "collapsed",
+        "focus": "More",
+        "role": "AXMenuButton",
+        "toolbar_ring_x_pt": 334.0
+      },
+      {
+        "step": "all",
+        "focus": "Previous / Next",
+        "role": "AXMenuItem",
+        "toolbar_ring_x_pt": 334.0
+      },
+      {
+        "step": "first",
+        "focus": "Previous",
+        "role": "AXMenuItem",
+        "toolbar_ring_x_pt": 334.0
+      },
+      {
+        "step": "second",
+        "focus": "Next",
+        "role": "AXMenuItem",
+        "toolbar_ring_x_pt": 334.0
+      },
+      {
+        "step": "partial",
+        "focus": "Next",
+        "role": "AXButton",
+        "toolbar_ring_x_pt": 319.0
+      },
+      {
+        "step": "next-action",
+        "focus": "Next",
+        "role": "AXButton",
+        "toolbar_ring_x_pt": 319.0
+      },
+      {
+        "step": "wide",
+        "focus": "Next",
+        "role": "AXButton",
+        "toolbar_ring_x_pt": 422.0
+      },
+      {
+        "step": "share",
+        "focus": "Share",
+        "role": "AXButton",
+        "toolbar_ring_x_pt": 562.0
+      },
+      {
+        "step": "moved",
+        "focus": "More",
+        "role": "AXMenuButton",
+        "toolbar_ring_x_pt": 494.0
+      },
+      {
+        "step": "more",
+        "focus": "Pin / Copy / Share",
+        "role": "AXMenuItem",
+        "toolbar_ring_x_pt": 494.0
+      },
+      {
+        "step": "pin",
+        "focus": "Pin",
+        "role": "AXMenuItem",
+        "toolbar_ring_x_pt": 494.0
+      },
+      {
+        "step": "selected",
+        "focus": "Share",
+        "role": "AXMenuItem",
+        "toolbar_ring_x_pt": 494.0
+      },
+      {
+        "step": "same-items",
+        "focus": "Share",
+        "role": "AXMenuItem",
+        "toolbar_ring_x_pt": 374.0
+      },
+      {
+        "step": "more-items",
+        "focus": "More",
+        "role": "AXMenuButton",
+        "toolbar_ring_x_pt": 334.0
+      },
+      {
+        "step": "restored",
+        "focus": "Share",
+        "role": "AXButton",
+        "toolbar_ring_x_pt": 562.0
+      },
+      {
+        "step": "share-action",
+        "focus": "Share",
+        "role": "AXButton",
+        "toolbar_ring_x_pt": 562.0
+      },
+      {
+        "step": "hide",
+        "focus": "More",
+        "role": "AXMenuButton",
+        "toolbar_ring_x_pt": 494.0
+      },
+      {
+        "step": "open",
+        "focus": "Pin / Copy / Share",
+        "role": "AXMenuItem",
+        "toolbar_ring_x_pt": 494.0
+      },
+      {
+        "step": "reordered",
+        "focus": "More",
+        "role": "AXMenuButton",
+        "toolbar_ring_x_pt": 494.0
+      },
+      {
+        "step": "original",
+        "focus": "More",
+        "role": "AXMenuButton",
+        "toolbar_ring_x_pt": 494.0
+      },
+      {
+        "step": "leave",
+        "focus": "Library",
+        "role": "AXButton",
+        "toolbar_ring_x_pt": null
+      },
+      {
+        "step": "outside",
+        "focus": "Library",
+        "role": "AXButton",
+        "toolbar_ring_x_pt": null
+      },
+      {
+        "step": "return",
+        "focus": "Share",
+        "role": "AXButton",
+        "toolbar_ring_x_pt": 562.0
+      },
+      {
+        "step": "remove",
+        "focus": "Add",
+        "role": "AXButton",
+        "toolbar_ring_x_pt": 614.0
+      },
+      {
+        "step": "back",
+        "focus": "Add",
+        "role": "AXButton",
+        "toolbar_ring_x_pt": 614.0
+      },
+      {
+        "step": "navigate",
+        "focus": "Next",
+        "role": "AXButton",
+        "toolbar_ring_x_pt": 422.0
+      },
+      {
+        "step": "everything",
+        "focus": "More",
+        "role": "AXMenuButton",
+        "toolbar_ring_x_pt": 334.0
+      },
+      {
+        "step": "show",
+        "focus": "Previous / Next",
+        "role": "AXMenuItem",
+        "toolbar_ring_x_pt": 334.0
+      },
+      {
+        "step": "organize",
+        "focus": "Pin / Copy / Share",
+        "role": "AXMenuItem",
+        "toolbar_ring_x_pt": 334.0
+      },
+      {
+        "step": "enter-group",
+        "focus": "Pin",
+        "role": "AXMenuItem",
+        "toolbar_ring_x_pt": 334.0
+      },
+      {
+        "step": "choose-share",
+        "focus": "Share",
+        "role": "AXMenuItem",
+        "toolbar_ring_x_pt": 334.0
+      },
+      {
+        "step": "promoted",
+        "focus": "Share",
+        "role": "AXButton",
+        "toolbar_ring_x_pt": 562.0
+      },
+      {
+        "step": "chosen-action",
+        "focus": "Share",
+        "role": "AXButton",
+        "toolbar_ring_x_pt": 562.0
+      }
+    ]
+  },
+  "dark/focus": {
+    "scale": 1,
+    "actions": [
+      "action 520 Next",
+      "action 640 Share",
+      "action 640 Share"
+    ],
+    "early": {
+      "collapsed": {
+        "focus": [
+          "More"
+        ],
+        "paint_matches": true
+      },
+      "partial": {
+        "focus": [
+          "Next"
+        ],
+        "paint_matches": true
+      },
+      "wide": {
+        "focus": [
+          "Next"
+        ],
+        "paint_matches": true
+      },
+      "moved": {
+        "focus": [
+          "More"
+        ],
+        "paint_matches": true
+      },
+      "same-items": {
+        "focus": [
+          "Share"
+        ],
+        "paint_matches": true
+      },
+      "more-items": {
+        "focus": [
+          "More"
+        ],
+        "paint_matches": true
+      },
+      "restored": {
+        "focus": [
+          "Share"
+        ],
+        "paint_matches": true
+      },
+      "hide": {
+        "focus": [
+          "More"
+        ],
+        "paint_matches": true
+      },
+      "outside": {
+        "focus": [
+          "Library"
+        ],
+        "paint_matches": true
+      },
+      "everything": {
+        "focus": [
+          "More"
+        ],
+        "paint_matches": true
+      },
+      "promoted": {
+        "focus": [
+          "Share"
+        ],
+        "paint_matches": true
+      }
+    },
+    "transitions": [
+      {
+        "step": "start",
+        "focus": "Next",
+        "role": "AXButton",
+        "toolbar_ring_x_pt": 422.0
+      },
+      {
+        "step": "collapsed",
+        "focus": "More",
+        "role": "AXMenuButton",
+        "toolbar_ring_x_pt": 334.0
+      },
+      {
+        "step": "all",
+        "focus": "Previous / Next",
+        "role": "AXMenuItem",
+        "toolbar_ring_x_pt": 334.0
+      },
+      {
+        "step": "first",
+        "focus": "Previous",
+        "role": "AXMenuItem",
+        "toolbar_ring_x_pt": 334.0
+      },
+      {
+        "step": "second",
+        "focus": "Next",
+        "role": "AXMenuItem",
+        "toolbar_ring_x_pt": 334.0
+      },
+      {
+        "step": "partial",
+        "focus": "Next",
+        "role": "AXButton",
+        "toolbar_ring_x_pt": 319.0
+      },
+      {
+        "step": "next-action",
+        "focus": "Next",
+        "role": "AXButton",
+        "toolbar_ring_x_pt": 319.0
+      },
+      {
+        "step": "wide",
+        "focus": "Next",
+        "role": "AXButton",
+        "toolbar_ring_x_pt": 422.0
+      },
+      {
+        "step": "share",
+        "focus": "Share",
+        "role": "AXButton",
+        "toolbar_ring_x_pt": 562.0
+      },
+      {
+        "step": "moved",
+        "focus": "More",
+        "role": "AXMenuButton",
+        "toolbar_ring_x_pt": 494.0
+      },
+      {
+        "step": "more",
+        "focus": "Pin / Copy / Share",
+        "role": "AXMenuItem",
+        "toolbar_ring_x_pt": 494.0
+      },
+      {
+        "step": "pin",
+        "focus": "Pin",
+        "role": "AXMenuItem",
+        "toolbar_ring_x_pt": 494.0
+      },
+      {
+        "step": "selected",
+        "focus": "Share",
+        "role": "AXMenuItem",
+        "toolbar_ring_x_pt": 494.0
+      },
+      {
+        "step": "same-items",
+        "focus": "Share",
+        "role": "AXMenuItem",
+        "toolbar_ring_x_pt": 374.0
+      },
+      {
+        "step": "more-items",
+        "focus": "More",
+        "role": "AXMenuButton",
+        "toolbar_ring_x_pt": 334.0
+      },
+      {
+        "step": "restored",
+        "focus": "Share",
+        "role": "AXButton",
+        "toolbar_ring_x_pt": 562.0
+      },
+      {
+        "step": "share-action",
+        "focus": "Share",
+        "role": "AXButton",
+        "toolbar_ring_x_pt": 562.0
+      },
+      {
+        "step": "hide",
+        "focus": "More",
+        "role": "AXMenuButton",
+        "toolbar_ring_x_pt": 494.0
+      },
+      {
+        "step": "open",
+        "focus": "Pin / Copy / Share",
+        "role": "AXMenuItem",
+        "toolbar_ring_x_pt": 494.0
+      },
+      {
+        "step": "reordered",
+        "focus": "More",
+        "role": "AXMenuButton",
+        "toolbar_ring_x_pt": 494.0
+      },
+      {
+        "step": "original",
+        "focus": "More",
+        "role": "AXMenuButton",
+        "toolbar_ring_x_pt": 494.0
+      },
+      {
+        "step": "leave",
+        "focus": "Library",
+        "role": "AXButton",
+        "toolbar_ring_x_pt": null
+      },
+      {
+        "step": "outside",
+        "focus": "Library",
+        "role": "AXButton",
+        "toolbar_ring_x_pt": null
+      },
+      {
+        "step": "return",
+        "focus": "Share",
+        "role": "AXButton",
+        "toolbar_ring_x_pt": 562.0
+      },
+      {
+        "step": "remove",
+        "focus": "Add",
+        "role": "AXButton",
+        "toolbar_ring_x_pt": 614.0
+      },
+      {
+        "step": "back",
+        "focus": "Add",
+        "role": "AXButton",
+        "toolbar_ring_x_pt": 614.0
+      },
+      {
+        "step": "navigate",
+        "focus": "Next",
+        "role": "AXButton",
+        "toolbar_ring_x_pt": 422.0
+      },
+      {
+        "step": "everything",
+        "focus": "More",
+        "role": "AXMenuButton",
+        "toolbar_ring_x_pt": 334.0
+      },
+      {
+        "step": "show",
+        "focus": "Previous / Next",
+        "role": "AXMenuItem",
+        "toolbar_ring_x_pt": 334.0
+      },
+      {
+        "step": "organize",
+        "focus": "Pin / Copy / Share",
+        "role": "AXMenuItem",
+        "toolbar_ring_x_pt": 334.0
+      },
+      {
+        "step": "enter-group",
+        "focus": "Pin",
+        "role": "AXMenuItem",
+        "toolbar_ring_x_pt": 334.0
+      },
+      {
+        "step": "choose-share",
+        "focus": "Share",
+        "role": "AXMenuItem",
+        "toolbar_ring_x_pt": 334.0
+      },
+      {
+        "step": "promoted",
+        "focus": "Share",
+        "role": "AXButton",
+        "toolbar_ring_x_pt": 562.0
+      },
+      {
+        "step": "chosen-action",
+        "focus": "Share",
+        "role": "AXButton",
+        "toolbar_ring_x_pt": 562.0
+      }
+    ]
+  }
+}

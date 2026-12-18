@@ -151,10 +151,14 @@ impl GlassShape {
             _ => Some(
                 canvas(
                     |_, _, _| (),
-                    move |bounds, _, w, _| {
+                    move |bounds, _, w, cx| {
                         if let Some(outline) = self.resolve(bounds) {
                             GlassSurface::new(material, outline.corners.top_left)
-                                .paint(outline.bounds, w);
+                                .paint_with_calibration(
+                                    outline.bounds,
+                                    w,
+                                    crate::GlassCalibration::for_window(w, cx),
+                                );
                         }
                     },
                 )
@@ -262,6 +266,34 @@ fn continuous_path(bounds: Bounds<Pixels>, r: Pixels) -> PathBuilder {
     }
     path.close();
     path
+}
+
+/// The outside of a solid menu has a continuous shoulder. Draw the rim
+/// first, then its inset face so no gap can expose the backdrop between them.
+pub(super) fn paint_menu_panel(
+    bounds: Bounds<Pixels>,
+    radius: Pixels,
+    face: gpui::Rgba,
+    rim: gpui::Rgba,
+    inner: gpui::Rgba,
+    w: &mut Window,
+) {
+    let width = px(1.);
+    let diameter = bounds.size.width.min(bounds.size.height);
+    if diameter <= width * 4. {
+        w.paint_quad(fill(bounds, face).corner_radii(radius));
+        return;
+    }
+    let outer = radius > Pixels::ZERO && paint_continuous(bounds, radius, rim, None, w);
+    if !outer {
+        w.paint_quad(fill(bounds, rim).corner_radii(radius));
+    }
+    w.paint_quad(
+        fill(bounds.dilate(-width), face)
+            .corner_radii((radius - width).max(Pixels::ZERO))
+            .border_widths(width)
+            .border_color(inner),
+    );
 }
 
 pub(super) fn paint_continuous(

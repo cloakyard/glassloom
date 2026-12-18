@@ -1,0 +1,224 @@
+---
+import Frame from "../../layouts/Frame.astro";
+import DocumentGlass from "../../components/DocumentGlass.astro";
+import "../../../../ports/web/layout.css";
+import "../../../../ports/web/documents.css";
+const journals = [
+  {name:"Coast",color:"#16766f",entries:[
+    ["Low tide","06:45","The tide left a silver ribbon along the base of the cliffs. Return before the water covers the steps."],
+    ["Island ferry","10:20","From the upper deck the islands look like a line of stepping stones."],
+    ["West pier","17:30","Two herons on the old pier. The one nearest the shore took flight first."],
+  ]},
+  {name:"Highlands",color:"#545496",entries:[
+    ["Blue hour","05:40","A thin line of pink light on the far ridge. The valley was still in shadow."],
+    ["Juniper pass","12:05","The trail turns east under an old juniper. Fill the flask at the spring."],
+    ["Last light","19:50","The final patch of sunlight slipped behind the ridge just before eight."],
+  ]},
+  {name:"Woodlands",color:"#93612e",entries:[
+    ["Fern gully","08:35","Raindrops gathered at the ends of the ferns. A wren called twice from the far bank."],
+    ["River bend","13:10","The river slows here. From the footbridge I could see stones on the bottom."],
+    ["Pine trail","16:30","A carpet of needles softened every step on the last mile back."],
+  ]},
+];
+---
+<Frame title="Waypoints" description="Try a three-column journal with touch dividers, compact navigation and editable field notes.">
+  <header class="air-page-intro">
+    <h1>Waypoints</h1>
+    <p class="air-page-lede">Pick a journal, open a page and edit the note. Drag either divider or try the compact view. Each page keeps its draft until you reload.</p>
+  </header>
+  <noscript>Enable JavaScript to browse the journals.</noscript>
+  <section id="waypoints" class="gl-documents" aria-label="Travel journals" hidden>
+    <div class="gl-doc-board">
+      <canvas aria-hidden="true"></canvas><canvas aria-hidden="true" hidden></canvas>
+      <div class="bar" role="group" aria-label="Go to column">
+        {["Journals","Pages","Note"].map((name,i) =>
+          <button data-gl-lens data-to={["sidebar","content","detail"][i]}>{name}</button>)}
+        <span id="mode" role="status"></span>
+      </div>
+      <!-- A separate live section keeps the resize announcement distinct
+           from the simultaneous numeric input change in AT-SPI. -->
+      <div id="pane-size" aria-live="polite" aria-atomic="true"></div>
+      <div id="columns">
+        <nav aria-label="Journals" data-gl-column="sidebar">
+          <h2>Journals</h2>
+          {journals.map(({name,color},i) =>
+            <button data-book={i} data-gl-show="content">
+              <span class="book" style={{background:color}} aria-hidden="true"></span>{name}
+            </button>)}
+        </nav>
+        <!-- Keep landmark names stable. Some readers cache a previous journal
+             or note when its heading changes in the same action as focus. -->
+        <section data-gl-column="content" aria-label="Pages">
+          <h2 id="journal"></h2>
+          {journals.map(({entries},i) =>
+            <div data-index={i}>
+              {entries.map(([title,time,body],j) =>
+                <button data-page={j} data-gl-show="detail">
+                  <time>{time}</time><strong>{title}</strong><span>{body}</span>
+                </button>)}
+            </div>)}
+        </section>
+        <section data-gl-column="detail" aria-label="Note">
+          <svg viewBox="0 0 520 175" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="sky" x2="0" y2="1"><stop stop-color="var(--sky)"/><stop offset="1" stop-color="#ffdbac"/></linearGradient>
+              <linearGradient id="water" x2="0" y2="1"><stop stop-color="#f5cbab"/><stop offset="1" stop-color="var(--sea)"/></linearGradient>
+            </defs>
+            <path fill="url(#sky)" d="M0 0h520v175H0z"/>
+            <circle id="sun" cx="322" cy="67" r="30" fill="#fff4cd"/>
+            <path fill="var(--ridge)" opacity=".55" d="M0 49l48 7 28 12 48-21 15 3 19-14 93 46 31-10 25 13 44-19 26 4 33-27 28 8 47-29 35-9v119H0Z"/>
+            <path fill="var(--ridge)" d="M0 17l60 21 3 15 35 8 18 16 28 2 62 17 42 10 112-12 42-19 28 3 41-36 49-27v110H0Z"/>
+            <path fill="url(#water)" d="M0 103h520v72H0z"/>
+            <path fill="none" stroke="#fff0c4" stroke-width="2" stroke-linecap="round" d="M286 108h61m-55 6h35m-13 7h31m-44 8h36m-20 10h17m-30 7h24"/>
+            <path fill="var(--sea)" d="M0 64l35 9 28 15 62 13 15 9 64 10 27 10-99 1-37 10-95 8zm520 34-33 10-6 9-42 9-53 14 46-1 88-7z"/>
+            <path fill="#183341" d="M0 111l82 13 16 13 46 19 79 19H0zm520 16-38 4-41 19-66 25h145z"/>
+            <path transform="translate(0 19)" fill="none" stroke="#283953" stroke-width="1.7" stroke-linecap="round" d="M180 27q6-1 9 4 3-6 10-6m7-7q4 0 7 3 2-5 7-5m-1 22q4-1 7 3 2-4 7-4"/>
+          </svg>
+          <div class="paper">
+            <span id="stamp"></span>
+            <h2 id="title" tabindex="-1" data-gl-initial></h2>
+            <label for="draft">Field note</label>
+            <textarea id="draft" rows="5"></textarea>
+          </div>
+        </section>
+      </div>
+    </div>
+    <div class="options">
+      <label class="gl-pane-size">Journals width (px) <input id="journals-width" type="number" inputmode="decimal" disabled /></label>
+      <label class="gl-pane-size">Pages width (px) <input id="pages-width" type="number" inputmode="decimal" disabled /></label>
+    </div>
+    <div class="options">
+      <label><input type="checkbox" id="narrow"/> Compact view</label>
+      <label><input type="checkbox" id="mirror"/> Right to left</label>
+      <button id="reset">Reset widths</button>
+      <label><input type="checkbox" id="remember"/> Remember widths</label>
+      <span id="memory" role="status"></span>
+    </div>
+    <DocumentGlass />
+    <p>Use Journals, Pages and Note to move between columns on a phone. Tap a width field or press Enter on a divider to edit its size. Use Left or Right to move it, Home and End for the limits and Escape to cancel a drag.</p>
+  </section>
+</Frame>
+<script>
+  import {mountNavigationColumns} from "../../../../ports/web/navigation-columns.mjs";
+  import {dimension, panePreferences, rememberPanes} from "../../pane-preferences";
+  import {documentScene} from "../../document-scene";
+
+  const get = (id:string) => document.getElementById(id)!;
+  const root = get("waypoints"), columns = get("columns");
+  const books = [...root.querySelectorAll<HTMLButtonElement>("[data-book]")];
+  const lists = [...root.querySelectorAll<HTMLElement>("[data-index]")];
+  const pages = lists.map(list => [...list.querySelectorAll<HTMLButtonElement>("[data-page]")]);
+  const drafts = pages.map(row => row.map(el => el.querySelector("span")!.textContent!));
+  const selected = books.map(() => 0);
+  const draft = get("draft") as HTMLTextAreaElement;
+  const shortcuts = [...root.querySelectorAll<HTMLButtonElement>("[data-to]")];
+  let book = 0;
+  function display() {
+    books.forEach((button,i) => {
+      button.setAttribute("aria-current",String(i === book));
+      button.toggleAttribute("data-gl-focus-target",i === book);
+      lists[i].hidden = i !== book;
+    });
+    pages[book].forEach((el,i) => {
+      el.setAttribute("aria-current",String(i === selected[book]));
+      el.toggleAttribute("data-gl-focus-target",i === selected[book]);
+    });
+    const page = pages[book][selected[book]];
+    const name = books[book].textContent!.trim();
+    get("journal").textContent = name;
+    get("title").textContent = page.querySelector("strong")!.textContent;
+    get("stamp").textContent = name + " / " + page.querySelector("time")!.textContent;
+    columns.dataset.scene = String(book);
+    draft.value = drafts[book][selected[book]];
+  }
+  // The delegated navigation handler runs after the target updates selection.
+  books.forEach((button,i) => button.onclick = () => { book = i; display(); });
+  pages.forEach(row => row.forEach((el,i) => el.onclick = () => { selected[book] = i; display(); }));
+  draft.oninput = () => {
+    drafts[book][selected[book]] = draft.value;
+    pages[book][selected[book]].querySelector("span")!.textContent = draft.value || "Empty note";
+  };
+  display();
+  root.hidden = false;
+  const storage = panePreferences("waypoints", {sidebarWidth: dimension(1), contentWidth: dimension(1)});
+  const defaults = {sidebarWidth:182, contentWidth:240};
+  const nav = mountNavigationColumns(columns,{preferred:"sidebar",...(storage.initial ?? defaults),sidebarMin:160,contentMin:212,
+    sidebarLabel:"Resize journals",contentLabel:"Resize pages",
+    sidebarSizeInput:get("journals-width"),contentSizeInput:get("pages-width"),
+    onChange(_state:unknown, resize?:{column:string; paneWidth:number}) {
+      refresh();
+      if (resize) {
+        remember();
+        const label = resize.column === "sidebar" ? "Journals" : "Pages";
+        const field = get(resize.column === "sidebar" ? "journals-width" : "pages-width");
+        get("pane-size").textContent = document.activeElement === field ? "" : label + " width " + resize.paneWidth + " pixels";
+      }
+    }});
+  const remember = rememberPanes(storage, () => nav.value);
+  const glass = documentScene(root);
+  function refresh() {
+    for (const button of shortcuts) button.setAttribute("aria-pressed",String(nav.value.preferred === button.dataset.to));
+    const n = nav.columns.length;
+    const mode = n + (n === 1 ? " column" : " columns");
+    if (get("mode").textContent !== mode) get("mode").textContent = mode;
+    glass.invalidate();
+  }
+  for (const button of shortcuts) button.onclick = () => nav.show(button.dataset.to);
+  get("narrow").onchange = event => root.toggleAttribute("data-narrow",(event.target as HTMLInputElement).checked);
+  get("mirror").onchange = event => {
+    nav.update();
+    columns.dir = (event.target as HTMLInputElement).checked ? "rtl" : "ltr";
+  };
+  get("reset").onclick = () => {
+    nav.update(defaults);
+    remember();
+    get("pane-size").textContent = "";
+    refresh();
+  };
+  const observer = new ResizeObserver(() => {
+    get("pane-size").textContent = "";
+    refresh();
+  });
+  observer.observe(columns);
+  refresh();
+  window.addEventListener("pagehide",e => {
+    if (!e.persisted) { observer.disconnect(); nav.destroy(); }
+  });
+</script>
+<style>
+  .air-page-intro { padding-bottom: 0; }
+  #waypoints { max-width: 1040px; }
+  .gl-doc-board { --gl-rule: var(--line); }
+  [data-narrow] .gl-doc-board { max-width: 340px; margin-inline: auto; }
+  .bar, .options, .options label { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .bar { padding: 13px; border-bottom: 1px solid var(--line); }
+  .bar button, .options button, .options label { min-height: 44px; }
+  #pane-size { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #mode { margin-inline-start: auto; font-size: 13px; }
+  #columns { height: 438px; --sky: #69b8c5; --ridge: #568f99; --sea: #246a77; }
+  #columns[data-scene="1"] { --sky: #7a83c6; --ridge: #766f9d; --sea: #464571; }
+  #columns[data-scene="2"] { --sky: #ef916c; --ridge: #98706a; --sea: #495a51; }
+  #columns > [data-gl-column] { padding: 14px 10px; overflow-wrap: anywhere; }
+  #columns > [data-gl-column="content"] { background: light-dark(#ffffff7d,#11192966); }
+  #columns > [data-gl-column="detail"] { padding: 0; background: var(--paper); }
+  #columns h2 { font-size: 18px; margin: 4px 8px 14px; }
+  #columns button { text-align: start; display: flex; align-items: center; gap: 9px; padding: 12px 9px; width: 100%; min-height: 48px; border-radius: 12px; }
+  #columns button:not([aria-current=true]) { background: transparent; border-color: transparent; }
+  #columns [data-page] { display: block; }
+  [data-page] + [data-page] { margin-top: 3px; }
+  [data-page] time { font-size: 12px; float: inline-end; padding-inline-start: 5px; }
+  [data-page] span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; opacity: .86; overflow: hidden; margin-top: 5px; }
+  .book { flex: none; width: 23px; height: 30px; background: var(--accent); border-radius: 4px 7px 7px 4px; box-shadow: inset 4px 0 #0002, inset 0 -3px #ffffff8c; }
+  [data-gl-column] svg { display: block; height: 158px; width: 100%; }
+  .paper { padding: 18px clamp(16px,3vw,28px); }
+  #stamp, .paper label { font-weight: 600; font-size: 12px; color: var(--accent); }
+  #columns #title { font-size: 26px; letter-spacing: -.025em; margin: 3px 0 16px; }
+  #draft { display: block; width: 100%; border: 0; resize: vertical; border-radius: 6px; min-height: 110px; padding: 4px 0; margin-top: 5px; font-size: 16px; background: transparent; line-height: 1.55; }
+  .options { margin-top: 15px; gap: 5px 18px; }
+  .options button { margin-inline-start: auto; padding: 6px 15px; border-radius: 23px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+  @container (max-width: 410px) {
+    .bar { padding: 10px; justify-content: center; }
+    #mode { position: absolute; clip-path: inset(50%); }
+    .bar button { padding-inline: 10px; }
+  }
+</style>

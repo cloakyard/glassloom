@@ -1,0 +1,67 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1385,11 +1385,29 @@
+   float shadow = 0.0;
+   if (rimWeight > 0.0 && coverage < 1.0) {
+     float edge = mix(0.49, q.glass_dark ? 0.015 : 0.14, abs(normal.y));
+-    if (button && !q.glass_dark) {
+-      float3 outside = backdrop.sample(linear, input.position.xy / float2(backdrop.get_width(), backdrop.get_height()), level(0.0)).rgb;
+-      edge *= 1.0 - 0.44 * smoothstep(0.55, 0.88, dot(outside, float3(0.2126, 0.7152, 0.0722))) * (1.0 - abs(normal.y));
+-    }
+-    shadow = rimWeight * edge * saturate(0.5 + 0.55 * q.glass_scale - distance);
++    float width = saturate(0.5 + 0.55 * q.glass_scale - distance);
++    shadow = rimWeight * edge * width;
++    if (button) {
++      float2 uv = input.position.xy / float2(backdrop.get_width(), backdrop.get_height());
++      float3 outside = backdrop.sample(linear, uv, level(0.0)).rgb;
++      constexpr float3 weights(0.2126, 0.7152, 0.0722);
++      float raw = dot(outside, weights);
++      if (!q.glass_dark) {
++        shadow *= 1.0 - 0.44 * smoothstep(0.55, 0.88, raw) * (1.0 - abs(normal.y));
++      }
++      if (abs(normal.y) < 0.75) {
++        // Resolve the one-point neutral keyline against the sharp backdrop.
++        float3 filtered = backdrop.sample(linear, uv, level(log2(max(1.0, q.glass_scale)))).rgb;
++        float value = dot(filtered, weights);
++        float transmission = min(0.30 + 0.46 * value, q.glass_dark ? 0.66 - 0.19 * value : 1.0);
++        float shade = 1.0 - saturate(value * transmission / max(raw, 0.001));
++        float chroma = max(filtered.r, max(filtered.g, filtered.b)) - min(filtered.r, min(filtered.g, filtered.b));
++        float falloff = saturate(1.0 + (0.5 - distance) / (0.53 * q.glass_scale));
++        float side = (1.0 - smoothstep(0.30, 0.75, abs(normal.y))) * (1.0 - smoothstep(0.02, 0.09, chroma));
++        float amount = smoothstep(0.0, 0.35, min(q.glass_strength, 1.0 - q.glass_strength));
++        shadow = mix(shadow, shade * falloff * (1.0 - 0.80 * abs(normal.y)), amount * side);
++      }
++    }
+     if (groupWeight > 0.0 && q.glass_group_edge.shadow > 0 && distance > 0.0) {
+       // Screen-space normal keeps the cast below a vertical group too.
+       float d = distance / q.glass_scale;
+@@ -1632,9 +1650,10 @@
+       float low = min(min(levels.x, levels.y), min(levels.z, min(dot(left, luma), dot(right, luma))));
+       float high = max(max(levels.x, levels.y), max(levels.z, max(dot(left, luma), dot(right, luma))));
+       float exposure = dot((a + b + c + left + right) * 0.2, luma);
++      float neutralField = 1.0 - smoothstep(0.006, 0.045, max(chromatic, range));
+       float bright = smoothstep(0.39, 0.47, exposure) * smoothstep(0.19, 0.27, low)
+                    * smoothstep(0.54, 0.63, high) * smoothstep(0.055, 0.15, high - low)
+-                   * (1.0 - smoothstep(0.006, 0.045, max(chromatic, range)));
++                   * neutralField;
+       float response = q.glass_dark
+           ? 0.076 + tone * (1.35 + tone * (-1.176 + 0.386 * tone)) + 0.40 * (fine - tone)
+           : 0.83 + tone * (-0.32 + 0.51 * tone) + 0.38 * (fine - tone);
+@@ -1651,8 +1670,16 @@
+       float glint = q.glass_dark
+           ? 0.385 - 0.108 * shoulder + (0.205 + 0.18 * shoulder) * fine
+           : 0.815 - 0.12 * shoulder + (-0.07 + 0.25 * shoulder) * fine;
+-      float reflectance = bright * abs(normal.x) * (1.0 - smoothstep(0.8, 1.9, inset));
++      // A second, broad ray points outwards. Bound it by the snapshot reach.
++      float fieldLight = smoothstep(0.18, 0.40, exposure) * smoothstep(0.095, 0.23, high - low) * neutralField;
++      float reflectance = fieldLight * abs(normal.x) * (1.0 - smoothstep(0.8, 1.9, inset));
+       regular = mix(regular, float3(glint), reflectance);
++      if (reflectance > 0.0 && inset < 1.30 && q.glass_bend > 0.0) {
++        float outward = min(q.glass_bend, max(0.0, min(halfSize.x, halfSize.y) + 5.0 * distance));
++        float3 reflected = backdrop.sample(linear, (input.position.xy + normal * outward) / textureSize, level(broad)).rgb;
++        float gain = (q.glass_dark ? 0.30 : 0.43) * saturate(1.0 - inset / 1.30);
++        regular += (dot(reflected, luma) - 0.43) * gain * reflectance * highlight;
++      }
+       coverage = saturate(coverage - 0.10 * regularMix * (1.0 - frostedMix) * reflectance * (1.0 - smoothstep(0.05, 0.35, inset)));
+       coverage = saturate(coverage - 0.078 * regularMix * (1.0 - frostedMix) * flank * (1.0 - smoothstep(0.10, 0.40, inset)));
+     }

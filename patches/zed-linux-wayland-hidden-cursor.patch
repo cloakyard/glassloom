@@ -1,0 +1,88 @@
+--- a/crates/gpui/src/input.rs
++++ b/crates/gpui/src/input.rs
+@@ -77,6 +77,12 @@
+         cx: &mut Context<Self>,
+     );
+
++    /// Set preedit text when the IME explicitly requests no painted caret.
++    /// Older handlers can still show the mark with their default selection.
++    fn set_preedit_with_hidden_cursor(&mut self, text: &str, window: &mut Window, cx: &mut Context<Self>) {
++        self.replace_and_mark_text_in_range(None, text, None, window, cx);
++    }
++
+     /// See [`InputHandler::bounds_for_range`] for details
+     fn bounds_for_range(
+         &mut self,
+@@ -224,6 +230,10 @@
+                 cx,
+             )
+         });
++    }
++
++    fn set_preedit_with_hidden_cursor(&mut self, text: &str, window: &mut Window, cx: &mut App) {
++        self.view.update(cx, |view, cx| view.set_preedit_with_hidden_cursor(text, window, cx));
+     }
+
+     fn unmark_text(&mut self, window: &mut Window, cx: &mut App) {
+--- a/crates/gpui/src/platform.rs
++++ b/crates/gpui/src/platform.rs
+@@ -2264,6 +2264,12 @@
+             .ok();
+     }
+
++    pub fn set_preedit_with_hidden_cursor(&mut self, text: &str) {
++        self.cx.update(|window, cx| {
++            self.handler.set_preedit_with_hidden_cursor(text, window, cx);
++        }).ok();
++    }
++
+     pub fn replace_and_mark_text_in_range(
+         &mut self,
+         range_utf16: Option<Range<usize>>,
+@@ -2544,6 +2550,12 @@
+         window: &mut Window,
+         cx: &mut App,
+     );
++
++    /// Set preedit text when the IME explicitly requests no painted caret.
++    /// Older handlers can still show the mark with their default selection.
++    fn set_preedit_with_hidden_cursor(&mut self, text: &str, window: &mut Window, cx: &mut App) {
++        self.replace_and_mark_text_in_range(None, text, None, window, cx);
++    }
+
+     /// Remove the IME 'composing' state from the document
+     /// Corresponds to [unmarkText()](https://developer.apple.com/documentation/appkit/nstextinputclient/1438239-unmarktext)
+--- a/crates/gpui_linux/src/linux/wayland/client.rs
++++ b/crates/gpui_linux/src/linux/wayland/client.rs
+@@ -2446,6 +2446,11 @@
+             } => {
+                 state.composing = true;
+                 state.ime_pre_edit = text.map(|text| {
++                    // The -1 pair means hidden, distinct from a missing or
++                    // malformed cursor. Deliver it with the text on done.
++                    if cursor_begin == -1 && cursor_end == -1 {
++                        return ImeInput::HiddenPreedit(text);
++                    }
+                     // text-input-v3 counts bytes in the pending preedit.
+                     // GPUI expects UTF-16 units relative to that same text.
+                     // Leave absent or invalid offsets at the default.
+--- a/crates/gpui_linux/src/linux/wayland/window.rs
++++ b/crates/gpui_linux/src/linux/wayland/window.rs
+@@ -767,6 +767,7 @@
+ pub enum ImeInput {
+     InsertText(String),
+     SetMarkedText(String, Option<std::ops::Range<usize>>),
++    HiddenPreedit(String),
+     UnmarkText,
+     DeleteText,
+ }
+@@ -1504,6 +1505,9 @@
+                 ImeInput::SetMarkedText(text, selection) => {
+                     input_handler.replace_and_mark_text_in_range(None, &text, selection);
+                 }
++                ImeInput::HiddenPreedit(text) => {
++                    input_handler.set_preedit_with_hidden_cursor(&text);
++                }
+                 ImeInput::UnmarkText => {
+                     input_handler.unmark_text();
+                 }

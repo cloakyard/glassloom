@@ -1,0 +1,50 @@
+{
+  "opaque": {
+    "width": 960,
+    "height": 540,
+    "scale": 1,
+    "submissions": 120,
+    "reduce_transparency": true,
+    "idle": 0,
+    "lenses": 0,
+    "copies": 0,
+    "copied_pixels": 0,
+    "gpu_p95_ms": 0.956
+  },
+  "independent": {
+    "width": 960,
+    "height": 540,
+    "scale": 1,
+    "submissions": 120,
+    "reduce_transparency": true,
+    "idle": 0,
+    "lenses": 0,
+    "copies": 0,
+    "copied_pixels": 0,
+    "gpu_p95_ms": 1.261
+  },
+  "shared": {
+    "width": 960,
+    "height": 540,
+    "scale": 1,
+    "submissions": 120,
+    "reduce_transparency": true,
+    "idle": 0,
+    "lenses": 0,
+    "copies": 0,
+    "copied_pixels": 0,
+    "gpu_p95_ms": 1.797
+  },
+  "renderer": {
+    "width": 960,
+    "height": 540,
+    "scale": 1,
+    "submissions": 120,
+    "reduce_transparency": true,
+    "idle": 0,
+    "lenses": 24,
+    "copies": 8,
+    "copied_pixels": 552960,
+    "gpu_p95_ms": 7.269
+  }
+}

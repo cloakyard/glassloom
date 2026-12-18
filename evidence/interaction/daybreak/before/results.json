@@ -1,0 +1,410 @@
+{
+  "mac": {
+    "before": {
+      "scale": 1,
+      "maxChannelDelta": 54,
+      "changedPixels": 304,
+      "over12": 304,
+      "awayFromRightEdge": 0
+    },
+    "after": {
+      "scale": 1,
+      "maxChannelDelta": 0,
+      "changedPixels": 0,
+      "over12": 0,
+      "awayFromRightEdge": 0
+    },
+    "skyVsX11At1x": {
+      "dawn": {
+        "mean": 0.243,
+        "maximum": 1.0,
+        "vertexRGB": [
+          255.0,
+          218.0,
+          140.0
+        ],
+        "pixels": 194639
+      },
+      "rising": {
+        "mean": 0.245,
+        "maximum": 1.0,
+        "vertexRGB": [
+          255.0,
+          218.0,
+          140.0
+        ],
+        "pixels": 194639
+      },
+      "noon": {
+        "mean": 0.25,
+        "maximum": 1.0,
+        "vertexRGB": [
+          253.0,
+          217.0,
+          140.0
+        ],
+        "pixels": 194639
+      },
+      "falling": {
+        "mean": 0.247,
+        "maximum": 1.0,
+        "vertexRGB": [
+          255.0,
+          217.0,
+          140.0
+        ],
+        "pixels": 194639
+      },
+      "dusk": {
+        "mean": 0.246,
+        "maximum": 1.0,
+        "vertexRGB": [
+          255.0,
+          217.0,
+          140.0
+        ],
+        "pixels": 194639
+      }
+    }
+  },
+  "windows": {
+    "before": {
+      "scale": 1,
+      "maxChannelDelta": 0,
+      "changedPixels": 0,
+      "over12": 0,
+      "awayFromRightEdge": 0
+    },
+    "after": {
+      "scale": 1,
+      "maxChannelDelta": 0,
+      "changedPixels": 0,
+      "over12": 0,
+      "awayFromRightEdge": 0
+    },
+    "skyVsX11At1x": {
+      "dawn": {
+        "mean": 0.23,
+        "maximum": 1.0,
+        "vertexRGB": [
+          255.0,
+          218.0,
+          140.0
+        ],
+        "pixels": 194639
+      },
+      "rising": {
+        "mean": 0.234,
+        "maximum": 1.0,
+        "vertexRGB": [
+          255.0,
+          218.0,
+          140.0
+        ],
+        "pixels": 194639
+      },
+      "noon": {
+        "mean": 0.241,
+        "maximum": 1.0,
+        "vertexRGB": [
+          254.0,
+          217.0,
+          140.0
+        ],
+        "pixels": 194639
+      },
+      "falling": {
+        "mean": 0.238,
+        "maximum": 1.0,
+        "vertexRGB": [
+          255.0,
+          217.0,
+          140.0
+        ],
+        "pixels": 194639
+      },
+      "dusk": {
+        "mean": 0.236,
+        "maximum": 1.0,
+        "vertexRGB": [
+          255.0,
+          217.0,
+          140.0
+        ],
+        "pixels": 194639
+      }
+    }
+  },
+  "linux/x11/1": {
+    "before": {
+      "scale": 1,
+      "maxChannelDelta": 54,
+      "changedPixels": 304,
+      "over12": 304,
+      "awayFromRightEdge": 0
+    },
+    "after": {
+      "scale": 1,
+      "maxChannelDelta": 0,
+      "changedPixels": 0,
+      "over12": 0,
+      "awayFromRightEdge": 0
+    },
+    "skyVsX11At1x": {
+      "dawn": {
+        "mean": 0.0,
+        "maximum": 0.0,
+        "vertexRGB": [
+          255.0,
+          218.0,
+          140.0
+        ],
+        "pixels": 194639
+      },
+      "rising": {
+        "mean": 0.0,
+        "maximum": 0.0,
+        "vertexRGB": [
+          255.0,
+          218.0,
+          140.0
+        ],
+        "pixels": 194639
+      },
+      "noon": {
+        "mean": 0.0,
+        "maximum": 0.0,
+        "vertexRGB": [
+          253.0,
+          216.0,
+          141.0
+        ],
+        "pixels": 194639
+      },
+      "falling": {
+        "mean": 0.0,
+        "maximum": 0.0,
+        "vertexRGB": [
+          255.0,
+          217.0,
+          140.0
+        ],
+        "pixels": 194639
+      },
+      "dusk": {
+        "mean": 0.0,
+        "maximum": 0.0,
+        "vertexRGB": [
+          255.0,
+          217.0,
+          140.0
+        ],
+        "pixels": 194639
+      }
+    }
+  },
+  "linux/x11/2": {
+    "before": {
+      "scale": 2,
+      "maxChannelDelta": 71,
+      "changedPixels": 1824,
+      "over12": 1216,
+      "awayFromRightEdge": 0
+    },
+    "after": {
+      "scale": 2,
+      "maxChannelDelta": 0,
+      "changedPixels": 0,
+      "over12": 0,
+      "awayFromRightEdge": 0
+    },
+    "skyVsX11At1x": {
+      "dawn": {
+        "mean": 0.253,
+        "maximum": 1.0,
+        "vertexRGB": [
+          255.0,
+          218.0,
+          140.0
+        ],
+        "pixels": 194639
+      },
+      "rising": {
+        "mean": 0.251,
+        "maximum": 1.0,
+        "vertexRGB": [
+          254.5,
+          218.0,
+          140.0
+        ],
+        "pixels": 194639
+      },
+      "noon": {
+        "mean": 0.247,
+        "maximum": 1.0,
+        "vertexRGB": [
+          253.5,
+          216.5,
+          140.5
+        ],
+        "pixels": 194639
+      },
+      "falling": {
+        "mean": 0.26,
+        "maximum": 1.0,
+        "vertexRGB": [
+          254.5,
+          217.0,
+          140.0
+        ],
+        "pixels": 194639
+      },
+      "dusk": {
+        "mean": 0.267,
+        "maximum": 1.0,
+        "vertexRGB": [
+          255.0,
+          217.0,
+          140.0
+        ],
+        "pixels": 194639
+      }
+    }
+  },
+  "linux/wayland/1": {
+    "before": {
+      "scale": 1,
+      "maxChannelDelta": 54,
+      "changedPixels": 304,
+      "over12": 304,
+      "awayFromRightEdge": 0
+    },
+    "after": {
+      "scale": 1,
+      "maxChannelDelta": 0,
+      "changedPixels": 0,
+      "over12": 0,
+      "awayFromRightEdge": 0
+    },
+    "skyVsX11At1x": {
+      "dawn": {
+        "mean": 0.0,
+        "maximum": 0.0,
+        "vertexRGB": [
+          255.0,
+          218.0,
+          140.0
+        ],
+        "pixels": 194639
+      },
+      "rising": {
+        "mean": 0.0,
+        "maximum": 0.0,
+        "vertexRGB": [
+          255.0,
+          218.0,
+          140.0
+        ],
+        "pixels": 194639
+      },
+      "noon": {
+        "mean": 0.0,
+        "maximum": 0.0,
+        "vertexRGB": [
+          253.0,
+          216.0,
+          141.0
+        ],
+        "pixels": 194639
+      },
+      "falling": {
+        "mean": 0.0,
+        "maximum": 0.0,
+        "vertexRGB": [
+          255.0,
+          217.0,
+          140.0
+        ],
+        "pixels": 194639
+      },
+      "dusk": {
+        "mean": 0.0,
+        "maximum": 0.0,
+        "vertexRGB": [
+          255.0,
+          217.0,
+          140.0
+        ],
+        "pixels": 194639
+      }
+    }
+  },
+  "linux/wayland/2": {
+    "before": {
+      "scale": 2,
+      "maxChannelDelta": 71,
+      "changedPixels": 1824,
+      "over12": 1216,
+      "awayFromRightEdge": 0
+    },
+    "after": {
+      "scale": 2,
+      "maxChannelDelta": 0,
+      "changedPixels": 0,
+      "over12": 0,
+      "awayFromRightEdge": 0
+    },
+    "skyVsX11At1x": {
+      "dawn": {
+        "mean": 0.253,
+        "maximum": 1.0,
+        "vertexRGB": [
+          255.0,
+          218.0,
+          140.0
+        ],
+        "pixels": 194639
+      },
+      "rising": {
+        "mean": 0.251,
+        "maximum": 1.0,
+        "vertexRGB": [
+          254.5,
+          218.0,
+          140.0
+        ],
+        "pixels": 194639
+      },
+      "noon": {
+        "mean": 0.247,
+        "maximum": 1.0,
+        "vertexRGB": [
+          253.5,
+          216.5,
+          140.5
+        ],
+        "pixels": 194639
+      },
+      "falling": {
+        "mean": 0.26,
+        "maximum": 1.0,
+        "vertexRGB": [
+          254.5,
+          217.0,
+          140.0
+        ],
+        "pixels": 194639
+      },
+      "dusk": {
+        "mean": 0.267,
+        "maximum": 1.0,
+        "vertexRGB": [
+          255.0,
+          217.0,
+          140.0
+        ],
+        "pixels": 194639
+      }
+    }
+  }
+}

@@ -64,12 +64,12 @@ impl ParentElement for GlassViewThatFits {
     }
 }
 
-// The parent may already be snapped to the device grid. Resolve ties at
-// the final absolute origin so a second round toward zero cannot move the
-// selected child another half pixel in the same direction.
+// Parent layout snaps half pixels in opposite directions on different
+// backends. Break ties at the final absolute origin without adding a
+// second systematic bias toward either edge.
 fn center(origin: Pixels, slot: Pixels, child: Pixels, scale: f32) -> Pixels {
     let position = origin + (slot - child) * 0.5;
-    px((f32::from(position) * scale).round() / scale)
+    px((f32::from(position) * scale).round_ties_even() / scale)
 }
 
 impl RenderOnce for GlassViewThatFits {
@@ -170,6 +170,7 @@ mod tests {
     #[test]
     fn center_snaps_the_final_origin_at_device_scale() {
         assert_eq!(center(px(172.), px(239.), px(144.), 1.), px(220.));
+        assert_eq!(center(px(173.), px(239.), px(144.), 1.), px(220.));
         assert_eq!(center(px(172.5), px(239.), px(144.), 2.), px(220.));
         assert_eq!(center(px(10.), px(20.), px(25.), 2.), px(7.5));
     }

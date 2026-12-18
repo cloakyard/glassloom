@@ -1,0 +1,440 @@
+[
+  {
+    "appearance" : "NSAppearanceNameAqua",
+    "contrast" : false,
+    "frames" : {
+      "0" : [
+        0,
+        56,
+        720,
+        40
+      ],
+      "16" : [
+        0,
+        696,
+        720,
+        40
+      ],
+      "47" : [
+        0,
+        1936,
+        720,
+        40
+      ],
+      "bottom" : [
+        0,
+        356,
+        720,
+        44
+      ],
+      "top" : [
+        0,
+        0,
+        720,
+        56
+      ],
+      "viewport" : [
+        0,
+        0,
+        720,
+        400
+      ]
+    },
+    "key" : true,
+    "motion" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduced" : true,
+    "scale" : 1,
+    "step" : "start"
+  },
+  {
+    "appearance" : "NSAppearanceNameAqua",
+    "contrast" : false,
+    "frames" : {
+      "0" : [
+        0,
+        -454,
+        720,
+        40
+      ],
+      "16" : [
+        0,
+        186,
+        720,
+        40
+      ],
+      "47" : [
+        0,
+        1426,
+        720,
+        40
+      ],
+      "bottom" : [
+        0,
+        356,
+        720,
+        44
+      ],
+      "top" : [
+        0,
+        0,
+        720,
+        56
+      ],
+      "viewport" : [
+        0,
+        0,
+        720,
+        400
+      ]
+    },
+    "key" : true,
+    "motion" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduced" : true,
+    "scale" : 1,
+    "step" : "middle"
+  },
+  {
+    "appearance" : "NSAppearanceNameAqua",
+    "contrast" : false,
+    "frames" : {
+      "0" : [
+        0,
+        -454,
+        720,
+        40
+      ],
+      "16" : [
+        0,
+        186,
+        720,
+        40
+      ],
+      "47" : [
+        0,
+        1426,
+        720,
+        40
+      ],
+      "bottom" : [
+        0,
+        356,
+        720,
+        44
+      ],
+      "top" : [
+        0,
+        0,
+        720,
+        56
+      ],
+      "viewport" : [
+        0,
+        0,
+        720,
+        400
+      ]
+    },
+    "key" : true,
+    "motion" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduced" : true,
+    "scale" : 1,
+    "step" : "hard"
+  },
+  {
+    "appearance" : "NSAppearanceNameAqua",
+    "contrast" : false,
+    "frames" : {
+      "0" : [
+        0,
+        -454,
+        720,
+        40
+      ],
+      "16" : [
+        0,
+        186,
+        720,
+        40
+      ],
+      "47" : [
+        0,
+        1426,
+        720,
+        40
+      ],
+      "bottom" : [
+        0,
+        356,
+        720,
+        44
+      ],
+      "top" : [
+        0,
+        0,
+        720,
+        56
+      ],
+      "viewport" : [
+        0,
+        0,
+        720,
+        400
+      ]
+    },
+    "key" : true,
+    "motion" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduced" : true,
+    "scale" : 1,
+    "step" : "hidden"
+  },
+  {
+    "appearance" : "NSAppearanceNameAqua",
+    "contrast" : false,
+    "frames" : {
+      "0" : [
+        0,
+        -454,
+        720,
+        40
+      ],
+      "16" : [
+        0,
+        186,
+        720,
+        40
+      ],
+      "47" : [
+        0,
+        1426,
+        720,
+        40
+      ],
+      "bottom" : [
+        0,
+        356,
+        720,
+        44
+      ],
+      "top" : [
+        0,
+        0,
+        720,
+        56
+      ],
+      "viewport" : [
+        0,
+        0,
+        720,
+        400
+      ]
+    },
+    "key" : true,
+    "motion" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduced" : true,
+    "scale" : 1,
+    "step" : "soft"
+  },
+  {
+    "appearance" : "NSAppearanceNameAqua",
+    "contrast" : false,
+    "frames" : {
+      "0" : [
+        0,
+        -1564,
+        720,
+        40
+      ],
+      "16" : [
+        0,
+        -924,
+        720,
+        40
+      ],
+      "47" : [
+        0,
+        316,
+        720,
+        40
+      ],
+      "bottom" : [
+        0,
+        356,
+        720,
+        44
+      ],
+      "top" : [
+        0,
+        0,
+        720,
+        56
+      ],
+      "viewport" : [
+        0,
+        0,
+        720,
+        400
+      ]
+    },
+    "key" : true,
+    "motion" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduced" : true,
+    "scale" : 1,
+    "step" : "end"
+  },
+  {
+    "appearance" : "NSAppearanceNameAqua",
+    "contrast" : false,
+    "frames" : {
+      "0" : [
+        0,
+        56,
+        720,
+        40
+      ],
+      "16" : [
+        0,
+        696,
+        720,
+        40
+      ],
+      "47" : [
+        0,
+        1936,
+        720,
+        40
+      ],
+      "bottom" : [
+        0,
+        356,
+        720,
+        44
+      ],
+      "top" : [
+        0,
+        0,
+        720,
+        56
+      ],
+      "viewport" : [
+        0,
+        0,
+        720,
+        400
+      ]
+    },
+    "key" : true,
+    "motion" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduced" : true,
+    "scale" : 1,
+    "step" : "restored"
+  },
+  {
+    "appearance" : "NSAppearanceNameAqua",
+    "contrast" : false,
+    "frames" : {
+      "0" : [
+        0,
+        56,
+        520,
+        40
+      ],
+      "16" : [
+        0,
+        696,
+        520,
+        40
+      ],
+      "47" : [
+        0,
+        1936,
+        520,
+        40
+      ],
+      "bottom" : [
+        0,
+        356,
+        520,
+        44
+      ],
+      "panel" : [
+        520,
+        0,
+        200,
+        400
+      ],
+      "top" : [
+        0,
+        0,
+        520,
+        56
+      ],
+      "viewport" : [
+        0,
+        0,
+        520,
+        400
+      ]
+    },
+    "key" : true,
+    "motion" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduced" : true,
+    "scale" : 1,
+    "step" : "inspect"
+  },
+  {
+    "appearance" : "NSAppearanceNameAqua",
+    "contrast" : false,
+    "frames" : {
+      "0" : [
+        0,
+        56,
+        720,
+        40
+      ],
+      "16" : [
+        0,
+        696,
+        720,
+        40
+      ],
+      "47" : [
+        0,
+        1936,
+        720,
+        40
+      ],
+      "bottom" : [
+        0,
+        356,
+        720,
+        44
+      ],
+      "top" : [
+        0,
+        0,
+        720,
+        56
+      ],
+      "viewport" : [
+        0,
+        0,
+        720,
+        400
+      ]
+    },
+    "key" : true,
+    "motion" : true,
+    "os" : "Version 26.7.3 (Build 25G342)",
+    "reduced" : true,
+    "scale" : 1,
+    "step" : "dismiss"
+  }
+]

@@ -1,0 +1,108 @@
+--- a/crates/gpui_linux/src/linux/xdg_desktop_portal.rs
++++ b/crates/gpui_linux/src/linux/xdg_desktop_portal.rs
+@@ -9,5 +9,7 @@
+ use smol::stream::StreamExt;
+
+-use gpui::{BackgroundExecutor, Task, WindowAppearance};
++use super::LinuxCommon;
++use gpui::{Task, WindowAppearance};
++use std::{sync::mpsc, time::Duration};
+
+ pub enum Event {
+@@ -32,11 +34,21 @@
+
+ impl XDPEventSource {
+-    pub fn new(executor: &BackgroundExecutor) -> Self {
++    pub(super) fn new(common: &mut LinuxCommon) -> Self {
+         let (sender, channel) = calloop::channel::channel();
+-        let listener = executor.spawn(async move {
+-            if let Err(error) = listen(sender).await {
++        let (ready, initial) = mpsc::channel();
++        let listener = common.background_executor.spawn(async move {
++            if let Err(error) = listen(sender, ready).await {
+                 log::debug!("stopped listening to desktop portal settings: {error:#}");
+             }
+         });
++        // The app can draw before calloop's first dispatch. Consume only the first
++        // appearance here. A slow portal keeps its event in the normal queue, and a
++        // missing portal drops the sender so launch can continue immediately.
++        if initial.recv_timeout(Duration::from_millis(100)).is_ok() {
++            let Ok(Event::WindowAppearance(appearance)) = channel.try_recv() else {
++                unreachable!("the portal signals readiness only after queuing appearance");
++            };
++            common.appearance = appearance;
++        }
+         Self {
+             channel,
+@@ -46,6 +58,8 @@
+ }
+
+-async fn listen(sender: Sender<Event>) -> anyhow::Result<()> {
++async fn listen(sender: Sender<Event>, ready: mpsc::Sender<()>) -> anyhow::Result<()> {
+     let settings = Settings::new().await?;
++    // Subscribe before the snapshot so a change during the other reads isn't lost.
++    let appearance_changed = settings.receive_color_scheme_changed().await;
+
+     if let Ok(initial_appearance) = settings.color_scheme().await {
+@@ -53,5 +67,7 @@
+             window_appearance_from_color_scheme(initial_appearance),
+         ))?;
+-    }
++        let _ = ready.send(());
++    }
++    drop(ready);
+     if let Ok(initial_theme) = settings
+         .read::<String>("org.gnome.desktop.interface", "cursor-theme")
+@@ -146,5 +162,5 @@
+     }
+
+-    let mut appearance_changed = settings.receive_color_scheme_changed().await?;
++    let mut appearance_changed = appearance_changed?;
+     listeners.push(Box::pin(async move {
+         while let Some(scheme) = appearance_changed.next().await {
+--- a/crates/gpui_linux/src/linux/x11/client.rs
++++ b/crates/gpui_linux/src/linux/x11/client.rs
+@@ -500,5 +500,5 @@
+         };
+
+-        let background_executor = common.borrow().background_executor.clone();
++        let portal = XDPEventSource::new(&mut common.borrow_mut());
+         let connection = X11Connection(X11Client(Rc::new_cyclic(|this| {
+             RefCell::new(X11ClientState {
+@@ -560,5 +560,5 @@
+         })));
+         // From here on, `Drop` removes whatever was registered if a later step fails.
+-        connection.register_sources(&handle, background_executor)?;
++        connection.register_sources(&handle, portal)?;
+         let xcb_connection = connection.0.0.borrow().xcb_connection.clone();
+         xcb_flush(&xcb_connection);
+@@ -574,5 +574,5 @@
+         &self,
+         handle: &LoopHandle<'static, ()>,
+-        background_executor: gpui::BackgroundExecutor,
++        portal: XDPEventSource,
+     ) -> anyhow::Result<()> {
+         let this = self.0.borrow().this.clone();
+@@ -603,5 +603,5 @@
+
+         let token = handle
+-            .insert_source(XDPEventSource::new(&background_executor), {
++            .insert_source(portal, {
+                 let this = this.clone();
+                 move |event, _, _| {
+--- a/crates/gpui_linux/src/linux/wayland/client.rs
++++ b/crates/gpui_linux/src/linux/wayland/client.rs
+@@ -1044,5 +1044,5 @@
+         let seat = seat.context("Wayland compositor does not provide wl_seat")?;
+         let foreground_executor = common.borrow().foreground_executor.clone();
+-        let background_executor = common.borrow().background_executor.clone();
++        let portal = XDPEventSource::new(&mut common.borrow_mut());
+         let globals = Globals::new(
+             globals,
+@@ -1160,5 +1160,5 @@
+
+         client.register_source(
+-            handle.insert_source(XDPEventSource::new(&background_executor), {
++            handle.insert_source(portal, {
+                 let client = pointer.clone();
+                 move |event, _, _| match event {

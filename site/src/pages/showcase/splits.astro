@@ -1,0 +1,247 @@
+---
+import Frame from "../../layouts/Frame.astro";
+import "../../../../ports/web/layout.css";
+const views = ["Dawn", "Noon", "Dusk"];
+---
+<Frame title="Split workspace" description="Resize a landscape preview and a notebook, then compare both dividers with the recorded SwiftUI views.">
+  <header class="air-page-intro">
+    <h1>Split workspace</h1>
+    <p class="air-page-lede">Choose a view of the lake and write a note. Drag either divider to make room. Drag the middle handle or enter an exact size below. Press Enter on a divider to edit its size. Switch views and your draft stays with the scene.</p>
+  </header>
+  <noscript>Enable JavaScript to try both dividers.</noscript>
+  <div id="study" hidden>
+    <section id="workspace" aria-label="Lake notebook">
+      <div id="library" role="group" aria-label="Views">
+        {views.map(name => <button class="view"><canvas width="320" height="152" aria-hidden="true"></canvas><span>{name}</span></button>)}
+      </div>
+      <div id="detail">
+        <div id="preview">
+          <canvas aria-hidden="true"></canvas>
+          <canvas aria-hidden="true" hidden></canvas>
+          <button id="next" class="gl-material">Next view</button>
+        </div>
+        <label id="editor"><strong id="title"></strong>
+          <textarea id="note" placeholder="Add a field note…"></textarea>
+        </label>
+      </div>
+    </section>
+    <div class="actions">
+      <label class="gl-pane-size">View list width (px) <input id="list-width" type="number" inputmode="decimal" disabled /></label>
+      <label class="gl-pane-size">Preview height (px) <input id="preview-height" type="number" inputmode="decimal" disabled /></label>
+    </div>
+    <div class="actions">
+      <button id="save">Remember sizes</button>
+      <button id="reset">Equal panes</button>
+      <button id="restore" disabled>Restore sizes</button>
+      <button id="forget" disabled>Forget sizes</button>
+      <label><input type="checkbox" id="mirror" /> Right to left</label>
+      <span id="renderer"></span>
+    </div>
+    <div id="status" aria-live="polite" aria-atomic="true">Remember sizes to reopen this layout. Notes stay in this page until you reload.</div>
+    <section class="comparison" aria-labelledby="compare">
+      <div>
+        <h2 id="compare">Try the measured dividers</h2>
+        <p>Drag the one-pixel rule or press Tab to reach it. Arrow keys move it eight pixels. Home and End reach the limits. Escape cancels a drag.</p>
+        <p>The blue and green panes start halfway across their available space. Try grabbing just inside either color.</p>
+        <div class="actions">
+          <label class="gl-pane-size">Blue width <input type="number" inputmode="decimal" step="0.5" min="88" max="287" id="width" /></label>
+          <label class="gl-pane-size">Green height <input type="number" inputmode="decimal" step="0.5" min="48" max="143" id="height" /></label>
+          <button id="center">Center both</button>
+        </div>
+      </div>
+      <div class="viewport">
+        <div id="benchmark">
+          <div id="columns"><div></div><div></div></div>
+          <div id="rows"><div></div><div></div></div>
+        </div>
+      </div>
+    </section>
+    <div class="air-page-actions">
+      <a href="/showcase/studies/#split-views">Desktop recordings</a>
+      <a href="/source/web-splits.txt">Browser measurements</a>
+    </div>
+  </div>
+</Frame>
+<script>
+  import {dimension, panePreferences} from "../../pane-preferences";
+  import {mountSplitPanes} from "../../../../ports/web/panes.mjs";
+  import {mountSurface, materialLayer} from "../../../../ports/web/surface.mjs";
+  import shader from "../../../../shaders/glass.wgsl?raw";
+
+  const get = (id: string) => document.getElementById(id)!;
+  const input = (id: string) => get(id) as HTMLInputElement;
+  const views = [...document.querySelectorAll<HTMLButtonElement>(".view")];
+  const note = get("note") as HTMLTextAreaElement;
+  const drafts = views.map(() => "");
+  let selection = 0;
+
+  // Redraw at the pane's actual aspect ratio so the sun stays circular.
+  const palettes = [
+    ["#8162a6", "#f6a498", "#ffe4ac", "#da8184", "#915582", "#523c6c", "#271e4b"],
+    ["#1260a1", "#69c7e1", "#ffefc6", "#73b6c0", "#408fa6", "#24597a", "#103450"],
+    ["#181a54", "#695693", "#ffaf96", "#aa6ba3", "#724776", "#34295b", "#111733"],
+  ];
+  function landscape(el: HTMLCanvasElement, index: number) {
+    const c = el.getContext("2d")!, w = el.width, h = el.height;
+    const [sky, haze, light, ...ridges] = palettes[index];
+    const skyFill = c.createLinearGradient(0, 0, 0, h);
+    for (const [y, color] of [[0, sky], [.36, haze], [.61, light], [.76, haze], [1, sky]] as const) {
+      skyFill.addColorStop(y, color);
+    }
+    c.fillStyle = skyFill;
+    c.fillRect(0, 0, w, h);
+    const sun = [0.34, .57, .72][index], radius = Math.min(w, h) * .096;
+    c.beginPath();
+    c.arc(sun*w, h*(index === 1 ? .18 : .32), radius, 0, Math.PI*2);
+    c.fillStyle = light;
+    c.fill();
+    for (let i = 0; i < 54; ++i) {
+      const y = i / 54;
+      const x = sun*w + Math.sin(i * 137) * radius * (.3 + y);
+      c.fillStyle = i % 3 ? light + "80" : light;
+      c.fillRect(x - radius * .36, h * (.61 + y * .39), radius * (.75 + .58 * Math.sin(i*31)), h * .004);
+    }
+    ridges.forEach((ink, i) => {
+      const edge = [.59, .63, .71, .84][i], left = i % 2 === 0;
+      c.beginPath();
+      const x = (u: number) => (left ? u : 1-u) * w;
+      c.moveTo(x(0), edge*h);
+      const length = [1, .58, .47, .32][i];
+      for (let j = 0; j <= 180; j++) {
+        const u = j/180;
+        const peak = .26 + .09*Math.sin(11*u+i) + .02*Math.sin(u*38) + .007*Math.sin(u*109);
+        const slope = i === 0 ? .7 + .3*Math.cos(u*6) : (1-u) * 1.18;
+        c.lineTo(x(u*length), h * (edge - slope*peak));
+      }
+      c.lineTo(x(length), h*edge);
+      c.fillStyle = ink;
+      c.fill();
+      c.fillStyle = ink + "65";
+      for (let j = 1; j <= 10; ++j) {
+        c.fillRect(x(0), h*(edge+j*.004), x(length*(1-j*.045))-x(0), h*.002);
+      }
+    });
+  }
+
+  get("study").hidden = false;
+  // Orca names the splitter on focus but can omit the numeric change.
+  // Announce the committed size once, leaving pointer motion silent.
+  const announce = (label: string, field: string) => (size: number) => {
+    get("status").textContent = document.activeElement === input(field) ? "" : label + " " + size + " pixels.";
+  };
+  const size = (n: unknown): n is number | null => n === null || dimension(0)(n);
+  const storage = panePreferences("notebook", {listWidth: size, previewHeight: size});
+  let saved = storage.initial;
+  const columns = mountSplitPanes(get("workspace"), {min: 90, secondMin: 160, initial: saved ? saved.listWidth : 196,
+    label: "View list width", sizeInput: input("list-width"), onResize: announce("View list width", "list-width")});
+  const rows = mountSplitPanes(get("detail"), {axis: "vertical", min: 142, secondMin: 100, initial: saved ? saved.previewHeight : 296,
+    label: "Preview height", sizeInput: input("preview-height"), onResize: announce("Preview height", "preview-height")});
+  const [art, canvas] = document.querySelectorAll<HTMLCanvasElement>("#preview canvas");
+  const surface = mountSurface({art, canvas, shader, layers: [materialLayer(get("next"), "regular")],
+    paintBackdrop: (el: HTMLCanvasElement) => landscape(el, selection),
+    onState({mode}: {mode: string}) {
+      const label = get("renderer");
+      if (label.textContent !== mode) label.textContent = mode;
+    }});
+  function select(index: number) {
+    drafts[selection] = note.value;
+    selection = index;
+    note.value = drafts[index];
+    views.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+    get("title").textContent = views[index].textContent!.trim() + " notes";
+    surface.invalidate();
+  }
+  views.forEach((button, i) => {
+    landscape(button.querySelector("canvas")!, i);
+    button.addEventListener("click", () => select(i));
+  });
+  select(0);
+  get("next").addEventListener("click", () => select((selection+1) % views.length));
+  function actions() {
+    for (const id of ["restore", "forget"]) (get(id) as HTMLButtonElement).disabled = !saved;
+  }
+  actions();
+  if (saved) get("status").textContent = "Reopened the saved layout. Notes stay in this page.";
+  get("save").addEventListener("click", () => {
+    saved = {listWidth: columns.preferred, previewHeight: rows.preferred};
+    get("status").textContent = storage.write(saved) ? "Sizes saved in this browser."
+      : "Sizes remembered for this page only. Browser storage was not updated.";
+    actions();
+  });
+  get("forget").addEventListener("click", () => {
+    saved = null;
+    get("status").textContent = storage.write(null) ? "Saved sizes removed. The current view is unchanged."
+      : "Forgot this page’s sizes. Browser storage was not updated.";
+    get("save").focus();
+    actions();
+  });
+  get("reset").addEventListener("click", () => {
+    columns.update(null);
+    rows.update(null);
+    get("status").textContent = "Each pair now shares its available space equally.";
+  });
+  get("restore").addEventListener("click", () => {
+    if (!saved) return;
+    columns.update(saved.listWidth);
+    rows.update(saved.previewHeight);
+    get("status").textContent = "Restored the remembered sizes within the available space.";
+  });
+  input("mirror").addEventListener("change", () => {
+    get("workspace").dir = input("mirror").checked ? "rtl" : "ltr";
+    surface.invalidate();
+  });
+  function study(root: string, field: string, label: string, axis: string) {
+    const control = input(field);
+    const split = mountSplitPanes(get(root), {axis, label, min: +control.min,
+      secondMin: (axis === "horizontal" ? 399 : 207) - Number(control.max),
+      sizeInput: control});
+    get("center").addEventListener("click", () => split.update(null));
+  }
+  study("columns", "width", "Column width", "horizontal");
+  study("rows", "height", "Row height", "vertical");
+</script>
+<style>
+  .air-page-intro { padding-block: clamp(16px, 3vw, 36px); }
+  #study { padding-bottom: 56px; font-size: var(--air-text-body); color: var(--air-ink); overflow-wrap: anywhere; }
+  #workspace { height: 456px; border-radius: var(--air-radius-panel); border: 1px solid var(--air-line); background: var(--air-surface); }
+  #workspace #library { display: flex; flex-direction: column; gap: 8px; padding: 8px; overflow: auto; background: var(--air-surface-soft); }
+  button, input[type=number] {
+    color: inherit; font: inherit; background: var(--air-surface); border: 1px solid var(--air-line);
+    padding: 7px 12px; border-radius: 18px; min-width: 0; max-width: 100%;
+  }
+  button { cursor: pointer; }
+  button:disabled { opacity: .55; cursor: default; }
+  .view { display: grid; grid-template-rows: minmax(40px, 1fr) auto; flex: 1; gap: 4px; padding: 5px; border-radius: 14px; }
+  .view canvas { width: 100%; height: 100%; border-radius: 10px; object-fit: cover; }
+  .view[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--air-accent); color: var(--air-accent); }
+  #preview { position: relative; display: grid; place-items: end center; padding: 14px; isolation: isolate; }
+  #preview canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+  #next {
+    border-radius: 32px; min-height: 42px; padding-inline: 20px; box-shadow: 0 3px 12px #18214130;
+    color: var(--gl-material-primary, CanvasText); background: var(--gl-material-face, Canvas);
+  }
+  #detail #editor { padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow: auto; }
+  textarea { flex: 1; resize: none; padding: 4px; font: inherit; color: inherit; border: 0; background: transparent; min-height: 42px; min-width: 0; }
+  .actions, .actions label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .actions { margin-top: 16px; }
+  @media (any-pointer: coarse) {
+    #workspace #library { padding-inline-end: 14px; }
+    #preview { padding-bottom: 24px; }
+    #detail #editor { padding-top: 22px; }
+    #next, .actions :is(button, label, input[type=number]) { min-height: 44px; }
+  }
+  #renderer { margin-inline-start: auto; }
+  #status { margin-block: 1em; }
+  #renderer, #status, p { color: var(--air-ink-secondary); }
+  h2 { font-size: 1.4rem; line-height: 1.25; margin: 0; }
+  .comparison { display: grid; grid-template-columns: minmax(0, 1fr) 448px; gap: 28px; margin-block: 42px; }
+  .viewport { max-width: 100%; overflow: auto; border-radius: 16px; }
+  #benchmark { display: grid; gap: 24px; width: 448px; height: 352px; padding: 16px 24px; background: light-dark(white, #1e1e1e); }
+  #columns { height: 88px; }
+  #rows { height: 208px; }
+  #columns > :first-child { background: #2675c7; }
+  #columns > :last-child { background: #e86340; }
+  #rows > :first-child { background: #1ca680; }
+  #rows > :last-child { background: #9452c4; }
+  @media(max-width: 880px) { .comparison { grid-template-columns: minmax(0, 1fr); } }
+</style>

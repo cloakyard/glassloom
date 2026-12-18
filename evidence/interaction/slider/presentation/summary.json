@@ -1,0 +1,4562 @@
+{
+  "totals": {
+    "standard": {
+      "drags": 16,
+      "first_capture": {
+        "before": {
+          "hit": 14,
+          "miss": 0
+        },
+        "during": {
+          "hit": 1,
+          "miss": 1
+        },
+        "after": {
+          "hit": 0,
+          "miss": 0
+        }
+      },
+      "misses_by_sample": [
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "median_paint_ms": 12.834,
+      "median_shown_ms": 27.84,
+      "median_paint_to_shown_ms": 15.07,
+      "median_feedback_delay_ms": 11.547,
+      "max_shown_ms": 65.236
+    },
+    "early": {
+      "drags": 16,
+      "first_capture": {
+        "before": {
+          "hit": 0,
+          "miss": 0
+        },
+        "during": {
+          "hit": 1,
+          "miss": 1
+        },
+        "after": {
+          "hit": 0,
+          "miss": 14
+        }
+      },
+      "misses_by_sample": [
+        15,
+        0,
+        0,
+        0,
+        0
+      ],
+      "median_paint_ms": 13.727,
+      "median_shown_ms": 27.056,
+      "median_paint_to_shown_ms": 13.889,
+      "median_feedback_delay_ms": 11.671,
+      "max_shown_ms": 40.247
+    },
+    "painted": {
+      "drags": 16,
+      "first_capture": {
+        "before": {
+          "hit": 0,
+          "miss": 0
+        },
+        "during": {
+          "hit": 15,
+          "miss": 0
+        },
+        "after": {
+          "hit": 0,
+          "miss": 1
+        }
+      },
+      "misses_by_sample": [
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "median_paint_ms": 8.171,
+      "median_shown_ms": 31.076,
+      "median_paint_to_shown_ms": 20.543,
+      "median_feedback_delay_ms": 13.765,
+      "max_shown_ms": 64.541
+    },
+    "presented": {
+      "drags": 16,
+      "first_capture": {
+        "before": {
+          "hit": 16,
+          "miss": 0
+        },
+        "during": {
+          "hit": 0,
+          "miss": 0
+        },
+        "after": {
+          "hit": 0,
+          "miss": 0
+        }
+      },
+      "misses_by_sample": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "median_paint_ms": 3.571,
+      "median_shown_ms": 18.541,
+      "median_paint_to_shown_ms": 14.989,
+      "median_feedback_delay_ms": 11.377,
+      "max_shown_ms": 31.209
+    }
+  },
+  "runs": {
+    "standard/light/wayland": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "drags": [
+        {
+          "direction": "left",
+          "value": 20.0,
+          "target_tag": 154,
+          "move_ms": 7.722,
+          "publish_ms": 7.755,
+          "paint_ms": 12.279,
+          "shots": [
+            {
+              "tag": 155,
+              "center_pt": 105.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                32.09,
+                62.69
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 155,
+              "center_pt": 105.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                62.81,
+                76.85
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 161,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.15,
+                174.64
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 164,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.08,
+                222.79
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 175,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.08,
+                455.25
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 154,
+          "shown_vs_first_capture": "before",
+          "request_ms": 12.547,
+          "returned_ms": 23.287,
+          "shown_ms": 27.375,
+          "receipt_ms": 40.467
+        },
+        {
+          "direction": "right",
+          "value": 60.0,
+          "target_tag": 185,
+          "move_ms": 6.137,
+          "publish_ms": 6.17,
+          "paint_ms": 13.388,
+          "shots": [
+            {
+              "tag": 186,
+              "center_pt": 205.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                32.11,
+                51.92
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 188,
+              "center_pt": 205.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                60.1,
+                84.68
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 193,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.09,
+                171.8
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 196,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.08,
+                217.83
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 207,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                441.49,
+                469.74
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 185,
+          "shown_vs_first_capture": "before",
+          "request_ms": 13.704,
+          "returned_ms": 22.405,
+          "shown_ms": 28.305,
+          "receipt_ms": 39.721
+        },
+        {
+          "direction": "left",
+          "value": 20.0,
+          "target_tag": 217,
+          "move_ms": 3.541,
+          "publish_ms": 3.574,
+          "paint_ms": 7.575,
+          "shots": [
+            {
+              "tag": 218,
+              "center_pt": 105.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                32.14,
+                56.81
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 220,
+              "center_pt": 105.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                60.09,
+                83.9
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 226,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.09,
+                182.57
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 228,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.08,
+                221.24
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 239,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                441.06,
+                505.11
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 217,
+          "shown_vs_first_capture": "before",
+          "request_ms": 7.932,
+          "returned_ms": 18.479,
+          "shown_ms": 22.649,
+          "receipt_ms": 34.971
+        },
+        {
+          "direction": "right",
+          "value": 60.0,
+          "target_tag": 249,
+          "move_ms": 2.499,
+          "publish_ms": 2.534,
+          "paint_ms": 8.44,
+          "shots": [
+            {
+              "tag": 250,
+              "center_pt": 205.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                32.08,
+                51.3
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 252,
+              "center_pt": 205.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                60.3,
+                85.07
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 257,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.09,
+                201.73
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 259,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.13,
+                232.13
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 269,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.09,
+                456.4
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 249,
+          "shown_vs_first_capture": "before",
+          "request_ms": 8.783,
+          "returned_ms": 17.92,
+          "shown_ms": 23.515,
+          "receipt_ms": 34.517
+        },
+        {
+          "direction": "left",
+          "value": 20.0,
+          "target_tag": 278,
+          "move_ms": 11.766,
+          "publish_ms": 11.799,
+          "paint_ms": 17.265,
+          "shots": [
+            {
+              "tag": 279,
+              "center_pt": 105.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                32.1,
+                58.57
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 279,
+              "center_pt": 105.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                60.15,
+                78.17
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 285,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                157.12,
+                187.98
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 288,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.13,
+                234.44
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 299,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.09,
+                471.67
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 278,
+          "shown_vs_first_capture": "during",
+          "request_ms": 17.525,
+          "returned_ms": 28.0,
+          "shown_ms": 32.377,
+          "receipt_ms": 44.737
+        },
+        {
+          "direction": "right",
+          "value": 60.0,
+          "target_tag": 309,
+          "move_ms": 1.25,
+          "publish_ms": 1.316,
+          "paint_ms": 8.452,
+          "shots": [
+            {
+              "tag": 310,
+              "center_pt": 205.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                32.08,
+                49.67
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 312,
+              "center_pt": 205.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                60.08,
+                87.89
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 318,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.1,
+                180.93
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 321,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.4,
+                228.38
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 331,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.08,
+                454.66
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 309,
+          "shown_vs_first_capture": "before",
+          "request_ms": 8.718,
+          "returned_ms": 17.468,
+          "shown_ms": 23.538,
+          "receipt_ms": 34.538
+        },
+        {
+          "direction": "left",
+          "value": 20.0,
+          "target_tag": 340,
+          "move_ms": 12.24,
+          "publish_ms": 12.724,
+          "paint_ms": 32.587,
+          "shots": [
+            {
+              "tag": 339,
+              "center_pt": 117.5,
+              "width_pt": 27.0,
+              "interval_ms": [
+                32.27,
+                70.58
+              ],
+              "result": "readback overlaps input or paint"
+            },
+            {
+              "tag": 341,
+              "center_pt": 105.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                70.69,
+                92.69
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 346,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.11,
+                175.37
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 349,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                209.21,
+                226.36
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 360,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.08,
+                471.04
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 340,
+          "shown_vs_first_capture": "during",
+          "request_ms": 33.238,
+          "returned_ms": 54.181,
+          "shown_ms": 65.236,
+          "receipt_ms": 80.468
+        },
+        {
+          "direction": "right",
+          "value": 60.0,
+          "target_tag": 370,
+          "move_ms": 8.682,
+          "publish_ms": 8.715,
+          "paint_ms": 15.243,
+          "shots": [
+            {
+              "tag": 371,
+              "center_pt": 205.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                32.12,
+                58.72
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 371,
+              "center_pt": 205.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                60.08,
+                74.72
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 377,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.08,
+                178.09
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 380,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.14,
+                227.54
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 391,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.08,
+                452.62
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 370,
+          "shown_vs_first_capture": "before",
+          "request_ms": 15.698,
+          "returned_ms": 24.351,
+          "shown_ms": 30.26,
+          "receipt_ms": 41.013
+        }
+      ],
+      "released_width_pt": 17.0,
+      "commits": 461,
+      "discarded": 2,
+      "flags": [
+        0
+      ]
+    },
+    "standard/dark/wayland": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "drags": [
+        {
+          "direction": "left",
+          "value": 20.0,
+          "target_tag": 155,
+          "move_ms": 13.255,
+          "publish_ms": 13.288,
+          "paint_ms": 17.2,
+          "shots": [
+            {
+              "tag": 156,
+              "center_pt": 105.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                32.2,
+                58.74
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 156,
+              "center_pt": 105.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                60.12,
+                75.12
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 162,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.09,
+                170.08
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 165,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.08,
+                222.59
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 176,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.27,
+                471.65
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 155,
+          "shown_vs_first_capture": "before",
+          "request_ms": 17.5,
+          "returned_ms": 28.739,
+          "shown_ms": 32.16,
+          "receipt_ms": 45.116
+        },
+        {
+          "direction": "right",
+          "value": 60.0,
+          "target_tag": 186,
+          "move_ms": 9.903,
+          "publish_ms": 9.936,
+          "paint_ms": 16.358,
+          "shots": [
+            {
+              "tag": 187,
+              "center_pt": 205.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                32.12,
+                58.65
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 187,
+              "center_pt": 205.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                62.39,
+                71.52
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 193,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.08,
+                171.91
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 196,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.08,
+                220.08
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 207,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.09,
+                462.63
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 186,
+          "shown_vs_first_capture": "before",
+          "request_ms": 16.624,
+          "returned_ms": 25.711,
+          "shown_ms": 31.388,
+          "receipt_ms": 41.988
+        },
+        {
+          "direction": "left",
+          "value": 20.0,
+          "target_tag": 216,
+          "move_ms": 0.254,
+          "publish_ms": 0.298,
+          "paint_ms": 4.069,
+          "shots": [
+            {
+              "tag": 217,
+              "center_pt": 105.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                32.08,
+                48.76
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 219,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                60.09,
+                90.18
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 224,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.09,
+                179.91
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 227,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.08,
+                225.32
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 237,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.08,
+                455.15
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 216,
+          "shown_vs_first_capture": "before",
+          "request_ms": 4.424,
+          "returned_ms": 15.458,
+          "shown_ms": 19.142,
+          "receipt_ms": 30.821
+        },
+        {
+          "direction": "right",
+          "value": 60.0,
+          "target_tag": 247,
+          "move_ms": 8.668,
+          "publish_ms": 8.702,
+          "paint_ms": 15.073,
+          "shots": [
+            {
+              "tag": 248,
+              "center_pt": 205.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                32.1,
+                91.22
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 250,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                91.37,
+                116.65
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 254,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.04,
+                180.09
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 257,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.08,
+                232.49
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 268,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.08,
+                464.01
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 247,
+          "shown_vs_first_capture": "before",
+          "request_ms": 15.39,
+          "returned_ms": 24.586,
+          "shown_ms": 30.127,
+          "receipt_ms": 40.864
+        },
+        {
+          "direction": "left",
+          "value": 20.0,
+          "target_tag": 278,
+          "move_ms": 12.387,
+          "publish_ms": 12.421,
+          "paint_ms": 16.405,
+          "shots": [
+            {
+              "tag": 279,
+              "center_pt": 105.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                32.17,
+                67.96
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 281,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                68.04,
+                95.23
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 286,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.13,
+                180.91
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 289,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.11,
+                236.57
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 300,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.09,
+                460.23
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 278,
+          "shown_vs_first_capture": "before",
+          "request_ms": 16.743,
+          "returned_ms": 27.747,
+          "shown_ms": 31.297,
+          "receipt_ms": 43.891
+        },
+        {
+          "direction": "right",
+          "value": 60.0,
+          "target_tag": 309,
+          "move_ms": 0.193,
+          "publish_ms": 0.236,
+          "paint_ms": 2.871,
+          "shots": [
+            {
+              "tag": 310,
+              "center_pt": 205.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                32.13,
+                44.34
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 312,
+              "center_pt": 205.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                60.14,
+                75.37
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 318,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                156.82,
+                172.25
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 321,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.72,
+                225.78
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 331,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.13,
+                458.48
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 309,
+          "shown_vs_first_capture": "before",
+          "request_ms": 3.136,
+          "returned_ms": 11.866,
+          "shown_ms": 17.937,
+          "receipt_ms": 28.458
+        },
+        {
+          "direction": "left",
+          "value": 20.0,
+          "target_tag": 341,
+          "move_ms": 0.492,
+          "publish_ms": 0.525,
+          "paint_ms": 4.975,
+          "shots": [
+            {
+              "tag": 342,
+              "center_pt": 105.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                32.13,
+                46.93
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 344,
+              "center_pt": 105.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                60.1,
+                80.51
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 350,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.15,
+                180.16
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 353,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.08,
+                234.0
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 363,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.11,
+                463.41
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 341,
+          "shown_vs_first_capture": "before",
+          "request_ms": 5.421,
+          "returned_ms": 16.786,
+          "shown_ms": 20.583,
+          "receipt_ms": 34.352
+        },
+        {
+          "direction": "right",
+          "value": 60.0,
+          "target_tag": 371,
+          "move_ms": 0.248,
+          "publish_ms": 0.29,
+          "paint_ms": 4.934,
+          "shots": [
+            {
+              "tag": 373,
+              "center_pt": 205.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                32.09,
+                69.96
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 373,
+              "center_pt": 205.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                70.07,
+                81.61
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 379,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.66,
+                177.21
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 382,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.09,
+                234.04
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 392,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.08,
+                458.39
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 371,
+          "shown_vs_first_capture": "before",
+          "request_ms": 5.394,
+          "returned_ms": 14.795,
+          "shown_ms": 19.854,
+          "receipt_ms": 29.4
+        }
+      ],
+      "released_width_pt": 17.0,
+      "commits": 459,
+      "discarded": 2,
+      "flags": [
+        0
+      ]
+    },
+    "early/light/wayland": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "drags": [
+        {
+          "direction": "left",
+          "value": 20.0,
+          "target_tag": 156,
+          "move_ms": 14.528,
+          "publish_ms": 14.562,
+          "paint_ms": 22.14,
+          "shots": [
+            {
+              "tag": 155,
+              "center_pt": 117.5,
+              "width_pt": 27.0,
+              "interval_ms": [
+                0.32,
+                25.85
+              ],
+              "result": "readback overlaps input or paint"
+            },
+            {
+              "tag": 158,
+              "center_pt": 105.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                63.5,
+                79.87
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 164,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.1,
+                181.35
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 167,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.08,
+                234.56
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 178,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.11,
+                459.79
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 156,
+          "shown_vs_first_capture": "after",
+          "request_ms": 22.717,
+          "returned_ms": 37.05,
+          "shown_ms": 37.189,
+          "receipt_ms": 50.051
+        },
+        {
+          "direction": "right",
+          "value": 60.0,
+          "target_tag": 187,
+          "move_ms": 0.232,
+          "publish_ms": 0.277,
+          "paint_ms": 8.814,
+          "shots": [
+            {
+              "tag": 186,
+              "center_pt": 192.5,
+              "width_pt": 27.0,
+              "interval_ms": [
+                0.52,
+                11.51
+              ],
+              "result": "readback overlaps input or paint"
+            },
+            {
+              "tag": 190,
+              "center_pt": 205.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                60.08,
+                85.62
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 196,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.2,
+                179.77
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 199,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.13,
+                232.77
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 209,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                441.57,
+                464.45
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 187,
+          "shown_vs_first_capture": "after",
+          "request_ms": 9.09,
+          "returned_ms": 18.381,
+          "shown_ms": 19.389,
+          "receipt_ms": 30.16
+        },
+        {
+          "direction": "left",
+          "value": 20.0,
+          "target_tag": 219,
+          "move_ms": 0.82,
+          "publish_ms": 0.86,
+          "paint_ms": 10.255,
+          "shots": [
+            {
+              "tag": 218,
+              "center_pt": 117.5,
+              "width_pt": 27.0,
+              "interval_ms": [
+                0.43,
+                15.98
+              ],
+              "result": "readback overlaps input or paint"
+            },
+            {
+              "tag": 222,
+              "center_pt": 105.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                60.12,
+                85.58
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 227,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.11,
+                171.3
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 230,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.09,
+                223.19
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 240,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.08,
+                455.76
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 219,
+          "shown_vs_first_capture": "after",
+          "request_ms": 10.873,
+          "returned_ms": 23.541,
+          "shown_ms": 23.698,
+          "receipt_ms": 35.803
+        },
+        {
+          "direction": "right",
+          "value": 60.0,
+          "target_tag": 250,
+          "move_ms": 0.576,
+          "publish_ms": 0.629,
+          "paint_ms": 11.749,
+          "shots": [
+            {
+              "tag": 249,
+              "center_pt": 192.5,
+              "width_pt": 27.0,
+              "interval_ms": [
+                0.35,
+                16.77
+              ],
+              "result": "readback overlaps input or paint"
+            },
+            {
+              "tag": 253,
+              "center_pt": 205.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                60.13,
+                81.7
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 259,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.09,
+                182.3
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 262,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.08,
+                236.85
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 272,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.19,
+                467.57
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 250,
+          "shown_vs_first_capture": "after",
+          "request_ms": 12.037,
+          "returned_ms": 22.352,
+          "shown_ms": 22.511,
+          "receipt_ms": 33.571
+        },
+        {
+          "direction": "left",
+          "value": 20.0,
+          "target_tag": 282,
+          "move_ms": 2.264,
+          "publish_ms": 2.303,
+          "paint_ms": 11.185,
+          "shots": [
+            {
+              "tag": 281,
+              "center_pt": 117.5,
+              "width_pt": 27.0,
+              "interval_ms": [
+                0.35,
+                19.94
+              ],
+              "result": "readback overlaps input or paint"
+            },
+            {
+              "tag": 285,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                60.12,
+                89.22
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 290,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.88,
+                171.78
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 293,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.09,
+                222.46
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 304,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.11,
+                468.19
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 282,
+          "shown_vs_first_capture": "after",
+          "request_ms": 12.472,
+          "returned_ms": 26.558,
+          "shown_ms": 26.839,
+          "receipt_ms": 38.789
+        },
+        {
+          "direction": "right",
+          "value": 60.0,
+          "target_tag": 314,
+          "move_ms": 5.768,
+          "publish_ms": 5.802,
+          "paint_ms": 15.706,
+          "shots": [
+            {
+              "tag": 313,
+              "center_pt": 192.5,
+              "width_pt": 27.0,
+              "interval_ms": [
+                0.48,
+                21.69
+              ],
+              "result": "readback overlaps input or paint"
+            },
+            {
+              "tag": 317,
+              "center_pt": 205.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                60.11,
+                87.69
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 322,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.08,
+                168.65
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 326,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.08,
+                232.36
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 336,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.09,
+                466.44
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 314,
+          "shown_vs_first_capture": "after",
+          "request_ms": 16.019,
+          "returned_ms": 27.094,
+          "shown_ms": 27.273,
+          "receipt_ms": 37.411
+        },
+        {
+          "direction": "left",
+          "value": 20.0,
+          "target_tag": 346,
+          "move_ms": 9.211,
+          "publish_ms": 9.244,
+          "paint_ms": 16.575,
+          "shots": [
+            {
+              "tag": 345,
+              "center_pt": 117.5,
+              "width_pt": 27.0,
+              "interval_ms": [
+                0.75,
+                20.3
+              ],
+              "result": "readback overlaps input or paint"
+            },
+            {
+              "tag": 348,
+              "center_pt": 105.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                60.08,
+                74.19
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 354,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                156.85,
+                186.4
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 357,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.09,
+                229.44
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 368,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.09,
+                459.4
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 346,
+          "shown_vs_first_capture": "after",
+          "request_ms": 16.94,
+          "returned_ms": 30.201,
+          "shown_ms": 30.34,
+          "receipt_ms": 42.187
+        },
+        {
+          "direction": "right",
+          "value": 60.0,
+          "target_tag": 377,
+          "move_ms": 0.206,
+          "publish_ms": 0.256,
+          "paint_ms": 2.813,
+          "shots": [
+            {
+              "tag": 377,
+              "center_pt": 205.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                0.37,
+                27.46
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 380,
+              "center_pt": 205.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                60.09,
+                74.53
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 386,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.09,
+                172.99
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 389,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.09,
+                223.74
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 399,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.09,
+                474.13
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 377,
+          "shown_vs_first_capture": "during",
+          "request_ms": 3.131,
+          "returned_ms": 12.387,
+          "shown_ms": 22.221,
+          "receipt_ms": 34.484
+        }
+      ],
+      "released_width_pt": 17.0,
+      "commits": 466,
+      "discarded": 2,
+      "flags": [
+        0
+      ]
+    },
+    "early/dark/wayland": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "drags": [
+        {
+          "direction": "left",
+          "value": 20.0,
+          "target_tag": 153,
+          "move_ms": 5.102,
+          "publish_ms": 5.135,
+          "paint_ms": 20.517,
+          "shots": [
+            {
+              "tag": 152,
+              "center_pt": 117.5,
+              "width_pt": 27.0,
+              "interval_ms": [
+                2.43,
+                37.57
+              ],
+              "result": "readback overlaps input or paint"
+            },
+            {
+              "tag": 155,
+              "center_pt": 105.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                60.09,
+                85.25
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 161,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                156.15,
+                184.33
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 163,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.08,
+                227.79
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 174,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.14,
+                462.78
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 153,
+          "shown_vs_first_capture": "after",
+          "request_ms": 20.837,
+          "returned_ms": 39.092,
+          "shown_ms": 39.274,
+          "receipt_ms": 50.997
+        },
+        {
+          "direction": "right",
+          "value": 60.0,
+          "target_tag": 183,
+          "move_ms": 0.201,
+          "publish_ms": 0.25,
+          "paint_ms": 9.614,
+          "shots": [
+            {
+              "tag": 182,
+              "center_pt": 192.5,
+              "width_pt": 27.0,
+              "interval_ms": [
+                0.29,
+                17.17
+              ],
+              "result": "readback overlaps input or paint"
+            },
+            {
+              "tag": 186,
+              "center_pt": 205.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                60.09,
+                79.19
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 192,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.13,
+                182.56
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 193,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.67,
+                225.6
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 203,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.09,
+                453.41
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 183,
+          "shown_vs_first_capture": "after",
+          "request_ms": 9.922,
+          "returned_ms": 22.336,
+          "shown_ms": 22.531,
+          "receipt_ms": 32.247
+        },
+        {
+          "direction": "left",
+          "value": 20.0,
+          "target_tag": 212,
+          "move_ms": 0.265,
+          "publish_ms": 0.564,
+          "paint_ms": 8.402,
+          "shots": [
+            {
+              "tag": 211,
+              "center_pt": 117.5,
+              "width_pt": 27.0,
+              "interval_ms": [
+                0.34,
+                13.4
+              ],
+              "result": "readback overlaps input or paint"
+            },
+            {
+              "tag": 215,
+              "center_pt": 105.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                60.12,
+                83.55
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 220,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.08,
+                170.39
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 223,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.25,
+                219.19
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 234,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.94,
+                466.2
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 212,
+          "shown_vs_first_capture": "after",
+          "request_ms": 9.01,
+          "returned_ms": 22.293,
+          "shown_ms": 22.433,
+          "receipt_ms": 33.726
+        },
+        {
+          "direction": "right",
+          "value": 60.0,
+          "target_tag": 242,
+          "move_ms": 0.238,
+          "publish_ms": 0.282,
+          "paint_ms": 21.303,
+          "shots": [
+            {
+              "tag": 241,
+              "center_pt": 180.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                0.62,
+                30.47
+              ],
+              "result": "readback overlaps input or paint"
+            },
+            {
+              "tag": 244,
+              "center_pt": 205.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                60.08,
+                78.68
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 250,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                157.58,
+                181.81
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 253,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.13,
+                230.91
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 263,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.09,
+                464.25
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 242,
+          "shown_vs_first_capture": "after",
+          "request_ms": 21.722,
+          "returned_ms": 34.905,
+          "shown_ms": 35.067,
+          "receipt_ms": 45.47
+        },
+        {
+          "direction": "left",
+          "value": 20.0,
+          "target_tag": 273,
+          "move_ms": 11.565,
+          "publish_ms": 11.599,
+          "paint_ms": 20.823,
+          "shots": [
+            {
+              "tag": 272,
+              "center_pt": 117.5,
+              "width_pt": 27.0,
+              "interval_ms": [
+                0.43,
+                36.76
+              ],
+              "result": "readback overlaps input or paint"
+            },
+            {
+              "tag": 275,
+              "center_pt": 105.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                60.12,
+                79.66
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 281,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.82,
+                180.59
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 284,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.13,
+                231.4
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 295,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.14,
+                461.96
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 273,
+          "shown_vs_first_capture": "during",
+          "request_ms": 21.163,
+          "returned_ms": 34.541,
+          "shown_ms": 34.836,
+          "receipt_ms": 47.486
+        },
+        {
+          "direction": "right",
+          "value": 60.0,
+          "target_tag": 304,
+          "move_ms": 0.184,
+          "publish_ms": 0.235,
+          "paint_ms": 9.611,
+          "shots": [
+            {
+              "tag": 303,
+              "center_pt": 192.5,
+              "width_pt": 27.0,
+              "interval_ms": [
+                0.29,
+                18.64
+              ],
+              "result": "readback overlaps input or paint"
+            },
+            {
+              "tag": 307,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                60.1,
+                93.01
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 312,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.08,
+                169.22
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 315,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.08,
+                215.17
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 326,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.09,
+                459.59
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 304,
+          "shown_vs_first_capture": "after",
+          "request_ms": 9.896,
+          "returned_ms": 24.339,
+          "shown_ms": 24.522,
+          "receipt_ms": 33.686
+        },
+        {
+          "direction": "left",
+          "value": 20.0,
+          "target_tag": 336,
+          "move_ms": 13.113,
+          "publish_ms": 13.179,
+          "paint_ms": 22.471,
+          "shots": [
+            {
+              "tag": 335,
+              "center_pt": 117.5,
+              "width_pt": 27.0,
+              "interval_ms": [
+                0.27,
+                39.07
+              ],
+              "result": "readback overlaps input or paint"
+            },
+            {
+              "tag": 338,
+              "center_pt": 105.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                60.57,
+                88.77
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 343,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.13,
+                180.26
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 346,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.09,
+                230.42
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 357,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.09,
+                463.36
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 336,
+          "shown_vs_first_capture": "after",
+          "request_ms": 22.71,
+          "returned_ms": 40.272,
+          "shown_ms": 40.247,
+          "receipt_ms": 51.865
+        },
+        {
+          "direction": "right",
+          "value": 60.0,
+          "target_tag": 367,
+          "move_ms": 10.721,
+          "publish_ms": 10.755,
+          "paint_ms": 21.319,
+          "shots": [
+            {
+              "tag": 366,
+              "center_pt": 192.5,
+              "width_pt": 27.0,
+              "interval_ms": [
+                0.36,
+                27.49
+              ],
+              "result": "readback overlaps input or paint"
+            },
+            {
+              "tag": 369,
+              "center_pt": 205.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                60.13,
+                79.69
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 375,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.08,
+                190.94
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 378,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.12,
+                231.91
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 389,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.08,
+                458.84
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 367,
+          "shown_vs_first_capture": "after",
+          "request_ms": 22.551,
+          "returned_ms": 33.925,
+          "shown_ms": 33.899,
+          "receipt_ms": 49.115
+        }
+      ],
+      "released_width_pt": 17.0,
+      "commits": 457,
+      "discarded": 2,
+      "flags": [
+        0
+      ]
+    },
+    "painted/light/wayland": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "drags": [
+        {
+          "direction": "left",
+          "value": 20.0,
+          "target_tag": 155,
+          "move_ms": 12.857,
+          "publish_ms": 12.891,
+          "paint_ms": 16.836,
+          "shots": [
+            {
+              "tag": 155,
+              "center_pt": 105.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                17.93,
+                46.57
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 157,
+              "center_pt": 105.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                60.08,
+                85.39
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 162,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.08,
+                170.25
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 165,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.08,
+                232.04
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 176,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.09,
+                471.22
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 155,
+          "shown_vs_first_capture": "during",
+          "request_ms": 17.101,
+          "returned_ms": 31.277,
+          "shown_ms": 40.536,
+          "receipt_ms": 55.614
+        },
+        {
+          "direction": "right",
+          "value": 60.0,
+          "target_tag": 186,
+          "move_ms": 9.545,
+          "publish_ms": 9.579,
+          "paint_ms": 16.401,
+          "shots": [
+            {
+              "tag": 186,
+              "center_pt": 205.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                17.49,
+                60.51
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 188,
+              "center_pt": 205.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                64.0,
+                79.44
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 194,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                157.38,
+                177.82
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 197,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                208.05,
+                223.21
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 208,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.1,
+                471.3
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 186,
+          "shown_vs_first_capture": "during",
+          "request_ms": 16.662,
+          "returned_ms": 26.624,
+          "shown_ms": 37.709,
+          "receipt_ms": 51.505
+        },
+        {
+          "direction": "left",
+          "value": 20.0,
+          "target_tag": 218,
+          "move_ms": 2.2,
+          "publish_ms": 2.234,
+          "paint_ms": 6.628,
+          "shots": [
+            {
+              "tag": 218,
+              "center_pt": 105.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                7.58,
+                30.98
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 221,
+              "center_pt": 105.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                60.08,
+                82.02
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 226,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.08,
+                170.38
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 229,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.13,
+                231.07
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 240,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.12,
+                460.0
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 218,
+          "shown_vs_first_capture": "during",
+          "request_ms": 7.134,
+          "returned_ms": 19.327,
+          "shown_ms": 27.03,
+          "receipt_ms": 40.639
+        },
+        {
+          "direction": "right",
+          "value": 60.0,
+          "target_tag": 250,
+          "move_ms": 6.075,
+          "publish_ms": 6.115,
+          "paint_ms": 12.376,
+          "shots": [
+            {
+              "tag": 250,
+              "center_pt": 205.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                12.76,
+                41.43
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 252,
+              "center_pt": 205.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                60.08,
+                73.33
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 258,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.14,
+                169.46
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 261,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.08,
+                223.11
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 272,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.11,
+                466.68
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 250,
+          "shown_vs_first_capture": "during",
+          "request_ms": 13.004,
+          "returned_ms": 22.298,
+          "shown_ms": 32.801,
+          "receipt_ms": 46.295
+        },
+        {
+          "direction": "left",
+          "value": 20.0,
+          "target_tag": 282,
+          "move_ms": 11.707,
+          "publish_ms": 11.745,
+          "paint_ms": 16.381,
+          "shots": [
+            {
+              "tag": 282,
+              "center_pt": 105.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                17.02,
+                44.57
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 284,
+              "center_pt": 105.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                60.08,
+                80.2
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 290,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.14,
+                185.64
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 292,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.09,
+                220.41
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 303,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.11,
+                478.64
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 282,
+          "shown_vs_first_capture": "during",
+          "request_ms": 16.967,
+          "returned_ms": 28.09,
+          "shown_ms": 36.433,
+          "receipt_ms": 51.319
+        },
+        {
+          "direction": "right",
+          "value": 60.0,
+          "target_tag": 313,
+          "move_ms": 1.577,
+          "publish_ms": 1.611,
+          "paint_ms": 7.953,
+          "shots": [
+            {
+              "tag": 313,
+              "center_pt": 205.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                9.83,
+                37.03
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 316,
+              "center_pt": 205.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                60.91,
+                87.5
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 321,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.04,
+                171.41
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 324,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.08,
+                222.91
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 335,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.59,
+                480.23
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 313,
+          "shown_vs_first_capture": "during",
+          "request_ms": 8.222,
+          "returned_ms": 18.113,
+          "shown_ms": 28.409,
+          "receipt_ms": 40.889
+        },
+        {
+          "direction": "left",
+          "value": 20.0,
+          "target_tag": 344,
+          "move_ms": 1.491,
+          "publish_ms": 1.525,
+          "paint_ms": 5.092,
+          "shots": [
+            {
+              "tag": 343,
+              "center_pt": 117.5,
+              "width_pt": 27.0,
+              "interval_ms": [
+                5.8,
+                31.56
+              ],
+              "result": "older image after target paint"
+            },
+            {
+              "tag": 346,
+              "center_pt": 105.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                60.1,
+                80.3
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 352,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.14,
+                180.4
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 355,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.12,
+                232.85
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 365,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                444.5,
+                463.94
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 344,
+          "shown_vs_first_capture": "after",
+          "request_ms": 5.38,
+          "returned_ms": 20.673,
+          "shown_ms": 35.812,
+          "receipt_ms": 48.723
+        },
+        {
+          "direction": "right",
+          "value": 60.0,
+          "target_tag": 375,
+          "move_ms": 1.951,
+          "publish_ms": 1.987,
+          "paint_ms": 8.389,
+          "shots": [
+            {
+              "tag": 375,
+              "center_pt": 205.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                9.03,
+                40.94
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 378,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                60.08,
+                86.64
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 383,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.08,
+                168.51
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 386,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.08,
+                218.61
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 397,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.13,
+                478.08
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 375,
+          "shown_vs_first_capture": "during",
+          "request_ms": 8.732,
+          "returned_ms": 18.141,
+          "shown_ms": 29.35,
+          "receipt_ms": 44.049
+        }
+      ],
+      "released_width_pt": 17.0,
+      "commits": 463,
+      "discarded": 2,
+      "flags": [
+        0
+      ]
+    },
+    "painted/dark/wayland": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "drags": [
+        {
+          "direction": "left",
+          "value": 20.0,
+          "target_tag": 155,
+          "move_ms": 13.02,
+          "publish_ms": 13.06,
+          "paint_ms": 16.97,
+          "shots": [
+            {
+              "tag": 155,
+              "center_pt": 105.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                17.66,
+                80.94
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 157,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                81.04,
+                107.54
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 161,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.12,
+                177.04
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 164,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.11,
+                227.74
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 175,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.1,
+                455.49
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 155,
+          "shown_vs_first_capture": "during",
+          "request_ms": 17.259,
+          "returned_ms": 29.331,
+          "shown_ms": 64.541,
+          "receipt_ms": 81.434
+        },
+        {
+          "direction": "right",
+          "value": 60.0,
+          "target_tag": 184,
+          "move_ms": 0.243,
+          "publish_ms": 0.289,
+          "paint_ms": 3.477,
+          "shots": [
+            {
+              "tag": 184,
+              "center_pt": 205.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                3.73,
+                29.17
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 187,
+              "center_pt": 205.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                61.71,
+                78.82
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 193,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.11,
+                173.26
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 196,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                206.41,
+                221.25
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 207,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.09,
+                485.76
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 184,
+          "shown_vs_first_capture": "during",
+          "request_ms": 4.45,
+          "returned_ms": 13.614,
+          "shown_ms": 24.781,
+          "receipt_ms": 36.79
+        },
+        {
+          "direction": "left",
+          "value": 20.0,
+          "target_tag": 217,
+          "move_ms": 1.674,
+          "publish_ms": 1.708,
+          "paint_ms": 6.004,
+          "shots": [
+            {
+              "tag": 217,
+              "center_pt": 105.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                6.48,
+                34.34
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 220,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                60.11,
+                82.56
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 225,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.1,
+                183.08
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 228,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.09,
+                228.03
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 238,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.14,
+                462.3
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 217,
+          "shown_vs_first_capture": "during",
+          "request_ms": 6.501,
+          "returned_ms": 18.332,
+          "shown_ms": 26.217,
+          "receipt_ms": 42.431
+        },
+        {
+          "direction": "right",
+          "value": 60.0,
+          "target_tag": 246,
+          "move_ms": 7.964,
+          "publish_ms": 7.997,
+          "paint_ms": 13.058,
+          "shots": [
+            {
+              "tag": 246,
+              "center_pt": 205.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                13.81,
+                43.57
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 248,
+              "center_pt": 205.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                60.08,
+                76.71
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 254,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.77,
+                174.75
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 257,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.09,
+                232.34
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 268,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.09,
+                454.17
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 246,
+          "shown_vs_first_capture": "during",
+          "request_ms": 13.294,
+          "returned_ms": 26.152,
+          "shown_ms": 34.907,
+          "receipt_ms": 48.64
+        },
+        {
+          "direction": "left",
+          "value": 20.0,
+          "target_tag": 277,
+          "move_ms": 0.282,
+          "publish_ms": 0.336,
+          "paint_ms": 1.752,
+          "shots": [
+            {
+              "tag": 277,
+              "center_pt": 105.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                2.37,
+                40.37
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 280,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                60.1,
+                94.42
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 285,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.08,
+                178.65
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 288,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.08,
+                231.19
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 298,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.09,
+                461.14
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 277,
+          "shown_vs_first_capture": "during",
+          "request_ms": 2.337,
+          "returned_ms": 13.497,
+          "shown_ms": 22.382,
+          "receipt_ms": 41.726
+        },
+        {
+          "direction": "right",
+          "value": 60.0,
+          "target_tag": 308,
+          "move_ms": 0.464,
+          "publish_ms": 0.505,
+          "paint_ms": 7.145,
+          "shots": [
+            {
+              "tag": 308,
+              "center_pt": 205.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                7.62,
+                36.5
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 311,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                60.74,
+                92.14
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 316,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.08,
+                168.24
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 319,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.08,
+                218.97
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 330,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.12,
+                468.79
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 308,
+          "shown_vs_first_capture": "during",
+          "request_ms": 7.705,
+          "returned_ms": 17.54,
+          "shown_ms": 27.403,
+          "receipt_ms": 40.98
+        },
+        {
+          "direction": "left",
+          "value": 20.0,
+          "target_tag": 340,
+          "move_ms": 3.186,
+          "publish_ms": 3.226,
+          "paint_ms": 6.397,
+          "shots": [
+            {
+              "tag": 340,
+              "center_pt": 105.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                7.06,
+                39.57
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 343,
+              "center_pt": 105.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                60.11,
+                90.24
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 348,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.09,
+                172.24
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 351,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.08,
+                221.46
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 362,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.09,
+                473.7
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 340,
+          "shown_vs_first_capture": "during",
+          "request_ms": 6.868,
+          "returned_ms": 18.597,
+          "shown_ms": 26.651,
+          "receipt_ms": 41.917
+        },
+        {
+          "direction": "right",
+          "value": 60.0,
+          "target_tag": 372,
+          "move_ms": 8.891,
+          "publish_ms": 8.925,
+          "paint_ms": 14.634,
+          "shots": [
+            {
+              "tag": 372,
+              "center_pt": 205.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                16.51,
+                38.55
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 374,
+              "center_pt": 205.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                60.08,
+                74.3
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 380,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.04,
+                169.24
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 383,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.13,
+                217.96
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 394,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.22,
+                474.25
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 372,
+          "shown_vs_first_capture": "during",
+          "request_ms": 14.901,
+          "returned_ms": 24.781,
+          "shown_ms": 34.635,
+          "receipt_ms": 46.505
+        }
+      ],
+      "released_width_pt": 17.0,
+      "commits": 462,
+      "discarded": 2,
+      "flags": [
+        0
+      ]
+    },
+    "presented/light/wayland": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "drags": [
+        {
+          "direction": "left",
+          "value": 20.0,
+          "target_tag": 156,
+          "move_ms": 12.255,
+          "publish_ms": 12.288,
+          "paint_ms": 15.961,
+          "shots": [
+            {
+              "tag": 157,
+              "center_pt": 105.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                44.41,
+                98.94
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 159,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                100.13,
+                130.91
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 162,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.08,
+                175.62
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 165,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.17,
+                226.85
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 176,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.09,
+                451.99
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 156,
+          "shown_vs_first_capture": "before",
+          "request_ms": 16.224,
+          "returned_ms": 27.155,
+          "shown_ms": 30.974,
+          "receipt_ms": 43.815
+        },
+        {
+          "direction": "right",
+          "value": 60.0,
+          "target_tag": 185,
+          "move_ms": 0.194,
+          "publish_ms": 0.271,
+          "paint_ms": 5.286,
+          "shots": [
+            {
+              "tag": 186,
+              "center_pt": 205.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                30.39,
+                46.92
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 188,
+              "center_pt": 205.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                60.08,
+                86.16
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 194,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.38,
+                178.41
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 197,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.85,
+                227.98
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 207,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.08,
+                454.89
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 185,
+          "shown_vs_first_capture": "before",
+          "request_ms": 5.554,
+          "returned_ms": 14.34,
+          "shown_ms": 20.108,
+          "receipt_ms": 29.915
+        },
+        {
+          "direction": "left",
+          "value": 20.0,
+          "target_tag": 216,
+          "move_ms": 0.185,
+          "publish_ms": 0.26,
+          "paint_ms": 2.08,
+          "shots": [
+            {
+              "tag": 217,
+              "center_pt": 105.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                29.34,
+                50.0
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 219,
+              "center_pt": 105.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                60.08,
+                92.6
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 224,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.08,
+                180.04
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 227,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.09,
+                224.62
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 238,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.08,
+                464.96
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 216,
+          "shown_vs_first_capture": "before",
+          "request_ms": 2.549,
+          "returned_ms": 13.768,
+          "shown_ms": 16.386,
+          "receipt_ms": 28.841
+        },
+        {
+          "direction": "right",
+          "value": 60.0,
+          "target_tag": 247,
+          "move_ms": 0.193,
+          "publish_ms": 0.247,
+          "paint_ms": 3.58,
+          "shots": [
+            {
+              "tag": 248,
+              "center_pt": 205.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                29.39,
+                45.49
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 250,
+              "center_pt": 205.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                60.11,
+                91.18
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 256,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.13,
+                176.34
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 259,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.24,
+                229.54
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 269,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.08,
+                454.35
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 247,
+          "shown_vs_first_capture": "before",
+          "request_ms": 3.845,
+          "returned_ms": 13.162,
+          "shown_ms": 18.562,
+          "receipt_ms": 29.199
+        },
+        {
+          "direction": "left",
+          "value": 20.0,
+          "target_tag": 279,
+          "move_ms": 0.223,
+          "publish_ms": 0.266,
+          "paint_ms": 2.409,
+          "shots": [
+            {
+              "tag": 280,
+              "center_pt": 105.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                29.77,
+                43.19
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 282,
+              "center_pt": 105.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                60.09,
+                75.08
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 288,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.09,
+                170.57
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 291,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.08,
+                218.92
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 302,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.11,
+                463.82
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 279,
+          "shown_vs_first_capture": "before",
+          "request_ms": 2.925,
+          "returned_ms": 14.147,
+          "shown_ms": 17.406,
+          "receipt_ms": 29.039
+        },
+        {
+          "direction": "right",
+          "value": 60.0,
+          "target_tag": 311,
+          "move_ms": 0.223,
+          "publish_ms": 0.267,
+          "paint_ms": 3.307,
+          "shots": [
+            {
+              "tag": 312,
+              "center_pt": 205.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                28.32,
+                46.67
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 314,
+              "center_pt": 205.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                60.09,
+                88.01
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 320,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.08,
+                177.69
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 323,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                208.01,
+                230.02
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 333,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.15,
+                465.92
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 311,
+          "shown_vs_first_capture": "before",
+          "request_ms": 3.843,
+          "returned_ms": 13.442,
+          "shown_ms": 18.351,
+          "receipt_ms": 28.19
+        },
+        {
+          "direction": "left",
+          "value": 20.0,
+          "target_tag": 342,
+          "move_ms": 0.289,
+          "publish_ms": 0.331,
+          "paint_ms": 3.562,
+          "shots": [
+            {
+              "tag": 343,
+              "center_pt": 105.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                31.11,
+                53.12
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 343,
+              "center_pt": 105.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                60.34,
+                78.07
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 349,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.13,
+                181.01
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 352,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.09,
+                221.73
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 363,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.08,
+                455.05
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 342,
+          "shown_vs_first_capture": "before",
+          "request_ms": 4.205,
+          "returned_ms": 15.208,
+          "shown_ms": 18.519,
+          "receipt_ms": 30.389
+        },
+        {
+          "direction": "right",
+          "value": 60.0,
+          "target_tag": 373,
+          "move_ms": 8.762,
+          "publish_ms": 8.803,
+          "paint_ms": 15.106,
+          "shots": [
+            {
+              "tag": 374,
+              "center_pt": 205.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                41.58,
+                59.83
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 374,
+              "center_pt": 205.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                60.07,
+                75.25
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 380,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.08,
+                181.29
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 383,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.92,
+                225.0
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 394,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.09,
+                462.35
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 373,
+          "shown_vs_first_capture": "before",
+          "request_ms": 15.377,
+          "returned_ms": 24.975,
+          "shown_ms": 30.846,
+          "receipt_ms": 40.903
+        }
+      ],
+      "released_width_pt": 17.0,
+      "commits": 459,
+      "discarded": 2,
+      "flags": [
+        0
+      ]
+    },
+    "presented/dark/wayland": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "drags": [
+        {
+          "direction": "left",
+          "value": 20.0,
+          "target_tag": 157,
+          "move_ms": 3.311,
+          "publish_ms": 3.372,
+          "paint_ms": 6.92,
+          "shots": [
+            {
+              "tag": 159,
+              "center_pt": 105.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                47.04,
+                87.44
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 161,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                87.53,
+                115.09
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 164,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.08,
+                175.88
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 167,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.08,
+                221.97
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 178,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.1,
+                465.28
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 157,
+          "shown_vs_first_capture": "before",
+          "request_ms": 7.479,
+          "returned_ms": 25.636,
+          "shown_ms": 26.213,
+          "receipt_ms": 46.376
+        },
+        {
+          "direction": "right",
+          "value": 60.0,
+          "target_tag": 187,
+          "move_ms": 0.718,
+          "publish_ms": 0.762,
+          "paint_ms": 3.397,
+          "shots": [
+            {
+              "tag": 188,
+              "center_pt": 205.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                28.88,
+                63.49
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 190,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                63.57,
+                86.43
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 195,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.09,
+                169.74
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 198,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.09,
+                234.34
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 208,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.09,
+                460.13
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 187,
+          "shown_vs_first_capture": "before",
+          "request_ms": 3.67,
+          "returned_ms": 12.984,
+          "shown_ms": 18.18,
+          "receipt_ms": 27.969
+        },
+        {
+          "direction": "left",
+          "value": 20.0,
+          "target_tag": 218,
+          "move_ms": 11.86,
+          "publish_ms": 11.893,
+          "paint_ms": 16.161,
+          "shots": [
+            {
+              "tag": 219,
+              "center_pt": 105.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                44.44,
+                72.22
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 221,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                72.38,
+                92.65
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 226,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.09,
+                179.89
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 229,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                206.34,
+                228.44
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 240,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                442.33,
+                455.89
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 218,
+          "shown_vs_first_capture": "before",
+          "request_ms": 16.654,
+          "returned_ms": 28.403,
+          "shown_ms": 31.209,
+          "receipt_ms": 43.424
+        },
+        {
+          "direction": "right",
+          "value": 60.0,
+          "target_tag": 249,
+          "move_ms": 0.214,
+          "publish_ms": 0.258,
+          "paint_ms": 3.808,
+          "shots": [
+            {
+              "tag": 250,
+              "center_pt": 205.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                28.94,
+                48.13
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 252,
+              "center_pt": 205.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                62.67,
+                78.27
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 258,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.1,
+                172.6
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 261,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.08,
+                224.32
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 271,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.1,
+                454.75
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 249,
+          "shown_vs_first_capture": "before",
+          "request_ms": 4.37,
+          "returned_ms": 13.43,
+          "shown_ms": 18.633,
+          "receipt_ms": 28.625
+        },
+        {
+          "direction": "left",
+          "value": 20.0,
+          "target_tag": 280,
+          "move_ms": 0.345,
+          "publish_ms": 0.389,
+          "paint_ms": 3.394,
+          "shots": [
+            {
+              "tag": 281,
+              "center_pt": 105.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                31.58,
+                48.76
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 283,
+              "center_pt": 105.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                60.14,
+                82.88
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 288,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.08,
+                169.8
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 291,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.09,
+                225.38
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 301,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.09,
+                453.66
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 280,
+          "shown_vs_first_capture": "before",
+          "request_ms": 3.99,
+          "returned_ms": 15.722,
+          "shown_ms": 18.409,
+          "receipt_ms": 30.596
+        },
+        {
+          "direction": "right",
+          "value": 60.0,
+          "target_tag": 310,
+          "move_ms": 0.227,
+          "publish_ms": 0.273,
+          "paint_ms": 2.448,
+          "shots": [
+            {
+              "tag": 311,
+              "center_pt": 205.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                28.23,
+                42.52
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 313,
+              "center_pt": 205.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                60.08,
+                81.91
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 319,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.09,
+                174.42
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 322,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.09,
+                220.16
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 333,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.09,
+                466.87
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 310,
+          "shown_vs_first_capture": "before",
+          "request_ms": 2.74,
+          "returned_ms": 12.223,
+          "shown_ms": 16.84,
+          "receipt_ms": 27.96
+        },
+        {
+          "direction": "left",
+          "value": 20.0,
+          "target_tag": 342,
+          "move_ms": 0.218,
+          "publish_ms": 0.259,
+          "paint_ms": 2.31,
+          "shots": [
+            {
+              "tag": 343,
+              "center_pt": 105.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                29.98,
+                46.05
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 345,
+              "center_pt": 105.0,
+              "width_pt": 26.0,
+              "interval_ms": [
+                61.71,
+                82.64
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 350,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.09,
+                166.82
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 353,
+              "center_pt": 105.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.08,
+                221.75
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 364,
+              "center_pt": 105.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.11,
+                471.98
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 342,
+          "shown_vs_first_capture": "before",
+          "request_ms": 2.601,
+          "returned_ms": 13.425,
+          "shown_ms": 16.73,
+          "receipt_ms": 29.074
+        },
+        {
+          "direction": "right",
+          "value": 60.0,
+          "target_tag": 374,
+          "move_ms": 9.089,
+          "publish_ms": 9.122,
+          "paint_ms": 15.319,
+          "shots": [
+            {
+              "tag": 375,
+              "center_pt": 205.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                41.8,
+                56.36
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 375,
+              "center_pt": 205.0,
+              "width_pt": 27.0,
+              "interval_ms": [
+                60.08,
+                72.85
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 381,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                155.08,
+                171.42
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 384,
+              "center_pt": 205.0,
+              "width_pt": 23.0,
+              "interval_ms": [
+                205.08,
+                219.82
+              ],
+              "result": "at target"
+            },
+            {
+              "tag": 395,
+              "center_pt": 205.0,
+              "width_pt": 25.0,
+              "interval_ms": [
+                440.11,
+                470.92
+              ],
+              "result": "at target"
+            }
+          ],
+          "stretch": true,
+          "recoil": true,
+          "shown_tag": 374,
+          "shown_vs_first_capture": "before",
+          "request_ms": 15.586,
+          "returned_ms": 25.103,
+          "shown_ms": 30.364,
+          "receipt_ms": 40.745
+        }
+      ],
+      "released_width_pt": 17.0,
+      "commits": 463,
+      "discarded": 2,
+      "flags": [
+        0
+      ]
+    }
+  }
+}

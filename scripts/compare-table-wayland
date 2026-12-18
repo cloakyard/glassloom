@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Each appearance and scale gets a private D-Bus session and headless Sway seat.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+# --groups-only skips the legacy column and single-row recording.
+verify=()
+# Set GLASS_TABLE_ORCA to the Orca executable to check position
+# announcements with --positions or headings and width fields with --columns.
+if [[ ${1:-} == --columns ]]; then
+    export GLASS_TABLE_COLUMNS=1
+    shift
+elif [[ ${1:-} == --positions ]]; then
+    export GLASS_TABLE_POSITION=1
+    shift
+elif [[ ${1:-} == --groups-only ]]; then
+    export GLASS_TABLE_GROUPS=1
+    verify+=(--groups-only)
+    shift
+fi
+if [[ $# == 0 ]]; then
+    ./scripts/prepare-linux
+    cargo build --locked --manifest-path ports/linux/Cargo.toml --example table --example fixture_pointer
+fi
+examples=${1:-${CARGO_TARGET_DIR:-ports/linux/target}/debug/examples}
+export GLASS_TABLE=1 GLASS_FIXTURE_POINTER
+GLASS_FIXTURE_POINTER=$(realpath "$examples/fixture_pointer")
+unset DISPLAY WAYLAND_DISPLAY SWAYSOCK
+mkdir -p target
+run=$(mktemp -d "$PWD/target/table-wayland.XXXXXX")
+echo "Wayland table: $run"
+homes=$(mktemp -d)
+trap 'rm -rf "$homes"' EXIT
+for theme in light dark; do
+    for scale in 1 2; do
+        out="$run/$theme/$scale"
+        mkdir -p "$out" "$homes/$theme-$scale"
+        HOME="$homes/$theme-$scale" GLASS_SCALE="$scale" GLASS_APPEARANCE="$theme" \
+            dbus-run-session -- ports/linux/capture wayland "$out" "$examples/table" \
+            >"$out/session.log" 2>&1 || { tail -20 "$out/session.log"; exit 1; }
+    done
+done
+if [[ ${GLASS_TABLE_POSITION:-0} == 1 || ${GLASS_TABLE_COLUMNS:-0} == 1 ]]; then exit 0; fi
+"${PYTHON:-python3}" scripts/verify-table.py "${verify[@]}" --wayland "$run"

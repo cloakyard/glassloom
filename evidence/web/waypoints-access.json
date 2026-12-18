@@ -1,0 +1,297 @@
+{
+  "reader": "Orca version 48.1, AT-SPI2 version: 2.56.2",
+  "environment": "Isolated Xvfb and AT-SPI per browser, opaque surfaces, generated speech text",
+  "browsers": {
+    "chromium": {
+      "version": "159.0.8154.6",
+      "steps": {
+        "sticky": {
+          "target": "Focus mode is sticky",
+          "utterances": [
+            "Focus mode is sticky."
+          ]
+        },
+        "sidebar": {
+          "target": "Resize journals",
+          "utterances": [
+            "vertical splitter Resize journals."
+          ]
+        },
+        "wider": {
+          "target": "Journals width 189 pixels",
+          "utterances": [
+            "Journals width 189 pixels"
+          ],
+          "sizes": [
+            "Journals width 189 pixels"
+          ]
+        },
+        "minimum": {
+          "target": "Journals width 159 pixels",
+          "utterances": [
+            "Journals width 159 pixels"
+          ],
+          "sizes": [
+            "Journals width 159 pixels"
+          ]
+        },
+        "pages": {
+          "target": "Resize pages",
+          "utterances": [
+            "vertical splitter Resize pages."
+          ]
+        },
+        "pageWidth": {
+          "target": "Pages width 247 pixels",
+          "utterances": [
+            "Pages width 247 pixels"
+          ],
+          "sizes": [
+            "Pages width 247 pixels"
+          ]
+        },
+        "highlands": {
+          "target": "Blue hour",
+          "utterances": [
+            "05:40 Blue hour A thin line of pink light on the far ridge. The valley was still in shadow. button."
+          ],
+          "landmarks": [
+            "Pages landmark"
+          ]
+        },
+        "choose": {
+          "target": "Juniper pass",
+          "utterances": [
+            "12:05 Juniper pass The trail turns east under an old juniper. Fill the flask at the spring. button."
+          ]
+        },
+        "note": {
+          "target": "Juniper pass",
+          "utterances": [
+            "Juniper pass heading 2 clickable."
+          ],
+          "landmarks": [
+            "Note landmark"
+          ]
+        }
+      },
+      "ranges": {
+        "wider": {
+          "name": "Resize journals",
+          "current": 189,
+          "min": 159,
+          "max": 587
+        },
+        "minimum": {
+          "name": "Resize journals",
+          "current": 159,
+          "min": 159,
+          "max": 587
+        },
+        "pageWidth": {
+          "name": "Resize pages",
+          "current": 247,
+          "min": 211,
+          "max": 639
+        }
+      }
+    },
+    "firefox": {
+      "version": "162.0",
+      "steps": {
+        "sticky": {
+          "target": "Focus mode is sticky",
+          "utterances": [
+            "Focus mode is sticky."
+          ]
+        },
+        "sidebar": {
+          "target": "Resize journals",
+          "utterances": [
+            "vertical splitter Resize journals."
+          ]
+        },
+        "wider": {
+          "target": "Journals width 189 pixels",
+          "utterances": [
+            "Journals width 189 pixels"
+          ],
+          "sizes": [
+            "Journals width 189 pixels"
+          ]
+        },
+        "minimum": {
+          "target": "Journals width 159 pixels",
+          "utterances": [
+            "Journals width 159 pixels"
+          ],
+          "sizes": [
+            "Journals width 159 pixels"
+          ]
+        },
+        "pages": {
+          "target": "Resize pages",
+          "utterances": [
+            "vertical splitter Resize pages."
+          ]
+        },
+        "pageWidth": {
+          "target": "Pages width 247 pixels",
+          "utterances": [
+            "Pages width 247 pixels"
+          ],
+          "sizes": [
+            "Pages width 247 pixels"
+          ]
+        },
+        "highlands": {
+          "target": "Blue hour",
+          "utterances": [
+            "05:40 Blue hourA thin line of pink light on the far ridge. The valley was still in shadow. button."
+          ],
+          "landmarks": [
+            "Pages landmark"
+          ]
+        },
+        "choose": {
+          "target": "Juniper pass",
+          "utterances": [
+            "12:05 Juniper passThe trail turns east under an old juniper. Fill the flask at the spring. button."
+          ]
+        },
+        "note": {
+          "target": "Juniper pass",
+          "utterances": [
+            "Juniper pass heading 2 clickable."
+          ],
+          "landmarks": [
+            "Note landmark"
+          ]
+        }
+      },
+      "ranges": {
+        "wider": {
+          "name": "Resize journals",
+          "current": 189,
+          "min": 159,
+          "max": 587
+        },
+        "minimum": {
+          "name": "Resize journals",
+          "current": 159,
+          "min": 159,
+          "max": 587
+        },
+        "pageWidth": {
+          "name": "Resize pages",
+          "current": 247,
+          "min": 211,
+          "max": 639
+        }
+      }
+    },
+    "webkit": {
+      "version": "27.2",
+      "steps": {
+        "sticky": {
+          "target": "Focus mode is sticky",
+          "utterances": [
+            "Focus mode is sticky."
+          ]
+        },
+        "sidebar": {
+          "target": "Resize journals",
+          "utterances": [
+            "vertical splitter Resize journals."
+          ]
+        },
+        "wider": {
+          "target": "vertical splitter",
+          "utterances": [
+            "vertical splitter"
+          ],
+          "sizes": []
+        },
+        "minimum": {
+          "target": "vertical splitter",
+          "utterances": [
+            "vertical splitter"
+          ],
+          "sizes": []
+        },
+        "pages": {
+          "target": "Resize pages",
+          "utterances": [
+            "vertical splitter Resize pages."
+          ]
+        },
+        "pageWidth": {
+          "target": "vertical splitter",
+          "utterances": [
+            "vertical splitter"
+          ],
+          "sizes": []
+        },
+        "highlands": {
+          "target": "Blue hour",
+          "utterances": [
+            "05:40 Blue hour A thin line of pink light on the far ridge. The valley was still in shadow. button."
+          ],
+          "landmarks": [
+            "Pages landmark"
+          ]
+        },
+        "choose": {
+          "target": "Juniper pass",
+          "utterances": [
+            "12:05 Juniper pass The trail turns east under an old juniper. Fill the flask at the spring. button."
+          ]
+        },
+        "note": {
+          "target": "Juniper pass",
+          "utterances": [
+            "Juniper pass heading 2"
+          ],
+          "landmarks": [
+            "Note landmark"
+          ]
+        }
+      },
+      "ranges": {
+        "wider": {
+          "name": "Resize journals",
+          "current": 189,
+          "min": 159,
+          "max": 507
+        },
+        "minimum": {
+          "name": "Resize journals",
+          "current": 159,
+          "min": 159,
+          "max": 507
+        },
+        "pageWidth": {
+          "name": "Resize pages",
+          "current": 247,
+          "min": 211,
+          "max": 559
+        }
+      },
+      "nativeFocus": {
+        "highlands": {
+          "name": "05:40 Blue hour A thin line of pink light on the far ridge. The valley was still in shadow.",
+          "role": "button"
+        },
+        "choose": {
+          "name": "12:05 Juniper pass The trail turns east under an old juniper. Fill the flask at the spring.",
+          "role": "button"
+        },
+        "note": {
+          "name": "Juniper pass",
+          "role": "heading"
+        }
+      },
+      "limitation": "AT-SPI exposes the focused controls and separator values. Orca can omit the sizes and names after switching journals."
+    }
+  }
+}

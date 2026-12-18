@@ -4,13 +4,54 @@ import argparse
 import json
 from pathlib import Path
 import runpy
+from statistics import median
 
 from PIL import Image
 
 slider = runpy.run_path(str(Path(__file__).with_name("verify-slider-linux.py")))
 
+SHOT_TIMES = (32, 60, 155, 205, 440)
+MAX_START_DELAY_MS = 60
 
-def grade(path, backend, mode, *, first_sample_ms=32):
+
+def capture_times(runs):
+    """Summarize all capture intervals, even when a late shot fails the motion check."""
+    result = {}
+    for backend in ("x11", "wayland"):
+        durations, late = [], []
+        for order in ("forward", "reverse"):
+            for mode in ("intermediate", "direct"):
+                key = f"{order}/{backend}/{mode}"
+                assert len(runs[key]) == 8
+                for leg, shots in enumerate(runs[key]):
+                    previous = 0
+                    for (start, end), target in zip(shots, SHOT_TIMES, strict=True):
+                        assert previous <= start < end and start >= target - 1
+                        durations.append(end - start)
+                        if start > target + MAX_START_DELAY_MS:
+                            late.append(dict(run=key, leg=leg, target_ms=target, start_ms=start))
+                        previous = end
+        result[backend] = dict(shots=len(durations), median_ms=round(median(durations), 2),
+                               max_ms=round(max(durations), 2), late=late)
+    return result
+
+
+def record_times(root):
+    traces = {p.parent.relative_to(root).as_posix(): json.loads(p.read_text())
+              for p in sorted(root.glob("*/*/*/motion.json"))}
+    assert len(traces) == 8
+    runs = {key: [leg["shots"] for leg in trace["samples"]] for key, trace in traces.items()}
+    methods = {trace.get("capture", "png") for trace in traces.values()}
+    assert len(methods) == 1, "mixed screenshot formats"
+    capture = methods.pop()
+    report = dict(capture=capture, summary=capture_times(runs), intervals_ms=runs)
+    (root/"capture.json").write_text(json.dumps(report, indent=2) + "\n")
+    for backend, row in report["summary"].items():
+        print(f"{backend} {capture} · {row['median_ms']} ms median capture · "
+              f"{len(row['late'])}/{row['shots']} started late")
+
+
+def grade(path, backend, mode, *, first_sample_ms=SHOT_TIMES[0]):
     slider["pointer_steps"](path, backend, 2)
     adapter, = [line.split("=", 1)[1].strip() for line in (path/"vulkan.txt").read_text().splitlines()
                 if "deviceName" in line]
@@ -32,8 +73,8 @@ def grade(path, backend, mode, *, first_sample_ms=32):
         assert all(15 <= b-a < 60 for a, b in zip(moves, moves[1:])), moves
         previous = 0
         errors, widths = [], []
-        for i, ((start, end), target) in enumerate(zip(event["shots"], [first_sample_ms, 60, 155, 205, 440], strict=True)):
-            assert previous <= start < end and target-1 <= start <= target+60, (path, start, end)
+        for i, ((start, end), target) in enumerate(zip(event["shots"], (first_sample_ms, *SHOT_TIMES[1:]), strict=True)):
+            assert previous <= start < end and target-1 <= start <= target + MAX_START_DELAY_MS, (path, start, end)
             previous = end
             center, width, white = slider["silhouette"](path, f"{leg}-{i}", 2)
             assert white < 10, (path, leg, i, white)
@@ -78,6 +119,8 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("--check-recorded", action="store_true")
     args = parser.parse_args()
+    if not args.check_recorded:
+        record_times(args.root)
     result = verify(args.root)
     path = args.root/"summary.json"
     if args.check_recorded:

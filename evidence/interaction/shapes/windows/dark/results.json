@@ -4,8 +4,8 @@
   "score": {
     "hits": 21,
     "restored": true,
-    "min_fill_overlap": 0.9867,
-    "min_border_overlap": 0.880342,
+    "min_fill_overlap": 0.987369,
+    "min_border_overlap": 0.888129,
     "min_glass_overlap": 0.984071
   },
   "states": {
@@ -35,9 +35,9 @@
         "native_area_pt2": 3223.0
       },
       "ellipse": {
-        "overlap": 0.988229,
+        "overlap": 0.988852,
         "grid_max": 0.989689,
-        "area_pt2": 6396.0,
+        "area_pt2": 6404.0,
         "native_area_pt2": 6441.0
       },
       "capsule": {
@@ -105,9 +105,9 @@
         "native_area_pt2": 3223.0
       },
       "ellipse": {
-        "overlap": 0.9867,
+        "overlap": 0.987843,
         "grid_max": 0.988583,
-        "area_pt2": 4390.0,
+        "area_pt2": 4407.0,
         "native_area_pt2": 4423.0
       },
       "capsule": {
@@ -175,9 +175,9 @@
         "native_area_pt2": 755.0
       },
       "ellipse": {
-        "overlap": 0.880342,
+        "overlap": 0.888129,
         "grid_max": 0.898928,
-        "area_pt2": 1110.0,
+        "area_pt2": 1146.0,
         "native_area_pt2": 1200.0
       },
       "capsule": {
@@ -237,9 +237,9 @@
         "native_area_pt2": 3223.0
       },
       "ellipse": {
-        "overlap": 0.988229,
+        "overlap": 0.988852,
         "grid_max": 0.989689,
-        "area_pt2": 6396.0,
+        "area_pt2": 6404.0,
         "native_area_pt2": 6441.0
       },
       "capsule": {
@@ -393,8 +393,8 @@
         },
         "continuous": {
           "interior": 0.0,
-          "rim": 1.441,
-          "outside": 0.936
+          "rim": 1.459,
+          "outside": 0.949
         }
       },
       "solid_plum": {
@@ -405,8 +405,8 @@
         },
         "continuous": {
           "interior": 0.0,
-          "rim": 2.393,
-          "outside": 1.703
+          "rim": 2.375,
+          "outside": 1.652
         }
       },
       "solid_amber": {
@@ -417,8 +417,8 @@
         },
         "continuous": {
           "interior": 0.0,
-          "rim": 5.388,
-          "outside": 3.849
+          "rim": 5.152,
+          "outside": 3.947
         }
       }
     }
@@ -484,7 +484,7 @@
   },
   "open_differences": {
     "border/ellipse": {
-      "measured": 0.880342,
+      "measured": 0.888129,
       "target_at_least": 0.888928
     },
     "compact_gray/rim": {

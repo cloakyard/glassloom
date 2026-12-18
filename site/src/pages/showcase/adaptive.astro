@@ -1,0 +1,214 @@
+---
+import Frame from "../../layouts/Frame.astro";
+import Icon from "../../components/Icon.astro";
+import steps from "../../../../reference/interaction/adaptive.steps?raw";
+import "../../../../ports/web/layout.css";
+const proposals = steps.trim().split("\n").map(row => row.split(" "));
+const views = ["Full", "Title", "Icons"];
+const tests = [["Width", "horizontal"], ["Height", "vertical"], ["Both", "both"]];
+---
+<Frame title="Adaptive layout" description="Resize glass controls, switch between alternatives and inspect nested coordinates.">
+  <header class="air-page-intro">
+    <h1>Adaptive layout</h1>
+    <p class="air-page-lede">Narrow the photo controls until only the arrows fit. Change the picture, then widen the bar to see its title and description return.</p>
+  </header>
+  <noscript>Enable JavaScript to resize the controls. <a href="/showcase/studies/#adaptive-layout">View the desktop recordings.</a></noscript>
+  <div id="adaptive" hidden>
+    <section aria-label="Photo viewer" class="viewer">
+      <div class="scene">
+        <canvas role="img" aria-label="Lake"></canvas>
+        <canvas aria-hidden="true" hidden></canvas>
+        <div id="controls" role="group" aria-label="Photo controls">
+          {views.map(view =>
+            <div>
+              <div data-view={view} class="bar gl-material">
+                <button aria-label="Previous photo" data-fit-focus="previous">
+                  <Icon name="previous" size={20} stroke={2.4} mask />
+                  {view === "Full" && <span>Previous</span>}
+                </button>
+                {view !== "Icons" && <div class="caption">
+                  <strong data-title></strong>
+                  {view === "Full" && <span class="gl-material-secondary" data-preview></span>}
+                </div>}
+                <button aria-label="Next photo" data-fit-focus="next">
+                  {view === "Full" && <span>Next</span>}
+                  <Icon name="next" size={20} stroke={2.4} mask />
+                </button>
+              </div>
+            </div>)}
+        </div>
+      </div>
+      <div class="settings">
+        <div class="measure"><label for="width">Available width</label><output id="size" for="width"></output></div>
+        <input id="width" type="range" min="114" max="600" value="520"/>
+        <div class="measure"><span id="selected" role="status"></span><span id="renderer"></span></div>
+      </div>
+    </section>
+    <section class="comparison" aria-labelledby="comparison">
+      <div class="explanation">
+        <h2 id="comparison">Where does it fit?</h2>
+        <p>The top tile checks width, the lower left checks height and the lower right checks both. Each tries blue first, then green, then red.</p>
+        <label for="step">Available space</label>
+        <select id="step">
+          {proposals.map(([key, w, h, ...position]) =>
+            <option value={key} data-size={[w, h, ...position].join(" ")} selected={key === "narrow"}>
+              {key[0].toUpperCase() + key.slice(1)} · {w} × {h}
+            </option>)}
+        </select>
+        <p id="choices"></p>
+        <p id="hit" role="status">Choose a tile to check which control receives the click.</p>
+      </div>
+      <div class="drawing">
+        <div class="viewport" role="region" aria-label="Scrollable layout comparison" tabindex="0">
+          <div id="board">
+            {tests.map(([label, axis]) =>
+              <div class="proposal" data-axis={axis}>
+                {["wide", "medium", "small"].map(tile =>
+                  <div><button class={tile} aria-label={label + " · " + tile} data-hit={label.toLowerCase() + "-" + tile}></button></div>)}
+              </div>)}
+            <div id="stage">
+              <div id="nested"><i id="local"></i><i id="ancestor"></i><i id="global"></i><i id="rule"></i></div>
+            </div>
+          </div>
+        </div>
+        <p id="coordinates"></p>
+      </div>
+    </section>
+    <div class="air-page-actions">
+      <a href="/showcase/studies/#adaptive-layout">Desktop recordings</a>
+      <a href="/source/web-adaptive.txt">Browser measurements</a>
+    </div>
+  </div>
+</Frame>
+<script>
+  import {mountGeometryReader, mountViewThatFits, readGeometry} from "../../../../ports/web/adaptive.mjs";
+  import {materialLayer, mountSurface, shapeLayer} from "../../../../ports/web/surface.mjs";
+  import shader from "../../../../shaders/glass.wgsl?raw";
+  import {landscape, places} from "../../places";
+
+  const root = document.querySelector<HTMLElement>("#adaptive")!;
+  const get = (id: string) => root.querySelector<HTMLElement>("#" + id)!;
+  const controls = get("controls"), slider = get("width") as HTMLInputElement;
+  const [art, canvas] = root.querySelectorAll("canvas");
+  const layers = [...controls.querySelectorAll(".bar")].flatMap(bar => [
+    materialLayer(bar, "regular"),
+    ...[...bar.querySelectorAll("button")].map(el => shapeLayer(el, () => ({continuous: true, strength: .58}))),
+  ]);
+  let place = 0;
+  const surface = mountSurface({art, canvas, layers, shader,
+    paintBackdrop(el: HTMLCanvasElement, dark: boolean) { landscape(el, place, dark); },
+    onState({mode}: {mode: string}) { get("renderer").textContent = mode; },
+  });
+  root.hidden = false;
+  const fit = mountViewThatFits(controls, {axis: "horizontal", onChange: surface.invalidate});
+  function show() {
+    const current = places[place];
+    for (const node of controls.querySelectorAll("[data-title]")) node.textContent = current.name;
+    for (const node of controls.querySelectorAll("[data-preview]")) node.textContent = current.preview;
+    art.setAttribute("aria-label", current.name);
+    get("selected").textContent = current.name + " · " + (place + 1) + " of " + places.length;
+    fit.refresh();
+    surface.invalidate();
+  }
+  controls.addEventListener("click", event => {
+    const button = (event.target as Element).closest("button");
+    if (!button) return;
+    place = (place + (button.dataset.fitFocus === "next" ? 1 : -1) + places.length) % places.length;
+    show();
+  });
+  function resize() { controls.style.width = slider.value + "px"; }
+  slider.addEventListener("input", resize);
+  resize();
+  show();
+  mountGeometryReader(controls, ({frame}: {frame: DOMRect}) => {
+    get("size").textContent = Math.round(frame.width) + " px";
+  });
+
+  const select = get("step") as HTMLSelectElement;
+  const board = get("board"), stage = get("stage"), nested = get("nested");
+  const fits = [...board.querySelectorAll<HTMLElement>(".proposal")].map(slot =>
+    mountViewThatFits(slot, {axis: slot.dataset.axis}));
+  const reader = mountGeometryReader(nested, (g: ReturnType<typeof readGeometry>, parent: ReturnType<typeof readGeometry>) => {
+    const local = g.local, relative = g.relativeTo(parent), frame = g.relativeTo(readGeometry(board));
+    function draw(id: string, x: number, y: number, width: number, height: number) {
+      Object.assign(get(id).style, {left: x + "px", top: y + "px", width: width + "px", height: height + "px"});
+    }
+    draw("local", 12, 12, local.width / 2, 12);
+    draw("ancestor", relative.y, 32, relative.x, 12);
+    draw("global", frame.y / 4, 52, frame.x, 12);
+    // Scale after CSS layout so a half-pixel height cannot round up.
+    draw("rule", 12, local.height - 12, local.width - 24, 1);
+    get("rule").style.transform = "scaleY(" + 1 / g.scaleFactor + ")";
+    get("coordinates").textContent = "Green spans half the panel. Red measures " + Math.round(relative.x)
+      + " px from its parent’s left edge. Blue measures " + Math.round(frame.x) + " px from the board’s.";
+  }, {relativeTo: stage});
+  function arrange() {
+    const [width, height, x, y, innerWidth] = select.selectedOptions[0].dataset.size!.split(" ").map(Number);
+    board.style.setProperty("--proposal-width", width + "px");
+    board.style.setProperty("--proposal-height", height + "px");
+    Object.assign(nested.style, {left: x + "px", top: y + "px", width: innerWidth + "px"});
+    for (const choice of fits) choice.refresh();
+    reader.refresh();
+    get("choices").textContent = fits.map(choice => choice.selected.getAttribute("aria-label")).join("  /  ");
+  }
+  select.addEventListener("change", arrange);
+  board.addEventListener("click", event => {
+    const tile = (event.target as Element).closest("button");
+    if (tile) get("hit").textContent = tile.getAttribute("aria-label") + " selected";
+  });
+  arrange();
+</script>
+<style>
+  .air-page-intro { padding-block: clamp(16px, 3vw, 36px); }
+  #adaptive { font-size: var(--air-text-body); color: var(--air-ink); padding-bottom: 64px; overflow-wrap: anywhere; }
+  .viewer { border-radius: var(--air-radius-panel); border: 1px solid var(--air-line); background: var(--air-surface); overflow: hidden; }
+  .scene {
+    display: grid; position: relative; isolation: isolate; grid-template-columns: minmax(0, 1fr);
+    place-items: end center; background: #16466e; min-height: clamp(300px, 36vw, 474px);
+    padding: 20px 12px clamp(22px, 4vw, 44px);
+  }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+  #controls { max-width: 100%; height: 88px; }
+  .bar {
+    display: flex; align-items: center; gap: 8px; padding: 9px; border-radius: 32px;
+    box-shadow: 0 8px 24px #02172c35, inset 0 0 0 1px #ffffff48; white-space: nowrap;
+  }
+  button, select { cursor: pointer; font: inherit; color: inherit; }
+  .bar button {
+    display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px;
+    min-width: 44px; border-radius: 24px; padding: 8px; font-weight: 550;
+    background: var(--air-surface); border: 1px solid var(--air-line);
+  }
+  .bar button:has(span) { padding-inline: 16px; }
+  canvas:not([hidden]) + #controls button { background: light-dark(#ffffff60, #07102440); border-color: transparent; }
+  .bar button:hover { box-shadow: inset 0 0 0 1px currentColor; }
+  .caption { display: grid; text-align: center; min-width: 5em; }
+  [data-view="Full"] .caption { min-width: 11em; }
+  strong { font-size: 1.125rem; }
+  .settings { width: min(100%, 650px); margin: auto; padding: 20px; }
+  .measure { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
+  #width { display: block; width: 100%; margin: 10px 0; cursor: pointer; accent-color: var(--air-accent); }
+  .comparison { margin-block: 40px; display: grid; gap: 28px; grid-template-columns: minmax(0, 1fr) minmax(0, 584px); }
+  .explanation, .drawing { min-width: 0; }
+  h2 { margin: 0; }
+  p, #renderer { color: var(--air-ink-secondary); }
+  select { display: block; max-width: 100%; margin-top: 8px; border: 1px solid var(--air-line-control); background: var(--air-surface); border-radius: 10px; padding: 8px; }
+  .viewport { overflow: auto; border-radius: 14px; background: var(--air-surface-soft); }
+  #board { position: relative; width: 584px; height: 364px; margin-inline: auto; background: light-dark(#f0f0f0, #292929); }
+  .proposal { position: absolute; }
+  [data-axis="horizontal"] { left: calc(292px - var(--proposal-width) / 2); top: 46px; width: var(--proposal-width); height: 40px; }
+  [data-axis="vertical"] { left: 104px; top: calc(156px - var(--proposal-height) / 2); width: 96px; height: var(--proposal-height); }
+  [data-axis="both"] { left: calc(432px - var(--proposal-width) / 2); top: calc(156px - var(--proposal-height) / 2); width: var(--proposal-width); height: var(--proposal-height); }
+  .proposal button { padding: 0; border: 0; border-radius: 0; }
+  .wide { width: 240px; height: 52px; background: #2673ff; }
+  .medium { width: 144px; height: 32px; background: #1fcc80; }
+  .small { width: 72px; height: 20px; background: #ff4040; }
+  #stage, #nested, #nested i { position: absolute; }
+  #stage { left: 32px; top: 208px; width: 520px; height: 132px; background: light-dark(#d6d6d6, #424242); }
+  #nested { height: 96px; background: light-dark(#c2c2c2, #575757); }
+  #local { background: #1fcc80; }
+  #ancestor { background: #ff4040; }
+  #global { background: #2673ff; }
+  #rule { background: white; transform-origin: top left; }
+  @media(max-width: 960px) { .comparison { grid-template-columns: minmax(0, 1fr); } }
+</style>

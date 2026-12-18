@@ -1,0 +1,3284 @@
+[
+  {
+    "step": "start",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Pin Note",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": true,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "disabled",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Pin Note",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": true,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "notebook",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Pin Note",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      },
+      {
+        "name": "Notebook",
+        "role": "menu",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "name": "Pin Note",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Archive Copy",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "first",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Pin Note",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      },
+      {
+        "name": "Notebook",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Pin Note",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "name": "Archive Copy",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "pinned",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Unpin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": true,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "enabled",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Unpin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      },
+      {
+        "name": "Notebook",
+        "role": "menu",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "name": "Pin Note",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Archive Copy",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "last",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Unpin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      },
+      {
+        "name": "Notebook",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Pin Note",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Archive Copy",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      }
+    ]
+  },
+  {
+    "step": "archived",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Unpin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": true,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "file",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Unpin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      },
+      {
+        "name": "File",
+        "role": "menu",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "name": "Mark Draft",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Save Snapshot",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "draft-choice",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Unpin",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      },
+      {
+        "name": "File",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Mark Draft",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "name": "Save Snapshot",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "draft",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Pin Note",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": true,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "snapshot",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Pin Note",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": true,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "view",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Pin Note",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      },
+      {
+        "name": "View",
+        "role": "menu",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "name": "Toggle Sidebar",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Toggle Inspector",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Toggle Toolbar",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Customize Toolbar\u2026",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "sidebar",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Pin Note",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      },
+      {
+        "name": "View",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Toggle Sidebar",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "name": "Toggle Inspector",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Toggle Toolbar",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Customize Toolbar\u2026",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "hidden",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Pin Note",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": true,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "restored",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Pin Note",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": true,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "inspect",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Pin Note",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Glass strength",
+        "role": "slider",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      },
+      {
+        "name": "Resize inspector",
+        "role": "separator",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "close",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Pin Note",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": true,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "bare",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": true,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "unavailable",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      },
+      {
+        "name": "View",
+        "role": "menu",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "name": "Toggle Sidebar",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Toggle Inspector",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Toggle Toolbar",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Customize Toolbar\u2026",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "escape",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": true,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "tools",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Pin Note",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": true,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "configure",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Pin Note",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      },
+      {
+        "name": "View",
+        "role": "menu",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "name": "Toggle Sidebar",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Toggle Inspector",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Toggle Toolbar",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Customize Toolbar\u2026",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "custom-choice",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Pin Note",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      },
+      {
+        "name": "View",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Toggle Sidebar",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Toggle Inspector",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Toggle Toolbar",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Customize Toolbar\u2026",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      }
+    ]
+  },
+  {
+    "step": "custom",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Pin Note",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Remove Pin Note",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": true,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "removed",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Add Pin Note",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Done",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": true,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "done",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": true,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "title",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": true,
+        "value": "North"
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "select",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": true,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "edit",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      },
+      {
+        "name": "Edit",
+        "role": "menu",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "name": "Undo",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "name": "Redo",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "name": "Cut",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Copy",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Paste",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Select All",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "cut-choice",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      },
+      {
+        "name": "Edit",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Undo",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "name": "Redo",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "name": "Cut",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "name": "Copy",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Paste",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Select All",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "cut",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": true,
+        "value": ""
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "undo",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": true,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "redo",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": true,
+        "value": ""
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "history",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": ""
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      },
+      {
+        "name": "Edit",
+        "role": "menu",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "name": "Undo",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Redo",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "name": "Cut",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "name": "Copy",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "name": "Paste",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Select All",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "undo-choice",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": ""
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      },
+      {
+        "name": "Edit",
+        "role": "menu",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Undo",
+        "role": "menu item",
+        "enabled": true,
+        "focused": true
+      },
+      {
+        "name": "Redo",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "name": "Cut",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "name": "Copy",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      },
+      {
+        "name": "Paste",
+        "role": "menu item",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Select All",
+        "role": "menu item",
+        "enabled": false,
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "revert",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": true,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "all",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": true,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "copy",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": true,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "location",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": true,
+        "value": "Lake",
+        "selection": [
+          0,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "step": "second",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": true,
+        "value": "Lake",
+        "selection": [
+          0,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "step": "paste",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": true,
+        "value": "North"
+      }
+    ]
+  },
+  {
+    "step": "restore-text",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": true,
+        "value": "Lake",
+        "selection": [
+          0,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "step": "reapply",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": true,
+        "value": "North"
+      }
+    ]
+  },
+  {
+    "step": "repin",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": true,
+        "value": "North"
+      }
+    ]
+  },
+  {
+    "step": "append",
+    "controls": [
+      {
+        "name": "File",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Edit",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "View",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Notebook",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Details",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Field Notes",
+        "role": "button",
+        "enabled": true,
+        "focused": false
+      },
+      {
+        "name": "Title",
+        "role": "entry",
+        "enabled": true,
+        "focused": false,
+        "value": "North",
+        "selection": [
+          0,
+          5
+        ]
+      },
+      {
+        "name": "Location",
+        "role": "entry",
+        "enabled": true,
+        "focused": true,
+        "value": "North"
+      }
+    ]
+  }
+]

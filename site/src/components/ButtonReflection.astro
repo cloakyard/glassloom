@@ -1,0 +1,77 @@
+---
+import BackdropTravel from "./BackdropTravel.astro";
+import metal from "../../../evidence/macos/metal-motion/results.json";
+import warp from "../../../evidence/interaction/button/scroll/reflection/warp/results.json";
+const files = import.meta.glob<string>("../../../evidence/interaction/button/scroll/reflection/*.webp",
+  { query: "?url", import: "default", eager: true });
+const themes = ["light", "dark"] as const;
+const scenes = ["stripes", "camera", "brick"] as const;
+const labels = ["Earlier Metal", "SwiftUI", "Current Metal", "Windows WARP"];
+---
+<section id="button-reflection" class="measurement-study" tabindex="-1">
+  <h2>Follow a reflection around the button</h2>
+  <p>Move the backdrop one point at a time. Watch the shadow just outside the button and the reflection just inside it. All four views show the same backdrop position.</p>
+  <fieldset class="picker">
+    <legend>Backdrop</legend>
+    <div class="air-segments">
+      {scenes.map(scene => <label class="air-segment">
+        <input type="radio" name="rim-scene" value={scene} checked={scene === "stripes"} />
+        <span>{scene.charAt(0).toUpperCase() + scene.slice(1)}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  <BackdropTravel id="rim-offset" min={1} max={32} />
+  <label class="magnify"><input type="checkbox" name="rim-zoom" /> Magnify the left edge 4×</label>
+  {themes.map(theme => <figure class={"capture-" + theme}>
+    {scenes.map(scene => {
+      const file = files[`../../../evidence/interaction/button/scroll/reflection/${theme}-${scene}.webp`];
+      if (!file) throw new Error(`Missing ${theme} ${scene} comparison`);
+      const runs = [metal, warp].map(scores => {
+        const result = scores[theme];
+        return scene === "stripes" ? result.stripes["60"] : scene === "brick" ? result.brick.brick : result.camera.wheel;
+      });
+      return <div data-rim-scene={scene}>
+        <div class="captures">
+          {labels.map((label, i) => <div>
+            <strong>{label}</strong>
+            <div class="view" style={`--column:${i}`}>
+              <img src={file} width="896" height="2560" loading="lazy" alt={`${label} button over ${scene}, ${theme} appearance`} />
+            </div>
+          </div>)}
+        </div>
+        <div class="values">
+          {runs.map((run, i) => <span>
+            {labels[i+2]} · Side <strong>{run.side.toFixed(2)}</strong> · Motion <strong>{run.side_change.toFixed(2)}</strong>
+          </span>)}
+          <span>{runs[0].adjacent} adjacent steps · {scene === "stripes" ? "60 Hz request" : "Wheel"}</span>
+        </div>
+      </div>;
+    })}
+    <figcaption>Both current shaders draw the material alone. Scores exclude the label and compare each side with SwiftUI across the full {theme} run. Motion error measures the difference in RGB changes from one position to the next, out of 255. Lower is closer. The viewer shows the first 32 offsets.
+      <span class="study-links"><a href="/source/metal-reflection.txt">Metal measurements</a><a href="/source/button-reflection.txt">Windows measurements</a><a href="/guide/#measure-moving-button-exposure">Replay the study</a></span>
+    </figcaption>
+  </figure>)}
+</section>
+<style>
+  .air-segments { flex-wrap: wrap; }
+  .magnify, .values { display: flex; gap: var(--air-space-12); align-items: center; }
+  .values { flex-wrap: wrap; margin-block-start: var(--air-space-12); }
+  .magnify { min-block-size: 44px; }
+  .values { font-variant-numeric: tabular-nums; }
+  .captures { display: grid; gap: var(--air-space-12); grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .view { position: relative; aspect-ratio: 224 / 80; overflow: hidden; margin-block-start: var(--air-space-8); }
+  .view img {
+    position: absolute; max-inline-size: none;
+    inline-size: 400%; block-size: 3200%;
+    left: calc(-100% * var(--column)); top: calc(-100% * var(--step, 0));
+  }
+  #button-reflection:has([name=rim-zoom]:checked) .view img {
+    inline-size: 1600%; block-size: 12800%; image-rendering: pixelated;
+    left: calc(-400% * var(--column)); top: calc(-400% * var(--step, 0) - 150%);
+  }
+  #button-reflection:has([value=stripes]:checked) [data-rim-scene]:not([data-rim-scene=stripes]),
+  #button-reflection:has([value=camera]:checked) [data-rim-scene]:not([data-rim-scene=camera]),
+  #button-reflection:has([value=brick]:checked) [data-rim-scene]:not([data-rim-scene=brick]) { display: none; }
+  @media (max-width: 53rem) { .captures { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 26rem) { .captures { grid-template-columns: 1fr; } }
+</style>

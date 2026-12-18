@@ -1,0 +1,406 @@
+{
+  "selected": {
+    "value": "A אבג B",
+    "selected": "ב",
+    "start_utf16": 3,
+    "rectangles": [
+      {
+        "x": 23.0,
+        "y": 2.0,
+        "w": 7.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Trail name"
+  },
+  "empty": {
+    "value": "A אבג B",
+    "selected": "ב",
+    "start_utf16": 3,
+    "rectangles": [
+      {
+        "x": 23.0,
+        "y": 2.0,
+        "w": 7.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Trail name"
+  },
+  "short": {
+    "value": "A אみずג B",
+    "selected": "",
+    "start_utf16": 5,
+    "rectangles": [
+      {
+        "x": 53.0,
+        "y": 2.0,
+        "w": 0.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Trail name",
+    "imm": {
+      "candidate": true,
+      "composition": true,
+      "exclude": true,
+      "point": true,
+      "area": [
+        74,
+        75,
+        76,
+        94
+      ],
+      "panel": [
+        74,
+        94
+      ],
+      "mark": [
+        74,
+        75
+      ]
+    }
+  },
+  "long": {
+    "value": "A א🌊東京湾 North South West Returnג B",
+    "selected": "",
+    "start_utf16": 32,
+    "rectangles": [
+      {
+        "x": 236.0,
+        "y": 2.0,
+        "w": 0.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Trail name",
+    "imm": {
+      "candidate": true,
+      "composition": true,
+      "exclude": true,
+      "point": true,
+      "area": [
+        256,
+        75,
+        258,
+        94
+      ],
+      "panel": [
+        256,
+        94
+      ],
+      "mark": [
+        256,
+        75
+      ]
+    }
+  },
+  "inside": {
+    "value": "A א🌊東京湾 North South West Returnג B",
+    "selected": "",
+    "start_utf16": 5,
+    "rectangles": [
+      {
+        "x": 43.0,
+        "y": 2.0,
+        "w": 0.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Trail name",
+    "imm": {
+      "candidate": true,
+      "composition": true,
+      "exclude": true,
+      "point": true,
+      "area": [
+        63,
+        75,
+        65,
+        94
+      ],
+      "panel": [
+        63,
+        94
+      ],
+      "mark": [
+        63,
+        75
+      ]
+    }
+  },
+  "dpi-120": {
+    "value": "A א🌊東京湾 North South West Returnג B",
+    "selected": "",
+    "start_utf16": 5,
+    "rectangles": [
+      {
+        "x": 55.0,
+        "y": 2.0,
+        "w": 0.0,
+        "h": 24.0
+      }
+    ],
+    "focus": "Trail name",
+    "imm": {
+      "candidate": true,
+      "composition": true,
+      "exclude": true,
+      "point": true,
+      "area": [
+        80,
+        93,
+        82,
+        118
+      ],
+      "panel": [
+        80,
+        118
+      ],
+      "mark": [
+        80,
+        93
+      ]
+    }
+  },
+  "dpi-144": {
+    "value": "A א🌊東京湾 North South West Returnג B",
+    "selected": "",
+    "start_utf16": 5,
+    "rectangles": [
+      {
+        "x": 63.0,
+        "y": 2.0,
+        "w": 0.0,
+        "h": 28.0
+      }
+    ],
+    "focus": "Trail name",
+    "imm": {
+      "candidate": true,
+      "composition": true,
+      "exclude": true,
+      "point": true,
+      "area": [
+        95,
+        112,
+        97,
+        140
+      ],
+      "panel": [
+        95,
+        140
+      ],
+      "mark": [
+        95,
+        112
+      ]
+    }
+  },
+  "dpi-192": {
+    "value": "A א🌊東京湾 North South West Returnג B",
+    "selected": "",
+    "start_utf16": 5,
+    "rectangles": [
+      {
+        "x": 85.0,
+        "y": 3.0,
+        "w": 0.0,
+        "h": 38.0
+      }
+    ],
+    "focus": "Trail name",
+    "imm": {
+      "candidate": true,
+      "composition": true,
+      "exclude": true,
+      "point": true,
+      "area": [
+        127,
+        149,
+        130,
+        187
+      ],
+      "panel": [
+        127,
+        187
+      ],
+      "mark": [
+        127,
+        149
+      ]
+    }
+  },
+  "dpi-96": {
+    "value": "A א🌊東京湾 North South West Returnג B",
+    "selected": "",
+    "start_utf16": 5,
+    "rectangles": [
+      {
+        "x": 43.0,
+        "y": 2.0,
+        "w": 0.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Trail name",
+    "imm": {
+      "candidate": true,
+      "composition": true,
+      "exclude": true,
+      "point": true,
+      "area": [
+        63,
+        75,
+        65,
+        94
+      ],
+      "panel": [
+        63,
+        94
+      ],
+      "mark": [
+        63,
+        75
+      ]
+    }
+  },
+  "commit": {
+    "value": "A א東京ג B",
+    "selected": "",
+    "start_utf16": 5,
+    "rectangles": [
+      {
+        "x": 57.0,
+        "y": 2.0,
+        "w": 0.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Trail name"
+  },
+  "undo": {
+    "value": "A אבג B",
+    "selected": "ב",
+    "start_utf16": 3,
+    "rectangles": [
+      {
+        "x": 23.0,
+        "y": 2.0,
+        "w": 7.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Trail name"
+  },
+  "cancel-marked": {
+    "value": "A א🌊東京湾 North South West Returnג B",
+    "selected": "",
+    "start_utf16": 32,
+    "rectangles": [
+      {
+        "x": 236.0,
+        "y": 2.0,
+        "w": 0.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Trail name",
+    "imm": {
+      "candidate": true,
+      "composition": true,
+      "exclude": true,
+      "point": true,
+      "area": [
+        256,
+        75,
+        258,
+        94
+      ],
+      "panel": [
+        256,
+        94
+      ],
+      "mark": [
+        256,
+        75
+      ]
+    }
+  },
+  "cancel": {
+    "value": "A אבג B",
+    "selected": "ב",
+    "start_utf16": 3,
+    "rectangles": [
+      {
+        "x": 23.0,
+        "y": 2.0,
+        "w": 7.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Trail name"
+  },
+  "end-only-marked": {
+    "value": "A א🌊東京湾 North South West Returnג B",
+    "selected": "",
+    "start_utf16": 32,
+    "rectangles": [
+      {
+        "x": 236.0,
+        "y": 2.0,
+        "w": 0.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Trail name",
+    "imm": {
+      "candidate": true,
+      "composition": true,
+      "exclude": true,
+      "point": true,
+      "area": [
+        256,
+        75,
+        258,
+        94
+      ],
+      "panel": [
+        256,
+        94
+      ],
+      "mark": [
+        256,
+        75
+      ]
+    }
+  },
+  "end-only": {
+    "value": "A אבג B",
+    "selected": "ב",
+    "start_utf16": 3,
+    "rectangles": [
+      {
+        "x": 23.0,
+        "y": 2.0,
+        "w": 7.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Trail name"
+  },
+  "redo": {
+    "value": "A א東京ג B",
+    "selected": "",
+    "start_utf16": 5,
+    "rectangles": [
+      {
+        "x": 57.0,
+        "y": 2.0,
+        "w": 0.0,
+        "h": 19.0
+      }
+    ],
+    "focus": "Trail name"
+  }
+}

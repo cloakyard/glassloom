@@ -1,0 +1,11 @@
+# Adaptive toolbar recordings
+
+[The native and desktop captures](https://github.com/cloakyard/glassloom/actions/runs/49164272113) used [41c26e04](https://github.com/cloakyard/glassloom/commit/41c26e04d62f0c6c74a9ec14a3b515fe7a9b142c). The SwiftUI and GPUI Mac windows ran in light and dark appearance at 1× with Reduce Motion and Reduce Transparency on. Windows Server 2022 used the D3D11 renderer at 96 DPI. The Linux runs used the same revision with Mesa 25.0.7 llvmpipe, X11 at 1×, 1.25×, 1.5× and 2× in light appearance, and Wayland at 1× and 2× in both appearances.
+
+Run `python3 scripts/verify-adaptive-toolbar.py` from the repository root with Pillow and NumPy installed. It checks the recorded inputs and summaries without opening a window. Run `./scripts/compare-adaptive-toolbar-linux` with the Linux desktop test dependencies to rebuild and record both backends. Use the [workflow](../../../.github/workflows/toolbar.yml) to record SwiftUI, macOS and Windows.
+
+- `swiftui` contains window captures, toolbar visibility, action receipts and menu trees. The visible item list determines group admission. The recorder clicks every member after expansion because the toolbar group's reported subitem flags alone do not establish which commands respond.
+- `mac`, `windows` and `linux` contain the [shared replay](../../../ports/adaptive_toolbar.steps). The app logs retain width changes, actual icon paint coordinates and command receipts. The macOS screenshots include the system titlebar above the 280 pt client area. At 2× the X11 client measured 1278 pixels wide. The verifier uses the configured scale.
+- `before/windows` retains the [earlier failing selection](https://github.com/cloakyard/glassloom/actions/runs/49163725553). Compare `share.png` with [the fixed selection](windows/light/share.png).
+
+For each of twelve width samples the verifier isolates ink in a horizontal strip through the SwiftUI buttons. It uses the middle 22 pt of each painted GPUI target to exclude the glass rim. A 3 pt horizontal tolerance allows for the independent icon drawings and device rounding. It also checks the command sequence, the unchanged status after pressing Copy, and the area exposed by opening and dismissing More. These checks cannot establish visual parity of the glass or equivalent accessibility behavior.

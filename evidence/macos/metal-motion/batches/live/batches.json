@@ -1,0 +1,422 @@
+{
+  "960x540-1": {
+    "lenses": 1,
+    "full_pixels": 518400,
+    "copied_pixels": 69120,
+    "passes": 1,
+    "max_error": 0,
+    "mean_error": 0.0,
+    "previous_max_error": 0,
+    "previous_mean_error": 0.0,
+    "gpu_ms": {
+      "cropped": [
+        0.9073,
+        0.5861,
+        0.9174,
+        0.6153,
+        0.8212,
+        0.5872,
+        0.8741,
+        0.6327,
+        0.887,
+        0.5979,
+        0.8457,
+        0.5865
+      ],
+      "planned": [
+        0.8992,
+        0.7745,
+        0.5858,
+        0.7576,
+        0.5465,
+        0.864,
+        0.6113,
+        0.7836,
+        0.6648,
+        0.7576,
+        0.635,
+        0.7826
+      ]
+    }
+  },
+  "960x540-8": {
+    "lenses": 8,
+    "full_pixels": 4147200,
+    "copied_pixels": 552960,
+    "passes": 8,
+    "max_error": 1,
+    "mean_error": 8e-05,
+    "previous_max_error": 0,
+    "previous_mean_error": 0.0,
+    "gpu_ms": {
+      "cropped": [
+        2.1195,
+        2.0197,
+        2.1273,
+        1.9252,
+        1.8224,
+        1.9385,
+        2.0596,
+        1.8601,
+        2.136,
+        1.8089,
+        2.23,
+        1.7918
+      ],
+      "planned": [
+        2.2146,
+        1.987,
+        1.7871,
+        2.1172,
+        1.9481,
+        2.112,
+        1.8739,
+        2.0411,
+        1.8141,
+        2.0681,
+        1.8465,
+        2.0855
+      ]
+    }
+  },
+  "960x540-24": {
+    "lenses": 24,
+    "full_pixels": 12441600,
+    "copied_pixels": 552960,
+    "passes": 8,
+    "max_error": 1,
+    "mean_error": 4e-05,
+    "previous_max_error": 0,
+    "previous_mean_error": 0.0,
+    "gpu_ms": {
+      "cropped": [
+        4.867,
+        4.7301,
+        4.8713,
+        3.9312,
+        5.0,
+        4.4353,
+        4.7148,
+        4.6821,
+        4.6674,
+        4.581,
+        4.7197,
+        4.4773
+      ],
+      "planned": [
+        2.1127,
+        2.1397,
+        1.9904,
+        1.9187,
+        1.9823,
+        2.1214,
+        1.9686,
+        1.9814,
+        1.8673,
+        2.0915,
+        1.8064,
+        2.0594
+      ]
+    }
+  },
+  "1920x1080-1": {
+    "lenses": 1,
+    "full_pixels": 2073600,
+    "copied_pixels": 207360,
+    "passes": 1,
+    "max_error": 1,
+    "mean_error": 4e-05,
+    "previous_max_error": 0,
+    "previous_mean_error": 0.0,
+    "gpu_ms": {
+      "cropped": [
+        1.4965,
+        1.0646,
+        1.4373,
+        1.1617,
+        1.4822,
+        1.0487,
+        1.507,
+        1.0216,
+        1.5117,
+        1.0452,
+        1.432,
+        1.0719
+      ],
+      "planned": [
+        1.2228,
+        1.2141,
+        1.0816,
+        1.2226,
+        1.0334,
+        1.257,
+        1.044,
+        1.3865,
+        1.0376,
+        1.23,
+        1.0566,
+        1.3343
+      ]
+    }
+  },
+  "1920x1080-8": {
+    "lenses": 8,
+    "full_pixels": 16588800,
+    "copied_pixels": 1658880,
+    "passes": 8,
+    "max_error": 1,
+    "mean_error": 9e-05,
+    "previous_max_error": 0,
+    "previous_mean_error": 0.0,
+    "gpu_ms": {
+      "cropped": [
+        3.0331,
+        2.1992,
+        3.1787,
+        2.6445,
+        3.6924,
+        2.595,
+        2.5182,
+        2.1537,
+        2.4864,
+        2.2336,
+        2.9437,
+        2.2655
+      ],
+      "planned": [
+        2.6781,
+        2.3045,
+        2.3415,
+        2.6851,
+        2.491,
+        2.5269,
+        2.1893,
+        2.361,
+        2.0578,
+        2.3855,
+        2.1835,
+        2.3954
+      ]
+    }
+  },
+  "1920x1080-24": {
+    "lenses": 24,
+    "full_pixels": 49766400,
+    "copied_pixels": 1658880,
+    "passes": 8,
+    "max_error": 1,
+    "mean_error": 6e-05,
+    "previous_max_error": 0,
+    "previous_mean_error": 0.0,
+    "gpu_ms": {
+      "cropped": [
+        5.3183,
+        4.922,
+        5.4605,
+        4.7593,
+        5.2531,
+        5.0857,
+        5.3118,
+        4.4403,
+        5.3145,
+        4.859,
+        5.1875,
+        4.8481
+      ],
+      "planned": [
+        2.3193,
+        2.452,
+        2.2926,
+        2.4497,
+        2.2445,
+        2.571,
+        2.4812,
+        2.4405,
+        2.2711,
+        2.4647,
+        2.1836,
+        2.4699
+      ]
+    }
+  },
+  "3840x2160-1": {
+    "lenses": 1,
+    "full_pixels": 8294400,
+    "copied_pixels": 36864,
+    "passes": 1,
+    "max_error": 1,
+    "mean_error": 0.03539,
+    "previous_max_error": 1,
+    "previous_mean_error": 0.03531,
+    "gpu_ms": {
+      "cropped": [
+        2.0524,
+        1.7902,
+        1.9318,
+        1.7158,
+        2.1552,
+        1.8773,
+        2.0272,
+        1.9656,
+        2.1054,
+        1.6625,
+        1.9873,
+        1.815
+      ],
+      "planned": [
+        1.9391,
+        1.8293,
+        1.7839,
+        1.7781,
+        1.7736,
+        2.619,
+        1.9788,
+        2.175,
+        1.845,
+        2.1776,
+        1.8702,
+        1.996
+      ]
+    }
+  },
+  "3840x2160-8": {
+    "lenses": 8,
+    "full_pixels": 66355200,
+    "copied_pixels": 294912,
+    "passes": 8,
+    "max_error": 1,
+    "mean_error": 0.04643,
+    "previous_max_error": 1,
+    "previous_mean_error": 0.04642,
+    "gpu_ms": {
+      "cropped": [
+        3.1827,
+        2.7645,
+        3.216,
+        2.7774,
+        10.039,
+        7.3107,
+        4.453,
+        3.9305,
+        3.4258,
+        3.0475,
+        3.4169,
+        3.4251
+      ],
+      "planned": [
+        2.9074,
+        3.0527,
+        2.517,
+        3.0288,
+        4.891,
+        5.0559,
+        3.5114,
+        2.6474,
+        2.548,
+        8.0545,
+        2.6833,
+        2.6694
+      ]
+    }
+  },
+  "3840x2160-24": {
+    "lenses": 24,
+    "full_pixels": 199065600,
+    "copied_pixels": 811008,
+    "passes": 8,
+    "max_error": 1,
+    "mean_error": 6e-05,
+    "previous_max_error": 1,
+    "previous_mean_error": 1e-05,
+    "gpu_ms": {
+      "cropped": [
+        5.501,
+        8.4584,
+        7.1238,
+        10.7745,
+        25.1318,
+        10.6155,
+        8.8329,
+        4.6096,
+        4.6331,
+        4.6515,
+        11.5841,
+        8.39
+      ],
+      "planned": [
+        3.38,
+        3.4476,
+        2.9385,
+        16.7771,
+        3.5905,
+        6.4451,
+        5.1799,
+        2.943,
+        2.8569,
+        3.0123,
+        2.9219,
+        3.1769
+      ]
+    }
+  },
+  "mixed-960x720": {
+    "lenses": 5,
+    "full_pixels": 3456000,
+    "copied_pixels": 901120,
+    "passes": 5,
+    "max_error": 1,
+    "mean_error": 2e-05,
+    "previous_max_error": 0,
+    "previous_mean_error": 0.0
+  },
+  "mixed-959x720": {
+    "lenses": 5,
+    "full_pixels": 3452400,
+    "copied_pixels": 1841280,
+    "passes": 5,
+    "max_error": 1,
+    "mean_error": 0.0,
+    "previous_max_error": 0,
+    "previous_mean_error": 0.0
+  },
+  "mixed-960x719": {
+    "lenses": 5,
+    "full_pixels": 3451200,
+    "copied_pixels": 1610560,
+    "passes": 5,
+    "max_error": 1,
+    "mean_error": 1e-05,
+    "previous_max_error": 0,
+    "previous_mean_error": 0.0
+  },
+  "mixed-959x719": {
+    "lenses": 5,
+    "full_pixels": 3447605,
+    "copied_pixels": 3447605,
+    "passes": 5,
+    "max_error": 0,
+    "mean_error": 0.0,
+    "previous_max_error": 0,
+    "previous_mean_error": 0.0
+  },
+  "striped-over": {
+    "lenses": 10,
+    "full_pixels": 10368000,
+    "copied_pixels": 1175040,
+    "passes": 4,
+    "max_error": 1,
+    "mean_error": 7e-05,
+    "previous_max_error": 1,
+    "previous_mean_error": 2e-05
+  },
+  "striped-under": {
+    "lenses": 10,
+    "full_pixels": 10368000,
+    "copied_pixels": 1175040,
+    "passes": 4,
+    "max_error": 1,
+    "mean_error": 8e-05,
+    "previous_max_error": 1,
+    "previous_mean_error": 2e-05
+  }
+}

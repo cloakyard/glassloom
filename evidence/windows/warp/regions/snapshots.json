@@ -1,0 +1,258 @@
+{
+  "1920x1080-1": {
+    "lenses": 1,
+    "copies": 1,
+    "full_pixels": 2073600,
+    "copied_pixels": 207360,
+    "max_error": 1,
+    "mean_error": 0.00004311645755184754,
+    "full_us": [
+      6709,
+      6805,
+      32902,
+      7838,
+      6751,
+      7277
+    ],
+    "planned_us": [
+      4627,
+      4407,
+      5799,
+      4119,
+      4509,
+      4323
+    ]
+  },
+  "1920x1080-24": {
+    "lenses": 24,
+    "copies": 8,
+    "full_pixels": 49766400,
+    "copied_pixels": 1658880,
+    "max_error": 1,
+    "mean_error": 0.00013294670992824471,
+    "full_us": [
+      85311,
+      90350,
+      110784,
+      85884,
+      90877,
+      89605
+    ],
+    "planned_us": [
+      29795,
+      31990,
+      31057,
+      28079,
+      25619,
+      28234
+    ]
+  },
+  "1920x1080-8": {
+    "lenses": 8,
+    "copies": 8,
+    "full_pixels": 16588800,
+    "copied_pixels": 1658880,
+    "max_error": 1,
+    "mean_error": 0.00015630221302374717,
+    "full_us": [
+      36319,
+      33040,
+      32140,
+      31178,
+      33882,
+      33302
+    ],
+    "planned_us": [
+      16107,
+      13044,
+      15220,
+      14322,
+      15504,
+      15514
+    ]
+  },
+  "3840x2160-1": {
+    "lenses": 1,
+    "copies": 1,
+    "full_pixels": 8294400,
+    "copied_pixels": 36864,
+    "max_error": 1,
+    "mean_error": 0.00047434238896075894,
+    "full_us": [
+      20345,
+      20061,
+      19592,
+      20584,
+      19630,
+      21237
+    ],
+    "planned_us": [
+      10786,
+      9625,
+      9133,
+      11365,
+      9890,
+      12142
+    ]
+  },
+  "3840x2160-24": {
+    "lenses": 24,
+    "copies": 8,
+    "full_pixels": 199065600,
+    "copied_pixels": 811008,
+    "max_error": 1,
+    "mean_error": 0.0004760955137429911,
+    "full_us": [
+      280257,
+      279285,
+      282729,
+      277280,
+      278332,
+      277350
+    ],
+    "planned_us": [
+      28061,
+      28386,
+      27518,
+      28034,
+      27525,
+      28000
+    ]
+  },
+  "3840x2160-8": {
+    "lenses": 8,
+    "copies": 8,
+    "full_pixels": 66355200,
+    "copied_pixels": 294912,
+    "max_error": 1,
+    "mean_error": 0.0005552500781662731,
+    "full_us": [
+      97992,
+      98104,
+      100068,
+      99714,
+      99206,
+      98650
+    ],
+    "planned_us": [
+      18070,
+      17793,
+      17687,
+      17652,
+      17372,
+      17594
+    ]
+  },
+  "959x719-forward": {
+    "lenses": 4,
+    "copies": 4,
+    "full_pixels": 2758084,
+    "copied_pixels": 2758084,
+    "max_error": 0,
+    "mean_error": 0.0,
+    "full_us": [],
+    "planned_us": []
+  },
+  "959x719-reverse": {
+    "lenses": 4,
+    "copies": 4,
+    "full_pixels": 2758084,
+    "copied_pixels": 2758084,
+    "max_error": 0,
+    "mean_error": 0.0,
+    "full_us": [],
+    "planned_us": []
+  },
+  "960x540-1": {
+    "lenses": 1,
+    "copies": 1,
+    "full_pixels": 518400,
+    "copied_pixels": 69120,
+    "max_error": 1,
+    "mean_error": 0.00033875338753387534,
+    "full_us": [
+      10948,
+      9502,
+      5468,
+      9885,
+      34136,
+      6459
+    ],
+    "planned_us": [
+      4353,
+      1674,
+      7279,
+      8162,
+      2774,
+      2666
+    ]
+  },
+  "960x540-24": {
+    "lenses": 24,
+    "copies": 8,
+    "full_pixels": 12441600,
+    "copied_pixels": 552960,
+    "max_error": 1,
+    "mean_error": 0.00009881143954151492,
+    "full_us": [
+      26473,
+      27619,
+      24375,
+      26277,
+      56570,
+      27510
+    ],
+    "planned_us": [
+      8883,
+      8618,
+      42606,
+      10541,
+      10471,
+      10676
+    ]
+  },
+  "960x540-8": {
+    "lenses": 8,
+    "copies": 8,
+    "full_pixels": 4147200,
+    "copied_pixels": 552960,
+    "max_error": 1,
+    "mean_error": 0.00008468834688346883,
+    "full_us": [
+      10214,
+      9953,
+      16182,
+      9387,
+      9608,
+      9314
+    ],
+    "planned_us": [
+      4425,
+      4418,
+      3916,
+      3709,
+      4326,
+      3799
+    ]
+  },
+  "960x720-forward": {
+    "lenses": 4,
+    "copies": 4,
+    "full_pixels": 2764800,
+    "copied_pixels": 299008,
+    "max_error": 1,
+    "mean_error": 0.00010952662592276182,
+    "full_us": [],
+    "planned_us": []
+  },
+  "960x720-reverse": {
+    "lenses": 4,
+    "copies": 4,
+    "full_pixels": 2764800,
+    "copied_pixels": 299008,
+    "max_error": 1,
+    "mean_error": 0.00013143195110731419,
+    "full_us": [],
+    "planned_us": []
+  }
+}

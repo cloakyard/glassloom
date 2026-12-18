@@ -234,7 +234,7 @@ def grade(reference, folder, scale, theme, metal=False):
     return grade_frames(reference, folder, scale, theme, metal, hits, baseline)
 
 
-def grade_frames(reference, folder, scale, theme, metal, hits, baseline=None, differences=None):
+def silhouettes(reference, folder, scale, theme, metal, hits, baseline=None, differences=None, *, continuous=True):
     assert hits == (reference/"hits.txt").read_text().splitlines() == HITS, (folder, hits)
     paths = json.loads((reference/"paths.json").read_text())
     assert paths == [{"continuous": True, "circular": False}]*2
@@ -256,11 +256,17 @@ def grade_frames(reference, folder, scale, theme, metal, hits, baseline=None, di
             control = compare({"default": native["default"]},
                               {"default": trial["glass_capsule"]}, scale, name)["default"]
             current = scores[name]["default"]
-            assert current["overlap"] > control["overlap"], (folder, name, current, control)
+            if continuous:
+                assert current["overlap"] > control["overlap"], (folder, name, current, control)
             if baseline is not None:
                 limit = baseline["states"][name]["default"]["rim_mae"] + .15
                 assert current["rim_mae"] <= limit, (folder, name, current, limit)
             scores[name]["circular_control"] = control
+    return scores, paths
+
+
+def grade_frames(reference, folder, scale, theme, metal, hits, baseline=None, differences=None):
+    scores, paths = silhouettes(reference, folder, scale, theme, metal, hits, baseline, differences)
     mask = read(reference/"mask.png", 2)[:, :, 0] > 127
     shifts = shift_errors(reference, folder, mask, scale, metal)
     if baseline is not None:
@@ -309,9 +315,21 @@ def linux(root, theme, reference=REFERENCE):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
-    parser.add_argument("--linux", choices=("light", "dark"))
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--linux", choices=("light", "dark"))
+    mode.add_argument("--web", choices=("light", "dark"))
+    mode.add_argument("--opaque", choices=("light", "dark"))
     parser.add_argument("--check-recorded", action="store_true")
     args = parser.parse_args()
+    if args.web or args.opaque:
+        theme = args.web or args.opaque
+        hits = (args.root/"hits.txt").read_text().splitlines()
+        scores, _ = silhouettes(REFERENCE/theme/"swiftui", args.root, 2, theme, False, hits,
+                                continuous=bool(args.web))
+        overlap = {s: {name: row["overlap"] for name, row in scores[s].items()} for s in STATES[:-1]}
+        print(json.dumps(dict(hits=len(hits), restored=True, overlap=overlap,
+                              default_rim_mae={s: scores[s]["default"]["rim_mae"] for s in ("wide", "tall")})))
+        raise SystemExit
     report = linux(args.root, args.linux) if args.linux else {t: mac(args.root, t) for t in ("light", "dark")}
     path = args.root/"results.json"
     if args.check_recorded:

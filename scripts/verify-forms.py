@@ -107,10 +107,11 @@ def inspect(folder, scale, theme, metal=False):
     return dict(states=states, hits=hits, text=text, thumb_centers_pt=centers, restoration_max_rgb=drift)
 
 
-def compare(native, trial):
-    def error(a, b):
-        return max(abs(x-y) for x, y in zip(a, b, strict=True))
+def error(a, b):
+    return max(abs(x-y) for x, y in zip(a, b, strict=True))
 
+
+def compare_geometry(native, trial):
     edge = fill = 0
     for name, ref in native["states"].items():
         got = trial["states"][name]
@@ -120,10 +121,15 @@ def compare(native, trial):
                    error(ref["sides_pt"], got["sides_pt"]))
         fill = max(fill, error(ref["levels"], got["levels"]))
     assert edge == 0 and fill <= 2, (edge, fill)
+    return dict(max_edge_error_pt=edge, max_fill_error=fill)
+
+
+def compare(native, trial):
+    geometry_score = compare_geometry(native, trial)
     text = max(error(v, trial["text"][k]) for k, v in native["text"].items())
     switch = error(native["thumb_centers_pt"], trial["thumb_centers_pt"])
     assert text <= 14 and switch <= 6, (text, switch)
-    return dict(max_edge_error_pt=edge, max_fill_error=fill, max_text_edge_error_pt=text,
+    return dict(**geometry_score, max_text_edge_error_pt=text,
                 switch_offset_pt=switch, travel_pt=trial["thumb_centers_pt"][0]-trial["thumb_centers_pt"][1],
                 matched_events=len(trial["hits"]), restored=trial["restoration_max_rgb"] == 0)
 
@@ -160,9 +166,20 @@ def linux(root, theme, reference=REFERENCE):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
-    parser.add_argument("--linux", choices=("light", "dark"))
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--linux", choices=("light", "dark"))
+    mode.add_argument("--web", choices=("light", "dark"))
     parser.add_argument("--check-recorded", action="store_true")
     args = parser.parse_args()
+    if args.web:
+        ref = inspect(REFERENCE/args.web/"swiftui", 2, args.web)
+        hits = (args.root/"hits.txt").read_text().splitlines()
+        assert hits == ref["hits"][2:], hits  # switch states belong to Settings
+        frames = {state: read(args.root/(state+".png"), 2) for state in (*ref["states"], "restored")}
+        assert np.array_equal(frames.pop("restored"), frames["wide"])
+        trial = dict(states={s: geometry(frame, 2, args.web) for s, frame in frames.items()})
+        print(json.dumps(dict(**compare_geometry(ref, trial), hits=hits, restored=True)))
+        raise SystemExit
     report = linux(args.root, args.linux) if args.linux else {t: mac(args.root, t) for t in ("light", "dark")}
     path = args.root/"results.json"
     if args.check_recorded:

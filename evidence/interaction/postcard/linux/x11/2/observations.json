@@ -1,0 +1,1657 @@
+[
+  {
+    "state": "start",
+    "window": "8388609",
+    "title": "Postcard",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Share",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Photo",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Icon",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Text",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Link",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      }
+    ]
+  },
+  {
+    "state": "panel-image",
+    "window": "8388609",
+    "title": "Postcard",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Share",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Photo",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Icon",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Text",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Link",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Share",
+        "role": "dialog",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Choose\u2026",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "panel-cancel",
+    "window": "8388609",
+    "title": "Postcard",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Share",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Photo",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Icon",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Text",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Link",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Share",
+        "role": "dialog",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Choose\u2026",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "panel-copy",
+    "window": "8388609",
+    "title": "Postcard",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Share",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Photo",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Icon",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Text",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Link",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Share",
+        "role": "dialog",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Choose\u2026",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "panel-choose",
+    "window": "8388609",
+    "title": "Postcard",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Share",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Photo",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Icon",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Text",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Link",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Share",
+        "role": "dialog",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Choose\u2026",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "panel-wrap",
+    "window": "8388609",
+    "title": "Postcard",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Share",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Photo",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Icon",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Text",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Link",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Share",
+        "role": "dialog",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Choose\u2026",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "panel-reverse",
+    "window": "8388609",
+    "title": "Postcard",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Share",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Photo",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Icon",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Text",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Link",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Share",
+        "role": "dialog",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Choose\u2026",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "declined",
+    "window": "8388609",
+    "title": "Postcard",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Share",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Photo",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Icon",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Text",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Link",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      }
+    ]
+  },
+  {
+    "state": "panel-again",
+    "window": "8388609",
+    "title": "Postcard",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Share",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Photo",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Icon",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Text",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Link",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Share",
+        "role": "dialog",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Choose\u2026",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "escaped",
+    "window": "8388609",
+    "title": "Postcard",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Share",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Photo",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Icon",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Text",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Link",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      }
+    ]
+  },
+  {
+    "state": "icon",
+    "window": "8388609",
+    "title": "Postcard",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Share",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Photo",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Icon",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Text",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Link",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      }
+    ]
+  },
+  {
+    "state": "panel-icon",
+    "window": "8388609",
+    "title": "Postcard",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Share",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Photo",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Icon",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Text",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Link",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Share",
+        "role": "dialog",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Choose\u2026",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "failed",
+    "window": "8388609",
+    "title": "Postcard",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Share",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Photo",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Icon",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Text",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Link",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      }
+    ]
+  },
+  {
+    "state": "panel-retry",
+    "window": "8388609",
+    "title": "Postcard",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Share",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Photo",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Icon",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Text",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Link",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Share",
+        "role": "dialog",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Choose\u2026",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "outside",
+    "window": "8388609",
+    "title": "Postcard",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Share",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Photo",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Icon",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Text",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Link",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      }
+    ]
+  },
+  {
+    "state": "text",
+    "window": "8388609",
+    "title": "Postcard",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Share",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Photo",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Icon",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Text",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Link",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      }
+    ]
+  },
+  {
+    "state": "panel-text",
+    "window": "8388609",
+    "title": "Postcard",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Share",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Photo",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Icon",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Text",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Link",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Share",
+        "role": "dialog",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Choose\u2026",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "panel-text-cancel",
+    "window": "8388609",
+    "title": "Postcard",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Share",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Photo",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Icon",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Text",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Link",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Share",
+        "role": "dialog",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Choose\u2026",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "panel-text-copy",
+    "window": "8388609",
+    "title": "Postcard",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Share",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Photo",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Icon",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Text",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Link",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Share",
+        "role": "dialog",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Choose\u2026",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "copied",
+    "window": "8388609",
+    "title": "Postcard",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Share",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Photo",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Icon",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Text",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Link",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      }
+    ]
+  },
+  {
+    "state": "link",
+    "window": "8388609",
+    "title": "Postcard",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Share",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Photo",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Icon",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Text",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Link",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      }
+    ]
+  },
+  {
+    "state": "panel-url",
+    "window": "8388609",
+    "title": "Postcard",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Share",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Photo",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Icon",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Text",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Link",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Share",
+        "role": "dialog",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Choose\u2026",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "cancelled",
+    "window": "8388609",
+    "title": "Postcard",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Share",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Photo",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Icon",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Text",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Link",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      }
+    ]
+  },
+  {
+    "state": "panel-link",
+    "window": "8388609",
+    "title": "Postcard",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Share",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Photo",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Icon",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Text",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Link",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Share",
+        "role": "dialog",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Choose\u2026",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "panel-link-last",
+    "window": "8388609",
+    "title": "Postcard",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Share",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Photo",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Icon",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Text",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Link",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Share",
+        "role": "dialog",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Choose\u2026",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "panel-link-copy",
+    "window": "8388609",
+    "title": "Postcard",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Share",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Photo",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Icon",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Text",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Link",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Share",
+        "role": "dialog",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Choose\u2026",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "urlcopy",
+    "window": "8388609",
+    "title": "Postcard",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Share",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Photo",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Icon",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Text",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Link",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      }
+    ]
+  },
+  {
+    "state": "panel-final",
+    "window": "8388609",
+    "title": "Postcard",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Share",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Photo",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Icon",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Text",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Link",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      },
+      {
+        "name": "Share",
+        "role": "dialog",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Cancel",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Copy",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      },
+      {
+        "name": "Choose\u2026",
+        "role": "button",
+        "focused": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "state": "accepted",
+    "window": "8388609",
+    "title": "Postcard",
+    "windows": 1,
+    "assisted": null,
+    "controls": [
+      {
+        "name": "Share",
+        "role": "button",
+        "focused": true,
+        "enabled": true
+      },
+      {
+        "name": "Photo",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Icon",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Text",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": false
+      },
+      {
+        "name": "Link",
+        "role": "radio button",
+        "focused": false,
+        "enabled": true,
+        "checked": true
+      }
+    ]
+  }
+]

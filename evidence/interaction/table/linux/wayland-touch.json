@@ -1,0 +1,603 @@
+{
+  "input": "Simulated surface contacts, mouse and keyboard through GPUI on headless Wayland",
+  "scales": {
+    "1": {
+      "scale": 1.0,
+      "trace": [
+        {
+          "state": "opened",
+          "table_focus": false,
+          "order": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
+          ]
+        },
+        {
+          "state": "cancelled contact",
+          "table_focus": false,
+          "order": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
+          ]
+        },
+        {
+          "state": "cancel button",
+          "table_focus": true,
+          "order": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
+          ]
+        },
+        {
+          "state": "outside tap",
+          "table_focus": true,
+          "order": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
+          ]
+        },
+        {
+          "state": "changed snapshot",
+          "table_focus": true,
+          "order": [
+            13,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ]
+        },
+        {
+          "state": "confirmed",
+          "table_focus": true,
+          "order": [
+            13,
+            1,
+            4,
+            5,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ]
+        },
+        {
+          "state": "header preview",
+          "columns": [
+            "title",
+            "genre",
+            "tracks"
+          ],
+          "tracks_width": null,
+          "sort": null,
+          "cursor": 3
+        },
+        {
+          "state": "header cancel",
+          "columns": [
+            "title",
+            "genre",
+            "tracks"
+          ],
+          "tracks_width": null,
+          "sort": null,
+          "cursor": 3
+        },
+        {
+          "state": "header drop",
+          "columns": [
+            "genre",
+            "tracks",
+            "title"
+          ],
+          "tracks_width": null,
+          "sort": null,
+          "cursor": 3
+        },
+        {
+          "state": "late release after host move",
+          "columns": [
+            "tracks",
+            "genre",
+            "title"
+          ],
+          "tracks_width": null,
+          "sort": null,
+          "cursor": 3
+        },
+        {
+          "state": "divider preview",
+          "columns": [
+            "tracks",
+            "genre",
+            "title"
+          ],
+          "tracks_width": null,
+          "sort": null,
+          "cursor": 3
+        },
+        {
+          "state": "divider commit",
+          "columns": [
+            "tracks",
+            "genre",
+            "title"
+          ],
+          "tracks_width": 129,
+          "sort": null,
+          "cursor": 3
+        },
+        {
+          "state": "tap moved title",
+          "columns": [
+            "tracks",
+            "genre",
+            "title"
+          ],
+          "tracks_width": 129,
+          "sort": [
+            "title",
+            false
+          ],
+          "cursor": 3
+        },
+        {
+          "state": "cancelled divider tap",
+          "widths": [
+            129.0,
+            172.0,
+            222.0
+          ],
+          "table_focus": true,
+          "cursor": 3
+        },
+        {
+          "state": "tap divider",
+          "widths": [
+            129.0,
+            172.0,
+            222.0
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "cancelled Apply contact",
+          "widths": [
+            129.0,
+            172.0,
+            222.0
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "fractional width",
+          "widths": [
+            140.5,
+            172.0,
+            210.5
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "cancelled heading hold",
+          "widths": [
+            140.5,
+            172.0,
+            210.5
+          ],
+          "table_focus": true,
+          "cursor": 3
+        },
+        {
+          "state": "held Genre",
+          "widths": [
+            140.5,
+            172.0,
+            210.5
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "apply Genre",
+          "widths": [
+            140.5,
+            180.0,
+            202.5
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "host moves column while editing",
+          "widths": [
+            140.5,
+            180.0,
+            202.5
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "stale Apply ignored",
+          "widths": [
+            140.5,
+            180.0,
+            202.5
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "back to rows",
+          "widths": [
+            140.5,
+            180.0,
+            202.5
+          ],
+          "table_focus": true,
+          "cursor": 3
+        }
+      ]
+    },
+    "2": {
+      "scale": 2.0,
+      "trace": [
+        {
+          "state": "opened",
+          "table_focus": false,
+          "order": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
+          ]
+        },
+        {
+          "state": "cancelled contact",
+          "table_focus": false,
+          "order": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
+          ]
+        },
+        {
+          "state": "cancel button",
+          "table_focus": true,
+          "order": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
+          ]
+        },
+        {
+          "state": "outside tap",
+          "table_focus": true,
+          "order": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
+          ]
+        },
+        {
+          "state": "changed snapshot",
+          "table_focus": true,
+          "order": [
+            13,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ]
+        },
+        {
+          "state": "confirmed",
+          "table_focus": true,
+          "order": [
+            13,
+            1,
+            4,
+            5,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ]
+        },
+        {
+          "state": "header preview",
+          "columns": [
+            "title",
+            "genre",
+            "tracks"
+          ],
+          "tracks_width": null,
+          "sort": null,
+          "cursor": 3
+        },
+        {
+          "state": "header cancel",
+          "columns": [
+            "title",
+            "genre",
+            "tracks"
+          ],
+          "tracks_width": null,
+          "sort": null,
+          "cursor": 3
+        },
+        {
+          "state": "header drop",
+          "columns": [
+            "genre",
+            "tracks",
+            "title"
+          ],
+          "tracks_width": null,
+          "sort": null,
+          "cursor": 3
+        },
+        {
+          "state": "late release after host move",
+          "columns": [
+            "tracks",
+            "genre",
+            "title"
+          ],
+          "tracks_width": null,
+          "sort": null,
+          "cursor": 3
+        },
+        {
+          "state": "divider preview",
+          "columns": [
+            "tracks",
+            "genre",
+            "title"
+          ],
+          "tracks_width": null,
+          "sort": null,
+          "cursor": 3
+        },
+        {
+          "state": "divider commit",
+          "columns": [
+            "tracks",
+            "genre",
+            "title"
+          ],
+          "tracks_width": 129,
+          "sort": null,
+          "cursor": 3
+        },
+        {
+          "state": "tap moved title",
+          "columns": [
+            "tracks",
+            "genre",
+            "title"
+          ],
+          "tracks_width": 129,
+          "sort": [
+            "title",
+            false
+          ],
+          "cursor": 3
+        },
+        {
+          "state": "cancelled divider tap",
+          "widths": [
+            129.0,
+            172.0,
+            222.0
+          ],
+          "table_focus": true,
+          "cursor": 3
+        },
+        {
+          "state": "tap divider",
+          "widths": [
+            129.0,
+            172.0,
+            222.0
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "cancelled Apply contact",
+          "widths": [
+            129.0,
+            172.0,
+            222.0
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "fractional width",
+          "widths": [
+            140.5,
+            172.0,
+            210.5
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "cancelled heading hold",
+          "widths": [
+            140.5,
+            172.0,
+            210.5
+          ],
+          "table_focus": true,
+          "cursor": 3
+        },
+        {
+          "state": "held Genre",
+          "widths": [
+            140.5,
+            172.0,
+            210.5
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "apply Genre",
+          "widths": [
+            140.5,
+            180.0,
+            202.5
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "host moves column while editing",
+          "widths": [
+            140.5,
+            180.0,
+            202.5
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "stale Apply ignored",
+          "widths": [
+            140.5,
+            180.0,
+            202.5
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "back to rows",
+          "widths": [
+            140.5,
+            180.0,
+            202.5
+          ],
+          "table_focus": true,
+          "cursor": 3
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,107 @@
+--- a/src/platform.rs
++++ b/src/platform.rs
+@@ -600,4 +600,8 @@
+     fn advance(&self, font_id: FontId, glyph_id: GlyphId) -> Result<Size<f32>>;
+     fn glyph_for_char(&self, font_id: FontId, ch: char) -> Option<GlyphId>;
++    /// Copy GDEF from the resolved face, if this backend can read its tables.
++    fn glyph_definition_table(&self, _font_id: FontId) -> Option<std::sync::Arc<[u8]>> {
++        None
++    }
+     fn glyph_raster_bounds(&self, params: &RenderGlyphParams) -> Result<Bounds<DevicePixels>>;
+     fn rasterize_glyph(
+--- a/src/text_system.rs
++++ b/src/text_system.rs
+@@ -56,4 +56,5 @@
+     font_ids_by_font: RwLock<FxHashMap<Font, Result<FontId>>>,
+     font_metrics: RwLock<FxHashMap<FontId, FontMetrics>>,
++    glyph_definitions: RwLock<FxHashMap<FontId, Option<Arc<[u8]>>>>,
+     raster_bounds: RwLock<FxHashMap<RenderGlyphParams, Bounds<DevicePixels>>>,
+     wrapper_pool: Mutex<FxHashMap<FontIdWithSize, Vec<LineWrapper>>>,
+@@ -63,8 +64,25 @@
+
+ impl TextSystem {
++    /// Return the face-local glyph index and its OpenType GDEF table.
++    /// Use the shaped run's font, which can differ from the requested family.
++    pub fn glyph_definition(
++        &self,
++        font_id: FontId,
++        glyph_id: GlyphId,
++    ) -> Option<(u32, Arc<[u8]>)> {
++        let tables = self.glyph_definitions.upgradable_read();
++        if let Some(table) = tables.get(&font_id) {
++            return table.clone().map(|bytes| (glyph_id.0, bytes));
++        }
++        let table = self.platform_text_system.glyph_definition_table(font_id);
++        RwLockUpgradableReadGuard::upgrade(tables).insert(font_id, table.clone());
++        table.map(|bytes| (glyph_id.0, bytes))
++    }
++
+     pub(crate) fn new(platform_text_system: Arc<dyn PlatformTextSystem>) -> Self {
+         TextSystem {
+             platform_text_system,
+             font_metrics: RwLock::default(),
++            glyph_definitions: RwLock::default(),
+             raster_bounds: RwLock::default(),
+             font_ids_by_font: RwLock::default(),
+--- a/src/platform/mac/text_system.rs
++++ b/src/platform/mac/text_system.rs
+@@ -167,4 +167,10 @@
+     }
+
++    fn glyph_definition_table(&self, font_id: FontId) -> Option<std::sync::Arc<[u8]>> {
++        self.0.read().fonts[font_id.0]
++            .load_font_table(u32::from_be_bytes(*b"GDEF"))
++            .map(Into::into)
++    }
++
+     fn glyph_for_char(&self, font_id: FontId, ch: char) -> Option<GlyphId> {
+         self.0.read().glyph_for_char(font_id, ch)
+--- a/src/platform/windows/direct_write.rs
++++ b/src/platform/windows/direct_write.rs
+@@ -248,4 +248,32 @@
+     fn advance(&self, font_id: FontId, glyph_id: GlyphId) -> anyhow::Result<Size<f32>> {
+         self.0.read().get_advance(font_id, glyph_id)
++    }
++
++    fn glyph_definition_table(&self, font_id: FontId) -> Option<std::sync::Arc<[u8]>> {
++        let state = self.0.read();
++        let face = &state.fonts[font_id.0].font_face;
++        let mut data = std::ptr::null_mut();
++        let mut context = std::ptr::null_mut();
++        let mut size = 0;
++        let mut exists = BOOL::default();
++        // DirectWrite tags use little-endian byte order. The table is
++        // borrowed from this face until the matching ReleaseFontTable.
++        unsafe {
++            face.TryGetFontTable(
++                u32::from_le_bytes(*b"GDEF"),
++                &mut data,
++                &mut size,
++                &mut context,
++                &mut exists,
++            ).ok()?;
++            if !exists.as_bool() {
++                return None;
++            }
++            let table = (!data.is_null() && size > 0).then(|| {
++                Arc::from(std::slice::from_raw_parts(data.cast::<u8>(), size as usize))
++            });
++            face.ReleaseFontTable(context);
++            table
++        }
+     }
+
+--- a/src/platform/linux/text_system.rs
++++ b/src/platform/linux/text_system.rs
+@@ -163,5 +163,11 @@
+     fn advance(&self, font_id: FontId, glyph_id: GlyphId) -> Result<Size<f32>> {
+         self.0.read().advance(font_id, glyph_id)
++    }
++
++    fn glyph_definition_table(&self, font_id: FontId) -> Option<std::sync::Arc<[u8]>> {
++        let state = self.0.read();
++        let font = state.loaded_font(font_id).font.as_swash();
++        font.table(u32::from_be_bytes(*b"GDEF")).map(Into::into)
+     }
+
+     fn glyph_for_char(&self, font_id: FontId, ch: char) -> Option<GlyphId> {

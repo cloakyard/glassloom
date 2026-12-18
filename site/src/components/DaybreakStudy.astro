@@ -1,0 +1,99 @@
+---
+import WindowStudy from "./WindowStudy.astro";
+import mac from "../../../evidence/interaction/daybreak/mac/results.json";
+const native = import.meta.glob<string>("../../../evidence/interaction/daybreak/mac/**/{dawn,rising,noon,falling,dusk}.png",
+  { eager: true, query: "?url", import: "default" });
+const captures = import.meta.glob<string>("../../../evidence/interaction/daybreak/{mac,windows,linux/{wayland,x11}/1}/{dawn,dusk,rising,noon,reverse,midway,paused,held,reduce,jump,manual,coast,loading,cancelled,broken,retry,pending,late,armed,retreat,ready,pulled,clear,frost}.png",
+  { eager: true, query: "?url", import: "default" });
+const originals = import.meta.glob<string>("../../../evidence/interaction/daybreak/before/linux/x11/1/{noon,reverse}.png",
+  { eager: true, query: "?url", import: "default" });
+const edges = [
+  ["Before · Noon", originals, "before/linux/x11/1/noon"],
+  ["Before · Back", originals, "before/linux/x11/1/reverse"],
+  ["Fixed · Noon", captures, "linux/x11/1/noon"],
+  ["Fixed · Back", captures, "linux/x11/1/reverse"],
+] as const;
+const pairs = [
+  ["Orbit", "dawn", "dusk", "First light", "Afterglow", "A single clock moves the sun and the central mesh point. The glass label follows the phase of the day."],
+  ["Step", "rising", "noon", "300 ms", "600 ms", "Step advances exactly 300 ms. The sun crosses the first arc and the phase switches to High noon."],
+  ["Reverse", "reverse", "midway", "Back at noon", "Halfway back", "Back starts a new curve at the current position. At 300 ms it reaches the same sun and sky as the rising frame."],
+  ["Hold", "paused", "held", "Pause", "After waiting", "A paused clock keeps its position. The host may have reached the end before Pause, especially with Reduce Motion."],
+  ["Reduce", "reduce", "jump", "Motion reduced", "After Play", "With Reduce selected, Play goes directly to dusk. Explicit seeks still show every intermediate frame."],
+  ["Load", "manual", "coast", "Sky only", "Coast loaded", "The landscape arrives from a background task. Its transparent sky leaves the mesh and sun visible."],
+  ["Cancel", "loading", "cancelled", "Refreshing Coast", "After Cancel", "The previous image stays visible throughout. Cancel stops the pending request and enables Refresh again."],
+  ["Retry", "broken", "retry", "Decode error", "Peaks loaded", "Invalid bytes leave Coast intact. Refresh requests a new landscape and replaces it with Peaks."],
+  ["Replace", "pending", "late", "Slow request", "After its deadline", "Peaks supersedes a slow request for Coast. Even after that request’s deadline, the displayed image is still Peaks."],
+  ["Retreat", "armed", "retreat", "Ready to refresh", "Below threshold", "The green bar spans the image once the pull reaches 64 points. Moving back before release disarms it."],
+  ["Refresh", "ready", "pulled", "Second pull", "After release", "Release beyond the threshold. The bar disappears and the new coastline replaces the peaks."],
+  ["Glass", "clear", "frost", "Clear · 0%", "Frosted · 100%", "The label and all sixteen buttons share one setting. Compare the thirteen ordinary faces, including disabled Cancel. The blue accent covers Reduce. Clear and Frost exchange selection. The artwork stays fixed."],
+] as const;
+const dimensions = () => [704, 484];
+---
+<WindowStudy id="daybreak" title="Motion and images in Daybreak" initial="ready" {pairs} {captures} {dimensions}>
+  <p slot="intro">Watch the sky change behind a glass label. Follow a request from loading through cancellation or compare two pulls that end on opposite sides of the refresh threshold. Each pair comes from a 1× desktop recording.</p>
+  <p>The clock uses elapsed time, so Pause can land at a different point on each desktop. The reports include the sun’s measured center, pull distance on screen and changes in the landscape. Linux also ran at 2×.</p>
+  <details class="native-study">
+    <summary>Compare five positions with SwiftUI on Mac</summary>
+    <p>Both apps ran at 1× with Reduce Motion and Reduce Transparency. Each pair uses the same time and the same nine mesh colors. The number below each pair measures the largest RGB channel difference per pixel, averaged over the exposed sky.</p>
+    {Object.entries(mac.swiftui).map(([step, report], index) => <div class="native-step">
+      {["SwiftUI", "Glassloom"].map((renderer, side) => {
+        const src = native["../../../evidence/interaction/daybreak/mac/" + (side ? "" : "swiftui/") + step + ".png"];
+        if (!src) throw new Error("Missing " + step + " frame for " + renderer);
+        return <div>
+          <strong>{renderer} · {index * 300} ms</strong>
+          <svg viewBox="0 0 704 304" overflow="hidden" role="img" aria-label={renderer + " · " + step}>
+            <image href={src} width="704" height={side ? 516 : 304} y={side ? -32 : 0} />
+          </svg>
+        </div>;
+      })}
+      <small>Mean sky difference {report.sky.mean} / 255 · 95th percentile {report.sky.p95} / 255</small>
+    </div>)}
+  </details>
+  <details class="edge-study">
+    <summary>Inspect the right edge at 8× on X11</summary>
+    <p>Back starts at the same time of day as Noon. The last column used to pick up color from a neighboring image on the GPU. Repeating the border pixels keeps the two frames identical.</p>
+    <div class="edges">
+      {edges.map(([label, images, key]) => <div>
+        <strong>{label}</strong>
+        <svg viewBox="688 112 16 12" width="128" height="96" overflow="hidden" role="img" aria-label={label + " · rightmost 16 pixels of the sky"}>
+          <image href={images["../../../evidence/interaction/daybreak/" + key + ".png"]} width="704" height="484" style="image-rendering: pixelated;" />
+        </svg>
+      </div>)}
+    </div>
+    <a href="/source/daybreak-edges.txt">Edge and color measurements</a>
+  </details>
+  <Fragment slot="links">
+    <a href="/showcase/daybreak/">Try Daybreak</a>
+    <a href="/docs/place-color-behind-glass/#animate-a-mesh-behind-a-control">Animate the backdrop</a>
+    <a href="/docs/draw-a-bitmap-behind-glass/#load-and-refresh-an-image">Refresh an image</a>
+    <a href="/source/daybreak.rs.txt">Daybreak source</a>
+  </Fragment>
+</WindowStudy>
+<style>
+  .edge-study { container-type: inline-size; }
+  .native-study { margin-block-end: var(--air-space-16); }
+  .native-step {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: var(--air-space-8) var(--air-space-16);
+    margin-block: var(--air-space-16);
+    font-size: var(--air-text-label);
+  }
+  .native-step svg { display: block; width: 100%; margin-block-start: var(--air-space-8); }
+  .native-step small { grid-column: 1 / -1; font-size: inherit; }
+  .native-study summary, .edge-study summary { cursor: pointer; font-weight: 600; }
+  .edges {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-block: var(--air-space-16);
+  }
+  @container (min-width: 560px) {
+    .edges { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @container (max-width: 271px) {
+    .edges { grid-template-columns: 1fr; }
+  }
+  .edges strong { font-size: var(--air-text-label); }
+  .edges svg { display: block; margin-top: var(--air-space-8); }
+</style>

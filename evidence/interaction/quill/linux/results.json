@@ -1,0 +1,1466 @@
+{
+  "x11/1": {
+    "frames": 67,
+    "scale": 1,
+    "selectionUTF16": {
+      "start": [
+        0,
+        0
+      ],
+      "title": [
+        0,
+        10
+      ],
+      "bold": [
+        0,
+        10
+      ],
+      "mixed": [
+        0,
+        19
+      ],
+      "uniform": [
+        0,
+        19
+      ],
+      "undoformat": [
+        0,
+        19
+      ],
+      "redoformat": [
+        0,
+        19
+      ],
+      "italic": [
+        0,
+        19
+      ],
+      "underline": [
+        0,
+        19
+      ],
+      "center": [
+        0,
+        19
+      ],
+      "right": [
+        0,
+        19
+      ],
+      "left": [
+        0,
+        19
+      ],
+      "plain": [
+        0,
+        19
+      ],
+      "restart": [
+        0,
+        0
+      ],
+      "lineend": [
+        10,
+        10
+      ],
+      "newline": [
+        11,
+        11
+      ],
+      "typex": [
+        12,
+        12
+      ],
+      "typexy": [
+        13,
+        13
+      ],
+      "undotype": [
+        11,
+        11
+      ],
+      "redotype": [
+        13,
+        13
+      ],
+      "top": [
+        0,
+        0
+      ],
+      "across": [
+        0,
+        11
+      ],
+      "two": [
+        0,
+        13
+      ],
+      "cut": [
+        0,
+        0
+      ],
+      "uncut": [
+        0,
+        13
+      ],
+      "recut": [
+        0,
+        0
+      ],
+      "paste": [
+        13,
+        13
+      ],
+      "restore": [
+        0,
+        0
+      ],
+      "first": [
+        11,
+        15
+      ],
+      "second": [
+        28,
+        32
+      ],
+      "third": [
+        253,
+        257
+      ],
+      "wrapped": [
+        11,
+        15
+      ],
+      "previous": [
+        253,
+        257
+      ],
+      "replace": [
+        257,
+        257
+      ],
+      "unreplace": [
+        11,
+        257
+      ],
+      "rereplace": [
+        257,
+        257
+      ],
+      "last": [
+        303,
+        303
+      ],
+      "lastline": [
+        295,
+        303
+      ],
+      "page": [
+        28,
+        28
+      ],
+      "begin": [
+        0,
+        0
+      ],
+      "wheel": [
+        0,
+        0
+      ],
+      "backwheel": [
+        0,
+        0
+      ],
+      "reset": [
+        0,
+        0
+      ],
+      "press": [
+        0,
+        0
+      ],
+      "drag": [
+        0,
+        26
+      ],
+      "release": [
+        0,
+        26
+      ],
+      "unicode": [
+        46,
+        46
+      ],
+      "emoji": [
+        60,
+        60
+      ],
+      "grapheme": [
+        58,
+        60
+      ],
+      "removeemoji": [
+        58,
+        58
+      ],
+      "undoemoji": [
+        58,
+        60
+      ],
+      "paragraph": [
+        61,
+        61
+      ],
+      "wrapend": [
+        147,
+        147
+      ],
+      "wrapnext": [
+        147,
+        147
+      ],
+      "wrapstart": [
+        147,
+        147
+      ],
+      "wrapselect": [
+        147,
+        230
+      ],
+      "find": [
+        147,
+        230
+      ],
+      "replacebox": [
+        147,
+        230
+      ],
+      "backfield": [
+        147,
+        230
+      ],
+      "square": [
+        147,
+        230
+      ],
+      "round": [
+        147,
+        230
+      ],
+      "capsule": [
+        147,
+        230
+      ],
+      "clear": [
+        147,
+        230
+      ],
+      "frost": [
+        147,
+        230
+      ],
+      "nomatch": [
+        147,
+        230
+      ],
+      "queryundo": [
+        147,
+        230
+      ],
+      "finish": [
+        0,
+        0
+      ]
+    },
+    "changedAreaPt2": {
+      "bold": 638.0,
+      "extendBold": 483.0,
+      "italic": 1160.0,
+      "underline": 122.0,
+      "newline": 13123.0,
+      "typing": 98.0,
+      "wheel": 14970.0,
+      "replace": 2046.0,
+      "drag": 3108.0,
+      "emoji": 360.0,
+      "crossWrap": 54.0,
+      "rounded": 146.0,
+      "capsule": 816.0,
+      "editorGlass": 15506.0,
+      "findGlass": 371.0,
+      "replacementGlass": 73.0
+    },
+    "firstGlyphXPt": {
+      "left": 1.0,
+      "center": 249.0,
+      "right": 496.0
+    },
+    "focus": {
+      "start": "Notes",
+      "title": "Notes",
+      "bold": "Notes",
+      "mixed": "Notes",
+      "uniform": "Notes",
+      "undoformat": "Notes",
+      "redoformat": "Notes",
+      "italic": "Notes",
+      "underline": "Notes",
+      "center": "Notes",
+      "right": "Notes",
+      "left": "Notes",
+      "plain": "Notes",
+      "restart": "Notes",
+      "lineend": "Notes",
+      "newline": "Notes",
+      "typex": "Notes",
+      "typexy": "Notes",
+      "undotype": "Notes",
+      "redotype": "Notes",
+      "top": "Notes",
+      "across": "Notes",
+      "two": "Notes",
+      "cut": "Notes",
+      "uncut": "Notes",
+      "recut": "Notes",
+      "paste": "Notes",
+      "restore": "Notes",
+      "first": "Notes",
+      "second": "Notes",
+      "third": "Notes",
+      "wrapped": "Notes",
+      "previous": "Notes",
+      "replace": "Notes",
+      "unreplace": "Notes",
+      "rereplace": "Notes",
+      "last": "Notes",
+      "lastline": "Notes",
+      "page": "Notes",
+      "begin": "Notes",
+      "wheel": "Notes",
+      "backwheel": "Notes",
+      "reset": "Notes",
+      "press": "Notes",
+      "drag": "Notes",
+      "release": "Notes",
+      "unicode": "Notes",
+      "emoji": "Notes",
+      "grapheme": "Notes",
+      "removeemoji": "Notes",
+      "undoemoji": "Notes",
+      "paragraph": "Notes",
+      "wrapend": "Notes",
+      "wrapnext": "Notes",
+      "wrapstart": "Notes",
+      "wrapselect": "Notes",
+      "find": "Find",
+      "replacebox": "Replace with",
+      "backfield": "Find",
+      "square": "Find",
+      "round": "Find",
+      "capsule": "Find",
+      "clear": "Find",
+      "frost": "Find",
+      "nomatch": "Find",
+      "queryundo": "Find",
+      "finish": "Notes"
+    }
+  },
+  "x11/2": {
+    "frames": 67,
+    "scale": 2,
+    "selectionUTF16": {
+      "start": [
+        0,
+        0
+      ],
+      "title": [
+        0,
+        10
+      ],
+      "bold": [
+        0,
+        10
+      ],
+      "mixed": [
+        0,
+        19
+      ],
+      "uniform": [
+        0,
+        19
+      ],
+      "undoformat": [
+        0,
+        19
+      ],
+      "redoformat": [
+        0,
+        19
+      ],
+      "italic": [
+        0,
+        19
+      ],
+      "underline": [
+        0,
+        19
+      ],
+      "center": [
+        0,
+        19
+      ],
+      "right": [
+        0,
+        19
+      ],
+      "left": [
+        0,
+        19
+      ],
+      "plain": [
+        0,
+        19
+      ],
+      "restart": [
+        0,
+        0
+      ],
+      "lineend": [
+        10,
+        10
+      ],
+      "newline": [
+        11,
+        11
+      ],
+      "typex": [
+        12,
+        12
+      ],
+      "typexy": [
+        13,
+        13
+      ],
+      "undotype": [
+        11,
+        11
+      ],
+      "redotype": [
+        13,
+        13
+      ],
+      "top": [
+        0,
+        0
+      ],
+      "across": [
+        0,
+        11
+      ],
+      "two": [
+        0,
+        13
+      ],
+      "cut": [
+        0,
+        0
+      ],
+      "uncut": [
+        0,
+        13
+      ],
+      "recut": [
+        0,
+        0
+      ],
+      "paste": [
+        13,
+        13
+      ],
+      "restore": [
+        0,
+        0
+      ],
+      "first": [
+        11,
+        15
+      ],
+      "second": [
+        28,
+        32
+      ],
+      "third": [
+        253,
+        257
+      ],
+      "wrapped": [
+        11,
+        15
+      ],
+      "previous": [
+        253,
+        257
+      ],
+      "replace": [
+        257,
+        257
+      ],
+      "unreplace": [
+        11,
+        257
+      ],
+      "rereplace": [
+        257,
+        257
+      ],
+      "last": [
+        303,
+        303
+      ],
+      "lastline": [
+        295,
+        303
+      ],
+      "page": [
+        28,
+        28
+      ],
+      "begin": [
+        0,
+        0
+      ],
+      "wheel": [
+        0,
+        0
+      ],
+      "backwheel": [
+        0,
+        0
+      ],
+      "reset": [
+        0,
+        0
+      ],
+      "press": [
+        0,
+        0
+      ],
+      "drag": [
+        0,
+        26
+      ],
+      "release": [
+        0,
+        26
+      ],
+      "unicode": [
+        46,
+        46
+      ],
+      "emoji": [
+        60,
+        60
+      ],
+      "grapheme": [
+        58,
+        60
+      ],
+      "removeemoji": [
+        58,
+        58
+      ],
+      "undoemoji": [
+        58,
+        60
+      ],
+      "paragraph": [
+        61,
+        61
+      ],
+      "wrapend": [
+        147,
+        147
+      ],
+      "wrapnext": [
+        147,
+        147
+      ],
+      "wrapstart": [
+        147,
+        147
+      ],
+      "wrapselect": [
+        147,
+        230
+      ],
+      "find": [
+        147,
+        230
+      ],
+      "replacebox": [
+        147,
+        230
+      ],
+      "backfield": [
+        147,
+        230
+      ],
+      "square": [
+        147,
+        230
+      ],
+      "round": [
+        147,
+        230
+      ],
+      "capsule": [
+        147,
+        230
+      ],
+      "clear": [
+        147,
+        230
+      ],
+      "frost": [
+        147,
+        230
+      ],
+      "nomatch": [
+        147,
+        230
+      ],
+      "queryundo": [
+        147,
+        230
+      ],
+      "finish": [
+        0,
+        0
+      ]
+    },
+    "changedAreaPt2": {
+      "bold": 539.75,
+      "extendBold": 420.75,
+      "italic": 977.75,
+      "underline": 120.5,
+      "newline": 9952.0,
+      "typing": 83.0,
+      "wheel": 11220.5,
+      "replace": 1779.25,
+      "drag": 3100.5,
+      "emoji": 350.0,
+      "crossWrap": 54.0,
+      "rounded": 138.25,
+      "capsule": 776.75,
+      "editorGlass": 15786.25,
+      "findGlass": 367.0,
+      "replacementGlass": 106.0
+    },
+    "firstGlyphXPt": {
+      "left": 1.0,
+      "center": 248.5,
+      "right": 496.5
+    },
+    "focus": {
+      "start": "Notes",
+      "title": "Notes",
+      "bold": "Notes",
+      "mixed": "Notes",
+      "uniform": "Notes",
+      "undoformat": "Notes",
+      "redoformat": "Notes",
+      "italic": "Notes",
+      "underline": "Notes",
+      "center": "Notes",
+      "right": "Notes",
+      "left": "Notes",
+      "plain": "Notes",
+      "restart": "Notes",
+      "lineend": "Notes",
+      "newline": "Notes",
+      "typex": "Notes",
+      "typexy": "Notes",
+      "undotype": "Notes",
+      "redotype": "Notes",
+      "top": "Notes",
+      "across": "Notes",
+      "two": "Notes",
+      "cut": "Notes",
+      "uncut": "Notes",
+      "recut": "Notes",
+      "paste": "Notes",
+      "restore": "Notes",
+      "first": "Notes",
+      "second": "Notes",
+      "third": "Notes",
+      "wrapped": "Notes",
+      "previous": "Notes",
+      "replace": "Notes",
+      "unreplace": "Notes",
+      "rereplace": "Notes",
+      "last": "Notes",
+      "lastline": "Notes",
+      "page": "Notes",
+      "begin": "Notes",
+      "wheel": "Notes",
+      "backwheel": "Notes",
+      "reset": "Notes",
+      "press": "Notes",
+      "drag": "Notes",
+      "release": "Notes",
+      "unicode": "Notes",
+      "emoji": "Notes",
+      "grapheme": "Notes",
+      "removeemoji": "Notes",
+      "undoemoji": "Notes",
+      "paragraph": "Notes",
+      "wrapend": "Notes",
+      "wrapnext": "Notes",
+      "wrapstart": "Notes",
+      "wrapselect": "Notes",
+      "find": "Find",
+      "replacebox": "Replace with",
+      "backfield": "Find",
+      "square": "Find",
+      "round": "Find",
+      "capsule": "Find",
+      "clear": "Find",
+      "frost": "Find",
+      "nomatch": "Find",
+      "queryundo": "Find",
+      "finish": "Notes"
+    }
+  },
+  "wayland/1": {
+    "frames": 67,
+    "scale": 1,
+    "selectionUTF16": {
+      "start": [
+        0,
+        0
+      ],
+      "title": [
+        0,
+        10
+      ],
+      "bold": [
+        0,
+        10
+      ],
+      "mixed": [
+        0,
+        19
+      ],
+      "uniform": [
+        0,
+        19
+      ],
+      "undoformat": [
+        0,
+        19
+      ],
+      "redoformat": [
+        0,
+        19
+      ],
+      "italic": [
+        0,
+        19
+      ],
+      "underline": [
+        0,
+        19
+      ],
+      "center": [
+        0,
+        19
+      ],
+      "right": [
+        0,
+        19
+      ],
+      "left": [
+        0,
+        19
+      ],
+      "plain": [
+        0,
+        19
+      ],
+      "restart": [
+        0,
+        0
+      ],
+      "lineend": [
+        10,
+        10
+      ],
+      "newline": [
+        11,
+        11
+      ],
+      "typex": [
+        12,
+        12
+      ],
+      "typexy": [
+        13,
+        13
+      ],
+      "undotype": [
+        11,
+        11
+      ],
+      "redotype": [
+        13,
+        13
+      ],
+      "top": [
+        0,
+        0
+      ],
+      "across": [
+        0,
+        11
+      ],
+      "two": [
+        0,
+        13
+      ],
+      "cut": [
+        0,
+        0
+      ],
+      "uncut": [
+        0,
+        13
+      ],
+      "recut": [
+        0,
+        0
+      ],
+      "paste": [
+        13,
+        13
+      ],
+      "restore": [
+        0,
+        0
+      ],
+      "first": [
+        11,
+        15
+      ],
+      "second": [
+        28,
+        32
+      ],
+      "third": [
+        253,
+        257
+      ],
+      "wrapped": [
+        11,
+        15
+      ],
+      "previous": [
+        253,
+        257
+      ],
+      "replace": [
+        257,
+        257
+      ],
+      "unreplace": [
+        11,
+        257
+      ],
+      "rereplace": [
+        257,
+        257
+      ],
+      "last": [
+        303,
+        303
+      ],
+      "lastline": [
+        295,
+        303
+      ],
+      "page": [
+        28,
+        28
+      ],
+      "begin": [
+        0,
+        0
+      ],
+      "wheel": [
+        0,
+        0
+      ],
+      "backwheel": [
+        0,
+        0
+      ],
+      "reset": [
+        0,
+        0
+      ],
+      "press": [
+        0,
+        0
+      ],
+      "drag": [
+        0,
+        26
+      ],
+      "release": [
+        0,
+        26
+      ],
+      "unicode": [
+        46,
+        46
+      ],
+      "emoji": [
+        60,
+        60
+      ],
+      "grapheme": [
+        58,
+        60
+      ],
+      "removeemoji": [
+        58,
+        58
+      ],
+      "undoemoji": [
+        58,
+        60
+      ],
+      "paragraph": [
+        61,
+        61
+      ],
+      "wrapend": [
+        147,
+        147
+      ],
+      "wrapnext": [
+        147,
+        147
+      ],
+      "wrapstart": [
+        147,
+        147
+      ],
+      "wrapselect": [
+        147,
+        230
+      ],
+      "find": [
+        147,
+        230
+      ],
+      "replacebox": [
+        147,
+        230
+      ],
+      "backfield": [
+        147,
+        230
+      ],
+      "square": [
+        147,
+        230
+      ],
+      "round": [
+        147,
+        230
+      ],
+      "capsule": [
+        147,
+        230
+      ],
+      "clear": [
+        147,
+        230
+      ],
+      "frost": [
+        147,
+        230
+      ],
+      "nomatch": [
+        147,
+        230
+      ],
+      "queryundo": [
+        147,
+        230
+      ],
+      "finish": [
+        0,
+        0
+      ]
+    },
+    "changedAreaPt2": {
+      "bold": 638.0,
+      "extendBold": 483.0,
+      "italic": 1160.0,
+      "underline": 122.0,
+      "newline": 13123.0,
+      "typing": 98.0,
+      "wheel": 14970.0,
+      "replace": 2046.0,
+      "drag": 3301.0,
+      "emoji": 360.0,
+      "crossWrap": 54.0,
+      "rounded": 146.0,
+      "capsule": 816.0,
+      "editorGlass": 15506.0,
+      "findGlass": 371.0,
+      "replacementGlass": 73.0
+    },
+    "firstGlyphXPt": {
+      "left": 1.0,
+      "center": 249.0,
+      "right": 496.0
+    },
+    "focus": {
+      "start": "Notes",
+      "title": "Notes",
+      "bold": "Notes",
+      "mixed": "Notes",
+      "uniform": "Notes",
+      "undoformat": "Notes",
+      "redoformat": "Notes",
+      "italic": "Notes",
+      "underline": "Notes",
+      "center": "Notes",
+      "right": "Notes",
+      "left": "Notes",
+      "plain": "Notes",
+      "restart": "Notes",
+      "lineend": "Notes",
+      "newline": "Notes",
+      "typex": "Notes",
+      "typexy": "Notes",
+      "undotype": "Notes",
+      "redotype": "Notes",
+      "top": "Notes",
+      "across": "Notes",
+      "two": "Notes",
+      "cut": "Notes",
+      "uncut": "Notes",
+      "recut": "Notes",
+      "paste": "Notes",
+      "restore": "Notes",
+      "first": "Notes",
+      "second": "Notes",
+      "third": "Notes",
+      "wrapped": "Notes",
+      "previous": "Notes",
+      "replace": "Notes",
+      "unreplace": "Notes",
+      "rereplace": "Notes",
+      "last": "Notes",
+      "lastline": "Notes",
+      "page": "Notes",
+      "begin": "Notes",
+      "wheel": "Notes",
+      "backwheel": "Notes",
+      "reset": "Notes",
+      "press": "Notes",
+      "drag": "Notes",
+      "release": "Notes",
+      "unicode": "Notes",
+      "emoji": "Notes",
+      "grapheme": "Notes",
+      "removeemoji": "Notes",
+      "undoemoji": "Notes",
+      "paragraph": "Notes",
+      "wrapend": "Notes",
+      "wrapnext": "Notes",
+      "wrapstart": "Notes",
+      "wrapselect": "Notes",
+      "find": "Find",
+      "replacebox": "Replace with",
+      "backfield": "Find",
+      "square": "Find",
+      "round": "Find",
+      "capsule": "Find",
+      "clear": "Find",
+      "frost": "Find",
+      "nomatch": "Find",
+      "queryundo": "Find",
+      "finish": "Notes"
+    }
+  },
+  "wayland/2": {
+    "frames": 67,
+    "scale": 2,
+    "selectionUTF16": {
+      "start": [
+        0,
+        0
+      ],
+      "title": [
+        0,
+        10
+      ],
+      "bold": [
+        0,
+        10
+      ],
+      "mixed": [
+        0,
+        19
+      ],
+      "uniform": [
+        0,
+        19
+      ],
+      "undoformat": [
+        0,
+        19
+      ],
+      "redoformat": [
+        0,
+        19
+      ],
+      "italic": [
+        0,
+        19
+      ],
+      "underline": [
+        0,
+        19
+      ],
+      "center": [
+        0,
+        19
+      ],
+      "right": [
+        0,
+        19
+      ],
+      "left": [
+        0,
+        19
+      ],
+      "plain": [
+        0,
+        19
+      ],
+      "restart": [
+        0,
+        0
+      ],
+      "lineend": [
+        10,
+        10
+      ],
+      "newline": [
+        11,
+        11
+      ],
+      "typex": [
+        12,
+        12
+      ],
+      "typexy": [
+        13,
+        13
+      ],
+      "undotype": [
+        11,
+        11
+      ],
+      "redotype": [
+        13,
+        13
+      ],
+      "top": [
+        0,
+        0
+      ],
+      "across": [
+        0,
+        11
+      ],
+      "two": [
+        0,
+        13
+      ],
+      "cut": [
+        0,
+        0
+      ],
+      "uncut": [
+        0,
+        13
+      ],
+      "recut": [
+        0,
+        0
+      ],
+      "paste": [
+        13,
+        13
+      ],
+      "restore": [
+        0,
+        0
+      ],
+      "first": [
+        11,
+        15
+      ],
+      "second": [
+        28,
+        32
+      ],
+      "third": [
+        253,
+        257
+      ],
+      "wrapped": [
+        11,
+        15
+      ],
+      "previous": [
+        253,
+        257
+      ],
+      "replace": [
+        257,
+        257
+      ],
+      "unreplace": [
+        11,
+        257
+      ],
+      "rereplace": [
+        257,
+        257
+      ],
+      "last": [
+        303,
+        303
+      ],
+      "lastline": [
+        295,
+        303
+      ],
+      "page": [
+        28,
+        28
+      ],
+      "begin": [
+        0,
+        0
+      ],
+      "wheel": [
+        0,
+        0
+      ],
+      "backwheel": [
+        0,
+        0
+      ],
+      "reset": [
+        0,
+        0
+      ],
+      "press": [
+        0,
+        0
+      ],
+      "drag": [
+        0,
+        26
+      ],
+      "release": [
+        0,
+        26
+      ],
+      "unicode": [
+        46,
+        46
+      ],
+      "emoji": [
+        60,
+        60
+      ],
+      "grapheme": [
+        58,
+        60
+      ],
+      "removeemoji": [
+        58,
+        58
+      ],
+      "undoemoji": [
+        58,
+        60
+      ],
+      "paragraph": [
+        61,
+        61
+      ],
+      "wrapend": [
+        147,
+        147
+      ],
+      "wrapnext": [
+        147,
+        147
+      ],
+      "wrapstart": [
+        147,
+        147
+      ],
+      "wrapselect": [
+        147,
+        230
+      ],
+      "find": [
+        147,
+        230
+      ],
+      "replacebox": [
+        147,
+        230
+      ],
+      "backfield": [
+        147,
+        230
+      ],
+      "square": [
+        147,
+        230
+      ],
+      "round": [
+        147,
+        230
+      ],
+      "capsule": [
+        147,
+        230
+      ],
+      "clear": [
+        147,
+        230
+      ],
+      "frost": [
+        147,
+        230
+      ],
+      "nomatch": [
+        147,
+        230
+      ],
+      "queryundo": [
+        147,
+        230
+      ],
+      "finish": [
+        0,
+        0
+      ]
+    },
+    "changedAreaPt2": {
+      "bold": 539.75,
+      "extendBold": 420.75,
+      "italic": 977.75,
+      "underline": 120.5,
+      "newline": 9952.0,
+      "typing": 83.0,
+      "wheel": 11220.5,
+      "replace": 1779.25,
+      "drag": 3288.5,
+      "emoji": 350.0,
+      "crossWrap": 54.0,
+      "rounded": 138.25,
+      "capsule": 776.75,
+      "editorGlass": 15786.25,
+      "findGlass": 367.0,
+      "replacementGlass": 106.0
+    },
+    "firstGlyphXPt": {
+      "left": 1.0,
+      "center": 248.5,
+      "right": 496.5
+    },
+    "focus": {
+      "start": "Notes",
+      "title": "Notes",
+      "bold": "Notes",
+      "mixed": "Notes",
+      "uniform": "Notes",
+      "undoformat": "Notes",
+      "redoformat": "Notes",
+      "italic": "Notes",
+      "underline": "Notes",
+      "center": "Notes",
+      "right": "Notes",
+      "left": "Notes",
+      "plain": "Notes",
+      "restart": "Notes",
+      "lineend": "Notes",
+      "newline": "Notes",
+      "typex": "Notes",
+      "typexy": "Notes",
+      "undotype": "Notes",
+      "redotype": "Notes",
+      "top": "Notes",
+      "across": "Notes",
+      "two": "Notes",
+      "cut": "Notes",
+      "uncut": "Notes",
+      "recut": "Notes",
+      "paste": "Notes",
+      "restore": "Notes",
+      "first": "Notes",
+      "second": "Notes",
+      "third": "Notes",
+      "wrapped": "Notes",
+      "previous": "Notes",
+      "replace": "Notes",
+      "unreplace": "Notes",
+      "rereplace": "Notes",
+      "last": "Notes",
+      "lastline": "Notes",
+      "page": "Notes",
+      "begin": "Notes",
+      "wheel": "Notes",
+      "backwheel": "Notes",
+      "reset": "Notes",
+      "press": "Notes",
+      "drag": "Notes",
+      "release": "Notes",
+      "unicode": "Notes",
+      "emoji": "Notes",
+      "grapheme": "Notes",
+      "removeemoji": "Notes",
+      "undoemoji": "Notes",
+      "paragraph": "Notes",
+      "wrapend": "Notes",
+      "wrapnext": "Notes",
+      "wrapstart": "Notes",
+      "wrapselect": "Notes",
+      "find": "Find",
+      "replacebox": "Replace with",
+      "backfield": "Find",
+      "square": "Find",
+      "round": "Find",
+      "capsule": "Find",
+      "clear": "Find",
+      "frost": "Find",
+      "nomatch": "Find",
+      "queryundo": "Find",
+      "finish": "Notes"
+    }
+  }
+}

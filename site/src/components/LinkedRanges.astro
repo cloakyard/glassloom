@@ -1,0 +1,82 @@
+---
+const pictures = import.meta.glob<string>(
+  "../../../evidence/interaction/ranges/{x11,windows}/*/{*middle,*high,*low,*restored}.png",
+  { eager: true, query: "?url", import: "default" },
+);
+type Report = { frames: Record<string, { stripe_contrast: number }> };
+const reports = import.meta.glob<Report>(
+  "../../../evidence/interaction/ranges/{x11,windows}/*/results.json",
+  { eager: true, import: "default" },
+);
+const scales = [1, 1.25, 1.5, 2];
+const stages = [
+  ["middle", "Start", "Both inputs and the gauge start at 50%."],
+  ["high", "Hold", "Drag to 80% and hold. The thumb lifts and the orange stripe softens."],
+  ["low", "Reverse", "Drag back to 20% and release. The stripe is clearer through the material."],
+  ["restored", "Restore", "Request 48% through the stepper’s accessibility interface. All three controls return to 50%."],
+] as const;
+const samples = (scale: number, stage: string) => [
+  ["x11/" + scale, stage, "X11 · Light", "x11-" + scale * 100, ""],
+  ...["light", "dark"].map(appearance => [
+    "windows/" + appearance, scale * 96 + "-" + stage, "Windows · " + (appearance === "light" ? "Light" : "Dark"),
+    "windows-" + appearance, "capture-" + appearance,
+  ]),
+].map(([folder, key, label, source, theme]) => {
+  const path = "../../../evidence/interaction/ranges/" + folder + "/";
+  const src = pictures[path + key + ".png"];
+  if (!src) throw new Error("Missing linked range capture " + path + key);
+  return { src, label, source, theme, contrast: reports[path + "results.json"].frames[key].stripe_contrast };
+});
+---
+<section id="linked-ranges" class="measurement-study" tabindex="-1">
+  <h2>One value across three controls</h2>
+  <p>Follow a slider, stepper and gauge as they change the same glass preview. X11 starts a fresh window at each scale. Windows receives simulated DPI changes in one window on a 96 DPI desktop.</p>
+  <fieldset class="picker">
+    <legend>Application scale</legend>
+    <div class="air-segments">
+      {scales.map(scale => <label class="air-segment">
+        <input type="radio" name="linked-scale" value={scale * 100} checked={scale === 1.25} />
+        <span>{scale * 100}%</span>
+      </label>)}
+    </div>
+  </fieldset>
+  <fieldset class="picker">
+    <legend>Drag sequence</legend>
+    <div class="air-segments">
+      {stages.map(([stage, label]) => <label class="air-segment">
+        <input type="radio" name="linked-stage" value={stage} checked={stage === "high"} />
+        <span>{label}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  {stages.map(([stage, , copy]) => <div data-gesture={stage}>
+    <p>{copy}</p>
+    {scales.map(scale => <div class="linked-samples" data-scale={scale * 100}>
+      {samples(scale, stage).map(({ src, label, theme, contrast, source }) =>
+        <figure class={theme}>
+          <img src={src} alt={label + ", " + scale * 100 + "% scale. " + copy}
+            width={400 * scale} height={260 * scale} loading="lazy" />
+          <figcaption>
+            <a href={"/source/linked-" + source + ".txt"}>{label}</a>
+            <span>Stripe contrast <strong>{contrast.toFixed(1)}</strong></span>
+          </figcaption>
+        </figure>)}
+    </div>)}
+  </div>)}
+  <p>The contrast score measures the average RGB difference between the stripe and the glass beside it, from 0 to 255. Lower values mean the stripe is harder to see. Both renderers used software graphics.</p>
+</section>
+<style>
+  .linked-samples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--air-space-16); }
+  .linked-samples figure { margin: 0; }
+  .linked-samples img { display: block; width: 100%; height: auto; border-radius: var(--air-radius-control); }
+  .linked-samples figcaption { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: var(--air-space-8); margin-block-start: var(--air-space-8); }
+  .linked-samples strong { font-variant-numeric: tabular-nums; }
+  #linked-ranges:not(:has([value="middle"]:checked)) [data-gesture="middle"],
+  #linked-ranges:not(:has([value="high"]:checked)) [data-gesture="high"],
+  #linked-ranges:not(:has([value="low"]:checked)) [data-gesture="low"],
+  #linked-ranges:not(:has([value="restored"]:checked)) [data-gesture="restored"],
+  #linked-ranges:not(:has([value="100"]:checked)) [data-scale="100"],
+  #linked-ranges:not(:has([value="125"]:checked)) [data-scale="125"],
+  #linked-ranges:not(:has([value="150"]:checked)) [data-scale="150"],
+  #linked-ranges:not(:has([value="200"]:checked)) [data-scale="200"] { display: none; }
+</style>

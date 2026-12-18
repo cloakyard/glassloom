@@ -1,0 +1,44 @@
+---
+import Frame from "../../layouts/Frame.astro";
+import DocumentGlass from "../../components/DocumentGlass.astro";
+import "../../../../ports/web/documents.css";
+---
+<Frame title="Folio" description="Make a draft, import text files and organize a temporary library with glass controls.">
+  <header class="air-page-intro">
+    <h1>Folio</h1>
+    <p class="air-page-lede">Choose Notes or Plan, then export a copy to the Shelf. Open a saved file to read, rename or move it.</p>
+  </header>
+  <noscript>Enable JavaScript to use the document library.</noscript>
+  <section class="gl-documents" id="folio" aria-label="Folio" hidden>
+    <div class="gl-doc-board">
+      <canvas aria-hidden="true"></canvas><canvas aria-hidden="true" hidden></canvas>
+      <div id="launcher"></div>
+    </div>
+    <DocumentGlass />
+    <p>Import reads text and Markdown files on this device. The library and clipboard last until you reload or close this page. Download a copy from Files in this session to keep it.</p>
+    <p>Try importing the two notes together. Adding Map.csv rejects the whole selection. Edit lets you forget recent entries while keeping the files.</p>
+    <div class="air-page-actions">
+      <a href="/showcase/studies/#folio">Desktop recordings</a>
+      <a href="/source/web-folio.txt">Browser measurements</a>
+    </div>
+  </section>
+</Frame>
+<script>
+  import {createDocumentLibrary} from "../../../../ports/web/documents.mjs";
+  import {mountDocumentLaunchView} from "../../../../ports/web/launch-view.mjs";
+  import {documentScene} from "../../document-scene";
+  const root = document.querySelector<HTMLElement>("#folio")!;
+  const library = createDocumentLibrary({inbox: [
+    {name: "River.txt", text: "Follow the water north."},
+    {name: "Ridge.md", text: "Watch for the stone marker."},
+    {name: "Map.csv", text: "x,y\n1,2"},
+  ]});
+  const view = mountDocumentLaunchView(root.querySelector("#launcher"), {library, templates: [
+    {name: "Notes.txt", text: "Today's observations"},
+    {name: "Plan.txt", text: "Route, timing and supplies"},
+  ]});
+  root.hidden = false;
+  documentScene(root);
+  window.addEventListener("pagehide", event => { if (!event.persisted) view.destroy(); });
+</script>
+<style>.air-page-intro { padding-bottom: 0; }</style>

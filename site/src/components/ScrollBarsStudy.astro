@@ -1,0 +1,52 @@
+---
+import DesktopFrames from "./DesktopFrames.astro";
+
+const images = import.meta.glob<string>("../../../evidence/interaction/scroll-bars/{swiftui,windows,mac,linux/wayland,linux/x11}/**/{start,middle,hard,hidden,end,inspect}.png",
+  { eager: true, query: "?url", import: "default" });
+const states = [
+  ["start", "Start", "Sample 1 begins below the 56 pt top bar. The last visible row continues behind Top."],
+  ["middle", "Soft", "Sample 17 is centered in the 300 pt gap. The outer edges fade on Linux and Windows."],
+  ["hard", "Hard", "The same rows pass under bounded glass on Linux and Windows."],
+  ["hidden", "Hidden", "The rows show through both bars. Details and Top stay in place."],
+  ["end", "End", "Sample 48 ends just above the 44 pt bottom bar."],
+  ["inspect", "Inspector", "The 200 pt inspector opens on the right. SwiftUI is at the start and Glassloom keeps Sample 17 centered."],
+] as const;
+---
+<section id="scroll-bars" tabindex="-1" class="measurement-study">
+  <h2>Pinned bars and the inspector</h2>
+  <p>Switch between Soft, Hard and Hidden to compare the backgrounds behind Details and Top.
+    The Mac had Reduce Transparency enabled, so the SwiftUI reference leaves the colors visible in all three states.</p>
+  <fieldset class="picker">
+    <legend>Palette view</legend>
+    <div class="air-segments">
+      {states.map(([key, title]) => <label class="air-segment">
+        <input type="radio" name="palette-view" value={key} checked={key === "middle"} /><span>{title}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  {(["light", "dark"] as const).map(theme => (
+    <figure class={"capture-" + theme}>
+      <DesktopFrames study="scroll-bars" theme={theme} captures={images}
+        frames={states.map(([key, title]) => ({key, description: title + " view of the scrollable color samples."}))} />
+      <figcaption>
+        {states.map(([key, , description]) => <span data-frame={key}>{description}</span>)}
+        <span class="study-links">
+          <a href={"/source/scroll-bars-" + theme + ".txt"}>SwiftUI geometry</a>
+          <a href={"/source/scroll-inspector-" + theme + ".txt"}>Linux focus and widths</a>
+          <a href="/showcase/scroll-bars/">Try Web scroll edges</a>
+          <a href="/source/scroll-bars.rs.txt">Palette source</a>
+          <a href="/docs/scroll-through-a-collection/#pin-controls-and-show-an-inspector">Pin controls</a>
+        </span>
+      </figcaption>
+    </figure>
+  ))}
+</section>
+<style>
+  .air-segments { flex-wrap: wrap; }
+  #scroll-bars:not(:has([value="start"]:checked)) :global([data-frame="start"]),
+  #scroll-bars:not(:has([value="middle"]:checked)) :global([data-frame="middle"]),
+  #scroll-bars:not(:has([value="hard"]:checked)) :global([data-frame="hard"]),
+  #scroll-bars:not(:has([value="hidden"]:checked)) :global([data-frame="hidden"]),
+  #scroll-bars:not(:has([value="end"]:checked)) :global([data-frame="end"]),
+  #scroll-bars:not(:has([value="inspect"]:checked)) :global([data-frame="inspect"]) { display: none; }
+</style>

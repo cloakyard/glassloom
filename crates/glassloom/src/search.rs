@@ -1,5 +1,7 @@
 //! A single-line platform input handler and a keyboard-driven search toolbar.
-use crate::editor::{Editor, Layout, impl_input};
+#[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+mod mac;
+use crate::editor::{EditCommand, Editor, Layout, contact, impl_input};
 use crate::{GlassMaterial, GlassSurface, focus::focus};
 use gpui::{
     App, Context, EventEmitter, FocusHandle, Focusable, FontWeight, KeyDownEvent, MouseButton,
@@ -14,6 +16,12 @@ pub struct GlassSearchSubmit {
     pub scope: usize,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Choice {
+    Scope(usize),
+    Completion(usize),
+}
+
 type Suggestions = Box<dyn Fn(&str, usize) -> Vec<SharedString>>;
 /// Keep this entity alive between renders. Observe it for query and scope changes,
 /// and subscribe to [GlassSearchSubmit] for explicit submissions.
@@ -23,12 +31,14 @@ pub struct GlassSearch {
     editor: Editor,
     layout: Layout,
     dragging: bool,
+    contact: contact::Selection,
     presented: bool,
     scopes: Vec<SharedString>,
     scope: usize,
     provider: Option<Suggestions>,
     options: Vec<SharedString>,
-    selected: Option<usize>,
+    popup_scroll: gpui::ScrollHandle,
+    cursor: Option<Choice>,
 }
 
 impl EventEmitter<GlassSearchSubmit> for GlassSearch {}
@@ -49,8 +59,9 @@ impl GlassSearch {
         .detach();
         cx.on_blur(&focus, w, |s, w, cx| {
             s.presented = false;
+            s.contact.interrupt();
             s.dragging = false;
-            s.editor.break_group();
+            s.editor.unmark();
             s.close_options();
             w.refresh();
             cx.notify();
@@ -62,12 +73,14 @@ impl GlassSearch {
             editor: Editor::new(false),
             layout: Default::default(),
             dragging: false,
+            contact: Default::default(),
             presented: false,
             scopes: Vec::new(),
             scope: 0,
             provider: None,
             options: Vec::new(),
-            selected: None,
+            popup_scroll: gpui::ScrollHandle::new(),
+            cursor: None,
         }
     }
     pub fn scopes<S: Into<SharedString>>(mut self, scopes: impl IntoIterator<Item = S>) -> Self {
@@ -85,6 +98,10 @@ impl GlassSearch {
     pub fn query(&self) -> &str {
         &self.editor.text
     }
+    /// The current selection in UTF-16 code units. A collapsed range is the caret.
+    pub fn selection_utf16(&self) -> std::ops::Range<usize> {
+        self.editor.units(self.editor.selection())
+    }
     pub fn scope(&self) -> usize {
         self.scope
     }
@@ -92,6 +109,7 @@ impl GlassSearch {
         self.presented
     }
     pub fn set_query(&mut self, text: &str, cx: &mut Context<Self>) {
+        self.contact.interrupt();
         self.editor.reset(text);
         self.close_options();
         cx.notify();
@@ -104,10 +122,13 @@ impl GlassSearch {
 
     fn close_options(&mut self) {
         self.options.clear();
-        self.selected = None;
+        self.popup_scroll.set_offset(Default::default());
+        self.cursor = None;
     }
     /// Recompute suggestions after a change in the host's data.
     pub fn refresh(&mut self, cx: &mut Context<Self>) {
+        self.editor.caret_end = None;
+        self.contact.interrupt();
         self.close_options();
         if self.presented
             && !self.query().is_empty()
@@ -120,7 +141,7 @@ impl GlassSearch {
         cx.notify();
     }
     fn submit(&mut self, cx: &mut Context<Self>) {
-        if let Some(i) = self.selected {
+        if let Some(Choice::Completion(i)) = self.cursor {
             let completion = self.options[i].clone();
             self.set_query(&completion, cx);
         } else {
@@ -133,13 +154,140 @@ impl GlassSearch {
         });
         cx.notify();
     }
+    fn switch_scope(&mut self, index: usize, cx: &mut Context<Self>) {
+        self.scope = index;
+        self.refresh(cx);
+        self.cursor = Some(Choice::Scope(index));
+    }
+
+    // An accessibility client may act on a row after the provider refreshed.
+    // Never submit the new occupant of the old slot.
+    fn current(&self, choice: Choice, expected: &SharedString) -> bool {
+        let current = match choice {
+            Choice::Scope(i) => self.scopes.get(i),
+            Choice::Completion(i) => self.options.get(i),
+        };
+        self.presented && self.editor.marked.is_none() && current == Some(expected)
+    }
+
+    fn activate(
+        &mut self,
+        choice: Choice,
+        expected: &SharedString,
+        w: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if !self.current(choice, expected) {
+            return;
+        }
+        focus(&self.focus, w, cx);
+        match choice {
+            Choice::Scope(i) => self.switch_scope(i, cx),
+            Choice::Completion(_) => {
+                self.cursor = Some(choice);
+                self.submit(cx);
+            }
+        }
+    }
+
+    fn choice(
+        &self,
+        row: gpui::Stateful<gpui::Div>,
+        choice: Choice,
+        label: &SharedString,
+        cx: &mut Context<Self>,
+    ) -> gpui::Stateful<gpui::Div> {
+        let owner = cx.weak_entity();
+        let expected = label.clone();
+        let activate = move |w: &mut Window, cx: &mut App| {
+            let _ = owner.update(cx, |s, cx| s.activate(choice, &expected, w, cx));
+        };
+        let row = row.child(label.clone()).on_click({
+            let activate = activate.clone();
+            move |_, w, cx| activate(w, cx)
+        });
+        #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+        let row = row.child(mac::element(self, Some(choice), label.clone(), cx));
+        #[cfg(gpui_accesskit)]
+        let row = {
+            let row = match choice {
+                Choice::Scope(i) => row
+                    .role(gpui::Role::RadioButton)
+                    .aria_toggled((self.scope == i).into()),
+                Choice::Completion(i) => row
+                    .role(gpui::Role::ListBoxOption)
+                    .aria_selected(self.cursor == Some(choice))
+                    .aria_position_in_set(i + 1)
+                    .aria_size_of_set(self.options.len()),
+            };
+            // A deferred popup is outside the entry's accessibility subtree.
+            // Bind its active row to the same handle without blurring the editor.
+            row.aria_label(label.clone())
+                .when(self.cursor == Some(choice), |row| {
+                    row.track_focus(&self.focus)
+                        .map(|el| self.editor.with_commands(el, cx, Self::edit))
+                        .on_key_down(cx.listener(Self::key))
+                })
+                .on_a11y_action(gpui::AccessibleAction::Click, move |_, w, cx| {
+                    activate(w, cx)
+                })
+        };
+        #[cfg(target_os = "windows")]
+        let row = {
+            use crate::windows_access::*;
+            let mut node = match choice {
+                Choice::Scope(i) => {
+                    let mut n = Node::new(Role::RadioButton);
+                    n.set_toggled((self.scope == i).into());
+                    n.set_selected(self.scope == i);
+                    n
+                }
+                Choice::Completion(_) => {
+                    let mut n = Node::new(Role::ListBoxOption);
+                    n.set_selected(self.cursor == Some(choice));
+                    n
+                }
+            };
+            node.set_label(label.to_string());
+            node.add_action(Action::Click);
+            let focused = (self.cursor == Some(choice)).then(|| self.focus.clone());
+            row.child(control(None, None, node, focused, move |req, w, cx| {
+                if req.action == Action::Click {
+                    activate(w, cx)
+                }
+            }))
+        };
+        row
+    }
+
+    fn edit(&mut self, command: EditCommand, cx: &mut Context<Self>) {
+        self.contact.interrupt();
+        if self.editor.execute(command, None, cx) {
+            self.refresh(cx);
+        } else {
+            cx.notify();
+        }
+    }
+
     fn key(&mut self, event: &KeyDownEvent, w: &mut Window, cx: &mut Context<Self>) {
+        self.contact.interrupt();
         if self.editor.marked.is_some() {
             return;
         }
         let key = event.keystroke.key.as_str();
         let mods = event.keystroke.modifiers;
-        if self.editor.history_key(key, &mods) {
+        if mods.control
+            && !mods.alt
+            && !mods.platform
+            && !mods.shift
+            && self.scopes.len() > 1
+            && matches!(key, "pageup" | "pagedown")
+        {
+            let count = self.scopes.len();
+            let step = if key == "pageup" { count - 1 } else { 1 };
+            self.switch_scope((self.scope + step) % count, cx);
+            w.prevent_default();
+        } else if self.editor.history_key(key, &mods) {
             self.refresh(cx);
             w.prevent_default();
         } else if self.editor.word_key(key, &mods, false) {
@@ -158,12 +306,16 @@ impl GlassSearch {
             match key {
                 "up" | "down" if !self.options.is_empty() => {
                     let last = self.options.len() - 1;
-                    self.selected = match (key, self.selected) {
-                        ("down", Some(i)) => Some((i + 1).min(last)),
-                        ("down", None) => Some(0),
-                        (_, Some(i)) => i.checked_sub(1),
+                    let selected = match (key, self.cursor) {
+                        ("down", Some(Choice::Completion(i))) => Some((i + 1).min(last)),
+                        ("down", _) => Some(0),
+                        (_, Some(Choice::Completion(i))) => i.checked_sub(1),
                         _ => Some(last),
                     };
+                    // Scopes occupy the first child in the bounded popup.
+                    self.cursor = selected.map(Choice::Completion);
+                    let row = selected.map_or(0, |i| i + usize::from(!self.scopes.is_empty()));
+                    self.popup_scroll.scroll_to_item(row);
                 }
                 "enter" => {
                     if !event.is_held {
@@ -173,6 +325,8 @@ impl GlassSearch {
                 "escape" => {
                     if !self.options.is_empty() {
                         self.close_options();
+                    } else if self.cursor.is_some() {
+                        self.cursor = None;
                     } else {
                         // The focus observer may run after the next frame is scheduled.
                         // Collapse the scope strip in the same update as the cleared field.
@@ -184,7 +338,12 @@ impl GlassSearch {
                         w.blur();
                     }
                 }
-                "left" | "right" => self.editor.step(key == "right", mods.shift),
+                "left" | "right" => {
+                    let right = key == "right";
+                    if mods.shift || !self.editor.visual_step(&self.layout, right) {
+                        self.editor.step(right, mods.shift);
+                    }
+                }
                 "backspace" | "delete" => {
                     self.editor.delete(key == "delete");
                     self.refresh(cx);
@@ -192,8 +351,23 @@ impl GlassSearch {
                 _ => return,
             }
         }
+        if matches!(key, "left" | "right" | "a") {
+            self.cursor = None;
+        }
         cx.stop_propagation();
         cx.notify();
+    }
+}
+
+impl contact::TextTarget for GlassSearch {
+    const MASKED: bool = false;
+    fn parts(&mut self) -> (&mut Editor, &Layout) {
+        (&mut self.editor, &self.layout)
+    }
+    fn begin_selection(&mut self, w: &mut Window, cx: &mut Context<Self>) {
+        self.present(w, cx);
+        self.dragging = false;
+        self.cursor = None;
     }
 }
 
@@ -277,10 +451,43 @@ fn dark(w: &Window) -> bool {
     )
 }
 
+/// Layout belongs to the current render, never to the retained editor.
+#[derive(Clone, Copy)]
+pub(crate) struct SearchSlot {
+    pub width: gpui::Pixels,
+    pub height: gpui::Pixels,
+    pub material: crate::toolbar::ToolbarMaterial,
+}
+
 impl Render for GlassSearch {
     fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.content(w, cx, None)
+    }
+}
+
+impl GlassSearch {
+    pub(crate) fn content(
+        &mut self,
+        w: &mut Window,
+        cx: &mut Context<Self>,
+        slot: Option<SearchSlot>,
+    ) -> gpui::Div {
         let night = dark(w);
         let active = self.focus.is_focused(w);
+        // A host can assign focus before GPUI installs the focus listener.
+        // Use the same handle as the ring and input handler, then notify
+        // hosts that reserve extra space for scopes after this draw.
+        if active && !self.presented && w.is_window_active() {
+            self.presented = true;
+            cx.defer_in(w, |_, _, cx| cx.notify());
+        }
+        let height = slot.map_or(px(36.), |s| s.height);
+        let width = slot.map_or(px(280.), |s| s.width);
+        let compact = width < px(112.);
+        let surface = match slot {
+            Some(s) => s.material.face(height),
+            None => GlassSurface::new(GlassMaterial::Regular, height * 0.5),
+        };
         let text = rgba(if night { 0xffffffee } else { 0x000000dd });
         let hint = rgba(if night { 0xffffff90 } else { 0x00000080 });
         let empty = self.query().is_empty();
@@ -298,19 +505,23 @@ impl Render for GlassSearch {
             .flex()
             .items_center()
             .w_full()
-            .h(px(36.))
+            .h(height)
             .rounded_full()
-            .px(px(12.))
-            .gap(px(9.))
+            .px(width.min(px(48.)) * 0.25)
+            .gap(if compact { px(4.) } else { px(9.) })
             .cursor_text()
-            .track_focus(&self.focus)
-            .on_key_down(cx.listener(Self::key))
+            .when(!cfg!(gpui_accesskit) || self.cursor.is_none(), |el| {
+                el.track_focus(&self.focus)
+                    .map(|el| self.editor.with_commands(el, cx, Self::edit))
+                    .on_key_down(cx.listener(Self::key))
+            })
             .on_mouse_down(
                 MouseButton::Left,
                 cx.listener(|s, e: &MouseDownEvent, w, cx| {
                     s.present(w, cx);
+                    s.cursor = None;
                     s.dragging = e.click_count == 1;
-                    if let Some(i) = s.editor.index(&s.layout, e.position, false) {
+                    if let Some(i) = s.editor.pointer_index(&s.layout, e.position, false) {
                         s.editor.pointer(i, e.click_count, e.modifiers.shift, false);
                     }
                     cx.notify();
@@ -319,7 +530,7 @@ impl Render for GlassSearch {
             .on_mouse_move(cx.listener(|s, e: &MouseMoveEvent, _, cx| {
                 if s.dragging
                     && e.pressed_button == Some(MouseButton::Left)
-                    && let Some(i) = s.editor.index(&s.layout, e.position, false)
+                    && let Some(i) = s.editor.pointer_index(&s.layout, e.position, false)
                 {
                     s.editor.head = i;
                     cx.notify();
@@ -333,16 +544,7 @@ impl Render for GlassSearch {
                 MouseButton::Left,
                 cx.listener(|s, _, _, _| s.dragging = false),
             )
-            .child(
-                canvas(
-                    |_, _, _| (),
-                    move |b, _, w, _| {
-                        GlassSurface::new(GlassMaterial::Regular, px(18.)).paint(b, w)
-                    },
-                )
-                .absolute()
-                .inset_0(),
-            )
+            .child(surface)
             .when(active, |d| {
                 d.child(
                     div()
@@ -353,16 +555,24 @@ impl Render for GlassSearch {
                         .border(px(3.)),
                 )
             })
-            .child(magnifier(13., hint.into()))
+            .when(!compact, |d| d.child(magnifier(13., hint.into())))
             .child(
                 div()
                     .flex_1()
                     .min_w(px(0.))
-                    .h(px(19.))
-                    .overflow_hidden()
-                    .child(label),
+                    .relative()
+                    .h(height)
+                    .flex()
+                    .items_center()
+                    .child(div().w_full().h(px(19.)).overflow_hidden().child(label))
+                    .child(self.contact.layer(
+                        cx.weak_entity(),
+                        &self.editor,
+                        &self.layout,
+                        active,
+                    )),
             )
-            .when(!empty, |d| {
+            .when(!empty && width >= px(72.), |d| {
                 d.child(
                     div()
                         .id("clear")
@@ -382,6 +592,8 @@ impl Render for GlassSearch {
                         .child("×"),
                 )
             });
+        #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+        let field = field.child(mac::element(self, None, self.prompt.clone(), cx));
         #[cfg(target_os = "windows")]
         let field = {
             use crate::windows_access::*;
@@ -389,15 +601,15 @@ impl Render for GlassSearch {
             node.set_label(self.prompt.as_ref());
             node.add_action(Action::Focus);
             let id = node_id(&self.focus, w, cx);
-            let run = self
+            let node = self
                 .editor
-                .describe_windows_text(&mut node, id, self.layout.clone());
+                .describe_windows_text(node, id, self.layout.clone(), false);
             let owner = cx.weak_entity();
-            field.child(run).child(control(
+            field.child(control_with_node(
                 Some(id),
                 None,
                 node,
-                Some(self.focus.clone()),
+                self.cursor.is_none().then(|| self.focus.clone()),
                 move |req, w, cx| match (req.action, req.data) {
                     (Action::Focus, _) => {
                         let _ = owner.update(cx, |search, cx| search.present(w, cx));
@@ -405,6 +617,7 @@ impl Render for GlassSearch {
                     (Action::SetTextSelection, Some(ActionData::SetTextSelection(range))) => {
                         let _ = owner.update(cx, |search, cx| {
                             if search.editor.select_windows_text(range) {
+                                search.contact.interrupt();
                                 cx.notify();
                             }
                         });
@@ -425,14 +638,19 @@ impl Render for GlassSearch {
             .aria_label(self.prompt.clone())
             .when(w.is_a11y_active(), |field| {
                 let owner = cx.weak_entity();
-                self.editor
-                    .accessible(field, move |text, anchor, head, cx| {
+                self.editor.accessible(
+                    field,
+                    self.layout.clone(),
+                    w.scale_factor(),
+                    move |text, anchor, head, cx| {
                         let _ = owner.update(cx, |search, cx| {
                             if search.editor.apply_selection(text, anchor, head) {
+                                search.contact.interrupt();
                                 cx.notify();
                             }
                         });
-                    })
+                    },
+                )
             })
             .aria_expanded(!self.options.is_empty());
         let mut view = div()
@@ -440,8 +658,11 @@ impl Render for GlassSearch {
             .w_full()
             .text_size(px(13.))
             .line_height(px(16.))
-            .text_color(text)
-            .child(
+            .text_color(text);
+        view = if slot.is_some() {
+            view.child(field)
+        } else {
+            view.child(
                 div()
                     .h(px(52.))
                     .w_full()
@@ -450,7 +671,9 @@ impl Render for GlassSearch {
                     .items_center()
                     .justify_end()
                     .child(div().relative().w(px(280.)).max_w_full().child(field)),
-            );
+            )
+        };
+        let mut scopes = None;
         if self.presented && !self.scopes.is_empty() {
             let mut row = div()
                 .flex()
@@ -461,64 +684,87 @@ impl Render for GlassSearch {
                 .text_size(px(11.));
             for (i, title) in self.scopes.iter().enumerate() {
                 let selected = i == self.scope;
-                row = row.child(
-                    div()
-                        .id(("scope", i))
-                        .h(px(20.))
-                        .flex()
-                        .items_center()
-                        .justify_center()
-                        .min_w(px(34.))
-                        .px(px(9.))
-                        .rounded(px(5.))
-                        .when(selected, |d| {
-                            d.bg(rgba(if night { 0xffffff24 } else { 0x00000020 }))
-                        })
-                        .when(!selected, |d| d.text_color(hint))
-                        .on_click(cx.listener(move |s, _, w, cx| {
-                            focus(&s.focus, w, cx);
-                            s.scope = i;
-                            s.refresh(cx);
-                        }))
-                        .child(title.clone()),
-                );
+                let chip = div()
+                    .id(("scope", i))
+                    .h(px(20.))
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .min_w(px(34.))
+                    .px(px(9.))
+                    .rounded(px(5.))
+                    .when(selected, |d| {
+                        d.bg(rgba(if night { 0xffffff24 } else { 0x00000020 }))
+                    })
+                    .when(!selected, |d| d.text_color(hint));
+                row = row.child(self.choice(chip, Choice::Scope(i), title, cx));
             }
-            view = view.child(row);
+            if slot.is_some() {
+                scopes = Some(row.flex_wrap().h_auto().py(px(4.)));
+            } else {
+                view = view.child(row);
+            }
         }
-        if !self.options.is_empty() {
+        if !self.options.is_empty() || scopes.is_some() {
             let mut menu = div()
-                .absolute()
-                .right_0()
-                .top(px(46.))
-                .w(px(296.))
-                .max_w_full()
+                .children(scopes)
                 .p(px(6.))
                 .rounded(px(14.))
                 .shadow_md()
                 .occlude()
                 .bg(rgb(if night { 0x383838 } else { 0xfafafa }));
             for (i, option) in self.options.iter().enumerate() {
-                let selected = self.selected == Some(i);
+                let selected = self.cursor == Some(Choice::Completion(i));
                 let item = div()
                     .id(("completion", i))
+                    .overflow_hidden()
+                    .whitespace_nowrap()
                     .flex()
                     .items_center()
                     .px(px(8.))
                     .h(px(24.))
                     .rounded(px(7.))
                     .when(selected, |d| d.bg(rgb(0x007aff)).text_color(rgb(0xffffff)))
-                    .hover(|d| d.bg(rgb(0x007aff)).text_color(rgb(0xffffff)))
-                    .on_click(cx.listener(move |s, _, w, cx| {
-                        if i < s.options.len() {
-                            focus(&s.focus, w, cx);
-                            s.selected = Some(i);
-                            s.submit(cx);
-                        }
-                    }))
-                    .child(option.clone());
-                menu = menu.child(item);
+                    // A stationary pointer may sit over a new result after a
+                    // scope change. Blue belongs to the Return target only.
+                    .when(!selected, |d| {
+                        d.hover(|d| d.bg(rgba(if night { 0xffffff18 } else { 0x0000000c })))
+                    });
+                menu = menu.child(self.choice(item, Choice::Completion(i), option, cx));
             }
-            view = view.child(menu);
+            view = if slot.is_some() {
+                // Paint and hit-test above the content below the toolbar. Keep
+                // room for the field even when several scope rows wrap.
+                let viewport = w.viewport_size();
+                let width = width
+                    .clamp(px(160.), px(296.))
+                    .min((viewport.width - px(8.)).max(px(0.)));
+                let panel = menu
+                    .id("search-options")
+                    .track_scroll(&self.popup_scroll)
+                    .w(width)
+                    .max_h((viewport.height - height - px(20.)).max(px(0.)))
+                    .overflow_y_scroll();
+                let popup = gpui::anchored()
+                    .offset(point(px(0.), height + px(5.)))
+                    .snap_to_window_with_margin(px(4.))
+                    .child(panel);
+                view.child(
+                    div()
+                        .absolute()
+                        .top_0()
+                        .left_0()
+                        .child(gpui::deferred(popup).with_priority(1)),
+                )
+            } else {
+                view.child(
+                    menu.absolute()
+                        .right_0()
+                        .top(px(46.))
+                        .w(px(296.))
+                        .max_w_full(),
+                )
+            };
         }
         view
     }

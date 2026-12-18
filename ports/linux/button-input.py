@@ -5,8 +5,8 @@ import subprocess
 import sys
 import time
 
-from pointer_fixture import fixture_pointer, snapshot
-from atspi_fixture import Atspi, descendants, example_application
+from pointer_fixture import fixture_pointer, snapshot, visible_snapshot
+from atspi_fixture import Atspi, click_state, descendants, example_application
 
 pid, backend, scale, geometry = sys.argv[1:5]
 app = example_application(int(pid))
@@ -33,12 +33,16 @@ def focus_run(out):
     def snap(name):
         time.sleep(.17)
         path = f"{out}/{name}.png"
-        if (variants or links) and backend == "wayland" and name in ("Browse-held", "held", "disabled"):
+        if ((variants or links) and backend == "wayland" and name in ("Browse-held", "held", "disabled")
+                or recovery and name == "disable"):
             # Keep the early compositor frame even when it still shows the
             # previous state. Grade the settled image independently.
             snapshot(backend, geometry, f"{out}/early-{name}.png")
             time.sleep(.45)
-        snapshot(backend, geometry, path)
+        if name == "open":
+            visible_snapshot(backend, geometry, path)
+        else:
+            snapshot(backend, geometry, path)
         if links:
             nodes = [n for n in descendants(app) if n.get_name() in ("Field notes", "Bookmarks", "Downloads", "Favorites")]
             link = next(n for n in nodes if n.get_name() == "Field notes")
@@ -78,11 +82,7 @@ def focus_run(out):
         if recovery:
             step["buttons"] = len(buttons)
             if 4 in indices:
-                route = buttons[4]
-                iface = route.get_action_iface()
-                step["route_actions"] = ([iface.get_action_name(i) for i in range(iface.get_n_actions())]
-                                         if iface else [])
-                step["route_enabled"] = route.get_state_set().contains(Atspi.StateType.ENABLED)
+                step.update({f"route_{key}": value for key, value in click_state(buttons[4]).items()})
         phases.append(step)
 
     def key(name, shift=False):

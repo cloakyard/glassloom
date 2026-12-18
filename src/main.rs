@@ -2,6 +2,8 @@
 mod activation;
 #[cfg(target_os = "macos")]
 mod adaptive_study;
+#[cfg(target_os = "macos")]
+mod bars_study;
 mod chart;
 #[cfg(target_os = "macos")]
 mod collection_study;
@@ -27,9 +29,12 @@ mod library_scene;
 #[cfg(target_os = "macos")]
 mod navigation_study;
 #[cfg(target_os = "macos")]
+mod outline_study;
+#[cfg(target_os = "macos")]
 mod path_study;
 #[cfg(target_os = "macos")]
 mod preferences;
+mod probe_profile;
 #[cfg(target_os = "macos")]
 mod recovery;
 #[cfg(target_os = "macos")]
@@ -46,6 +51,12 @@ mod split_study;
 mod stack_study;
 #[cfg(target_os = "macos")]
 mod still_study;
+#[cfg(target_os = "macos")]
+mod studio_study;
+#[cfg(target_os = "macos")]
+mod table_study;
+#[cfg(target_os = "macos")]
+mod toolbar_study;
 use chart::draw_chart;
 #[cfg(target_os = "macos")]
 mod mac;
@@ -298,6 +309,39 @@ impl Render for Probe {
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     #[cfg(target_os = "macos")]
+    if let [flag, output] = args.as_slice()
+        && matches!(
+            flag.as_str(),
+            "--capture-quill"
+                | "--capture-lightbox"
+                | "--capture-postcard"
+                | "--capture-grouped-form"
+                | "--capture-material"
+                | "--capture-dispatch"
+                | "--capture-atlas"
+                | "--capture-studio"
+                | "--capture-folio"
+                | "--capture-daybreak"
+                | "--capture-almanac"
+        )
+    {
+        let study = match flag.as_str() {
+            "--capture-folio" => studio_study::Study::Folio,
+            "--capture-lightbox" => studio_study::Study::Lightbox,
+            "--capture-postcard" => studio_study::Study::Postcard,
+            "--capture-grouped-form" => studio_study::Study::Preferences,
+            "--capture-material" => studio_study::Study::Material,
+            "--capture-dispatch" => studio_study::Study::Dispatch,
+            "--capture-atlas" => studio_study::Study::Atlas,
+            "--capture-quill" => studio_study::Study::Quill,
+            "--capture-almanac" => studio_study::Study::Almanac,
+            "--capture-daybreak" => studio_study::Study::Daybreak,
+            _ => studio_study::Study::Studio,
+        };
+        studio_study::run(output.into(), study);
+        return;
+    }
+    #[cfg(target_os = "macos")]
     if let [flag, theme] = args.as_slice()
         && flag == "--library-window"
         && matches!(theme.as_str(), "light" | "dark")
@@ -360,10 +404,71 @@ fn main() {
     }
     #[cfg(target_os = "macos")]
     if let [flag, path, appearance] = args.as_slice()
-        && flag == "--capture-sidebar"
+        && matches!(
+            flag.as_str(),
+            "--navigate-table" | "--navigate-sidebar" | "--inspect-table" | "--inspect-sidebar"
+        )
         && matches!(appearance.as_str(), "light" | "dark")
     {
-        sidebar_study::run(path.into(), appearance == "dark");
+        outline_study::navigate(
+            path.into(),
+            appearance == "dark",
+            flag.ends_with("-table"),
+            flag.starts_with("--inspect-"),
+        );
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    if let [flag, path, appearance] = args.as_slice()
+        && matches!(
+            flag.as_str(),
+            "--capture-sidebar" | "--capture-sidebar-access"
+        )
+        && matches!(appearance.as_str(), "light" | "dark")
+    {
+        sidebar_study::run(path.into(), appearance == "dark", flag.ends_with("-access"));
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    if let [flag, path, appearance] = args.as_slice()
+        && matches!(
+            flag.as_str(),
+            "--capture-adaptive-toolbar"
+                | "--capture-toolbar-focus"
+                | "--capture-toolbar-captions"
+                | "--capture-toolbar-direction"
+                | "--capture-toolbar-bidi"
+                | "--capture-toolbar-search"
+                | "--capture-toolbar-composition"
+        )
+        && matches!(appearance.as_str(), "light" | "dark")
+    {
+        toolbar_study::run(path.into(), appearance == "dark", flag.as_str());
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    if let [flag, path, appearance] = args.as_slice()
+        && matches!(flag.as_str(), "--capture-table" | "--capture-table-access")
+        && matches!(appearance.as_str(), "light" | "dark")
+    {
+        table_study::run(path.into(), appearance == "dark", flag.ends_with("-access"));
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    if let [flag, path, appearance] = args.as_slice()
+        && matches!(
+            flag.as_str(),
+            "--capture-scroll-bars" | "--capture-palette" | "--capture-notebook"
+        )
+        && matches!(appearance.as_str(), "light" | "dark")
+    {
+        if flag == "--capture-notebook" {
+            bars_study::run_notebook(path.into(), appearance == "dark");
+        } else if flag == "--capture-palette" {
+            bars_study::run_palette(path.into(), appearance == "dark");
+        } else {
+            bars_study::run(path.into(), appearance == "dark");
+        }
         return;
     }
     #[cfg(target_os = "macos")]
@@ -518,6 +623,7 @@ fn main() {
                 | "--capture-lines"
                 | "--capture-settle"
                 | "--capture-field"
+                | "--capture-layer-sweep"
                 | "--capture-live-text"
                 | "--capture-photo"
                 | "--capture-text"
@@ -590,12 +696,13 @@ fn main() {
     };
     if !args.is_empty() && (capture.is_none() && timing.is_none() || !cfg!(target_os = "macos")) {
         eprintln!(
-            "Usage: glassloom-probe [--capture DIR | --capture-recovery DIR | --capture-preferences DIR | --capture-lines DIR light|dark | --capture-settle DIR light|dark | --capture-field DIR light|dark | --capture-live-text DIR light|dark | --capture-photo DIR light|dark | --capture-text DIR light|dark | --capture-layers DIR light|dark | --capture-scroll DIR light|dark | --capture-texture DIR light|dark | --capture-texture-vertical DIR light|dark | --capture-uneven DIR light|dark | --capture-uneven-vertical DIR light|dark | --capture-mixed DIR light|dark | --capture-vertical DIR light|dark | --capture-trio DIR light|dark | --capture-groups DIR light|dark | --capture-group-motion DIR light|dark | --capture-indicators DIR light|dark | --capture-stepper DIR light|dark | --capture-slider-motion DIR light|dark | --capture-checkbox DIR light|dark | --capture-switch DIR light|dark | --capture-menu DIR light|dark | --capture-sheet DIR light|dark | --capture-button DIR light|dark | --capture-picker DIR light|dark | --capture-slider DIR | --capture-activation DIR | --capture-app-switch DIR | --capture-contrast-transition DIR | --timing bare|glass] (measurement requires macOS)"
+            "Usage: glassloom-probe [--capture DIR | --capture-recovery DIR | --capture-preferences DIR | --capture-lines DIR light|dark | --capture-settle DIR light|dark | --capture-field DIR light|dark | --capture-layer-sweep DIR light|dark | --capture-live-text DIR light|dark | --capture-photo DIR light|dark | --capture-text DIR light|dark | --capture-layers DIR light|dark | --capture-scroll DIR light|dark | --capture-texture DIR light|dark | --capture-texture-vertical DIR light|dark | --capture-uneven DIR light|dark | --capture-uneven-vertical DIR light|dark | --capture-mixed DIR light|dark | --capture-vertical DIR light|dark | --capture-trio DIR light|dark | --capture-groups DIR light|dark | --capture-group-motion DIR light|dark | --capture-indicators DIR light|dark | --capture-stepper DIR light|dark | --capture-slider-motion DIR light|dark | --capture-checkbox DIR light|dark | --capture-switch DIR light|dark | --capture-menu DIR light|dark | --capture-sheet DIR light|dark | --capture-button DIR light|dark | --capture-picker DIR light|dark | --capture-slider DIR | --capture-activation DIR | --capture-app-switch DIR | --capture-contrast-transition DIR | --timing bare|glass] (measurement requires macOS)"
         );
         std::process::exit(2);
     }
 
     Application::new().run(move |cx: &mut App| {
+        probe_profile::install(cx);
         let bounds = Bounds::centered(None, size(px(700.), px(364.)), cx);
         let has_native = {
             #[cfg(target_os = "macos")]

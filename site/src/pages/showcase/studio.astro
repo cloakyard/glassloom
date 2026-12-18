@@ -1,0 +1,55 @@
+---
+import Frame from "../../layouts/Frame.astro";
+import DocumentGlass from "../../components/DocumentGlass.astro";
+import "../../../../ports/web/documents.css";
+import "../../studio.css";
+---
+<Frame title="Writing Desk" description="Edit drafts in separate windows, tune their shared desk and review your work.">
+  <header class="air-page-intro">
+    <h1>Writing Desk</h1>
+    <p class="air-page-lede">Create two drafts. Cut a title in one, paste it into the other and try Undo in each. Save to keep a title after closing its window.</p>
+  </header>
+  <noscript>Enable JavaScript to open the desk.</noscript>
+  <section class="gl-documents" id="studio" aria-label="Writing Desk" hidden>
+    <div class="gl-doc-board">
+      <canvas aria-hidden="true"></canvas><canvas aria-hidden="true" hidden></canvas>
+      <div class="gl-launch-bar">
+        <button id="new" data-gl-lens data-gl-default>New Draft</button>
+        <button id="tools" data-gl-lens data-gl-default>Show Tools</button>
+        <button id="review" data-gl-lens data-gl-default>Review</button>
+      </div>
+      <div class="shelf">
+        {[1,2].map(id => <div class="gl-paper">
+          <span>Draft {id}</span><strong id={"saved"+id}>Empty</strong>
+          <button id={"open"+id} disabled>Open {id}</button>
+        </div>)}
+      </div>
+      <div class="selectors">
+        <select id="all" aria-label="All Drafts" disabled><option>All Drafts</option></select>
+        <button id="clear">Clear reviews</button>
+      </div>
+      <div class="gl-file-status" role="status" id="status"></div>
+    </div>
+    <div id="windows"></div>
+    <DocumentGlass />
+    <label><input type="checkbox" id="detached" /> Use browser windows for new drafts, tools and alerts</label>
+    <p>Blocked windows open here. Show Tools adjusts the glass on this desk. The drafts and their private clipboard last until reload. Closing a draft discards unsaved edits.</p>
+    <div class="air-page-actions">
+      <a href="/showcase/studies/#studio">Desktop recordings</a>
+      <a href="/source/web-studio.txt">Browser measurements</a>
+    </div>
+  </section>
+</Frame>
+<script>
+  import {mountStudio} from "../../studio";
+  mountStudio(document.querySelector<HTMLElement>("#studio")!);
+</script>
+<style>
+  .air-page-intro { padding-bottom: 0; }
+  #studio button, #studio select { min-height: 44px; }
+  .shelf { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(200px,100%),1fr)); gap: 12px; padding: 20px; }
+  .gl-paper { margin: 0; align-content: space-between; }
+  .gl-paper button { justify-self: start; }
+  .selectors { display: flex; flex-wrap: wrap; gap: 12px; padding: 0 20px 18px; }
+  #all { max-width: 100%; min-width: 0; border-radius: 12px; padding: 8px; font: inherit; }
+</style>

@@ -1,0 +1,1230 @@
+{
+  "x11/1": {
+    "frames": 61,
+    "scale": 1,
+    "focus": {
+      "wide": "Preferences",
+      "switch": "Show notification previews on the lock screen",
+      "hidden": "Show notification previews on the lock screen",
+      "compact": "Show notification previews on the lock screen",
+      "shown": "Show notification previews on the lock screen",
+      "large": "Show notification previews on the lock screen",
+      "mirrored": "Show notification previews on the lock screen",
+      "mirrored-off": "Show notification previews on the lock screen",
+      "stepper": "Repeat alerts",
+      "twice": "Repeat alerts",
+      "small": "Repeat alerts",
+      "once": "Repeat alerts",
+      "tone": "Bell",
+      "next": "Drop",
+      "drop": "Drop",
+      "regular": "Drop",
+      "volume": "Alert volume",
+      "louder": "Alert volume",
+      "material": "Alert volume",
+      "softer": "Alert volume",
+      "plain": "Alert volume",
+      "expanded": "Alert volume",
+      "markers": "Preferences",
+      "narrow": "Preferences",
+      "reverse": "Preferences",
+      "reverse-wide": "Preferences",
+      "forward": "Preferences",
+      "marker-pane": "Preferences",
+      "marker-wheel": "Preferences",
+      "marker-next": "Preferences",
+      "marker-end": "Preferences",
+      "marker-up": "Preferences",
+      "marker-back": "Preferences",
+      "marker-reset": "Preferences",
+      "marker-full": "Preferences",
+      "restored": "Preferences",
+      "pointer": "Preferences",
+      "pointer-back": "Preferences",
+      "focus-switch": "Show notification previews on the lock screen",
+      "forward-tab": "Repeat alerts",
+      "back-tab": "Show notification previews on the lock screen",
+      "pane": "Show notification previews on the lock screen",
+      "wheel": "Show notification previews on the lock screen",
+      "unwheel": "Show notification previews on the lock screen",
+      "page-down": "Show notification previews on the lock screen",
+      "page-up": "Show notification previews on the lock screen",
+      "bottom": "Alert volume",
+      "page-edit": "Alert volume",
+      "reflow": "Alert volume",
+      "enlarged": "Alert volume",
+      "short": "Alert volume",
+      "reflected": "Alert volume",
+      "top": "Show notification previews on the lock screen",
+      "toggled": "Show notification previews on the lock screen",
+      "traverse": "Repeat alerts",
+      "picker": "Drop",
+      "last": "Alert volume",
+      "glass": "Alert volume",
+      "glass-top": "Show notification previews on the lock screen",
+      "glass-click": "Show notification previews on the lock screen",
+      "glass-restore": "Show notification previews on the lock screen"
+    },
+    "layout": {
+      "markers": {
+        "labels": [
+          [
+            100.0,
+            120.0,
+            172.0,
+            132.0
+          ],
+          [
+            100.0,
+            165.0,
+            286.0,
+            181.0
+          ],
+          [
+            100.0,
+            289.0,
+            192.0,
+            303.0
+          ]
+        ],
+        "values": [
+          [
+            486.0,
+            120.0,
+            540.0,
+            144.0
+          ],
+          [
+            444.0,
+            165.0,
+            540.0,
+            189.0
+          ],
+          [
+            420.0,
+            289.0,
+            540.0,
+            313.0
+          ]
+        ]
+      },
+      "narrow": {
+        "labels": [
+          [
+            213.0,
+            120.0,
+            285.0,
+            132.0
+          ],
+          [
+            213.0,
+            165.0,
+            399.0,
+            181.0
+          ],
+          [
+            213.0,
+            313.0,
+            305.0,
+            327.0
+          ]
+        ],
+        "values": [
+          [
+            373.0,
+            120.0,
+            427.0,
+            144.0
+          ],
+          [
+            331.0,
+            189.0,
+            427.0,
+            213.0
+          ],
+          [
+            307.0,
+            335.0,
+            427.0,
+            359.0
+          ]
+        ]
+      },
+      "reverse": {
+        "labels": [
+          [
+            355.0,
+            120.0,
+            427.0,
+            132.0
+          ],
+          [
+            241.0,
+            165.0,
+            427.0,
+            181.0
+          ],
+          [
+            335.0,
+            313.0,
+            427.0,
+            327.0
+          ]
+        ],
+        "values": [
+          [
+            213.0,
+            120.0,
+            267.0,
+            144.0
+          ],
+          [
+            213.0,
+            189.0,
+            309.0,
+            213.0
+          ],
+          [
+            213.0,
+            335.0,
+            333.0,
+            359.0
+          ]
+        ]
+      },
+      "reverse-wide": {
+        "labels": [
+          [
+            468.0,
+            120.0,
+            540.0,
+            132.0
+          ],
+          [
+            354.0,
+            165.0,
+            540.0,
+            181.0
+          ],
+          [
+            448.0,
+            289.0,
+            540.0,
+            303.0
+          ]
+        ],
+        "values": [
+          [
+            100.0,
+            120.0,
+            154.0,
+            144.0
+          ],
+          [
+            100.0,
+            165.0,
+            196.0,
+            189.0
+          ],
+          [
+            100.0,
+            289.0,
+            220.0,
+            313.0
+          ]
+        ]
+      },
+      "forward": {
+        "labels": [
+          [
+            100.0,
+            120.0,
+            172.0,
+            132.0
+          ],
+          [
+            100.0,
+            165.0,
+            286.0,
+            181.0
+          ],
+          [
+            100.0,
+            289.0,
+            192.0,
+            303.0
+          ]
+        ],
+        "values": [
+          [
+            486.0,
+            120.0,
+            540.0,
+            144.0
+          ],
+          [
+            444.0,
+            165.0,
+            540.0,
+            189.0
+          ],
+          [
+            420.0,
+            289.0,
+            540.0,
+            313.0
+          ]
+        ]
+      }
+    },
+    "changedAreaPt2": {
+      "hidden": 1024.0,
+      "shown": 1024.0,
+      "mirrored-off": 1024.0,
+      "twice": 719.0,
+      "once": 719.0,
+      "drop": 3412.0,
+      "louder": 482.0,
+      "softer": 216.0,
+      "pointer": 1024.0,
+      "pointer-back": 1024.0,
+      "wheel": 11442.0,
+      "page-down": 12446.0,
+      "page-edit": 1358.0,
+      "toggled": 1024.0,
+      "glass-click": 1020.0,
+      "glass-restore": 1020.0,
+      "forward-tab": 772.0
+    },
+    "scrollOffsetsPt": {
+      "marker-pane": 0.0,
+      "marker-wheel": 48.0,
+      "marker-next": 87.0,
+      "marker-end": 87.0,
+      "marker-up": 39.0,
+      "marker-back": 0.0,
+      "marker-reset": 0.0
+    }
+  },
+  "x11/2": {
+    "frames": 61,
+    "scale": 2,
+    "focus": {
+      "wide": "Preferences",
+      "switch": "Show notification previews on the lock screen",
+      "hidden": "Show notification previews on the lock screen",
+      "compact": "Show notification previews on the lock screen",
+      "shown": "Show notification previews on the lock screen",
+      "large": "Show notification previews on the lock screen",
+      "mirrored": "Show notification previews on the lock screen",
+      "mirrored-off": "Show notification previews on the lock screen",
+      "stepper": "Repeat alerts",
+      "twice": "Repeat alerts",
+      "small": "Repeat alerts",
+      "once": "Repeat alerts",
+      "tone": "Bell",
+      "next": "Drop",
+      "drop": "Drop",
+      "regular": "Drop",
+      "volume": "Alert volume",
+      "louder": "Alert volume",
+      "material": "Alert volume",
+      "softer": "Alert volume",
+      "plain": "Alert volume",
+      "expanded": "Alert volume",
+      "markers": "Preferences",
+      "narrow": "Preferences",
+      "reverse": "Preferences",
+      "reverse-wide": "Preferences",
+      "forward": "Preferences",
+      "marker-pane": "Preferences",
+      "marker-wheel": "Preferences",
+      "marker-next": "Preferences",
+      "marker-end": "Preferences",
+      "marker-up": "Preferences",
+      "marker-back": "Preferences",
+      "marker-reset": "Preferences",
+      "marker-full": "Preferences",
+      "restored": "Preferences",
+      "pointer": "Preferences",
+      "pointer-back": "Preferences",
+      "focus-switch": "Show notification previews on the lock screen",
+      "forward-tab": "Repeat alerts",
+      "back-tab": "Show notification previews on the lock screen",
+      "pane": "Show notification previews on the lock screen",
+      "wheel": "Show notification previews on the lock screen",
+      "unwheel": "Show notification previews on the lock screen",
+      "page-down": "Show notification previews on the lock screen",
+      "page-up": "Show notification previews on the lock screen",
+      "bottom": "Alert volume",
+      "page-edit": "Alert volume",
+      "reflow": "Alert volume",
+      "enlarged": "Alert volume",
+      "short": "Alert volume",
+      "reflected": "Alert volume",
+      "top": "Show notification previews on the lock screen",
+      "toggled": "Show notification previews on the lock screen",
+      "traverse": "Repeat alerts",
+      "picker": "Drop",
+      "last": "Alert volume",
+      "glass": "Alert volume",
+      "glass-top": "Show notification previews on the lock screen",
+      "glass-click": "Show notification previews on the lock screen",
+      "glass-restore": "Show notification previews on the lock screen"
+    },
+    "layout": {
+      "markers": {
+        "labels": [
+          [
+            100.0,
+            120.0,
+            172.0,
+            132.0
+          ],
+          [
+            100.0,
+            165.0,
+            286.0,
+            181.0
+          ],
+          [
+            100.0,
+            289.0,
+            192.0,
+            303.0
+          ]
+        ],
+        "values": [
+          [
+            486.0,
+            120.0,
+            540.0,
+            144.0
+          ],
+          [
+            444.0,
+            165.0,
+            540.0,
+            189.0
+          ],
+          [
+            420.0,
+            289.0,
+            540.0,
+            313.0
+          ]
+        ]
+      },
+      "narrow": {
+        "labels": [
+          [
+            213.0,
+            120.0,
+            285.0,
+            132.0
+          ],
+          [
+            213.0,
+            165.0,
+            399.0,
+            181.0
+          ],
+          [
+            213.0,
+            313.0,
+            305.0,
+            327.0
+          ]
+        ],
+        "values": [
+          [
+            373.0,
+            120.0,
+            427.0,
+            144.0
+          ],
+          [
+            331.0,
+            189.0,
+            427.0,
+            213.0
+          ],
+          [
+            307.0,
+            335.0,
+            427.0,
+            359.0
+          ]
+        ]
+      },
+      "reverse": {
+        "labels": [
+          [
+            355.0,
+            120.0,
+            427.0,
+            132.0
+          ],
+          [
+            241.0,
+            165.0,
+            427.0,
+            181.0
+          ],
+          [
+            335.0,
+            313.0,
+            427.0,
+            327.0
+          ]
+        ],
+        "values": [
+          [
+            213.0,
+            120.0,
+            267.0,
+            144.0
+          ],
+          [
+            213.0,
+            189.0,
+            309.0,
+            213.0
+          ],
+          [
+            213.0,
+            335.0,
+            333.0,
+            359.0
+          ]
+        ]
+      },
+      "reverse-wide": {
+        "labels": [
+          [
+            468.0,
+            120.0,
+            540.0,
+            132.0
+          ],
+          [
+            354.0,
+            165.0,
+            540.0,
+            181.0
+          ],
+          [
+            448.0,
+            289.0,
+            540.0,
+            303.0
+          ]
+        ],
+        "values": [
+          [
+            100.0,
+            120.0,
+            154.0,
+            144.0
+          ],
+          [
+            100.0,
+            165.0,
+            196.0,
+            189.0
+          ],
+          [
+            100.0,
+            289.0,
+            220.0,
+            313.0
+          ]
+        ]
+      },
+      "forward": {
+        "labels": [
+          [
+            100.0,
+            120.0,
+            172.0,
+            132.0
+          ],
+          [
+            100.0,
+            165.0,
+            286.0,
+            181.0
+          ],
+          [
+            100.0,
+            289.0,
+            192.0,
+            303.0
+          ]
+        ],
+        "values": [
+          [
+            486.0,
+            120.0,
+            540.0,
+            144.0
+          ],
+          [
+            444.0,
+            165.0,
+            540.0,
+            189.0
+          ],
+          [
+            420.0,
+            289.0,
+            540.0,
+            313.0
+          ]
+        ]
+      }
+    },
+    "changedAreaPt2": {
+      "hidden": 1003.5,
+      "shown": 994.0,
+      "mirrored-off": 1003.5,
+      "twice": 589.0,
+      "once": 589.0,
+      "drop": 3387.0,
+      "louder": 506.5,
+      "softer": 219.5,
+      "pointer": 998.0,
+      "pointer-back": 998.0,
+      "wheel": 10250.0,
+      "page-down": 11522.25,
+      "page-edit": 1369.0,
+      "toggled": 1012.5,
+      "glass-click": 990.5,
+      "glass-restore": 1000.0,
+      "forward-tab": 737.0
+    },
+    "scrollOffsetsPt": {
+      "marker-pane": 0.0,
+      "marker-wheel": 48.0,
+      "marker-next": 87.0,
+      "marker-end": 87.0,
+      "marker-up": 39.0,
+      "marker-back": 0.0,
+      "marker-reset": 0.0
+    }
+  },
+  "wayland/1": {
+    "frames": 61,
+    "scale": 1,
+    "focus": {
+      "wide": "Preferences",
+      "switch": "Show notification previews on the lock screen",
+      "hidden": "Show notification previews on the lock screen",
+      "compact": "Show notification previews on the lock screen",
+      "shown": "Show notification previews on the lock screen",
+      "large": "Show notification previews on the lock screen",
+      "mirrored": "Show notification previews on the lock screen",
+      "mirrored-off": "Show notification previews on the lock screen",
+      "stepper": "Repeat alerts",
+      "twice": "Repeat alerts",
+      "small": "Repeat alerts",
+      "once": "Repeat alerts",
+      "tone": "Bell",
+      "next": "Drop",
+      "drop": "Drop",
+      "regular": "Drop",
+      "volume": "Alert volume",
+      "louder": "Alert volume",
+      "material": "Alert volume",
+      "softer": "Alert volume",
+      "plain": "Alert volume",
+      "expanded": "Alert volume",
+      "markers": "Preferences",
+      "narrow": "Preferences",
+      "reverse": "Preferences",
+      "reverse-wide": "Preferences",
+      "forward": "Preferences",
+      "marker-pane": "Preferences",
+      "marker-wheel": "Preferences",
+      "marker-next": "Preferences",
+      "marker-end": "Preferences",
+      "marker-up": "Preferences",
+      "marker-back": "Preferences",
+      "marker-reset": "Preferences",
+      "marker-full": "Preferences",
+      "restored": "Preferences",
+      "pointer": "Preferences",
+      "pointer-back": "Preferences",
+      "focus-switch": "Show notification previews on the lock screen",
+      "forward-tab": "Repeat alerts",
+      "back-tab": "Show notification previews on the lock screen",
+      "pane": "Show notification previews on the lock screen",
+      "wheel": "Show notification previews on the lock screen",
+      "unwheel": "Show notification previews on the lock screen",
+      "page-down": "Show notification previews on the lock screen",
+      "page-up": "Show notification previews on the lock screen",
+      "bottom": "Alert volume",
+      "page-edit": "Alert volume",
+      "reflow": "Alert volume",
+      "enlarged": "Alert volume",
+      "short": "Alert volume",
+      "reflected": "Alert volume",
+      "top": "Show notification previews on the lock screen",
+      "toggled": "Show notification previews on the lock screen",
+      "traverse": "Repeat alerts",
+      "picker": "Drop",
+      "last": "Alert volume",
+      "glass": "Alert volume",
+      "glass-top": "Show notification previews on the lock screen",
+      "glass-click": "Show notification previews on the lock screen",
+      "glass-restore": "Show notification previews on the lock screen"
+    },
+    "layout": {
+      "markers": {
+        "labels": [
+          [
+            100.0,
+            120.0,
+            172.0,
+            132.0
+          ],
+          [
+            100.0,
+            165.0,
+            286.0,
+            181.0
+          ],
+          [
+            100.0,
+            289.0,
+            192.0,
+            303.0
+          ]
+        ],
+        "values": [
+          [
+            486.0,
+            120.0,
+            540.0,
+            144.0
+          ],
+          [
+            444.0,
+            165.0,
+            540.0,
+            189.0
+          ],
+          [
+            420.0,
+            289.0,
+            540.0,
+            313.0
+          ]
+        ]
+      },
+      "narrow": {
+        "labels": [
+          [
+            213.0,
+            120.0,
+            285.0,
+            132.0
+          ],
+          [
+            213.0,
+            165.0,
+            399.0,
+            181.0
+          ],
+          [
+            213.0,
+            313.0,
+            305.0,
+            327.0
+          ]
+        ],
+        "values": [
+          [
+            373.0,
+            120.0,
+            427.0,
+            144.0
+          ],
+          [
+            331.0,
+            189.0,
+            427.0,
+            213.0
+          ],
+          [
+            307.0,
+            335.0,
+            427.0,
+            359.0
+          ]
+        ]
+      },
+      "reverse": {
+        "labels": [
+          [
+            355.0,
+            120.0,
+            427.0,
+            132.0
+          ],
+          [
+            241.0,
+            165.0,
+            427.0,
+            181.0
+          ],
+          [
+            335.0,
+            313.0,
+            427.0,
+            327.0
+          ]
+        ],
+        "values": [
+          [
+            213.0,
+            120.0,
+            267.0,
+            144.0
+          ],
+          [
+            213.0,
+            189.0,
+            309.0,
+            213.0
+          ],
+          [
+            213.0,
+            335.0,
+            333.0,
+            359.0
+          ]
+        ]
+      },
+      "reverse-wide": {
+        "labels": [
+          [
+            468.0,
+            120.0,
+            540.0,
+            132.0
+          ],
+          [
+            354.0,
+            165.0,
+            540.0,
+            181.0
+          ],
+          [
+            448.0,
+            289.0,
+            540.0,
+            303.0
+          ]
+        ],
+        "values": [
+          [
+            100.0,
+            120.0,
+            154.0,
+            144.0
+          ],
+          [
+            100.0,
+            165.0,
+            196.0,
+            189.0
+          ],
+          [
+            100.0,
+            289.0,
+            220.0,
+            313.0
+          ]
+        ]
+      },
+      "forward": {
+        "labels": [
+          [
+            100.0,
+            120.0,
+            172.0,
+            132.0
+          ],
+          [
+            100.0,
+            165.0,
+            286.0,
+            181.0
+          ],
+          [
+            100.0,
+            289.0,
+            192.0,
+            303.0
+          ]
+        ],
+        "values": [
+          [
+            486.0,
+            120.0,
+            540.0,
+            144.0
+          ],
+          [
+            444.0,
+            165.0,
+            540.0,
+            189.0
+          ],
+          [
+            420.0,
+            289.0,
+            540.0,
+            313.0
+          ]
+        ]
+      }
+    },
+    "changedAreaPt2": {
+      "hidden": 1024.0,
+      "shown": 1024.0,
+      "mirrored-off": 1024.0,
+      "twice": 719.0,
+      "once": 719.0,
+      "drop": 3412.0,
+      "louder": 482.0,
+      "softer": 216.0,
+      "pointer": 1024.0,
+      "pointer-back": 1024.0,
+      "wheel": 11442.0,
+      "page-down": 12446.0,
+      "page-edit": 1358.0,
+      "toggled": 1024.0,
+      "glass-click": 1020.0,
+      "glass-restore": 1020.0,
+      "forward-tab": 772.0
+    },
+    "scrollOffsetsPt": {
+      "marker-pane": 0.0,
+      "marker-wheel": 48.0,
+      "marker-next": 87.0,
+      "marker-end": 87.0,
+      "marker-up": 39.0,
+      "marker-back": 0.0,
+      "marker-reset": 0.0
+    }
+  },
+  "wayland/2": {
+    "frames": 61,
+    "scale": 2,
+    "focus": {
+      "wide": "Preferences",
+      "switch": "Show notification previews on the lock screen",
+      "hidden": "Show notification previews on the lock screen",
+      "compact": "Show notification previews on the lock screen",
+      "shown": "Show notification previews on the lock screen",
+      "large": "Show notification previews on the lock screen",
+      "mirrored": "Show notification previews on the lock screen",
+      "mirrored-off": "Show notification previews on the lock screen",
+      "stepper": "Repeat alerts",
+      "twice": "Repeat alerts",
+      "small": "Repeat alerts",
+      "once": "Repeat alerts",
+      "tone": "Bell",
+      "next": "Drop",
+      "drop": "Drop",
+      "regular": "Drop",
+      "volume": "Alert volume",
+      "louder": "Alert volume",
+      "material": "Alert volume",
+      "softer": "Alert volume",
+      "plain": "Alert volume",
+      "expanded": "Alert volume",
+      "markers": "Preferences",
+      "narrow": "Preferences",
+      "reverse": "Preferences",
+      "reverse-wide": "Preferences",
+      "forward": "Preferences",
+      "marker-pane": "Preferences",
+      "marker-wheel": "Preferences",
+      "marker-next": "Preferences",
+      "marker-end": "Preferences",
+      "marker-up": "Preferences",
+      "marker-back": "Preferences",
+      "marker-reset": "Preferences",
+      "marker-full": "Preferences",
+      "restored": "Preferences",
+      "pointer": "Preferences",
+      "pointer-back": "Preferences",
+      "focus-switch": "Show notification previews on the lock screen",
+      "forward-tab": "Repeat alerts",
+      "back-tab": "Show notification previews on the lock screen",
+      "pane": "Show notification previews on the lock screen",
+      "wheel": "Show notification previews on the lock screen",
+      "unwheel": "Show notification previews on the lock screen",
+      "page-down": "Show notification previews on the lock screen",
+      "page-up": "Show notification previews on the lock screen",
+      "bottom": "Alert volume",
+      "page-edit": "Alert volume",
+      "reflow": "Alert volume",
+      "enlarged": "Alert volume",
+      "short": "Alert volume",
+      "reflected": "Alert volume",
+      "top": "Show notification previews on the lock screen",
+      "toggled": "Show notification previews on the lock screen",
+      "traverse": "Repeat alerts",
+      "picker": "Drop",
+      "last": "Alert volume",
+      "glass": "Alert volume",
+      "glass-top": "Show notification previews on the lock screen",
+      "glass-click": "Show notification previews on the lock screen",
+      "glass-restore": "Show notification previews on the lock screen"
+    },
+    "layout": {
+      "markers": {
+        "labels": [
+          [
+            100.0,
+            120.0,
+            172.0,
+            132.0
+          ],
+          [
+            100.0,
+            165.0,
+            286.0,
+            181.0
+          ],
+          [
+            100.0,
+            289.0,
+            192.0,
+            303.0
+          ]
+        ],
+        "values": [
+          [
+            486.0,
+            120.0,
+            540.0,
+            144.0
+          ],
+          [
+            444.0,
+            165.0,
+            540.0,
+            189.0
+          ],
+          [
+            420.0,
+            289.0,
+            540.0,
+            313.0
+          ]
+        ]
+      },
+      "narrow": {
+        "labels": [
+          [
+            213.0,
+            120.0,
+            285.0,
+            132.0
+          ],
+          [
+            213.0,
+            165.0,
+            399.0,
+            181.0
+          ],
+          [
+            213.0,
+            313.0,
+            305.0,
+            327.0
+          ]
+        ],
+        "values": [
+          [
+            373.0,
+            120.0,
+            427.0,
+            144.0
+          ],
+          [
+            331.0,
+            189.0,
+            427.0,
+            213.0
+          ],
+          [
+            307.0,
+            335.0,
+            427.0,
+            359.0
+          ]
+        ]
+      },
+      "reverse": {
+        "labels": [
+          [
+            355.0,
+            120.0,
+            427.0,
+            132.0
+          ],
+          [
+            241.0,
+            165.0,
+            427.0,
+            181.0
+          ],
+          [
+            335.0,
+            313.0,
+            427.0,
+            327.0
+          ]
+        ],
+        "values": [
+          [
+            213.0,
+            120.0,
+            267.0,
+            144.0
+          ],
+          [
+            213.0,
+            189.0,
+            309.0,
+            213.0
+          ],
+          [
+            213.0,
+            335.0,
+            333.0,
+            359.0
+          ]
+        ]
+      },
+      "reverse-wide": {
+        "labels": [
+          [
+            468.0,
+            120.0,
+            540.0,
+            132.0
+          ],
+          [
+            354.0,
+            165.0,
+            540.0,
+            181.0
+          ],
+          [
+            448.0,
+            289.0,
+            540.0,
+            303.0
+          ]
+        ],
+        "values": [
+          [
+            100.0,
+            120.0,
+            154.0,
+            144.0
+          ],
+          [
+            100.0,
+            165.0,
+            196.0,
+            189.0
+          ],
+          [
+            100.0,
+            289.0,
+            220.0,
+            313.0
+          ]
+        ]
+      },
+      "forward": {
+        "labels": [
+          [
+            100.0,
+            120.0,
+            172.0,
+            132.0
+          ],
+          [
+            100.0,
+            165.0,
+            286.0,
+            181.0
+          ],
+          [
+            100.0,
+            289.0,
+            192.0,
+            303.0
+          ]
+        ],
+        "values": [
+          [
+            486.0,
+            120.0,
+            540.0,
+            144.0
+          ],
+          [
+            444.0,
+            165.0,
+            540.0,
+            189.0
+          ],
+          [
+            420.0,
+            289.0,
+            540.0,
+            313.0
+          ]
+        ]
+      }
+    },
+    "changedAreaPt2": {
+      "hidden": 994.0,
+      "shown": 994.0,
+      "mirrored-off": 994.0,
+      "twice": 589.0,
+      "once": 589.0,
+      "drop": 3387.0,
+      "louder": 506.5,
+      "softer": 219.5,
+      "pointer": 998.0,
+      "pointer-back": 998.0,
+      "wheel": 10250.0,
+      "page-down": 11522.25,
+      "page-edit": 1369.0,
+      "toggled": 994.0,
+      "glass-click": 990.5,
+      "glass-restore": 990.5,
+      "forward-tab": 737.0
+    },
+    "scrollOffsetsPt": {
+      "marker-pane": 0.0,
+      "marker-wheel": 48.0,
+      "marker-next": 87.0,
+      "marker-end": 87.0,
+      "marker-up": 39.0,
+      "marker-back": 0.0,
+      "marker-reset": 0.0
+    }
+  }
+}

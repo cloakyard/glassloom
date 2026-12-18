@@ -1,0 +1,486 @@
+{
+  "x11/1": {
+    "frames": 38,
+    "scale": 1,
+    "reduceTransparency": false,
+    "light": {
+      "solidRGB": [
+        [
+          222,
+          67,
+          95
+        ],
+        [
+          228,
+          69,
+          101
+        ],
+        [
+          234,
+          71,
+          107
+        ],
+        [
+          240,
+          72,
+          113
+        ],
+        [
+          246,
+          74,
+          119
+        ]
+      ],
+      "swiftuiMaxChannelError": 0,
+      "normalStripeContrast": [
+        59,
+        23,
+        10,
+        1,
+        0
+      ],
+      "sharpStripeContrast": [
+        110,
+        91,
+        72,
+        53,
+        33
+      ],
+      "backdropChange": [
+        62.0,
+        51.67,
+        41.0,
+        30.33,
+        19.33
+      ],
+      "brightnessChange": [
+        13.0,
+        15.0,
+        17.0,
+        19.0,
+        21.0
+      ]
+    },
+    "dark": {
+      "solidRGB": [
+        [
+          32,
+          232,
+          156
+        ],
+        [
+          38,
+          233,
+          162
+        ],
+        [
+          44,
+          233,
+          168
+        ],
+        [
+          50,
+          234,
+          174
+        ],
+        [
+          56,
+          235,
+          180
+        ]
+      ],
+      "swiftuiMaxChannelError": 0,
+      "normalStripeContrast": [
+        49,
+        19,
+        8,
+        0,
+        0
+      ],
+      "sharpStripeContrast": [
+        91,
+        74,
+        57,
+        40,
+        24
+      ],
+      "backdropChange": [
+        52.67,
+        43.0,
+        33.33,
+        23.33,
+        13.67
+      ],
+      "brightnessChange": [
+        14.33,
+        16.67,
+        18.33,
+        20.0,
+        21.0
+      ]
+    }
+  },
+  "x11/2": {
+    "frames": 38,
+    "scale": 2,
+    "reduceTransparency": false,
+    "light": {
+      "solidRGB": [
+        [
+          222,
+          67,
+          95
+        ],
+        [
+          228,
+          69,
+          101
+        ],
+        [
+          234,
+          71,
+          107
+        ],
+        [
+          240,
+          72,
+          113
+        ],
+        [
+          246,
+          74,
+          119
+        ]
+      ],
+      "swiftuiMaxChannelError": 0,
+      "normalStripeContrast": [
+        59,
+        23,
+        12,
+        5,
+        0
+      ],
+      "sharpStripeContrast": [
+        110,
+        91,
+        72,
+        53,
+        33
+      ],
+      "backdropChange": [
+        62.0,
+        51.67,
+        41.0,
+        30.33,
+        19.33
+      ],
+      "brightnessChange": [
+        13.0,
+        15.0,
+        17.0,
+        19.0,
+        21.0
+      ]
+    },
+    "dark": {
+      "solidRGB": [
+        [
+          32,
+          232,
+          156
+        ],
+        [
+          38,
+          233,
+          162
+        ],
+        [
+          44,
+          233,
+          168
+        ],
+        [
+          50,
+          234,
+          174
+        ],
+        [
+          56,
+          235,
+          180
+        ]
+      ],
+      "swiftuiMaxChannelError": 0,
+      "normalStripeContrast": [
+        49,
+        19,
+        10,
+        4,
+        0
+      ],
+      "sharpStripeContrast": [
+        91,
+        74,
+        57,
+        40,
+        24
+      ],
+      "backdropChange": [
+        52.67,
+        43.0,
+        33.33,
+        23.33,
+        13.67
+      ],
+      "brightnessChange": [
+        14.33,
+        16.67,
+        18.33,
+        20.0,
+        21.0
+      ]
+    }
+  },
+  "wayland/1": {
+    "frames": 38,
+    "scale": 1,
+    "reduceTransparency": false,
+    "light": {
+      "solidRGB": [
+        [
+          222,
+          67,
+          95
+        ],
+        [
+          228,
+          69,
+          101
+        ],
+        [
+          234,
+          71,
+          107
+        ],
+        [
+          240,
+          72,
+          113
+        ],
+        [
+          246,
+          74,
+          119
+        ]
+      ],
+      "swiftuiMaxChannelError": 0,
+      "normalStripeContrast": [
+        59,
+        23,
+        10,
+        1,
+        0
+      ],
+      "sharpStripeContrast": [
+        110,
+        91,
+        72,
+        53,
+        33
+      ],
+      "backdropChange": [
+        62.0,
+        51.67,
+        41.0,
+        30.33,
+        19.33
+      ],
+      "brightnessChange": [
+        13.0,
+        15.0,
+        17.0,
+        19.0,
+        21.0
+      ]
+    },
+    "dark": {
+      "solidRGB": [
+        [
+          32,
+          232,
+          156
+        ],
+        [
+          38,
+          233,
+          162
+        ],
+        [
+          44,
+          233,
+          168
+        ],
+        [
+          50,
+          234,
+          174
+        ],
+        [
+          56,
+          235,
+          180
+        ]
+      ],
+      "swiftuiMaxChannelError": 0,
+      "normalStripeContrast": [
+        49,
+        19,
+        8,
+        0,
+        0
+      ],
+      "sharpStripeContrast": [
+        91,
+        74,
+        57,
+        40,
+        24
+      ],
+      "backdropChange": [
+        52.67,
+        43.0,
+        33.33,
+        23.33,
+        13.67
+      ],
+      "brightnessChange": [
+        14.33,
+        16.67,
+        18.33,
+        20.0,
+        21.0
+      ]
+    }
+  },
+  "wayland/2": {
+    "frames": 38,
+    "scale": 2,
+    "reduceTransparency": false,
+    "light": {
+      "solidRGB": [
+        [
+          222,
+          67,
+          95
+        ],
+        [
+          228,
+          69,
+          101
+        ],
+        [
+          234,
+          71,
+          107
+        ],
+        [
+          240,
+          72,
+          113
+        ],
+        [
+          246,
+          74,
+          119
+        ]
+      ],
+      "swiftuiMaxChannelError": 0,
+      "normalStripeContrast": [
+        59,
+        23,
+        12,
+        5,
+        0
+      ],
+      "sharpStripeContrast": [
+        110,
+        91,
+        72,
+        53,
+        33
+      ],
+      "backdropChange": [
+        62.0,
+        51.67,
+        41.0,
+        30.33,
+        19.33
+      ],
+      "brightnessChange": [
+        13.0,
+        15.0,
+        17.0,
+        19.0,
+        21.0
+      ]
+    },
+    "dark": {
+      "solidRGB": [
+        [
+          32,
+          232,
+          156
+        ],
+        [
+          38,
+          233,
+          162
+        ],
+        [
+          44,
+          233,
+          168
+        ],
+        [
+          50,
+          234,
+          174
+        ],
+        [
+          56,
+          235,
+          180
+        ]
+      ],
+      "swiftuiMaxChannelError": 0,
+      "normalStripeContrast": [
+        49,
+        19,
+        10,
+        4,
+        0
+      ],
+      "sharpStripeContrast": [
+        91,
+        74,
+        57,
+        40,
+        24
+      ],
+      "backdropChange": [
+        52.67,
+        43.0,
+        33.33,
+        23.33,
+        13.67
+      ],
+      "brightnessChange": [
+        14.33,
+        16.67,
+        18.33,
+        20.0,
+        21.0
+      ]
+    }
+  }
+}

@@ -26,5 +26,65 @@
       "interior": 3.14,
       "rim": 8.38
     }
+  },
+  "increased": {
+    "light": {
+      "clear": {
+        "interior": 3.55,
+        "rim": 8.19
+      },
+      "regular": {
+        "interior": 2.92,
+        "rim": 9.6
+      },
+      "frosted": {
+        "interior": 2.6,
+        "rim": 8.56
+      }
+    },
+    "dark": {
+      "clear": {
+        "interior": 3.55,
+        "rim": 8.19
+      },
+      "regular": {
+        "interior": 1.07,
+        "rim": 6.09
+      },
+      "frosted": {
+        "interior": 1.2,
+        "rim": 5.57
+      }
+    }
+  },
+  "inactive": {
+    "light": {
+      "clear": {
+        "interior": 1.58,
+        "rim": 3.52
+      },
+      "regular": {
+        "interior": 1.36,
+        "rim": 7.49
+      },
+      "frosted": {
+        "interior": 0.83,
+        "rim": 5.62
+      }
+    },
+    "dark": {
+      "clear": {
+        "interior": 1.75,
+        "rim": 2.86
+      },
+      "regular": {
+        "interior": 0.81,
+        "rim": 2.59
+      },
+      "frosted": {
+        "interior": 0.64,
+        "rim": 2.3
+      }
+    }
   }
 }

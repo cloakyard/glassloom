@@ -1,0 +1,220 @@
+--- a/src/interactive.rs
++++ b/src/interactive.rs
+@@ -87,12 +87,10 @@
+     /// The touch phase has ended
+     Ended,
+     /// The gesture was interrupted. Discard any uncommitted edit.
+-    #[cfg(target_os = "windows")]
+     Cancelled,
+ }
+
+ /// A direct touch drag, offered to controls before falling back to scrolling.
+-#[cfg(target_os = "windows")]
+ #[derive(Clone, Debug)]
+ pub struct TouchDragEvent {
+     /// The current stage of this gesture.
+@@ -103,15 +101,12 @@
+     pub position: Point<Pixels>,
+ }
+
+-#[cfg(target_os = "windows")]
+ impl Sealed for TouchDragEvent {}
+-#[cfg(target_os = "windows")]
+ impl InputEvent for TouchDragEvent {
+     fn to_platform_input(self) -> PlatformInput {
+         PlatformInput::TouchDrag(self)
+     }
+ }
+-#[cfg(target_os = "windows")]
+ impl MouseEvent for TouchDragEvent {}
+
+ /// A mouse down event from the platform
+@@ -588,7 +583,6 @@
+     /// The scroll wheel was used.
+     ScrollWheel(ScrollWheelEvent),
+     /// A touchscreen drag was offered, updated, released or cancelled.
+-    #[cfg(target_os = "windows")]
+     TouchDrag(TouchDragEvent),
+     /// Files were dragged and dropped onto the window.
+     FileDrop(FileDropEvent),
+@@ -605,7 +599,6 @@
+             PlatformInput::MouseMove(event) => Some(event),
+             PlatformInput::MouseExited(event) => Some(event),
+             PlatformInput::ScrollWheel(event) => Some(event),
+-            #[cfg(target_os = "windows")]
+             PlatformInput::TouchDrag(event) => Some(event),
+             PlatformInput::FileDrop(event) => Some(event),
+         }
+@@ -621,7 +614,6 @@
+             PlatformInput::MouseMove(_) => None,
+             PlatformInput::MouseExited(_) => None,
+             PlatformInput::ScrollWheel(_) => None,
+-            #[cfg(target_os = "windows")]
+             PlatformInput::TouchDrag(_) => None,
+             PlatformInput::FileDrop(_) => None,
+         }
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -569,7 +569,6 @@
+     }
+
+     /// Hit-test a touch origin with clipping and occlusion, independently of the mouse.
+-    #[cfg(target_os = "windows")]
+     pub fn is_hovered_at(&self, position: Point<Pixels>, window: &Window) -> bool {
+         let hit = window.rendered_frame.hit_test(position);
+         hit.ids.iter().take(hit.hover_hitbox_count).any(|id| *id == self.id)
+@@ -1952,7 +1951,6 @@
+     }
+
+     /// Claim the first movement along the control's axis before a scroll starts.
+-    #[cfg(target_os = "windows")]
+     pub fn claim_touch_drag_along(&mut self, drag: &crate::TouchDragEvent, axis: crate::Axis) -> bool {
+         let delta = drag.position - drag.start_position;
+         let horizontal = delta.x.abs() > delta.y.abs();
+@@ -4135,7 +4133,6 @@
+                     PlatformInput::FileDrop(FileDropEvent::Exited)
+                 }
+             },
+-            #[cfg(target_os = "windows")]
+             PlatformInput::TouchDrag(_) => event,
+             PlatformInput::KeyDown(_) | PlatformInput::KeyUp(_) => event,
+         };
+--- a/src/platform/windows.rs
++++ b/src/platform/windows.rs
+@@ -12,6 +12,7 @@
+ mod platform;
+ mod system_settings;
+ mod touch;
++mod touch_events;
+ mod touch_input;
+ mod util;
+ mod vsync;
+--- a/src/platform/mac.rs
++++ b/src/platform/mac.rs
+@@ -30,6 +30,8 @@
+ mod text_system;
+
+ mod platform;
++mod touch;
++mod touch_events;
+ mod window;
+ mod window_appearance;
+
+--- a/src/platform/mac/events.rs
++++ b/src/platform/mac/events.rs
+@@ -81,7 +81,7 @@
+     Cow::Owned(String::from_utf16(&[code]).unwrap())
+ }
+
+-unsafe fn read_modifiers(native_event: id) -> Modifiers {
++pub(super) unsafe fn read_modifiers(native_event: id) -> Modifiers {
+     unsafe {
+         let modifiers = native_event.modifierFlags();
+         let control = modifiers.contains(NSEventModifierFlags::NSControlKeyMask);
+--- a/src/platform/mac/window.rs
++++ b/src/platform/mac/window.rs
+@@ -56,6 +56,9 @@
+ unsafe extern "C" {
+     static NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification: id;
+ }
++
++#[path = "touch_input.rs"]
++mod touch_input;
+
+ const WINDOW_STATE_IVAR: &str = "windowState";
+
+@@ -134,6 +137,14 @@
+                     sel!(keyUp:),
+                     handle_key_up as extern "C" fn(&Object, Sel, id),
+                 );
++                for selector in [
++                    sel!(touchesBeganWithEvent:),
++                    sel!(touchesMovedWithEvent:),
++                    sel!(touchesEndedWithEvent:),
++                    sel!(touchesCancelledWithEvent:),
++                ] {
++                    decl.add_method(selector, touch_input::handle as extern "C" fn(&Object, Sel, id));
++                }
+                 decl.add_method(
+                     sel!(mouseDown:),
+                     handle_view_event as extern "C" fn(&Object, Sel, id),
+@@ -407,6 +418,7 @@
+     display_link: Option<DisplayLink>,
+     renderer: renderer::Renderer,
+     request_frame_callback: Option<Box<dyn FnMut(RequestFrameOptions)>>,
++    direct_touch: Rc<touch_input::DirectTouch>,
+     event_callback: Option<Box<dyn FnMut(PlatformInput) -> crate::DispatchEventResult>>,
+     activate_callback: Option<Box<dyn FnMut(bool)>>,
+     resize_callback: Option<Box<dyn FnMut(Size<Pixels>, f32)>>,
+@@ -711,6 +723,7 @@
+                     false,
+                 ),
+                 request_frame_callback: None,
++                direct_touch: Default::default(),
+                 event_callback: None,
+                 activate_callback: None,
+                 resize_callback: None,
+@@ -789,6 +802,9 @@
+             }
+
+             native_view.setAutoresizingMask_(NSViewWidthSizable | NSViewHeightSizable);
++            // Add NSTouchTypeMaskDirect without replacing any indirect input.
++            let mask: NSUInteger = msg_send![native_view, allowedTouchTypes];
++            let _: () = msg_send![native_view, setAllowedTouchTypes: (mask | 1)];
+             native_view.setWantsBestResolutionOpenGLSurface_(YES);
+
+             // From winit crate: On Mojave, views automatically become layer-backed shortly after
+@@ -1938,6 +1954,7 @@
+         match &event {
+             PlatformInput::MouseDown(_) => {
+                 drop(lock);
++                touch_input::cancel(&window_state);
+                 unsafe {
+                     let input_context: id = msg_send![this, inputContext];
+                     msg_send![input_context, handleEvent: native_event]
+@@ -2092,6 +2109,10 @@
+     let executor = lock.executor.clone();
+     drop(lock);
+
++    if selector == sel!(windowDidResignKey:) {
++        touch_input::cancel(&window_state);
++    }
++
+     // When a window becomes active, trigger an immediate synchronous frame request to prevent
+     // tab flicker when switching between windows in native tabs mode.
+     //
+@@ -2154,6 +2175,7 @@
+     unsafe {
+         let close_callback = {
+             let window_state = get_window_state(this);
++            touch_input::cancel(&window_state);
+             let mut lock = window_state.as_ref().lock();
+             lock.close_callback.take()
+         };
+@@ -2180,6 +2202,7 @@
+
+ extern "C" fn view_did_change_backing_properties(this: &Object, _: Sel) {
+     let window_state = unsafe { get_window_state(this) };
++    touch_input::cancel(&window_state);
+     let mut lock = window_state.as_ref().lock();
+
+     let scale_factor = lock.scale_factor();
+@@ -2205,8 +2228,6 @@
+
+ extern "C" fn set_frame_size(this: &Object, _: Sel, size: NSSize) {
+     let window_state = unsafe { get_window_state(this) };
+-    let mut lock = window_state.as_ref().lock();
+-
+     let new_size = Size::<Pixels>::from(size);
+     let old_size = unsafe {
+         let old_frame: NSRect = msg_send![this, frame];
+@@ -2216,6 +2237,9 @@
+     if old_size == new_size {
+         return;
+     }
++
++    touch_input::cancel(&window_state);
++    let mut lock = window_state.as_ref().lock();
+
+     unsafe {
+         let _: () = msg_send![super(this, class!(NSView)), setFrameSize: size];

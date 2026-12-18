@@ -1,0 +1,214 @@
+---
+import Frame from "../../layouts/Frame.astro";
+import "../../../../ports/web/layout.css";
+---
+<Frame title="Almanac" description="Plan a studio visit with a single arrival date, multiple sessions and two adjustable glass calendars.">
+  <div id="almanac">
+    <header class="air-page-intro">
+      <h1>Almanac</h1>
+      <p class="air-page-lede">Tap a date to choose an arrival or toggle a session. Swipe across a calendar to browse months. Open the title menu to plan a spring visit.</p>
+    </header>
+    <noscript>Enable JavaScript to try the calendars.</noscript>
+    <div id="study" hidden>
+      <div class="viewport">
+        <div id="board">
+          <canvas aria-hidden="true"></canvas>
+          <canvas aria-hidden="true" hidden></canvas>
+          <div class="bar">
+            <button id="term"></button>
+            <button id="density" aria-pressed="false">Desktop</button>
+            <button id="help">Help</button>
+          </div>
+          <div class="panels">
+            <div class="panel">
+              <div class="summary">Arrival <span id="arrival-date"></span></div>
+              <div id="arrival" class="slot"></div>
+            </div>
+            <div class="panel">
+              <div class="summary">Sessions <span id="count"></span></div>
+              <div id="sessions" class="slot"></div>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="week">Monday</button>
+            <button id="mirror">Mirror</button>
+            <button id="limit">Limit</button>
+            <button id="clear">Clear</button>
+            <button id="frost">Frost</button>
+            <button id="reset">Reset</button>
+          </div>
+          <dialog id="instructions">
+            <strong>Plan your visit</strong>
+            <p>Choose one arrival and any number of sessions. Faded dates are unavailable.</p>
+            <p>Move with arrows. Press Space to select. Page Up and Page Down change months.</p>
+            <button id="done">Done</button>
+          </dialog>
+        </div>
+      </div>
+      <div class="settings">
+        <label for="strength">Glass strength <output id="percent" for="strength">50%</output></label>
+        <input type="range" id="strength" min="0" max="100" step="5" value="50" />
+        <label><input type="checkbox" id="opaque" /> Opaque</label>
+        <span id="renderer"></span>
+        <small id="diagnostic" role="status" hidden></small>
+      </div>
+      <p>Desktop makes both calendars smaller. Its centre dot goes to the studio’s reference date, the 12th. Press Return to select it.</p>
+      <p>Monday changes the first weekday. Mirror reverses the columns and arrow keys. Limit keeps dates from the 5th through the 24th of the session month and removes choices outside that range.</p>
+      <div class="air-page-actions">
+        <a href="/showcase/studies/#almanac">Desktop recordings</a>
+        <a href="/docs/choose-calendar-dates/">Choose calendar dates</a>
+        <a href="/source/web-almanac.txt">Browser measurements</a>
+        <a href="/source/web-touch.txt">Touch and keyboard results</a>
+      </div>
+    </div>
+  </div>
+</Frame>
+<script>
+  import {mountTouchSlider} from "../../../../ports/web/slider.mjs";
+  import {mountDatePicker, mountMultiDatePicker} from "../../../../ports/web/calendar.mjs";
+  import {mountHelpLink} from "../../../../ports/web/popover.mjs";
+  import {mountToolbarTitleMenu} from "../../../../ports/web/toolbar.mjs";
+  import {mountSurface} from "../../../../ports/web/surface.mjs";
+  import shader from "../../../../shaders/glass.wgsl?raw";
+
+  const get = (id: string) => document.getElementById(id)!;
+  const input = (id: string) => get(id) as HTMLInputElement;
+  const board = get("board"), strength = input("strength"), opaque = input("opaque");
+  const [art, canvas] = board.querySelectorAll("canvas");
+  let month = 2, limited = false, monday = false, mirrored = false, desktop = false;
+  const day = (m: number, d: number) => "2024-0" + m + "-" + String(d).padStart(2, "0");
+  function shared() {
+    return {today: day(month, 12), firstWeekday: monday ? 1 : 0, dir: mirrored ? "rtl" : "ltr",
+      size: desktop ? "desktop" : "large",
+      min: limited ? day(month, 5) : day(month - 1, 24), max: limited ? day(month, 24) : day(month + 1, 15),
+      excluded: [day(month, 14), day(month, 28)]};
+  }
+  const arrival = mountDatePicker(get("arrival"), {...shared(), label: "Arrival", value: day(1, 31), onChange: summary});
+  const sessions = mountMultiDatePicker(get("sessions"), {...shared(), label: "Sessions", anchor: day(2, 6),
+    value: [day(2, 6), day(2, 21)], onChange: summary});
+  function summary() {
+    get("arrival-date").textContent = arrival.value;
+    get("count").textContent = sessions.value.length + " selected";
+    get("sessions").dataset.selection = sessions.value.join(",");
+  }
+
+  // Include the space above the board so popovers can flip up when the
+  // toolbar is at the bottom of a narrow or zoomed viewport.
+  const boundary = get("almanac");
+  const title = mountToolbarTitleMenu(get("term"), {label: "Studio term", boundary, value: "winter",
+    items: [{id: "winter", label: "Winter studio"}, {id: "spring", label: "Spring studio"}], onChange: changeTerm});
+  mountHelpLink({opener: get("help"), label: "Calendar help", dialog: get("instructions"),
+    boundary, done: get("done")});
+
+  const profile = () => ({strength: strength.valueAsNumber / 100});
+  get("study").hidden = false;
+  mountTouchSlider(strength);
+  const surface = mountSurface({art, canvas, shader, layers: [arrival.layer(profile), sessions.layer(profile)],
+    diagnostic: get("diagnostic"), opaque: () => opaque.checked,
+    paintBackdrop(el: HTMLCanvasElement, dark: boolean) {
+      const ctx = el.getContext("2d")!;
+      const {width, height} = el;
+      const fill = ctx.createLinearGradient(0, 0, width, height * .8);
+      const colors = dark ? ["#16476a", "#403b62", "#533742", "#713d26"] : ["#b1d8ec", "#e2e1ff", "#ffdfd3", "#fec690"];
+      [0, .42, .73, 1].forEach((stop, i) => fill.addColorStop(stop, colors[i]));
+      ctx.fillStyle = fill;
+      ctx.fillRect(0, 0, width, height);
+    },
+    onState({mode, available}: {mode: string, available: boolean}) {
+      get("renderer").textContent = mode;
+      strength.disabled = !available || opaque.checked;
+    }});
+  const press = (id: string, active: boolean) => get(id).setAttribute("aria-pressed", String(active));
+  function finish() {
+    press("clear", strength.value === "0");
+    press("frost", strength.value === "100");
+    get("percent").textContent = strength.value + "%";
+    surface.invalidate();
+  }
+  function refresh() {
+    press("density", desktop);
+    press("limit", limited);
+    press("mirror", mirrored);
+    press("week", monday);
+    summary();
+    finish();
+  }
+  function changeTerm(term: string) {
+    month = term === "winter" ? 2 : 5;
+    limited = false;
+    arrival.update({...shared(), value: month === 2 ? day(1, 31) : day(4, 30)}, {resetPage: true});
+    sessions.update({...shared(), anchor: day(month, 6), value: [day(month, 6), day(month, 21)]}, {resetPage: true});
+    refresh();
+  }
+  function arrange() {
+    const config = shared();
+    const valid = (iso: string) => iso >= config.min && iso <= config.max;
+    arrival.update({...config, value: valid(arrival.value) ? arrival.value : config.min});
+    sessions.update({...config, value: sessions.value.filter(valid)});
+    refresh();
+  }
+  // Pointer changes to the display settings keep keyboard navigation in the
+  // calendar. Keyboard users can also tab through these controls in order.
+  for (const button of board.querySelectorAll(".actions button, #density")) {
+    button.addEventListener("mousedown", event => event.preventDefault());
+  }
+  get("week").onclick = () => { monday = !monday; arrange(); };
+  get("mirror").onclick = () => { mirrored = !mirrored; arrange(); };
+  get("limit").onclick = () => { limited = !limited; arrange(); };
+  get("density").onclick = () => { desktop = !desktop; arrange(); };
+  get("clear").onclick = () => { strength.value = "0"; finish(); };
+  get("frost").onclick = () => { strength.value = "100"; finish(); };
+  get("reset").onclick = () => {
+    desktop = monday = mirrored = false;
+    strength.value = "50";
+    title.update("winter");
+    changeTerm("winter");
+    get("term").focus({preventScroll: true});
+  };
+  strength.oninput = finish;
+  opaque.onchange = finish;
+  refresh();
+</script>
+<style>
+  .air-page-intro { padding-bottom: 0; }
+  #almanac { max-width: 688px; }
+  #study { margin-block: 1.8rem; }
+  .viewport { overflow: auto; border-radius: 16px; box-shadow: 0 1px 4px #0001, 0 10px 30px #0001; }
+  #board { position: relative; width: 688px; isolation: isolate; color-scheme: light dark;
+    font: 14px/1.35 system-ui, sans-serif; color: light-dark(#22364f, #f5f5fb); }
+  canvas { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; }
+  .bar, .actions { display: flex; align-items: center; background: light-dark(#f2f4f5, #22252b); }
+  .bar { height: 52px; padding: 0 4px 0 16px; gap: 8px; font-size: 13px; }
+  #term { margin-inline-end: auto; }
+  #density, .actions button, #done { border: 1px solid light-dark(#0002, #fff3); padding: 4px 13px; cursor: pointer;
+    background: light-dark(#fff, #373b42); color: inherit; border-radius: 16px; font: 13px/1.4 system-ui, sans-serif; }
+  #density { border-radius: 7px; padding: 2px 12px; min-width: 76px; }
+  #density[aria-pressed="true"], .actions button[aria-pressed="true"], #done { background: #007aff; color: white; }
+  #instructions { width: 306px; min-height: 222px; padding: 18px; }
+  #instructions p { font: 14px/1.4 system-ui, sans-serif; margin-block: 12px; }
+  #done { float: right; }
+  .panels { display: flex; justify-content: center; gap: 24px; padding-bottom: 12px; }
+  .summary { height: 36px; display: flex; align-items: center; padding-inline: 8px; gap: 1em; }
+  .slot { width: 308px; height: 328px; display: flex; justify-content: center; }
+  .slot:has([data-size="desktop"]) { padding-top: 90px; }
+  .actions { display: grid; grid-template-columns: repeat(6, 1fr); justify-items: center; height: 56px; padding-inline: 8px; }
+  .settings { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-block: 1.4rem; font-size: .9rem; }
+  #strength { min-height: 44px; flex: 1; min-width: 92px; margin: 0; }
+  @media (any-pointer: coarse) {
+    .bar button, .actions button, #done { min-height: 44px; }
+    .bar #help { min-width: 44px; }
+    .bar { flex-wrap: wrap; height: auto; min-height: 52px; padding-block: 4px; }
+    .panels { gap: 8px; }
+    .panel { width: min(336px, 100%); }
+    .slot { width: 100%; height: 366px; }
+  }
+  @media (max-width: 760px) {
+    #board { width: 100%; }
+    .panel, .slot { max-width: 100%; }
+    .slot :global(.gl-calendar-picker) { max-width: 100%; }
+    .bar { padding-inline: 8px; }
+    .panels { align-items: center; flex-direction: column; gap: 4px; }
+    .slot:has([data-size="desktop"]) { padding-top: 0; height: 148px; }
+    .actions { height: 92px; grid-template-columns: repeat(3, 1fr); }
+  }
+</style>

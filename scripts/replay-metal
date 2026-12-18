@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Ask Cargo which bindings belong to this build, even with several cached GPUI versions.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+python=${PYTHON:-python3}
+./scripts/prepare
+mkdir -p target
+rustc --edition 2024 --test patches/glass_region.rs -o target/check-metal-region
+target/check-metal-region
+build=$(cargo build --locked -p glassloom-probe --features presentation-trace --message-format=json-render-diagnostics | "$python" -c '
+import json, pathlib, sys
+dirs = {pathlib.Path(m["out_dir"]) for m in map(json.loads, sys.stdin)
+        if m["reason"] == "build-script-executed" and "out_dir" in m}
+[build] = [d for d in dirs if (d / "stitched_shaders.metal").exists()]
+print(build)
+')
+exec "$python" scripts/metal-replay.py "$build" "${1:-target/metal-motion}"

@@ -1,0 +1,27 @@
+--- a/src/platform/mac/metal_renderer.rs
++++ b/src/platform/mac/metal_renderer.rs
+@@ -572,5 +572,5 @@
+                                 command_encoder.end_encoding();
+                                 let (backdrop, origin) =
+-                                    self.snapshot_backdrop(source, command_buffer, pass.copy);
++                                    self.snapshot_backdrop(source, command_buffer, &pass);
+                                 #[cfg(feature = "glass-presentation-trace")]
+                                 {
+@@ -867,6 +867,7 @@
+         source: &metal::TextureRef,
+         commands: &metal::CommandBufferRef,
+-        [x, y, w, h]: [u32; 4],
++        pass: &glass_region::Pass,
+     ) -> (&metal::TextureRef, [f32; 2]) {
++        let [x, y, w, h] = pass.copy;
+         let (width, height) = (u64::from(w), u64::from(h));
+         // Reuse common sizes as mixed controls alternate in paint order.
+@@ -909,5 +910,7 @@
+             origin,
+         );
+-        blit.generate_mipmaps(backdrop);
++        if pass.needs_mips && width.max(height) > 1 {
++            blit.generate_mipmaps(backdrop);
++        }
+         blit.end_encoding();
+         (backdrop, [x as f32, y as f32])

@@ -1,0 +1,161 @@
+---
+import Frame from "../../layouts/Frame.astro";
+import Icon from "../../components/Icon.astro";
+import "../../../../ports/web/layout.css";
+const groups = [
+  {label: "Navigation", spacer: undefined, commands: [["Previous", "previous"], ["Next", "next"]]},
+  {label: "Organize", spacer: "flexible", commands: [["Pin", "pin"], ["Copy", "copy"], ["Share", "share"]]},
+  {label: "Create", spacer: "16", commands: [["Add", "add"]]},
+] as const;
+---
+<Frame title="Adaptive toolbar" description="Resize a toolbar over glass and follow grouped commands into the More menu.">
+  <header class="air-page-intro">
+    <h1>Adaptive toolbar</h1>
+    <p class="air-page-lede">Make the toolbar narrower to move commands into More. Switch the reading direction and try the same commands from the other side.</p>
+  </header>
+  <noscript>Enable JavaScript to resize the toolbar.</noscript>
+  <div id="demo" hidden>
+    <section class="viewer" aria-label="Places">
+      <div class="scene">
+        <canvas role="img" aria-label="Lake"></canvas>
+        <canvas aria-hidden="true" hidden></canvas>
+        <div id="commands" class="gl-toolbar gl-material" role="group" aria-label="Place commands">
+          <strong data-toolbar-title>Places</strong>
+          {groups.map(({label, spacer, commands}) =>
+            <div role="group" aria-label={label} data-spacer={spacer} class="gl-control-group">
+              {commands.map(([name, icon]) =>
+                <button type="button" aria-label={name} title={name} disabled={name === "Copy"} data-command={name}>
+                  <Icon name={icon} stroke={1.8} mask />
+                </button>)}
+            </div>)}
+          <button type="button" data-more hidden aria-label="More" title="More">⋯</button>
+        </div>
+        <div class="caption gl-material">
+          <span id="position"></span>
+          <h2 id="place"></h2>
+          <span id="detail"></span>
+        </div>
+      </div>
+      <div class="settings">
+        <div class="row"><label for="width">Toolbar width</label><output for="width" id="size"></output></div>
+        <input type="range" min="200" max="640" value="640" id="width" />
+        <div class="row">
+          <label><input type="checkbox" id="rtl" /> Right to left</label>
+          <span id="renderer"></span>
+        </div>
+      </div>
+    </section>
+    <section class="notes" aria-label="Try the commands">
+      <div>
+        <h2>Try the menu</h2>
+        <p>Tab to More and press Space. Up and Down move between actions. Right opens a group and Left goes back. In right-to-left mode those two keys swap.</p>
+        <p>Pin marks a place. Add puts it in the local album. Share shows a preview below. Nothing leaves this page.</p>
+      </div>
+      <div>
+        <h2>Activity</h2>
+        <p role="status" id="last"></p>
+        <p id="album"></p>
+        <p id="share" hidden></p>
+      </div>
+    </section>
+    <div class="air-page-actions">
+      <a href="/showcase/adaptive/">Explore adaptive layout</a>
+      <a href="/source/web-toolbar.txt">Browser measurements</a>
+    </div>
+  </div>
+</Frame>
+<script>
+  import {mountToolbar} from "../../../../ports/web/toolbar.mjs";
+  import {materialLayer, mountSurface, shapeLayer} from "../../../../ports/web/surface.mjs";
+  import shader from "../../../../shaders/glass.wgsl?raw";
+  import {landscape, places} from "../../places";
+
+  const root = document.querySelector<HTMLElement>("#demo")!;
+  const get = (selector: string) => root.querySelector<HTMLElement>(selector)!;
+  const input = (id: string) => root.querySelector<HTMLInputElement>("#" + id)!;
+  const bar = get("#commands"), slider = input("width"), rtl = input("rtl");
+  const [art, canvas] = root.querySelectorAll("canvas");
+  const album = new Set<string>(), pins = new Set<string>();
+  let index = 0;
+  const surface = mountSurface({art, canvas, shader,
+    layers: [materialLayer(bar, "regular"),
+      ...[...bar.querySelectorAll(".gl-control-group, [data-more]")].map(node =>
+        shapeLayer(node, () => ({continuous: true, strength: .58}))),
+      materialLayer(get(".caption"), "thin")],
+    paintBackdrop(el: HTMLCanvasElement, dark: boolean) { landscape(el, index, dark); },
+    onState({mode}: {mode: string}) { get("#renderer").textContent = mode; },
+  });
+  root.hidden = false;
+  const toolbar = mountToolbar(bar, {onChange() {
+    get("#size").textContent = Math.round(bar.getBoundingClientRect().width) + " px";
+    surface.invalidate();
+  }});
+  let dragging = false;
+  slider.addEventListener("pointerdown", () => { dragging = true; });
+  for (const event of ["pointerup", "pointercancel"]) {
+    window.addEventListener(event, () => { dragging = false; });
+  }
+  function arrange() {
+    bar.dir = rtl.checked ? "rtl" : "ltr";
+    bar.style.width = slider.value + "px";
+    toolbar.refresh({live: dragging});
+  }
+  function show(action = "") {
+    const {name, preview} = places[index];
+    const pinned = pins.has(name);
+    get("#place").textContent = name;
+    get("#detail").textContent = preview;
+    get("#position").textContent = (index + 1) + " / " + places.length + (pinned ? " · Pinned" : "");
+    art.setAttribute("aria-label", name);
+    get('[data-command="Pin"]').setAttribute("aria-pressed", String(pinned));
+    get("#last").textContent = action ? action + " · " + name : "Viewing " + name;
+    get("#album").textContent = album.size ? "Album · " + [...album].join(", ") : "Your album is empty.";
+    get("#share").hidden = action !== "Share";
+    get("#share").textContent = "Share preview · " + name + " — " + preview;
+    surface.invalidate();
+  }
+  bar.addEventListener("click", event => {
+    const action = (event.target as Element).closest<HTMLElement>("[data-command]")?.dataset.command;
+    const {name} = places[index];
+    if (action === "Next") index = (index + 1) % places.length;
+    else if (action === "Previous") index = (index + places.length - 1) % places.length;
+    else if (action === "Pin") pins.has(name) ? pins.delete(name) : pins.add(name);
+    else if (action === "Add") album.add(name);
+    else if (action !== "Share") return;
+    show(action);
+  });
+  slider.addEventListener("input", arrange);
+  rtl.addEventListener("change", arrange);
+  arrange();
+  show();
+</script>
+<style>
+  .air-page-intro { padding-block: clamp(16px, 3vw, 36px); }
+  #demo { color: var(--air-ink); font-size: var(--air-text-body); padding-bottom: 64px; overflow-wrap: anywhere; }
+  .viewer { border-radius: var(--air-radius-panel); border: 1px solid var(--air-line); background: var(--air-surface); overflow: hidden; }
+  .scene {
+    position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr; gap: 100px; padding: clamp(12px, 2.5vw, 36px);
+    min-height: clamp(340px, 37vw, 486px); background: #16466e;
+  }
+  canvas { width: 100%; height: 100%; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  #commands, .caption {
+    border-radius: 26px; box-shadow: 0 8px 24px #02172c35, inset 0 0 0 1px #ffffff48;
+    max-width: 100%;
+  }
+  #commands { width: 640px; justify-self: center; align-self: start; }
+  .gl-control-group, [data-more] { background: var(--air-surface); }
+  canvas:not([hidden]) + #commands :is(.gl-control-group, [data-more]) { background: light-dark(#ffffff60, #07102440); }
+  button[aria-pressed="true"] { color: var(--air-accent); background: var(--air-accent-soft); }
+  [data-more] { font: bold 22px/1 system-ui; }
+  .caption { justify-self: start; align-self: end; padding: 16px 24px; min-width: min(12rem, 100%); }
+  h2 { font-size: 1.35rem; margin: 0; }
+  #place { font-size: 1.8rem; line-height: 1.2; margin-block: 4px; }
+  .settings { width: min(100%, 680px); margin: auto; padding: 20px; }
+  .row, label { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+  input { margin: 0; accent-color: var(--air-accent); cursor: pointer; }
+  #width { width: 100%; margin: 10px 0; }
+  #renderer, p { color: var(--air-ink-secondary); }
+  #last { color: var(--air-ink); font-weight: 600; }
+  .notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 32px; margin-block: 32px; }
+</style>

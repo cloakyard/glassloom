@@ -1,0 +1,97 @@
+{
+  "backend": "wayland",
+  "scale": 2,
+  "appearance": "light",
+  "packages": {
+    "libatspi2.0-0t64:amd64": "2.56.2-1+deb13u2",
+    "libgtk-3-0t64:amd64": "3.24.49-3",
+    "orca": "48.1-1+deb13u2",
+    "pulseaudio": "17.0+dfsg1-2+b1",
+    "speech-dispatcher": "0.12.0-5",
+    "speech-dispatcher-espeak-ng": "0.12.0-5",
+    "sway": "1.10.1-2",
+    "wtype": "0.4-3",
+    "xwayland": "2:24.1.6-1"
+  },
+  "source": "auto_null.monitor",
+  "client": "gtk",
+  "settings_action": "shortcut",
+  "keyboard": "wtype",
+  "reader_display": "xwayland",
+  "reader_keys": {
+    "opened": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "filter": [],
+    "find": [],
+    "settings": []
+  },
+  "interrupted": {
+    "state": "settings",
+    "orca_exit": -11,
+    "library_exit": null
+  },
+  "states": {
+    "opened": {
+      "phrases": [
+        "Place Library frame",
+        "Find places text."
+      ],
+      "active_audio_ms": 2002,
+      "focus": {
+        "role": "text",
+        "name": "Find places"
+      }
+    },
+    "filter": {
+      "phrases": [
+        "p"
+      ],
+      "active_audio_ms": 224,
+      "focus": {
+        "role": "text",
+        "name": "Find places"
+      }
+    },
+    "find": {
+      "phrases": [
+        "f",
+        "p",
+        "selected"
+      ],
+      "active_audio_ms": 883,
+      "focus": {
+        "role": "text",
+        "name": "Find places"
+      }
+    },
+    "settings": {
+      "phrases": [
+        ",",
+        "Home"
+      ],
+      "active_audio_ms": 598,
+      "focus": {
+        "role": "text",
+        "name": "Profile"
+      }
+    }
+  },
+  "insertion": {
+    "reasons": [
+      "TYPING"
+    ],
+    "skipped": true
+  },
+  "failures": {
+    "settings": [
+      "missing Library Settings",
+      "missing Profile text",
+      "missing Home selected",
+      "interrupted"
+    ]
+  }
+}

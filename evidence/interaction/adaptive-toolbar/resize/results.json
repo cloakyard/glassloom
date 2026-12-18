@@ -1,0 +1,203 @@
+{
+  "transitions": [
+    {
+      "active": true,
+      "inline": [
+        "Previous",
+        "Next",
+        "Pin",
+        "Copy",
+        "Share",
+        "Add"
+      ],
+      "shrinking": true,
+      "width": 552
+    },
+    {
+      "active": true,
+      "inline": [
+        "Previous",
+        "Next",
+        "Pin",
+        "Copy",
+        "Share"
+      ],
+      "shrinking": true,
+      "width": 536
+    },
+    {
+      "active": true,
+      "inline": [
+        "Previous",
+        "Next"
+      ],
+      "shrinking": true,
+      "width": 528
+    },
+    {
+      "active": true,
+      "inline": [],
+      "shrinking": true,
+      "width": 387
+    },
+    {
+      "active": true,
+      "inline": [
+        "Previous",
+        "Next"
+      ],
+      "shrinking": false,
+      "width": 388
+    },
+    {
+      "active": true,
+      "inline": [
+        "Previous",
+        "Next",
+        "Pin",
+        "Copy",
+        "Share"
+      ],
+      "shrinking": false,
+      "width": 529
+    },
+    {
+      "active": true,
+      "inline": [
+        "Previous",
+        "Next",
+        "Pin",
+        "Copy",
+        "Share",
+        "Add"
+      ],
+      "shrinking": false,
+      "width": 549
+    }
+  ],
+  "window_focus": [
+    {
+      "step": "start",
+      "request": "Next",
+      "keyboard_navigation": true,
+      "role": "AXButton",
+      "focus": "Next",
+      "inline": [
+        "Previous",
+        "Next",
+        "Pin",
+        "Copy",
+        "Share",
+        "Add"
+      ]
+    },
+    {
+      "step": "collapsed",
+      "request": "",
+      "keyboard_navigation": true,
+      "role": "AXWindow",
+      "focus": "Places",
+      "inline": []
+    },
+    {
+      "step": "partial",
+      "request": "",
+      "keyboard_navigation": true,
+      "role": "AXWindow",
+      "focus": "Places",
+      "inline": [
+        "Previous",
+        "Next"
+      ]
+    },
+    {
+      "step": "wide",
+      "request": "",
+      "keyboard_navigation": true,
+      "role": "AXWindow",
+      "focus": "Places",
+      "inline": [
+        "Previous",
+        "Next",
+        "Pin",
+        "Copy",
+        "Share",
+        "Add"
+      ]
+    },
+    {
+      "step": "share",
+      "request": "Share",
+      "keyboard_navigation": true,
+      "role": "AXButton",
+      "focus": "Share",
+      "inline": [
+        "Previous",
+        "Next",
+        "Pin",
+        "Copy",
+        "Share",
+        "Add"
+      ]
+    },
+    {
+      "step": "moved",
+      "request": "",
+      "keyboard_navigation": true,
+      "role": "AXWindow",
+      "focus": "Places",
+      "inline": [
+        "Previous",
+        "Next"
+      ]
+    },
+    {
+      "step": "more-items",
+      "request": "",
+      "keyboard_navigation": true,
+      "role": "AXWindow",
+      "focus": "Places",
+      "inline": []
+    },
+    {
+      "step": "restored",
+      "request": "",
+      "keyboard_navigation": true,
+      "role": "AXWindow",
+      "focus": "Places",
+      "inline": [
+        "Previous",
+        "Next",
+        "Pin",
+        "Copy",
+        "Share",
+        "Add"
+      ]
+    }
+  ],
+  "mac": {
+    "samples": 818,
+    "inline_mismatches": 0,
+    "focus_route_mismatches": 0
+  },
+  "windows": {
+    "samples": 818,
+    "inline_mismatches": 0,
+    "focus_route_mismatches": 0
+  },
+  "linux/x11": {
+    "samples": 818,
+    "inline_mismatches": 0,
+    "focus_route_mismatches": 0
+  },
+  "linux/wayland": {
+    "samples": 818,
+    "inline_mismatches": 0,
+    "focus_route_mismatches": 0
+  },
+  "before": {
+    "samples": 810,
+    "inline_mismatches": 96,
+    "focus_route_mismatches": 38
+  }
+}

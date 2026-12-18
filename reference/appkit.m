@@ -158,9 +158,27 @@ void probe_native_glass(void *view, int kind, uint8_t strength, double x, double
 void probe_strength_pointer(void *view, uint8_t phase, double x, double y, uint8_t clicks) {
     NSView *host = (__bridge NSView *)view;
     NSWindow *window = host.window;
+    NSPoint point = NSMakePoint(x, NSHeight(window.contentView.bounds) - y);
+    // mouseEventWithType can report buttonNumber 0 even for a synthetic
+    // rightMouseDown. GPUI reads the number, so supply the actual right button.
+    if (phase == 3 || phase == 4) {
+        CGPoint screen = CGPointMake(x, NSMaxY(NSScreen.screens.firstObject.frame) - point.y);
+        CGEventRef click = CGEventCreateMouseEvent(NULL, phase == 3 ? kCGEventRightMouseDown : kCGEventRightMouseUp,
+                                                   screen, kCGMouseButtonRight);
+        if (!click) return;
+        CGEventSetFlags(click, 0);
+        CGEventSetIntegerValueField(click, kCGMouseEventClickState, clicks);
+        NSEvent *event = [NSEvent eventWithCGEvent:click];
+        CFRelease(click);
+        if (!window.isKeyWindow || event.buttonNumber != 1 || !NSEqualPoints(event.locationInWindow, point)) return;
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (phase == 3) [host rightMouseDown:event];
+            else [host rightMouseUp:event];
+        });
+        return;
+    }
     NSEventType types[] = {NSEventTypeLeftMouseDown, NSEventTypeLeftMouseDragged, NSEventTypeLeftMouseUp};
     if (phase >= 3) return;
-    NSPoint point = NSMakePoint(x, NSHeight(window.contentView.bounds) - y);
     NSEvent *event = [NSEvent mouseEventWithType:types[phase] location:point modifierFlags:0
         timestamp:NSProcessInfo.processInfo.systemUptime windowNumber:window.windowNumber
         context:nil eventNumber:0 clickCount:clicks pressure:phase == 2 ? 0 : 1];
@@ -275,4 +293,32 @@ void probe_capture(void *view, const char *path, bool dark, void *context, Captu
     } else {
         finished(context, false);
     }
+}
+
+// Run after GPUI releases its current App borrow. AppKit validates each
+// menu item by calling back into GPUI on the main thread.
+void probe_notebook_menu(const char *file, const char *command) {
+    NSString *path = [NSString stringWithUTF8String:file];
+    NSString *target = [NSString stringWithUTF8String:command];
+    dispatch_async(dispatch_get_main_queue(), ^{
+        NSMutableDictionary *groups = [NSMutableDictionary dictionary];
+        NSMenuItem *chosen = nil;
+        for (NSMenuItem *root in NSApp.mainMenu.itemArray) {
+            if (![@[@"File", @"Edit", @"View", @"Notebook"] containsObject:root.title]) continue;
+            NSMenu *menu = root.submenu;
+            [menu update];
+            NSMutableArray *items = [NSMutableArray array];
+            for (NSMenuItem *item in menu.itemArray) {
+                if (item.isSeparatorItem) continue;
+                [items addObject:@{@"title": item.title, @"enabled": @(item.isEnabled),
+                    @"key": item.keyEquivalent, @"flags": @(item.keyEquivalentModifierMask)}];
+                if ([item.title isEqualToString:target]) chosen = item;
+            }
+            groups[root.title] = items;
+        }
+        NSData *data = [NSJSONSerialization dataWithJSONObject:groups
+            options:NSJSONWritingPrettyPrinted | NSJSONWritingSortedKeys error:nil];
+        [data writeToFile:path atomically:YES];
+        if (chosen.isEnabled) [chosen.menu performActionForItemAtIndex:[chosen.menu indexOfItem:chosen]];
+    });
 }

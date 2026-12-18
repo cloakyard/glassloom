@@ -1,31 +1,38 @@
 #!/usr/bin/env python3
-"""Cut the Fieldwork product introduction from the recorded Glassloom window."""
+"""Render the 0.2 film from the Orbit animation and registered macOS captures."""
 
-from functools import lru_cache
+import argparse
 import json
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from functools import lru_cache
+from io import BytesIO
+from pathlib import Path
 
-import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageCms, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 FILM = ROOT / "artwork/film"
 DEST = ROOT / "site/public/media"
-PHOTOS = ROOT / "crates/glassloom/examples/fieldwork"
+
 sys.path.insert(0, str(FILM))
 from score import render as render_score
 
-W, H, FPS = 1920, 1080, 30
-DURATION, DEMO_START, CODE_START, END_START = 24, 3.75, 12.7, 18.4
+W, H = 1920, 1080
+TIMELINE = json.loads((FILM / "chapters.json").read_text())
+FPS, CHAPTERS = TIMELINE["fps"], TIMELINE["chapters"]
+DURATION = TIMELINE["frames"] / FPS
+# Seek directly to a readable frame inside each chapter.
+CHAPTER_FRAMES = sorted({c[k] for c in CHAPTERS for k in ("start", "still")})
+REGULAR = ROOT / "evidence/interaction/scroll-glass/regular-rim"
 PAPER, INK, WHITE, MUTED = "#f4f1e8", "#122c2c", "#fffaf0", "#bbd4cb"
 
 
 @lru_cache(None)
 def font(size, face):
     paths = {
+        "bold": ("/System/Library/Fonts/HelveticaNeue.ttc", 1, "DejaVuSans-Bold.ttf"),
         "sans": ("/System/Library/Fonts/HelveticaNeue.ttc", 10, "DejaVuSans.ttf"),
         "serif": (
             "/System/Library/Fonts/Supplemental/Georgia Italic.ttf",
@@ -50,143 +57,197 @@ def ease(x):
     return x * x * (3 - 2 * x)
 
 
-def crop(im, center, width, size):
-    height = width * size[1] / size[0]
-    x, y = center
-    return im.transform(
-        size,
-        Image.Transform.EXTENT,
-        (x - width / 2, y - height / 2, x + width / 2, y + height / 2),
-        Image.Resampling.BICUBIC,
-    )
+NIGHT, LILAC = "#090922", "#c3c4ef"
+
+
+def label(im, xy, title, size, color="white", bold=False, anchor="lt"):
+    ImageDraw.Draw(im).text(xy, title, font=font(size, "bold" if bold else "sans"), fill=color, anchor=anchor)
 
 
 @lru_cache(None)
-def photo(name):
-    with Image.open(PHOTOS / name) as src:
-        return src.convert("RGB")
-
-
-@lru_cache(None)
-def opening_shade():
-    y, x = np.ogrid[0:H, 0:W]
-    alpha = 190 * np.clip((y / H - 0.30) / 0.7, 0, 1) ** 0.85 + 28 * (1 - x / W)
-    return Image.fromarray(alpha.astype("uint8"))
-
-
-def opening(t):
-    src = photo("river.jpg")
-    u = ease(t / DEMO_START)
-    im = crop(
-        src,
-        (src.width * (0.49 + 0.01 * u), src.height * 0.53),
-        src.width * (0.89 + 0.04 * u),
-        (W, H),
-    )
-    im.paste((11, 28, 32), (0, 0, W, H), opening_shade())
-    text(im, (83, 615), "The cover shot.", 165, WHITE, "serif")
-    text(im, (91, 847), "A Rust photo viewer built with Glassloom.", 51, WHITE)
-    return im
-
-
-def decode(start, frames):
-    cmd = [
-        "ffmpeg",
-        "-v",
-        "error",
-        "-ss",
-        str(start),
-        "-i",
-        str(FILM / "fieldwork.mp4"),
-        "-vf",
-        f"fps={FPS},crop=1800:1080:0:66",
-        "-frames:v",
-        str(frames),
-        "-f",
-        "rawvideo",
-        "-pix_fmt",
-        "rgb24",
-        "-",
-    ]
-    with subprocess.Popen(cmd, stdout=subprocess.PIPE) as process:
-        for _ in range(frames):
-            data = process.stdout.read(1800 * 1080 * 3)
-            if len(data) != 1800 * 1080 * 3:
-                raise RuntimeError("Fieldwork recording ended before the edit point")
-            yield Image.frombytes("RGB", (1800, 1080), data)
-        if process.wait():
-            raise RuntimeError("Fieldwork decode failed")
-
-
-def demo(plate, t, last):
-    # The editorial close-up follows the slider during the drag, then widens
-    # to put the selected frame and the pick count back in view together.
-    push = ease((t - 2.0) / 1.12) * (1 - ease((t - 6.2) / 1.35))
-    width = 1800 - 575 * push
-    panel = crop(plate, (900 + 275 * push, 540 + 165 * push), width, (1480, 888))
-    im = Image.new("RGB", (W, H), PAPER)
-    x, y = (W - panel.width) // 2, 48
-    im.paste(panel, (x, y))
-    if t < 2.25:
-        line = "Choose a photograph."
-    elif t < 6.3:
-        line = "Bring the surf closer."
+def comparison(theme, material):
+    if material == "Clear":
+        base = ROOT / "evidence/macos/clear-rim"
+        pair = [capture(base / theme / f"chart-{name}.png") for name in ("after", "swiftui")]
+        result = json.loads((base / "results.json").read_text())[theme]
     else:
-        line = "Keep the cover."
-    text(im, (x, 980), line, 39, INK, "serif")
-    text(im, (W - x, 987), "Fieldwork  /  macOS · GPUI", 24, INK, "mono", "rt")
-    if t < 0.36:
-        return Image.blend(last, im, ease(t / 0.36))
-    return im
+        # The four rows are before, reference, after, reference. Use the latter pair.
+        chart = capture(REGULAR / "charts" / theme / "chart.png")
+        assert chart.size == (544, 768)
+        pair = [chart.crop((0, y, 544, y + 192)) for y in (384, 576)]
+        result = json.loads((REGULAR / "results.json").read_text())["charts"][theme]
+    assert all(p.size == (544, 192) for p in pair)
+    return pair, result["chart"]
 
 
-def code(plate):
-    im = Image.new("RGB", (W, H), INK)
-    # Take the actual floating slider and the foam around it out of the
-    # recording. Keep both edges of the lens in view during this second look.
-    panel = crop(plate, (1042, 678), 672, (918, H))
-    im.paste(panel, (1002, 0))
-    text(im, (80, 125), "Inside the toolbar", 50, MUTED)
-    text(im, (72, 223), "A surface for", 95, WHITE, "serif")
-    text(im, (72, 341), "your controls.", 95, WHITE, "serif")
-    for i, (line, color) in enumerate(
-        [
-            ("GlassSurface::new(", WHITE),
-            ("    GlassMaterial::Regular,", MUTED),
-            ("    px(24.),", MUTED),
-            (")", WHITE),
-        ]
-    ):
-        text(im, (82, 564 + 57 * i), line, 39, color, "mono")
-    text(im, (83, 935), "Rust  /  Fieldwork", 25, MUTED, "mono")
-    return im
+def capture(path):
+    with Image.open(path) as image:
+        rgb = image.convert("RGB")
+        if profile := image.info.get("icc_profile"):
+            return ImageCms.profileToProfile(
+                rgb, ImageCms.getOpenProfile(BytesIO(profile)), ImageCms.createProfile("sRGB")
+            )
+        return rgb
 
 
-def closing(t):
-    im = Image.new("RGB", (W, H), PAPER)
-    # The selected plate becomes the cover of the contact sheet.
-    im.paste(
-        crop(photo("coast.jpg"), (812 + 35 * ease(t / 4), 470), 720, (762, 912)),
-        (1090, 83),
+def place_panel(im, xy, width, panel):
+    x, y = xy
+    im.paste(panel.resize((width, round(width * panel.height / panel.width)), Image.Resampling.LANCZOS), (x, y))
+
+
+@lru_cache(None)
+def matched(theme, material):
+    light = theme == "light"
+    bg, fg, secondary = (PAPER, INK, "#375f5e") if light else (INK, WHITE, MUTED)
+    im = Image.new("RGB", (W, H), bg)
+    pair, scores = comparison(theme, material)
+    text(im, (106, 83), "macOS   /   2×   /   " + ("AQUA" if light else "DARK AQUA"), 29, secondary, "mono")
+    text(im, (98, 166), material, 130, fg, "serif")
+    text(im, (1814, 228), "Same backdrop. Same 248 × 76 pt capsule.", 40, fg, anchor="rt")
+    for x, panel, title in zip((106, 998), pair, ("Glassloom  /  Metal", "SwiftUI  /  macOS")):
+        text(im, (x, 405), title, 42, fg)
+        place_panel(im, (x, 485), 816, panel)
+    after = scores["after"]
+    text(im, (106, 857), f"Interior error   {after['interior']:.2f}", 43, fg)
+    text(im, (998, 857), f"Rim before / after   {scores['before']['rim']:.2f} → {after['rim']:.2f}", 40, fg)
+    text(
+        im,
+        (106, 962),
+        "Mean absolute RGB error on this chart, out of 255. Lower is closer to SwiftUI.",
+        34,
+        secondary,
     )
-    text(im, (76, 222), "Glassloom", 151, INK)
-    text(im, (81, 457), "Liquid Glass for", 70, INK, "serif")
-    text(im, (81, 546), "native Rust apps.", 70, INK, "serif")
-    text(im, (84, 758), "macOS  ·  Windows  ·  Linux", 33, INK)
-    text(im, (85, 882), "glassloom.cloakyard.com/docs", 40, INK)
     return im
+
+
+def compare(t, material):
+    pair, scores = comparison("light", material)
+    im = Image.new("RGB", (W, H), NIGHT)
+    label(im, (88, 76), material, 95, bold=True)
+    label(im, (1832, 100), "macOS   /   2×", 45, LILAC, anchor="rt")
+    # Both frames use the identical source rectangle and a hard wipe.
+    x = round(544 * (0.17 + 0.66 * ease(t / 2.0)))
+    if material == "Regular":
+        x = 544 - x
+    panel = pair[1].copy()
+    panel.paste(pair[0].crop((0, 0, x, 192)))
+    place_panel(im, (89, 230), 1742, panel)
+    boundary = 89 + round(x * 1742 / 544)
+    draw = ImageDraw.Draw(im)
+    draw.line((boundary, 211, boundary, 864), fill="white", width=5)
+    draw.ellipse((boundary - 11, 849, boundary + 11, 871), fill="white")
+    label(im, (89, 911), "Glassloom", 53, bold=True)
+    label(im, (1831, 911), "SwiftUI", 53, bold=True, anchor="rt")
+    label(im, (960, 920), f"Interior error   {scores['after']['interior']:.2f} / 255", 44, LILAC, anchor="mt")
+    return im
+
+
+def frames(plates):
+    if not plates:
+        from horizon import Stage
+        from player import frame
+
+        stage = Stage()
+    for i in range(TIMELINE["frames"]):
+        time = i / FPS
+        if 30 <= time < 34:
+            yield compare(time % 2, "Clear" if time < 32 else "Regular")
+        elif plates:
+            with Image.open(plates / f"{i:04d}.jpg") as image:
+                if image.size != (W, H):
+                    raise ValueError(f"Wrong dimensions on frame {i}")
+                yield image.convert("RGB")
+        else:
+            yield frame(stage, time).convert("RGB")
+
+
+def end_frame(chapter):
+    index = CHAPTERS.index(chapter) + 1
+    return CHAPTERS[index]["start"] if index < len(CHAPTERS) else TIMELINE["frames"]
+
+
+def export_movie(destination):
+    """Mux the finished site film with optional English text and chapter markers."""
+    meta = [";FFMETADATA1", "title=Glassloom 0.2 · Liquid Glass for Rust"]
+    for chapter in CHAPTERS:
+        meta.extend(
+            [
+                "[CHAPTER]",
+                f"TIMEBASE=1/{FPS}",
+                f"START={chapter['start']}",
+                f"END={end_frame(chapter)}",
+                f"title={chapter['title']}",
+            ]
+        )
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-v",
+            "error",
+            "-n",
+            "-i",
+            DEST / "glassloom-0.2-preview.mp4",
+            "-i",
+            DEST / "glassloom-0.2.vtt",
+            "-f",
+            "ffmetadata",
+            "-i",
+            "pipe:0",
+            "-map",
+            "0:v",
+            "-map",
+            "0:a",
+            "-map",
+            "1:s",
+            "-map_metadata",
+            "2",
+            "-map_chapters",
+            "2",
+            "-c",
+            "copy",
+            "-c:s",
+            "mov_text",
+            "-metadata:s:s:0",
+            "language=eng",
+            "-disposition:s:0",
+            "0",
+            "-movflags",
+            "+faststart",
+            destination,
+        ],
+        input="\n".join(meta) + "\n",
+        text=True,
+        check=True,
+    )
 
 
 def main():
-    events = json.loads((FILM / "fieldwork.json").read_text())["events"]
-    actions = {
-        e["event"]: DEMO_START + e["t"]
-        for e in events
-        if e["event"] in ("next", "zoom", "keep")
-    }
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--vertical", type=Path, metavar="NEW.mp4", help="render the 18-second mobile cut only")
+    parser.add_argument(
+        "--export",
+        type=Path,
+        metavar="NEW.mp4",
+        help="add chapters and captions to the existing cut without re-encoding",
+    )
+    parser.add_argument("--plates", type=Path, help="read pre-rendered Orbit frames (0000.jpg, 0001.jpg, ...)")
+    args = parser.parse_args()
+    if args.plates and (args.export or args.vertical):
+        parser.error("--plates is for the landscape encode only")
+    if args.export and args.vertical:
+        parser.error("Choose either --export or --vertical")
+    if args.export:
+        export_movie(args.export)
+        return
+
     with tempfile.TemporaryDirectory() as directory:
         tmp = Path(directory)
-        render_score(tmp / "score.wav", DURATION, actions)
+        render_score(tmp / "score.wav", DURATION)
+        if args.vertical:
+            from portrait import render
+
+            render(args.vertical, tmp / "score.wav", FPS)
+            return
         output = tmp / "intro.mp4"
         cmd = [
             "ffmpeg",
@@ -207,8 +268,21 @@ def main():
             str(tmp / "score.wav"),
             "-c:v",
             "libx264",
+            "-preset",
+            "fast",
+            "-g",
+            str(FPS * 2),
+            "-force_key_frames",
+            ",".join(f"{frame / FPS:.6f}" for frame in CHAPTER_FRAMES),
             "-crf",
-            "18",
+            "17",
+            # Leave room for audio under the 25 MiB static asset limit.
+            "-maxrate",
+            "3990k",
+            "-bufsize",
+            "6900k",
+            "-threads",
+            "4",
             "-pix_fmt",
             "yuv420p",
             "-vf",
@@ -227,39 +301,19 @@ def main():
             "+faststart",
             str(output),
         ]
-        intro_end, demo_end, code_end = [
-            round(x * FPS) for x in (DEMO_START, CODE_START, END_START)
-        ]
         with subprocess.Popen(cmd, stdin=subprocess.PIPE) as encoder:
-            for i in range(intro_end):
-                frame = opening(i / FPS)
-                if i == 36:
-                    frame.save(tmp / "poster.webp", quality=88)
+            for i, frame in enumerate(frames(args.plates)):
+                if i == CHAPTERS[1]["still"]:
+                    frame.save(tmp / "poster.webp", quality=94)
                 encoder.stdin.write(frame.tobytes())
-            last = frame
-            for i, plate in enumerate(decode(0, demo_end - intro_end)):
-                frame = demo(plate, i / FPS, last)
-                encoder.stdin.write(frame.tobytes())
-            last = frame
-            replay_start = actions["zoom"] - DEMO_START - 0.50
-            for i, plate in enumerate(decode(replay_start, code_end - demo_end)):
-                frame = code(plate)
-                if i < 7:
-                    frame = Image.blend(last, frame, ease((i + 1) / 7))
-                encoder.stdin.write(frame.tobytes())
-            last = frame
-            for i in range(DURATION * FPS - code_end):
-                frame = closing(i / FPS)
-                if i < 9:
-                    frame = Image.blend(last, frame, ease((i + 1) / 9))
-                encoder.stdin.write(frame.tobytes())
+            assert i + 1 == DURATION * FPS
             encoder.stdin.close()
             if encoder.wait():
                 raise RuntimeError("Film encoding failed")
-        (DEST / "glassloom-0.1-preview.mp4").write_bytes(output.read_bytes())
-        (DEST / "glassloom-0.1-poster.webp").write_bytes(
-            (tmp / "poster.webp").read_bytes()
-        )
+        for theme in ("light", "dark"):
+            matched(theme, "Regular").save(FILM / f"comparison-{theme}.webp", quality=96)
+        (DEST / "glassloom-0.2-preview.mp4").write_bytes(output.read_bytes())
+        (DEST / "glassloom-0.2-poster.webp").write_bytes((tmp / "poster.webp").read_bytes())
 
 
 if __name__ == "__main__":

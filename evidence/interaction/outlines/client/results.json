@@ -1,0 +1,14 @@
+{
+  "table": {
+    "checkpoints": 6,
+    "actions": 4,
+    "initial": "Albums",
+    "offscreen": "Wind"
+  },
+  "sidebar": {
+    "checkpoints": 7,
+    "actions": 5,
+    "initial": "Inbox",
+    "offscreen": "Projects"
+  }
+}

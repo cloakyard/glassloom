@@ -1,0 +1,1009 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "start",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "title",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "bold",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "mixed",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "uniform",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "undoformat",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "redoformat",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "italic",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "underline",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "center",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "right",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "left",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "plain",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "restart",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "lineend",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "newline",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "typex",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "typexy",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "undotype",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "redotype",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "top",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "across",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "two",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "cut",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "uncut",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "recut",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "paste",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "restore",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "first",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "second",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "third",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "wrapped",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "previous",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "replace",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "unreplace",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "rereplace",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "last",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "lastline",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "page",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "begin",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "wheel",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "backwheel",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reset",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "press",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "drag",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "release",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "unicode",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "emoji",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "grapheme",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "removeemoji",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "undoemoji",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "paragraph",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "wrapend",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "wrapnext",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "wrapstart",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "wrapselect",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "find",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "replacebox",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "backfield",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "square",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "round",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "capsule",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "clear",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "frost",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "nomatch",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "queryundo",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "finish",
+      "window": 262418,
+      "title": "Quill",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        640,
+        488
+      ]
+    }
+  ]
+}

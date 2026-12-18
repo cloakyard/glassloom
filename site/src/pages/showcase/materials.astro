@@ -1,0 +1,144 @@
+---
+import Frame from "../../layouts/Frame.astro";
+import "../../../../ports/web/layout.css";
+const labels = ["Ultra thin", "Thin", "Regular", "Thick", "Ultra thick"];
+const dials = [
+  ["blurScale", "Blur", 0, 200, 100], ["tintScale", "Tint opacity", 0, 200, 100],
+  ["brightness", "Tint brightness", -64, 64, 0], ["saturation", "Saturation", 0, 200, 130],
+] as const;
+---
+<Frame title="Background materials" description="Tune five standard materials over the same backdrop and compare the colors with SwiftUI.">
+  <header class="air-page-intro">
+    <h1>Background materials</h1>
+    <p class="air-page-lede">Watch the stripes soften as the material gets thicker. Swap the colors to see how much of the backdrop comes through.</p>
+  </header>
+  <noscript>Enable JavaScript to tune the materials. <a href="/showcase/studies/#material">See desktop captures.</a></noscript>
+  <div id="materials" hidden>
+    <section class="studio" aria-label="Material studio">
+      <figure>
+        <div class="chart" role="img" aria-label="Five materials on navy, cream, green, coral and black and white stripes">
+          <canvas></canvas><canvas hidden></canvas>
+          <div class="samples">
+            {labels.map(label => <div class="gl-material">
+              <strong>{label}</strong><span class="gl-material-secondary">Material</span>
+              <i></i><i class="gl-material-secondary"></i>
+            </div>)}
+          </div>
+        </div>
+        <figcaption>The two small rectangles sample primary and secondary text colors. Each appearance remembers its own settings until you reload.</figcaption>
+      </figure>
+      <div class="controls gl-column">
+        <h2>Adjust <span id="theme"></span> materials</h2>
+        {dials.map(([id, label, min, max, value]) => <div>
+          <label class="gl-row" for={id}>{label}<span class="gl-spacer"></span><output for={id}></output></label>
+          <input id={id} type="range" min={min} max={max} value={value} />
+        </div>)}
+        <span class="gl-divider"></span>
+        <label><input id="swap" type="checkbox" /> Swap backdrop colors</label>
+        <label><input id="bare" type="checkbox" /> Show backdrop only</label>
+        <label><input id="solid" type="checkbox" /> Use solid materials</label>
+        <button id="restore">Restore defaults</button>
+        <small id="mode" role="status"></small>
+      </div>
+    </section>
+    <div class="air-page-actions">
+      <a href="/showcase/studies/#material">Compare with SwiftUI</a>
+      <a href="/showcase/folders/">See materials under glass buttons</a>
+      <a href="/source/web-material.txt">Browser measurements</a>
+      <a href="/source/web-guide.txt">Web integration guide</a>
+    </div>
+  </div>
+</Frame>
+<script>
+  import {materialLayer, mountSurface} from "../../../../ports/web/surface.mjs";
+  import {thicknesses} from "../../../../ports/web/material.mjs";
+  import shader from "../../../../shaders/glass.wgsl?raw";
+
+  const root = document.querySelector<HTMLElement>("#materials")!;
+  const get = (selector: string) => root.querySelector<HTMLElement>(selector)!;
+  const field = (selector: string) => root.querySelector<HTMLInputElement>(selector)!;
+  const [art, canvas] = root.querySelectorAll("canvas");
+  const chart = get(".chart"), samples = get(".samples");
+  const swap = field("#swap"), bare = field("#bare"), solid = field("#solid");
+  const dials = [...root.querySelectorAll<HTMLInputElement>('input[type="range"]')];
+  const profiles = [{}, {}] as Record<string, number>[];
+  const theme = matchMedia("(prefers-color-scheme: dark)");
+  const contrast = matchMedia("(prefers-contrast: more)");
+  const profile = (dark: boolean) => profiles[Number(dark)];
+  function refresh() {
+    get("#theme").textContent = theme.matches ? "dark" : "light";
+    for (const dial of dials) {
+      const value = profile(theme.matches)[dial.id];
+      dial.value = value === undefined ? dial.defaultValue : String(value * (dial.id === "brightness" ? 1 : 100));
+      const label = dial.value + (dial.id === "brightness" ? "" : "%");
+      get('output[for="' + dial.id + '"]').textContent = label;
+      dial.setAttribute("aria-valuetext", label);
+    }
+    samples.hidden = bare.checked;
+    chart.setAttribute("aria-label", (bare.checked ? "Bare backdrop" : "Five materials") +
+      (swap.checked ? " over swapped color bands and stripes" : " over navy, cream, green, coral and stripes"));
+    surface.invalidate();
+  }
+  const surface = mountSurface({art, canvas, shader, opaque: () => solid.checked,
+    layers: [...samples.children].map((row, index) => materialLayer(row, thicknesses[index], profile)),
+    paintBackdrop(el: HTMLCanvasElement) {
+      const ctx = el.getContext("2d")!;
+      const colors = ["#183650", "#f3ebe0", "#038566", "#e85142", "#101010", "#ffffff"];
+      let edge = 0;
+      [160, 128, 112, 112, ...Array(16).fill(8)].forEach((width, i) => {
+        const x = Math.round(edge * el.width / 640);
+        edge += width;
+        ctx.fillStyle = colors[(i < 4 ? i : 4 + i % 2) ^ Number(swap.checked)];
+        ctx.fillRect(x, 0, Math.round(edge * el.width / 640) - x, el.height);
+      });
+    },
+    onState({mode, available}: {mode: string, available: boolean}) {
+      for (const dial of dials) {
+        dial.disabled = !available || solid.checked || bare.checked || (contrast.matches && dial.id !== "blurScale");
+      }
+      solid.disabled = !available || bare.checked;
+      const status = get("#mode");
+      const text = bare.checked ? "Backdrop only" : mode + (contrast.matches ? " · Increased contrast" : "");
+      if (status.textContent !== text) status.textContent = text;
+    },
+  });
+  root.addEventListener("input", event => {
+    const input = event.target as HTMLInputElement;
+    if (dials.includes(input)) profile(theme.matches)[input.id] = input.valueAsNumber / (input.id === "brightness" ? 1 : 100);
+    refresh();
+  });
+  theme.addEventListener("change", refresh);
+  get("#restore").addEventListener("click", () => {
+    profiles[0] = {}; profiles[1] = {};
+    swap.checked = bare.checked = solid.checked = false;
+    refresh();
+  });
+  root.hidden = false;
+  refresh();
+</script>
+<style>
+  .air-page-intro { padding-block: clamp(16px, 3vw, 36px); }
+  #materials { color: var(--air-ink); padding-bottom: 64px; overflow-wrap: anywhere; }
+  .studio { display: grid; grid-template-columns: minmax(0, 640px) minmax(245px, 320px); align-items: start; gap: clamp(24px, 4vw, 56px); }
+  figure { margin: 0; min-width: 0; }
+  .chart { position: relative; isolation: isolate; min-height: 30rem; border-radius: 20px; overflow: hidden; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+  .samples:not([hidden]) { display: grid; padding: .5rem 2.5%; gap: 1rem; }
+  .gl-material { position: relative; border-radius: 16px; min-height: 5rem; padding: .9375rem 34% .5rem min(4vw, 24px); }
+  .gl-material strong { display: block; font-size: 1.0625rem; font-weight: 600; line-height: 1.25rem; }
+  .gl-material span { display: block; margin-top: .375rem; font-size: .8125rem; line-height: 1.125rem; }
+  .gl-material i { position: absolute; width: min(12%, 24px); height: 12px; left: min(73%, max(30.922%, 10rem)); top: 20px; background: currentColor; }
+  .gl-material i:last-child { top: 48px; }
+  figcaption, small { color: var(--air-ink-secondary); font-size: var(--air-text-body); line-height: 1.55; }
+  figcaption { margin-top: 16px; }
+  .controls.gl-column { align-items: stretch; gap: 14px; min-width: 0; }
+  h2 { font-size: 1.3rem; margin: 0; font-weight: 550; letter-spacing: -.025em; }
+  label { cursor: pointer; font-size: 1rem; }
+  output { font-variant-numeric: tabular-nums; }
+  input { accent-color: var(--air-accent); }
+  input[type=range] { width: 100%; min-width: 0; height: 24px; margin: 4px 0 0; vertical-align: middle; }
+  button { color: inherit; background: var(--air-surface); font: inherit; padding: 12px; border-radius: 12px; cursor: pointer; border: 1px solid var(--air-line-control); }
+  button:hover { background: var(--air-surface-hover); }
+  @media (max-width: 58rem) { .studio { grid-template-columns: minmax(0, 640px); } }
+  @media (max-width: 36rem) { .gl-material i { left: 73%; } }
+</style>

@@ -1,6 +1,10 @@
 //! A host-owned switch shared by pointer, keyboard and assistive input.
 //! With --study, D disables during a drag, F allows that drag to finish,
 //! R removes the switch, E restores it and S toggles the motion override.
+#[cfg(gpui_accesskit)]
+#[path = "../../../src/probe_profile.rs"]
+mod probe_profile;
+
 use glassloom::{
     GlassSwitch,
     gpui::{
@@ -57,6 +61,8 @@ fn main() {
     #[cfg(not(gpui_accesskit))]
     let app = Application::new();
     app.run(|cx: &mut App| {
+        #[cfg(gpui_accesskit)]
+        probe_profile::install(cx);
         let bounds = Bounds::centered(None, size(px(360.), px(200.)), cx);
         let opened = cx.open_window(
             WindowOptions {

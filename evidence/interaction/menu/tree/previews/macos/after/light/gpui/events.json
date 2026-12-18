@@ -1,0 +1,96 @@
+{
+  "dark" : false,
+  "events" : [
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "rest",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "opened",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "first",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "style",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "child",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "weight",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "grandchild",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "back",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "again",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "skip",
+      "selection" : 0
+    },
+    {
+      "actions" : 1,
+      "focused" : false,
+      "name" : "chosen",
+      "selection" : 7
+    },
+    {
+      "actions" : 1,
+      "focused" : false,
+      "name" : "reopen",
+      "selection" : 7
+    },
+    {
+      "actions" : 1,
+      "focused" : false,
+      "name" : "prefix",
+      "selection" : 7
+    },
+    {
+      "actions" : 1,
+      "focused" : false,
+      "name" : "cancel",
+      "selection" : 7
+    }
+  ],
+  "increaseContrast" : false,
+  "key" : true,
+  "keyboardNavigation" : false,
+  "os" : "Version 26.7.3 (Build 25G342)",
+  "reduceMotion" : true,
+  "reduceTransparency" : true,
+  "scale" : 1
+}

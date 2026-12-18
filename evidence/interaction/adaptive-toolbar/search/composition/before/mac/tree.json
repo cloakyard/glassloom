@@ -1,0 +1,746 @@
+[
+  {
+    "clientWidth" : 640,
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Previous",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Next",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Pin",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Copy",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Share",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Add",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      }
+    ],
+    "editor" : {
+      "end" : 4,
+      "start" : 4,
+      "value" : "lake"
+    },
+    "key" : true,
+    "keyboardNavigation" : true,
+    "responder" : "GPUIView",
+    "selectionRect" : [
+      70.32421875,
+      17,
+      1,
+      19
+    ],
+    "step" : "seed"
+  },
+  {
+    "clientWidth" : 640,
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Previous",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Next",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Pin",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Copy",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Share",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Add",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      }
+    ],
+    "editor" : {
+      "end" : 20,
+      "start" : 20,
+      "value" : "la🌊とうきょうわんのちかくのみずうみ"
+    },
+    "key" : true,
+    "keyboardNavigation" : true,
+    "marked" : [
+      2,
+      20
+    ],
+    "markedRect" : [
+      56.30859375,
+      17,
+      216.40431213378906,
+      19
+    ],
+    "responder" : "GPUIView",
+    "selectionRect" : [
+      272.712890625,
+      17,
+      1,
+      19
+    ],
+    "step" : "mark"
+  },
+  {
+    "clientWidth" : 240,
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "More",
+        "role" : "AXMenuButton"
+      }
+    ],
+    "editor" : {
+      "end" : 20,
+      "start" : 20,
+      "value" : "la🌊とうきょうわんのちかくのみずうみ"
+    },
+    "key" : true,
+    "keyboardNavigation" : true,
+    "marked" : [
+      2,
+      20
+    ],
+    "markedRect" : [
+      -69.404312133789062,
+      17,
+      216.40431213378906,
+      19
+    ],
+    "responder" : "GPUIView",
+    "selectionRect" : [
+      147,
+      17,
+      1,
+      19
+    ],
+    "step" : "compact"
+  },
+  {
+    "clientWidth" : 180,
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "More",
+        "role" : "AXMenuButton"
+      }
+    ],
+    "editor" : {
+      "end" : 20,
+      "start" : 20,
+      "value" : "la🌊とうきょうわんのちかくのみずうみ"
+    },
+    "key" : true,
+    "keyboardNavigation" : true,
+    "marked" : [
+      2,
+      20
+    ],
+    "markedRect" : [
+      -129.40431213378906,
+      17,
+      216.40431213378906,
+      19
+    ],
+    "responder" : "GPUIView",
+    "selectionRect" : [
+      87,
+      17,
+      1,
+      19
+    ],
+    "step" : "narrow"
+  },
+  {
+    "clientWidth" : 640,
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Previous",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Next",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Pin",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Copy",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Share",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Add",
+        "role" : "AXButton"
+      }
+    ],
+    "editor" : {
+      "end" : 20,
+      "start" : 20,
+      "value" : "la🌊とうきょうわんのちかくのみずうみ"
+    },
+    "key" : true,
+    "keyboardNavigation" : true,
+    "marked" : [
+      2,
+      20
+    ],
+    "markedRect" : [
+      56.30859375,
+      17,
+      216.40431213378906,
+      19
+    ],
+    "responder" : "GPUIView",
+    "selectionRect" : [
+      272.712890625,
+      17,
+      1,
+      19
+    ],
+    "step" : "restore"
+  },
+  {
+    "clientWidth" : 640,
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Previous",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Next",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Pin",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Copy",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Share",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Add",
+        "role" : "AXButton"
+      }
+    ],
+    "editor" : {
+      "end" : 7,
+      "start" : 4,
+      "value" : "la🌊東京湾"
+    },
+    "key" : true,
+    "keyboardNavigation" : true,
+    "marked" : [
+      2,
+      7
+    ],
+    "markedRect" : [
+      56.30859375,
+      17,
+      57.696495056152344,
+      19
+    ],
+    "responder" : "GPUIView",
+    "selectionRect" : [
+      75.30859375,
+      17,
+      38.696495056152344,
+      19
+    ],
+    "step" : "convert"
+  },
+  {
+    "clientWidth" : 640,
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Previous",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Next",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Pin",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Copy",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Share",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Add",
+        "role" : "AXButton"
+      }
+    ],
+    "editor" : {
+      "end" : 4,
+      "start" : 4,
+      "value" : "la東京"
+    },
+    "key" : true,
+    "keyboardNavigation" : true,
+    "responder" : "GPUIView",
+    "selectionRect" : [
+      82.10626220703125,
+      17,
+      1,
+      19
+    ],
+    "step" : "commit"
+  },
+  {
+    "clientWidth" : 640,
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Previous",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Next",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Pin",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Copy",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Share",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Add",
+        "role" : "AXButton"
+      }
+    ],
+    "editor" : {
+      "end" : 4,
+      "start" : 2,
+      "value" : "lake"
+    },
+    "key" : true,
+    "keyboardNavigation" : true,
+    "responder" : "GPUIView",
+    "selectionRect" : [
+      56.30859375,
+      17,
+      14.015625,
+      19
+    ],
+    "step" : "undo"
+  },
+  {
+    "clientWidth" : 640,
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Previous",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Next",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Pin",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Copy",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Share",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Add",
+        "role" : "AXButton"
+      }
+    ],
+    "editor" : {
+      "end" : 4,
+      "start" : 4,
+      "value" : "la東京"
+    },
+    "key" : true,
+    "keyboardNavigation" : true,
+    "responder" : "GPUIView",
+    "selectionRect" : [
+      82.10626220703125,
+      17,
+      1,
+      19
+    ],
+    "step" : "redo"
+  },
+  {
+    "clientWidth" : 640,
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Previous",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Next",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Pin",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Copy",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Share",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Add",
+        "role" : "AXButton"
+      }
+    ],
+    "editor" : {
+      "end" : 6,
+      "start" : 6,
+      "value" : "la東京みず"
+    },
+    "key" : true,
+    "keyboardNavigation" : true,
+    "marked" : [
+      4,
+      6
+    ],
+    "markedRect" : [
+      82.10626220703125,
+      17,
+      24.675540924072266,
+      19
+    ],
+    "responder" : "GPUIView",
+    "selectionRect" : [
+      106.78179931640625,
+      17,
+      1,
+      19
+    ],
+    "step" : "preedit"
+  },
+  {
+    "clientWidth" : 640,
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Previous",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Next",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Pin",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Copy",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Share",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Add",
+        "role" : "AXButton"
+      }
+    ],
+    "editor" : {
+      "end" : 6,
+      "start" : 6,
+      "value" : "la東京みず"
+    },
+    "key" : true,
+    "keyboardNavigation" : true,
+    "responder" : "GPUIView",
+    "selectionRect" : [
+      106.78179931640625,
+      17,
+      1,
+      19
+    ],
+    "step" : "unmark"
+  },
+  {
+    "clientWidth" : 640,
+    "controls" : [
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Library",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Previous",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Next",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Pin",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : false,
+        "focused" : false,
+        "label" : "Copy",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Share",
+        "role" : "AXButton"
+      },
+      {
+        "enabled" : true,
+        "focused" : false,
+        "label" : "Add",
+        "role" : "AXButton"
+      }
+    ],
+    "editor" : {
+      "end" : 4,
+      "start" : 4,
+      "value" : "la東京"
+    },
+    "key" : true,
+    "keyboardNavigation" : true,
+    "responder" : "GPUIView",
+    "selectionRect" : [
+      82.10626220703125,
+      17,
+      1,
+      19
+    ],
+    "step" : "undo-unmark"
+  }
+]

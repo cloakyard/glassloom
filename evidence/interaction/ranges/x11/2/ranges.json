@@ -1,0 +1,794 @@
+{
+  "initial": {
+    "Glass strength": {
+      "role": "slider",
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": true,
+      "enabled": true,
+      "editable": false,
+      "sensitive": true
+    },
+    "Fine adjustment": {
+      "role": "spin button",
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": true,
+      "enabled": true,
+      "editable": true,
+      "sensitive": true
+    },
+    "Current strength": {
+      "role": "level bar",
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": false,
+      "enabled": true,
+      "editable": false,
+      "sensitive": true
+    }
+  },
+  "tab": {
+    "Glass strength": {
+      "role": "slider",
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": true,
+      "focusable": true,
+      "enabled": true,
+      "editable": false,
+      "sensitive": true
+    },
+    "Fine adjustment": {
+      "role": "spin button",
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": true,
+      "enabled": true,
+      "editable": true,
+      "sensitive": true
+    },
+    "Current strength": {
+      "role": "level bar",
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": false,
+      "enabled": true,
+      "editable": false,
+      "sensitive": true
+    }
+  },
+  "disabled-slider": {
+    "Glass strength": {
+      "role": "slider",
+      "value": 20.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": false,
+      "enabled": false,
+      "editable": false,
+      "sensitive": false
+    },
+    "Fine adjustment": {
+      "role": "spin button",
+      "value": 20.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": true,
+      "focusable": true,
+      "enabled": true,
+      "editable": true,
+      "sensitive": true
+    },
+    "Current strength": {
+      "role": "level bar",
+      "value": 20.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": false,
+      "enabled": true,
+      "editable": false,
+      "sensitive": true
+    }
+  },
+  "blocked-slider": {
+    "Glass strength": {
+      "role": "slider",
+      "value": 20.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": false,
+      "enabled": false,
+      "editable": false,
+      "sensitive": false
+    },
+    "Fine adjustment": {
+      "role": "spin button",
+      "value": 20.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": true,
+      "focusable": true,
+      "enabled": true,
+      "editable": true,
+      "sensitive": true
+    },
+    "Current strength": {
+      "role": "level bar",
+      "value": 20.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": false,
+      "enabled": true,
+      "editable": false,
+      "sensitive": true
+    }
+  },
+  "keyboard": {
+    "Glass strength": {
+      "role": "slider",
+      "value": 25.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": true,
+      "enabled": true,
+      "editable": false,
+      "sensitive": true
+    },
+    "Fine adjustment": {
+      "role": "spin button",
+      "value": 25.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": true,
+      "focusable": true,
+      "enabled": true,
+      "editable": true,
+      "sensitive": true
+    },
+    "Current strength": {
+      "role": "level bar",
+      "value": 25.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": false,
+      "enabled": true,
+      "editable": false,
+      "sensitive": true
+    }
+  },
+  "disabled-stepper": {
+    "Glass strength": {
+      "role": "slider",
+      "value": 30.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": true,
+      "focusable": true,
+      "enabled": true,
+      "editable": false,
+      "sensitive": true
+    },
+    "Fine adjustment": {
+      "role": "spin button",
+      "value": 30.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": false,
+      "enabled": false,
+      "editable": false,
+      "sensitive": false
+    },
+    "Current strength": {
+      "role": "level bar",
+      "value": 30.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": false,
+      "enabled": true,
+      "editable": false,
+      "sensitive": true
+    }
+  },
+  "stopped": {
+    "Glass strength": {
+      "role": "slider",
+      "value": 30.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": true,
+      "focusable": true,
+      "enabled": true,
+      "editable": false,
+      "sensitive": true
+    },
+    "Fine adjustment": {
+      "role": "spin button",
+      "value": 30.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": true,
+      "enabled": true,
+      "editable": true,
+      "sensitive": true
+    },
+    "Current strength": {
+      "role": "level bar",
+      "value": 30.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": false,
+      "enabled": true,
+      "editable": false,
+      "sensitive": true
+    }
+  },
+  "blocked-stepper": {
+    "Glass strength": {
+      "role": "slider",
+      "value": 30.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": true,
+      "focusable": true,
+      "enabled": true,
+      "editable": false,
+      "sensitive": true
+    },
+    "Fine adjustment": {
+      "role": "spin button",
+      "value": 30.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": false,
+      "enabled": false,
+      "editable": false,
+      "sensitive": false
+    },
+    "Current strength": {
+      "role": "level bar",
+      "value": 30.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": false,
+      "enabled": true,
+      "editable": false,
+      "sensitive": true
+    }
+  },
+  "linked": {
+    "Glass strength": {
+      "role": "slider",
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": true,
+      "focusable": true,
+      "enabled": true,
+      "editable": false,
+      "sensitive": true
+    },
+    "Fine adjustment": {
+      "role": "spin button",
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": true,
+      "enabled": true,
+      "editable": true,
+      "sensitive": true
+    },
+    "Current strength": {
+      "role": "level bar",
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": false,
+      "enabled": true,
+      "editable": false,
+      "sensitive": true
+    }
+  },
+  "escape": {
+    "Glass strength": {
+      "role": "slider",
+      "value": 80.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": true,
+      "focusable": true,
+      "enabled": true,
+      "editable": false,
+      "sensitive": true
+    },
+    "Fine adjustment": {
+      "role": "spin button",
+      "value": 80.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": true,
+      "enabled": true,
+      "editable": true,
+      "sensitive": true
+    },
+    "Current strength": {
+      "role": "level bar",
+      "value": 80.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": false,
+      "enabled": true,
+      "editable": false,
+      "sensitive": true
+    }
+  },
+  "all-disabled": {
+    "Glass strength": {
+      "role": "slider",
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": false,
+      "enabled": false,
+      "editable": false,
+      "sensitive": false
+    },
+    "Fine adjustment": {
+      "role": "spin button",
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": false,
+      "enabled": false,
+      "editable": false,
+      "sensitive": false
+    },
+    "Current strength": {
+      "role": "level bar",
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": false,
+      "enabled": true,
+      "editable": false,
+      "sensitive": true
+    }
+  },
+  "resumed-stepper": {
+    "Glass strength": {
+      "role": "slider",
+      "value": 55.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": false,
+      "enabled": false,
+      "editable": false,
+      "sensitive": false
+    },
+    "Fine adjustment": {
+      "role": "spin button",
+      "value": 55.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": true,
+      "focusable": true,
+      "enabled": true,
+      "editable": true,
+      "sensitive": true
+    },
+    "Current strength": {
+      "role": "level bar",
+      "value": 55.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": false,
+      "enabled": true,
+      "editable": false,
+      "sensitive": true
+    }
+  },
+  "resumed-slider": {
+    "Glass strength": {
+      "role": "slider",
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": true,
+      "focusable": true,
+      "enabled": true,
+      "editable": false,
+      "sensitive": true
+    },
+    "Fine adjustment": {
+      "role": "spin button",
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": true,
+      "enabled": true,
+      "editable": true,
+      "sensitive": true
+    },
+    "Current strength": {
+      "role": "level bar",
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": false,
+      "enabled": true,
+      "editable": false,
+      "sensitive": true
+    }
+  },
+  "middle": {
+    "Glass strength": {
+      "role": "slider",
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": true,
+      "focusable": true,
+      "enabled": true,
+      "editable": false,
+      "sensitive": true
+    },
+    "Fine adjustment": {
+      "role": "spin button",
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": true,
+      "enabled": true,
+      "editable": true,
+      "sensitive": true
+    },
+    "Current strength": {
+      "role": "level bar",
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": false,
+      "enabled": true,
+      "editable": false,
+      "sensitive": true
+    }
+  },
+  "high": {
+    "Glass strength": {
+      "role": "slider",
+      "value": 80.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": true,
+      "focusable": true,
+      "enabled": true,
+      "editable": false,
+      "sensitive": true
+    },
+    "Fine adjustment": {
+      "role": "spin button",
+      "value": 80.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": true,
+      "enabled": true,
+      "editable": true,
+      "sensitive": true
+    },
+    "Current strength": {
+      "role": "level bar",
+      "value": 80.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": false,
+      "enabled": true,
+      "editable": false,
+      "sensitive": true
+    }
+  },
+  "low": {
+    "Glass strength": {
+      "role": "slider",
+      "value": 20.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": true,
+      "focusable": true,
+      "enabled": true,
+      "editable": false,
+      "sensitive": true
+    },
+    "Fine adjustment": {
+      "role": "spin button",
+      "value": 20.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": true,
+      "enabled": true,
+      "editable": true,
+      "sensitive": true
+    },
+    "Current strength": {
+      "role": "level bar",
+      "value": 20.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": false,
+      "enabled": true,
+      "editable": false,
+      "sensitive": true
+    }
+  },
+  "increment": {
+    "Glass strength": {
+      "role": "slider",
+      "value": 25.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": true,
+      "focusable": true,
+      "enabled": true,
+      "editable": false,
+      "sensitive": true
+    },
+    "Fine adjustment": {
+      "role": "spin button",
+      "value": 25.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": true,
+      "enabled": true,
+      "editable": true,
+      "sensitive": true
+    },
+    "Current strength": {
+      "role": "level bar",
+      "value": 25.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": false,
+      "enabled": true,
+      "editable": false,
+      "sensitive": true
+    }
+  },
+  "restored": {
+    "Glass strength": {
+      "role": "slider",
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": true,
+      "focusable": true,
+      "enabled": true,
+      "editable": false,
+      "sensitive": true
+    },
+    "Fine adjustment": {
+      "role": "spin button",
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": true,
+      "enabled": true,
+      "editable": true,
+      "sensitive": true
+    },
+    "Current strength": {
+      "role": "level bar",
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ],
+      "focused": false,
+      "focusable": false,
+      "enabled": true,
+      "editable": false,
+      "sensitive": true
+    }
+  }
+}

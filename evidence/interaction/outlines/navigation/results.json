@@ -1,0 +1,30 @@
+{
+  "light": {
+    "table": {
+      "states": 15,
+      "actions": 13,
+      "visible": 152,
+      "offscreen": 49
+    },
+    "sidebar": {
+      "states": 19,
+      "actions": 13,
+      "visible": 96,
+      "offscreen": 58
+    }
+  },
+  "dark": {
+    "table": {
+      "states": 15,
+      "actions": 13,
+      "visible": 152,
+      "offscreen": 49
+    },
+    "sidebar": {
+      "states": 19,
+      "actions": 13,
+      "visible": 96,
+      "offscreen": 58
+    }
+  }
+}

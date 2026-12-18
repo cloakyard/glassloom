@@ -1,0 +1,638 @@
+{
+  "titleBoundsPt": [
+    5,
+    0,
+    65,
+    17
+  ],
+  "frames": 53,
+  "scale": 1,
+  "selectionUTF16": {
+    "start": [
+      0,
+      0
+    ],
+    "title": [
+      0,
+      10
+    ],
+    "padded": [
+      0,
+      10
+    ],
+    "desktop": [
+      0,
+      10
+    ],
+    "lineend": [
+      10,
+      10
+    ],
+    "newline": [
+      11,
+      11
+    ],
+    "typex": [
+      12,
+      12
+    ],
+    "typexy": [
+      13,
+      13
+    ],
+    "top": [
+      0,
+      0
+    ],
+    "across": [
+      0,
+      11
+    ],
+    "two": [
+      0,
+      13
+    ],
+    "cut": [
+      0,
+      0
+    ],
+    "uncut": [
+      0,
+      13
+    ],
+    "route": [
+      0,
+      13
+    ],
+    "weather": [
+      0,
+      13
+    ],
+    "tides": [
+      0,
+      13
+    ],
+    "wrap": [
+      0,
+      13
+    ],
+    "back": [
+      0,
+      13
+    ],
+    "first": [
+      0,
+      13
+    ],
+    "last": [
+      0,
+      13
+    ],
+    "hide": [
+      0,
+      13
+    ],
+    "restore": [
+      0,
+      13
+    ],
+    "reorder": [
+      0,
+      13
+    ],
+    "west": [
+      0,
+      13
+    ],
+    "swapped": [
+      0,
+      13
+    ],
+    "return": [
+      0,
+      13
+    ],
+    "order": [
+      0,
+      13
+    ],
+    "narrow": [
+      0,
+      13
+    ],
+    "cover": [
+      0,
+      13
+    ],
+    "mirror": [
+      0,
+      13
+    ],
+    "mini": [
+      0,
+      13
+    ],
+    "inline": [
+      0,
+      13
+    ],
+    "stack": [
+      0,
+      13
+    ],
+    "wide": [
+      0,
+      13
+    ],
+    "beside": [
+      0,
+      13
+    ],
+    "clear": [
+      0,
+      13
+    ],
+    "frost": [
+      0,
+      13
+    ],
+    "next": [
+      0,
+      13
+    ],
+    "collapsed": [
+      0,
+      13
+    ],
+    "roundtrip": [
+      0,
+      13
+    ],
+    "compactweather": [
+      0,
+      13
+    ],
+    "compacttides": [
+      0,
+      13
+    ],
+    "compactwrap": [
+      0,
+      13
+    ],
+    "expand": [
+      0,
+      13
+    ],
+    "original": [
+      0,
+      13
+    ],
+    "focus": [
+      0,
+      0
+    ],
+    "end": [
+      306,
+      306
+    ],
+    "tail": [
+      298,
+      306
+    ],
+    "room": [
+      298,
+      306
+    ],
+    "fit": [
+      298,
+      306
+    ],
+    "undo": [
+      11,
+      11
+    ],
+    "undoagain": [
+      10,
+      10
+    ],
+    "finish": [
+      0,
+      0
+    ]
+  },
+  "changedAreaPt2": {
+    "titleInset": 18738.0,
+    "lastLineInset": 18745.0,
+    "newline": 14381.0,
+    "cut": 15675.0,
+    "mirror": 87858.0,
+    "inlineCount": 224.0,
+    "expandedStop": 571.0,
+    "firstLeg": 4816.0,
+    "secondLeg": 13504.0,
+    "returnLeg": 30880.0,
+    "barGlass": 32223.0,
+    "detailGlass": 44836.0
+  },
+  "solidHighlightPt": {
+    "title": [
+      5.0,
+      1.0,
+      65.0,
+      16.0
+    ],
+    "padded": [
+      11.0,
+      8.0,
+      65.0,
+      20.0
+    ],
+    "tail": [
+      5.0,
+      199.0,
+      57.0,
+      16.0
+    ],
+    "room": [
+      11.0,
+      188.0,
+      57.0,
+      20.0
+    ]
+  },
+  "selectedTabCenterXPt": {
+    "start": 108.0,
+    "title": 108.0,
+    "padded": 108.0,
+    "desktop": 108.0,
+    "lineend": 108.0,
+    "newline": 108.0,
+    "typex": 108.0,
+    "typexy": 108.0,
+    "top": 108.0,
+    "across": 108.0,
+    "two": 108.0,
+    "cut": 108.0,
+    "uncut": 108.0,
+    "route": 269.0,
+    "weather": 435.0,
+    "tides": 595.0,
+    "wrap": 108.0,
+    "back": 595.0,
+    "first": 108.0,
+    "last": 595.0,
+    "hide": 190.0,
+    "restore": 595.0,
+    "reorder": 595.0,
+    "west": 109.0,
+    "swapped": 269.0,
+    "return": 109.0,
+    "order": 269.0,
+    "narrow": 269.0,
+    "cover": 269.0,
+    "mirror": 269.0,
+    "mini": 187.0,
+    "inline": 187.0,
+    "stack": 187.0,
+    "wide": 187.0,
+    "beside": 187.0,
+    "clear": 269.0,
+    "frost": 269.0,
+    "next": 269.0,
+    "collapsed": 187.0,
+    "roundtrip": 187.0,
+    "compactweather": 299.0,
+    "compacttides": 404.0,
+    "compactwrap": 81.0,
+    "expand": 108.0,
+    "original": 108.0,
+    "focus": 108.0,
+    "end": 108.0,
+    "tail": 108.0,
+    "room": 108.0,
+    "fit": 108.0,
+    "undo": 108.0,
+    "undoagain": 108.0,
+    "finish": 108.0
+  },
+  "charts": {
+    "route": {
+      "placement": "beside",
+      "primaryLeftRightBottomPt": [
+        24.0,
+        462.0,
+        382.0
+      ]
+    },
+    "weather": {
+      "placement": "beside",
+      "primaryLeftRightBottomPt": [
+        24.0,
+        462.0,
+        382.0
+      ]
+    },
+    "tides": {
+      "placement": "beside",
+      "primaryLeftRightBottomPt": [
+        24.0,
+        462.0,
+        382.0
+      ]
+    },
+    "back": {
+      "placement": "beside",
+      "primaryLeftRightBottomPt": [
+        24.0,
+        462.0,
+        382.0
+      ]
+    },
+    "last": {
+      "placement": "beside",
+      "primaryLeftRightBottomPt": [
+        24.0,
+        462.0,
+        382.0
+      ]
+    },
+    "restore": {
+      "placement": "beside",
+      "primaryLeftRightBottomPt": [
+        24.0,
+        462.0,
+        382.0
+      ]
+    },
+    "reorder": {
+      "placement": "beside",
+      "primaryLeftRightBottomPt": [
+        24.0,
+        462.0,
+        382.0
+      ]
+    },
+    "west": {
+      "placement": "beside",
+      "primaryLeftRightBottomPt": [
+        24.0,
+        462.0,
+        382.0
+      ]
+    },
+    "return": {
+      "placement": "beside",
+      "primaryLeftRightBottomPt": [
+        24.0,
+        462.0,
+        382.0
+      ]
+    },
+    "order": {
+      "placement": "beside",
+      "primaryLeftRightBottomPt": [
+        24.0,
+        462.0,
+        382.0
+      ]
+    },
+    "narrow": {
+      "placement": "below",
+      "primaryLeftRightBottomPt": [
+        194.0,
+        510.0,
+        278.0
+      ]
+    },
+    "cover": {
+      "placement": "trailing overlay",
+      "primaryLeftRightBottomPt": [
+        194.0,
+        510.0,
+        382.0
+      ]
+    },
+    "mirror": {
+      "placement": "trailing overlay",
+      "primaryLeftRightBottomPt": [
+        194.0,
+        510.0,
+        382.0
+      ]
+    },
+    "mini": {
+      "placement": "bottom overlay",
+      "primaryLeftRightBottomPt": [
+        194.0,
+        510.0,
+        444.0
+      ]
+    },
+    "inline": {
+      "placement": "bottom overlay",
+      "primaryLeftRightBottomPt": [
+        194.0,
+        510.0,
+        444.0
+      ]
+    },
+    "stack": {
+      "placement": "below",
+      "primaryLeftRightBottomPt": [
+        194.0,
+        510.0,
+        326.0
+      ]
+    },
+    "wide": {
+      "placement": "beside",
+      "primaryLeftRightBottomPt": [
+        242.0,
+        680.0,
+        444.0
+      ]
+    },
+    "beside": {
+      "placement": "beside",
+      "primaryLeftRightBottomPt": [
+        24.0,
+        462.0,
+        444.0
+      ]
+    },
+    "clear": {
+      "placement": "beside",
+      "primaryLeftRightBottomPt": [
+        24.0,
+        462.0,
+        382.0
+      ]
+    },
+    "frost": {
+      "placement": "beside",
+      "primaryLeftRightBottomPt": [
+        24.0,
+        462.0,
+        382.0
+      ]
+    },
+    "next": {
+      "placement": "beside",
+      "primaryLeftRightBottomPt": [
+        24.0,
+        462.0,
+        382.0
+      ]
+    },
+    "collapsed": {
+      "placement": "beside",
+      "primaryLeftRightBottomPt": [
+        24.0,
+        462.0,
+        444.0
+      ]
+    },
+    "roundtrip": {
+      "placement": "beside",
+      "primaryLeftRightBottomPt": [
+        24.0,
+        462.0,
+        444.0
+      ]
+    },
+    "compactweather": {
+      "placement": "beside",
+      "primaryLeftRightBottomPt": [
+        24.0,
+        462.0,
+        444.0
+      ]
+    },
+    "compacttides": {
+      "placement": "beside",
+      "primaryLeftRightBottomPt": [
+        24.0,
+        462.0,
+        444.0
+      ]
+    }
+  },
+  "focus": {},
+  "swiftui": {
+    "start": {
+      "selectionUTF16": [
+        0,
+        0
+      ],
+      "paragraphs": 14,
+      "swiftuiInkPt": [
+        [
+          6,
+          3,
+          64,
+          13
+        ],
+        [
+          6,
+          20,
+          50,
+          11
+        ],
+        [
+          6,
+          37,
+          44,
+          11
+        ]
+      ],
+      "glassloomInkPt": [
+        [
+          6,
+          3,
+          64,
+          13
+        ],
+        [
+          6,
+          20,
+          49,
+          10
+        ],
+        [
+          6,
+          37,
+          44,
+          10
+        ]
+      ]
+    },
+    "title": {
+      "selectionUTF16": [
+        0,
+        10
+      ],
+      "paragraphs": 14,
+      "swiftuiBoundsPt": [
+        4,
+        0,
+        66,
+        17
+      ],
+      "glassloomBoundsPt": [
+        5,
+        0,
+        65,
+        17
+      ],
+      "deltaPt": [
+        1,
+        0,
+        -1,
+        0
+      ]
+    },
+    "lineend": {
+      "selectionUTF16": [
+        10,
+        10
+      ],
+      "paragraphs": 14
+    },
+    "newline": {
+      "selectionUTF16": [
+        11,
+        11
+      ],
+      "paragraphs": 15
+    },
+    "typex": {
+      "selectionUTF16": [
+        12,
+        12
+      ],
+      "paragraphs": 15
+    },
+    "typexy": {
+      "selectionUTF16": [
+        13,
+        13
+      ],
+      "paragraphs": 15
+    },
+    "two": {
+      "selectionUTF16": [
+        0,
+        13
+      ],
+      "paragraphs": 15
+    },
+    "cut": {
+      "selectionUTF16": [
+        0,
+        0
+      ],
+      "paragraphs": 14
+    }
+  }
+}

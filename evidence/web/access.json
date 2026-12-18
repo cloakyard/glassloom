@@ -1,0 +1,491 @@
+{
+  "reader": "Orca version 48.1, AT-SPI2 version: 2.56.2",
+  "environment": "Xvfb, AT-SPI, opaque surfaces, generated speech text",
+  "browsers": {
+    "chromium": {
+      "version": "159.0.8154.6",
+      "route": "Down and Shift+F10",
+      "steps": {
+        "find": {
+          "target": "Find places",
+          "utterances": [
+            "Find places entry."
+          ]
+        },
+        "list": {
+          "target": "Places",
+          "utterances": [
+            "Places."
+          ]
+        },
+        "select": {
+          "target": "Pine",
+          "utterances": [
+            "Pine."
+          ]
+        },
+        "menu": {
+          "target": "Mark for review",
+          "utterances": [
+            "Mark for review…"
+          ]
+        },
+        "review": {
+          "target": "Review Pine",
+          "utterances": [
+            "alert Review Pine?"
+          ]
+        },
+        "return": {
+          "target": "Pine",
+          "utterances": [
+            "Pine."
+          ]
+        },
+        "settings": {
+          "target": "Profile",
+          "utterances": [
+            "Library Settings Changes apply to all open Library tabs. ProfileHomeLabel size Glass strengthHome · Previews on · Medium · 50% Use the arrows to move between sizes, Space to choose and Escape to cancel a preview.",
+            "Profile entry Home selected."
+          ]
+        },
+        "previews": {
+          "target": "Show previews",
+          "utterances": [
+            "Show previews on switch."
+          ]
+        },
+        "close": {
+          "target": "Pine",
+          "utterances": [
+            "Pine."
+          ]
+        },
+        "reopen": {
+          "target": "Mark for review",
+          "utterances": [
+            "Mark for review…"
+          ]
+        },
+        "remove": {
+          "target": "Remove place",
+          "utterances": [
+            "Remove place…"
+          ]
+        },
+        "question": {
+          "target": "Remove Pine",
+          "utterances": [
+            "Remove Pine? Remove this place from this tab.",
+            "Remove Pine? heading 2 clickable."
+          ]
+        },
+        "cancel": {
+          "target": "Cancel",
+          "utterances": [
+            "Cancel button."
+          ]
+        },
+        "confirm": {
+          "target": "Remove button",
+          "utterances": [
+            "Remove button."
+          ]
+        },
+        "empty": {
+          "target": "No matches",
+          "utterances": [
+            "list box No matches."
+          ]
+        }
+      },
+      "zoom": [
+        {
+          "width": 1220,
+          "scale": 1,
+          "fits": true,
+          "focus": "listbox",
+          "selection": "Pine"
+        },
+        {
+          "width": 1109,
+          "scale": 1.1,
+          "fits": true,
+          "focus": "listbox",
+          "selection": "Pine"
+        },
+        {
+          "width": 976,
+          "scale": 1.25,
+          "fits": true,
+          "focus": "listbox",
+          "selection": "Pine"
+        },
+        {
+          "width": 813,
+          "scale": 1.5,
+          "fits": true,
+          "focus": "listbox",
+          "selection": "Pine"
+        },
+        {
+          "width": 697,
+          "scale": 1.75,
+          "fits": true,
+          "focus": "listbox",
+          "selection": "Pine"
+        },
+        {
+          "width": 610,
+          "scale": 2,
+          "fits": true,
+          "focus": "listbox",
+          "selection": "Pine"
+        }
+      ],
+      "reset": true
+    },
+    "firefox": {
+      "version": "162.0",
+      "route": "Down and Shift+F10",
+      "steps": {
+        "find": {
+          "target": "Find places",
+          "utterances": [
+            "Find places entry."
+          ]
+        },
+        "list": {
+          "target": "Places",
+          "utterances": [
+            "Places."
+          ]
+        },
+        "select": {
+          "target": "Pine",
+          "utterances": [
+            "Pine."
+          ]
+        },
+        "menu": {
+          "target": "Mark for review",
+          "utterances": [
+            "Mark for review…"
+          ]
+        },
+        "review": {
+          "target": "Review Pine",
+          "utterances": [
+            "alert Review Pine?"
+          ]
+        },
+        "return": {
+          "target": "Pine",
+          "utterances": [
+            "Pine."
+          ]
+        },
+        "settings": {
+          "target": "Profile",
+          "utterances": [
+            "Library Settings Changes apply to all open Library tabs. Profile HomeShow previewsLabel size Glass strengthHome · Previews on · Medium · 50% Use the arrows to move between sizes, Space to choose and Escape to cancel a preview.",
+            "Profile entry Home selected."
+          ]
+        },
+        "previews": {
+          "target": "Show previews",
+          "utterances": [
+            "Show previews on switch."
+          ]
+        },
+        "close": {
+          "target": "Pine",
+          "utterances": [
+            "Pine."
+          ]
+        },
+        "reopen": {
+          "target": "Mark for review",
+          "utterances": [
+            "Mark for review…"
+          ]
+        },
+        "remove": {
+          "target": "Remove place",
+          "utterances": [
+            "Remove place…"
+          ]
+        },
+        "question": {
+          "target": "Remove Pine",
+          "utterances": [
+            "Remove Pine? Remove this place from this tab.",
+            "Remove Pine? heading 2"
+          ]
+        },
+        "cancel": {
+          "target": "Cancel",
+          "utterances": [
+            "Cancel button."
+          ]
+        },
+        "confirm": {
+          "target": "Remove button",
+          "utterances": [
+            "Remove button."
+          ]
+        },
+        "empty": {
+          "target": "No matches",
+          "utterances": [
+            "list box No matches."
+          ]
+        }
+      },
+      "zoom": [
+        {
+          "width": 1280,
+          "scale": 1,
+          "fits": true,
+          "focus": "listbox",
+          "selection": "Pine"
+        },
+        {
+          "width": 1173,
+          "scale": 1.091,
+          "fits": true,
+          "focus": "listbox",
+          "selection": "Pine"
+        },
+        {
+          "width": 1067,
+          "scale": 1.2,
+          "fits": true,
+          "focus": "listbox",
+          "selection": "Pine"
+        },
+        {
+          "width": 981,
+          "scale": 1.304,
+          "fits": true,
+          "focus": "listbox",
+          "selection": "Pine"
+        },
+        {
+          "width": 917,
+          "scale": 1.395,
+          "fits": true,
+          "focus": "listbox",
+          "selection": "Pine"
+        },
+        {
+          "width": 853,
+          "scale": 1.5,
+          "fits": true,
+          "focus": "listbox",
+          "selection": "Pine"
+        },
+        {
+          "width": 811,
+          "scale": 1.579,
+          "fits": true,
+          "focus": "listbox",
+          "selection": "Pine"
+        },
+        {
+          "width": 747,
+          "scale": 1.714,
+          "fits": true,
+          "focus": "listbox",
+          "selection": "Pine"
+        },
+        {
+          "width": 704,
+          "scale": 1.818,
+          "fits": true,
+          "focus": "listbox",
+          "selection": "Pine"
+        },
+        {
+          "width": 683,
+          "scale": 1.875,
+          "fits": true,
+          "focus": "listbox",
+          "selection": "Pine"
+        },
+        {
+          "width": 640,
+          "scale": 2,
+          "fits": true,
+          "focus": "listbox",
+          "selection": "Pine"
+        }
+      ],
+      "reset": true
+    },
+    "webkit": {
+      "version": "27.2",
+      "route": "Tab to search, type p, Down, Tab to Place actions, Space and Return",
+      "steps": {
+        "find": {
+          "target": "Find places",
+          "utterances": [
+            "Find places entry."
+          ]
+        },
+        "sticky": {
+          "target": "Focus mode is sticky",
+          "utterances": [
+            "Focus mode is sticky."
+          ]
+        },
+        "list": {
+          "target": "Places",
+          "utterances": [
+            "Places."
+          ]
+        },
+        "select": {
+          "target": "Pine",
+          "utterances": [
+            "Pine."
+          ]
+        },
+        "menu-link": {
+          "target": "New library tab",
+          "utterances": [
+            "New library tab link."
+          ]
+        },
+        "menu-trigger": {
+          "target": "Place actions",
+          "utterances": [
+            "Place actions combo box Place actions."
+          ]
+        },
+        "menu": {
+          "target": "Mark for review",
+          "utterances": [
+            "Mark for review…"
+          ]
+        },
+        "review": {
+          "target": "Review Pine",
+          "utterances": [
+            "alert Review Pine?"
+          ]
+        },
+        "return": {
+          "target": "Pine",
+          "utterances": [
+            "Pine."
+          ]
+        },
+        "settings": {
+          "target": "Profile",
+          "utterances": [
+            "Profile entry Home selected."
+          ]
+        },
+        "previews": {
+          "target": "Show previews",
+          "utterances": [
+            "Show previews on switch."
+          ]
+        },
+        "close": {
+          "target": "Pine",
+          "utterances": [
+            "Pine."
+          ]
+        },
+        "reopen-link": {
+          "target": "New library tab",
+          "utterances": [
+            "New library tab link."
+          ]
+        },
+        "reopen-trigger": {
+          "target": "Place actions",
+          "utterances": [
+            "Place actions combo box Place actions."
+          ]
+        },
+        "reopen": {
+          "target": "Mark for review",
+          "utterances": [
+            "Mark for review…"
+          ]
+        },
+        "remove": {
+          "target": "Remove place",
+          "utterances": [
+            "Remove place…"
+          ]
+        },
+        "question": {
+          "target": "Remove Pine",
+          "utterances": [
+            "Remove Pine? heading 2"
+          ]
+        },
+        "cancel": {
+          "target": "Cancel",
+          "utterances": [
+            "Cancel button."
+          ]
+        },
+        "confirm": {
+          "target": "Remove button",
+          "utterances": [
+            "Remove button."
+          ]
+        },
+        "empty": {
+          "target": "No matches",
+          "utterances": [
+            "list box No matches."
+          ]
+        }
+      },
+      "zoom": [
+        {
+          "width": 1024,
+          "scale": 1,
+          "fits": true,
+          "focus": "listbox",
+          "selection": "Pine"
+        },
+        {
+          "width": 853,
+          "scale": 1.2,
+          "fits": true,
+          "focus": "listbox",
+          "selection": "Pine"
+        },
+        {
+          "width": 711,
+          "scale": 1.44,
+          "fits": true,
+          "focus": "listbox",
+          "selection": "Pine"
+        },
+        {
+          "width": 592,
+          "scale": 1.728,
+          "fits": true,
+          "focus": "listbox",
+          "selection": "Pine"
+        },
+        {
+          "width": 493,
+          "scale": 2.074,
+          "fits": true,
+          "focus": "listbox",
+          "selection": "Pine"
+        }
+      ],
+      "reset": true
+    }
+  }
+}

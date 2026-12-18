@@ -1,0 +1,328 @@
+#!/usr/bin/env python3
+"""Use the system Accessibility API to drive nested and mirrored dividers."""
+import argparse
+import json
+import os
+from pathlib import Path
+import platform
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+ARCHIVE = ROOT / "evidence/interaction/splits/macos/accessibility"
+COLUMN, ROW, PANEL = "Library width", "Preview height", "Resize inspector"
+
+
+def step(name, action, values, focus=None, target="", value=None):
+    return dict(step=name, action=action, target=target, value=value), values, focus
+
+
+NESTED = [
+    step("initial", "initial", (170, 239.5)),
+    step("outer-focus", "focus", (170, 239.5), COLUMN, COLUMN),
+    step("grow", "inc", (178, 239.5), COLUMN, COLUMN),
+    step("shrink", "dec", (170, 239.5), COLUMN, COLUMN),
+    step("outer-key", "right", (178, 239.5), COLUMN),
+    step("outer-max", "set", (539, 239.5), COLUMN, COLUMN, 800),
+    step("outer-min", "set", (100, 239.5), COLUMN, COLUMN, -10),
+    step("inner-focus", "focus", (100, 239.5), ROW, ROW),
+    step("inner-grow", "inc", (100, 247.5), ROW, ROW),
+    step("inner-key", "up", (100, 239.5), ROW),
+    step("wrong-axis", "right", (100, 239.5), ROW),
+    step("inner-max", "set", (100, 419), ROW, ROW, 500),
+    step("inner-min", "set", (100, 100), ROW, ROW, 20),
+    step("outer-unfocused", "set", (201, 100), ROW, COLUMN, 201),
+    step("restore-inner", "set", (201, 239.5), ROW, ROW, 239.5),
+    step("return-focus", "focus", (201, 239.5), COLUMN, COLUMN),
+    step("mirror-nested", "r", (201, 239.5), COLUMN),
+    step("leading-grow", "inc", (209, 239.5), COLUMN, COLUMN),
+    step("physical-left", "left", (217, 239.5), COLUMN),
+    step("mirrored-inner", "focus", (217, 239.5), ROW, ROW),
+    step("mirrored-down", "down", (217, 247.5), ROW),
+    step("restore-direction", "r", (217, 247.5), ROW),
+]
+INSPECTOR = [
+    step("closed", "initial", ()),
+    step("open", "open", (200,), "Done", "Details"),
+    step("focus", "focus", (200,), PANEL, PANEL),
+    step("grow-right-panel", "inc", (208,), PANEL, PANEL),
+    step("move-right", "right", (200,), PANEL),
+    step("max", "set", (280,), PANEL, PANEL, 350),
+    step("constrained", "resize", (199,), PANEL, value=360),
+    step("restored", "resize", (280,), PANEL, value=720),
+    step("mirror", "r", (280,), PANEL),
+    step("move-left", "left", (272,), PANEL),
+    step("grow-left-panel", "inc", (280,), PANEL, PANEL),
+    step("min", "set", (164,), PANEL, PANEL, 30),
+    step("saved", "set", (219,), PANEL, PANEL, 219),
+    step("dismiss", "escape", (), "Details"),
+    step("reopen", "open", (219,), "Done", "Details"),
+    step("refocus", "focus", (219,), PANEL, PANEL),
+    step("unmirror", "r", (219,), PANEL),
+    step("move-again", "left", (227,), PANEL),
+]
+JOURNALS, PAGES = "Resize journals", "Resize pages"
+BACK = "Pages for Juniper pass"
+NAVIGATION = [
+    step("wide", "initial", (181, 239)),
+    step("sidebar", "focus", (181, 239), JOURNALS, JOURNALS),
+    step("widen", "set", (205, 239), JOURNALS, JOURNALS, 205),
+    step("content", "focus", (205, 239), PAGES, PAGES),
+    step("increment", "inc", (205, 247), PAGES, PAGES),
+    step("compact", "resize", (), "Coast", value=320),
+    step("pages", "2", (), "Low tide"),
+    step("note", "3", (), "Pages for Low tide"),
+    step("back", "1", (), "Coast"),
+    step("journal", "open", (), "Blue hour", "Highlands"),
+    step("entry", "open", (), BACK, "Juniper pass"),
+    step("pair", "resize", (239,), BACK, value=480),
+    step("pair-focus", "focus", (239,), PAGES, PAGES),
+    step("pair-edit", "dec", (231,), PAGES, PAGES),
+    step("detail", "resize", (), BACK, value=320),
+    step("restored", "resize", (205, 231), BACK, value=840),
+    step("refocus", "focus", (205, 231), JOURNALS, JOURNALS),
+    step("mirrored", "r", (205, 231), JOURNALS),
+    step("physical-left", "left", (213, 231), JOURNALS),
+    step("reset", "0", (181, 239), JOURNALS),
+    step("fresh", "left", (189, 239), JOURNALS),
+]
+CASES = {"splits": NESTED, "scroll_bars": INSPECTOR, "waypoints": NAVIGATION}
+
+
+# Launch a fresh process for each phase. The AX client cannot see host
+# preferences, so check the file separately after each window closes.
+PERSISTENCE = {
+    "save": ([
+        step("initial", "initial", (181, 239)),
+        step("focus", "focus", (181, 239), JOURNALS, JOURNALS),
+        step("edit", "right", (189, 239), JOURNALS),
+        step("pages", "set", (189, 305), JOURNALS, PAGES, 305),
+    ], dict(version=1, sidebarWidth=190, contentWidth=306)),
+    "restore": ([
+        step("reopened", "initial", (189, 305)),
+        step("narrow", "resize", (189, 221), value=652),
+        step("wide", "resize", (189, 305), value=840),
+        step("focus", "focus", (189, 305), JOURNALS, JOURNALS),
+        step("reset", "0", (181, 239), JOURNALS),
+    ], dict(version=1, sidebarWidth=182, contentWidth=240)),
+    "future": ([
+        step("initial", "initial", (181, 239)),
+        step("focus", "focus", (181, 239), PAGES, PAGES),
+        step("session", "inc", (181, 247), PAGES, PAGES),
+    ], dict(version=2, sidebarWidth=215, contentWidth=272)),
+}
+
+
+# A fixed half-size must stay fixed. A stored null must keep following
+# the window. Check both by resizing the same window across launches.
+PANE_LAUNCHES = {
+    "splits": {
+        "save": ([
+            step("initial", "initial", (170, 239.5)),
+            step("outer", "set", (226, 239.5), target=COLUMN, value=226),
+            step("inner", "set", (226, 271.5), target=ROW, value=271.5),
+        ], dict(version=1, libraryWidth=226, previewHeight=271.5)),
+        "restore": ([
+            step("restored", "initial", (226, 271.5)),
+            step("narrow", "resize", (179, 271.5), value=360),
+            step("wide", "resize", (226, 271.5), value=720),
+            step("focus", "focus", (226, 271.5), ROW, ROW),
+            step("equal", "e", (359.5, 239.5), ROW),
+        ], dict(version=1, libraryWidth=None, previewHeight=None)),
+        "reopen": ([
+            step("equal", "initial", (359.5, 239.5)),
+            step("follow", "resize", (259.5, 239.5), value=520),
+            step("focus", "focus", (259.5, 239.5), COLUMN, COLUMN),
+            step("reset", "0", (170, 239.5), COLUMN),
+        ], dict(version=1, libraryWidth=170, previewHeight=None)),
+    },
+    "scroll_bars": {
+        "save": ([
+            step("closed", "initial", ()),
+            step("open", "open", (200,), "Done", "Details"),
+            step("focus", "focus", (200,), PANEL, PANEL),
+            step("saved", "set", (248,), PANEL, PANEL, 248),
+            step("constrained", "resize", (199,), PANEL, value=360),
+            step("close", "escape", (), "Details"),
+        ], dict(version=1, width=248)),
+        "restore": ([
+            step("closed", "initial", ()),
+            step("restored", "open", (248,), "Done", "Details"),
+            step("focus", "focus", (248,), PANEL, PANEL),
+            step("mirror", "r", (248,), PANEL),
+            step("reset", "0", (200,), PANEL),
+            step("dismiss", "escape", (), "Details"),
+            step("reopen", "open", (200,), "Done", "Details"),
+        ], dict(version=1, width=200)),
+        "compact": ([
+            step("closed", "initial", ()),
+            step("open", "open", (200,), "Done", "Details"),
+            step("focus", "focus", (200,), PANEL, PANEL),
+            step("preferred", "set", (224,), PANEL, PANEL, 224),
+            step("narrow", "resize", (165,), PANEL, value=326),
+            step("compact", "resize", (), "Done", value=320),
+            step("dismiss", "escape", (), "Details"),
+            step("reopen", "open", (), "Done", "Details"),
+            step("wide", "resize", (224,), "Done", value=720),
+        ], dict(version=1, width=224)),
+    },
+}
+
+
+def verify(example, rows, cases=None):
+    if cases is None:
+        cases = CASES[example]
+    if [r["step"] for r in rows] != [s["step"] for s, _, _ in cases]:
+        raise ValueError((example, "unexpected sequence"))
+    previous = {}
+    mirrored = False
+    width = 840 if example == "waypoints" else 720
+    for (operation, expected, focus), row in zip(cases, rows):
+        if operation["action"] == "r":
+            mirrored = not mirrored
+        if operation["action"] == "resize":
+            width = operation["value"]
+        controls = row["controls"]
+        if example == "waypoints":
+            labels = (JOURNALS, PAGES)[2-len(expected):]
+        else:
+            labels = (COLUMN, ROW) if example == "splits" else ((PANEL,) if expected else ())
+        if set(controls) != set(labels):
+            raise ValueError(("splitter names", row))
+        focused = [k for k in labels if controls[k]["AXFocused"]]
+        if focused != ([focus] if focus in labels else []) or (focus and row["focused"] != focus):
+            raise ValueError(("focus", row))
+        if row["windowWidth"] != width:
+            raise ValueError(("window width", row))
+        changes = [(event["target"], event["event"]) for event in row["events"]]
+        if operation["action"] == "focus" and (focus, "AXFocusedUIElementChanged") not in changes:
+            raise ValueError(("focus notification", row))
+        for label, value in zip(labels, expected):
+            item = controls[label]
+            origin = expected[0]+1 if label == PAGES and JOURNALS in labels else 0
+            low, high = {
+                COLUMN: (100, width-181), ROW: (100, 419), PANEL: (164, min(280, width-161)),
+                JOURNALS: (159, width-212-240-1), PAGES: (211, width-origin-240-1),
+            }[label]
+            if (item["AXValue"], item["AXMinValue"], item["AXMaxValue"]) != (value, low, high):
+                raise ValueError(("range", label, value, row))
+            if not (item["AXEnabled"] and item["writable"] and
+                    {"AXIncrement", "AXDecrement"}.issubset(item["actions"])):
+                raise ValueError(("adjustment actions", row))
+            if label in previous:
+                notified = (label, "AXValueChanged") in changes
+                if notified != (previous[label]["AXValue"] != value):
+                    raise ValueError(("value notification", row))
+            x, y, w, h = item["rect"]
+            # The seven-point strip starts four points before the next
+            # pane, which follows a one-point rule. AX snaps to pixels.
+            if label in (JOURNALS, PAGES):
+                offset = width-origin-value-4 if mirrored else origin+value-3
+                desired = (offset, row["windowHeight"]-380, 7, 380)
+            elif label == ROW:
+                outer = controls[COLUMN]["rect"]
+                desired = (0 if mirrored else expected[0]+1, outer[1]+value-3, width-expected[0]-1, 7)
+            else:
+                on_right = (label == PANEL) != mirrored
+                offset = width-value-4 if on_right else value-3
+                desired = (offset, y, 7, 400 if label == PANEL else 480)
+            orientation = "AXHorizontalOrientation" if label == ROW else "AXVerticalOrientation"
+            if item["AXOrientation"] != orientation or any(abs(a-b) > 0.5 for a, b in zip((x, y, w, h), desired)):
+                raise ValueError(("divider frame", desired, row))
+        previous = controls
+    print(example, len(rows), "external AX states matched")
+
+
+def verify_persistence(path):
+    results = json.loads(path.read_text())
+    if set(results) != set(PERSISTENCE):
+        raise ValueError("Missing a Waypoints launch")
+    for phase, (cases, expected) in PERSISTENCE.items():
+        if results[phase]["layout"] != expected:
+            raise ValueError((phase, results[phase]["layout"]))
+        verify("waypoints", results[phase]["rows"], cases)
+
+
+def verify_panes(path):
+    results = json.loads(path.read_text())
+    if set(results) != set(PANE_LAUNCHES):
+        raise ValueError("Missing pane examples")
+    for name, phases in PANE_LAUNCHES.items():
+        if set(results[name]) != set(phases):
+            raise ValueError(("Missing launch", name))
+        for phase, (cases, expected) in phases.items():
+            result = results[name][phase]
+            if result["layout"] != expected:
+                raise ValueError((name, phase, result["layout"]))
+            verify(name, result["rows"], cases)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check-recorded", action="store_true")
+    parser.add_argument("--capture", type=Path, help="regrade a downloaded split-access artifact")
+    args = parser.parse_args()
+    capture = args.capture.resolve() if args.capture else None
+    os.chdir(ROOT)
+    if args.check_recorded or capture:
+        for name in CASES:
+            path = (capture or ARCHIVE) / f"{name}.json"
+            verify(name, json.loads(path.read_text()))
+        layout = (capture or ARCHIVE) / "persistence.json"
+        if layout.exists():
+            verify_persistence(layout)
+        panes = (capture or ARCHIVE) / "panes.json"
+        if panes.exists():
+            verify_panes(panes)
+        return
+    out = ROOT / "target/split-access"
+    out.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["scripts/prepare"], check=True)
+    subprocess.run(["cargo", "build", "--locked", "-p", "glassloom", "--example", "splits",
+                    "--example", "scroll_bars", "--example", "waypoints"], check=True)
+    with tempfile.TemporaryDirectory() as scratch:
+        client = Path(scratch) / "split-ax"
+        subprocess.run(["xcrun", "swiftc", "reference/interaction/SplitAX.swift", "-o", client], check=True)
+        plan = Path(scratch) / "input.json"
+        env = os.environ.copy()
+        env.pop("GLASSLOOM_WAYPOINTS_DIR", None)
+        env.pop("GLASSLOOM_PANES_DIR", None)
+
+        def launch(name, cases, path):
+            plan.write_text(json.dumps([item for item, _, _ in cases]))
+            subprocess.run([client, f"target/debug/examples/{name}", plan, path],
+                           check=True, timeout=60, env=env)
+
+        for name, cases in CASES.items():
+            launch(name, cases, out / f"{name}.json")
+        env["GLASSLOOM_WAYPOINTS_DIR"] = scratch
+        layout = Path(scratch) / "waypoints-layout.json"
+        results = {}
+        for phase, (cases, expected) in PERSISTENCE.items():
+            if phase == "future":
+                layout.write_text(json.dumps(expected))
+            trace = Path(scratch) / f"{phase}.json"
+            launch("waypoints", cases, trace)
+            results[phase] = dict(rows=json.loads(trace.read_text()), layout=json.loads(layout.read_text()))
+            (out / "persistence.json").write_text(json.dumps(results, indent=2)+"\n")
+        env["GLASSLOOM_PANES_DIR"] = scratch
+        panes = {}
+        for name, phases in PANE_LAUNCHES.items():
+            layout = Path(scratch) / ("splits-layout.json" if name == "splits" else "inspector-layout.json")
+            panes[name] = {}
+            for phase, (cases, _) in phases.items():
+                trace = Path(scratch) / f"{name}-{phase}.json"
+                launch(name, cases, trace)
+                panes[name][phase] = dict(rows=json.loads(trace.read_text()), layout=json.loads(layout.read_text()))
+                (out / "panes.json").write_text(json.dumps(panes, indent=2)+"\n")
+    metadata = dict(macOS=platform.mac_ver()[0], arch=platform.machine(), run=os.getenv("GITHUB_RUN_ID"),
+                    revision=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip())
+    (out / "environment.json").write_text(json.dumps(metadata, indent=2) + "\n")
+    for name in CASES:
+        verify(name, json.loads((out / f"{name}.json").read_text()))
+    verify_persistence(out / "persistence.json")
+    verify_panes(out / "panes.json")
+
+
+if __name__ == "__main__":
+    main()

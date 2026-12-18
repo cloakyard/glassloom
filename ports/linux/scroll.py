@@ -7,7 +7,7 @@ import sys
 import time
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageChops, ImageStat
 
 from atspi_fixture import Atspi, descendants, example_application
 
@@ -38,7 +38,17 @@ def check_disabled():
         assert not iface or not any(iface.get_action_name(i) == "click" for i in range(iface.get_n_actions()))
 
 
-check_disabled()
+# The initial stripe frame can arrive after the accessibility tree is ready.
+# Wait for the exposed backdrop at offset zero before dispatching input. No
+# frame may be dropped once motion starts, including a stale return frame.
+pattern = os.environ.get("GLASS_BUTTON_PATTERN", "astronaut")
+expected = None
+if pattern == "stripes":
+    art = Path(os.environ.get("GLASS_BUTTON_ART", "reference/groups"))
+    with Image.open(art / "stripes.png") as source:
+        chart = source.convert("RGB").resize((source.width*scale, source.height*scale), Image.Resampling.BILINEAR)
+        expected = chart.crop((214*scale, 212*scale, 326*scale, 215*scale))
+waiting = 0
 tiles, frames = {}, []
 epoch = time.monotonic()
 ended = None
@@ -49,9 +59,16 @@ while ended is None or time.monotonic()-ended < .25:
     after = time.monotonic()
     image = Image.open(io.BytesIO(data)).convert("RGB")
     assert image.size == size, (image.size, size)
+    if not frames and expected is not None:
+        strip = image.crop((0, 0, size[0], expected.height))
+        if max(ImageStat.Stat(ImageChops.difference(strip, expected)).mean) > 2:
+            waiting += 1
+            time.sleep(.01)
+            continue
     index = tiles.setdefault(image.tobytes(), len(tiles))
     frames.append([round((before-epoch)*1000, 3), round((after-epoch)*1000, 3), index])
     if len(frames) == 1:
+        check_disabled()
         trigger = subprocess.Popen(start)
     if ended is None and "scroll 0 " in (root/"window.log").read_text():
         ended = after
@@ -65,4 +82,5 @@ for pixels, index in tiles.items():
     atlas.paste(Image.frombytes("RGB", size, pixels), (0, index*size[1]))
 atlas.save(root/"scroll.png")
 (root/"scroll.json").write_text(json.dumps(dict(backend=backend, scale=scale, appearance=theme,
-    pattern=os.environ.get("GLASS_BUTTON_PATTERN", "astronaut"), events_us=events, samples_ms=frames, actions=0, clickable=[], focused=[]), indent=2)+"\n")
+    pattern=pattern, initial_wait_samples=waiting, events_us=events, samples_ms=frames,
+    actions=0, clickable=[], focused=[]), indent=2)+"\n")

@@ -1,5 +1,42 @@
 //! A content toolbar with leading content and trailing actions.
+mod adaptive;
+mod defaults;
+use crate::GlassLayoutDirection;
+pub use adaptive::{
+    GlassAdaptiveToolbar, GlassControlGroup, GlassToolbarAction, GlassToolbarMetrics,
+    GlassToolbarSpacer,
+};
+use defaults::DefaultSlot;
+pub use defaults::{GlassDefaultToolbarItem, GlassToolbarPlacement};
 use gpui::{AnyElement, App, ElementId, Window, div, prelude::*, px};
+
+/// Resolve the toolbar policy once. A bar can override the strength of
+/// individual groups, but must never undo a group's request for opacity.
+#[derive(Clone, Copy, Default)]
+pub(crate) struct ToolbarMaterial {
+    pub(crate) strength: Option<f32>,
+    pub(crate) opaque: bool,
+}
+
+impl ToolbarMaterial {
+    fn over(self, group: Self) -> Self {
+        Self {
+            strength: self.strength.or(group.strength),
+            opaque: self.opaque || group.opaque,
+        }
+    }
+
+    pub(crate) fn strength(self) -> f32 {
+        self.strength
+            .unwrap_or(crate::GlassMaterial::Regular.strength())
+    }
+
+    /// The field, grouped commands and overflow chevron all use window ink.
+    /// Keep the neutral solid face when any of them replaces another.
+    pub(crate) fn face(self, diameter: gpui::Pixels) -> crate::GlassSurface {
+        crate::GlassSurface::at_strength(self.strength(), diameter * 0.5).opaque(self.opaque)
+    }
+}
 
 /// Keeps the trailing items together as a resizable window changes width.
 /// Use a [`crate::GlassToolbarGroup`] for circular actions that share one glass surface.
@@ -8,7 +45,10 @@ use gpui::{AnyElement, App, ElementId, Window, div, prelude::*, px};
 pub struct GlassToolbar {
     id: ElementId,
     leading: AnyElement,
+    direction: GlassLayoutDirection,
     items: Vec<AnyElement>,
+    defaults: Vec<DefaultSlot>,
+    material: ToolbarMaterial,
 }
 
 impl GlassToolbar {
@@ -16,8 +56,17 @@ impl GlassToolbar {
         Self {
             id: id.into(),
             leading: leading.into_any_element(),
+            direction: GlassLayoutDirection::default(),
             items: Vec::new(),
+            defaults: Vec::new(),
+            material: ToolbarMaterial::default(),
         }
+    }
+
+    /// Place the leading view and trailing actions in reading order.
+    pub fn layout_direction(mut self, direction: GlassLayoutDirection) -> Self {
+        self.direction = direction;
+        self
     }
 
     pub fn item(mut self, item: impl IntoElement) -> Self {
@@ -28,14 +77,17 @@ impl GlassToolbar {
 
 impl RenderOnce for GlassToolbar {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
+        let rtl = self.direction.is_rtl();
+        let (left, right) = self.direction.edges(px(12.), px(4.));
         let bar = div()
             .id(self.id)
             .w_full()
             .h(px(52.))
             .flex_none()
             .flex()
-            .pl(px(12.))
-            .pr(px(4.))
+            .when(rtl, |bar| bar.flex_row_reverse())
+            .pl(left)
+            .pr(right)
             .gap(px(12.))
             .items_center();
         #[cfg(gpui_accesskit)]
@@ -45,9 +97,16 @@ impl RenderOnce for GlassToolbar {
             .flex_none()
             .flex()
             .items_center()
+            .when(rtl, |items| items.flex_row_reverse())
             .gap(px(8.));
+        let (leading, trailing): (Vec<_>, Vec<_>) = self
+            .defaults
+            .into_iter()
+            .partition(|slot| slot.placement == GlassToolbarPlacement::Leading);
+        let material = self.material;
+        let bar = bar.children(leading.into_iter().map(|slot| slot.render(material)));
         #[cfg(target_os = "macos")]
-        let items = if self.items.is_empty() {
+        let items = if self.items.is_empty() && trailing.is_empty() {
             items
         } else {
             items.child(titlebar::area())
@@ -56,10 +115,15 @@ impl RenderOnce for GlassToolbar {
             div()
                 .flex_1()
                 .min_w_0()
+                .when(rtl, |el| el.text_right())
                 .overflow_hidden()
                 .child(self.leading),
         )
-        .child(items.children(self.items))
+        .child(
+            items
+                .children(self.items)
+                .children(trailing.into_iter().map(|slot| slot.render(material))),
+        )
     }
 }
 
@@ -117,5 +181,29 @@ mod titlebar {
         .absolute()
         .inset_0()
         .size_full()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn toolbar_overrides_strength_without_clearing_local_opacity() {
+        let group = ToolbarMaterial {
+            strength: Some(0.25),
+            opaque: true,
+        };
+        let bar = ToolbarMaterial {
+            strength: Some(0.75),
+            opaque: false,
+        };
+        let inherited = ToolbarMaterial::default().over(group).face(px(36.));
+        assert_eq!(inherited.strength, 0.25);
+        let inline = bar.over(group).face(px(36.));
+        assert_eq!(inline.strength, bar.face(px(36.)).strength);
+        assert!(inline.opaque);
+        assert!(group.over(bar).face(px(36.)).opaque);
+        assert!(!bar.face(px(36.)).opaque);
     }
 }

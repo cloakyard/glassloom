@@ -1,0 +1,68 @@
+---
+interface Props {
+  control: "sidebar" | "table";
+  theme: string;
+  step: string;
+}
+interface Row {
+  name: string;
+  index: number;
+  level: number;
+  focused: boolean;
+  selected: boolean;
+  expanded: boolean | null;
+  cells: string[];
+  y: number;
+  height: number;
+}
+interface Observation {
+  step: string;
+  count: number;
+  action: string;
+  focused: boolean;
+  headers: [string, number, number][];
+  rows: Row[];
+}
+const records = import.meta.glob<string>(
+  "../../../evidence/interaction/outlines/{sidebar,table}/{light,dark}/gpui/outline.jsonl",
+  { eager: true, query: "?raw", import: "default" },
+);
+const { control, theme, step } = Astro.props;
+const path = `../../../evidence/interaction/outlines/${control}/${theme}/gpui/outline.jsonl`;
+const state = records[path].trim().split("\n").map((line): Observation => JSON.parse(line))
+  .find(frame => frame.step === step);
+if (!state) throw new Error(`Missing AppKit observation for ${control} ${theme} ${step}`);
+const focus = state.rows.find(r => r.focused)?.name ?? (state.focused ? "outline" : "outside");
+---
+<details data-outline={step}>
+  <summary>AppKit focus · {focus} · {state.rows.length} of {state.count} rows visible</summary>
+  <p>In a separate 1× Mac replay, {state.action
+    ? <>AppKit acted on <strong>{state.action}</strong>.</>
+    : <>the probe used ordinary input.</>} These rows come from the accessibility tree. Heights include only the visible part of each row. <a href="/source/appkit-outlines.txt">AppKit measurements</a></p>
+  <div class="outline-grid" tabindex="0" role="region" aria-label="Accessible rows">
+    <table>
+      <thead><tr>
+        <th scope="col">Row</th>
+        {state.headers.length ? state.headers.map(([name]) => <th scope="col">{name}</th>) : <th scope="col">Folder</th>}
+        <th scope="col">State</th><th scope="col">Height</th>
+      </tr></thead>
+      <tbody>
+        {state.rows.map(row => <tr data-focused={String(row.focused)}>
+          <td>{row.index + 1}</td>
+          <th scope="row" style={`padding-inline-start: ${0.6 + row.level * 1.1}rem`}>{row.name}</th>
+          {row.cells.slice(1).map(cell => <td>{cell}</td>)}
+          <td>{[row.expanded === null ? "" : row.expanded ? "Expanded" : "Collapsed", row.selected && "Selected", row.focused && "Focused"].filter(Boolean).join(" · ") || "—"}</td>
+          <td>{row.height} pt</td>
+        </tr>)}
+      </tbody>
+    </table>
+  </div>
+</details>
+<style>
+  details { margin-block: var(--air-space-16); min-width: 0; }
+  summary { cursor: pointer; font-weight: 550; }
+  .outline-grid { overflow-x: auto; max-width: 100%; }
+  table { width: 100%; border-collapse: collapse; font-size: var(--air-text-label); font-variant-numeric: tabular-nums; }
+  th, td { text-align: start; padding: .5rem .6rem; border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent); white-space: nowrap; }
+  [data-focused=true] { background: color-mix(in srgb, currentColor 8%, transparent); }
+</style>

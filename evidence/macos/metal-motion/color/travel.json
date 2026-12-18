@@ -1,0 +1,42 @@
+{
+  "light": {
+    "rocket": {
+      "positions": 33,
+      "crossing_change": 19.382,
+      "shadow_change": 0.032,
+      "shadow_peak": 3
+    },
+    "camera": {
+      "positions": 33,
+      "crossing_change": 19.559,
+      "shadow_change": 0.038,
+      "shadow_peak": 4
+    },
+    "text": {
+      "positions": 33,
+      "crossing_change": 18.471,
+      "shadow_change": 0.036,
+      "shadow_peak": 7
+    }
+  },
+  "dark": {
+    "rocket": {
+      "positions": 33,
+      "crossing_change": 13.861,
+      "shadow_change": 0.035,
+      "shadow_peak": 2
+    },
+    "camera": {
+      "positions": 33,
+      "crossing_change": 15.502,
+      "shadow_change": 0.028,
+      "shadow_peak": 2
+    },
+    "text": {
+      "positions": 33,
+      "crossing_change": 18.606,
+      "shadow_change": 0.032,
+      "shadow_peak": 3
+    }
+  }
+}

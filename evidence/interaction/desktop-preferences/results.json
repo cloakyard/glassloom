@@ -1,0 +1,3826 @@
+{
+  "light/x11-1/material": {
+    "rgb": "c8d87eab9bfcdd74b6e7bd1f71f2ad9cbba137aa10bae10918da2ed12353be80",
+    "focus": [
+      "inactive-clear fixture strength=0 active=false scale=1 bare=false dark=false",
+      "standard-clear fixture strength=0 active=false scale=1 bare=false dark=false",
+      "repeated-clear fixture strength=0 active=false scale=1 bare=false dark=false",
+      "returned-clear fixture strength=0 active=true scale=1 bare=false dark=false",
+      "inactive-frosted fixture strength=100 active=false scale=1 bare=false dark=false",
+      "standard-frosted fixture strength=100 active=false scale=1 bare=false dark=false",
+      "repeated-frosted fixture strength=100 active=false scale=1 bare=false dark=false",
+      "returned-frosted fixture strength=100 active=true scale=1 bare=false dark=false",
+      "inactive-regular fixture strength=50 active=false scale=1 bare=false dark=false",
+      "standard-regular fixture strength=50 active=false scale=1 bare=false dark=false",
+      "repeated-regular fixture strength=50 active=false scale=1 bare=false dark=false",
+      "returned-regular fixture strength=50 active=true scale=1 bare=false dark=false",
+      "bare fixture strength=50 active=true scale=1 bare=true dark=false",
+      "group fixture strength=50 active=true scale=1 bare=false dark=false",
+      "group-edited fixture strength=50 active=true scale=1 bare=false dark=false",
+      "group-inactive fixture strength=50 active=false scale=1 bare=false dark=false",
+      "group-inactive-standard fixture strength=50 active=false scale=1 bare=false dark=false",
+      "group-standard-edited fixture strength=50 active=true scale=1 bare=false dark=false",
+      "group-standard fixture strength=50 active=true scale=1 bare=false dark=false",
+      "group-restored fixture strength=50 active=true scale=1 bare=false dark=false",
+      "shaped-regular fixture strength=50 active=true scale=1 bare=false dark=false",
+      "shaped-frosted fixture strength=100 active=true scale=1 bare=false dark=false",
+      "shaped-clear fixture strength=0 active=true scale=1 bare=false dark=false",
+      "tuned-clear fixture strength=0 active=true scale=1 bare=false dark=false",
+      "unbent-clear fixture strength=0 active=false scale=1 bare=false dark=false",
+      "disabled-clear fixture strength=0 active=false scale=1 bare=false dark=false",
+      "rebound-clear fixture strength=0 active=false scale=1 bare=false dark=false",
+      "reset-clear fixture strength=0 active=true scale=1 bare=false dark=false"
+    ],
+    "renders": [
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "false",
+        "false"
+      ],
+      [
+        "false",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "false",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "false",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "false",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "false",
+        "false"
+      ],
+      [
+        "false",
+        "false"
+      ],
+      [
+        "false",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ]
+    ],
+    "errors": {
+      "inactive": {
+        "clear": {
+          "interior": 4.308,
+          "rim": 6.417
+        },
+        "regular": {
+          "interior": 4.077,
+          "rim": 7.973
+        },
+        "frosted": {
+          "interior": 2.626,
+          "rim": 6.912
+        }
+      },
+      "active": {
+        "clear": {
+          "interior": 3.367,
+          "rim": 7.947
+        },
+        "regular": {
+          "interior": 3.044,
+          "rim": 8.778
+        },
+        "frosted": {
+          "interior": 2.676,
+          "rim": 7.891
+        }
+      },
+      "before": {
+        "clear": {
+          "interior": 3.367,
+          "rim": 15.875
+        },
+        "regular": {
+          "interior": 3.044,
+          "rim": 10.992
+        },
+        "frosted": {
+          "interior": 2.676,
+          "rim": 7.891
+        }
+      },
+      "continuous": {
+        "clear": {
+          "interior": 3.42,
+          "rim": 7.597
+        },
+        "regular": {
+          "interior": 3.053,
+          "rim": 5.486
+        },
+        "frosted": {
+          "interior": 2.685,
+          "rim": 4.78
+        }
+      },
+      "inactive_clear": {
+        "unbent": {
+          "interior": 5.45,
+          "rim": 14.348
+        },
+        "restored": {
+          "interior": 4.293,
+          "rim": 6.952
+        }
+      }
+    }
+  },
+  "light/x11-1/switch": {
+    "rgb": "1359596f3a5eb213c2d84d3bab88c4c41307eaa17f044116428e5aa5aaafdb3c",
+    "changes": [
+      "true"
+    ],
+    "states": [
+      {
+        "frame": "held",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "contrast",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "edited-high",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "edited",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "again",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "still",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "reverse",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "returned",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "resumed",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "edited-restored",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "restored",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "released",
+        "value": true,
+        "focused": false
+      }
+    ]
+  },
+  "light/x11-1/slider": {
+    "rgb": "59152538405537d190acdf1c91c837b6d3cf418fd49ac4c8df1a099be2c484f4",
+    "changes": [
+      "75",
+      "30",
+      "75"
+    ],
+    "states": [
+      {
+        "frame": "held",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "contrast",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "edited-high",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "edited",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "again",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "still",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "reverse",
+        "value": 30.0,
+        "focused": true
+      },
+      {
+        "frame": "returned",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "resumed",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "edited-restored",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "restored",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "released",
+        "value": 75.0,
+        "focused": true
+      }
+    ]
+  },
+  "light/x11-2/material": {
+    "rgb": "d9cc1046e6ba0ade41067e641eaf8e088bdfcda04db91864bf3047dc5d8cee98",
+    "focus": [
+      "inactive-clear fixture strength=0 active=false scale=2 bare=false dark=false",
+      "standard-clear fixture strength=0 active=false scale=2 bare=false dark=false",
+      "repeated-clear fixture strength=0 active=false scale=2 bare=false dark=false",
+      "returned-clear fixture strength=0 active=true scale=2 bare=false dark=false",
+      "inactive-frosted fixture strength=100 active=false scale=2 bare=false dark=false",
+      "standard-frosted fixture strength=100 active=false scale=2 bare=false dark=false",
+      "repeated-frosted fixture strength=100 active=false scale=2 bare=false dark=false",
+      "returned-frosted fixture strength=100 active=true scale=2 bare=false dark=false",
+      "inactive-regular fixture strength=50 active=false scale=2 bare=false dark=false",
+      "standard-regular fixture strength=50 active=false scale=2 bare=false dark=false",
+      "repeated-regular fixture strength=50 active=false scale=2 bare=false dark=false",
+      "returned-regular fixture strength=50 active=true scale=2 bare=false dark=false",
+      "bare fixture strength=50 active=true scale=2 bare=true dark=false",
+      "group fixture strength=50 active=true scale=2 bare=false dark=false",
+      "group-edited fixture strength=50 active=true scale=2 bare=false dark=false",
+      "group-inactive fixture strength=50 active=false scale=2 bare=false dark=false",
+      "group-inactive-standard fixture strength=50 active=false scale=2 bare=false dark=false",
+      "group-standard-edited fixture strength=50 active=true scale=2 bare=false dark=false",
+      "group-standard fixture strength=50 active=true scale=2 bare=false dark=false",
+      "group-restored fixture strength=50 active=true scale=2 bare=false dark=false",
+      "shaped-regular fixture strength=50 active=true scale=2 bare=false dark=false",
+      "shaped-frosted fixture strength=100 active=true scale=2 bare=false dark=false",
+      "shaped-clear fixture strength=0 active=true scale=2 bare=false dark=false",
+      "tuned-clear fixture strength=0 active=true scale=2 bare=false dark=false",
+      "unbent-clear fixture strength=0 active=false scale=2 bare=false dark=false",
+      "disabled-clear fixture strength=0 active=false scale=2 bare=false dark=false",
+      "rebound-clear fixture strength=0 active=false scale=2 bare=false dark=false",
+      "reset-clear fixture strength=0 active=true scale=2 bare=false dark=false"
+    ],
+    "renders": [
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "false",
+        "false"
+      ],
+      [
+        "false",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "false",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "false",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "false",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "false",
+        "false"
+      ],
+      [
+        "false",
+        "false"
+      ],
+      [
+        "false",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ]
+    ],
+    "errors": {
+      "inactive": {
+        "clear": {
+          "interior": 3.474,
+          "rim": 4.917
+        },
+        "regular": {
+          "interior": 3.92,
+          "rim": 7.207
+        },
+        "frosted": {
+          "interior": 2.575,
+          "rim": 5.948
+        }
+      },
+      "active": {
+        "clear": {
+          "interior": 3.386,
+          "rim": 8.089
+        },
+        "regular": {
+          "interior": 3.068,
+          "rim": 9.698
+        },
+        "frosted": {
+          "interior": 2.594,
+          "rim": 8.569
+        }
+      },
+      "before": {
+        "clear": {
+          "interior": 3.386,
+          "rim": 15.984
+        },
+        "regular": {
+          "interior": 3.068,
+          "rim": 11.94
+        },
+        "frosted": {
+          "interior": 2.594,
+          "rim": 8.569
+        }
+      },
+      "continuous": {
+        "clear": {
+          "interior": 3.446,
+          "rim": 7.078
+        },
+        "regular": {
+          "interior": 3.077,
+          "rim": 6.194
+        },
+        "frosted": {
+          "interior": 2.604,
+          "rim": 5.43
+        }
+      },
+      "inactive_clear": {
+        "unbent": {
+          "interior": 4.565,
+          "rim": 13.703
+        },
+        "restored": {
+          "interior": 3.505,
+          "rim": 5.604
+        }
+      }
+    }
+  },
+  "light/x11-2/switch": {
+    "rgb": "1adbd1aedf038c0c23560cda19a6a30c74ce232605457c43eb23721b78baa6b8",
+    "changes": [
+      "true"
+    ],
+    "states": [
+      {
+        "frame": "held",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "contrast",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "edited-high",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "edited",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "again",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "still",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "reverse",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "returned",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "resumed",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "edited-restored",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "restored",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "released",
+        "value": true,
+        "focused": false
+      }
+    ]
+  },
+  "light/x11-2/slider": {
+    "rgb": "e50dcde396223c8b0df91c2881c03052be8442266182c7c7bf2a13b9ef426486",
+    "changes": [
+      "75",
+      "30",
+      "75"
+    ],
+    "states": [
+      {
+        "frame": "held",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "contrast",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "edited-high",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "edited",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "again",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "still",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "reverse",
+        "value": 30.0,
+        "focused": true
+      },
+      {
+        "frame": "returned",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "resumed",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "edited-restored",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "restored",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "released",
+        "value": 75.0,
+        "focused": true
+      }
+    ]
+  },
+  "light/wayland-1/material": {
+    "rgb": "c8d87eab9bfcdd74b6e7bd1f71f2ad9cbba137aa10bae10918da2ed12353be80",
+    "focus": [
+      "inactive-clear fixture strength=0 active=false scale=1 bare=false dark=false",
+      "standard-clear fixture strength=0 active=false scale=1 bare=false dark=false",
+      "repeated-clear fixture strength=0 active=false scale=1 bare=false dark=false",
+      "returned-clear fixture strength=0 active=true scale=1 bare=false dark=false",
+      "inactive-frosted fixture strength=100 active=false scale=1 bare=false dark=false",
+      "standard-frosted fixture strength=100 active=false scale=1 bare=false dark=false",
+      "repeated-frosted fixture strength=100 active=false scale=1 bare=false dark=false",
+      "returned-frosted fixture strength=100 active=true scale=1 bare=false dark=false",
+      "inactive-regular fixture strength=50 active=false scale=1 bare=false dark=false",
+      "standard-regular fixture strength=50 active=false scale=1 bare=false dark=false",
+      "repeated-regular fixture strength=50 active=false scale=1 bare=false dark=false",
+      "returned-regular fixture strength=50 active=true scale=1 bare=false dark=false",
+      "bare fixture strength=50 active=true scale=1 bare=true dark=false",
+      "group fixture strength=50 active=true scale=1 bare=false dark=false",
+      "group-edited fixture strength=50 active=true scale=1 bare=false dark=false",
+      "group-inactive fixture strength=50 active=false scale=1 bare=false dark=false",
+      "group-inactive-standard fixture strength=50 active=false scale=1 bare=false dark=false",
+      "group-standard-edited fixture strength=50 active=true scale=1 bare=false dark=false",
+      "group-standard fixture strength=50 active=true scale=1 bare=false dark=false",
+      "group-restored fixture strength=50 active=true scale=1 bare=false dark=false",
+      "shaped-regular fixture strength=50 active=true scale=1 bare=false dark=false",
+      "shaped-frosted fixture strength=100 active=true scale=1 bare=false dark=false",
+      "shaped-clear fixture strength=0 active=true scale=1 bare=false dark=false",
+      "tuned-clear fixture strength=0 active=true scale=1 bare=false dark=false",
+      "unbent-clear fixture strength=0 active=false scale=1 bare=false dark=false",
+      "disabled-clear fixture strength=0 active=false scale=1 bare=false dark=false",
+      "rebound-clear fixture strength=0 active=false scale=1 bare=false dark=false",
+      "reset-clear fixture strength=0 active=true scale=1 bare=false dark=false"
+    ],
+    "renders": [
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "false",
+        "false"
+      ],
+      [
+        "false",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "false",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "false",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "false",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "false",
+        "false"
+      ],
+      [
+        "false",
+        "false"
+      ],
+      [
+        "false",
+        "false"
+      ],
+      [
+        "false",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ]
+    ],
+    "errors": {
+      "inactive": {
+        "clear": {
+          "interior": 4.308,
+          "rim": 6.417
+        },
+        "regular": {
+          "interior": 4.077,
+          "rim": 7.973
+        },
+        "frosted": {
+          "interior": 2.626,
+          "rim": 6.912
+        }
+      },
+      "active": {
+        "clear": {
+          "interior": 3.367,
+          "rim": 7.947
+        },
+        "regular": {
+          "interior": 3.044,
+          "rim": 8.778
+        },
+        "frosted": {
+          "interior": 2.676,
+          "rim": 7.891
+        }
+      },
+      "before": {
+        "clear": {
+          "interior": 3.367,
+          "rim": 15.875
+        },
+        "regular": {
+          "interior": 3.044,
+          "rim": 10.992
+        },
+        "frosted": {
+          "interior": 2.676,
+          "rim": 7.891
+        }
+      },
+      "continuous": {
+        "clear": {
+          "interior": 3.42,
+          "rim": 7.597
+        },
+        "regular": {
+          "interior": 3.053,
+          "rim": 5.486
+        },
+        "frosted": {
+          "interior": 2.685,
+          "rim": 4.78
+        }
+      },
+      "inactive_clear": {
+        "unbent": {
+          "interior": 5.45,
+          "rim": 14.348
+        },
+        "restored": {
+          "interior": 4.293,
+          "rim": 6.952
+        }
+      }
+    }
+  },
+  "light/wayland-1/switch": {
+    "rgb": "1359596f3a5eb213c2d84d3bab88c4c41307eaa17f044116428e5aa5aaafdb3c",
+    "changes": [
+      "true"
+    ],
+    "states": [
+      {
+        "frame": "held",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "contrast",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "edited-high",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "edited",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "again",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "still",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "reverse",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "returned",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "resumed",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "edited-restored",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "restored",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "released",
+        "value": true,
+        "focused": false
+      }
+    ]
+  },
+  "light/wayland-1/slider": {
+    "rgb": "59152538405537d190acdf1c91c837b6d3cf418fd49ac4c8df1a099be2c484f4",
+    "changes": [
+      "75",
+      "30",
+      "75"
+    ],
+    "states": [
+      {
+        "frame": "held",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "contrast",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "edited-high",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "edited",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "again",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "still",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "reverse",
+        "value": 30.0,
+        "focused": true
+      },
+      {
+        "frame": "returned",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "resumed",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "edited-restored",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "restored",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "released",
+        "value": 75.0,
+        "focused": true
+      }
+    ]
+  },
+  "light/wayland-2/material": {
+    "rgb": "d9cc1046e6ba0ade41067e641eaf8e088bdfcda04db91864bf3047dc5d8cee98",
+    "focus": [
+      "inactive-clear fixture strength=0 active=false scale=2 bare=false dark=false",
+      "standard-clear fixture strength=0 active=false scale=2 bare=false dark=false",
+      "repeated-clear fixture strength=0 active=false scale=2 bare=false dark=false",
+      "returned-clear fixture strength=0 active=true scale=2 bare=false dark=false",
+      "inactive-frosted fixture strength=100 active=false scale=2 bare=false dark=false",
+      "standard-frosted fixture strength=100 active=false scale=2 bare=false dark=false",
+      "repeated-frosted fixture strength=100 active=false scale=2 bare=false dark=false",
+      "returned-frosted fixture strength=100 active=true scale=2 bare=false dark=false",
+      "inactive-regular fixture strength=50 active=false scale=2 bare=false dark=false",
+      "standard-regular fixture strength=50 active=false scale=2 bare=false dark=false",
+      "repeated-regular fixture strength=50 active=false scale=2 bare=false dark=false",
+      "returned-regular fixture strength=50 active=true scale=2 bare=false dark=false",
+      "bare fixture strength=50 active=true scale=2 bare=true dark=false",
+      "group fixture strength=50 active=true scale=2 bare=false dark=false",
+      "group-edited fixture strength=50 active=true scale=2 bare=false dark=false",
+      "group-inactive fixture strength=50 active=false scale=2 bare=false dark=false",
+      "group-inactive-standard fixture strength=50 active=false scale=2 bare=false dark=false",
+      "group-standard-edited fixture strength=50 active=true scale=2 bare=false dark=false",
+      "group-standard fixture strength=50 active=true scale=2 bare=false dark=false",
+      "group-restored fixture strength=50 active=true scale=2 bare=false dark=false",
+      "shaped-regular fixture strength=50 active=true scale=2 bare=false dark=false",
+      "shaped-frosted fixture strength=100 active=true scale=2 bare=false dark=false",
+      "shaped-clear fixture strength=0 active=true scale=2 bare=false dark=false",
+      "tuned-clear fixture strength=0 active=true scale=2 bare=false dark=false",
+      "unbent-clear fixture strength=0 active=false scale=2 bare=false dark=false",
+      "disabled-clear fixture strength=0 active=false scale=2 bare=false dark=false",
+      "rebound-clear fixture strength=0 active=false scale=2 bare=false dark=false",
+      "reset-clear fixture strength=0 active=true scale=2 bare=false dark=false"
+    ],
+    "renders": [
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "false",
+        "false"
+      ],
+      [
+        "false",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "false",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "false",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "false",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "false",
+        "false"
+      ],
+      [
+        "false",
+        "false"
+      ],
+      [
+        "false",
+        "false"
+      ],
+      [
+        "false",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ],
+      [
+        "true",
+        "false"
+      ]
+    ],
+    "errors": {
+      "inactive": {
+        "clear": {
+          "interior": 3.474,
+          "rim": 4.917
+        },
+        "regular": {
+          "interior": 3.92,
+          "rim": 7.207
+        },
+        "frosted": {
+          "interior": 2.575,
+          "rim": 5.948
+        }
+      },
+      "active": {
+        "clear": {
+          "interior": 3.386,
+          "rim": 8.089
+        },
+        "regular": {
+          "interior": 3.068,
+          "rim": 9.698
+        },
+        "frosted": {
+          "interior": 2.594,
+          "rim": 8.569
+        }
+      },
+      "before": {
+        "clear": {
+          "interior": 3.386,
+          "rim": 15.984
+        },
+        "regular": {
+          "interior": 3.068,
+          "rim": 11.94
+        },
+        "frosted": {
+          "interior": 2.594,
+          "rim": 8.569
+        }
+      },
+      "continuous": {
+        "clear": {
+          "interior": 3.446,
+          "rim": 7.078
+        },
+        "regular": {
+          "interior": 3.077,
+          "rim": 6.194
+        },
+        "frosted": {
+          "interior": 2.604,
+          "rim": 5.43
+        }
+      },
+      "inactive_clear": {
+        "unbent": {
+          "interior": 4.565,
+          "rim": 13.703
+        },
+        "restored": {
+          "interior": 3.505,
+          "rim": 5.604
+        }
+      }
+    }
+  },
+  "light/wayland-2/switch": {
+    "rgb": "1adbd1aedf038c0c23560cda19a6a30c74ce232605457c43eb23721b78baa6b8",
+    "changes": [
+      "true"
+    ],
+    "states": [
+      {
+        "frame": "held",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "contrast",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "edited-high",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "edited",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "again",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "still",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "reverse",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "returned",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "resumed",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "edited-restored",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "restored",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "released",
+        "value": true,
+        "focused": false
+      }
+    ]
+  },
+  "light/wayland-2/slider": {
+    "rgb": "e50dcde396223c8b0df91c2881c03052be8442266182c7c7bf2a13b9ef426486",
+    "changes": [
+      "75",
+      "30",
+      "75"
+    ],
+    "states": [
+      {
+        "frame": "held",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "contrast",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "edited-high",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "edited",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "again",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "still",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "reverse",
+        "value": 30.0,
+        "focused": true
+      },
+      {
+        "frame": "returned",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "resumed",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "edited-restored",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "restored",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "released",
+        "value": 75.0,
+        "focused": true
+      }
+    ]
+  },
+  "dark/x11-1/material": {
+    "rgb": "f3041e5734cfc0b45738ca018c64c3e17f2cb6b147005fc58bbf734b5af249cb",
+    "focus": [
+      "inactive-clear fixture strength=0 active=false scale=1 bare=false dark=true",
+      "standard-clear fixture strength=0 active=false scale=1 bare=false dark=true",
+      "repeated-clear fixture strength=0 active=false scale=1 bare=false dark=true",
+      "returned-clear fixture strength=0 active=true scale=1 bare=false dark=true",
+      "inactive-frosted fixture strength=100 active=false scale=1 bare=false dark=true",
+      "standard-frosted fixture strength=100 active=false scale=1 bare=false dark=true",
+      "repeated-frosted fixture strength=100 active=false scale=1 bare=false dark=true",
+      "returned-frosted fixture strength=100 active=true scale=1 bare=false dark=true",
+      "inactive-regular fixture strength=50 active=false scale=1 bare=false dark=true",
+      "standard-regular fixture strength=50 active=false scale=1 bare=false dark=true",
+      "repeated-regular fixture strength=50 active=false scale=1 bare=false dark=true",
+      "returned-regular fixture strength=50 active=true scale=1 bare=false dark=true",
+      "bare fixture strength=50 active=true scale=1 bare=true dark=true",
+      "group fixture strength=50 active=true scale=1 bare=false dark=true",
+      "group-edited fixture strength=50 active=true scale=1 bare=false dark=true",
+      "group-inactive fixture strength=50 active=false scale=1 bare=false dark=true",
+      "group-inactive-standard fixture strength=50 active=false scale=1 bare=false dark=true",
+      "group-standard-edited fixture strength=50 active=true scale=1 bare=false dark=true",
+      "group-standard fixture strength=50 active=true scale=1 bare=false dark=true",
+      "group-restored fixture strength=50 active=true scale=1 bare=false dark=true",
+      "shaped-regular fixture strength=50 active=true scale=1 bare=false dark=true",
+      "shaped-frosted fixture strength=100 active=true scale=1 bare=false dark=true",
+      "shaped-clear fixture strength=0 active=true scale=1 bare=false dark=true",
+      "tuned-clear fixture strength=0 active=true scale=1 bare=false dark=true",
+      "unbent-clear fixture strength=0 active=false scale=1 bare=false dark=true",
+      "disabled-clear fixture strength=0 active=false scale=1 bare=false dark=true",
+      "rebound-clear fixture strength=0 active=false scale=1 bare=false dark=true",
+      "reset-clear fixture strength=0 active=true scale=1 bare=false dark=true"
+    ],
+    "renders": [
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "false",
+        "true"
+      ],
+      [
+        "false",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "false",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "false",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "false",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "false",
+        "true"
+      ],
+      [
+        "false",
+        "true"
+      ],
+      [
+        "false",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ]
+    ],
+    "errors": {
+      "inactive": {
+        "clear": {
+          "interior": 4.636,
+          "rim": 6.131
+        },
+        "regular": {
+          "interior": 0.889,
+          "rim": 6.273
+        },
+        "frosted": {
+          "interior": 1.046,
+          "rim": 6.327
+        }
+      },
+      "active": {
+        "clear": {
+          "interior": 3.367,
+          "rim": 7.947
+        },
+        "regular": {
+          "interior": 1.275,
+          "rim": 6.294
+        },
+        "frosted": {
+          "interior": 1.126,
+          "rim": 5.761
+        }
+      },
+      "before": {
+        "clear": {
+          "interior": 3.367,
+          "rim": 15.875
+        },
+        "regular": {
+          "interior": 7.797,
+          "rim": 9.356
+        },
+        "frosted": {
+          "interior": 1.126,
+          "rim": 5.761
+        }
+      },
+      "continuous": {
+        "clear": {
+          "interior": 3.42,
+          "rim": 7.597
+        },
+        "regular": {
+          "interior": 1.277,
+          "rim": 5.769
+        },
+        "frosted": {
+          "interior": 1.123,
+          "rim": 5.499
+        }
+      },
+      "inactive_clear": {
+        "unbent": {
+          "interior": 5.86,
+          "rim": 14.266
+        },
+        "restored": {
+          "interior": 4.63,
+          "rim": 6.393
+        }
+      }
+    }
+  },
+  "dark/x11-1/switch": {
+    "rgb": "2414395b0d32ca72e7f8d934a98ae27e5f2eedbe5f47e7261f2f6b3075053b5b",
+    "changes": [
+      "true"
+    ],
+    "states": [
+      {
+        "frame": "held",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "contrast",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "edited-high",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "edited",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "again",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "still",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "reverse",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "returned",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "resumed",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "edited-restored",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "restored",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "released",
+        "value": true,
+        "focused": false
+      }
+    ]
+  },
+  "dark/x11-1/slider": {
+    "rgb": "f8bc91e45c93f35b0e78d98c0311bf6959dcd6da687a4a7071dd1a04ea48aa07",
+    "changes": [
+      "75",
+      "30",
+      "75"
+    ],
+    "states": [
+      {
+        "frame": "held",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "contrast",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "edited-high",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "edited",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "again",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "still",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "reverse",
+        "value": 30.0,
+        "focused": true
+      },
+      {
+        "frame": "returned",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "resumed",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "edited-restored",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "restored",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "released",
+        "value": 75.0,
+        "focused": true
+      }
+    ]
+  },
+  "dark/x11-2/material": {
+    "rgb": "678590bc96b217d6b3b1b99320fdae97bbc4097625858bb4ab3623f9b8b14588",
+    "focus": [
+      "inactive-clear fixture strength=0 active=false scale=2 bare=false dark=true",
+      "standard-clear fixture strength=0 active=false scale=2 bare=false dark=true",
+      "repeated-clear fixture strength=0 active=false scale=2 bare=false dark=true",
+      "returned-clear fixture strength=0 active=true scale=2 bare=false dark=true",
+      "inactive-frosted fixture strength=100 active=false scale=2 bare=false dark=true",
+      "standard-frosted fixture strength=100 active=false scale=2 bare=false dark=true",
+      "repeated-frosted fixture strength=100 active=false scale=2 bare=false dark=true",
+      "returned-frosted fixture strength=100 active=true scale=2 bare=false dark=true",
+      "inactive-regular fixture strength=50 active=false scale=2 bare=false dark=true",
+      "standard-regular fixture strength=50 active=false scale=2 bare=false dark=true",
+      "repeated-regular fixture strength=50 active=false scale=2 bare=false dark=true",
+      "returned-regular fixture strength=50 active=true scale=2 bare=false dark=true",
+      "bare fixture strength=50 active=true scale=2 bare=true dark=true",
+      "group fixture strength=50 active=true scale=2 bare=false dark=true",
+      "group-edited fixture strength=50 active=true scale=2 bare=false dark=true",
+      "group-inactive fixture strength=50 active=false scale=2 bare=false dark=true",
+      "group-inactive-standard fixture strength=50 active=false scale=2 bare=false dark=true",
+      "group-standard-edited fixture strength=50 active=true scale=2 bare=false dark=true",
+      "group-standard fixture strength=50 active=true scale=2 bare=false dark=true",
+      "group-restored fixture strength=50 active=true scale=2 bare=false dark=true",
+      "shaped-regular fixture strength=50 active=true scale=2 bare=false dark=true",
+      "shaped-frosted fixture strength=100 active=true scale=2 bare=false dark=true",
+      "shaped-clear fixture strength=0 active=true scale=2 bare=false dark=true",
+      "tuned-clear fixture strength=0 active=true scale=2 bare=false dark=true",
+      "unbent-clear fixture strength=0 active=false scale=2 bare=false dark=true",
+      "disabled-clear fixture strength=0 active=false scale=2 bare=false dark=true",
+      "rebound-clear fixture strength=0 active=false scale=2 bare=false dark=true",
+      "reset-clear fixture strength=0 active=true scale=2 bare=false dark=true"
+    ],
+    "renders": [
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "false",
+        "true"
+      ],
+      [
+        "false",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "false",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "false",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "false",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "false",
+        "true"
+      ],
+      [
+        "false",
+        "true"
+      ],
+      [
+        "false",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ]
+    ],
+    "errors": {
+      "inactive": {
+        "clear": {
+          "interior": 3.754,
+          "rim": 4.768
+        },
+        "regular": {
+          "interior": 0.961,
+          "rim": 6.806
+        },
+        "frosted": {
+          "interior": 1.143,
+          "rim": 7.043
+        }
+      },
+      "active": {
+        "clear": {
+          "interior": 3.386,
+          "rim": 8.089
+        },
+        "regular": {
+          "interior": 1.251,
+          "rim": 6.286
+        },
+        "frosted": {
+          "interior": 1.185,
+          "rim": 5.603
+        }
+      },
+      "before": {
+        "clear": {
+          "interior": 3.386,
+          "rim": 15.984
+        },
+        "regular": {
+          "interior": 7.792,
+          "rim": 9.322
+        },
+        "frosted": {
+          "interior": 1.185,
+          "rim": 5.603
+        }
+      },
+      "continuous": {
+        "clear": {
+          "interior": 3.446,
+          "rim": 7.078
+        },
+        "regular": {
+          "interior": 1.254,
+          "rim": 5.523
+        },
+        "frosted": {
+          "interior": 1.18,
+          "rim": 5.131
+        }
+      },
+      "inactive_clear": {
+        "unbent": {
+          "interior": 4.925,
+          "rim": 13.629
+        },
+        "restored": {
+          "interior": 3.8,
+          "rim": 5.092
+        }
+      }
+    }
+  },
+  "dark/x11-2/switch": {
+    "rgb": "52e71b846e82f7975ffda1220731ceda6314a69dbde6514f57e3fcd9cdf538f5",
+    "changes": [
+      "true"
+    ],
+    "states": [
+      {
+        "frame": "held",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "contrast",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "edited-high",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "edited",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "again",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "still",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "reverse",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "returned",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "resumed",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "edited-restored",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "restored",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "released",
+        "value": true,
+        "focused": false
+      }
+    ]
+  },
+  "dark/x11-2/slider": {
+    "rgb": "e3078b653a1b63a7c1859834b8c85974d0f5765b601fd97e06c69a3287dccaad",
+    "changes": [
+      "75",
+      "30",
+      "75"
+    ],
+    "states": [
+      {
+        "frame": "held",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "contrast",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "edited-high",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "edited",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "again",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "still",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "reverse",
+        "value": 30.0,
+        "focused": true
+      },
+      {
+        "frame": "returned",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "resumed",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "edited-restored",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "restored",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "released",
+        "value": 75.0,
+        "focused": true
+      }
+    ]
+  },
+  "dark/wayland-1/material": {
+    "rgb": "f3041e5734cfc0b45738ca018c64c3e17f2cb6b147005fc58bbf734b5af249cb",
+    "focus": [
+      "inactive-clear fixture strength=0 active=false scale=1 bare=false dark=true",
+      "standard-clear fixture strength=0 active=false scale=1 bare=false dark=true",
+      "repeated-clear fixture strength=0 active=false scale=1 bare=false dark=true",
+      "returned-clear fixture strength=0 active=true scale=1 bare=false dark=true",
+      "inactive-frosted fixture strength=100 active=false scale=1 bare=false dark=true",
+      "standard-frosted fixture strength=100 active=false scale=1 bare=false dark=true",
+      "repeated-frosted fixture strength=100 active=false scale=1 bare=false dark=true",
+      "returned-frosted fixture strength=100 active=true scale=1 bare=false dark=true",
+      "inactive-regular fixture strength=50 active=false scale=1 bare=false dark=true",
+      "standard-regular fixture strength=50 active=false scale=1 bare=false dark=true",
+      "repeated-regular fixture strength=50 active=false scale=1 bare=false dark=true",
+      "returned-regular fixture strength=50 active=true scale=1 bare=false dark=true",
+      "bare fixture strength=50 active=true scale=1 bare=true dark=true",
+      "group fixture strength=50 active=true scale=1 bare=false dark=true",
+      "group-edited fixture strength=50 active=true scale=1 bare=false dark=true",
+      "group-inactive fixture strength=50 active=false scale=1 bare=false dark=true",
+      "group-inactive-standard fixture strength=50 active=false scale=1 bare=false dark=true",
+      "group-standard-edited fixture strength=50 active=true scale=1 bare=false dark=true",
+      "group-standard fixture strength=50 active=true scale=1 bare=false dark=true",
+      "group-restored fixture strength=50 active=true scale=1 bare=false dark=true",
+      "shaped-regular fixture strength=50 active=true scale=1 bare=false dark=true",
+      "shaped-frosted fixture strength=100 active=true scale=1 bare=false dark=true",
+      "shaped-clear fixture strength=0 active=true scale=1 bare=false dark=true",
+      "tuned-clear fixture strength=0 active=true scale=1 bare=false dark=true",
+      "unbent-clear fixture strength=0 active=false scale=1 bare=false dark=true",
+      "disabled-clear fixture strength=0 active=false scale=1 bare=false dark=true",
+      "rebound-clear fixture strength=0 active=false scale=1 bare=false dark=true",
+      "reset-clear fixture strength=0 active=true scale=1 bare=false dark=true"
+    ],
+    "renders": [
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "false",
+        "true"
+      ],
+      [
+        "false",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "false",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "false",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "false",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "false",
+        "true"
+      ],
+      [
+        "false",
+        "true"
+      ],
+      [
+        "false",
+        "true"
+      ],
+      [
+        "false",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ]
+    ],
+    "errors": {
+      "inactive": {
+        "clear": {
+          "interior": 4.636,
+          "rim": 6.131
+        },
+        "regular": {
+          "interior": 0.889,
+          "rim": 6.273
+        },
+        "frosted": {
+          "interior": 1.046,
+          "rim": 6.327
+        }
+      },
+      "active": {
+        "clear": {
+          "interior": 3.367,
+          "rim": 7.947
+        },
+        "regular": {
+          "interior": 1.275,
+          "rim": 6.294
+        },
+        "frosted": {
+          "interior": 1.126,
+          "rim": 5.761
+        }
+      },
+      "before": {
+        "clear": {
+          "interior": 3.367,
+          "rim": 15.875
+        },
+        "regular": {
+          "interior": 7.797,
+          "rim": 9.356
+        },
+        "frosted": {
+          "interior": 1.126,
+          "rim": 5.761
+        }
+      },
+      "continuous": {
+        "clear": {
+          "interior": 3.42,
+          "rim": 7.597
+        },
+        "regular": {
+          "interior": 1.277,
+          "rim": 5.769
+        },
+        "frosted": {
+          "interior": 1.123,
+          "rim": 5.499
+        }
+      },
+      "inactive_clear": {
+        "unbent": {
+          "interior": 5.86,
+          "rim": 14.266
+        },
+        "restored": {
+          "interior": 4.63,
+          "rim": 6.393
+        }
+      }
+    }
+  },
+  "dark/wayland-1/switch": {
+    "rgb": "2414395b0d32ca72e7f8d934a98ae27e5f2eedbe5f47e7261f2f6b3075053b5b",
+    "changes": [
+      "true"
+    ],
+    "states": [
+      {
+        "frame": "held",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "contrast",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "edited-high",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "edited",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "again",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "still",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "reverse",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "returned",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "resumed",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "edited-restored",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "restored",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "released",
+        "value": true,
+        "focused": false
+      }
+    ]
+  },
+  "dark/wayland-1/slider": {
+    "rgb": "f8bc91e45c93f35b0e78d98c0311bf6959dcd6da687a4a7071dd1a04ea48aa07",
+    "changes": [
+      "75",
+      "30",
+      "75"
+    ],
+    "states": [
+      {
+        "frame": "held",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "contrast",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "edited-high",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "edited",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "again",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "still",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "reverse",
+        "value": 30.0,
+        "focused": true
+      },
+      {
+        "frame": "returned",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "resumed",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "edited-restored",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "restored",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "released",
+        "value": 75.0,
+        "focused": true
+      }
+    ]
+  },
+  "dark/wayland-2/material": {
+    "rgb": "678590bc96b217d6b3b1b99320fdae97bbc4097625858bb4ab3623f9b8b14588",
+    "focus": [
+      "inactive-clear fixture strength=0 active=false scale=2 bare=false dark=true",
+      "standard-clear fixture strength=0 active=false scale=2 bare=false dark=true",
+      "repeated-clear fixture strength=0 active=false scale=2 bare=false dark=true",
+      "returned-clear fixture strength=0 active=true scale=2 bare=false dark=true",
+      "inactive-frosted fixture strength=100 active=false scale=2 bare=false dark=true",
+      "standard-frosted fixture strength=100 active=false scale=2 bare=false dark=true",
+      "repeated-frosted fixture strength=100 active=false scale=2 bare=false dark=true",
+      "returned-frosted fixture strength=100 active=true scale=2 bare=false dark=true",
+      "inactive-regular fixture strength=50 active=false scale=2 bare=false dark=true",
+      "standard-regular fixture strength=50 active=false scale=2 bare=false dark=true",
+      "repeated-regular fixture strength=50 active=false scale=2 bare=false dark=true",
+      "returned-regular fixture strength=50 active=true scale=2 bare=false dark=true",
+      "bare fixture strength=50 active=true scale=2 bare=true dark=true",
+      "group fixture strength=50 active=true scale=2 bare=false dark=true",
+      "group-edited fixture strength=50 active=true scale=2 bare=false dark=true",
+      "group-inactive fixture strength=50 active=false scale=2 bare=false dark=true",
+      "group-inactive-standard fixture strength=50 active=false scale=2 bare=false dark=true",
+      "group-standard-edited fixture strength=50 active=true scale=2 bare=false dark=true",
+      "group-standard fixture strength=50 active=true scale=2 bare=false dark=true",
+      "group-restored fixture strength=50 active=true scale=2 bare=false dark=true",
+      "shaped-regular fixture strength=50 active=true scale=2 bare=false dark=true",
+      "shaped-frosted fixture strength=100 active=true scale=2 bare=false dark=true",
+      "shaped-clear fixture strength=0 active=true scale=2 bare=false dark=true",
+      "tuned-clear fixture strength=0 active=true scale=2 bare=false dark=true",
+      "unbent-clear fixture strength=0 active=false scale=2 bare=false dark=true",
+      "disabled-clear fixture strength=0 active=false scale=2 bare=false dark=true",
+      "rebound-clear fixture strength=0 active=false scale=2 bare=false dark=true",
+      "reset-clear fixture strength=0 active=true scale=2 bare=false dark=true"
+    ],
+    "renders": [
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "false",
+        "true"
+      ],
+      [
+        "false",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "false",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "false",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "false",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "false",
+        "true"
+      ],
+      [
+        "false",
+        "true"
+      ],
+      [
+        "false",
+        "true"
+      ],
+      [
+        "false",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ],
+      [
+        "true",
+        "true"
+      ]
+    ],
+    "errors": {
+      "inactive": {
+        "clear": {
+          "interior": 3.754,
+          "rim": 4.768
+        },
+        "regular": {
+          "interior": 0.961,
+          "rim": 6.806
+        },
+        "frosted": {
+          "interior": 1.143,
+          "rim": 7.043
+        }
+      },
+      "active": {
+        "clear": {
+          "interior": 3.386,
+          "rim": 8.089
+        },
+        "regular": {
+          "interior": 1.251,
+          "rim": 6.286
+        },
+        "frosted": {
+          "interior": 1.185,
+          "rim": 5.603
+        }
+      },
+      "before": {
+        "clear": {
+          "interior": 3.386,
+          "rim": 15.984
+        },
+        "regular": {
+          "interior": 7.792,
+          "rim": 9.322
+        },
+        "frosted": {
+          "interior": 1.185,
+          "rim": 5.603
+        }
+      },
+      "continuous": {
+        "clear": {
+          "interior": 3.446,
+          "rim": 7.078
+        },
+        "regular": {
+          "interior": 1.254,
+          "rim": 5.523
+        },
+        "frosted": {
+          "interior": 1.18,
+          "rim": 5.131
+        }
+      },
+      "inactive_clear": {
+        "unbent": {
+          "interior": 4.925,
+          "rim": 13.629
+        },
+        "restored": {
+          "interior": 3.8,
+          "rim": 5.092
+        }
+      }
+    }
+  },
+  "dark/wayland-2/switch": {
+    "rgb": "52e71b846e82f7975ffda1220731ceda6314a69dbde6514f57e3fcd9cdf538f5",
+    "changes": [
+      "true"
+    ],
+    "states": [
+      {
+        "frame": "held",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "contrast",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "edited-high",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "edited",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "again",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "still",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "reverse",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "returned",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "resumed",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "edited-restored",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "restored",
+        "value": false,
+        "focused": false
+      },
+      {
+        "frame": "released",
+        "value": true,
+        "focused": false
+      }
+    ]
+  },
+  "dark/wayland-2/slider": {
+    "rgb": "e3078b653a1b63a7c1859834b8c85974d0f5765b601fd97e06c69a3287dccaad",
+    "changes": [
+      "75",
+      "30",
+      "75"
+    ],
+    "states": [
+      {
+        "frame": "held",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "contrast",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "edited-high",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "edited",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "again",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "still",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "reverse",
+        "value": 30.0,
+        "focused": true
+      },
+      {
+        "frame": "returned",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "resumed",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "edited-restored",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "restored",
+        "value": 75.0,
+        "focused": true
+      },
+      {
+        "frame": "released",
+        "value": 75.0,
+        "focused": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+native-draft:native:Mark Draft
+native-disabled:native:Archive Copy
+native-pin:native:Pin Note
+native-archive:native:Archive Copy
+native-sidebar:native:Toggle Sidebar
+native-show:native:Toggle Sidebar
+native-inspector:native:Toggle Inspector
+native-close:native:Toggle Inspector
+native-toolbar:native:Toggle Toolbar
+native-tools:native:Toggle Toolbar
+native-all:native:Select All
+native-cut:native:Cut
+native-undo:native:Undo
+native-redo:native:Redo
+native-paste:native:Paste

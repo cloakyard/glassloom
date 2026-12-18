@@ -1,0 +1,290 @@
+import {bindContact} from "./contact.mjs";
+import {shapeLayer} from "./surface.mjs";
+
+// Compare civil days as canonical ISO strings. All arithmetic uses UTC,
+// including formatting and years 1–99 (Date.UTC would treat them as 1901–99).
+const asDate = iso => new Date(iso + "T00:00:00Z");
+const dayOf = iso => Number(iso.slice(-2));
+const monthOf = iso => iso.slice(0, 7);
+const dayIn = (month, n) => month + "-" + String(n).padStart(2, "0");
+function validate(iso) {
+  if (typeof iso !== "string" || !/^\d{4}-\d\d-\d\d$/.test(iso) || iso.startsWith("0000") ||
+      !Number.isFinite(+asDate(iso)) || asDate(iso).toISOString().slice(0, 10) !== iso) {
+    throw new RangeError("Expected a Gregorian day in YYYY-MM-DD format");
+  }
+  return iso;
+}
+function civil(date) {
+  const year = date.getUTCFullYear();
+  return year > 0 && year <= 9999 ? date.toISOString().slice(0, 10) : null;
+}
+function shift(iso, days) {
+  const date = asDate(iso);
+  date.setUTCDate(date.getUTCDate() + days);
+  return civil(date);
+}
+function endOf(month) {
+  const date = asDate(dayIn(month, 1));
+  date.setUTCMonth(date.getUTCMonth() + 1, 0);
+  return civil(date);
+}
+
+function availability({min, max, excluded}) {
+  const within = iso => iso && iso >= min && iso <= max;
+  const allowed = iso => !!within(iso) && !excluded.has(iso);
+  function next(iso, step) {
+    while (within(iso) && excluded.has(iso)) iso = shift(iso, step);
+    return within(iso) ? iso : null;
+  }
+  function initial(iso) {
+    const start = iso < min ? min : iso > max ? max : iso;
+    return next(start, 1) ?? next(start, -1);
+  }
+  function edge(iso, last) {
+    const month = monthOf(iso);
+    const first = dayIn(month, 1), end = endOf(month);
+    const target = last ? next(end > max ? max : end, -1) : next(first < min ? min : first, 1);
+    return target && monthOf(target) === month ? target : null;
+  }
+  // Keep the preferred day across shorter months. Search within the target
+  // month first, then skip any completely unavailable months in travel order.
+  function page(iso, preferred, delta) {
+    const date = asDate(iso);
+    date.setUTCMonth(date.getUTCMonth() + delta, 1);
+    for (let first = civil(date); first; first = civil(date)) {
+      const month = monthOf(first), last = endOf(month);
+      if (first > max || last < min) break;
+      const start = first < min ? min : first, end = last > max ? max : last;
+      const day = Math.max(dayOf(start), Math.min(dayOf(end), preferred));
+      for (let n = day; n <= dayOf(end); n++) if (allowed(dayIn(month, n))) return dayIn(month, n);
+      for (let n = day - 1; n >= dayOf(start); n--) if (allowed(dayIn(month, n))) return dayIn(month, n);
+      date.setUTCMonth(date.getUTCMonth() + Math.sign(delta));
+    }
+    return null;
+  }
+  return {allowed, next, initial, edge, page};
+}
+
+function dateSet(values) {
+  if (!Array.isArray(values) && !(values instanceof Set)) throw new TypeError("Expected an array or Set of dates");
+  return new Set(Array.from(values, validate));
+}
+
+function formats(locale) {
+  const formatter = options => new Intl.DateTimeFormat(locale, {calendar: "gregory", timeZone: "UTC", ...options});
+  return {large: formatter({month: "long", year: "numeric"}), desktop: formatter({month: "short", year: "numeric"}),
+    label: formatter({month: "long", day: "numeric", year: "numeric"}), number: formatter({day: "numeric"}),
+    weekday: formatter({weekday: "short"})};
+}
+
+function mountCalendar(host, options, multiple) {
+  if (host.childElementCount) throw new TypeError("Expected an empty calendar host");
+  const doc = host.ownerDocument;
+  const make = (tag, name) => {
+    const node = doc.createElement(tag);
+    node.className = "gl-calendar-" + name;
+    if (tag === "button") node.type = "button";
+    return node;
+  };
+  const element = make("div", "picker"), header = make("div", "header"), heading = make("span", "heading");
+  const back = make("button", "back"), today = make("button", "today"), forward = make("button", "forward");
+  const weekdays = make("div", "weekdays"), grid = make("div", "days");
+  element.setAttribute("role", "group");
+  element.tabIndex = -1;
+  weekdays.setAttribute("aria-hidden", "true");
+  header.append(heading, back, today, forward);
+  element.append(header, weekdays, grid);
+  const events = new AbortController();
+  const {signal} = events;
+  let state = {min: "0001-01-01", max: "9999-12-31", firstWeekday: 0, size: "large",
+    locale: "en-US", dir: "ltr", excluded: new Set(), value: multiple ? new Set() : undefined};
+  let cursor, preferred, range, format, rendered;
+  const buttons = new Map();
+  const active = () => element.getRootNode().activeElement;
+  const selected = iso => multiple ? state.value.has(iso) : state.value === iso;
+  const value = () => multiple ? [...state.value].sort() : state.value;
+  const blocked = () => state.disabled || !range.allowed(cursor);
+  function paint(focus = false) {
+    const month = monthOf(cursor), first = dayIn(month, 1);
+    const desktop = state.size === "desktop", rtl = state.dir === "rtl";
+    const disabled = blocked();
+    const labels = state.labels ?? {};
+    grid.style.touchAction = state.swipe === false ? "" : "pan-y pinch-zoom";
+    element.dir = state.dir;
+    element.lang = state.locale;
+    element.dataset.size = state.size;
+    element.setAttribute("aria-label", state.label);
+    element.setAttribute("aria-disabled", String(disabled));
+    heading.textContent = format[state.size].format(asDate(first));
+    function navigation(button, label, text, target) {
+      button.setAttribute("aria-label", label);
+      button.textContent = text;
+      button.disabled = !target;
+      button.dataset.target = target ?? "";
+    }
+    navigation(back, labels.previous ?? "Previous month", rtl ? "›" : "‹", !disabled && range.page(cursor, preferred, -1));
+    navigation(forward, labels.next ?? "Next month", rtl ? "‹" : "›", !disabled && range.page(cursor, preferred, 1));
+    today.hidden = !desktop || !state.today;
+    navigation(today, labels.today ?? "Go to today", "•", !disabled && range.allowed(state.today) && state.today);
+
+    // Keep real day buttons stable while moving or toggling within a page.
+    const key = [month, state.size, state.locale, state.firstWeekday].join("/");
+    if (rendered !== key) {
+      rendered = key;
+      buttons.clear();
+      const week = Array.from({length: 7}, (_, i) => {
+        const node = make("span", "weekday");
+        const sunday = asDate("2024-01-07");
+        sunday.setUTCDate(7 + (state.firstWeekday + i) % 7);
+        const text = format.weekday.format(sunday);
+        node.textContent = format.weekday.resolvedOptions().locale.startsWith("en") ? text.slice(0, 2) : text;
+        return node;
+      });
+      weekdays.replaceChildren(...week);
+      const offset = (asDate(first).getUTCDay() + 7 - state.firstWeekday) % 7;
+      const cells = Array.from({length: 42}, (_, i) => {
+        const iso = shift(first, i - offset);
+        if (!iso || monthOf(iso) !== month) {
+          const spacer = make("span", "context");
+          spacer.setAttribute("aria-hidden", "true");
+          if (desktop && iso) spacer.textContent = format.number.format(asDate(iso));
+          return spacer;
+        }
+        const button = make("button", "day");
+        button.dataset.date = iso;
+        button.setAttribute("aria-label", format.label.format(asDate(iso)));
+        const marker = make("span", "marker");
+        marker.textContent = format.number.format(asDate(iso));
+        button.append(marker);
+        buttons.set(iso, button);
+        return button;
+      });
+      grid.replaceChildren(...cells);
+    }
+    for (const [iso, button] of buttons) {
+      button.disabled = disabled || !range.allowed(iso);
+      button.tabIndex = !button.disabled && iso === cursor ? 0 : -1;
+      const pressed = String(selected(iso));
+      if (button.getAttribute("aria-pressed") !== pressed) button.setAttribute("aria-pressed", pressed);
+      if (iso === state.today) button.setAttribute("aria-current", "date");
+      else button.removeAttribute("aria-current");
+    }
+    if (focus) (disabled ? element : buttons.get(cursor)).focus({preventScroll: true});
+  }
+
+  function update(patch, {resetPage = false} = {}) {
+    if (signal.aborted) return;
+    const next = {...state, ...patch};
+    if (!next.label || !["large", "desktop"].includes(next.size) || !["ltr", "rtl"].includes(next.dir) ||
+        !Number.isInteger(next.firstWeekday) || next.firstWeekday < 0 || next.firstWeekday > 6) {
+      throw new RangeError("Expected a calendar label, valid size, direction and first weekday");
+    }
+    validate(next.min);
+    validate(next.max);
+    if (next.today != null) validate(next.today);
+    if ("excluded" in patch) next.excluded = dateSet(next.excluded);
+    if (multiple && "value" in patch) next.value = dateSet(next.value);
+    const seed = validate(multiple ? next.anchor : next.value);
+    const reanchor = resetPage || seed !== (multiple ? state.anchor : state.value);
+    const nextFormat = format && next.locale === state.locale ? format : formats(next.locale);
+    const nextRange = availability(next);
+    const wanted = reanchor ? seed : cursor;
+    const date = nextRange.initial(wanted) ?? wanted;
+    cancelSwipe();
+    const focused = element.contains(active());
+    if (reanchor || cursor !== date) preferred = dayOf(date);
+    cursor = date;
+    state = next;
+    range = nextRange;
+    format = nextFormat;
+    paint(focused);
+  }
+  function navigate(iso, paging = false) {
+    if (signal.aborted || blocked() || !range.allowed(iso)) return false;
+    if (!paging) preferred = dayOf(iso);
+    cursor = iso;
+    paint(true);
+    return true;
+  }
+  function choose(iso) {
+    if (blocked() || !range.allowed(iso)) return;
+    const changed = multiple || state.value !== iso;
+    if (multiple) {
+      if (!state.value.delete(iso)) state.value.add(iso);
+    } else state.value = iso;
+    navigate(iso);
+    if (changed) state.onChange?.(value());
+  }
+  header.addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (button?.dataset.target) navigate(button.dataset.target, button !== today);
+  }, {signal});
+  element.addEventListener("pointerdown", event => {
+    if (event.target.closest("button:disabled")) event.preventDefault();
+  }, {signal});
+  grid.addEventListener("click", event => {
+    const iso = event.target.closest("button")?.dataset.date;
+    if (iso) choose(iso);
+  }, {signal});
+  grid.addEventListener("keydown", event => {
+    const {key, shiftKey} = event;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing || blocked()) return;
+    const paging = key === "PageDown" || key === "PageUp";
+    if (shiftKey && !paging) return;
+    const right = state.dir === "rtl" ? -1 : 1;
+    const steps = {ArrowLeft: -right, ArrowRight: right, ArrowUp: -7, ArrowDown: 7};
+    let target;
+    if (Object.hasOwn(steps, key)) {
+      const by = steps[key];
+      target = range.next(shift(cursor, by), by);
+    } else if (key === "Home" || key === "End") target = range.edge(cursor, key === "End");
+    else if (paging) target = range.page(cursor, preferred, (shiftKey ? 12 : 1) * (key === "PageDown" ? 1 : -1));
+    else if (key === "Enter" || key === " ") {
+      if (event.repeat) event.preventDefault();
+      return; // Let the native button dispatch one click.
+    } else return;
+    event.preventDefault();
+    if (target) navigate(target, paging);
+  }, {signal});
+  // Paging never commits a day. Share the keyboard paging path, including
+  // preferred dates, skipped months, limits and mirrored navigation.
+  let pressedDay;
+  const cancelSwipe = bindContact(grid, {
+    signal, capture:false,
+    begin(event) {
+      if (event.pointerType !== "touch" || blocked()) return false;
+      pressedDay = event.target.closest("button:enabled");
+    },
+    move() {},
+    end({axis,dx,dy},event) {
+      // A browser can omit the compatibility click on the first tap after
+      // a swipe. Accept release in the original cell and consume that click.
+      if (!axis) {
+        const day = pressedDay;
+        pressedDay = null;
+        if (day && day.getRootNode().elementFromPoint(event.clientX,event.clientY)?.closest("button") === day) {
+          choose(day.dataset.date);
+        }
+        return false;
+      }
+      pressedDay = null;
+      if (state.swipe === false || axis !== "x" || Math.abs(dx) < Math.max(32, grid.clientWidth*.18) ||
+          Math.abs(dx) <= Math.abs(dy)) return;
+      const direction = (dx < 0) !== (state.dir === "rtl") ? 1 : -1;
+      const target = range.page(cursor, preferred, direction);
+      if (target) navigate(target,true);
+    },
+    cancel() { pressedDay = null; },
+  });
+  update(options);
+  host.append(element);
+  return {element, update, get value() { return value(); }, get cursor() { return cursor; },
+    reveal: iso => navigate(validate(iso)),
+    layer(profile) {
+      return {...shapeLayer(element, profile), present({live}) { element.toggleAttribute("data-live", live); }};
+    },
+    destroy() { events.abort(); element.remove(); }};
+}
+
+export function mountDatePicker(host, options) { return mountCalendar(host, options, false); }
+export function mountMultiDatePicker(host, options) { return mountCalendar(host, options, true); }

@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { chromium, firefox, webkit } from "playwright";
 
 const origin = process.env.SITE_URL || "http://127.0.0.1:4321";
-const pages = ["/", "/showcase/", "/showcase/preview/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
+const pages = ["/", "/showcase/", "/showcase/preview/", "/showcase/calibration/", "/showcase/web/", "/showcase/library/", "/showcase/navigation/", "/showcase/layout/", "/showcase/folders/", "/showcase/drawing/", "/showcase/materials/", "/showcase/palette/", "/showcase/search/", "/showcase/splits/", "/showcase/waypoints/", "/showcase/atlas/", "/showcase/table/", "/showcase/almanac/", "/showcase/studio/", "/showcase/shapes/", "/showcase/notebook/", "/showcase/dispatch/", "/showcase/lightbox/", "/showcase/postcard/", "/showcase/folio/", "/showcase/quill/", "/showcase/daybreak/", "/showcase/paths/", "/showcase/collections/", "/showcase/scroll-bars/", "/showcase/adaptive/", "/showcase/toolbar/", "/showcase/layers/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
 
 async function checkPreviewFilm(page) {
   await page.goto(new URL("/showcase/preview/", origin).href);
@@ -15,13 +16,60 @@ async function checkPreviewFilm(page) {
     return v.play();
   });
   await page.waitForFunction(() => document.querySelector("video").currentTime > 0.2);
-  assert.equal(await film.evaluate(v => Math.round(v.duration * 10)), 240);
-  await film.evaluate(v => { v.pause(); v.currentTime = 8.5; });
-  await page.waitForFunction(() => document.querySelector("video").textTracks[0].activeCues?.[0]?.text.includes("180%"));
-  await film.evaluate(v => { v.currentTime = 11.5; });
-  await page.waitForFunction(() => document.querySelector("video").textTracks[0].activeCues?.[0]?.text.includes("One pick"));
+  assert.equal(await film.evaluate(v => Math.round(v.duration * 10)), 440);
+  // A new cue can be active before the decoder has finished the seek.
+  // Wait for both before sending the next command, especially on WebKit.
+  const checkFrame = (time, text) => page.waitForFunction(({time, text}) => {
+    const video = document.querySelector("video");
+    return !video.seeking && video.paused && Math.abs(video.currentTime - time) < 0.05
+      && video.textTracks[0].activeCues?.[0]?.text.includes(text);
+  }, {time, text}, {timeout: 30000});
+  for (const [time, text] of [[1, "sunset"], [8.5, "heart"], [17, "Blue Hour"], [38, "WebGPU"], [42, "Final chord"]]) {
+    await film.evaluate((v, time) => { v.pause(); v.currentTime = time; }, time);
+    await checkFrame(time, text);
+  }
+  const targets = [
+    ["Now Playing", "Afterglow"], ["Seek", "waveform"], ["Up Next", "sunset"],
+    ["Blue Hour", "eclipse"], ["Equalizer", "sliders"], ["Mini player", "mini player"],
+    ["Clear", "5.00"], ["Regular", "6.37"], ["Platforms", "D3D11"],
+  ];
+  assert.equal(await page.locator("#chapters button").count(), targets.length);
+  for (const [chapter, cue] of targets) {
+    const button = page.getByRole("button", { name: chapter });
+    await button.click();
+    await checkFrame(Number(await button.getAttribute("data-time")), cue);
+  }
   const href = await page.getByRole("link", { name: "Download the film" }).getAttribute("href");
   assert.equal(href, await film.locator("source").getAttribute("src"));
+
+  await checkTimings(page);
+}
+
+async function checkTimings(page) {
+  const timings = page.locator("#performance");
+  const panel = timings.locator("[data-run]:visible");
+  const { runs } = JSON.parse(await readFile(new URL("../../evidence/performance/metal/results.json", import.meta.url)));
+  assert.equal(await panel.getAttribute("data-run"), "24-3840-120");
+  for (const run of runs.filter(r => r.mode === "shared")) {
+    for (const name of ["controls", "width", "target_hz"]) {
+      const input = timings.locator(`input[name="${name}"][value="${run[name]}"]`);
+      await input.locator("..").click();
+      assert(await input.isChecked());
+    }
+    const independent = runs.find(r => r.mode === "independent" && r.width === run.width
+      && r.target_hz === run.target_hz && r.controls === run.controls);
+    const savings = Math.round(100 * (1 - run.gpu_p95_ms / independent.gpu_p95_ms));
+    assert.equal(await panel.locator("strong").innerText(), savings + "% less GPU time at p95");
+    const results = await panel.locator(".result").allTextContents();
+    assert.equal(results.length, 2);
+    const lengths = await panel.locator("polyline").evaluateAll(lines => lines.map(line => line.points.length));
+    assert.deepEqual(lengths, [independent.submissions, run.submissions]);
+    for (const [index, r] of [independent, run].entries()) {
+      assert(results[index].includes(r.gpu_p95_ms.toFixed(2) + " ms"));
+      assert(results[index].includes(r.latency_p95_ms.toFixed(2) + " ms to screen"));
+      assert(results[index].includes(r.delivered_hz.toFixed(1) + " updates/s"));
+    }
+  }
 }
 
 async function checkShell(page, route, width, textSize) {
@@ -66,8 +114,10 @@ async function checkShell(page, route, width, textSize) {
     assert.doesNotMatch(await page.locator("main").innerText(),
       /cargo add --path|scripts\/(install|prepare)|vendor\/glassloom|glassloom\s*=\s*\{[^}]*path\s*=|git clone/);
     assert.equal(await page.locator('a[href="/source/api-0.1.rs.txt"]').count(), 1);
-    assert.equal(await page.locator('section[aria-labelledby="platform-support"] tbody tr').count(), 3);
+    assert.equal(await page.locator('section[aria-labelledby="platform-support"] tbody tr').count(), 4);
     assert.equal(await page.locator("#measure-frame-times").count(), 1);
+    assert.equal(await page.getByRole("link", { name: "Listen to the comparisons" }).getAttribute("href"),
+      "/showcase/studies/#library-speech");
   }
   if (route === "/roadmap/") {
     assert.equal(await page.locator("#cratesio-release").count(), 1);
@@ -75,6 +125,36 @@ async function checkShell(page, route, width, textSize) {
     assert.equal(await page.locator('a[href="/guide/#api-compatibility"]').count(), 1);
     assert(await page.locator('a[href="/guide/#platform-support"]').count() > 0);
     assert(await page.locator('a[href="/showcase/studies/#frame-times"]').count() > 0);
+    const web = page.locator('section[aria-labelledby="web"]');
+    assert.equal(await web.locator('a[href="/showcase/web/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/library/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/navigation/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/layout/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/folders/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/drawing/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/materials/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/palette/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/search/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/splits/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/atlas/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/table/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/almanac/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/daybreak/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/folio/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/quill/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/studio/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/shapes/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/notebook/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/dispatch/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/lightbox/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/postcard/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/paths/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/collections/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/scroll-bars/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/adaptive/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/toolbar/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/layers/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/source/web-guide.txt"]').count(), 1);
     const milestones = page.locator('section[aria-labelledby="release-milestones"] li strong');
     const labels = await milestones.allTextContents();
     assert(labels.length > 0 && labels.every(label => ["Done", "Pending"].includes(label)));
@@ -102,6 +182,13 @@ async function checkShell(page, route, width, textSize) {
     assert.equal(await latency.locator("strong").innerText(), "Pending");
   }
   if (route === "/") {
+    const hero = page.locator(".hero-art img");
+    await hero.evaluate(img => img.decode());
+    assert.deepEqual(await hero.evaluate(img => [img.naturalWidth, img.naturalHeight]), [1200, 800]);
+    const poster = page.locator('.player-film a[href="/showcase/preview/"] img');
+    await poster.evaluate(img => { img.loading = "eager"; return img.decode(); });
+    assert.deepEqual(await poster.evaluate(img => [img.naturalWidth, img.naturalHeight]), [1920, 1080]);
+    assert((await poster.boundingBox()).y >= (await hero.boundingBox()).y + (await hero.boundingBox()).height);
     const type = await page.locator("h1").evaluate(el => {
       const style = getComputedStyle(el);
       return { size: parseFloat(style.fontSize), weight: style.fontWeight };
@@ -116,16 +203,335 @@ async function checkShell(page, route, width, textSize) {
     assert.equal(await page.locator('main a[href="/showcase/"]').count(), 1);
   } else if (route.startsWith("/showcase/")) {
     assert.equal(await page.locator('.desktop-nav a[href="/showcase/"][aria-current]').count(), 1);
+    if (route === "/showcase/layers/") {
+      const scene = page.getByRole("region", {name: "Glass layers"});
+      await scene.waitFor();
+      assert(await scene.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      assert(await scene.locator(".lens-pair").evaluateAll(pairs =>
+        pairs.length === 2 && pairs.every(p => p.clientWidth >= 2 * p.clientHeight && p.clientHeight > 0)));
+      assert.equal(await page.getByRole("img", {name: /toolbar over a page of text/}).count(), 2);
+      return;
+    }
+    if (route === "/showcase/folders/") {
+      const folders = page.getByRole("tree", {name: "Folders"});
+      await folders.waitFor();
+      await folders.press("End");
+      await folders.press("ArrowRight");
+      assert(await folders.getByRole("treeitem", {name: "Notes"}).isVisible());
+      assert(await folders.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      return;
+    }
+    if (route === "/showcase/materials/") {
+      await page.getByRole("checkbox", {name: "Swap backdrop colors"}).check();
+      await page.getByRole("img", {name: /swapped color bands/}).waitFor();
+      assert.equal(await page.locator(".gl-material:visible").count(), 5);
+      assert(await page.locator(".studio").evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      return;
+    }
+    if (route === "/showcase/waypoints/") {
+      const fields = page.locator(".gl-pane-size input");
+      await page.locator("#waypoints").waitFor();
+      if (width >= 1000) {
+        assert.equal(await fields.count(), 2);
+        await page.getByRole("separator", {name:"Resize pages"}).press("Enter");
+        assert(await page.locator("#pages-width").evaluate(el => el === document.activeElement));
+        await page.keyboard.press("Escape");
+        await page.locator("#narrow").check();
+      }
+      await page.locator('#mode').filter({hasText:"1 column"}).waitFor();
+      assert.equal(await page.locator(".gl-pane-size input:disabled").count(),2);
+      await page.locator('[data-book="1"]').click();
+      await page.locator('[data-index="1"] [data-page="1"]').click();
+      assert.equal(await page.locator("#title").innerText(),"Juniper pass");
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      return;
+    }
+    if (route === "/showcase/splits/") {
+      const note = page.locator("#note");
+      await note.fill("Sunrise at the lake");
+      const height = page.getByRole("separator", {name: "Preview height"});
+      // The preceding viewport saved the minimum. Force a real edit,
+      // since pressing Home at the minimum must not announce a change.
+      await height.press("End");
+      await height.press("Home");
+      assert.equal(await page.locator("#status").textContent(), "Preview height 142 pixels.");
+      await page.locator("#save").click();
+      await page.locator("#reset").click();
+      await page.locator("#restore").click();
+      assert.equal(await page.locator("#preview").evaluate(el => el.offsetHeight), 142);
+      assert.equal(await note.inputValue(), "Sunrise at the lake");
+      for (const selector of ["#workspace", "#library", "#editor"]) {
+        assert(await page.locator(selector).evaluate(el => el.scrollWidth <= el.clientWidth + 1), selector);
+      }
+      return;
+    }
+    if (["/showcase/studio/","/showcase/shapes/","/showcase/notebook/","/showcase/lightbox/","/showcase/postcard/","/showcase/dispatch/"].includes(route)) {
+      const first = page.locator(".gl-doc-board").first();
+      await first.waitFor();
+      assert(await first.evaluate(el => el.scrollWidth <= el.clientWidth + 1), route);
+      if (route === "/showcase/studio/") {
+        await page.locator("#detached").uncheck();
+        await page.locator("#new").press("Enter");
+        assert.equal(await page.getByRole("textbox",{name:"Title"}).inputValue(),"North");
+        assert(await page.locator(".gl-window").evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+        await page.getByRole("button",{name:"Close",exact:true}).press("Enter");
+      } else if (route === "/showcase/shapes/") {
+        await page.getByRole("button",{name:"Tall"}).press("Enter");
+        await page.waitForFunction(() => document.querySelector("#size").innerText.includes("64 × 88"));
+      } else if (route === "/showcase/dispatch/") {
+        await page.locator(".message").first().press("Enter");
+        await page.locator("#grip").press("ArrowUp");
+        assert.equal(await page.locator("#grip").getAttribute("aria-valuenow"), "350");
+        await page.keyboard.press("Escape");
+      } else if (route === "/showcase/postcard/") {
+        await page.locator("#share").press("Enter");
+        await page.getByRole("button",{name:"Cancel"}).press("Enter");
+        assert.equal(await page.locator("#outcome").innerText(),"Cancelled");
+      } else {
+        await page.locator("#commands button, #extra button").first().press("Enter");
+        const menu = page.getByRole("menu");
+        await menu.waitFor();
+        assert(await menu.evaluate(el => el.getBoundingClientRect().right <= innerWidth));
+        await page.keyboard.press("Escape");
+      }
+      return;
+    }
+    if (route === "/showcase/folio/") {
+      await page.getByRole("button", {name: "Plan", exact: true}).press("Enter");
+      await page.getByRole("button", {name: "Export", exact: true}).press("Enter");
+      assert.equal(await page.locator("dialog input").inputValue(), "Plan.txt");
+      await page.keyboard.press("Escape");
+      assert.equal(await page.locator(".gl-paper strong").innerText(), "Plan.txt");
+      assert(await page.locator(".gl-doc-board").evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      return;
+    }
+    if (route === "/showcase/quill/") {
+      await page.locator("#next").press("Enter");
+      assert.deepEqual(await page.locator("#editor").evaluate(e => [e.selectionStart,e.selectionEnd]), [11,15]);
+      assert(await page.locator(".gl-doc-board").evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      return;
+    }
+    if (route === "/showcase/daybreak/") {
+      await page.getByRole("button", {name: "Noon", exact: true}).press("Enter");
+      assert.equal(await page.locator("#phase").innerText(), "High noon");
+      await page.getByRole("button", {name: "Coast", exact: true}).press("Enter");
+      await page.locator('#daybreak[data-state="ready"]').waitFor();
+      assert(await page.locator("#deck").evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      return;
+    }
+    if (route === "/showcase/paths/") {
+      await page.locator("#winding").press("Enter");
+      assert.equal(await page.locator("#hit").innerText(), "Inside blue");
+      await page.locator("#even").press("Enter");
+      assert.equal(await page.locator("#hit").innerText(), "Outside the filled paths");
+      return;
+    }
+    if (route === "/showcase/almanac/") {
+      const title = page.locator("#term");
+      await title.click();
+      await page.keyboard.press("s");
+      await page.keyboard.press("Enter");
+      assert.equal(await title.innerText(), "Spring studio");
+      const help = page.getByRole("button", {name: "Calendar help"});
+      await help.click();
+      await page.locator("#done").click();
+      assert(await help.evaluate(el => el === document.activeElement));
+      await page.locator("#reset").click();
+      const arrival = page.locator("#arrival");
+      await arrival.getByRole("button", {name: "Next month"}).click();
+      assert.equal(await arrival.locator(":focus").getAttribute("data-date"), "2024-02-29");
+      await page.locator("#reset").click();
+      assert.equal(await arrival.locator(".gl-calendar-day[tabindex='0']").getAttribute("data-date"), "2024-01-31");
+      await page.locator("#density").click();
+      await page.locator("#sessions").getByRole("button", {name: "Go to today"}).click();
+      await page.keyboard.press("Space");
+      assert.equal(await page.locator("#count").innerText(), "3 selected");
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      return;
+    }
+    if (route === "/showcase/table/") {
+      const grid = page.getByRole("treegrid", {name: "Releases"});
+      await grid.press("Home");
+      await grid.press("ArrowRight");
+      await grid.press("ArrowDown");
+      assert.equal(await grid.locator('[aria-selected="true"]').getAttribute("aria-label"), "Blue Hour");
+      await page.locator("#genre").click();
+      assert.equal(await grid.getByRole("columnheader").count(), 2);
+      await page.locator("#manual").click();
+      await grid.press("Alt+ArrowDown");
+      assert.equal(await grid.locator('[aria-selected="true"]').getAttribute("aria-rowindex"), "4");
+      await page.locator("#reset").click();
+      assert.equal(await grid.getByRole("columnheader").count(), 3);
+      assert.equal(await grid.getAttribute("aria-rowcount"), "14");
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      return;
+    }
+    if (route === "/showcase/atlas/") {
+      await page.locator("#route").press("ArrowRight");
+      await page.locator("#hide").click();
+      assert(await page.locator("#journal").isVisible());
+      await page.locator("#hide").click();
+      assert(await page.locator("#weather-page").isVisible());
+      await page.locator("#mini").click();
+      await page.locator("#flip").click();
+      await page.locator("#next").click();
+      assert.equal(await page.locator("#weather-page .coast strong").textContent(), "Blue cove");
+      const temperature = page.locator("#weather-page .info strong");
+      assert.equal(await temperature.textContent(), "21 °C");
+      assert.equal(await temperature.evaluate(el => getComputedStyle(el).direction), "ltr");
+      for (const selector of ["#atlas", "#dock", "#next"]) {
+        assert(await page.locator(selector).evaluate(el => el.scrollWidth <= el.clientWidth + 1), selector);
+      }
+      return;
+    }
+    if (route === "/showcase/collections/") {
+      await page.locator("#jump").fill("1250");
+      await page.locator("#jump").press("Enter");
+      assert.equal(await page.locator("#number").textContent(), "Color 1250");
+      assert.equal(await page.locator('#colors [aria-selected="true"]').count(), 1);
+      await page.locator("#next").click();
+      assert.equal(await page.locator("#number").textContent(), "Color 1");
+      for (const selector of [".browser", "#bar"]) {
+        assert(await page.locator(selector).evaluate(el => el.scrollWidth <= el.clientWidth + 1), selector);
+      }
+      return;
+    }
+    if (route === "/showcase/scroll-bars/") {
+      await page.locator("#details").click();
+      assert(await page.locator("#panel").isVisible());
+      assert(await page.locator("#done").evaluate(el => el === document.activeElement));
+      if (width <= 320) {
+        await page.locator("#layout[data-gl-inspector-only]").waitFor();
+        assert(await page.locator("#frame").isHidden());
+        assert.equal(await page.getByRole("separator", {name:"Resize inspector"}).count(), 0);
+      }
+      for (const selector of ["#layout", "#panel .content"]) {
+        assert(await page.locator(selector).evaluate(el => el.scrollWidth <= el.clientWidth + 1), selector);
+      }
+      await page.locator("#strength").press("End");
+      assert.equal(await page.locator("#percent").textContent(), "100%");
+      await page.keyboard.press("Escape");
+      assert(await page.locator("#details").evaluate(el => el === document.activeElement));
+      await page.locator("#horizontal").check();
+      await page.locator("#last").click();
+      await page.waitForFunction(() => document.querySelector("#samples").scrollLeft > 0);
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), route);
+      return;
+    }
+    if (route === "/showcase/adaptive/") {
+      await page.getByRole("slider", {name: "Available width"}).press("Home");
+      await page.locator('[data-view="Icons"]').waitFor();
+      await page.getByRole("button", {name: "Next photo"}).click();
+      assert.equal(await page.locator("#selected").textContent(), "Lagoon · 2 of 4");
+      await page.locator("#step").selectOption("fallback");
+      assert.equal(await page.locator("#board").getByRole("button", {name: /small/}).count(), 3);
+      assert(await page.locator(".viewer").evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      return;
+    }
+    if (route === "/showcase/toolbar/") {
+      await page.getByRole("slider", {name: "Toolbar width"}).press("Home");
+      await page.getByRole("checkbox", {name: "Right to left"}).check();
+      await page.getByRole("button", {name: "More"}).click();
+      const dialog = page.getByRole("dialog");
+      await dialog.getByRole("menuitem", {name: "Navigation"}).click();
+      assert(await dialog.evaluate(el => {
+        const box = el.getBoundingClientRect();
+        return box.left >= 0 && box.right <= innerWidth + 1 && el.scrollWidth <= el.clientWidth + 1;
+      }), "The submenu must fit at the current font size");
+      await dialog.getByRole("menuitem", {name: "Next"}).click();
+      assert.equal(await page.locator("#last").textContent(), "Next · Lagoon");
+      return;
+    }
+    if (route === "/showcase/search/") {
+      const query = page.getByRole("combobox", {name: "Find places"});
+      await query.fill("la");
+      await query.press("ArrowUp");
+      const list = page.getByRole("listbox");
+      assert(await list.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      assert.equal(await list.getByRole("option", {selected: true}).textContent(), "Larch");
+      await query.fill("laz");
+      await page.getByRole("button", {name: "Show places"}).click();
+      assert.equal(await query.inputValue(), "");
+      return;
+    }
+    if (route === "/showcase/palette/") {
+      await page.getByRole("button", {name: "Tint"}).click();
+      const panel = page.getByRole("dialog", {name: "Tint"});
+      await panel.waitFor();
+      assert(await panel.evaluate(el => {
+        const box = el.getBoundingClientRect();
+        return box.left >= 0 && box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight &&
+          el.scrollWidth <= el.clientWidth + 1;
+      }), "Tint panel must fit the viewport");
+      await panel.getByRole("slider", {name: "Opacity"}).press("Home");
+      await panel.getByRole("button", {name: "Done"}).click();
+      assert.equal(await page.locator("#color").textContent(), "#227e9200");
+      return;
+    }
+    if (route === "/showcase/drawing/") {
+      await page.getByRole("radio", {name: "Image"}).check();
+      await page.getByRole("img", {name: /Coastal image/}).waitFor();
+      assert(await page.locator(".studio").evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      return;
+    }
+    if (route === "/showcase/layout/") {
+      const guide = page.getByRole("region", {name: "Field guide"});
+      await guide.waitFor();
+      assert(await guide.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      const circle = page.getByRole("button", {name: "Circle"});
+      await circle.press("Enter");
+      assert.equal(await page.locator("#shape-hit").innerText(), "Circle pressed");
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      return;
+    }
+    if (route === "/showcase/navigation/") {
+      const browser = page.getByRole("region", {name: "Photo browser"});
+      await browser.waitFor();
+      assert(await browser.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      assert.equal(await browser.getByRole("tab", {selected: true}).count(), 1);
+      const tabs = await browser.getByRole("tab").evaluateAll(nodes => nodes.map(el => el.offsetTop));
+      if (textSize === 16) assert.equal(tabs[0], tabs[1], "Default tabs must share a row");
+      return;
+    }
+    if (route === "/showcase/library/") {
+      const library = page.getByRole("region", {name: "Place Library"});
+      await library.waitFor();
+      assert(await library.locator(".split").evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      assert.equal(await library.getByRole("option").count(), 4);
+      assert.equal(await library.getByRole("option", {selected: true, name: "Lake"}).count(), 1);
+      return;
+    }
+    if (route === "/showcase/web/") {
+      const form = page.getByRole("form", {name: "Preferences"});
+      await form.waitFor();
+      assert(await form.evaluate(el => el.scrollWidth <= el.clientWidth + 1), "Settings must reflow");
+      assert.equal(await form.getByRole("radio").count(), 3);
+      return;
+    }
     if (route === "/showcase/preview/") {
       assert.equal(await page.locator("main video[controls]").count(), 1);
       assert.equal(await page.locator("main summary").innerText(), "Film transcript");
+      assert(await page.locator("#performance .air-segment").evaluateAll(labels =>
+        labels.length === 6 && labels.every(label => {
+          const span = label.querySelector("span");
+          return label.offsetHeight >= 44 && label.offsetWidth >= 44 &&
+            span.offsetHeight < parseFloat(getComputedStyle(span).lineHeight) * 1.5;
+        })), "Metal selectors must remain readable touch targets");
       return;
     }
-    assert.equal(await page.locator("main details, main summary").count(), 0);
     if (route === "/showcase/") {
+      assert.equal(await page.locator("main details, main summary").count(), 0);
       assert.equal(await page.locator(".highlight video:visible").count(), 4);
     } else {
+      // Each outline disclosure needs both the AppKit state and its accessible row table.
+      assert(await page.locator("main details[data-outline]").evaluateAll(sections =>
+        sections.length > 0 && sections.every(section =>
+          section.querySelector(":scope > summary")?.textContent.startsWith("AppKit focus") &&
+          section.querySelector('[role="region"][aria-label="Accessible rows"] table tbody tr'))));
       assert(await page.locator(".measurement-study").count() >= 38);
+      const stepped = page.locator("#stepped-slider");
+      assert(await stepped.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      assert.equal(await stepped.locator('a[href="/source/slider-presentation.txt"]').count(), 1);
       assert(await page.locator(".study-index a").evaluateAll(items =>
         items.every(a => document.getElementById(a.hash.slice(1))?.getAttribute("tabindex") === "-1")));
     }
@@ -134,6 +540,55 @@ async function checkShell(page, route, width, textSize) {
       document.getElementById(a.hash.slice(1))?.getAttribute("tabindex")));
     assert(targets.length && targets.every(value => value === "-1"), route);
   }
+}
+
+async function checkLibrarySpeech(page) {
+  await page.goto(new URL("/showcase/studies/#library-speech", origin).href);
+  const study = page.locator("#library-speech");
+  const reports = async file => {
+    const link = study.locator(`a[href="/source/library-${file}.txt"]`);
+    return (await (await page.request.get(await link.evaluate(a => a.href))).json()).runs;
+  };
+  const keymap = await reports("keymap");
+  const delivery = await reports("delivery");
+  const cache = await reports("cache");
+  assert.equal(cache["before-both-x11-2"].listener_warnings, 72);
+  for (const route of ["native", "x11", "both-x11"]) {
+    for (const scale of [1, 2]) {
+      const run = cache[`after-${route}-${scale}`];
+      assert.equal(run.listener_warnings, 0);
+      assert.deepEqual(Object.keys(run.failures), route === "native" ? ["filter"] : []);
+    }
+  }
+  const native = delivery["native/wayland-1"];
+  for (const [step, expected] of [
+    ["shortcut", [keymap["wtype-shortcut/wayland-1"].settings, keymap["fixed-shortcut/wayland-1"].settings]],
+    ["button", [keymap["wtype-button/wayland-1"].settings, keymap["fixed-button/wayland-1"].settings]],
+    ["filter", [native.filter, delivery["gtk/wayland-1"].filter, delivery["both-x11/wayland-1"].filter]],
+    ["return", [native.closed, native.refind]],
+  ]) {
+    await study.locator('input[value="' + step + '"]').check();
+    assert(await study.locator("audio").evaluateAll(items => items.every(a => a.paused)));
+    const figure = study.locator("figure:visible");
+    assert.equal(await figure.getAttribute("data-speech"), step);
+    const clips = await figure.locator(".recording").all();
+    assert.equal(clips.length, expected.length);
+    for (const [i, clip] of clips.entries()) {
+      const report = expected[i];
+      assert.equal(await clip.locator("span").innerText(), "Focus on " + report.focus.name);
+      assert.equal(await clip.locator("p").innerText(), report.phrases.length
+        ? "“" + report.phrases.join(" ") + "”" : "No speech requested.");
+      const audio = clip.locator("audio");
+      const src = await audio.evaluate(a => a.src);
+      assert((await page.request.head(src)).ok(), src);
+      assert(await audio.evaluate(a => a.paused && a.controls && !a.autoplay && a.preload === "none"));
+      await audio.evaluate(a => { a.muted = true; return a.play(); });
+      assert.equal(await study.locator("audio").evaluateAll(items => items.filter(a => !a.paused).length), 1);
+    }
+    assert(await study.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+  }
+  await study.locator('input[value="shortcut"]').check();
+  assert(await study.locator("audio").evaluateAll(items => items.every(a => a.paused)));
 }
 
 async function checkComponents(page) {
@@ -146,24 +601,56 @@ async function checkComponents(page) {
   const status = page.locator("#component-status");
   await query.waitFor();
   const total = await rows.count();
-  assert(total > 130);
+  const catalog = JSON.parse(await readFile(new URL("../../docs/swiftui-components.json", import.meta.url)));
+  const items = catalog.flatMap(group => group.items);
+  const rendered = await rows.evaluateAll(nodes => nodes.map(row => ({
+    name: row.querySelector("dt a").textContent,
+    links: [...row.querySelectorAll(".component-evidence a")].map(a => [a.textContent.trim(), a.href]),
+  })));
+  assert.deepEqual(rendered.map(row => row.name), items.map(item => item.name));
+  // A working link can still serve a report for the wrong platform.
+  const reports = new Map();
+  for (const [index, item] of items.entries()) {
+    const platforms = ["macOS", "Linux", "Windows", "Web"].filter(name => item[name]);
+    const { links } = rendered[index];
+    assert.deepEqual(links.map(([label]) => label), platforms.map(p => p + " · " + item[p].status), item.name);
+    for (const [i, [label, url]] of links.entries()) {
+      const path = item[platforms[i]].evidence;
+      if (reports.has(url)) {
+        assert.equal(reports.get(url), path, item.name + " " + label);
+        continue;
+      }
+      const response = await page.request.get(url);
+      assert(response.ok(), url);
+      const expected = await readFile(new URL("../../" + path, import.meta.url));
+      assert((await response.body()).equals(expected), item.name + " " + label + " " + path);
+      reports.set(url, path);
+    }
+  }
   assert.equal(await count.innerText(), `${total} entries`);
   assert.equal(await page.locator("#component-clear").isVisible(), false);
-  for (const name of ["Gauge", "ProgressView", "ViewThatFits", "GeometryReader", "Color", "Canvas", "Path"]) {
+  for (const name of ["Gauge", "ProgressView", "ViewThatFits", "GeometryReader", "Canvas", "Path",
+    "MenuBarExtra", "DefaultToolbarItem"]) {
     await query.fill("Glass" + name);
     assert.equal(await rows.locator("dt a").innerText(), name);
-    assert.equal(await rows.locator(".component-evidence a").count(), ["Color", "Gauge", "ProgressView"].includes(name) ? 3 : 2);
   }
+  await query.fill("GlassCommandGroup::import_from_devices");
+  assert.equal(await rows.locator("dt a").innerText(), "ImportFromDevicesCommands");
+  // Searching by prefix should keep both the picker and the drawing primitive.
+  await query.fill("GlassColor");
+  assert.deepEqual(await rows.locator("dt a").allTextContents(), ["ColorPicker", "Color"]);
   for (const style of ["GlassCheckbox", "GlassSwitch", "GlassButton::toggle"]) {
     await query.fill(style);
     assert.equal(await rows.locator("dt a").innerText(), "Toggle");
   }
   await query.fill("glassstepper");
   assert.equal(await rows.locator("dt a").innerText(), "Stepper");
-  assert.equal(await rows.locator(".component-evidence a").count(), 2);
   await query.fill("glassslider");
-  assert.equal(await rows.locator(".component-evidence a").count(), 3);
-  assert.equal(await rows.locator(".component-evidence a").last().getAttribute("href"), "/source/settings-access.txt");
+  const trace = await rows.locator(".component-evidence a").nth(1).getAttribute("href");
+  assert.equal(trace, "/source/slider-presentation.txt");
+  const { totals } = await (await page.request.get(new URL(trace, origin).href)).json();
+  assert.equal(totals.painted.first_capture.after.miss, 1);
+  assert.equal(totals.presented.first_capture.before.hit, totals.presented.drags);
   assert.equal(await count.innerText(), "1 entry");
   assert.equal(await rows.locator("dt a").innerText(), "Slider");
   await page.locator("#component-clear").click();
@@ -172,8 +659,6 @@ async function checkComponents(page) {
   await status.selectOption("Partial");
   const partial = await rows.count();
   assert(partial > 0 && (await page.locator("#coverage + p").innerText()).includes(`${partial} partial`));
-  const evidence = await rows.locator(".component-evidence a").evaluateAll(items => items.map(a => a.href));
-  for (const url of new Set(evidence)) assert((await page.request.head(url)).ok(), url);
   await query.fill("no-such-component");
   assert.equal(await rows.count(), 0);
   assert((await count.innerText()).includes("No matches"));
@@ -183,7 +668,8 @@ async function checkComponents(page) {
   const platform = page.locator("#component-platform");
   const results = await page.locator("#platform-coverage tbody tr").evaluateAll(trs =>
     trs.map(tr => [...tr.querySelectorAll("td")].map(cell => Number(cell.textContent))));
-  assert.equal(results.length, 3);
+  assert.deepEqual(await page.locator("#platform-coverage tbody th").allTextContents(),
+    ["macOS", "Linux", "Windows", "Web"]);
   let open = 0, missing = 0, pairs = 0;
   for (const [i, [passed, started, planned, pending]] of results.entries()) {
     await platform.selectOption(String(i));
@@ -199,6 +685,8 @@ async function checkComponents(page) {
   }
   const summary = await page.locator("#pair-summary").innerText();
   assert(summary.includes(`${open} of ${pairs} component–platform pairs`));
+  assert(summary.includes(`${open - missing} partial and ${pairs - open} verified`));
+  assert.equal(summary.includes("no recorded comparison"), missing > 0);
   assert(summary.includes(`${pairs - missing} have evidence (${((pairs - missing) * 100 / pairs).toFixed(1)}%)`));
   await page.locator("#component-reset").click();
   assert.equal(await platform.inputValue(), "");
@@ -218,9 +706,9 @@ async function checkComponents(page) {
     assert.equal(verified, states.filter(ss => ss.every(s => s === "Verified")).length);
     assert.equal(fraction, states.flat().filter(s => s !== "Planned").length + "/" + states.flat().length);
     assert.equal(Number(pending), states.flat().filter(s => s !== "Verified").length);
-    await platform.selectOption("2");
+    await platform.selectOption({label: "Web"});
     await status.selectOption("open");
-    assert.equal(await rows.count(), states.filter(ss => ss[2] !== "Verified").length);
+    assert.equal(await rows.count(), states.filter(ss => ss[3] !== "Verified").length);
     await page.locator("#component-reset").click();
   }
   await priority.selectOption({label: "Must have"});
@@ -500,10 +988,19 @@ async function checkPacing(page) {
 
 async function checkMaterials(page) {
   await page.goto(origin);
+  await page.locator('a[href="#performance"]').click();
+  await checkTimings(page);
+  await page.locator('a[href="#platforms"]').click();
+  const samples = page.locator("#platforms .samples");
+  assert.deepEqual(await samples.locator("h3").allTextContents(),
+    ["macOS Metal", "Windows D3D11", "Linux wgpu", "Web WebGPU"]);
   const strength = page.locator("#strength");
   const amount = page.locator("#strength-value");
   const split = page.locator("#split");
   const atlases = new Set();
+  const clear = JSON.parse(await readFile(new URL("../../evidence/macos/clear-rim/results.json", import.meta.url)));
+  const regular = JSON.parse(await readFile(new URL("../../evidence/interaction/scroll-glass/regular-rim/results.json", import.meta.url)));
+
   for (const appearance of ["light", "dark"]) {
     const frames = new Set();
     await page.locator(`input[name=appearance][value=${appearance}]`).check();
@@ -513,6 +1010,17 @@ async function checkMaterials(page) {
       if (level) await page.keyboard.press("ArrowRight");
       assert.equal(await amount.inputValue(), String(level));
       frames.add(await page.locator(".filmstrip").evaluate(el => getComputedStyle(el).backgroundPosition));
+      const score = page.locator("[data-score]:visible");
+      if (level === 0 || level === 50) {
+        const expected = (level ? regular.charts : clear)[appearance].chart.after;
+        const label = await score.innerText();
+        assert.ok(label.includes("Interior " + expected.interior.toFixed(2)));
+        assert.ok(label.includes("Rim " + expected.rim.toFixed(2)));
+        const before = (level ? regular.charts : clear)[appearance].chart.before;
+        assert.ok(label.includes("from " + before.rim.toFixed(2) + " to " + expected.rim.toFixed(2)));
+      } else {
+        assert.equal(await score.count(), 0, "Only measured presets may show a score");
+      }
       const preset = level % 50 === 0;
       assert.equal(await split.isVisible(), preset);
       const image = page.locator(`.pair:visible img.capture-${appearance}`);
@@ -523,7 +1031,14 @@ async function checkMaterials(page) {
     const atlas = await page.locator(".filmstrip").evaluate(el => getComputedStyle(el).backgroundImage);
     assert(atlas.startsWith("url("));
     atlases.add(atlas);
-    assert(await page.locator(`.linux-specimens img.capture-${appearance}`).isVisible());
+    // Every platform sample follows the same light/dark choice as the divider.
+    const shown = samples.locator(`img.capture-${appearance}:visible`);
+    assert.equal(await shown.count(), 4);
+    assert.equal(await samples.locator("img:visible").count(), 4);
+    for (const image of await shown.all()) {
+      await image.scrollIntoViewIfNeeded();
+      await image.evaluate(img => img.decode());
+    }
   }
   assert.equal(atlases.size, 2);
   await split.focus();
@@ -544,6 +1059,797 @@ async function checkMaterials(page) {
   await page.locator('input[name=material][value="50"]').check();
   assert.equal(await amount.inputValue(), "50");
   assert(await split.isVisible());
+}
+
+async function decodeCapture(image, frame = image) {
+  // Firefox can scroll to a lazy image before it has an active image request.
+  await frame.scrollIntoViewIfNeeded();
+  await image.page().waitForFunction(el => el.complete && el.naturalWidth > 0, await image.elementHandle());
+  await image.evaluate(el => el.decode());
+}
+
+function sourceCrops(images, selector) {
+  return images.evaluateAll((nodes, selector) => nodes.map(image => {
+    const box = image.closest(selector).getBoundingClientRect();
+    const frame = image.getBoundingClientRect();
+    return [(box.x - frame.x) / frame.width * image.naturalWidth,
+            (box.y - frame.y) / frame.height * image.naturalHeight,
+            box.width / frame.width * image.naturalWidth].map(Math.round);
+  }), selector);
+}
+
+async function checkMotionStrip(view, path) {
+  const images = view.locator("img");
+  // Scroll the crop into view, since the entire strip never fits.
+  for (const img of await images.all()) await decodeCapture(img, img.locator(".."));
+  const sources = new Set(await images.evaluateAll(nodes => nodes.map(img => img.currentSrc)));
+  assert.equal(sources.size, 1);
+  const strip = await view.page().request.get([...sources][0]);
+  assert((await strip.body()).equals(await readFile(new URL("../../evidence/" + path, import.meta.url))), path);
+  return images;
+}
+
+async function checkToolbarReflection(page) {
+  const section = page.locator("#toolbar-reflection");
+  const slider = section.locator("input[type=range]");
+  const adjacent = page.locator("#rim-offset");
+  const saved = await adjacent.inputValue();
+  const scores = async file => (await page.request.get(new URL("/source/" + file + ".txt", origin).href)).json();
+  const [earlier, revised, diffusion] = await Promise.all(
+    ["metal-toolbar-motion", "group-reflection", "group-diffusion"].map(scores));
+  const profile = section.locator("a[download]:visible");
+  assert.equal(await profile.getAttribute("download"), "diffusion.calibration");
+  const source = await page.request.get(await profile.evaluate(link => link.href));
+  assert((await source.body()).equals(await readFile(
+    new URL("../../evidence/linux/calibration/diffusion/diffusion.calibration", import.meta.url))));
+  for (const theme of ["dark", "light"]) {
+    await page.locator("input[name=appearance][value=" + theme + "]").check();
+    for (const scene of ["text", "photo"]) {
+      await section.locator("[name=group-scene][value=" + scene + "]").check();
+      for (const study of ["diffusion", "reflection"]) {
+        const position = await slider.inputValue();
+        await section.locator("[name=group-study][value=" + study + "]").check();
+        assert.equal(await slider.inputValue(), position);
+        const view = section.locator("[data-group-scene]:visible");
+        assert.equal(await view.getAttribute("data-group-study"), study);
+        const pair = diffusion[theme].motion[scene];
+        const runs = study === "diffusion" ? [pair.default, pair.diffusion] : [earlier[theme][scene], revised[theme][scene]];
+        assert.deepEqual(await view.locator(".group-score strong").allTextContents(),
+          runs.flatMap(row => [row.highlight.toFixed(2), row.highlight_change.toFixed(2)]));
+        const images = await checkMotionStrip(view,
+          "macos/metal-motion/" + study + "/" + theme + "-" + scene + ".webp");
+        for (const [key, row, zoom] of [["Home", 0, false], ["End", 64, true], ["ArrowLeft", 63, false]]) {
+          await slider.press(key);
+          await section.locator("[name=group-zoom]").setChecked(zoom);
+          assert.equal(await section.locator("output").innerText(), row + " pt");
+          assert.deepEqual(await sourceCrops(images, ".group-view"), [0, 1, 2].map(i =>
+            [i * 240 + (zoom ? 144 : 0), row * 112 + (zoom ? 4 : 0), zoom ? 60 : 240]));
+        }
+      }
+    }
+  }
+  await section.locator("button").click();
+  await page.waitForFunction(() => document.querySelector("#group-offset").value === "64"
+    && document.querySelector("#toolbar-reflection button").textContent === "Play");
+  assert.equal(await adjacent.inputValue(), saved);
+}
+
+async function checkLayerTravel(page) {
+  const study = page.locator("#layer-travel");
+  const slider = study.locator("#layer-offset");
+  const choose = (name, value) => study.locator('[name="layer-' + name + '"][value="' + value + '"]').check();
+  const links = await study.locator("figure:visible a").evaluateAll(nodes => nodes.map(a => a.href));
+  const [before, after, sweeps] = await Promise.all(links.slice(0, 3).map(async url => (await page.request.get(url)).json()));
+  for (const theme of ["dark", "light"]) {
+    await page.locator("input[name=appearance][value=" + theme + "]").check();
+    const path = "macos/metal-motion/color/" + theme + "/";
+    const frames = await checkMotionStrip(study.locator(".comparisons:visible"), path + "compare.webp");
+    for (const [shift, front] of [[0, "Left"], [64, "Right"], [32, "Left"]]) {
+      await choose("shift", shift);
+      await choose("front", front);
+      const row = shift / 16 + Number(front === "Left");
+      assert.deepEqual(await sourceCrops(frames, ".lens"), [0, 1, 2].map(i => [i * 160, row * 144, 160]));
+      const key = front.toLowerCase() + "_front";
+      assert.deepEqual(await study.locator(".score strong:visible").allTextContents(),
+        [before, after].map(scores => scores[theme].rocket[shift].default[key].toFixed(2)));
+    }
+    for (const scene of ["camera", "text", "rocket"]) {
+      await choose("scene", scene);
+      const motion = await checkMotionStrip(study.locator("[data-layer]:visible"), path + scene + "-travel.webp");
+      const last = sweeps[theme][scene].positions - 1;
+      for (const [key, row] of [["Home", 0], ["End", last], ["ArrowLeft", last - 1]]) {
+        await slider.press(key);
+        assert.equal(await study.locator("output").innerText(), (row * 2) + " pt");
+        assert.deepEqual(await sourceCrops(motion, ".lens"), [0, 160].map(x => [x, row * 144, 160]));
+      }
+    }
+  }
+  await study.locator("button").click();
+  await page.waitForFunction(() => document.querySelector("#layer-offset").value === "64"
+    && document.querySelector("#layer-travel button").textContent === "Play");
+}
+
+async function checkStudyFrames(page, appearance, id, steps) {
+  const study = page.locator(id);
+  const active = study.locator("figure:visible");
+  await active.locator('input[value="all"]').check();
+  const platforms = await active.locator("[data-platform]:visible").evaluateAll(nodes => nodes.map(n => n.dataset.platform));
+  assert.deepEqual(platforms, ["swiftui", "windows", "gpui", "wayland-2", ...(appearance === "light" ? ["x11-1"] : [])]);
+  for (const step of steps) {
+    await study.locator(`input[type=radio][value="${step}"]`).check();
+    const images = active.locator("img:visible");
+    assert.equal(await images.count(), platforms.length);
+    assert.equal(await active.locator(`figcaption [data-frame="${step}"]:visible`).count(), 1);
+    for (const image of await images.all()) {
+      assert.equal(await image.getAttribute("data-frame"), step);
+      await decodeCapture(image);
+    }
+  }
+  return active.locator("a").evaluateAll(nodes => nodes.map(a => a.href));
+}
+
+async function checkWindowPair(figure) {
+  // The homepage overlays its captures. These studies need in-flow grids,
+  // otherwise the images can obscure the appearance picker and earlier sections.
+  assert(await figure.locator(".window-pair").evaluate(grid => {
+    const box = grid.getBoundingClientRect();
+    const parent = grid.closest("figure").getBoundingClientRect();
+    return box.height > 0 && box.left >= parent.left - 1 && box.right <= parent.right + 1
+      && box.top >= parent.top - 1 && box.bottom <= parent.bottom + 1;
+  }));
+}
+
+async function checkWindowActions(page, id, pairs) {
+  const study = page.locator(id);
+  for (const host of ["mac", "windows", "wayland", "x11"]) {
+    await study.locator(`input[value="${host}"]`).check();
+    for (const [before, after] of pairs) {
+      await study.locator(`input[value="${before}"]`).check();
+      assert.equal(await study.locator("figure:visible").getAttribute("data-pair"), before);
+      await checkWindowPair(study.locator("figure:visible"));
+      const images = study.locator("img:visible");
+      assert.deepEqual(await images.evaluateAll(nodes => nodes.map(n => [n.dataset.host, n.dataset.step])),
+        [[host, before], [host, after]]);
+      for (const image of await images.all()) {
+        await decodeCapture(image);
+        assert(await image.evaluate(img => img.naturalWidth === Number(img.getAttribute("width"))
+          && img.naturalHeight === Number(img.getAttribute("height"))));
+      }
+    }
+  }
+}
+
+async function checkEditorReference(page, id, frame) {
+  const reference = page.locator(id + " .native-study");
+  await reference.locator("summary").click();
+  const crops = await reference.locator("svg:visible image").evaluateAll(nodes =>
+    Promise.all(nodes.map(async node => {
+      const img = new Image();
+      img.src = node.getAttribute("href");
+      await img.decode();
+      return [img.naturalWidth, img.naturalHeight, node.ownerSVGElement.getAttribute("viewBox")];
+    })));
+  assert.deepEqual(crops, Array.from({ length: 16 }, (_, i) =>
+    i % 2 ? frame : [592, 216, "0 0 592 216"]));
+  await reference.locator("summary").click();
+}
+
+async function checkMaterial(page) {
+  await checkWindowActions(page, "#material", [
+    ["light-normal", "dark-normal"], ["light-bare", "light-visible"], ["light-shift", "light-restored"],
+    ["light-sharp", "light-blur-reset"], ["light-gray", "light-reset"], ["light-tint", "light-tint-reset"],
+    ["light-tone", "light-tone-reset"], ["light-opaque", "light-opaque-shift"], ["dark-sharp", "dark-blur-reset"],
+    ["dark-tint", "dark-tint-reset"], ["dark-tone", "dark-tone-reset"], ["dark-other", "dark-gray-back"],
+    ["dark-opaque", "dark-opaque-shift"], ["dark-opaque-restored", "dark-live"],
+  ]);
+  const comparison = page.locator("#material .solid-comparison");
+  await comparison.locator("summary").click();
+  const images = comparison.locator("img:visible");
+  assert.equal(await images.count(), 4);
+  for (const image of await images.all()) {
+    await decodeCapture(image);
+    assert(await image.evaluate(el => el.naturalWidth === Number(el.getAttribute("width"))
+      && el.naturalHeight === Number(el.getAttribute("height"))));
+  }
+  const report = await (await page.request.get("/source/material-mac.txt")).json();
+  for (const [index, theme] of ["light", "dark"].entries()) {
+    assert.equal(report[theme].swiftuiMaxChannelError, 0);
+    assert.deepEqual(await comparison.locator("dl").nth(index).locator("dd").allTextContents(),
+      report[theme].solidRGB.map(rgb => rgb.join(" / ")));
+  }
+  await comparison.locator("summary").click();
+}
+
+async function checkGroupedForm(page) {
+  await checkWindowActions(page, "#preferences", [
+    ["hidden", "compact"], ["shown", "large"], ["large", "mirrored"], ["mirrored", "mirrored-off"],
+    ["stepper", "twice"], ["next", "drop"], ["volume", "louder"], ["louder", "material"],
+    ["restored", "pointer"], ["markers", "reverse-wide"], ["narrow", "reverse"],
+    ["marker-pane", "marker-end"], ["pane", "page-down"], ["page-up", "bottom"],
+    ["bottom", "page-edit"], ["page-edit", "reflow"], ["enlarged", "short"], ["glass-top", "glass-click"],
+  ]);
+  const study = page.locator("#preferences .native-form");
+  await study.locator("summary").click();
+  const images = study.locator("img:visible");
+  assert.equal(await images.count(), 10);
+  for (const image of await images.all()) {
+    await decodeCapture(image);
+    assert(await image.evaluate(el => el.naturalWidth === 640 && el.naturalHeight === Number(el.getAttribute("height"))));
+  }
+  const mac = await (await page.request.get("/source/preferences-mac.txt")).json();
+  assert.deepEqual(mac.layout.markers, mac.swiftui.markers);
+  const linux = await (await page.request.get("/source/preferences-linux.txt")).json();
+  for (const run of Object.values(linux)) {
+    assert.deepEqual(run.layout, mac.layout);
+    assert.equal(run.focus["forward-tab"], "Repeat alerts");
+    assert.equal(run.focus["back-tab"], run.focus.switch);
+    assert.equal(run.focus["page-down"], run.focus.switch);
+    assert.equal(run.focus.short, "Alert volume");
+    assert.equal(run.focus["glass-top"], run.focus.switch);
+    assert.equal(run.scrollOffsetsPt["marker-end"], 87);
+    assert.equal(run.scrollOffsetsPt["marker-reset"], 0);
+  }
+  await study.locator("summary").click();
+
+  const access = page.locator("#preferences .form-access");
+  await access.locator("summary").click();
+  const readings = step => access.locator('[data-action="' + step + '"] dd').allTextContents();
+  assert.deepEqual(await readings("next"), ["No announcement", "Drop not selected radio button.", "Drop not selected radio button."]);
+  assert.deepEqual(await readings("drop"), ["No announcement", "selected", "No announcement"]);
+  assert.deepEqual(await readings("louder"), ["0.6000000000000001", "0.6", "0.6"]);
+  const records = {};
+  for (const link of await access.locator("a").all()) {
+    const href = await link.getAttribute("href");
+    const platform = href.match(/focus-(mac|windows|linux)\.txt$/)[1];
+    records[platform] = await (await page.request.get(href)).json();
+  }
+  assert.equal(records.mac.moves, 16);
+  assert.equal(records.mac.focus.next, "Drop");
+  assert.deepEqual(records.windows.focus, records.mac.focus);
+  for (const result of Object.values(records.linux)) assert.deepEqual(result.focus, records.mac.focus);
+  assert(records.linux["x11/1"].announcedSelection);
+  assert(!records.linux["wayland/1"].announcedSelection);
+  await access.locator("summary").click();
+  await checkPickerInterruptions(page);
+}
+
+async function checkPickerInterruptions(page) {
+  const choices = page.locator("#preferences .form-choices");
+  await choices.locator("summary").click();
+  const [mac, linux, windows] = await Promise.all((await choices.locator("a").all()).map(async link =>
+    (await page.request.get(await link.getAttribute("href"))).json()));
+  assert.equal(mac.moves, 30);
+  assert.deepEqual(mac.commits, { "choose-ping": "Ping", "choose-drop": "Drop" });
+  for (const recording of [windows, ...Object.values(linux)]) {
+    assert.deepEqual(recording.focus, mac.focus);
+    assert.deepEqual(recording.commits, mac.commits);
+  }
+  for (const [first, last] of [["preview", "cancel"], ["hold", "cancel-hold"], ["choose-drop", "unavailable-selection"]]) {
+    await choices.locator(`input[value="${first}"]`).check();
+    const rows = choices.locator("img:visible");
+    assert.deepEqual(await rows.evaluateAll(nodes => nodes.map(n => n.dataset.step)), [first, last]);
+    for (const img of await rows.all()) await decodeCapture(img, img.locator(".."));
+    assert.deepEqual(await sourceCrops(rows, ".sound-row"), [[90, 279, 460], [90, 279, 460]]);
+  }
+  await choices.locator("summary").click();
+}
+
+async function checkLightbox(page) {
+  await checkWindowActions(page, "#lightbox", [
+    ["start", "scanner"], ["scan-focus", "scanned"], ["sources", "details"],
+    ["details", "moved"], ["moved", "moved-click"], ["hidden", "replaced"],
+    ["replaced", "cleared"], ["cleared", "restored"], ["panel-mode", "panel"],
+    ["done-focus", "wrapped"], ["wrapped", "tablet"], ["reverse", "done"],
+    ["camera-focus", "sketch-focus"], ["sketch-focus", "sketch"], ["unavailable", "skip"],
+    ["offline-mode", "offline-panel"], ["offline-panel", "outside"], ["reopen", "panel-escape"],
+    ["photo-focus", "photo"],
+  ]);
+  const report = await (await page.request.get("/source/lightbox-linux.txt")).json();
+  for (const display of ["wayland", "x11"]) {
+    for (const scale of [1, 2]) {
+      const run = report[display + "/" + scale];
+      assert.equal(run.status, "registered");
+      assert.equal(run.focus["scan-focus"], "menu item · Scan Document");
+      assert.equal(run.focus.skip, "menu · Capture");
+      assert.equal(run.focus["panel-escape"], "button · Capture");
+      assert.equal(run.imports.photo, "Delta survey");
+      assert(run.changedAreaPt2.sketch > 49000);
+    }
+  }
+}
+
+async function checkPostcard(page) {
+  await checkWindowActions(page, "#postcard", [
+    ["start", "panel-image"], ["panel-image", "panel-icon"], ["panel-icon", "panel-text"],
+    ["panel-text", "panel-url"], ["panel-cancel", "panel-copy"], ["panel-choose", "panel-wrap"],
+    ["panel-reverse", "declined"], ["panel-again", "escaped"], ["failed", "panel-retry"],
+    ["panel-retry", "outside"], ["panel-text-copy", "copied"], ["panel-url", "cancelled"],
+    ["panel-link-copy", "urlcopy"], ["panel-final", "accepted"],
+  ]);
+  const report = await (await page.request.get("/source/postcard-linux.txt")).json();
+  for (const display of ["wayland", "x11"]) {
+    for (const scale of [1, 2]) {
+      const run = report[display + "/" + scale];
+      assert.equal(run.focus["panel-reverse"], "button · Choose…");
+      assert.equal(run.focus.declined, "button · Share");
+      assert.equal(run.outcomes.failed, "Failed");
+      assert.equal(run.outcomes.urlcopy, "Copied");
+      assert.equal(run.clipboardReads, 2);
+      assert(run.artworkAreaPt2.image > run.artworkAreaPt2.icon && run.artworkAreaPt2.icon > 1100);
+    }
+  }
+}
+
+async function checkDispatch(page) {
+  await checkWindowActions(page, "#dispatch", [
+    ["pinopen", "pinned"], ["trailing", "cancel"], ["armed", "reverse"], ["pullout", "outside"],
+    ["more", "later"], ["full", "archived"], ["show", "middle"], ["middle", "scroll"],
+    ["top", "small"], ["lift", "snap"], ["lower", "interrupt"], ["previous", "readfocus"],
+    ["reader", "back"], ["pointer", "backdrop"], ["rtlopen", "rtllater"], ["clear", "frost"],
+    ["small", "frosted"], ["closed", "reset"],
+  ]);
+  const report = await (await page.request.get("/source/dispatch-linux.txt")).json();
+  for (const display of ["wayland", "x11"]) {
+    for (const scale of [1, 2]) {
+      const run = report[display + "/" + scale];
+      assert.equal(run.focus.archived, "A field guide to tide pools");
+      assert.equal(run.focus.back, "Read full");
+      assert.equal(run.focus.dismiss, run.focus.archived);
+      assert.equal(run.sheetHeightPt.snap, 350);
+      assert.equal(run.sheetHeightPt.release, 456);
+      assert(run.changedAreaPt2.sheetGlass > 70000 && run.changedAreaPt2.rowGlass > 80000);
+    }
+  }
+}
+
+async function checkAtlas(page) {
+  await checkWindowActions(page, "#atlas", [
+    ["route", "weather"], ["tides", "wrap"], ["hide", "restore"], ["return", "order"],
+    ["order", "narrow"], ["narrow", "cover"], ["cover", "mirror"], ["mirror", "mini"],
+    ["mini", "inline"], ["wide", "beside"], ["clear", "frost"], ["frost", "next"],
+    ["compactweather", "compactwrap"], ["padded", "desktop"], ["room", "fit"], ["undo", "undoagain"],
+  ]);
+  await checkEditorReference(page, "#atlas", [704, 544, "56 152 592 216"]);
+  const report = await (await page.request.get("/source/atlas-linux.txt")).json();
+  for (const display of ["wayland", "x11"]) {
+    for (const scale of [1, 2]) {
+      const run = report[display + "/" + scale];
+      assert.equal(run.focus.inline, "Next stop");
+      assert.equal(run.focus.restore, "Tides");
+      assert.deepEqual(run.selectionUTF16.compactwrap, [0, 13]);
+      assert.deepEqual(run.selectionUTF16.fit, run.selectionUTF16.tail);
+      assert.equal(run.charts.narrow.placement, "below");
+      assert.equal(run.charts.cover.placement, "trailing overlay");
+      assert.equal(run.charts.mini.placement, "bottom overlay");
+      assert(run.changedAreaPt2.barGlass > 700 && run.changedAreaPt2.detailGlass > 700);
+    }
+  }
+}
+
+async function checkQuill(page) {
+  await checkWindowActions(page, "#quill", [
+    ["title", "bold"], ["mixed", "uniform"], ["undoformat", "redoformat"], ["uniform", "italic"],
+    ["italic", "underline"], ["center", "right"], ["lineend", "newline"], ["typexy", "undotype"],
+    ["cut", "paste"], ["third", "wrapped"], ["replace", "unreplace"], ["begin", "wheel"],
+    ["press", "drag"], ["grapheme", "removeemoji"], ["wrapend", "wrapnext"], ["replacebox", "backfield"],
+    ["square", "capsule"], ["clear", "frost"],
+  ]);
+  await checkEditorReference(page, "#quill", [640, 520, "24 140 592 216"]);
+  const fonts = page.locator("#quill .font-study");
+  await fonts.locator("summary").click();
+  const sources = await fonts.locator("svg:visible image").evaluateAll(nodes =>
+    Promise.all(nodes.map(async node => {
+      const img = new Image();
+      img.src = node.getAttribute("href");
+      await img.decode();
+      return img.src;
+    })));
+  assert.equal(new Set(sources).size, 4);
+  await fonts.locator("summary").click();
+  const report = await (await page.request.get("/source/quill-linux.txt")).json();
+  for (const display of ["wayland", "x11"]) {
+    for (const scale of [1, 2]) {
+      const run = report[display + "/" + scale];
+      assert.equal(run.focus.replacebox, "Replace with");
+      assert.equal(run.focus.backfield, "Find");
+      assert.deepEqual(run.selectionUTF16.grapheme, [58, 60]);
+      assert.deepEqual(run.selectionUTF16.wrapped, run.selectionUTF16.first);
+      assert.deepEqual(run.selectionUTF16.wrapend, run.selectionUTF16.wrapnext);
+      assert(run.changedAreaPt2.bold > 100 && run.changedAreaPt2.italic > 100);
+    }
+  }
+}
+
+async function checkAlmanac(page) {
+  await checkWindowActions(page, "#almanac", [
+    ["reset", "desktop"], ["winter", "browse"], ["return", "leap"], ["leave", "reenter"],
+    ["back", "earlier"], ["first", "commit"], ["remove", "add"], ["session", "retained"],
+    ["week", "mirror"], ["mirrored", "toggle"], ["toggle", "narrow"], ["clear", "frost"],
+    ["help", "dismiss"], ["keyboard", "outside"], ["find", "spring"], ["today", "pickToday"],
+  ]);
+  const reference = page.locator("#almanac .native-study");
+  await reference.locator("summary").click();
+  const crops = await reference.locator("svg:visible image").evaluateAll(nodes =>
+    Promise.all(nodes.map(async node => {
+      const img = new Image();
+      img.src = node.getAttribute("href");
+      await img.decode();
+      return [img.naturalWidth, img.naturalHeight, node.ownerSVGElement.getAttribute("viewBox")];
+    })));
+  assert.deepEqual(crops, Array.from({ length: 18 }, (_, i) =>
+    i % 3 ? [688, 516, "24 120 308 328"] : [308, 328, "0 0 308 328"]));
+  await reference.locator("summary").click();
+  const report = await (await page.request.get("/source/almanac-linux.txt")).json();
+  for (const display of ["wayland", "x11"]) {
+    for (const scale of [1, 2]) {
+      const run = report[display + "/" + scale];
+      assert.equal(run.focus.reenter, "February 29, 2024");
+      assert.equal(run.focus.dismiss, "Calendar help");
+      assert.deepEqual(run.visibleDates.smallLeap.arrival, ["2024-02-29"]);
+      assert.deepEqual(run.visibleDates.expand, run.visibleDates.smallRemove);
+      assert.deepEqual(run.visibleDates.expand.sessions, ["2024-02-21"]);
+    }
+  }
+}
+
+async function checkDaybreak(page) {
+  await checkWindowActions(page, "#daybreak", [
+    ["dawn", "dusk"], ["rising", "noon"], ["reverse", "midway"],
+    ["paused", "held"], ["reduce", "jump"], ["manual", "coast"],
+    ["loading", "cancelled"], ["broken", "retry"], ["pending", "late"],
+    ["armed", "retreat"], ["ready", "pulled"], ["clear", "frost"],
+  ]);
+  const reference = page.locator("#daybreak .native-study");
+  await reference.locator("summary").click();
+  const sizes = await reference.locator("svg:visible image").evaluateAll(nodes =>
+    Promise.all(nodes.map(async node => {
+      const img = new Image();
+      img.src = node.getAttribute("href");
+      await img.decode();
+      return [img.naturalWidth, img.naturalHeight];
+    })));
+  assert.deepEqual(sizes, Array.from({ length: 10 }, (_, i) => [704, i % 2 ? 516 : 304]));
+  await reference.locator("summary").click();
+  const detail = page.locator("#daybreak .edge-study");
+  await detail.locator("summary").click();
+  const strips = await detail.locator("svg:visible image").evaluateAll(async nodes => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 16;
+    canvas.height = 12;
+    const ctx = canvas.getContext("2d");
+    return Promise.all(nodes.map(async node => {
+      const img = new Image();
+      img.src = node.getAttribute("href");
+      await img.decode();
+      ctx.drawImage(img, ...node.ownerSVGElement.getAttribute("viewBox").split(" ").map(Number), 0, 0, 16, 12);
+      return Array.from(ctx.getImageData(0, 0, 16, 12).data);
+    }));
+  });
+  assert.equal(strips.length, 4);
+  assert.notDeepEqual(strips[0], strips[1]);
+  assert.deepEqual(strips[2], strips[3]);
+  await detail.locator("summary").click();
+  const report = await (await page.request.get("/source/daybreak-linux.txt")).json();
+  for (const display of ["wayland", "x11"]) {
+    for (const scale of [1, 2]) {
+      const run = report[display + "/" + scale];
+      assert.equal(run.accessibilityTrees, 36);
+      assert.deepEqual(run.sunCentersPt.paused, run.sunCentersPt.held);
+      assert.deepEqual(run.pullWidthsPt, { partial: 352, armed: 704, retreat: 242, aborted: 0, ready: 704, pulled: 0 });
+    }
+  }
+}
+
+async function checkFolio(page) {
+  await checkWindowActions(page, "#folio", [
+    ["start", "plan"], ["export", "saved"], ["repeat", "conflict"],
+    ["rename", "escape"], ["typed", "renamed"], ["relocate", "archived"],
+    ["archived", "reader"], ["invalid", "rejected"], ["ridge", "imported"],
+    ["mark", "forget"], ["recent", "paste"], ["notes", "restore"],
+  ]);
+  const report = await (await page.request.get("/source/folio-linux.txt")).json();
+  for (const display of ["wayland", "x11"]) {
+    for (const scale of [1, 2]) {
+      const run = report[display + "/" + scale];
+      assert.equal(run.frames, 40);
+      assert.equal(run.accessibilityTrees, 40);
+      assert.deepEqual(run.fileChanges.clipped, ["Archive/2.txt", "Shelf/Clipping.txt"]);
+    }
+  }
+}
+
+async function checkStudio(page) {
+  await checkWindowActions(page, "#studio", [
+    ["draft", "cut"], ["second", "paste"], ["paste", "undo"], ["save", "first"],
+    ["first", "restore"], ["back", "reopen"], ["minimum", "maximum"], ["maximum", "shown"],
+    ["review", "confirm"], ["destructive", "blocked"],
+  ]);
+  const report = await (await page.request.get("/source/studio-linux.txt")).json();
+  for (const scale of [1, 2]) {
+    assert.equal(report["wayland/" + scale].accessibilityTrees, 37);
+    assert.deepEqual(Object.keys(report["wayland/" + scale].focusGrants), []);
+    assert.deepEqual(Object.keys(report["urgent/" + scale].focusGrants), ["first", "back", "close", "remaining"]);
+  }
+}
+
+async function checkNotebook(page, appearance) {
+  const study = page.locator("#notebook");
+  const active = study.locator(":scope > figure:visible");
+  assert(await active.evaluate((figure, theme) => figure.classList.contains("capture-" + theme), appearance));
+  for (const host of ["mac", "windows", "wayland"]) {
+    await study.locator(`input[value="${host}"]`).check();
+    for (const [before, after] of [
+      ["notebook", "enabled"], ["last", "archived"], ["file", "snapshot"],
+      ["sidebar", "hidden"], ["restored", "inspect"], ["view", "unavailable"],
+      ["custom", "removed"], ["cut-choice", "cut"], ["undo-choice", "revert"], ["second", "paste"],
+    ]) {
+      await study.locator(`input[value="${before}"]`).check();
+      await checkWindowPair(active);
+      const images = active.locator("img:visible");
+      assert.deepEqual(await images.evaluateAll(nodes => nodes.map(n => [n.dataset.host, n.dataset.step])),
+        [[host, before], [host, after]]);
+      assert.deepEqual(await active.locator("figcaption [data-frame]:visible").evaluateAll(nodes => nodes.map(n => n.dataset.frame)), [before]);
+      for (const image of await images.all()) await decodeCapture(image);
+    }
+  }
+  const tuning = study.locator("#note-material");
+  for (const preset of ["clear", "regular", "frosted", "return"]) {
+    await tuning.locator(`input[value="${preset}"]`).check();
+    const image = tuning.locator("img:visible");
+    assert.equal(await image.getAttribute("data-strength"), preset);
+    assert((await image.getAttribute("alt")).includes(appearance));
+    await decodeCapture(image);
+  }
+  const report = await (await page.request.get(await tuning.locator("a").getAttribute("href"))).json();
+  const run = report["wayland/" + appearance + "/1"];
+  assert(run.clearRestoredExactly && run.changedAreaPt2["clear-frosted"].menu > 500);
+  const links = await active.locator("a").evaluateAll(nodes => nodes.map(a => a.href));
+  const tree = await (await page.request.get(links[0])).json();
+  const focused = step => tree.find(row => row.step === step).controls.find(c => c.focused);
+  assert.equal(focused("inspect").name, "Glass strength");
+  assert.deepEqual(focused("revert").selection, [0, 5]);
+  assert.equal(focused("paste").value, "North");
+  const mac = await (await page.request.get(links[4])).json();
+  assert(!mac[appearance].nativeAvailable["native-disabled"].includes("Archive Copy"));
+  assert(mac[appearance].nativeAvailable["native-archive"].includes("Archive Copy"));
+  const windows = await (await page.request.get(links[1])).json();
+  assert(windows[appearance].changedAreaPt2.paste >= 12);
+  assert((await (await page.request.get(links[2])).text()).includes("GlassCommandPlacement"));
+  assert((await (await page.request.get(links[3])).text()).includes('id="route-application-commands"'));
+}
+
+async function checkPalette(page, appearance) {
+  const links = await checkStudyFrames(page, appearance, "#palette",
+    ["below", "moved", "above", "right", "left", "start", "red", "half", "clear"]);
+  const frames = await (await page.request.get(links[0])).json();
+  assert.deepEqual(frames.find(r => r.step === "moved").content, [338, 121, 264, 216]);
+  const tree = await (await page.request.get(links[1])).json();
+  assert.equal(tree.find(r => r.step === "half").controls.find(c => c.name === "Opacity").value, 128);
+  assert((await (await page.request.get(links[2])).text()).includes("GlassColorPicker"));
+  assert((await (await page.request.get(links[3])).text()).includes('id="anchor-a-popover-and-edit-a-color"'));
+}
+
+async function checkScrollBars(page, appearance) {
+  const links = await checkStudyFrames(page, appearance, "#scroll-bars",
+    ["start", "middle", "hard", "hidden", "end", "inspect"]);
+  const frames = await (await page.request.get(links[0])).json();
+  assert.equal(frames.find(r => r.step === "inspect").frames.panel[2], 200);
+  const tree = await (await page.request.get(links[1])).json();
+  assert.equal(tree.find(r => r.step === "done").controls.find(c => c.focused).name, "Details");
+  assert((await (await page.request.get(links[2])).text()).includes("GlassSafeAreaBar"));
+  assert((await (await page.request.get(links[3])).text()).includes('id="pin-controls-and-show-an-inspector"'));
+}
+
+async function checkDesktopFrames(page, figure, appearance) {
+  const report = await figure.getByRole("link", { name: "Windows measurements" }).evaluate(a => a.href);
+  const measured = await (await page.request.get(report)).json();
+  assert.equal(measured.appearance, appearance);
+  assert.equal(measured.windows_dpi, 96);
+  const panels = figure.locator("[data-platform]:visible");
+  for (const platform of ["windows", "gpui", "wayland-2", "x11-1", "all"]) {
+    await figure.locator(`.desktop-frames input[value="${platform}"]`).check();
+    const expected = platform === "all"
+      ? ["swiftui", "windows", "gpui", "wayland-2", "x11-1"] : ["swiftui", platform];
+    assert.deepEqual(await panels.evaluateAll(rows => rows.map(row => row.dataset.platform)), expected);
+    for (const image of await panels.locator("img:visible").all()) {
+      await decodeCapture(image);
+      assert.equal(await image.evaluate(el => el.naturalWidth === Number(el.getAttribute("width"))), true);
+    }
+  }
+  return measured;
+}
+
+async function checkLinuxSnapshots(page) {
+  const regions = page.locator("#linux-regions");
+  const [raw, repeat, prior] = await Promise.all(["region-inward", "region-inward-repeat", "region-prior"].map(async file => {
+    const url = await regions.locator(`a[href="/source/${file}.txt"]`).evaluate(a => a.href);
+    return (await page.request.get(url)).json();
+  }));
+  assert.equal(await regions.locator("[data-region]:visible").getAttribute("data-region"), "1280");
+  for (const scene of raw.timings) {
+    const [width] = scene.size;
+    await regions.locator(`input[value="${width}"]`).check();
+    const visible = regions.locator("[data-region]:visible");
+    assert.equal(await visible.count(), 1);
+    assert.equal(await visible.getAttribute("data-region"), String(width));
+    const rectangles = selector => visible.locator(selector).evaluateAll(nodes =>
+      nodes.map(node => ["x", "y", "width", "height"].map(name => Number(node.getAttribute(name)))));
+    assert.deepEqual(await rectangles("svg .copy"), scene.trials[0].boxes);
+    const previous = prior.timings.find(t => t.size[0] === width).trials[0].boxes;
+    assert.deepEqual(await rectangles("svg .prior"), [previous[1]]);
+    assert.deepEqual(previous[0], scene.trials[0].boxes[0]);
+    const times = ["full_us", "bounded_us", "direct_us"].flatMap(key => [raw, repeat].map(report => {
+      const draws = report.timings.find(t => t.size[0] === width).trials.map(t => t[key]).sort((a, b) => a-b);
+      assert.equal(draws.length, 32);
+      return ((draws[15]+draws[16])/2000).toFixed(2)+" ms";
+    }));
+    assert.deepEqual(await visible.locator("tbody td").allTextContents(), times);
+  }
+}
+
+async function checkMetalSnapshots(page) {
+  const study = page.locator("#metal-snapshots");
+  const measurements = async name => {
+    const link = study.locator(`a[href="/source/${name}.txt"]`);
+    return (await page.request.get(await link.evaluate(a => a.href))).json();
+  };
+  const { renderer: live } = await measurements("metal-window");
+  const trace = await study.locator("#metal-window").innerText();
+  assert(trace.includes(live.copies + " copies in each of " + live.submissions));
+  const guide = new URL(await study.locator('a[href^="/guide/"]').evaluate(a => a.href));
+  assert((await (await page.request.get(guide.href)).text()).includes('id="' + guide.hash.slice(1) + '"'));
+  const crops = await measurements("metal-snapshots");
+  for (const [method, source] of [["plan", "metal-batches"], ["warp", "windows-snapshots"], ["crop", "metal-snapshots"]]) {
+    const rows = method === "crop" ? crops : await measurements(source);
+    const windows = method === "warp";
+    const repeat = await measurements(source + "-repeat");
+    await study.locator(`[name=snapshot-path][value="${method}"]`).check();
+    assert.equal(await study.locator("#metal-window").isVisible(), !windows);
+    assert.equal(await study.locator('p[data-snapshot-path="warp"]').isVisible(), windows);
+    const median = values => {
+      const sorted = [...values].sort((a, b) => a-b);
+      const mid = sorted.length / 2;
+      return (sorted[mid-1] + sorted[mid])/2;
+    };
+    for (const size of ["1920x1080", "3840x2160"]) {
+      await study.locator(`[name=snapshot-size][value="${size}"]`).check();
+      for (const count of [1, 8, 24]) {
+        await study.locator(`[name=snapshot-count][value="${count}"]`).check();
+        const sample = rows[size + "-" + count];
+        const panel = study.locator("figure:visible");
+        const times = windows
+          ? [sample.full_us, sample.planned_us].map(values => median(values) / 1000)
+          : Object.values(sample.gpu_ms).map(median);
+        assert.deepEqual(await panel.locator(".sample strong").allTextContents(),
+          times.map(t => t.toFixed(2) + " ms"));
+        if (method !== "crop") {
+          assert.equal(await panel.locator(".columns span").count(), windows ? sample.copies : sample.passes);
+          assert.equal(await panel.locator(".columns i").count(), count);
+        }
+        const bars = await panel.locator(".track span").evaluateAll(spans =>
+          spans.map(s => s.getBoundingClientRect().width / s.parentElement.getBoundingClientRect().width));
+        for (const [i, bar] of bars.entries()) assert(Math.abs(bar - times[i]/Math.max(...times)) < .01);
+        const caption = await panel.locator("figcaption").innerText();
+        assert(caption.includes(sample.copied_pixels.toLocaleString("en-US")));
+        const before = method === "plan" ? crops[size + "-" + count].copied_pixels : sample.full_pixels;
+        assert(caption.includes(((1 - sample.copied_pixels / before) * 100).toFixed(1) + "% fewer"));
+        assert(caption.includes(windows ? "elapsed time" : "GPU time"));
+        const second = repeat[size + "-" + count];
+        const samples = windows ? [second.full_us, second.planned_us] : Object.values(second.gpu_ms);
+        for (const values of samples) {
+          assert(caption.includes((median(values) / (windows ? 1000 : 1)).toFixed(2) + " ms"));
+        }
+      }
+    }
+  }
+}
+
+async function checkButtonReflection(page) {
+  const section = page.locator("#button-reflection");
+  const track = section.locator("#rim-offset");
+  const toggle = section.locator("button");
+  const links = await section.locator("figure:visible a").evaluateAll(items => items.slice(0, 2).map(a => a.href));
+  const measurements = await Promise.all(links.map(async href => (await page.request.get(href)).json()));
+  for (const theme of ["dark", "light"]) {
+    await page.locator("input[name=appearance][value=" + theme + "]").check();
+    for (const [scene, run] of [["stripes", "60"], ["camera", "wheel"], ["brick", "brick"]]) {
+      await section.locator("[name=rim-scene][value=" + scene + "]").check();
+      const view = section.locator("[data-rim-scene]:visible");
+      const scores = measurements.map(data => data[theme][scene][run]);
+      assert.deepEqual(await view.locator(".values strong").allTextContents(),
+        scores.flatMap(s => [s.side.toFixed(2), s.side_change.toFixed(2)]));
+      const images = await checkMotionStrip(view,
+        "interaction/button/scroll/reflection/" + theme + "-" + scene + ".webp");
+      for (const [key, row, zoom] of [["Home", 0, 1], ["End", 31, 4], ["ArrowLeft", 30, 1]]) {
+        await track.press(key);
+        await section.locator("[name=rim-zoom]").setChecked(zoom === 4);
+        assert.equal(await section.locator("output").innerText(), (row + 1) + " pt");
+        assert.deepEqual(await sourceCrops(images, ".view"),
+          [0, 1, 2, 3].map(i => [i * 224, row * 80 + (zoom === 4 ? 30 : 0), 224 / zoom]));
+      }
+    }
+  }
+  await toggle.click();
+  await page.waitForFunction(() => document.querySelector("#rim-offset").value === "32"
+    && document.querySelector("#button-reflection button").textContent === "Play");
+}
+
+async function checkWindowsContrast(page) {
+  const windows = page.locator("#windows-shader");
+  const href = await windows.locator("figure:visible a").first().getAttribute("href");
+  assert.equal(href, "/source/windows-warp.txt");
+  const scores = await (await page.request.get(new URL(href, origin).href)).json();
+  for (const mode of ["dark", "light"]) {
+    await page.locator(`input[name=appearance][value=${mode}]`).check();
+    for (const state of ["standard", "increased", "inactive"]) {
+      await windows.locator(`input[value=${state}]`).check();
+      const panel = windows.locator("figure:visible [data-condition]:visible");
+      assert.equal(await panel.getAttribute("data-condition"), state);
+      for (const style of ["regular", "frosted", "clear"]) {
+        await windows.locator(`input[value=${style}]`).check();
+        const visible = panel.locator("[data-style]:visible");
+        assert.equal(await visible.getAttribute("data-style"), style);
+        const images = visible.locator("img");
+        assert.equal(await images.count(), 2);
+        for (const image of await images.all()) await decodeCapture(image);
+        // Light and dark frames can have the same dimensions and even the
+        // same score. Check that the displayed pair really is the graded pair.
+        const native = state === "standard" ? `windows/offscreen/${mode}/${style}-swiftui.png`
+          : state === "increased" ? `macos/contrast/increased/${mode}/steps-swiftui-${style}.png`
+          : `macos/contrast/increased/inactive/${mode}/chart-swiftui-${style}-inactive.png`;
+        const warp = `windows/warp/${state === "standard" ? "" : state + "/"}${mode}/${style}-hlsl.png`;
+        const sources = await images.evaluateAll(nodes => nodes.map(img => img.currentSrc));
+        for (const [index, path] of [native, warp].entries()) {
+          const response = await page.request.get(sources[index]);
+          const expected = await readFile(new URL("../../evidence/" + path, import.meta.url));
+          assert((await response.body()).equals(expected), path);
+        }
+        const [crop] = await sourceCrops(images.first(), ".native");
+        assert.deepEqual(crop, state === "standard" ? [0, 0, 544] : [428, 269, 544]);
+        const measured = (state === "standard" ? scores : scores[state])[mode][style];
+        assert.deepEqual(await visible.locator(".scores strong").allTextContents(),
+          [measured.interior.toFixed(2), measured.rim.toFixed(2)]);
+      }
+    }
+  }
+}
+
+async function checkDesktopContrast(page) {
+  const section = page.locator("#desktop-contrast");
+  const measurements = await (await page.request.get(new URL("/source/desktop-contrast.txt", origin).href)).json();
+  for (const theme of ["light", "dark"]) {
+    await page.locator(`input[name=appearance][value=${theme}]`).check();
+    const scores = measurements[`${theme}/x11-2/material`].errors;
+    for (const [i, style] of ["clear", "regular", "frosted", "corners", "inactive", "groups"].entries()) {
+      await section.locator(`input[value=${style}]`).check();
+      const view = section.locator(".capture-" + theme + " [data-contrast-view]:visible");
+      assert.equal(await view.getAttribute("data-contrast-view"), style);
+      const groups = style === "groups";
+      if (!groups) {
+        const caption = await view.innerText();
+        const pair = style === "corners" ? [scores.active.regular, scores.continuous.regular]
+          : style === "inactive" ? [scores.inactive_clear.unbent, scores.inactive_clear.restored]
+          : [scores.before[style], scores.active[style]];
+        for (const score of pair) {
+          assert(caption.includes(`Rim ${score.rim.toFixed(2)} · Interior ${score.interior.toFixed(2)}`));
+        }
+      }
+      for (const img of await view.locator("img").all()) await decodeCapture(img);
+      // Map the visible area back to source pixels. A valid image can still
+      // show the wrong row of the strip, especially when magnified.
+      for (const zoom of [2, 1]) {
+        await section.locator("[name=contrast-detail]").setChecked(zoom === 2);
+        const crops = await sourceCrops(view.locator("img"), ".crop");
+        const lens = row => [12, row * 304 + 72, 496 / zoom];
+        const native = [452, 285, 496 / zoom];
+        const expected = groups ? [20, 22, 25].map(row => [0, row * 304, 520 / zoom])
+          : style === "corners" ? [lens(1), native, lens(27)]
+          : style === "inactive" ? [lens(31), native, lens(33)]
+          : [[0, i * 160, 496 / zoom], native, lens(i)];
+        assert.deepEqual(crops, expected);
+      }
+    }
+  }
 }
 
 async function checkCaptures(page) {
@@ -587,9 +1893,7 @@ async function checkCaptures(page) {
   const switchStudy = page.locator("#glass-switch");
   const turns = page.locator("#switch-motion");
   const phone = turns.locator("figure").last();
-  await phone.locator("img").scrollIntoViewIfNeeded();
-  await page.waitForFunction(img => img.complete && img.naturalWidth > 0, await phone.locator("img").elementHandle());
-  await phone.locator("img").evaluate(img => img.decode());
+  await decodeCapture(phone.locator("img"));
   const [normalURL, reducedURL, touchURL] = await phone.locator("figcaption a").evaluateAll(links => links.map(a => a.href));
   assert.notEqual(normalURL, reducedURL);
   for (const url of [normalURL, reducedURL]) assert((await page.request.head(url)).ok());
@@ -598,6 +1902,7 @@ async function checkCaptures(page) {
     assert.equal(touch[mode]["switch-on"].held.rim_span_pt, 58);
     assert(touch[mode]["switch-off"].released.center_pt < 0);
   }
+  await checkDesktopContrast(page);
   const clearRim = page.locator("#clear-rim");
   const clearResults = await (await page.request.get(new URL("/source/clear-rim.txt", origin).href)).json();
   for (const mode of ["dark", "light"]) {
@@ -617,43 +1922,12 @@ async function checkCaptures(page) {
       }
     }
   }
-  const windows = page.locator("#windows-shader");
-  for (const mode of ["dark", "light"]) {
-    await page.locator(`input[name=appearance][value=${mode}]`).check();
-    for (const style of ["regular", "frosted", "clear"]) {
-      await windows.locator(`input[value=${style}]`).check();
-      const visible = windows.locator("figure:visible [data-style]:visible");
-      assert.equal(await visible.getAttribute("data-style"), style);
-      const files = await visible.locator("img").evaluateAll(images => images.map(img => img.src));
-      assert.equal(files.length, 2);
-      assert(files[0].includes(`${style}-swiftui`) && files[1].includes(`${style}-hlsl`));
-      const href = await windows.locator("figure:visible a").first().getAttribute("href");
-      assert.equal(href, "/source/windows-warp.txt");
-      const measured = (await (await page.request.get(new URL(href, origin).href)).json())[mode][style];
-      assert.deepEqual(await visible.locator(".scores strong").allTextContents(),
-        [measured.interior.toFixed(2), measured.rim.toFixed(2)]);
-    }
-  }
-  const regions = page.locator("#linux-regions");
-  const [raw, repeat] = await Promise.all(["direct-samples", "direct-repeat"].map(async file =>
-    (await page.request.get(new URL(`/source/${file}.txt`, origin).href)).json()));
-  assert.equal(await regions.locator("[data-region]:visible").getAttribute("data-region"), "1280");
-  for (const scene of raw.timings) {
-    const [width] = scene.size;
-    await regions.locator(`input[value="${width}"]`).check();
-    const visible = regions.locator("[data-region]:visible");
-    assert.equal(await visible.count(), 1);
-    assert.equal(await visible.getAttribute("data-region"), String(width));
-    const actual = await visible.locator("svg rect:first-child").evaluateAll(nodes =>
-      nodes.map(node => ["x", "y", "width", "height"].map(name => Number(node.getAttribute(name)))));
-    assert.deepEqual(actual, scene.trials[0].boxes);
-    const times = ["full_us", "bounded_us", "direct_us"].flatMap(key => [raw, repeat].map(report => {
-      const draws = report.timings.find(t => t.size[0] === width).trials.map(t => t[key]).sort((a, b) => a-b);
-      assert.equal(draws.length, 32);
-      return ((draws[15]+draws[16])/2000).toFixed(2)+" ms";
-    }));
-    assert.deepEqual(await visible.locator("tbody td").allTextContents(), times);
-  }
+  await checkWindowsContrast(page);
+  await checkButtonReflection(page);
+  await checkToolbarReflection(page);
+  await checkLayerTravel(page);
+  await checkMetalSnapshots(page);
+  await checkLinuxSnapshots(page);
   const buffers = page.locator("#metal-buffering");
   const bufferReport = await (await page.request.get(new URL("/source/buffering-results.txt", origin).href)).json();
   assert.equal(bufferReport.runs.length, 48);
@@ -693,9 +1967,7 @@ async function checkCaptures(page) {
   const sliderImages = slider.locator("img");
   assert.equal(await sliderImages.count(), 3);
   for (const [index, img] of (await sliderImages.all()).entries()) {
-    await img.scrollIntoViewIfNeeded();
-    await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await img.elementHandle());
-    await img.evaluate(el => el.decode());
+    await decodeCapture(img);
     assert.equal(await img.evaluate(el => el.naturalWidth), index === 0 ? 808 : 720);
   }
   const sliderLinks = await slider.locator("a[href^='/source/']").evaluateAll(links => links.map(a => a.href));
@@ -766,8 +2038,7 @@ async function checkCaptures(page) {
       const panels = nestedFigure.locator(".windows:visible > div");
       for (const [i, data] of [win.swiftui_positions_pt, win.positions_pt].entries()) {
         const img = panels.nth(i).locator("img");
-        await img.scrollIntoViewIfNeeded();
-        await img.evaluate(el => el.decode());
+        await decodeCapture(img);
         const [outer, column, row] = data["inner-edge"];
         assert.equal(await panels.nth(i).locator("small").innerText(), `Page ${outer} pt · Column ${column} pt · Row ${row} pt`);
       }
@@ -827,8 +2098,7 @@ async function checkCaptures(page) {
           assert.equal(await shots.count(), 4);
           for (const img of await shots.all()) {
             assert.equal(await img.getAttribute("data-frame"), "shift-" + i);
-            await img.scrollIntoViewIfNeeded();
-            await img.evaluate(el => el.decode());
+            await decodeCapture(img);
           }
         }
         for (const mode of ["continuous", "circular"]) {
@@ -852,6 +2122,66 @@ async function checkCaptures(page) {
         assert(caption.includes((fraction * 100).toFixed(2) + "%"));
       }
       assert(caption.includes(shapeMac.score.hits + " clicks"));
+    }
+    await shapes.locator('input[value="Windows"]').check();
+    await shapes.locator('input[value="win-border"]').check();
+    const winShapes = shapes.locator(".windows-drawing figure:visible");
+    const shapeURL = await winShapes.locator(".study-links a").evaluate(a => a.href);
+    const winReport = await (await page.request.get(shapeURL)).json();
+    const borderText = await winShapes.locator("figcaption p:visible").innerText();
+    assert(borderText.includes((winReport.states.border.ellipse.overlap * 100).toFixed(2) + "%"));
+    assert.equal(await winShapes.locator("img:visible").count(), 2);
+    await shapes.locator('input[value="Mac and Linux"]').check();
+    const tables = page.locator("#table-rows");
+    for (const [state, selected, firstWidth] of [
+      ["child", 14, 242], ["numeric", 2, 242], ["reverse", 2, 242],
+      ["wider", 2, 278], ["close-click", 14, 242], ["last", 13, 242],
+      ["hidden", 2, 329], ["shown", 2, 248], ["menu-down", 2, 248], ["menu-up", 2, 248],
+      ["edge-bottom", 2, 248], ["edge-drop", 2, 248], ["edge-return", 2, 248],
+      ["nested", 14, 248], ["branch", 1, 248],
+    ]) {
+      await tables.locator(`input[value="${state}"]`).check();
+      const active = tables.locator("[data-table]:visible");
+      assert.equal(await active.getAttribute("data-table"), state);
+      const outline = active.locator("details[data-outline]:visible");
+      assert.equal(await outline.getAttribute("data-outline"), state);
+      await outline.locator("summary").click();
+      const focused = outline.locator("tr[data-focused=true] th");
+      if (state === "close-click" || state === "edge-bottom") {
+        assert.equal(await focused.count(), 0);
+        assert((await outline.locator("summary").innerText()).includes("focus · outline"));
+      } else {
+        const names = {1: "Albums", 2: "Cascade", 13: "Wind", 14: "Blue Hour"};
+        assert.equal(await focused.innerText(), names[selected]);
+      }
+      assert.equal(await outline.locator("thead th").count(), state === "hidden" ? 5 : 6);
+      if (state === "numeric") {
+        assert.equal(await outline.locator("tr[data-focused=true] td").last().innerText(), "15 pt");
+      }
+      await outline.locator("summary").click();
+      const captures = active.locator(".table-captures > figure:visible");
+      const paneCount = appearance === "light" ? 5 : 4;
+      assert.equal(await captures.count(), state === "edge-bottom" ? paneCount - 1 : paneCount);
+      for (const figure of await captures.all()) {
+        await decodeCapture(figure.locator("img"));
+        const report = await (await page.request.get(new URL(await figure.locator("a").getAttribute("href"), origin).href)).json();
+        assert.equal(report.appearance, appearance);
+        const measurement = report.frames[state] ?? report.edits[state];
+        assert.equal(measurement.selection, selected);
+        assert.equal(measurement.widths[0], firstWidth);
+        if (state === "edge-bottom") {
+          assert.equal(measurement.insertion, 318);
+          assert.equal(measurement.moves, 2);
+          assert(!measurement.visible.includes(2));
+        }
+        if (state === "edge-drop") {
+          assert.equal(measurement.visible.at(-1), 2);
+          assert.equal(measurement.moves, 3);
+        }
+        if (state === "edge-return") assert.equal(measurement.visible[0], 2);
+        if (state === "branch") assert.deepEqual(measurement.visible.slice(0, 5), [3, 2, 1, 15, 14]);
+        if (state === "close-click") assert.deepEqual(report.frames[state].highlighted, []);
+      }
     }
     const sidebar = page.locator("#sidebar-selection");
     const sidebarFigure = sidebar.locator("figure:visible");
@@ -877,6 +2207,12 @@ async function checkCaptures(page) {
         assert(await img.evaluate(el => Math.abs(el.clientWidth / el.parentElement.clientWidth - 520 / 248) < .02));
       }
       const description = await sidebarFigure.locator("figcaption").innerText();
+      const outline = sidebarFigure.locator("details[data-outline]:visible");
+      assert.equal(await outline.getAttribute("data-outline"), state);
+      await outline.locator("summary").click();
+      const expected = {parent: ["Design"], folded: [], reopened: ["Design"], inserted: ["Saved"]};
+      assert.deepEqual(await outline.locator("tr[data-focused=true] th").allTextContents(), expected[state]);
+      await outline.locator("summary").click();
       assert(description.includes(sidebarData.score.matched_states + " stops"));
       assert(description.includes({folded: "no visible highlight", reopened: "highlighted again", inserted: "103", parent: "Design is selected"}[state]));
     }
@@ -884,8 +2220,7 @@ async function checkCaptures(page) {
     const lastRow = scrollCase.locator("img:visible");
     assert.equal(await lastRow.count(), 3);
     for (const img of await lastRow.all()) {
-      await img.scrollIntoViewIfNeeded();
-      await img.evaluate(el => el.decode());
+      await decodeCapture(img);
     }
     for (const link of await scrollCase.locator("a").all()) {
       const url = new URL(await link.getAttribute("href"), origin);
@@ -893,18 +2228,36 @@ async function checkCaptures(page) {
       assert.equal(report.max_offset_error, 0);
       assert.equal(report.viewport_height - report.states.projects.windows.highlight_bottom, 10);
     }
+    if (appearance === "light") {
+      await checkMaterial(page);
+      await checkGroupedForm(page);
+      await checkLightbox(page);
+      await checkPostcard(page);
+      await checkDispatch(page);
+      await checkAtlas(page);
+      await checkQuill(page);
+      await checkAlmanac(page);
+      await checkDaybreak(page);
+      await checkFolio(page);
+      await checkStudio(page);
+    }
+    await checkNotebook(page, appearance);
+    await checkPalette(page, appearance);
+    await checkScrollBars(page, appearance);
     const collections = page.locator("#collection-layout");
     const visible = collections.locator("figure:visible");
+    const measured = await checkDesktopFrames(page, visible, appearance);
     const collectionLinks = await visible.locator("a").evaluateAll(nodes => nodes.map(a => a.href));
     const collectionReport = (await (await page.request.get(collectionLinks[0])).json())[appearance];
     const grids = await (await page.request.get(collectionLinks[1])).json();
+    assert.deepEqual(measured.hits, collectionReport.swiftui.hits);
     assert.equal(grids["wayland-2"].score.max_visible, collectionReport.score.max_visible);
     assert((await page.request.head(collectionLinks[2])).ok());
     for (const state of ["center", "end", "initial"]) {
       await collections.locator('input[value="' + state + '"]').check();
-      assert.equal(await visible.locator("img:visible").count(), 4);
-      assert.equal(await visible.locator("img." + state + ":visible").count(), 4);
-      for (const img of await visible.locator("img:visible").all()) await img.evaluate(el => el.decode());
+      assert.equal(await visible.locator("img:visible").count(), 5);
+      assert.equal(await visible.locator('img[data-frame="' + state + '"]:visible').count(), 5);
+      for (const img of await visible.locator("img:visible").all()) await decodeCapture(img);
       const caption = await visible.locator("figcaption").innerText();
       assert(caption.includes(collectionReport.score.max_visible + " distinct cells"));
       assert(caption.includes(collectionReport.wheel.grid_displacement_pt + " pt"));
@@ -921,8 +2274,7 @@ async function checkCaptures(page) {
       const images = fieldsFigure.locator("img:visible");
       assert.equal(await images.count(), 4);
       for (const img of await images.all()) {
-        await img.scrollIntoViewIfNeeded();
-        await img.evaluate(el => el.decode());
+        await decodeCapture(img);
         assert.equal(await img.getAttribute("data-step"), state);
         assert(await img.evaluate(el => el.naturalWidth === Number(el.getAttribute("width"))
           && el.naturalHeight === Number(el.getAttribute("height"))));
@@ -964,8 +2316,7 @@ async function checkCaptures(page) {
       const images = historyFigure.locator("img:visible");
       assert.equal(await images.count(), 4);
       for (const img of await images.all()) {
-        await img.scrollIntoViewIfNeeded();
-        await img.evaluate(node => node.decode());
+        await decodeCapture(img);
         assert.equal(await img.getAttribute("data-step"), step);
       }
       const caption = await historyFigure.locator("figcaption").innerText();
@@ -991,9 +2342,7 @@ async function checkCaptures(page) {
         for (const row of await rows.all()) {
           assert.equal(await row.getAttribute("data-sample"), key);
           const img = row.locator("img");
-          await img.scrollIntoViewIfNeeded();
-          await page.waitForFunction(node => node.complete && node.naturalWidth > 0, await img.elementHandle());
-          await img.evaluate(node => node.decode());
+          await decodeCapture(img);
         }
         for (const [index, score] of [[2, original], [3, current]]) {
           const delta = score.right_edge_delta_pt[key];
@@ -1013,8 +2362,7 @@ async function checkCaptures(page) {
       const pictures = searchFigure.locator("img:visible");
       assert.equal(await pictures.count(), 5);
       for (const img of await pictures.all()) {
-        await img.scrollIntoViewIfNeeded();
-        await img.evaluate(el => el.decode());
+        await decodeCapture(img);
         assert.equal(await img.getAttribute("class"), state);
       }
       const caption = await searchFigure.locator("figcaption").innerText();
@@ -1037,9 +2385,7 @@ async function checkCaptures(page) {
       const pictures = navFigure.locator("img:visible");
       assert.equal(await pictures.count(), state === "keyboard" ? 3 : 5);
       for (const img of await pictures.all()) {
-        await img.scrollIntoViewIfNeeded();
-        await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await img.elementHandle());
-        await img.evaluate(el => el.decode());
+        await decodeCapture(img);
         assert.equal(await img.getAttribute("class"), state);
       }
       const caption = await navFigure.locator("figcaption").innerText();
@@ -1067,8 +2413,7 @@ async function checkCaptures(page) {
     const dragShots = dragStudy.locator("img:visible");
     assert.equal(await dragShots.count(), 3);
     for (const shot of await dragShots.all()) {
-      await shot.scrollIntoViewIfNeeded();
-      await shot.evaluate(el => el.decode());
+      await decodeCapture(shot);
     }
     const dragWidths = await (await page.request.get(new URL(await dragStudy.locator("a").getAttribute("href"), origin).href)).json();
     assert(dragWidths.left.windows.held_rim_pt > dragWidths.left.windows.released_face_pt);
@@ -1089,8 +2434,7 @@ async function checkCaptures(page) {
       const pictures = form.locator("img:visible");
       assert.equal(await pictures.count(), appearance === "light" ? 5 : 4);
       for (const img of await pictures.all()) {
-        await img.scrollIntoViewIfNeeded();
-        await img.evaluate(el => el.decode());
+        await decodeCapture(img);
         assert.equal(await img.getAttribute("class"), state);
       }
       const text = await form.locator("figcaption").innerText();
@@ -1108,26 +2452,26 @@ async function checkCaptures(page) {
         await paths.locator('input[value="' + shape + '"]').check();
         const example = paths.locator(".backdrop img:visible");
         assert.equal(await example.getAttribute("data-path"), shape);
-        await example.scrollIntoViewIfNeeded();
-        await example.evaluate(el => el.decode());
+        await decodeCapture(example);
       }
+      const measured = await checkDesktopFrames(page, frame, appearance);
       const links = await frame.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));
       const scores = (await (await page.request.get(links[0])).json())[appearance];
       const linux = await (await page.request.get(links[1])).json();
       assert.equal(new URL(links[2]).hash, "#draw-a-path-in-a-canvas");
+      assert.deepEqual(measured.hits, scores.hits);
       for (const step of ["standard", "offset", "reversed"]) {
         await paths.locator('input[value="' + step + '"]').check();
         const images = frame.locator("img:visible");
-        assert.equal(await images.count(), 4);
+        assert.equal(await images.count(), 5);
         for (const img of await images.all()) {
-          assert.equal(await img.getAttribute("data-path"), step);
-          await img.scrollIntoViewIfNeeded();
-          await img.evaluate(el => el.decode());
+          assert.equal(await img.getAttribute("data-frame"), step);
+          await decodeCapture(img);
         }
         const text = await frame.locator("figcaption").innerText();
         assert(text.includes(scores.score.probes + " pointer checks"));
         assert(text.includes((linux["x11-1"].score.stroke_grid_limit * 100).toFixed(2) + "%"));
-        assert.equal(await frame.locator("figcaption [data-path]:visible").getAttribute("data-path"), step);
+        assert.equal(await frame.locator("figcaption [data-frame]:visible").getAttribute("data-frame"), step);
       }
     }
     {
@@ -1149,8 +2493,7 @@ async function checkCaptures(page) {
         assert.equal(await images.count(), appearance === "light" ? 5 : 4);
         for (const img of await images.all()) {
           assert.equal(await img.getAttribute("data-settings"), step);
-          await img.scrollIntoViewIfNeeded();
-          await img.evaluate(el => el.decode());
+          await decodeCapture(img);
         }
         assert.equal(await figure.locator("figcaption [data-settings]:visible").getAttribute("data-settings"), step);
       }
@@ -1166,8 +2509,7 @@ async function checkCaptures(page) {
         assert.equal(await images.count(), 2);
         for (const img of await images.all()) {
           assert.equal(await img.getAttribute("data-settings-access"), state);
-          await img.scrollIntoViewIfNeeded();
-          await img.evaluate(el => el.decode());
+          await decodeCapture(img);
         }
         assert.equal(await study.locator("figcaption p:visible").getAttribute("data-settings-access"), state);
       }
@@ -1181,8 +2523,7 @@ async function checkCaptures(page) {
       const captures = study.locator("img");
       assert.equal(await captures.count(), 2);
       for (const frame of await captures.all()) {
-        await frame.scrollIntoViewIfNeeded();
-        await frame.evaluate(img => img.decode());
+        await decodeCapture(frame);
       }
     }
     {
@@ -1194,8 +2535,7 @@ async function checkCaptures(page) {
         assert.equal(await images.count(), 2);
         for (const img of await images.all()) {
           assert.equal(await img.getAttribute("data-access"), state);
-          await img.scrollIntoViewIfNeeded();
-          await img.evaluate(el => el.decode());
+          await decodeCapture(img);
         }
         assert((await study.locator("figcaption").innerText()).includes(report.assistive_actions[state].focus[1]));
       }
@@ -1216,8 +2556,7 @@ async function checkCaptures(page) {
         assert.equal(await images.count(), appearance === "light" ? 5 : 4);
         for (const img of await images.all()) {
           assert.equal(await img.locator("..").getAttribute("data-action"), state);
-          await img.scrollIntoViewIfNeeded();
-          await img.evaluate(el => el.decode());
+          await decodeCapture(img);
         }
         assert.equal(await figure.locator("figcaption [data-action]:visible").getAttribute("data-action"), state);
       }
@@ -1229,8 +2568,7 @@ async function checkCaptures(page) {
         const panel = study.locator("figure:visible [data-contour]:visible");
         assert.equal(await panel.getAttribute("data-contour"), state);
         const image = panel.locator("img");
-        await image.scrollIntoViewIfNeeded();
-        await image.evaluate(el => el.decode());
+        await decodeCapture(image);
       }
     }
     {
@@ -1246,8 +2584,7 @@ async function checkCaptures(page) {
         assert.equal(await figure.locator('[data-phase="' + phase + '"]:visible').count(), 4);
       }
       for (const image of await figure.locator("img").all()) {
-        await image.scrollIntoViewIfNeeded();
-        await image.evaluate(el => el.decode());
+        await decodeCapture(image);
       }
     }
     {
@@ -1258,8 +2595,7 @@ async function checkCaptures(page) {
         const images = figure.locator("img:visible");
         assert.equal(await images.count(), appearance === "light" ? 3 : 2);
         for (const img of await images.all()) {
-          await img.scrollIntoViewIfNeeded();
-          await img.evaluate(el => el.decode());
+          await decodeCapture(img);
         }
         const expected = state === "committed" ? "Lagoon" : "Lake";
         assert((await figure.locator("small:visible").allTextContents()).every(line => line.includes(expected + " selected")));
@@ -1278,8 +2614,7 @@ async function checkCaptures(page) {
         assert.equal(await images.count(), appearance === "light" ? 5 : 4);
         for (const img of await images.all()) {
           assert.equal(await img.locator("..").getAttribute("data-step"), state);
-          await img.scrollIntoViewIfNeeded();
-          await img.evaluate(el => el.decode());
+          await decodeCapture(img);
         }
         assert.equal(await figure.locator("figcaption [data-step]:visible").getAttribute("data-step"), state);
         const caption = await figure.locator("figcaption").innerText();
@@ -1355,9 +2690,7 @@ async function checkCaptures(page) {
         await fills.locator('input[value="' + shape + '"]').check();
         const example = fills.locator(".backdrop img:visible");
         assert.equal(await example.getAttribute("data-fill"), shape);
-        await example.scrollIntoViewIfNeeded();
-        await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await example.elementHandle());
-        await example.evaluate(el => el.decode());
+        await decodeCapture(example);
       }
       const links = await frame.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));
       const scores = (await (await page.request.get(links[0])).json())[appearance];
@@ -1369,9 +2702,7 @@ async function checkCaptures(page) {
         assert.equal(await images.count(), 4);
         for (const img of await images.all()) {
           assert.equal(await img.getAttribute("data-fill"), step);
-          await img.scrollIntoViewIfNeeded();
-          await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await img.elementHandle());
-          await img.evaluate(el => el.decode());
+          await decodeCapture(img);
         }
         const text = await frame.locator("figcaption").innerText();
         const key = step === "translucent" ? "translucent" : "opaque";
@@ -1396,8 +2727,7 @@ async function checkCaptures(page) {
         const pair = figure.locator("img:visible");
         assert.equal(await pair.count(), stage === "edge" ? 3 : 2);
         for (const [index, img] of (await pair.all()).entries()) {
-          await img.scrollIntoViewIfNeeded();
-          await img.evaluate(el => el.decode());
+          await decodeCapture(img);
           assert.equal(await img.evaluate(el => el.naturalWidth), width * (index ? 1 : 2));
           assert.equal(await img.evaluate(el => el.closest("a").href), await img.evaluate(el => el.currentSrc));
         }
@@ -1412,19 +2742,19 @@ async function checkCaptures(page) {
     {
       const adaptive = page.locator("#adaptive-layout");
       const frame = adaptive.locator("figure:visible");
+      const measured = await checkDesktopFrames(page, frame, appearance);
       const links = await frame.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));
       const scores = (await (await page.request.get(links[0])).json())[appearance];
       const linux = await (await page.request.get(links[1])).json();
       assert.equal(new URL(links[2]).hash, "#adapt-to-available-space");
-      for (const run of Object.values(linux)) assert.deepEqual(run.hits, scores.swiftui.hits);
+      for (const run of [...Object.values(linux), measured]) assert.deepEqual(run.hits, scores.swiftui.hits);
       for (const step of ["exact", "narrow", "short", "compact", "fallback"]) {
         await adaptive.locator('input[value="' + step + '"]').check();
         const images = frame.locator("img:visible");
-        assert.equal(await images.count(), 4);
+        assert.equal(await images.count(), 5);
         for (const img of await images.all()) {
-          assert.equal(await img.getAttribute("data-adaptive"), step);
-          await img.scrollIntoViewIfNeeded();
-          await img.evaluate(el => el.decode());
+          assert.equal(await img.getAttribute("data-frame"), step);
+          await decodeCapture(img);
         }
         const caption = await frame.locator("figcaption").innerText();
         const { ancestor, window } = scores.swiftui.states[step].bars;
@@ -1435,19 +2765,20 @@ async function checkCaptures(page) {
     {
       const split = page.locator("#split-views");
       const frame = split.locator("figure:visible");
+      const measured = await checkDesktopFrames(page, frame, appearance);
       const links = await frame.locator(".study-links a").evaluateAll(nodes => nodes.map(a => a.href));
       const scores = (await (await page.request.get(links[0])).json())[appearance];
       const linux = await (await page.request.get(links[1])).json();
       assert.equal(new URL(links[2]).hash, "#resize-two-panes");
       assert.equal(linux["wayland-2"].accessibility.external_changes, 2);
+      assert.equal(measured.accessibility.external_changes, 2);
       for (const step of ["initial", "grip", "leading", "trailing", "top", "bottom"]) {
         await split.locator('input[value="' + step + '"]').check();
         const images = frame.locator("img:visible");
-        assert.equal(await images.count(), 4);
+        assert.equal(await images.count(), 5);
         for (const img of await images.all()) {
-          assert.equal(await img.getAttribute("data-split"), step);
-          await img.scrollIntoViewIfNeeded();
-          await img.evaluate(el => el.decode());
+          assert.equal(await img.getAttribute("data-frame"), step);
+          await decodeCapture(img);
         }
         const caption = await frame.locator("figcaption").innerText();
         const [width, height] = scores.swiftui.leading_sizes_pt[step];
@@ -1467,9 +2798,7 @@ async function checkCaptures(page) {
       assert.equal(await figure.locator("img:visible").count(), 5);
       assert.equal(await figure.locator("img." + size + ":visible").count(), 5);
       for (const image of await figure.locator("img:visible").all()) {
-        await image.scrollIntoViewIfNeeded();
-        await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await image.elementHandle());
-        await image.evaluate(el => el.decode());
+        await decodeCapture(image);
       }
       const text = await figure.innerText();
       assert(text.includes(native.swiftui.states[size].spacers_pt[0].toString()));
@@ -1490,9 +2819,7 @@ async function checkCaptures(page) {
     assert(await stepped.evaluate((el, theme) => el.classList.contains("capture-" + theme), appearance));
     assert.equal(await stepped.locator("img").count(), 3);
     for (const img of await stepped.locator("img").all()) {
-      await img.scrollIntoViewIfNeeded();
-      await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await img.elementHandle());
-      await img.evaluate(el => el.decode());
+      await decodeCapture(img);
       assert.equal(await img.evaluate(el => el.naturalWidth), 280);
     }
     const steppedURL = await stepped.locator("a").first().evaluate(link => link.href);
@@ -1504,9 +2831,7 @@ async function checkCaptures(page) {
     const stills = tracking.locator("img");
     assert.equal(await stills.count(), 3);
     for (const img of await stills.all()) {
-      await img.scrollIntoViewIfNeeded();
-      await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await img.elementHandle());
-      await img.evaluate(el => el.decode());
+      await decodeCapture(img);
       assert.equal(await img.evaluate(el => el.naturalWidth), 720);
     }
     assert((await tracking.innerText()).includes("20 pt"));
@@ -1591,8 +2916,7 @@ async function checkCaptures(page) {
     await timerStudy.locator('input[value="windows"]').check();
     const wakeDetails = timerStudy.locator("figure:visible");
     for (const img of await wakeDetails.locator("img").all()) {
-      await img.scrollIntoViewIfNeeded();
-      await img.evaluate(el => el.decode());
+      await decodeCapture(img);
       assert.equal(await img.evaluate(el => el.naturalWidth), 360);
     }
     assert.equal(await wakeDetails.locator("img").count(), 2);
@@ -1646,8 +2970,7 @@ async function checkCaptures(page) {
       assert.equal(await figures.count(), 1);
       assert.equal(await figures.locator("img").count(), 2);
       for (const img of await figures.locator("img").all()) {
-        await img.scrollIntoViewIfNeeded();
-        await img.evaluate(el => el.decode());
+        await decodeCapture(img);
       }
       assert((await figures.innerText()).includes("Windows measured"));
     }
@@ -1677,9 +3000,7 @@ async function checkCaptures(page) {
         }
         for (const img of await figure.locator("img").all()) {
           // A checked radio can be in view while its lazy capture is still offscreen.
-          await img.scrollIntoViewIfNeeded();
-          await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await img.elementHandle());
-          await img.evaluate(el => el.decode());
+          await decodeCapture(img);
           const windowsLink = links && (await img.getAttribute("alt")).startsWith("Glassloom on Windows,");
           assert.equal(await img.evaluate(el => el.naturalWidth), windowsLink ? 360 : 720);
         }
@@ -1706,6 +3027,51 @@ async function checkCaptures(page) {
     for (const { timing } of [timings.swiftui, timings.gpui]) {
       assert(caption.includes(timing.firstRepeatMs + " ms"));
       assert(caption.includes(timing.medianIntervalMs + " ms"));
+    }
+    const ranges = page.locator("#windows-ranges");
+    const rangeFrames = ranges.locator("figure:visible");
+    const [arrows, track] = await Promise.all((await rangeFrames.locator("a").all()).map(async link => {
+      const url = await link.evaluate(a => a.href);
+      const report = await (await page.request.get(url)).json();
+      assert.equal(report.appearance, appearance);
+      return report.states;
+    }));
+    for (const [stage, count, strength] of [["rest", "rest", "rest"], ["raise", "repeat-end", "snap"],
+                                           ["lower", "Home", "left"], ["restored", "restored", "restored"]]) {
+      await ranges.locator('input[value="' + stage + '"]').check();
+      const row = rangeFrames.locator("[data-range]:visible");
+      assert.equal(await row.getAttribute("data-range"), stage);
+      assert.deepEqual(await row.locator("strong").allTextContents(), [String(arrows[count]), track[strength] + "%"]);
+      for (const image of await row.locator("img").all()) await decodeCapture(image);
+    }
+    const linked = page.locator("#linked-ranges");
+    for (const scale of [100, 125, 150, 200]) {
+      await linked.locator(`input[name=linked-scale][value="${scale}"]`).check();
+      const visible = linked.locator(".linked-samples:visible figure:visible");
+      assert.equal(await visible.count(), 2);
+      assert(await linked.evaluate(section => {
+        const box = section.getBoundingClientRect();
+        return [...section.querySelectorAll("figure")].every(figure => {
+          const item = figure.getBoundingClientRect();
+          return !item.width || (item.top >= box.top && item.bottom <= box.bottom);
+        });
+      }), "Linked samples must remain inside their section");
+      const reports = await Promise.all((await visible.locator("a").all()).map(async link => {
+        const url = await link.evaluate(a => a.href);
+        return (await page.request.get(url)).json();
+      }));
+      assert.deepEqual(reports.map(r => r.backend), ["AT-SPI", "UI Automation"]);
+      assert.equal(await visible.last().getAttribute("class"), "capture-" + appearance);
+      for (const stage of ["middle", "high", "low", "restored"]) {
+        await linked.locator(`input[name=linked-stage][value="${stage}"]`).check();
+        const measured = [reports[0].frames[stage], reports[1].frames[scale * .96 + "-" + stage]];
+        assert.deepEqual(await visible.locator("strong").allTextContents(),
+          measured.map(row => row.stripe_contrast.toFixed(1)));
+        for (const image of await visible.locator("img").all()) {
+          await decodeCapture(image);
+          assert.equal(await image.evaluate(img => img.naturalWidth), 4 * scale);
+        }
+      }
     }
     const interruptedButton = page.locator("#button-interruptions");
     for (const kind of ["reenabled", "reinserted", "window"]) {
@@ -1742,8 +3108,7 @@ async function checkCaptures(page) {
           });
         }));
         for (const img of await shown.locator("img").all()) {
-          await img.scrollIntoViewIfNeeded();
-          await img.evaluate(el => el.decode());
+          await decodeCapture(img);
           assert.equal(await img.evaluate(el => el.naturalWidth), 720);
         }
       }
@@ -1755,8 +3120,7 @@ async function checkCaptures(page) {
       assert.equal(await still.count(), 1);
       assert.equal(await still.getAttribute("class"), "capture-" + appearance);
       assert.equal(await surfaceRecovery.locator("figure:visible").getAttribute("data-capture"), key);
-      await still.scrollIntoViewIfNeeded();
-      await still.evaluate(img => img.decode());
+      await decodeCapture(still);
       assert.equal(await still.evaluate(img => img.naturalWidth), 1400);
     }
     const sheet = page.locator(`#glass-sheet .mac-panel .capture-${appearance}`);
@@ -2116,8 +3480,7 @@ async function checkCaptures(page) {
         const frames = figure.locator("img:visible");
         assert.equal(await frames.count(), 2);
         for (const [index, img] of (await frames.all()).entries()) {
-          await img.scrollIntoViewIfNeeded();
-          await img.evaluate(el => el.decode());
+          await decodeCapture(img);
           assert.equal(await img.evaluate(el => el.naturalWidth), index ? 360 : 720);
         }
         assert.equal(await figure.locator("figcaption > ." + stage + ":visible").count(), 1);
@@ -2236,9 +3599,7 @@ async function checkCaptures(page) {
     assert((await contour.innerText()).includes(after.profile_mae_pt.toFixed(2)));
     const rim = page.locator(`#toolbar-rim .capture-${appearance}`);
     const detail = rim.locator("picture img");
-    await detail.scrollIntoViewIfNeeded();
-    await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await detail.elementHandle());
-    await detail.evaluate(img => img.decode());
+    await decodeCapture(detail);
     assert.equal(await detail.evaluate(img => img.naturalWidth), 336);
     assert.notEqual(await detail.evaluate(img => img.currentSrc), await rim.locator("a").first().evaluate(a => a.href));
     const measurements = await (await page.request.get(await rim.locator("figcaption a").evaluate(el => el.href))).json();
@@ -2279,9 +3640,7 @@ async function checkCaptures(page) {
     for (const study of studies) {
       const image = study.locator(`.capture-${appearance} img:visible`);
       assert(await image.isVisible());
-      await image.scrollIntoViewIfNeeded();
-      await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await image.elementHandle());
-      await image.evaluate(img => img.decode());
+      await decodeCapture(image);
       assert.equal(await study.locator("figure:visible").count(), 1);
     }
     const lines = page.locator("#toolbar-lines");
@@ -2397,20 +3756,29 @@ async function checkShowcase(page) {
   await page.waitForURL("**/showcase/studies/#button-pacing");
 }
 
+const previewOnly = process.argv.includes("--preview-only");
+const routes = previewOnly ? ["/", "/showcase/preview/"] : pages;
 for (const engine of [chromium, webkit, firefox]) {
   const browser = await engine.launch({ timeout: 25000 });
   try {
-    const page = await browser.newPage({ reducedMotion: "reduce" });
+    const page = await browser.newPage({ baseURL: origin, reducedMotion: "reduce" });
     page.setDefaultTimeout(10000);
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     for (const theme of ["light", "dark"]) {
       await page.emulateMedia({ colorScheme: theme });
       for (const [width, textSize] of [[1440, 16], [390, 16], [320, 32]]) {
-        for (const route of pages) await checkShell(page, route, width, textSize);
+        for (const route of routes) await checkShell(page, route, width, textSize);
       }
     }
     await checkPreviewFilm(page);
+    if (previewOnly) {
+      await page.setViewportSize({ width: 375, height: 812 });
+      await checkMaterials(page);
+      assert.deepEqual(errors, []);
+      console.log(engine.name() + " passed the film, chapter, caption and material comparisons.");
+      continue;
+    }
     await page.setViewportSize({ width: 375, height: 812 });
     for (const id of ["#toolbar-layouts", "#toolbar-overlap", "#nested-sheets", "#sheet-recovery", "#button-sizes", "#button-tones", "#button-detail", "#button-scroll", "#button-validation", "#button-contrast", "#button-input", "#button-stripes", "#button-focus", "#button-recovery", "#button-traversal", "#button-edges"]) {
       await page.goto(new URL("/showcase/studies/" + id, origin).href);
@@ -2428,6 +3796,7 @@ for (const engine of [chromium, webkit, firefox]) {
     assert.equal(await page.locator("main h1").innerText(), "Page not found");
     assert.equal(await page.locator("main .air-button--primary").getAttribute("href"), "/");
     await checkComponents(page);
+    await checkLibrarySpeech(page);
     await checkDisplayStep(page);
     await checkAdaptiveRedraws(page);
     await checkInputPairs(page);
@@ -2453,6 +3822,8 @@ for (const engine of [chromium, webkit, firefox]) {
     await fallback.locator('main a[href="/showcase/studies/"]').click();
     await fallback.waitForURL("**/showcase/studies/");
     await fallback.locator('input[name=appearance][value="dark"]').check();
+    await fallback.locator('input[name=library-speech][value=button]').check();
+    assert.equal(await fallback.locator('#library-speech [data-speech=button] audio[controls]:visible').count(), 2);
     const bitmap = fallback.locator("#bitmap-images");
     await bitmap.locator('input[value="overflow"]').check();
     assert.equal(await bitmap.locator('figure.capture-dark .bitmap-crop[data-bitmap="overflow"]:visible').count(), 3);

@@ -1,0 +1,1758 @@
+{
+  "backend": "wayland",
+  "scale": 1,
+  "edits": {
+    "home": {
+      "selection": 1,
+      "visible": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "widths": [
+        242,
+        161,
+        120
+      ],
+      "sort": "title",
+      "moves": 0,
+      "insertion": null,
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "context": {
+      "selection": 1,
+      "visible": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "widths": [
+        242,
+        161,
+        120
+      ],
+      "sort": "title",
+      "moves": 0,
+      "insertion": null,
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "dismiss": {
+      "selection": 1,
+      "visible": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "widths": [
+        242,
+        161,
+        120
+      ],
+      "sort": "title",
+      "moves": 0,
+      "insertion": null,
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "selected": {
+      "selection": 2,
+      "visible": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "widths": [
+        242,
+        161,
+        120
+      ],
+      "sort": "title",
+      "moves": 0,
+      "insertion": null,
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "keyboard": {
+      "selection": 2,
+      "visible": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "widths": [
+        242,
+        161,
+        120
+      ],
+      "sort": "title",
+      "moves": 0,
+      "insertion": null,
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "first": {
+      "selection": 2,
+      "visible": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "widths": [
+        242,
+        161,
+        120
+      ],
+      "sort": "title",
+      "moves": 0,
+      "insertion": null,
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "hidden": {
+      "selection": 2,
+      "visible": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "widths": [
+        329,
+        194
+      ],
+      "sort": "title",
+      "moves": 0,
+      "insertion": null,
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "reopen": {
+      "selection": 2,
+      "visible": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "widths": [
+        329,
+        194
+      ],
+      "sort": "title",
+      "moves": 0,
+      "insertion": null,
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "show": {
+      "selection": 2,
+      "visible": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "widths": [
+        329,
+        194
+      ],
+      "sort": "title",
+      "moves": 0,
+      "insertion": null,
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "shown": {
+      "selection": 2,
+      "visible": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "widths": [
+        248,
+        161,
+        114
+      ],
+      "sort": "title",
+      "moves": 0,
+      "insertion": null,
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "move-menu": {
+      "selection": 2,
+      "visible": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "widths": [
+        248,
+        161,
+        114
+      ],
+      "sort": "title",
+      "moves": 0,
+      "insertion": null,
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "move-first": {
+      "selection": 2,
+      "visible": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "widths": [
+        248,
+        161,
+        114
+      ],
+      "sort": "title",
+      "moves": 0,
+      "insertion": null,
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "move-command": {
+      "selection": 2,
+      "visible": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "widths": [
+        248,
+        161,
+        114
+      ],
+      "sort": "title",
+      "moves": 0,
+      "insertion": null,
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "manual": {
+      "selection": 2,
+      "visible": [
+        2,
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "widths": [
+        248,
+        161,
+        114
+      ],
+      "sort": "manual",
+      "moves": 0,
+      "insertion": null,
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "command-top": {
+      "selection": 2,
+      "visible": [
+        2,
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "widths": [
+        248,
+        161,
+        114
+      ],
+      "sort": "manual",
+      "moves": 0,
+      "insertion": null,
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "menu-down": {
+      "selection": 2,
+      "visible": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "widths": [
+        248,
+        161,
+        114
+      ],
+      "sort": "manual",
+      "moves": 1,
+      "insertion": null,
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "command-middle": {
+      "selection": 2,
+      "visible": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "widths": [
+        248,
+        161,
+        114
+      ],
+      "sort": "manual",
+      "moves": 1,
+      "insertion": null,
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "menu-up": {
+      "selection": 2,
+      "visible": [
+        2,
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "widths": [
+        248,
+        161,
+        114
+      ],
+      "sort": "manual",
+      "moves": 2,
+      "insertion": null,
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "edge-pending": {
+      "selection": 2,
+      "visible": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "widths": [
+        248,
+        161,
+        114
+      ],
+      "sort": "manual",
+      "moves": 2,
+      "insertion": 318,
+      "thumb": [
+        154.0,
+        325.0
+      ]
+    },
+    "edge-cancel": {
+      "selection": 2,
+      "visible": [
+        2,
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "widths": [
+        248,
+        161,
+        114
+      ],
+      "sort": "manual",
+      "moves": 2,
+      "insertion": null,
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "edge-bottom": {
+      "selection": 2,
+      "visible": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "widths": [
+        248,
+        161,
+        114
+      ],
+      "sort": "manual",
+      "moves": 2,
+      "insertion": 318,
+      "thumb": [
+        154.0,
+        325.0
+      ]
+    },
+    "edge-drop": {
+      "selection": 2,
+      "visible": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        2
+      ],
+      "widths": [
+        248,
+        161,
+        114
+      ],
+      "sort": "manual",
+      "moves": 3,
+      "insertion": null,
+      "thumb": [
+        154.0,
+        325.0
+      ]
+    },
+    "command-bottom": {
+      "selection": 2,
+      "visible": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        2
+      ],
+      "widths": [
+        248,
+        161,
+        114
+      ],
+      "sort": "manual",
+      "moves": 3,
+      "insertion": null,
+      "thumb": [
+        154.0,
+        325.0
+      ]
+    },
+    "command-dismiss": {
+      "selection": 2,
+      "visible": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        2
+      ],
+      "widths": [
+        248,
+        161,
+        114
+      ],
+      "sort": "manual",
+      "moves": 3,
+      "insertion": null,
+      "thumb": [
+        154.0,
+        325.0
+      ]
+    },
+    "edge-top": {
+      "selection": 2,
+      "visible": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "widths": [
+        248,
+        161,
+        114
+      ],
+      "sort": "manual",
+      "moves": 3,
+      "insertion": 97,
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "edge-return": {
+      "selection": 2,
+      "visible": [
+        2,
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "widths": [
+        248,
+        161,
+        114
+      ],
+      "sort": "manual",
+      "moves": 4,
+      "insertion": null,
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "drag": {
+      "selection": 2,
+      "visible": [
+        1,
+        3,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "widths": [
+        248,
+        161,
+        114
+      ],
+      "sort": "manual",
+      "moves": 5,
+      "insertion": null,
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "key-up": {
+      "selection": 2,
+      "visible": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "widths": [
+        248,
+        161,
+        114
+      ],
+      "sort": "manual",
+      "moves": 6,
+      "insertion": null,
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "key-down": {
+      "selection": 2,
+      "visible": [
+        1,
+        3,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "widths": [
+        248,
+        161,
+        114
+      ],
+      "sort": "manual",
+      "moves": 7,
+      "insertion": null,
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "outside": {
+      "selection": 2,
+      "visible": [
+        1,
+        3,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "widths": [
+        248,
+        161,
+        114
+      ],
+      "sort": "manual",
+      "moves": 7,
+      "insertion": null,
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "cancel": {
+      "selection": 2,
+      "visible": [
+        1,
+        3,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "widths": [
+        248,
+        161,
+        114
+      ],
+      "sort": "manual",
+      "moves": 7,
+      "insertion": null,
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "open": {
+      "selection": 2,
+      "visible": [
+        1,
+        14,
+        15,
+        3,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "widths": [
+        248,
+        161,
+        114
+      ],
+      "sort": "manual",
+      "moves": 7,
+      "insertion": null,
+      "thumb": [
+        95.0,
+        245.0
+      ]
+    },
+    "nested": {
+      "selection": 14,
+      "visible": [
+        1,
+        15,
+        14,
+        3,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "widths": [
+        248,
+        161,
+        114
+      ],
+      "sort": "manual",
+      "moves": 8,
+      "insertion": null,
+      "thumb": [
+        95.0,
+        245.0
+      ]
+    },
+    "cross-parent": {
+      "selection": 14,
+      "visible": [
+        1,
+        15,
+        14,
+        3,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "widths": [
+        248,
+        161,
+        114
+      ],
+      "sort": "manual",
+      "moves": 8,
+      "insertion": null,
+      "thumb": [
+        95.0,
+        245.0
+      ]
+    },
+    "branch": {
+      "selection": 1,
+      "visible": [
+        3,
+        2,
+        1,
+        15,
+        14,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "widths": [
+        248,
+        161,
+        114
+      ],
+      "sort": "manual",
+      "moves": 9,
+      "insertion": null,
+      "thumb": [
+        95.0,
+        245.0
+      ]
+    },
+    "sorted": {
+      "selection": 1,
+      "visible": [
+        1,
+        14,
+        15,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "widths": [
+        248,
+        161,
+        114
+      ],
+      "sort": "title",
+      "moves": 9,
+      "insertion": null,
+      "thumb": [
+        95.0,
+        245.0
+      ]
+    },
+    "blocked": {
+      "selection": 2,
+      "visible": [
+        1,
+        14,
+        15,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "widths": [
+        248,
+        161,
+        114
+      ],
+      "sort": "title",
+      "moves": 9,
+      "insertion": null,
+      "thumb": [
+        95.0,
+        245.0
+      ]
+    }
+  },
+  "appearance": "dark",
+  "swiftui_states": 24,
+  "observations": 28,
+  "frames": {
+    "initial": {
+      "selection": 0,
+      "visible": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "highlighted": [],
+      "widths": [
+        242,
+        172,
+        109
+      ],
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "parent": {
+      "selection": 1,
+      "visible": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "highlighted": [
+        1
+      ],
+      "widths": [
+        242,
+        172,
+        109
+      ],
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "expanded": {
+      "selection": 1,
+      "visible": [
+        1,
+        14,
+        15,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "highlighted": [
+        1
+      ],
+      "widths": [
+        242,
+        172,
+        109
+      ],
+      "thumb": [
+        95.0,
+        245.0
+      ]
+    },
+    "child": {
+      "selection": 14,
+      "visible": [
+        1,
+        14,
+        15,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "highlighted": [
+        14
+      ],
+      "widths": [
+        242,
+        172,
+        109
+      ],
+      "thumb": [
+        95.0,
+        245.0
+      ]
+    },
+    "sibling": {
+      "selection": 15,
+      "visible": [
+        1,
+        14,
+        15,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "highlighted": [
+        15
+      ],
+      "widths": [
+        242,
+        172,
+        109
+      ],
+      "thumb": [
+        95.0,
+        245.0
+      ]
+    },
+    "ancestor": {
+      "selection": 1,
+      "visible": [
+        1,
+        14,
+        15,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "highlighted": [
+        1
+      ],
+      "widths": [
+        242,
+        172,
+        109
+      ],
+      "thumb": [
+        95.0,
+        245.0
+      ]
+    },
+    "collapsed": {
+      "selection": 1,
+      "visible": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "highlighted": [
+        1
+      ],
+      "widths": [
+        242,
+        172,
+        109
+      ],
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "next": {
+      "selection": 2,
+      "visible": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "highlighted": [
+        2
+      ],
+      "widths": [
+        242,
+        172,
+        109
+      ],
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "numeric": {
+      "selection": 2,
+      "visible": [
+        10,
+        5,
+        13,
+        12,
+        7,
+        3,
+        11,
+        8,
+        6,
+        2
+      ],
+      "highlighted": [
+        2
+      ],
+      "widths": [
+        242,
+        172,
+        109
+      ],
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "reverse": {
+      "selection": 2,
+      "visible": [
+        1,
+        4,
+        9,
+        2,
+        6,
+        8,
+        11,
+        3,
+        7,
+        12
+      ],
+      "highlighted": [
+        2
+      ],
+      "widths": [
+        242,
+        172,
+        109
+      ],
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "restored": {
+      "selection": 2,
+      "visible": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "highlighted": [
+        2
+      ],
+      "widths": [
+        242,
+        172,
+        109
+      ],
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "wider": {
+      "selection": 2,
+      "visible": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "highlighted": [
+        2
+      ],
+      "widths": [
+        278,
+        161,
+        84
+      ],
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "reset": {
+      "selection": 2,
+      "visible": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "highlighted": [
+        2
+      ],
+      "widths": [
+        242,
+        161,
+        120
+      ],
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "open-click": {
+      "selection": 2,
+      "visible": [
+        1,
+        14,
+        15,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "highlighted": [
+        2
+      ],
+      "widths": [
+        242,
+        161,
+        120
+      ],
+      "thumb": [
+        95.0,
+        245.0
+      ]
+    },
+    "choose": {
+      "selection": 14,
+      "visible": [
+        1,
+        14,
+        15,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "highlighted": [
+        14
+      ],
+      "widths": [
+        242,
+        161,
+        120
+      ],
+      "thumb": [
+        95.0,
+        245.0
+      ]
+    },
+    "close-click": {
+      "selection": 14,
+      "visible": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "highlighted": [],
+      "widths": [
+        242,
+        161,
+        120
+      ],
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "near": {
+      "selection": 8,
+      "visible": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "highlighted": [
+        8
+      ],
+      "widths": [
+        242,
+        161,
+        120
+      ],
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "nine": {
+      "selection": 9,
+      "visible": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "highlighted": [
+        9
+      ],
+      "widths": [
+        242,
+        161,
+        120
+      ],
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "ten": {
+      "selection": 10,
+      "visible": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "highlighted": [
+        10
+      ],
+      "widths": [
+        242,
+        161,
+        120
+      ],
+      "thumb": [
+        101.0,
+        272.0
+      ]
+    },
+    "eleven": {
+      "selection": 11,
+      "visible": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "highlighted": [
+        11
+      ],
+      "widths": [
+        242,
+        161,
+        120
+      ],
+      "thumb": [
+        116.0,
+        287.0
+      ]
+    },
+    "twelve": {
+      "selection": 12,
+      "visible": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "highlighted": [
+        12
+      ],
+      "widths": [
+        242,
+        161,
+        120
+      ],
+      "thumb": [
+        132.0,
+        303.0
+      ]
+    },
+    "last": {
+      "selection": 13,
+      "visible": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "highlighted": [
+        13
+      ],
+      "widths": [
+        242,
+        161,
+        120
+      ],
+      "thumb": [
+        154.0,
+        325.0
+      ]
+    },
+    "limit": {
+      "selection": 13,
+      "visible": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "highlighted": [
+        13
+      ],
+      "widths": [
+        242,
+        161,
+        120
+      ],
+      "thumb": [
+        154.0,
+        325.0
+      ]
+    },
+    "back": {
+      "selection": 12,
+      "visible": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "highlighted": [
+        12
+      ],
+      "widths": [
+        242,
+        161,
+        120
+      ],
+      "thumb": [
+        154.0,
+        325.0
+      ]
+    },
+    "thumb-top": {
+      "selection": 12,
+      "visible": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "highlighted": [],
+      "widths": [
+        242,
+        161,
+        120
+      ],
+      "thumb": [
+        95.0,
+        266.0
+      ]
+    },
+    "thumb-bottom": {
+      "selection": 12,
+      "visible": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "highlighted": [
+        12
+      ],
+      "widths": [
+        242,
+        161,
+        120
+      ],
+      "thumb": [
+        154.0,
+        325.0
+      ]
+    },
+    "range": {
+      "selection": 11,
+      "visible": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "highlighted": [
+        11,
+        12
+      ],
+      "widths": [
+        242,
+        161,
+        120
+      ],
+      "thumb": [
+        154.0,
+        325.0
+      ]
+    },
+    "unextend": {
+      "selection": 12,
+      "visible": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "highlighted": [
+        12
+      ],
+      "widths": [
+        242,
+        161,
+        120
+      ],
+      "thumb": [
+        154.0,
+        325.0
+      ]
+    }
+  }
+}

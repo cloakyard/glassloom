@@ -1,0 +1,132 @@
+{
+  "x11/1": {
+    "frames": 37,
+    "scale": 1,
+    "titlePreviews": 16,
+    "maximumWindows": 3,
+    "strengthFillPt": {
+      "panel": 131.0,
+      "raised": 131.0,
+      "maximum": 272.0,
+      "minimum": 0.0,
+      "tuned": 272.0,
+      "shown": 272.0
+    },
+    "focusGrants": {},
+    "accessibilityTrees": 37
+  },
+  "x11/2": {
+    "frames": 37,
+    "scale": 2,
+    "titlePreviews": 16,
+    "maximumWindows": 3,
+    "strengthFillPt": {
+      "panel": 131.0,
+      "raised": 131.0,
+      "maximum": 272.0,
+      "minimum": 0.0,
+      "tuned": 272.0,
+      "shown": 272.0
+    },
+    "focusGrants": {},
+    "accessibilityTrees": 37
+  },
+  "wayland/1": {
+    "frames": 37,
+    "scale": 1,
+    "titlePreviews": 16,
+    "maximumWindows": 3,
+    "strengthFillPt": {
+      "panel": 131.0,
+      "raised": 131.0,
+      "maximum": 272.0,
+      "minimum": 0.0,
+      "tuned": 272.0,
+      "shown": 272.0
+    },
+    "focusGrants": {},
+    "accessibilityTrees": 37
+  },
+  "wayland/2": {
+    "frames": 37,
+    "scale": 2,
+    "titlePreviews": 16,
+    "maximumWindows": 3,
+    "strengthFillPt": {
+      "panel": 131.0,
+      "raised": 131.0,
+      "maximum": 272.0,
+      "minimum": 0.0,
+      "tuned": 272.0,
+      "shown": 272.0
+    },
+    "focusGrants": {},
+    "accessibilityTrees": 37
+  },
+  "urgent/1": {
+    "frames": 37,
+    "scale": 1,
+    "titlePreviews": 16,
+    "maximumWindows": 3,
+    "strengthFillPt": {
+      "panel": 131.0,
+      "raised": 131.0,
+      "maximum": 272.0,
+      "minimum": 0.0,
+      "tuned": 272.0,
+      "shown": 272.0
+    },
+    "focusGrants": {
+      "first": {
+        "previous": "Draft 2",
+        "requested": "Draft 1"
+      },
+      "back": {
+        "previous": "Draft 1",
+        "requested": "Draft 2"
+      },
+      "close": {
+        "previous": "Draft 1",
+        "requested": "Writing Desk"
+      },
+      "remaining": {
+        "previous": "Writing Desk",
+        "requested": "Draft 1"
+      }
+    },
+    "accessibilityTrees": 37
+  },
+  "urgent/2": {
+    "frames": 37,
+    "scale": 2,
+    "titlePreviews": 16,
+    "maximumWindows": 3,
+    "strengthFillPt": {
+      "panel": 131.0,
+      "raised": 131.0,
+      "maximum": 272.0,
+      "minimum": 0.0,
+      "tuned": 272.0,
+      "shown": 272.0
+    },
+    "focusGrants": {
+      "first": {
+        "previous": "Draft 2",
+        "requested": "Draft 1"
+      },
+      "back": {
+        "previous": "Draft 1",
+        "requested": "Draft 2"
+      },
+      "close": {
+        "previous": "Draft 1",
+        "requested": "Writing Desk"
+      },
+      "remaining": {
+        "previous": "Writing Desk",
+        "requested": "Draft 1"
+      }
+    },
+    "accessibilityTrees": 37
+  }
+}

@@ -1,0 +1,8973 @@
+{
+  "input": "XI2 subscription on Xvfb with simulated direct contacts, mouse and keyboard through GPUI",
+  "scales": {
+    "1": {
+      "scale": 1.0,
+      "frames": 256,
+      "shared_samples": 54,
+      "samples": [
+        [
+          [
+            "initial"
+          ],
+          "",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            84
+          ],
+          "",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            84
+          ],
+          "title 11 11",
+          false
+        ],
+        [
+          [
+            "down",
+            38,
+            84
+          ],
+          "title 11 11",
+          false
+        ],
+        [
+          [
+            "hold",
+            38,
+            84
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            84
+          ],
+          "title 0 11",
+          false
+        ],
+        [
+          [
+            "cancel",
+            340,
+            84
+          ],
+          "title 11 11",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            84
+          ],
+          "title 11 11",
+          false
+        ],
+        [
+          [
+            "hold",
+            340,
+            84
+          ],
+          "title 6 11",
+          false
+        ],
+        [
+          [
+            "move",
+            22,
+            84
+          ],
+          "title 0 11",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            84
+          ],
+          "title 6 11",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            84
+          ],
+          "title 6 11",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            166
+          ],
+          "title 6 11",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            166
+          ],
+          "route 12 19",
+          false
+        ],
+        [
+          [
+            "move",
+            32,
+            146
+          ],
+          "route 0 19",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            186
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            186
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            146
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            146
+          ],
+          "route 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            190,
+            166,
+            2
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "up",
+            190,
+            166,
+            2
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "up",
+            42,
+            146
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "down",
+            36,
+            276
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "hold",
+            36,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            146
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            146
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "down",
+            38,
+            84
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "hold",
+            38,
+            84
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            38,
+            84
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            60,
+            92
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            92
+          ],
+          "title 0 11",
+          false
+        ],
+        [
+          [
+            "cancel",
+            340,
+            92
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            29,
+            76
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            76
+          ],
+          "title 5 11",
+          false
+        ],
+        [
+          [
+            "move",
+            22,
+            76
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            22,
+            76
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            60,
+            92
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            92
+          ],
+          "title 0 11",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            92
+          ],
+          "title 0 11",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            166
+          ],
+          "title 0 11",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            166
+          ],
+          "route 12 19",
+          false
+        ],
+        [
+          [
+            "up",
+            42,
+            166
+          ],
+          "route 12 19",
+          false
+        ],
+        [
+          [
+            "down",
+            76,
+            178
+          ],
+          "route 12 19",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            198
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            198
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "down",
+            32,
+            156
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "move",
+            22,
+            136
+          ],
+          "route 0 42",
+          false
+        ],
+        [
+          [
+            "down",
+            160,
+            146,
+            2
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "up",
+            160,
+            146,
+            2
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "up",
+            22,
+            136
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            146
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            146
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "key",
+            "shift-left"
+          ],
+          "route 10 11",
+          false
+        ],
+        [
+          [
+            "down",
+            36,
+            276
+          ],
+          "route 10 11",
+          false
+        ],
+        [
+          [
+            "hold",
+            36,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "ctrl-c"
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "ctrl-x"
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            36,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            38,
+            84
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "hold",
+            38,
+            84
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "mark"
+          ],
+          "title 1 1",
+          true
+        ],
+        [
+          [
+            "move",
+            340,
+            84
+          ],
+          "title 1 1",
+          true
+        ],
+        [
+          [
+            "cancel",
+            340,
+            84
+          ],
+          "title 1 1",
+          true
+        ],
+        [
+          [
+            "down",
+            340,
+            84
+          ],
+          "title 1 1",
+          true
+        ],
+        [
+          [
+            "up",
+            340,
+            84
+          ],
+          "title 1 1",
+          true
+        ],
+        [
+          [
+            "down",
+            340,
+            84
+          ],
+          "title 1 1",
+          true
+        ],
+        [
+          [
+            "hold",
+            340,
+            84
+          ],
+          "title 1 1",
+          true
+        ],
+        [
+          [
+            "up",
+            340,
+            84
+          ],
+          "title 1 1",
+          true
+        ],
+        [
+          [
+            "commit"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            84
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "hold",
+            340,
+            84
+          ],
+          "title 3 8",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "move",
+            25,
+            84
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "up",
+            25,
+            84
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            84
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "hold",
+            340,
+            84
+          ],
+          "title 3 8",
+          false
+        ],
+        [
+          [
+            "reset"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "cancel",
+            340,
+            84
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            166
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            166
+          ],
+          "route 12 19",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            186
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            186
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "replace"
+          ],
+          "route 20 20",
+          false
+        ],
+        [
+          [
+            "undo"
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "down",
+            44,
+            338
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "hold",
+            44,
+            338
+          ],
+          "search 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            216,
+            338
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "up",
+            216,
+            338
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "search 11 11",
+          false
+        ],
+        [
+          [
+            "down",
+            44,
+            338
+          ],
+          "search 11 11",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "hold",
+            44,
+            338
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "up",
+            44,
+            338
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "longer"
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "visible",
+            0
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            197
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "move",
+            42,
+            157
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "up",
+            42,
+            157
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "visible",
+            8
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            146
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            146
+          ],
+          "route 8 13",
+          false
+        ],
+        [
+          [
+            "up",
+            42,
+            146
+          ],
+          "route 8 13",
+          false
+        ],
+        [
+          [
+            "down",
+            69,
+            158
+          ],
+          "route 8 13",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            260
+          ],
+          "route 8 33",
+          false
+        ],
+        [
+          [
+            "edge",
+            24
+          ],
+          "route 8 44",
+          false
+        ],
+        [
+          [
+            "move",
+            22,
+            84
+          ],
+          "route 8 19",
+          false
+        ],
+        [
+          [
+            "edge",
+            0
+          ],
+          "route 0 8",
+          false
+        ],
+        [
+          [
+            "down",
+            130,
+            166,
+            2
+          ],
+          "route 8 13",
+          false
+        ],
+        [
+          [
+            "up",
+            130,
+            166,
+            2
+          ],
+          "route 8 13",
+          false
+        ],
+        [
+          [
+            "up",
+            22,
+            84
+          ],
+          "route 8 13",
+          false
+        ],
+        [
+          [
+            "rest",
+            8
+          ],
+          "route 8 13",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            166
+          ],
+          "route 8 13",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            166
+          ],
+          "route 14 18",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            260
+          ],
+          "route 14 33",
+          false
+        ],
+        [
+          [
+            "edge",
+            24
+          ],
+          "route 14 44",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            260
+          ],
+          "route 14 44",
+          false
+        ],
+        [
+          [
+            "rest",
+            24
+          ],
+          "route 14 44",
+          false
+        ],
+        [
+          [
+            "down",
+            64,
+            222
+          ],
+          "route 14 44",
+          false
+        ],
+        [
+          [
+            "move",
+            22,
+            84
+          ],
+          "route 14 19",
+          false
+        ],
+        [
+          [
+            "longer"
+          ],
+          "route 0 0",
+          false
+        ],
+        [
+          [
+            "cancel",
+            22,
+            84
+          ],
+          "route 0 0",
+          false
+        ],
+        [
+          [
+            "rest",
+            0
+          ],
+          "route 0 0",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            146
+          ],
+          "route 0 0",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            146
+          ],
+          "route 0 3",
+          false
+        ],
+        [
+          [
+            "up",
+            42,
+            146
+          ],
+          "route 0 3",
+          false
+        ],
+        [
+          [
+            "down",
+            59,
+            158
+          ],
+          "route 0 3",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            260
+          ],
+          "route 0 23",
+          false
+        ],
+        [
+          [
+            "lift"
+          ],
+          "route 0 23",
+          false
+        ],
+        [
+          [
+            "rest",
+            0
+          ],
+          "route 0 23",
+          false
+        ],
+        [
+          [
+            "down",
+            44,
+            338
+          ],
+          "route 0 23",
+          false
+        ],
+        [
+          [
+            "hold",
+            44,
+            338
+          ],
+          "search 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            44,
+            338
+          ],
+          "search 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            71,
+            348
+          ],
+          "search 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            208,
+            348
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "up",
+            208,
+            348
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "down",
+            40,
+            335
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "move",
+            208,
+            335
+          ],
+          "search 11 11",
+          false
+        ],
+        [
+          [
+            "cancel",
+            208,
+            335
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "down",
+            36,
+            276
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "hold",
+            36,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            36,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            29,
+            268
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            96,
+            268
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            96,
+            268
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            276
+          ],
+          "code 5 5",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            84
+          ],
+          "code 5 5",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            84
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "wide"
+          ],
+          "title 80 80",
+          false
+        ],
+        [
+          [
+            "key",
+            "home"
+          ],
+          "title 0 0",
+          false
+        ],
+        [
+          [
+            "down",
+            38,
+            84
+          ],
+          "title 0 0",
+          false
+        ],
+        [
+          [
+            "hold",
+            38,
+            84
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            38,
+            84
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            60,
+            92
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            780,
+            92
+          ],
+          "title 0 55",
+          false
+        ],
+        [
+          [
+            "line",
+            80
+          ],
+          "title 0 80",
+          false
+        ],
+        [
+          [
+            "move",
+            -50,
+            92
+          ],
+          "title 0 25",
+          false
+        ],
+        [
+          [
+            "line",
+            0
+          ],
+          "title 0 0",
+          false
+        ],
+        [
+          [
+            "move",
+            780,
+            92
+          ],
+          "title 0 55",
+          false
+        ],
+        [
+          [
+            "line",
+            80
+          ],
+          "title 0 80",
+          false
+        ],
+        [
+          [
+            "down",
+            200,
+            84,
+            2
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            200,
+            84,
+            2
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            780,
+            92
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "line",
+            0
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            60,
+            92
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            780,
+            92
+          ],
+          "title 0 55",
+          false
+        ],
+        [
+          [
+            "line",
+            80
+          ],
+          "title 0 80",
+          false
+        ],
+        [
+          [
+            "up",
+            780,
+            92
+          ],
+          "title 0 80",
+          false
+        ],
+        [
+          [
+            "line",
+            80
+          ],
+          "title 0 80",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 0 0",
+          false
+        ],
+        [
+          [
+            "line",
+            0
+          ],
+          "title 0 0",
+          false
+        ],
+        [
+          [
+            "mixed"
+          ],
+          "title 7 7",
+          false
+        ],
+        [
+          [
+            "runs"
+          ],
+          "title 7 7",
+          false
+        ],
+        [
+          [
+            "down",
+            48,
+            84
+          ],
+          "title 7 7",
+          false
+        ],
+        [
+          [
+            "hold",
+            48,
+            84
+          ],
+          "title 2 5",
+          false
+        ],
+        [
+          [
+            "up",
+            48,
+            84
+          ],
+          "title 2 5",
+          false
+        ],
+        [
+          [
+            "down",
+            58,
+            76
+          ],
+          "title 2 5",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            76
+          ],
+          "title 5 7",
+          false
+        ],
+        [
+          [
+            "cancel",
+            340,
+            76
+          ],
+          "title 2 5",
+          false
+        ],
+        [
+          [
+            "down",
+            38,
+            92
+          ],
+          "title 2 5",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            92
+          ],
+          "title 2 7",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            92
+          ],
+          "title 2 7",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            166
+          ],
+          "title 2 7",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            166
+          ],
+          "route 8 8",
+          false
+        ],
+        [
+          [
+            "down",
+            22,
+            166
+          ],
+          "route 8 8",
+          false
+        ],
+        [
+          [
+            "up",
+            22,
+            166
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            166
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            166
+          ],
+          "route 8 11",
+          false
+        ],
+        [
+          [
+            "up",
+            42,
+            166
+          ],
+          "route 8 11",
+          false
+        ],
+        [
+          [
+            "tap",
+            "title",
+            2,
+            "left"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            2,
+            "left"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "down",
+            48,
+            84
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "hold",
+            48,
+            84
+          ],
+          "title 2 5",
+          false
+        ],
+        [
+          [
+            "cancel",
+            48,
+            84
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            2,
+            "left"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "tap",
+            "title",
+            2,
+            "right"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            2,
+            "right"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 4 4",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 5 5",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            5,
+            "left"
+          ],
+          "title 5 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 4 4",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            2,
+            "right"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 6 6",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 5 5",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            5,
+            "right"
+          ],
+          "title 5 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "backspace"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "deleted"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "ctrl-z"
+          ],
+          "title 2 3",
+          false
+        ],
+        [
+          [
+            "restored"
+          ],
+          "title 2 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "down",
+            208,
+            338
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "up",
+            208,
+            338
+          ],
+          "search 0 0",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "search 1 1",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "search 2 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "search 1 1",
+          false
+        ],
+        [
+          [
+            "key",
+            "shift-right"
+          ],
+          "search 1 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "search 1 1",
+          false
+        ],
+        [
+          [
+            "tap",
+            "route",
+            5,
+            "left"
+          ],
+          "route 5 5",
+          false
+        ],
+        [
+          [
+            "caret",
+            "route",
+            5,
+            "left"
+          ],
+          "route 5 5",
+          false
+        ],
+        [
+          [
+            "tap",
+            "route",
+            5,
+            "right"
+          ],
+          "route 5 5",
+          false
+        ],
+        [
+          [
+            "caret",
+            "route",
+            5,
+            "right"
+          ],
+          "route 5 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "down"
+          ],
+          "route 8 8",
+          false
+        ],
+        [
+          [
+            "key",
+            "down"
+          ],
+          "route 17 17",
+          false
+        ],
+        [
+          [
+            "key",
+            "up"
+          ],
+          "route 8 8",
+          false
+        ],
+        [
+          [
+            "key",
+            "up"
+          ],
+          "route 5 5",
+          false
+        ],
+        [
+          [
+            "caret",
+            "route",
+            5,
+            "right"
+          ],
+          "route 5 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "down"
+          ],
+          "route 8 8",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 9 9",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 10 10",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 12 12",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "route 10 10",
+          false
+        ],
+        [
+          [
+            "wrap"
+          ],
+          "route 0 0",
+          false
+        ],
+        [
+          [
+            "down",
+            368,
+            146
+          ],
+          "route 0 0",
+          false
+        ],
+        [
+          [
+            "up",
+            368,
+            146
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "side",
+            0
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "side",
+            1
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "side",
+            0
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "down",
+            26,
+            166
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "up",
+            26,
+            166
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "side",
+            1
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            146
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            146
+          ],
+          "route 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            368,
+            146
+          ],
+          "route 0 48",
+          false
+        ],
+        [
+          [
+            "cancel",
+            368,
+            146
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "side",
+            1
+          ],
+          "route 48 48",
+          false
+        ]
+      ]
+    },
+    "1.25": {
+      "scale": 1.25,
+      "frames": 256,
+      "shared_samples": 54,
+      "samples": [
+        [
+          [
+            "initial"
+          ],
+          "",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            84
+          ],
+          "",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            84
+          ],
+          "title 11 11",
+          false
+        ],
+        [
+          [
+            "down",
+            38,
+            84
+          ],
+          "title 11 11",
+          false
+        ],
+        [
+          [
+            "hold",
+            38,
+            84
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            84
+          ],
+          "title 0 11",
+          false
+        ],
+        [
+          [
+            "cancel",
+            340,
+            84
+          ],
+          "title 11 11",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            84
+          ],
+          "title 11 11",
+          false
+        ],
+        [
+          [
+            "hold",
+            340,
+            84
+          ],
+          "title 6 11",
+          false
+        ],
+        [
+          [
+            "move",
+            22,
+            84
+          ],
+          "title 0 11",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            84
+          ],
+          "title 6 11",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            84
+          ],
+          "title 6 11",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            166
+          ],
+          "title 6 11",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            166
+          ],
+          "route 12 19",
+          false
+        ],
+        [
+          [
+            "move",
+            32,
+            146
+          ],
+          "route 0 19",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            186
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            186
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            146
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            146
+          ],
+          "route 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            190,
+            166,
+            2
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "up",
+            190,
+            166,
+            2
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "up",
+            42,
+            146
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "down",
+            36,
+            276
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "hold",
+            36,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            146
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            146
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "down",
+            38,
+            84
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "hold",
+            38,
+            84
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            38,
+            84
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            60,
+            92
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            92
+          ],
+          "title 0 11",
+          false
+        ],
+        [
+          [
+            "cancel",
+            340,
+            92
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            29,
+            76
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            76
+          ],
+          "title 5 11",
+          false
+        ],
+        [
+          [
+            "move",
+            22,
+            76
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            22,
+            76
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            60,
+            92
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            92
+          ],
+          "title 0 11",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            92
+          ],
+          "title 0 11",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            166
+          ],
+          "title 0 11",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            166
+          ],
+          "route 12 19",
+          false
+        ],
+        [
+          [
+            "up",
+            42,
+            166
+          ],
+          "route 12 19",
+          false
+        ],
+        [
+          [
+            "down",
+            76,
+            178
+          ],
+          "route 12 19",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            198
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            198
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "down",
+            32,
+            156
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "move",
+            22,
+            136
+          ],
+          "route 0 42",
+          false
+        ],
+        [
+          [
+            "down",
+            160,
+            146,
+            2
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "up",
+            160,
+            146,
+            2
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "up",
+            22,
+            136
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            146
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            146
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "key",
+            "shift-left"
+          ],
+          "route 10 11",
+          false
+        ],
+        [
+          [
+            "down",
+            36,
+            276
+          ],
+          "route 10 11",
+          false
+        ],
+        [
+          [
+            "hold",
+            36,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "ctrl-c"
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "ctrl-x"
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            36,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            38,
+            84
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "hold",
+            38,
+            84
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "mark"
+          ],
+          "title 1 1",
+          true
+        ],
+        [
+          [
+            "move",
+            340,
+            84
+          ],
+          "title 1 1",
+          true
+        ],
+        [
+          [
+            "cancel",
+            340,
+            84
+          ],
+          "title 1 1",
+          true
+        ],
+        [
+          [
+            "down",
+            340,
+            84
+          ],
+          "title 1 1",
+          true
+        ],
+        [
+          [
+            "up",
+            340,
+            84
+          ],
+          "title 1 1",
+          true
+        ],
+        [
+          [
+            "down",
+            340,
+            84
+          ],
+          "title 1 1",
+          true
+        ],
+        [
+          [
+            "hold",
+            340,
+            84
+          ],
+          "title 1 1",
+          true
+        ],
+        [
+          [
+            "up",
+            340,
+            84
+          ],
+          "title 1 1",
+          true
+        ],
+        [
+          [
+            "commit"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            84
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "hold",
+            340,
+            84
+          ],
+          "title 3 8",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "move",
+            25,
+            84
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "up",
+            25,
+            84
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            84
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "hold",
+            340,
+            84
+          ],
+          "title 3 8",
+          false
+        ],
+        [
+          [
+            "reset"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "cancel",
+            340,
+            84
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            166
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            166
+          ],
+          "route 12 19",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            186
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            186
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "replace"
+          ],
+          "route 20 20",
+          false
+        ],
+        [
+          [
+            "undo"
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "down",
+            44,
+            338
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "hold",
+            44,
+            338
+          ],
+          "search 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            216,
+            338
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "up",
+            216,
+            338
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "search 11 11",
+          false
+        ],
+        [
+          [
+            "down",
+            44,
+            338
+          ],
+          "search 11 11",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "hold",
+            44,
+            338
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "up",
+            44,
+            338
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "longer"
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "visible",
+            0
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            197
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "move",
+            42,
+            157
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "up",
+            42,
+            157
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "visible",
+            8
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            146
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            146
+          ],
+          "route 8 13",
+          false
+        ],
+        [
+          [
+            "up",
+            42,
+            146
+          ],
+          "route 8 13",
+          false
+        ],
+        [
+          [
+            "down",
+            69,
+            158
+          ],
+          "route 8 13",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            260
+          ],
+          "route 8 33",
+          false
+        ],
+        [
+          [
+            "edge",
+            24
+          ],
+          "route 8 44",
+          false
+        ],
+        [
+          [
+            "move",
+            22,
+            84
+          ],
+          "route 8 19",
+          false
+        ],
+        [
+          [
+            "edge",
+            0
+          ],
+          "route 0 8",
+          false
+        ],
+        [
+          [
+            "down",
+            130,
+            166,
+            2
+          ],
+          "route 8 13",
+          false
+        ],
+        [
+          [
+            "up",
+            130,
+            166,
+            2
+          ],
+          "route 8 13",
+          false
+        ],
+        [
+          [
+            "up",
+            22,
+            84
+          ],
+          "route 8 13",
+          false
+        ],
+        [
+          [
+            "rest",
+            8
+          ],
+          "route 8 13",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            166
+          ],
+          "route 8 13",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            166
+          ],
+          "route 14 18",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            260
+          ],
+          "route 14 33",
+          false
+        ],
+        [
+          [
+            "edge",
+            24
+          ],
+          "route 14 44",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            260
+          ],
+          "route 14 44",
+          false
+        ],
+        [
+          [
+            "rest",
+            24
+          ],
+          "route 14 44",
+          false
+        ],
+        [
+          [
+            "down",
+            64,
+            222
+          ],
+          "route 14 44",
+          false
+        ],
+        [
+          [
+            "move",
+            22,
+            84
+          ],
+          "route 14 19",
+          false
+        ],
+        [
+          [
+            "longer"
+          ],
+          "route 0 0",
+          false
+        ],
+        [
+          [
+            "cancel",
+            22,
+            84
+          ],
+          "route 0 0",
+          false
+        ],
+        [
+          [
+            "rest",
+            0
+          ],
+          "route 0 0",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            146
+          ],
+          "route 0 0",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            146
+          ],
+          "route 0 3",
+          false
+        ],
+        [
+          [
+            "up",
+            42,
+            146
+          ],
+          "route 0 3",
+          false
+        ],
+        [
+          [
+            "down",
+            59,
+            158
+          ],
+          "route 0 3",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            260
+          ],
+          "route 0 23",
+          false
+        ],
+        [
+          [
+            "lift"
+          ],
+          "route 0 23",
+          false
+        ],
+        [
+          [
+            "rest",
+            0
+          ],
+          "route 0 23",
+          false
+        ],
+        [
+          [
+            "down",
+            44,
+            338
+          ],
+          "route 0 23",
+          false
+        ],
+        [
+          [
+            "hold",
+            44,
+            338
+          ],
+          "search 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            44,
+            338
+          ],
+          "search 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            71,
+            348
+          ],
+          "search 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            208,
+            348
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "up",
+            208,
+            348
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "down",
+            40,
+            335
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "move",
+            208,
+            335
+          ],
+          "search 11 11",
+          false
+        ],
+        [
+          [
+            "cancel",
+            208,
+            335
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "down",
+            36,
+            276
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "hold",
+            36,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            36,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            29,
+            268
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            96,
+            268
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            96,
+            268
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            276
+          ],
+          "code 5 5",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            84
+          ],
+          "code 5 5",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            84
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "wide"
+          ],
+          "title 80 80",
+          false
+        ],
+        [
+          [
+            "key",
+            "home"
+          ],
+          "title 0 0",
+          false
+        ],
+        [
+          [
+            "down",
+            38,
+            84
+          ],
+          "title 0 0",
+          false
+        ],
+        [
+          [
+            "hold",
+            38,
+            84
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            38,
+            84
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            60,
+            92
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            780,
+            92
+          ],
+          "title 0 55",
+          false
+        ],
+        [
+          [
+            "line",
+            80
+          ],
+          "title 0 80",
+          false
+        ],
+        [
+          [
+            "move",
+            -50,
+            92
+          ],
+          "title 0 25",
+          false
+        ],
+        [
+          [
+            "line",
+            0
+          ],
+          "title 0 0",
+          false
+        ],
+        [
+          [
+            "move",
+            780,
+            92
+          ],
+          "title 0 55",
+          false
+        ],
+        [
+          [
+            "line",
+            80
+          ],
+          "title 0 80",
+          false
+        ],
+        [
+          [
+            "down",
+            200,
+            84,
+            2
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            200,
+            84,
+            2
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            780,
+            92
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "line",
+            0
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            60,
+            92
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            780,
+            92
+          ],
+          "title 0 55",
+          false
+        ],
+        [
+          [
+            "line",
+            80
+          ],
+          "title 0 80",
+          false
+        ],
+        [
+          [
+            "up",
+            780,
+            92
+          ],
+          "title 0 80",
+          false
+        ],
+        [
+          [
+            "line",
+            80
+          ],
+          "title 0 80",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 0 0",
+          false
+        ],
+        [
+          [
+            "line",
+            0
+          ],
+          "title 0 0",
+          false
+        ],
+        [
+          [
+            "mixed"
+          ],
+          "title 7 7",
+          false
+        ],
+        [
+          [
+            "runs"
+          ],
+          "title 7 7",
+          false
+        ],
+        [
+          [
+            "down",
+            48,
+            84
+          ],
+          "title 7 7",
+          false
+        ],
+        [
+          [
+            "hold",
+            48,
+            84
+          ],
+          "title 2 5",
+          false
+        ],
+        [
+          [
+            "up",
+            48,
+            84
+          ],
+          "title 2 5",
+          false
+        ],
+        [
+          [
+            "down",
+            58,
+            76
+          ],
+          "title 2 5",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            76
+          ],
+          "title 5 7",
+          false
+        ],
+        [
+          [
+            "cancel",
+            340,
+            76
+          ],
+          "title 2 5",
+          false
+        ],
+        [
+          [
+            "down",
+            38,
+            92
+          ],
+          "title 2 5",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            92
+          ],
+          "title 2 7",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            92
+          ],
+          "title 2 7",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            166
+          ],
+          "title 2 7",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            166
+          ],
+          "route 8 8",
+          false
+        ],
+        [
+          [
+            "down",
+            22,
+            166
+          ],
+          "route 8 8",
+          false
+        ],
+        [
+          [
+            "up",
+            22,
+            166
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            166
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            166
+          ],
+          "route 8 11",
+          false
+        ],
+        [
+          [
+            "up",
+            42,
+            166
+          ],
+          "route 8 11",
+          false
+        ],
+        [
+          [
+            "tap",
+            "title",
+            2,
+            "left"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            2,
+            "left"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "down",
+            48,
+            84
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "hold",
+            48,
+            84
+          ],
+          "title 2 5",
+          false
+        ],
+        [
+          [
+            "cancel",
+            48,
+            84
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            2,
+            "left"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "tap",
+            "title",
+            2,
+            "right"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            2,
+            "right"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 4 4",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 5 5",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            5,
+            "left"
+          ],
+          "title 5 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 4 4",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            2,
+            "right"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 6 6",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 5 5",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            5,
+            "right"
+          ],
+          "title 5 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "backspace"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "deleted"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "ctrl-z"
+          ],
+          "title 2 3",
+          false
+        ],
+        [
+          [
+            "restored"
+          ],
+          "title 2 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "down",
+            208,
+            338
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "up",
+            208,
+            338
+          ],
+          "search 0 0",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "search 1 1",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "search 2 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "search 1 1",
+          false
+        ],
+        [
+          [
+            "key",
+            "shift-right"
+          ],
+          "search 1 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "search 1 1",
+          false
+        ],
+        [
+          [
+            "tap",
+            "route",
+            5,
+            "left"
+          ],
+          "route 5 5",
+          false
+        ],
+        [
+          [
+            "caret",
+            "route",
+            5,
+            "left"
+          ],
+          "route 5 5",
+          false
+        ],
+        [
+          [
+            "tap",
+            "route",
+            5,
+            "right"
+          ],
+          "route 5 5",
+          false
+        ],
+        [
+          [
+            "caret",
+            "route",
+            5,
+            "right"
+          ],
+          "route 5 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "down"
+          ],
+          "route 8 8",
+          false
+        ],
+        [
+          [
+            "key",
+            "down"
+          ],
+          "route 17 17",
+          false
+        ],
+        [
+          [
+            "key",
+            "up"
+          ],
+          "route 8 8",
+          false
+        ],
+        [
+          [
+            "key",
+            "up"
+          ],
+          "route 5 5",
+          false
+        ],
+        [
+          [
+            "caret",
+            "route",
+            5,
+            "right"
+          ],
+          "route 5 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "down"
+          ],
+          "route 8 8",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 9 9",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 10 10",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 12 12",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "route 10 10",
+          false
+        ],
+        [
+          [
+            "wrap"
+          ],
+          "route 0 0",
+          false
+        ],
+        [
+          [
+            "down",
+            368,
+            146
+          ],
+          "route 0 0",
+          false
+        ],
+        [
+          [
+            "up",
+            368,
+            146
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "side",
+            0
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "side",
+            1
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "side",
+            0
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "down",
+            26,
+            166
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "up",
+            26,
+            166
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "side",
+            1
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            146
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            146
+          ],
+          "route 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            368,
+            146
+          ],
+          "route 0 48",
+          false
+        ],
+        [
+          [
+            "cancel",
+            368,
+            146
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "side",
+            1
+          ],
+          "route 48 48",
+          false
+        ]
+      ]
+    },
+    "1.5": {
+      "scale": 1.5,
+      "frames": 256,
+      "shared_samples": 54,
+      "samples": [
+        [
+          [
+            "initial"
+          ],
+          "",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            84
+          ],
+          "",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            84
+          ],
+          "title 11 11",
+          false
+        ],
+        [
+          [
+            "down",
+            38,
+            84
+          ],
+          "title 11 11",
+          false
+        ],
+        [
+          [
+            "hold",
+            38,
+            84
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            84
+          ],
+          "title 0 11",
+          false
+        ],
+        [
+          [
+            "cancel",
+            340,
+            84
+          ],
+          "title 11 11",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            84
+          ],
+          "title 11 11",
+          false
+        ],
+        [
+          [
+            "hold",
+            340,
+            84
+          ],
+          "title 6 11",
+          false
+        ],
+        [
+          [
+            "move",
+            22,
+            84
+          ],
+          "title 0 11",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            84
+          ],
+          "title 6 11",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            84
+          ],
+          "title 6 11",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            166
+          ],
+          "title 6 11",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            166
+          ],
+          "route 12 19",
+          false
+        ],
+        [
+          [
+            "move",
+            32,
+            146
+          ],
+          "route 0 19",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            186
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            186
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            146
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            146
+          ],
+          "route 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            190,
+            166,
+            2
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "up",
+            190,
+            166,
+            2
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "up",
+            42,
+            146
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "down",
+            36,
+            276
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "hold",
+            36,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            146
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            146
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "down",
+            38,
+            84
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "hold",
+            38,
+            84
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            38,
+            84
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            60,
+            92
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            92
+          ],
+          "title 0 11",
+          false
+        ],
+        [
+          [
+            "cancel",
+            340,
+            92
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            29,
+            76
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            76
+          ],
+          "title 5 11",
+          false
+        ],
+        [
+          [
+            "move",
+            22,
+            76
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            22,
+            76
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            60,
+            92
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            92
+          ],
+          "title 0 11",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            92
+          ],
+          "title 0 11",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            166
+          ],
+          "title 0 11",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            166
+          ],
+          "route 12 19",
+          false
+        ],
+        [
+          [
+            "up",
+            42,
+            166
+          ],
+          "route 12 19",
+          false
+        ],
+        [
+          [
+            "down",
+            76,
+            178
+          ],
+          "route 12 19",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            198
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            198
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "down",
+            32,
+            156
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "move",
+            22,
+            136
+          ],
+          "route 0 42",
+          false
+        ],
+        [
+          [
+            "down",
+            160,
+            146,
+            2
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "up",
+            160,
+            146,
+            2
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "up",
+            22,
+            136
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            146
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            146
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "key",
+            "shift-left"
+          ],
+          "route 10 11",
+          false
+        ],
+        [
+          [
+            "down",
+            36,
+            276
+          ],
+          "route 10 11",
+          false
+        ],
+        [
+          [
+            "hold",
+            36,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "ctrl-c"
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "ctrl-x"
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            36,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            38,
+            84
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "hold",
+            38,
+            84
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "mark"
+          ],
+          "title 1 1",
+          true
+        ],
+        [
+          [
+            "move",
+            340,
+            84
+          ],
+          "title 1 1",
+          true
+        ],
+        [
+          [
+            "cancel",
+            340,
+            84
+          ],
+          "title 1 1",
+          true
+        ],
+        [
+          [
+            "down",
+            340,
+            84
+          ],
+          "title 1 1",
+          true
+        ],
+        [
+          [
+            "up",
+            340,
+            84
+          ],
+          "title 1 1",
+          true
+        ],
+        [
+          [
+            "down",
+            340,
+            84
+          ],
+          "title 1 1",
+          true
+        ],
+        [
+          [
+            "hold",
+            340,
+            84
+          ],
+          "title 1 1",
+          true
+        ],
+        [
+          [
+            "up",
+            340,
+            84
+          ],
+          "title 1 1",
+          true
+        ],
+        [
+          [
+            "commit"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            84
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "hold",
+            340,
+            84
+          ],
+          "title 3 8",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "move",
+            25,
+            84
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "up",
+            25,
+            84
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            84
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "hold",
+            340,
+            84
+          ],
+          "title 3 8",
+          false
+        ],
+        [
+          [
+            "reset"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "cancel",
+            340,
+            84
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            166
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            166
+          ],
+          "route 12 19",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            186
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            186
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "replace"
+          ],
+          "route 20 20",
+          false
+        ],
+        [
+          [
+            "undo"
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "down",
+            44,
+            338
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "hold",
+            44,
+            338
+          ],
+          "search 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            216,
+            338
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "up",
+            216,
+            338
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "search 11 11",
+          false
+        ],
+        [
+          [
+            "down",
+            44,
+            338
+          ],
+          "search 11 11",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "hold",
+            44,
+            338
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "up",
+            44,
+            338
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "longer"
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "visible",
+            0
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            197
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "move",
+            42,
+            157
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "up",
+            42,
+            157
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "visible",
+            8
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            146
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            146
+          ],
+          "route 8 13",
+          false
+        ],
+        [
+          [
+            "up",
+            42,
+            146
+          ],
+          "route 8 13",
+          false
+        ],
+        [
+          [
+            "down",
+            69,
+            158
+          ],
+          "route 8 13",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            260
+          ],
+          "route 8 33",
+          false
+        ],
+        [
+          [
+            "edge",
+            24
+          ],
+          "route 8 44",
+          false
+        ],
+        [
+          [
+            "move",
+            22,
+            84
+          ],
+          "route 8 19",
+          false
+        ],
+        [
+          [
+            "edge",
+            0
+          ],
+          "route 0 8",
+          false
+        ],
+        [
+          [
+            "down",
+            130,
+            166,
+            2
+          ],
+          "route 8 13",
+          false
+        ],
+        [
+          [
+            "up",
+            130,
+            166,
+            2
+          ],
+          "route 8 13",
+          false
+        ],
+        [
+          [
+            "up",
+            22,
+            84
+          ],
+          "route 8 13",
+          false
+        ],
+        [
+          [
+            "rest",
+            8
+          ],
+          "route 8 13",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            166
+          ],
+          "route 8 13",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            166
+          ],
+          "route 14 18",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            260
+          ],
+          "route 14 33",
+          false
+        ],
+        [
+          [
+            "edge",
+            24
+          ],
+          "route 14 44",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            260
+          ],
+          "route 14 44",
+          false
+        ],
+        [
+          [
+            "rest",
+            24
+          ],
+          "route 14 44",
+          false
+        ],
+        [
+          [
+            "down",
+            64,
+            222
+          ],
+          "route 14 44",
+          false
+        ],
+        [
+          [
+            "move",
+            22,
+            84
+          ],
+          "route 14 19",
+          false
+        ],
+        [
+          [
+            "longer"
+          ],
+          "route 0 0",
+          false
+        ],
+        [
+          [
+            "cancel",
+            22,
+            84
+          ],
+          "route 0 0",
+          false
+        ],
+        [
+          [
+            "rest",
+            0
+          ],
+          "route 0 0",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            146
+          ],
+          "route 0 0",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            146
+          ],
+          "route 0 3",
+          false
+        ],
+        [
+          [
+            "up",
+            42,
+            146
+          ],
+          "route 0 3",
+          false
+        ],
+        [
+          [
+            "down",
+            59,
+            158
+          ],
+          "route 0 3",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            260
+          ],
+          "route 0 23",
+          false
+        ],
+        [
+          [
+            "lift"
+          ],
+          "route 0 23",
+          false
+        ],
+        [
+          [
+            "rest",
+            0
+          ],
+          "route 0 23",
+          false
+        ],
+        [
+          [
+            "down",
+            44,
+            338
+          ],
+          "route 0 23",
+          false
+        ],
+        [
+          [
+            "hold",
+            44,
+            338
+          ],
+          "search 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            44,
+            338
+          ],
+          "search 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            71,
+            348
+          ],
+          "search 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            208,
+            348
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "up",
+            208,
+            348
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "down",
+            40,
+            335
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "move",
+            208,
+            335
+          ],
+          "search 11 11",
+          false
+        ],
+        [
+          [
+            "cancel",
+            208,
+            335
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "down",
+            36,
+            276
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "hold",
+            36,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            36,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            29,
+            268
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            96,
+            268
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            96,
+            268
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            276
+          ],
+          "code 5 5",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            84
+          ],
+          "code 5 5",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            84
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "wide"
+          ],
+          "title 80 80",
+          false
+        ],
+        [
+          [
+            "key",
+            "home"
+          ],
+          "title 0 0",
+          false
+        ],
+        [
+          [
+            "down",
+            38,
+            84
+          ],
+          "title 0 0",
+          false
+        ],
+        [
+          [
+            "hold",
+            38,
+            84
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            38,
+            84
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            60,
+            92
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            780,
+            92
+          ],
+          "title 0 55",
+          false
+        ],
+        [
+          [
+            "line",
+            80
+          ],
+          "title 0 80",
+          false
+        ],
+        [
+          [
+            "move",
+            -50,
+            92
+          ],
+          "title 0 25",
+          false
+        ],
+        [
+          [
+            "line",
+            0
+          ],
+          "title 0 0",
+          false
+        ],
+        [
+          [
+            "move",
+            780,
+            92
+          ],
+          "title 0 55",
+          false
+        ],
+        [
+          [
+            "line",
+            80
+          ],
+          "title 0 80",
+          false
+        ],
+        [
+          [
+            "down",
+            200,
+            84,
+            2
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            200,
+            84,
+            2
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            780,
+            92
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "line",
+            0
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            60,
+            92
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            780,
+            92
+          ],
+          "title 0 55",
+          false
+        ],
+        [
+          [
+            "line",
+            80
+          ],
+          "title 0 80",
+          false
+        ],
+        [
+          [
+            "up",
+            780,
+            92
+          ],
+          "title 0 80",
+          false
+        ],
+        [
+          [
+            "line",
+            80
+          ],
+          "title 0 80",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 0 0",
+          false
+        ],
+        [
+          [
+            "line",
+            0
+          ],
+          "title 0 0",
+          false
+        ],
+        [
+          [
+            "mixed"
+          ],
+          "title 7 7",
+          false
+        ],
+        [
+          [
+            "runs"
+          ],
+          "title 7 7",
+          false
+        ],
+        [
+          [
+            "down",
+            48,
+            84
+          ],
+          "title 7 7",
+          false
+        ],
+        [
+          [
+            "hold",
+            48,
+            84
+          ],
+          "title 2 5",
+          false
+        ],
+        [
+          [
+            "up",
+            48,
+            84
+          ],
+          "title 2 5",
+          false
+        ],
+        [
+          [
+            "down",
+            58,
+            76
+          ],
+          "title 2 5",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            76
+          ],
+          "title 5 7",
+          false
+        ],
+        [
+          [
+            "cancel",
+            340,
+            76
+          ],
+          "title 2 5",
+          false
+        ],
+        [
+          [
+            "down",
+            38,
+            92
+          ],
+          "title 2 5",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            92
+          ],
+          "title 2 7",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            92
+          ],
+          "title 2 7",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            166
+          ],
+          "title 2 7",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            166
+          ],
+          "route 8 8",
+          false
+        ],
+        [
+          [
+            "down",
+            22,
+            166
+          ],
+          "route 8 8",
+          false
+        ],
+        [
+          [
+            "up",
+            22,
+            166
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            166
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            166
+          ],
+          "route 8 11",
+          false
+        ],
+        [
+          [
+            "up",
+            42,
+            166
+          ],
+          "route 8 11",
+          false
+        ],
+        [
+          [
+            "tap",
+            "title",
+            2,
+            "left"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            2,
+            "left"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "down",
+            48,
+            84
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "hold",
+            48,
+            84
+          ],
+          "title 2 5",
+          false
+        ],
+        [
+          [
+            "cancel",
+            48,
+            84
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            2,
+            "left"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "tap",
+            "title",
+            2,
+            "right"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            2,
+            "right"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 4 4",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 5 5",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            5,
+            "left"
+          ],
+          "title 5 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 4 4",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            2,
+            "right"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 6 6",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 5 5",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            5,
+            "right"
+          ],
+          "title 5 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "backspace"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "deleted"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "ctrl-z"
+          ],
+          "title 2 3",
+          false
+        ],
+        [
+          [
+            "restored"
+          ],
+          "title 2 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "down",
+            208,
+            338
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "up",
+            208,
+            338
+          ],
+          "search 0 0",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "search 1 1",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "search 2 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "search 1 1",
+          false
+        ],
+        [
+          [
+            "key",
+            "shift-right"
+          ],
+          "search 1 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "search 1 1",
+          false
+        ],
+        [
+          [
+            "tap",
+            "route",
+            5,
+            "left"
+          ],
+          "route 5 5",
+          false
+        ],
+        [
+          [
+            "caret",
+            "route",
+            5,
+            "left"
+          ],
+          "route 5 5",
+          false
+        ],
+        [
+          [
+            "tap",
+            "route",
+            5,
+            "right"
+          ],
+          "route 5 5",
+          false
+        ],
+        [
+          [
+            "caret",
+            "route",
+            5,
+            "right"
+          ],
+          "route 5 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "down"
+          ],
+          "route 8 8",
+          false
+        ],
+        [
+          [
+            "key",
+            "down"
+          ],
+          "route 17 17",
+          false
+        ],
+        [
+          [
+            "key",
+            "up"
+          ],
+          "route 8 8",
+          false
+        ],
+        [
+          [
+            "key",
+            "up"
+          ],
+          "route 5 5",
+          false
+        ],
+        [
+          [
+            "caret",
+            "route",
+            5,
+            "right"
+          ],
+          "route 5 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "down"
+          ],
+          "route 8 8",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 9 9",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 10 10",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 12 12",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "route 10 10",
+          false
+        ],
+        [
+          [
+            "wrap"
+          ],
+          "route 0 0",
+          false
+        ],
+        [
+          [
+            "down",
+            368,
+            146
+          ],
+          "route 0 0",
+          false
+        ],
+        [
+          [
+            "up",
+            368,
+            146
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "side",
+            0
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "side",
+            1
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "side",
+            0
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "down",
+            26,
+            166
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "up",
+            26,
+            166
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "side",
+            1
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            146
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            146
+          ],
+          "route 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            368,
+            146
+          ],
+          "route 0 48",
+          false
+        ],
+        [
+          [
+            "cancel",
+            368,
+            146
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "side",
+            1
+          ],
+          "route 48 48",
+          false
+        ]
+      ]
+    },
+    "2": {
+      "scale": 2.0,
+      "frames": 256,
+      "shared_samples": 54,
+      "samples": [
+        [
+          [
+            "initial"
+          ],
+          "",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            84
+          ],
+          "",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            84
+          ],
+          "title 11 11",
+          false
+        ],
+        [
+          [
+            "down",
+            38,
+            84
+          ],
+          "title 11 11",
+          false
+        ],
+        [
+          [
+            "hold",
+            38,
+            84
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            84
+          ],
+          "title 0 11",
+          false
+        ],
+        [
+          [
+            "cancel",
+            340,
+            84
+          ],
+          "title 11 11",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            84
+          ],
+          "title 11 11",
+          false
+        ],
+        [
+          [
+            "hold",
+            340,
+            84
+          ],
+          "title 6 11",
+          false
+        ],
+        [
+          [
+            "move",
+            22,
+            84
+          ],
+          "title 0 11",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            84
+          ],
+          "title 6 11",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            84
+          ],
+          "title 6 11",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            166
+          ],
+          "title 6 11",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            166
+          ],
+          "route 12 19",
+          false
+        ],
+        [
+          [
+            "move",
+            32,
+            146
+          ],
+          "route 0 19",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            186
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            186
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            146
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            146
+          ],
+          "route 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            190,
+            166,
+            2
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "up",
+            190,
+            166,
+            2
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "up",
+            42,
+            146
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "down",
+            36,
+            276
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "hold",
+            36,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            146
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            146
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "down",
+            38,
+            84
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "hold",
+            38,
+            84
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            38,
+            84
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            60,
+            92
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            92
+          ],
+          "title 0 11",
+          false
+        ],
+        [
+          [
+            "cancel",
+            340,
+            92
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            29,
+            76
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            76
+          ],
+          "title 5 11",
+          false
+        ],
+        [
+          [
+            "move",
+            22,
+            76
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            22,
+            76
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            60,
+            92
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            92
+          ],
+          "title 0 11",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            92
+          ],
+          "title 0 11",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            166
+          ],
+          "title 0 11",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            166
+          ],
+          "route 12 19",
+          false
+        ],
+        [
+          [
+            "up",
+            42,
+            166
+          ],
+          "route 12 19",
+          false
+        ],
+        [
+          [
+            "down",
+            76,
+            178
+          ],
+          "route 12 19",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            198
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            198
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "down",
+            32,
+            156
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "move",
+            22,
+            136
+          ],
+          "route 0 42",
+          false
+        ],
+        [
+          [
+            "down",
+            160,
+            146,
+            2
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "up",
+            160,
+            146,
+            2
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "up",
+            22,
+            136
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            146
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            146
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "key",
+            "shift-left"
+          ],
+          "route 10 11",
+          false
+        ],
+        [
+          [
+            "down",
+            36,
+            276
+          ],
+          "route 10 11",
+          false
+        ],
+        [
+          [
+            "hold",
+            36,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "ctrl-c"
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "ctrl-x"
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            36,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            38,
+            84
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "hold",
+            38,
+            84
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "mark"
+          ],
+          "title 1 1",
+          true
+        ],
+        [
+          [
+            "move",
+            340,
+            84
+          ],
+          "title 1 1",
+          true
+        ],
+        [
+          [
+            "cancel",
+            340,
+            84
+          ],
+          "title 1 1",
+          true
+        ],
+        [
+          [
+            "down",
+            340,
+            84
+          ],
+          "title 1 1",
+          true
+        ],
+        [
+          [
+            "up",
+            340,
+            84
+          ],
+          "title 1 1",
+          true
+        ],
+        [
+          [
+            "down",
+            340,
+            84
+          ],
+          "title 1 1",
+          true
+        ],
+        [
+          [
+            "hold",
+            340,
+            84
+          ],
+          "title 1 1",
+          true
+        ],
+        [
+          [
+            "up",
+            340,
+            84
+          ],
+          "title 1 1",
+          true
+        ],
+        [
+          [
+            "commit"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            84
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "hold",
+            340,
+            84
+          ],
+          "title 3 8",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "move",
+            25,
+            84
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "up",
+            25,
+            84
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            84
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "hold",
+            340,
+            84
+          ],
+          "title 3 8",
+          false
+        ],
+        [
+          [
+            "reset"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "cancel",
+            340,
+            84
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            166
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            166
+          ],
+          "route 12 19",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            186
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            186
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "replace"
+          ],
+          "route 20 20",
+          false
+        ],
+        [
+          [
+            "undo"
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "down",
+            44,
+            338
+          ],
+          "route 12 42",
+          false
+        ],
+        [
+          [
+            "hold",
+            44,
+            338
+          ],
+          "search 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            216,
+            338
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "up",
+            216,
+            338
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "search 11 11",
+          false
+        ],
+        [
+          [
+            "down",
+            44,
+            338
+          ],
+          "search 11 11",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "hold",
+            44,
+            338
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "up",
+            44,
+            338
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "longer"
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "visible",
+            0
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            197
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "move",
+            42,
+            157
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "up",
+            42,
+            157
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "visible",
+            8
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            146
+          ],
+          "search 10 10",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            146
+          ],
+          "route 8 13",
+          false
+        ],
+        [
+          [
+            "up",
+            42,
+            146
+          ],
+          "route 8 13",
+          false
+        ],
+        [
+          [
+            "down",
+            69,
+            158
+          ],
+          "route 8 13",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            260
+          ],
+          "route 8 33",
+          false
+        ],
+        [
+          [
+            "edge",
+            24
+          ],
+          "route 8 44",
+          false
+        ],
+        [
+          [
+            "move",
+            22,
+            84
+          ],
+          "route 8 19",
+          false
+        ],
+        [
+          [
+            "edge",
+            0
+          ],
+          "route 0 8",
+          false
+        ],
+        [
+          [
+            "down",
+            130,
+            166,
+            2
+          ],
+          "route 8 13",
+          false
+        ],
+        [
+          [
+            "up",
+            130,
+            166,
+            2
+          ],
+          "route 8 13",
+          false
+        ],
+        [
+          [
+            "up",
+            22,
+            84
+          ],
+          "route 8 13",
+          false
+        ],
+        [
+          [
+            "rest",
+            8
+          ],
+          "route 8 13",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            166
+          ],
+          "route 8 13",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            166
+          ],
+          "route 14 18",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            260
+          ],
+          "route 14 33",
+          false
+        ],
+        [
+          [
+            "edge",
+            24
+          ],
+          "route 14 44",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            260
+          ],
+          "route 14 44",
+          false
+        ],
+        [
+          [
+            "rest",
+            24
+          ],
+          "route 14 44",
+          false
+        ],
+        [
+          [
+            "down",
+            64,
+            222
+          ],
+          "route 14 44",
+          false
+        ],
+        [
+          [
+            "move",
+            22,
+            84
+          ],
+          "route 14 19",
+          false
+        ],
+        [
+          [
+            "longer"
+          ],
+          "route 0 0",
+          false
+        ],
+        [
+          [
+            "cancel",
+            22,
+            84
+          ],
+          "route 0 0",
+          false
+        ],
+        [
+          [
+            "rest",
+            0
+          ],
+          "route 0 0",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            146
+          ],
+          "route 0 0",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            146
+          ],
+          "route 0 3",
+          false
+        ],
+        [
+          [
+            "up",
+            42,
+            146
+          ],
+          "route 0 3",
+          false
+        ],
+        [
+          [
+            "down",
+            59,
+            158
+          ],
+          "route 0 3",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            260
+          ],
+          "route 0 23",
+          false
+        ],
+        [
+          [
+            "lift"
+          ],
+          "route 0 23",
+          false
+        ],
+        [
+          [
+            "rest",
+            0
+          ],
+          "route 0 23",
+          false
+        ],
+        [
+          [
+            "down",
+            44,
+            338
+          ],
+          "route 0 23",
+          false
+        ],
+        [
+          [
+            "hold",
+            44,
+            338
+          ],
+          "search 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            44,
+            338
+          ],
+          "search 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            71,
+            348
+          ],
+          "search 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            208,
+            348
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "up",
+            208,
+            348
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "down",
+            40,
+            335
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "move",
+            208,
+            335
+          ],
+          "search 11 11",
+          false
+        ],
+        [
+          [
+            "cancel",
+            208,
+            335
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "down",
+            36,
+            276
+          ],
+          "search 0 11",
+          false
+        ],
+        [
+          [
+            "hold",
+            36,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            36,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            29,
+            268
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            96,
+            268
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            96,
+            268
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            276
+          ],
+          "code 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            276
+          ],
+          "code 5 5",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            84
+          ],
+          "code 5 5",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            84
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "wide"
+          ],
+          "title 80 80",
+          false
+        ],
+        [
+          [
+            "key",
+            "home"
+          ],
+          "title 0 0",
+          false
+        ],
+        [
+          [
+            "down",
+            38,
+            84
+          ],
+          "title 0 0",
+          false
+        ],
+        [
+          [
+            "hold",
+            38,
+            84
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            38,
+            84
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            60,
+            92
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            780,
+            92
+          ],
+          "title 0 55",
+          false
+        ],
+        [
+          [
+            "line",
+            80
+          ],
+          "title 0 80",
+          false
+        ],
+        [
+          [
+            "move",
+            -50,
+            92
+          ],
+          "title 0 25",
+          false
+        ],
+        [
+          [
+            "line",
+            0
+          ],
+          "title 0 0",
+          false
+        ],
+        [
+          [
+            "move",
+            780,
+            92
+          ],
+          "title 0 55",
+          false
+        ],
+        [
+          [
+            "line",
+            80
+          ],
+          "title 0 80",
+          false
+        ],
+        [
+          [
+            "down",
+            200,
+            84,
+            2
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            200,
+            84,
+            2
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "up",
+            780,
+            92
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "line",
+            0
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "down",
+            60,
+            92
+          ],
+          "title 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            780,
+            92
+          ],
+          "title 0 55",
+          false
+        ],
+        [
+          [
+            "line",
+            80
+          ],
+          "title 0 80",
+          false
+        ],
+        [
+          [
+            "up",
+            780,
+            92
+          ],
+          "title 0 80",
+          false
+        ],
+        [
+          [
+            "line",
+            80
+          ],
+          "title 0 80",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 0 0",
+          false
+        ],
+        [
+          [
+            "line",
+            0
+          ],
+          "title 0 0",
+          false
+        ],
+        [
+          [
+            "mixed"
+          ],
+          "title 7 7",
+          false
+        ],
+        [
+          [
+            "runs"
+          ],
+          "title 7 7",
+          false
+        ],
+        [
+          [
+            "down",
+            48,
+            84
+          ],
+          "title 7 7",
+          false
+        ],
+        [
+          [
+            "hold",
+            48,
+            84
+          ],
+          "title 2 5",
+          false
+        ],
+        [
+          [
+            "up",
+            48,
+            84
+          ],
+          "title 2 5",
+          false
+        ],
+        [
+          [
+            "down",
+            58,
+            76
+          ],
+          "title 2 5",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            76
+          ],
+          "title 5 7",
+          false
+        ],
+        [
+          [
+            "cancel",
+            340,
+            76
+          ],
+          "title 2 5",
+          false
+        ],
+        [
+          [
+            "down",
+            38,
+            92
+          ],
+          "title 2 5",
+          false
+        ],
+        [
+          [
+            "move",
+            340,
+            92
+          ],
+          "title 2 7",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            92
+          ],
+          "title 2 7",
+          false
+        ],
+        [
+          [
+            "down",
+            340,
+            166
+          ],
+          "title 2 7",
+          false
+        ],
+        [
+          [
+            "up",
+            340,
+            166
+          ],
+          "route 8 8",
+          false
+        ],
+        [
+          [
+            "down",
+            22,
+            166
+          ],
+          "route 8 8",
+          false
+        ],
+        [
+          [
+            "up",
+            22,
+            166
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            166
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            166
+          ],
+          "route 8 11",
+          false
+        ],
+        [
+          [
+            "up",
+            42,
+            166
+          ],
+          "route 8 11",
+          false
+        ],
+        [
+          [
+            "tap",
+            "title",
+            2,
+            "left"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            2,
+            "left"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "down",
+            48,
+            84
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "hold",
+            48,
+            84
+          ],
+          "title 2 5",
+          false
+        ],
+        [
+          [
+            "cancel",
+            48,
+            84
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            2,
+            "left"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "tap",
+            "title",
+            2,
+            "right"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            2,
+            "right"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 4 4",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 5 5",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            5,
+            "left"
+          ],
+          "title 5 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 4 4",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            2,
+            "right"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 6 6",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 5 5",
+          false
+        ],
+        [
+          [
+            "caret",
+            "title",
+            5,
+            "right"
+          ],
+          "title 5 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "backspace"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "deleted"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "ctrl-z"
+          ],
+          "title 2 3",
+          false
+        ],
+        [
+          [
+            "restored"
+          ],
+          "title 2 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "title 3 3",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "down",
+            208,
+            338
+          ],
+          "title 2 2",
+          false
+        ],
+        [
+          [
+            "up",
+            208,
+            338
+          ],
+          "search 0 0",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "search 1 1",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "search 2 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "search 1 1",
+          false
+        ],
+        [
+          [
+            "key",
+            "shift-right"
+          ],
+          "search 1 2",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "search 1 1",
+          false
+        ],
+        [
+          [
+            "tap",
+            "route",
+            5,
+            "left"
+          ],
+          "route 5 5",
+          false
+        ],
+        [
+          [
+            "caret",
+            "route",
+            5,
+            "left"
+          ],
+          "route 5 5",
+          false
+        ],
+        [
+          [
+            "tap",
+            "route",
+            5,
+            "right"
+          ],
+          "route 5 5",
+          false
+        ],
+        [
+          [
+            "caret",
+            "route",
+            5,
+            "right"
+          ],
+          "route 5 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "down"
+          ],
+          "route 8 8",
+          false
+        ],
+        [
+          [
+            "key",
+            "down"
+          ],
+          "route 17 17",
+          false
+        ],
+        [
+          [
+            "key",
+            "up"
+          ],
+          "route 8 8",
+          false
+        ],
+        [
+          [
+            "key",
+            "up"
+          ],
+          "route 5 5",
+          false
+        ],
+        [
+          [
+            "caret",
+            "route",
+            5,
+            "right"
+          ],
+          "route 5 5",
+          false
+        ],
+        [
+          [
+            "key",
+            "down"
+          ],
+          "route 8 8",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 9 9",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 10 10",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 12 12",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 11 11",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "route 10 10",
+          false
+        ],
+        [
+          [
+            "wrap"
+          ],
+          "route 0 0",
+          false
+        ],
+        [
+          [
+            "down",
+            368,
+            146
+          ],
+          "route 0 0",
+          false
+        ],
+        [
+          [
+            "up",
+            368,
+            146
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "side",
+            0
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "key",
+            "right"
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "side",
+            1
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "key",
+            "left"
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "side",
+            0
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "down",
+            26,
+            166
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "up",
+            26,
+            166
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "side",
+            1
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "down",
+            42,
+            146
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "hold",
+            42,
+            146
+          ],
+          "route 0 5",
+          false
+        ],
+        [
+          [
+            "move",
+            368,
+            146
+          ],
+          "route 0 48",
+          false
+        ],
+        [
+          [
+            "cancel",
+            368,
+            146
+          ],
+          "route 48 48",
+          false
+        ],
+        [
+          [
+            "side",
+            1
+          ],
+          "route 48 48",
+          false
+        ]
+      ]
+    }
+  }
+}

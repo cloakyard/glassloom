@@ -1,0 +1,604 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "start",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "below",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "moved",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "above",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "right",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "left",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "mirrored",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "ltr",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "flip",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "corner",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "dismiss",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "origin",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "again",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "outside",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reopened",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "removed",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "restore",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "edit",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "wrap-back",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "wrap",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "red",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "green",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "blue",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "opacity",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "clear",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "half",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "cancel",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reopen",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "red-again",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "accept",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "saved",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "undo",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "rollback",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "cancel-open",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "cancel-edit",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "cancel-button",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reset",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "rgb-mode",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "rgb",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "closed",
+      "window": 328240,
+      "title": "Tint studio",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        760,
+        540
+      ]
+    }
+  ]
+}

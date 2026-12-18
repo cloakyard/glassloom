@@ -1,0 +1,400 @@
+{
+  "reader": "Orca version 48.1, AT-SPI2 version: 2.56.2",
+  "environment": "Isolated Xvfb and AT-SPI per browser, opaque surfaces, generated speech text",
+  "browsers": {
+    "chromium": {
+      "version": "159.0.8154.6",
+      "steps": {
+        "sticky": {
+          "target": "Focus mode is sticky",
+          "utterances": [
+            "Focus mode is sticky."
+          ]
+        },
+        "menu": {
+          "target": "Winter studio",
+          "utterances": [
+            "Winter studio ✓ radio menu item selected."
+          ]
+        },
+        "find": {
+          "target": "Spring studio",
+          "utterances": [
+            "Spring studio radio menu item not selected."
+          ]
+        },
+        "title": {
+          "target": "Winter studio",
+          "utterances": [
+            "Winter studio collapsed button."
+          ]
+        },
+        "density": {
+          "target": "Desktop",
+          "utterances": [
+            "Desktop toggle button not pressed."
+          ]
+        },
+        "help": {
+          "target": "Calendar help",
+          "utterances": [
+            "Calendar help collapsed button."
+          ]
+        },
+        "done": {
+          "target": "Done",
+          "utterances": [
+            "Done button."
+          ]
+        },
+        "dismiss": {
+          "target": "Calendar help",
+          "utterances": [
+            "Calendar help collapsed button."
+          ]
+        },
+        "next": {
+          "target": "Next month",
+          "utterances": [
+            "Next month button."
+          ]
+        },
+        "leap": {
+          "target": "February 29, 2024",
+          "utterances": []
+        },
+        "skip": {
+          "target": "February 27, 2024",
+          "utterances": [
+            "February 27, 2024 toggle button not pressed."
+          ]
+        },
+        "choose": {
+          "target": "pressed",
+          "utterances": [
+            "pressed"
+          ]
+        },
+        "previous": {
+          "target": "Previous month",
+          "utterances": [
+            "Previous month button."
+          ]
+        },
+        "forward": {
+          "target": "Next month",
+          "utterances": []
+        },
+        "session": {
+          "target": "February 6, 2024",
+          "utterances": [
+            "February 6, 2024 toggle button pressed."
+          ]
+        },
+        "remove": {
+          "target": "not pressed",
+          "utterances": [
+            "not pressed"
+          ]
+        }
+      },
+      "arrival": "2024-02-27",
+      "remainingSessions": [
+        "2024-02-21"
+      ],
+      "nativeFocus": {
+        "leap": {
+          "name": "February 29, 2024",
+          "role": "toggle button",
+          "pressed": false
+        },
+        "choose": {
+          "name": "February 27, 2024",
+          "role": "toggle button",
+          "pressed": true
+        },
+        "forward": {
+          "name": "Next month",
+          "role": "button",
+          "pressed": false
+        },
+        "session": {
+          "name": "February 6, 2024",
+          "role": "toggle button",
+          "pressed": true
+        },
+        "remove": {
+          "name": "February 6, 2024",
+          "role": "toggle button",
+          "pressed": false
+        }
+      }
+    },
+    "firefox": {
+      "version": "162.0",
+      "steps": {
+        "sticky": {
+          "target": "Focus mode is sticky",
+          "utterances": [
+            "Focus mode is sticky."
+          ]
+        },
+        "menu": {
+          "target": "Winter studio",
+          "utterances": [
+            "Winter studio✓ radio menu item selected."
+          ]
+        },
+        "find": {
+          "target": "Spring studio",
+          "utterances": [
+            "Spring studio radio menu item not selected."
+          ]
+        },
+        "title": {
+          "target": "Winter studio",
+          "utterances": [
+            "Winter studio collapsed button."
+          ]
+        },
+        "density": {
+          "target": "Desktop",
+          "utterances": [
+            "Desktop toggle button not pressed."
+          ]
+        },
+        "help": {
+          "target": "Calendar help",
+          "utterances": [
+            "Calendar help collapsed button."
+          ]
+        },
+        "done": {
+          "target": "Done",
+          "utterances": [
+            "Done button."
+          ]
+        },
+        "dismiss": {
+          "target": "Calendar help",
+          "utterances": [
+            "Calendar help collapsed button."
+          ]
+        },
+        "next": {
+          "target": "Next month",
+          "utterances": [
+            "Next month button."
+          ]
+        },
+        "leap": {
+          "target": "February 29, 2024",
+          "utterances": [
+            "February 29, 2024 toggle button not pressed."
+          ]
+        },
+        "skip": {
+          "target": "February 27, 2024",
+          "utterances": [
+            "February 27, 2024 toggle button not pressed."
+          ]
+        },
+        "choose": {
+          "target": "pressed",
+          "utterances": [
+            "pressed"
+          ]
+        },
+        "previous": {
+          "target": "Previous month",
+          "utterances": [
+            "Previous month button."
+          ]
+        },
+        "forward": {
+          "target": "Next month",
+          "utterances": [
+            "Next month button."
+          ]
+        },
+        "session": {
+          "target": "February 6, 2024",
+          "utterances": [
+            "February 6, 2024 toggle button pressed."
+          ]
+        },
+        "remove": {
+          "target": "not pressed",
+          "utterances": [
+            "not pressed"
+          ]
+        }
+      },
+      "arrival": "2024-02-27",
+      "remainingSessions": [
+        "2024-02-21"
+      ],
+      "nativeFocus": {
+        "leap": {
+          "name": "February 29, 2024",
+          "role": "toggle button",
+          "pressed": false
+        },
+        "choose": {
+          "name": "February 27, 2024",
+          "role": "toggle button",
+          "pressed": true
+        },
+        "forward": {
+          "name": "Next month",
+          "role": "button",
+          "pressed": false
+        },
+        "session": {
+          "name": "February 6, 2024",
+          "role": "toggle button",
+          "pressed": true
+        },
+        "remove": {
+          "name": "February 6, 2024",
+          "role": "toggle button",
+          "pressed": false
+        }
+      }
+    },
+    "webkit": {
+      "version": "27.2",
+      "steps": {
+        "sticky": {
+          "target": "Focus mode is sticky",
+          "utterances": [
+            "Focus mode is sticky."
+          ]
+        },
+        "menu": {
+          "target": "Winter studio",
+          "utterances": [
+            "Winter studio ✓ radio menu item selected."
+          ]
+        },
+        "find": {
+          "target": "Spring studio",
+          "utterances": [
+            "Spring studio radio menu item not selected."
+          ]
+        },
+        "title": {
+          "target": "Winter studio",
+          "utterances": [
+            "Winter studio combo box Winter studio.",
+            "Winter studio combo box"
+          ]
+        },
+        "density": {
+          "target": "Desktop",
+          "utterances": [
+            "Desktop toggle button not pressed."
+          ]
+        },
+        "help": {
+          "target": "Calendar help",
+          "utterances": [
+            "Calendar help combo box Calendar help."
+          ]
+        },
+        "done": {
+          "target": "Done",
+          "utterances": [
+            "Done button."
+          ]
+        },
+        "dismiss": {
+          "target": "Calendar help",
+          "utterances": [
+            "Calendar help combo box Calendar help.",
+            "Calendar help combo box"
+          ]
+        },
+        "next": {
+          "target": "Next month",
+          "utterances": [
+            "Next month button."
+          ]
+        },
+        "leap": {
+          "target": "February 29, 2024",
+          "utterances": [
+            "February 29, 2024 toggle button not pressed."
+          ]
+        },
+        "skip": {
+          "target": "February 27, 2024",
+          "utterances": [
+            "February 27, 2024 toggle button not pressed."
+          ]
+        },
+        "choose": {
+          "target": "pressed",
+          "utterances": [
+            "pressed"
+          ]
+        },
+        "previous": {
+          "target": "Previous month",
+          "utterances": [
+            "Previous month button."
+          ]
+        },
+        "forward": {
+          "target": "Next month",
+          "utterances": [
+            "Next month button."
+          ]
+        },
+        "session": {
+          "target": "February 6, 2024",
+          "utterances": [
+            "February 6, 2024 toggle button pressed."
+          ]
+        },
+        "remove": {
+          "target": "not pressed",
+          "utterances": [
+            "not pressed"
+          ]
+        }
+      },
+      "arrival": "2024-02-27",
+      "remainingSessions": [
+        "2024-02-21"
+      ],
+      "nativeFocus": {
+        "leap": {
+          "name": "February 29, 2024",
+          "role": "toggle button",
+          "pressed": false
+        },
+        "choose": {
+          "name": "February 27, 2024",
+          "role": "toggle button",
+          "pressed": true
+        },
+        "forward": {
+          "name": "Next month",
+          "role": "button",
+          "pressed": false
+        },
+        "session": {
+          "name": "February 6, 2024",
+          "role": "toggle button",
+          "pressed": true
+        },
+        "remove": {
+          "name": "February 6, 2024",
+          "role": "toggle button",
+          "pressed": false
+        }
+      }
+    }
+  }
+}

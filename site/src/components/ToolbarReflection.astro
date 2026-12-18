@@ -1,0 +1,97 @@
+---
+import BackdropTravel from "./BackdropTravel.astro";
+import earlier from "../../../evidence/macos/metal-motion/toolbar.json";
+import current from "../../../evidence/macos/metal-motion/reflection/toolbar.json";
+import diffusion from "../../../evidence/macos/metal-motion/diffusion/results.json";
+const studies = ["diffusion", "reflection"] as const;
+const files = import.meta.glob<string>("../../../evidence/macos/metal-motion/{reflection,diffusion}/*.webp",
+  { query: "?url", import: "default", eager: true });
+const themes = ["light", "dark"] as const;
+const scenes = ["photo", "text"] as const;
+---
+<section id="toolbar-reflection" class="measurement-study" tabindex="-1">
+  <h2>What the toolbar reflects</h2>
+  <p>Follow the bright arc above the right button. Choose Diffusion to see how a softer edge changes moving highlights. Choose Reflection to revisit the first shader that sampled color outside the glass.</p>
+  <div class="options">
+    <fieldset class="picker">
+      <legend>Comparison</legend>
+      <div class="air-segments">
+        <label class="air-segment"><input type="radio" name="group-study" value="diffusion" checked /><span>Diffusion</span></label>
+        <label class="air-segment"><input type="radio" name="group-study" value="reflection" /><span>Reflection</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="picker">
+      <legend>Backdrop</legend>
+      <div class="air-segments">
+        <label class="air-segment"><input type="radio" name="group-scene" value="photo" checked /><span>Photo</span></label>
+        <label class="air-segment"><input type="radio" name="group-scene" value="text" /><span>Text</span></label>
+      </div>
+    </fieldset>
+    <label class="magnify"><input type="checkbox" name="group-zoom" /> Magnify the arc 4×</label>
+  </div>
+  <BackdropTravel id="group-offset" min={0} max={64} />
+  {themes.map(theme => <figure class={"capture-" + theme}>
+    {studies.flatMap(study => scenes.map(scene => {
+      const file = files[`../../../evidence/macos/metal-motion/${study}/${theme}-${scene}.webp`];
+      if (!file) throw new Error(`Missing toolbar comparison for ${theme} ${scene}`);
+      const diffuse = study === "diffusion";
+      const motion = diffusion[theme].motion[scene];
+      const before = diffuse ? motion.default : earlier[theme][scene];
+      const after = diffuse ? motion.diffusion : current[theme][scene];
+      const columns = [
+        {label: diffuse ? "Default Metal" : "Earlier Metal", score: before},
+        {label: "SwiftUI"},
+        {label: diffuse ? "Diffusion on" : "Revised rim", score: after},
+      ];
+      return <div data-group-study={study} data-group-scene={scene}>
+        <div class="group-images">
+          {columns.map(({label, score}, i) => <div>
+            <strong>{label}</strong>
+            <div class="group-view" style={`--column:${i}`}>
+              <img src={file} width="720" height="7280" loading="lazy" alt={`${label} toolbar over ${scene}, ${theme} appearance`} />
+            </div>
+            <div class="group-score">
+              {score ? <>Arc <strong>{score.highlight.toFixed(2)}</strong> · Motion <strong>{score.highlight_change.toFixed(2)}</strong></> : <>Reference · {after.adjacent} steps</>}
+            </div>
+          </div>)}
+        </div>
+      </div>;
+    }))}
+    <figcaption>Arc error measures the upper reflection against SwiftUI. Motion error compares changes between adjacent frames over both directions. Both use RGB levels out of 255. Lower is closer. The Metal views show only the material. Scores exclude the symbols.
+      <span data-group-study="diffusion">Diffusion stays off by default. It improves dark text highlights but increases the error when light toolbars swap paint order.</span>
+      <span class="study-links" data-group-study="diffusion">
+        <a href="/source/group-diffusion.txt">Diffusion scores</a>
+        <a href="/source/diffusion-profile.txt" download="diffusion.calibration">Download profile</a>
+        <a href="/guide/#measure-group-refraction">Tune grouped glass</a>
+      </span>
+      <span class="study-links" data-group-study="reflection">
+        <a href="/source/metal-toolbar-motion.txt">Earlier scores</a>
+        <a href="/source/group-reflection.txt">Revised scores</a>
+        <a href="/source/group-layers.txt">Overlapping groups</a>
+        <a href="/guide/#replay-the-metal-shader">Replay on a Mac</a>
+      </span>
+    </figcaption>
+  </figure>)}
+</section>
+<style>
+  .options, .magnify { display: flex; gap: var(--air-space-12); flex-wrap: wrap; align-items: center; }
+  .options { align-items: end; }
+  .magnify { min-block-size: 44px; }
+  .group-images { display: grid; gap: var(--air-space-12); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .group-score { margin-block-start: var(--air-space-8); font-variant-numeric: tabular-nums; }
+  .group-view { position: relative; aspect-ratio: 240 / 112; overflow: hidden; margin-block-start: var(--air-space-8); }
+  .group-view img {
+    position: absolute; max-inline-size: none; inline-size: 300%; block-size: 6500%;
+    left: calc(-100% * var(--column)); top: calc(-100% * var(--step, 0));
+  }
+  /* The magnified crop starts 144 px from the left, 4 px below the top. */
+  #toolbar-reflection:has([name=group-zoom]:checked) .group-view img {
+    inline-size: 1200%; block-size: 26000%; image-rendering: pixelated;
+    left: calc(-400% * var(--column) - 240%); top: calc(-400% * var(--step, 0) - 100% / 7);
+  }
+  #toolbar-reflection:has([value=diffusion]:checked) [data-group-study=reflection],
+  #toolbar-reflection:has([value=reflection]:checked) [data-group-study=diffusion],
+  #toolbar-reflection:has([value=photo]:checked) [data-group-scene=text],
+  #toolbar-reflection:has([value=text]:checked) [data-group-scene=photo] { display: none; }
+  @media (max-width: 43rem) { .group-images { grid-template-columns: 1fr; } }
+</style>

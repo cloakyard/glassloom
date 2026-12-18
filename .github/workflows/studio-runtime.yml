@@ -1,0 +1,466 @@
+name: Desktop example replays
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev]
+    paths:
+      - 'ports/windows/requirements.txt'
+      - '.github/workflows/studio-runtime.yml'
+      - 'src/studio_study.rs'
+      - 'scripts/record-studio-windows.py'
+      - 'scripts/verify-studio.py'
+      - 'scripts/verify-folio.py'
+      - 'ports/studio.steps'
+      - 'ports/folio.steps'
+      - 'ports/daybreak.steps'
+      - 'crates/glassloom/src/extra.rs'
+      - 'crates/glassloom/src/extra/**'
+      - 'crates/glassloom/src/toolbar/defaults.rs'
+      - 'crates/glassloom/src/commands.rs'
+      - 'crates/glassloom/src/form.rs'
+      - 'crates/glassloom/tests/api_dev.rs'
+      - 'crates/glassloom/src/value_range.rs'
+      - 'crates/glassloom/src/form/**'
+      - 'crates/glassloom/examples/preferences.rs'
+      - 'crates/glassloom/examples/preferences/**'
+      - 'ports/preferences.steps'
+      - 'reference/interaction/GroupedFormReference.swift'
+      - 'ports/lightbox.steps'
+      - 'crates/glassloom/examples/lightbox*'
+      - 'crates/glassloom/examples/lightbox/**'
+      - 'ports/postcard.steps'
+      - 'crates/glassloom/examples/postcard*'
+      - 'crates/glassloom/examples/postcard/**'
+      - 'crates/glassloom/src/share.rs'
+      - 'crates/glassloom/src/share/**'
+      - 'ports/material.steps'
+      - 'crates/glassloom/examples/material*'
+      - 'crates/glassloom/examples/material/**'
+      - 'crates/glassloom/src/material.rs'
+      - 'ports/dispatch.steps'
+      - 'crates/glassloom/examples/dispatch*'
+      - 'crates/glassloom/examples/dispatch/**'
+      - 'crates/glassloom/src/presentation.rs'
+      - 'crates/glassloom/src/swipe.rs'
+      - 'ports/atlas.steps'
+      - 'crates/glassloom/examples/atlas*'
+      - 'crates/glassloom/examples/atlas/**'
+      - 'crates/glassloom/src/arrangement.rs'
+      - 'crates/glassloom/src/navigation.rs'
+      - 'crates/glassloom/src/navigation/**'
+      - 'ports/quill.steps'
+      - 'crates/glassloom/examples/quill*'
+      - 'crates/glassloom/examples/quill/**'
+      - 'crates/glassloom/src/editor.rs'
+      - 'crates/glassloom/src/editor/**'
+      - 'crates/glassloom/src/field.rs'
+      - 'reference/interaction/QuillReference.swift'
+      - 'ports/almanac.steps'
+      - 'crates/glassloom/examples/almanac*'
+      - 'crates/glassloom/examples/almanac/**'
+      - 'crates/glassloom/src/calendar.rs'
+      - 'crates/glassloom/src/calendar/**'
+      - 'reference/interaction/AlmanacReference.swift'
+      - 'reference/interaction/DaybreakReference.swift'
+      - 'reference/interaction/ControlRecording.swift'
+      - 'scripts/verify-daybreak.py'
+      - 'scripts/verify-grouped-form.py'
+      - 'scripts/studio_capture.py'
+      - 'scripts/studio_editor.py'
+      - 'scripts/verify-dispatch.py'
+      - 'scripts/verify-lightbox.py'
+      - 'scripts/verify-postcard.py'
+      - 'scripts/verify-material.py'
+      - 'evidence/interaction/material/swiftui/**'
+      - 'patches/gpui-0.2.2-standard-material.patch'
+      - 'scripts/verify-atlas.py'
+      - 'scripts/verify-quill.py'
+      - 'scripts/verify-almanac.py'
+      - 'crates/glassloom/examples/daybreak*'
+      - 'crates/glassloom/examples/daybreak/**'
+      - 'crates/glassloom/src/animation.rs'
+      - 'crates/glassloom/src/bitmap.rs'
+      - 'crates/glassloom/src/refresh.rs'
+      - 'crates/glassloom/src/gradient.rs'
+      - 'crates/glassloom/src/gradient/**'
+      - 'crates/glassloom/examples/folio*'
+      - 'crates/glassloom/examples/folio/**'
+      - 'crates/glassloom/src/launch.rs'
+      - 'crates/glassloom/src/files.rs'
+      - 'crates/glassloom/examples/studio*'
+      - 'crates/glassloom/examples/studio/**'
+      - 'crates/glassloom/src/document.rs'
+      - 'crates/glassloom/src/settings_window.rs'
+      - 'crates/glassloom/src/alert_scene.rs'
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    runs-on: macos-26
+    timeout-minutes: 25
+    env:
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            crates/glassloom
+            src
+            patches
+            ports
+            reference
+            scripts
+            shaders
+            evidence/interaction/material/swiftui
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: cargo-cache
+        with:
+          path: |
+            ~/.cargo/registry
+            target/debug
+          restore-keys: macos-26-menu-v1-
+          key: macos-26-menu-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'patches/*.rs') }}
+      - name: Build the macOS probe and its Swift bridge
+        run: |
+          ./scripts/prepare
+          cargo build --locked -p glassloom-probe
+          cargo test --locked -p glassloom --test api_dev
+      - name: Replay grouped settings and capture SwiftUI layouts
+        run: |
+          set -eo pipefail
+          mkdir -p target/preferences/swiftui
+          { sw_vers; xcodebuild -version; uname -m; git rev-parse HEAD; } >target/preferences/host.txt
+          target/debug/glassloom-probe --capture-grouped-form "$PWD/target/preferences" | tee target/preferences/window.log
+          xcrun swiftc reference/interaction/{ControlRecording,GroupedFormReference}.swift \
+            -target "$(uname -m)-apple-macos26.0" -o target/native-preferences
+          target/native-preferences "$PWD/target/preferences/swiftui"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: mac-preferences-${{ github.run_attempt }}
+          path: target/preferences/
+      - name: Replay Lightbox device commands and status controls
+        run: |
+          set -eo pipefail
+          mkdir -p target/lightbox
+          { sw_vers; xcodebuild -version; uname -m; git rev-parse HEAD; } >target/lightbox/host.txt
+          target/debug/glassloom-probe --capture-lightbox "$PWD/target/lightbox" | tee target/lightbox/window.log
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: mac-lightbox-${{ github.run_attempt }}
+          path: target/lightbox/
+      - name: Replay Postcard sharing without sending
+        run: |
+          set -eo pipefail
+          mkdir -p target/postcard
+          { sw_vers; xcodebuild -version; uname -m; git rev-parse HEAD; } >target/postcard/host.txt
+          target/debug/glassloom-probe --capture-postcard "$PWD/target/postcard" | tee target/postcard/window.log
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: mac-postcard-${{ github.run_attempt }}
+          path: target/postcard/
+      - name: Replay standard material thicknesses
+        run: |
+          set -eo pipefail
+          mkdir -p target/material
+          { sw_vers; xcodebuild -version; uname -m; git rev-parse HEAD; } >target/material/host.txt
+          target/debug/glassloom-probe --capture-material "$PWD/target/material" | tee target/material/window.log
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: mac-material-${{ github.run_attempt }}
+          path: target/material/
+      - name: Replay Dispatch gestures and nested presentations
+        run: |
+          set -eo pipefail
+          mkdir -p target/dispatch
+          { sw_vers; xcodebuild -version; uname -m; git rev-parse HEAD; } >target/dispatch/host.txt
+          target/debug/glassloom-probe --capture-dispatch "$PWD/target/dispatch" | tee target/dispatch/window.log
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: mac-dispatch-${{ github.run_attempt }}
+          path: target/dispatch/
+      - name: Replay Atlas and record SwiftUI edits
+        run: |
+          set -eo pipefail
+          mkdir -p target/atlas/swiftui
+          { sw_vers; xcodebuild -version; uname -m; git rev-parse HEAD; } >target/atlas/host.txt
+          GLASS_QUILL_REPORT="$PWD/target/atlas/latest.tsv" target/debug/glassloom-probe --capture-atlas "$PWD/target/atlas" | tee target/atlas/window.log
+          xcrun swiftc reference/interaction/{ControlRecording,QuillReference}.swift \
+            -target "$(uname -m)-apple-macos26.0" -o target/native-atlas
+          target/native-atlas "$PWD/target/atlas/swiftui" "$PWD/crates/glassloom/examples/quill/note.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: mac-atlas-${{ github.run_attempt }}
+          path: target/atlas/
+      - name: Replay the editor and record SwiftUI edits
+        run: |
+          set -eo pipefail
+          mkdir -p target/quill/swiftui
+          { sw_vers; xcodebuild -version; uname -m; git rev-parse HEAD; } >target/quill/host.txt
+          GLASS_QUILL_REPORT="$PWD/target/quill/latest.tsv" target/debug/glassloom-probe --capture-quill "$PWD/target/quill" | tee target/quill/window.log
+          xcrun swiftc reference/interaction/{ControlRecording,QuillReference}.swift \
+            -target "$(uname -m)-apple-macos26.0" -o target/native-quill
+          target/native-quill "$PWD/target/quill/swiftui" "$PWD/crates/glassloom/examples/quill/note.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: mac-quill-${{ github.run_attempt }}
+          path: target/quill/
+      - name: Replay the calendar and record SwiftUI dates
+        run: |
+          set -eo pipefail
+          mkdir -p target/almanac/swiftui
+          { sw_vers; xcodebuild -version; uname -m; git rev-parse HEAD; } >target/almanac/host.txt
+          target/debug/glassloom-probe --capture-almanac "$PWD/target/almanac" | tee target/almanac/window.log
+          xcrun swiftc reference/interaction/{ControlRecording,AlmanacReference}.swift \
+            -target "$(uname -m)-apple-macos26.0" -o target/native-calendar
+          target/native-calendar "$PWD/target/almanac/swiftui"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: mac-almanac-${{ github.run_attempt }}
+          path: target/almanac/
+      - name: Play shared pointer and keyboard steps
+        run: |
+          set -eo pipefail
+          mkdir -p target/studio
+          { sw_vers; xcodebuild -version; uname -m; git rev-parse HEAD; } >target/studio/host.txt
+          target/debug/glassloom-probe --capture-studio "$PWD/target/studio" | tee target/studio/window.log
+      - name: Exercise Folio against a fresh sample folder
+        run: |
+          set -eo pipefail
+          mkdir -p target/folio
+          cp target/studio/host.txt target/folio/
+          export GLASS_FOLIO_DIR="$PWD/target/folio/sample"
+          target/debug/glassloom-probe --capture-folio "$PWD/target/folio" | tee target/folio/window.log
+      - name: Record Daybreak playback and pull gestures
+        run: |
+          set -eo pipefail
+          mkdir -p target/daybreak
+          cp target/studio/host.txt target/daybreak/
+          target/debug/glassloom-probe --capture-daybreak "$PWD/target/daybreak" | tee target/daybreak/window.log
+      - name: Record five native mesh and keyframe positions
+        run: |
+          mkdir -p target/daybreak/swiftui
+          { sw_vers; xcodebuild -version; uname -m; git rev-parse HEAD; } >target/daybreak/swiftui/host.txt
+          xcrun swiftc reference/interaction/{ControlRecording,DaybreakReference}.swift \
+            -target "$(uname -m)-apple-macos26.0" -o target/native
+          target/native "$PWD/target/daybreak/swiftui"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: mac-daybreak-${{ github.run_attempt }}
+          path: target/daybreak/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: mac-folio-${{ github.run_attempt }}
+          path: target/folio/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: mac-studio-${{ github.run_attempt }}
+          path: target/studio/
+      - name: Check foreground windows, document history and alert outcomes
+        run: |
+          python3 -m venv "$RUNNER_TEMP/check"
+          "$RUNNER_TEMP/check/bin/pip" install pillow numpy
+          "$RUNNER_TEMP/check/bin/python" scripts/verify-studio.py --desktop target/studio
+          "$RUNNER_TEMP/check/bin/python" scripts/verify-folio.py --desktop target/folio
+          "$RUNNER_TEMP/check/bin/python" scripts/verify-grouped-form.py --desktop target/preferences
+          "$RUNNER_TEMP/check/bin/python" scripts/verify-daybreak.py --desktop target/daybreak
+          "$RUNNER_TEMP/check/bin/python" scripts/verify-lightbox.py --desktop target/lightbox
+          "$RUNNER_TEMP/check/bin/python" scripts/verify-postcard.py --desktop target/postcard
+          "$RUNNER_TEMP/check/bin/python" scripts/verify-material.py --desktop target/material
+          "$RUNNER_TEMP/check/bin/python" scripts/verify-dispatch.py --desktop target/dispatch
+          "$RUNNER_TEMP/check/bin/python" scripts/verify-atlas.py --desktop target/atlas
+          "$RUNNER_TEMP/check/bin/python" scripts/verify-quill.py --desktop target/quill
+          "$RUNNER_TEMP/check/bin/python" scripts/verify-almanac.py --desktop target/almanac
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      CARGO_INCREMENTAL: '0'
+      CARGO_TERM_COLOR: never
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /crates/glassloom/
+            /patches/
+            /ports/windows/
+            /ports/studio.steps
+            /ports/folio.steps
+            /ports/daybreak.steps
+            /ports/almanac.steps
+            /ports/preferences.steps
+            /ports/lightbox.steps
+            /ports/postcard.steps
+            /ports/material.steps
+            /ports/dispatch.steps
+            /ports/atlas.steps
+            /ports/quill.steps
+            /scripts/
+            /evidence/interaction/material/swiftui/
+            /src/
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.cargo/registry
+            target/debug
+          restore-keys: windows-2022-msvc-glass-v1-
+          key: windows-2022-msvc-glass-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'patches/*.rs', 'ports/windows/renderer/*') }}
+      - name: Build the studio example
+        shell: bash
+        run: |
+          ./scripts/prepare
+          cargo build --locked -p glassloom --features windows-glass --example studio --example folio --example daybreak --example almanac --example quill --example atlas --example dispatch --example lightbox --example postcard --example material --example preferences
+          cargo test --locked -p glassloom --features windows-glass --test api_dev
+      - name: Play shared pointer and keyboard steps
+        shell: pwsh
+        run: |
+          python -m pip install -r ports/windows/requirements.txt
+          New-Item -ItemType Directory -Force target/studio | Out-Null
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption, BuildNumber | ConvertTo-Json | Set-Content target/studio/host.json
+          python scripts/record-studio-windows.py target/debug/examples/studio.exe target/studio
+      - name: Replay grouped settings and control focus
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force target/preferences | Out-Null
+          Copy-Item target/studio/host.json target/preferences/
+          python scripts/record-studio-windows.py target/debug/examples/preferences.exe target/preferences --preferences
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: windows-preferences-${{ github.run_attempt }}
+          path: target/preferences/
+      - name: Replay Lightbox device commands and status controls
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force target/lightbox | Out-Null
+          Copy-Item target/studio/host.json target/lightbox/
+          python scripts/record-studio-windows.py target/debug/examples/lightbox.exe target/lightbox --lightbox
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: windows-lightbox-${{ github.run_attempt }}
+          path: target/lightbox/
+      - name: Replay Postcard sharing without sending
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force target/postcard | Out-Null
+          Copy-Item target/studio/host.json target/postcard/
+          python scripts/record-studio-windows.py target/debug/examples/postcard.exe target/postcard --postcard
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: windows-postcard-${{ github.run_attempt }}
+          path: target/postcard/
+      - name: Replay standard materials with desktop keys
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force target/material | Out-Null
+          Copy-Item target/studio/host.json target/material/
+          python scripts/record-studio-windows.py target/debug/examples/material.exe target/material --material
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: windows-material-${{ github.run_attempt }}
+          path: target/material/
+      - name: Replay Dispatch with desktop keys and clicks
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force target/dispatch | Out-Null
+          Copy-Item target/studio/host.json target/dispatch/
+          python scripts/record-studio-windows.py target/debug/examples/dispatch.exe target/dispatch --dispatch
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: windows-dispatch-${{ github.run_attempt }}
+          path: target/dispatch/
+      - name: Replay Atlas with desktop keys and clicks
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force target/atlas | Out-Null
+          Copy-Item target/studio/host.json target/atlas/
+          python scripts/record-studio-windows.py target/debug/examples/atlas.exe target/atlas --atlas
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: windows-atlas-${{ github.run_attempt }}
+          path: target/atlas/
+      - name: Replay the editor with desktop keys and clicks
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force target/quill | Out-Null
+          Copy-Item target/studio/host.json target/quill/
+          python scripts/record-studio-windows.py target/debug/examples/quill.exe target/quill --quill
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: windows-quill-${{ github.run_attempt }}
+          path: target/quill/
+      - name: Replay the calendar with desktop keys and clicks
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force target/almanac | Out-Null
+          Copy-Item target/studio/host.json target/almanac/
+          python scripts/record-studio-windows.py target/debug/examples/almanac.exe target/almanac --almanac
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: windows-almanac-${{ github.run_attempt }}
+          path: target/almanac/
+      - name: Exercise Folio against a fresh sample folder
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force target/folio | Out-Null
+          Copy-Item target/studio/host.json target/folio/
+          python scripts/record-studio-windows.py target/debug/examples/folio.exe target/folio --folio
+      - name: Record Daybreak playback and pull gestures
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force target/daybreak | Out-Null
+          Copy-Item target/studio/host.json target/daybreak/
+          python scripts/record-studio-windows.py target/debug/examples/daybreak.exe target/daybreak --daybreak
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: windows-daybreak-${{ github.run_attempt }}
+          path: target/daybreak/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: windows-folio-${{ github.run_attempt }}
+          path: target/folio/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: windows-studio-${{ github.run_attempt }}
+          path: target/studio/
+      - name: Check foreground windows, document history and alert outcomes
+        shell: bash
+        run: |
+          python scripts/verify-studio.py --desktop target/studio
+          python scripts/verify-folio.py --desktop target/folio
+          python scripts/verify-grouped-form.py --desktop target/preferences
+          python scripts/verify-daybreak.py --desktop target/daybreak
+          python scripts/verify-lightbox.py --desktop target/lightbox
+          python scripts/verify-postcard.py --desktop target/postcard
+          python scripts/verify-material.py --desktop target/material
+          python scripts/verify-dispatch.py --desktop target/dispatch
+          python scripts/verify-atlas.py --desktop target/atlas
+          python scripts/verify-quill.py --desktop target/quill
+          python scripts/verify-almanac.py --desktop target/almanac

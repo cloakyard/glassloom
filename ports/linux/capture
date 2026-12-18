@@ -5,6 +5,46 @@ backend=${1:?expected x11 or wayland}
 out=${2:?expected an output directory}
 binary=${3:-/build/debug/examples/linux_glass}
 title='GPUI Linux Glass'
+if [[ ${GLASS_STUDIO:-0} == 1 ]]; then title="Writing Desk"; fi
+if [[ ${GLASS_LIGHTBOX:-0} == 1 ]]; then
+    title=Lightbox
+    export GLASS_LIGHTBOX_REPORT="$out/actions.tsv"
+fi
+if [[ ${GLASS_POSTCARD:-0} == 1 ]]; then
+    title=Postcard
+    export GLASS_POSTCARD_REPORT="$out/actions.tsv"
+fi
+if [[ ${GLASS_DISPATCH:-0} == 1 ]]; then title=Dispatch; fi
+if [[ ${GLASS_GROUPED_FORM:-0} == 1 ]]; then title=Preferences; fi
+if [[ ${GLASS_MATERIAL:-0} == 1 ]]; then title=Materials; fi
+if [[ ${GLASS_ATLAS:-0} == 1 ]]; then
+    title=Atlas
+    export GLASS_STUDIO=1 GLASS_QUILL_REPORT="$out/latest.tsv"
+fi
+if [[ ${GLASS_QUILL:-0} == 1 ]]; then
+    title=Quill
+    export GLASS_STUDIO=1 GLASS_QUILL_REPORT="$out/latest.tsv"
+fi
+if [[ ${GLASS_ALMANAC:-0} == 1 ]]; then title=Almanac; export GLASS_STUDIO=1; fi
+if [[ ${GLASS_DAYBREAK:-0} == 1 ]]; then
+    title=Daybreak
+    export GLASS_STUDIO=1
+fi
+if [[ ${GLASS_FOLIO:-0} == 1 ]]; then
+    title=Folio
+    export GLASS_STUDIO=1 GLASS_FOLIO_DIR="$out/sample"
+fi
+if [[ ${GLASS_TABLE:-0} == 1 ]]; then title="Glass table"; fi
+if [[ ${GLASS_WAYPOINTS:-0} == 1 ]]; then title=Waypoints; fi
+if [[ ${GLASS_PANE_LAYOUT:-} == splits ]]; then title="Glass splits"; fi
+if [[ ${GLASS_PANE_LAYOUT:-} == scroll_bars ]]; then title="Color samples"; fi
+if [[ ${GLASS_ADAPTIVE_TOOLBAR:-0} == 1 ]]; then title="Adaptive toolbar"; fi
+if [[ ${GLASS_EDIT_IME:-0} != 0 ]]; then title="Trail notes"; fi
+if [[ ${GLASS_PALETTE:-0} == 1 ]]; then title="Tint studio"; fi
+if [[ ${GLASS_NOTEBOOK:-0} == 1 ]]; then title="Field Notes"; fi
+if [[ ${GLASS_SCROLL_BARS:-0} == 1 ]]; then title="Color samples"; fi
+if [[ ${GLASS_TOOLBAR_MATERIAL:-0} == 1 ]]; then title="Glass sampler"; fi
+if [[ -n ${GLASS_PREPARATION:-} ]]; then title='Glass preparation'; fi
 if [[ ${GLASS_SCROLL_GLASS:-0} == 1 ]]; then title='Glass scroll views'; fi
 if [[ ${GLASS_SHAPES:-0} == 1 ]]; then title='Glass shapes'; fi
 if [[ ${GLASS_SIDEBAR:-0} == 1 ]]; then title='Glass sidebar'; fi
@@ -39,21 +79,37 @@ appearance=${GLASS_APPEARANCE:-light}
 mkdir -p "$out"
 export XDG_RUNTIME_DIR
 XDG_RUNTIME_DIR=$(mktemp -d)
-display_pid= manager_pid= app_pid= companion_pid=
+display_pid= manager_pid= app_pid= companion_pid= portal_pid=
 cleanup() {
+    if [[ -n $portal_pid ]]; then kill -CONT "$portal_pid" 2>/dev/null || true; fi
     for pid in "$companion_pid" "$app_pid" "$manager_pid" "$display_pid"; do
         if [[ -n $pid ]]; then kill "$pid" 2>/dev/null || true; fi
     done
+    # Wait for our X server to release its socket and lock before the next scale starts.
+    if [[ $backend == x11 && -n $display_pid ]]; then wait "$display_pid" 2>/dev/null || true; fi
     rm -rf "$XDG_RUNTIME_DIR"
 }
 trap cleanup EXIT
 if [[ $backend == x11 ]]; then
     unset WAYLAND_DISPLAY
-    export DISPLAY=:87 XDG_SESSION_TYPE=x11 GPUI_X11_SCALE_FACTOR=$scale
-    Xvfb "$DISPLAY" -screen 0 "${width}x${height}x24" -nolisten tcp >"$out/display.log" 2>&1 &
+    export XDG_SESSION_TYPE=x11 GPUI_X11_SCALE_FACTOR=$scale
+    Xvfb -displayfd 3 3>"$XDG_RUNTIME_DIR/display" -screen 0 "${width}x${height}x24" -nolisten tcp >"$out/display.log" 2>&1 &
     display_pid=$!
-    for _ in {1..100}; do xdotool getdisplaygeometry >/dev/null 2>&1 && break; sleep .1; done
-    openbox >"$out/wm.log" 2>&1 &
+    for _ in {1..100}; do
+        kill -0 "$display_pid" 2>/dev/null || { cat "$out/display.log" >&2; exit 1; }
+        [[ -s "$XDG_RUNTIME_DIR/display" ]] && break
+        sleep .1
+    done
+    read -r number < "$XDG_RUNTIME_DIR/display" && [[ $number =~ ^[0-9]+$ ]] || {
+        cat "$out/display.log" >&2
+        exit 1
+    }
+    export DISPLAY=:$number
+    if [[ ${GLASS_TOOLBAR_EDGE:-0} == 1 || ${GLASS_STUDIO:-0} == 1 || ${GLASS_LIBRARY:-0} == 1 ]] && ! command -v openbox >/dev/null; then
+        xfwm4 --compositor=off >"$out/wm.log" 2>&1 &
+    else
+        openbox >"$out/wm.log" 2>&1 &
+    fi
     manager_pid=$!
     focus_fixture() { xdotool windowactivate --sync "$wid"; }
     focus_companion() { xdotool windowactivate --sync "$other"; }
@@ -67,9 +123,9 @@ if [[ $backend == x11 ]]; then
     resize() { xdotool windowsize "$wid" "$((scale*$1))" "$((scale*$2))"; }
 elif [[ $backend == wayland ]]; then
     unset DISPLAY
-    if [[ ${GLASS_LIBRARY_TOOLBAR_MOTION:-0} == 1 ]]; then
+    if [[ ${GLASS_LIBRARY_TOOLBAR_MOTION:-0} == 1 || -n ${GLASS_PREFERENCES:-} ]]; then
         export XCURSOR_PATH="$XDG_RUNTIME_DIR/icons" XCURSOR_THEME=GlassloomCapture
-        python3 /study/ports/linux/toolbar_motion.py "$XCURSOR_PATH"
+        "${ATSPI_PYTHON:-python3}" "$(dirname "$0")/toolbar_motion.py" "$XCURSOR_PATH"
     fi
     export WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1 XDG_SESSION_TYPE=wayland
     xwayland_mode=disable
@@ -82,19 +138,48 @@ seat seat0 fallback true
 default_border none
 for_window [title="$title"] floating enable, border none
 for_window [title="^Library Settings$"] floating enable, border none
+# Start small and floating. A tiled first configure can obscure the inactive specimen.
+for_window [title="^Glass focus fixture$"] floating enable, border none, move position 0 0
 SWAY
-    if [[ ${GLASS_LIBRARY_TOOLBAR_MOTION:-0} == 1 ]]; then
+    if [[ ${GLASS_EDIT_IME:-0} == panel ]]; then
+        export WLR_HEADLESS_OUTPUTS=2
+        cat >> "$XDG_RUNTIME_DIR/sway.conf" <<'SWAY'
+output HEADLESS-1 pos 0 0
+output HEADLESS-2 resolution 2048x1440 scale 2 pos 1024 0
+focus output HEADLESS-1
+focus_follows_mouse no
+mouse_warping none
+SWAY
+    fi
+    if [[ ${GLASS_STUDIO:-0} == 1 ]]; then
+        echo 'for_window [title="^(Draft [0-9]+|Desk Tools|Review drafts|Clear reviews|Folio Reader)$"] floating enable, border none' >> "$XDG_RUNTIME_DIR/sway.conf"
+        # Test activation grants independently from Sway's default urgent-only policy.
+        echo 'focus_follows_mouse no' >> "$XDG_RUNTIME_DIR/sway.conf"
+        if [[ ${GLASS_STUDIO_URGENT:-0} != 1 ]]; then
+            echo 'focus_on_window_activation focus' >> "$XDG_RUNTIME_DIR/sway.conf"
+        fi
+    fi
+    if [[ ${GLASS_LIBRARY_TOOLBAR_MOTION:-0} == 1 || -n ${GLASS_PREFERENCES:-} ]]; then
         echo 'seat seat0 xcursor_theme GlassloomCapture 24' >> "$XDG_RUNTIME_DIR/sway.conf"
+    fi
+    if [[ ${GLASS_TOOLBAR_EDGE:-0} == 1 ]]; then
+        echo 'for_window [title="^Adaptive toolbar$"] border pixel 3' >> "$XDG_RUNTIME_DIR/sway.conf"
     fi
     sway --unsupported-gpu -c "$XDG_RUNTIME_DIR/sway.conf" >"$out/display.log" 2>&1 &
     display_pid=$!
+    # Sway can create the display before the IPC socket. Never export
+    # an unexpanded glob and then wait for an unreachable client window.
     for _ in {1..100}; do
-        [[ -S "$XDG_RUNTIME_DIR/wayland-1" ]] && break
+        kill -0 "$display_pid" 2>/dev/null || { cat "$out/display.log" >&2; exit 1; }
+        sockets=("$XDG_RUNTIME_DIR"/sway-ipc.*.sock)
+        [[ -S "$XDG_RUNTIME_DIR/wayland-1" && -S ${sockets[0]:-} ]] && break
         sleep .1
     done
-    export WAYLAND_DISPLAY=wayland-1
-    SWAYSOCK=$(echo "$XDG_RUNTIME_DIR"/sway-ipc.*.sock)
-    export SWAYSOCK
+    [[ -S "$XDG_RUNTIME_DIR/wayland-1" && -S ${sockets[0]:-} ]] || {
+        echo 'Sway did not create both display and IPC sockets' >&2
+        exit 1
+    }
+    export WAYLAND_DISPLAY=wayland-1 SWAYSOCK="${sockets[0]}"
     if [[ ${GLASS_LIBRARY_SETTINGS:-0} == orca ]]; then
         swaymsg exec "printenv DISPLAY > '$XDG_RUNTIME_DIR/orca-display'" >/dev/null
         for _ in {1..50}; do [[ -s "$XDG_RUNTIME_DIR/orca-display" ]] && break; sleep .1; done
@@ -102,9 +187,13 @@ SWAY
         export GLASS_ORCA_DISPLAY
     fi
     # Keep seat keyboard focus when a short-lived wtype command disconnects.
-    wtype -s 120000 &
-    manager_pid=$!
-    sleep .3
+    if [[ ${GLASS_ORCA_FIXED_KEYMAP:-0} != 1 ]]; then
+        # The column study can run past two minutes under software rendering.
+        # Keep the seat alive until cleanup terminates this process.
+        wtype -s 1800000 &
+        manager_pid=$!
+        sleep .3
+    fi
     rect() { swaymsg -t get_tree | jq -cer --arg title "$title" '.. | objects | select(.name? == $title) | .rect'; }
     focus_fixture() { swaymsg "[title=\"^$title$\"]" focus >/dev/null; }
     focus_companion() { swaymsg '[title="^Glass focus fixture$"]' focus >/dev/null; }
@@ -129,6 +218,31 @@ else
     echo 'expected x11 or wayland' >&2
     exit 2
 fi
+# A second desktop client takes keyboard focus without covering the captured lens.
+start_companion() {
+    python3 - >"$out/companion.log" 2>&1 <<'PYTHON' &
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk
+window = Gtk.Window(title="Glass focus fixture")
+window.set_default_size(120, 80)
+window.set_resizable(False)
+window.show_all()
+Gtk.main()
+PYTHON
+    companion_pid=$!
+    position_companion
+}
+await_focus() {
+    for _ in {1..60}; do
+        if grep '^fixture strength=' "$out/window.log" | tail -1 | grep -q "active=$1 "; then
+            return
+        fi
+        sleep .1
+    done
+    echo "Fixture failed to redraw with active=$1" >&2
+    return 1
+}
 # Configure the real GTK settings portal inside this disposable D-Bus session.
 export XDG_CONFIG_HOME="$XDG_RUNTIME_DIR/config" XDG_CURRENT_DESKTOP=GNOME
 mkdir -p "$XDG_CONFIG_HOME/xdg-desktop-portal"
@@ -148,16 +262,62 @@ set_appearance() {
     echo "The desktop settings portal did not report $1" >&2
     return 1
 }
-if [[ ${GLASS_LIBRARY:-0} == 1 || ${GLASS_SCROLL_GLASS:-0} == 1 || ${GLASS_SHAPES:-0} == 1 || ${GLASS_SIDEBAR:-0} == 1 || ${GLASS_COLLECTIONS:-0} == 1 || ${GLASS_FIELDS:-0} == 1 || ${GLASS_SEARCH:-0} == 1 || ${GLASS_NAVIGATION:-0} == 1 || ${GLASS_FORMS:-0} == 1 || ${GLASS_SPLITS:-0} == 1 || ${GLASS_IMAGES:-0} == 1 || ${GLASS_GRADIENTS:-0} == 1 || ${GLASS_PATHS:-0} == 1 || ${GLASS_ADAPTIVE:-0} == 1 || ${GLASS_STACKS:-0} == 1 || ${GLASS_CHECKBOX:-0} == 1 || ${GLASS_INDICATORS:-0} == 1 || ${GLASS_STEPPER:-0} == 1 || ${GLASS_OPAQUE_BUTTON:-0} == 1 || ${GLASS_SLIDER:-0} == 1 || ${GLASS_BUTTON_SIZES:-0} == 1 || ${GLASS_SHEET:-0} == 1 || ${GLASS_MENU:-0} == 1 || ${GLASS_TOOLBAR:-0} == 1 || ${GLASS_SWITCH:-0} == 1 ]]; then
+if [[ -n ${GLASS_PANE_LAYOUT:-} || ${GLASS_EDIT_IME:-0} != 0 || ${GLASS_STUDIO:-0} == 1 || ${GLASS_PALETTE:-0} == 1 || ${GLASS_NOTEBOOK:-0} == 1 || ${GLASS_SCROLL_BARS:-0} == 1 || ${GLASS_ADAPTIVE_TOOLBAR:-0} == 1 || ${GLASS_TABLE:-0} == 1 || ${GLASS_WAYPOINTS:-0} == 1 || -n ${GLASS_PREFERENCES:-} || ${GLASS_LIBRARY:-0} == 1 || ${GLASS_SCROLL_GLASS:-0} == 1 || ${GLASS_SHAPES:-0} == 1 || ${GLASS_SIDEBAR:-0} == 1 || ${GLASS_COLLECTIONS:-0} == 1 || ${GLASS_FIELDS:-0} == 1 || ${GLASS_SEARCH:-0} == 1 || ${GLASS_NAVIGATION:-0} == 1 || ${GLASS_FORMS:-0} == 1 || ${GLASS_SPLITS:-0} == 1 || ${GLASS_IMAGES:-0} == 1 || ${GLASS_GRADIENTS:-0} == 1 || ${GLASS_PATHS:-0} == 1 || ${GLASS_ADAPTIVE:-0} == 1 || ${GLASS_STACKS:-0} == 1 || ${GLASS_CHECKBOX:-0} == 1 || ${GLASS_INDICATORS:-0} == 1 || ${GLASS_STEPPER:-0} == 1 || ${GLASS_OPAQUE_BUTTON:-0} == 1 || ${GLASS_SLIDER:-0} == 1 || ${GLASS_BUTTON_SIZES:-0} == 1 || ${GLASS_SHEET:-0} == 1 || -n ${GLASS_PREPARATION:-} || ${GLASS_MENU:-0} == 1 || ${GLASS_TOOLBAR:-0} == 1 || ${GLASS_SWITCH:-0} == 1 ]]; then
     set_appearance "$appearance"
     gsettings set org.gnome.desktop.interface toolkit-accessibility true
     gdbus call --session --dest org.a11y.Bus --object-path /org/a11y/bus --method org.freedesktop.DBus.Properties.Set org.a11y.Status ScreenReaderEnabled '<true>' >/dev/null
 else
     set_appearance light
 fi
+if [[ ${GLASS_INDICATOR_TEST:-} == system-motion ]]; then
+    gsettings set org.gnome.desktop.interface enable-animations false
+    for _ in {1..60}; do
+        value=$(gdbus call --session --dest org.freedesktop.portal.Desktop \
+            --object-path /org/freedesktop/portal/desktop --method org.freedesktop.portal.Settings.ReadOne \
+            org.gnome.desktop.interface enable-animations)
+        [[ $value == '(<false>,)' ]] && break
+        sleep .1
+    done
+    [[ $value == '(<false>,)' ]]
+fi
+if [[ -n ${GLASS_PREFERENCES:-} ]]; then
+    python3 /study/ports/linux/preferences.py prepare
+fi
+if [[ ${GLASS_TOOLBAR_RESIZE:-0} == 1 ]]; then
+    "${PYTHON:-python3}" scripts/verify-toolbar-resize.py --capture "$binary" "$out"
+    exit
+fi
 options=()
+if [[ ${GLASS_TOOLBAR_EDGE:-0} == 1 ]]; then
+    options+=(--edge-study)
+elif [[ ${GLASS_TOOLBAR_SEARCH:-0} == 1 ]]; then
+    options+=(--search-study)
+elif [[ ${GLASS_TOOLBAR_DIRECTION:-0} == 1 ]]; then
+    options+=(--direction-study)
+elif [[ ${GLASS_TOOLBAR_BIDI:-0} == 1 ]]; then
+    options+=(--bidi-study)
+elif [[ ${GLASS_TOOLBAR_CAPTIONS:-0} == 1 ]]; then
+    options+=(--caption-study)
+elif [[ ${GLASS_TOOLBAR_FOCUS:-0} == 1 ]]; then
+    options+=(--focus-study)
+elif [[ ${GLASS_TABLE:-0} == 1 || ${GLASS_WAYPOINTS:-0} == 1 || ${GLASS_ADAPTIVE_TOOLBAR:-0} == 1 || ${GLASS_SCROLL_BARS:-0} == 1 || ${GLASS_PALETTE:-0} == 1 || ${GLASS_NOTEBOOK:-0} == 1 ]]; then
+    options+=(--study)
+fi
+if [[ ${GLASS_MENU_OPAQUE:-0} == 1 ]]; then options+=(--opaque); fi
+if [[ ${GLASS_EDIT_IME:-0} == panel ]]; then
+    [[ $backend == wayland ]]
+    "${ATSPI_PYTHON:-python3}" "$(dirname "$0")/edit_panel.py" "$binary" "$out"
+    exit
+fi
+if [[ -n ${GLASS_FIXTURE_IME:-} ]]; then
+    [[ $backend == wayland ]]
+    driver=toolbar_ime.py
+    if [[ ${GLASS_EDIT_IME:-0} == 1 ]]; then driver=edit_ime.py; fi
+    "${ATSPI_PYTHON:-python3}" "$(dirname "$0")/$driver" "$binary" "$out"
+    exit
+fi
 if [[ ${GLASS_LIBRARY_SETTINGS:-0} == orca ]]; then
-    python3 /study/ports/linux/library_speech.py "$backend" "$out" "$binary"
+    "${ATSPI_PYTHON:-python3}" "$(dirname "$0")/library_speech.py" "$backend" "$out" "$binary"
     exit
 fi
 if [[ ${GLASS_CLEAR_CHART:-0} == 1 ]]; then options+=(--clear-chart); fi
@@ -169,12 +329,33 @@ if [[ ${GLASS_SHAPE_MOTION:-0} == 1 ]]; then options+=(--motion); fi
 if [[ ${GLASS_CHECKBOX_BUTTON:-0} == 1 ]]; then options+=(--button); fi
 if [[ ${GLASS_SHAPES:-0} == 1 || ${GLASS_SIDEBAR:-0} == 1 || ${GLASS_COLLECTIONS:-0} == 1 || ${GLASS_FIELDS:-0} == 1 || ${GLASS_SEARCH:-0} == 1 || ${GLASS_NAVIGATION:-0} == 1 || ${GLASS_FORMS:-0} == 1 || ${GLASS_SPLITS:-0} == 1 || ${GLASS_IMAGES:-0} == 1 || ${GLASS_GRADIENTS:-0} == 1 || ${GLASS_PATHS:-0} == 1 || ${GLASS_ADAPTIVE:-0} == 1 || ${GLASS_STACKS:-0} == 1 || ${GLASS_CHECKBOX:-0} == 1 || ${GLASS_INDICATORS:-0} == 1 || ${GLASS_SWITCH_DRAG:-0} == 1 || ${GLASS_SWITCH_LIFT:-0} == 1 ]]; then options+=(--study); fi
 case ${GLASS_TOOLBAR_OPTION:-} in --three|--vertical|--mixed|--uneven|--uneven-vertical) options+=("$GLASS_TOOLBAR_OPTION");; esac
-if [[ ${GLASS_SWITCH_LIFT:-0} == 1 ]]; then
+if [[ ${GLASS_SWITCH_LIFT:-0} == 1 || ${GLASS_MENU_TIMING:-0} == 1 ]]; then
     export GLASS_LAUNCH=$(python3 -c 'import time; print(time.monotonic())')
-    if [[ ${GLASS_STARTUP:-0} == 1 ]]; then
+    if [[ ${GLASS_SWITCH_LIFT:-0} == 1 && ${GLASS_STARTUP:-0} == 1 ]]; then
         python3 /study/ports/linux/switch-lift.py "$backend" "$scale" - "$out" >"$out/lift.json" &
         companion_pid=$!
     fi
+fi
+case ${GLASS_MENU_APPEARANCE:-} in
+    late)
+        # Only stop the settings service in this isolated dbus-run-session.
+        portal_pid=$(gdbus call --session --dest org.freedesktop.DBus \
+            --object-path /org/freedesktop/DBus --method org.freedesktop.DBus.GetConnectionUnixProcessID \
+            org.freedesktop.portal.Desktop | grep -oE '[0-9]+,' | tr -d ',')
+        [[ $portal_pid =~ ^[1-9][0-9]+$ ]]
+        kill -STOP "$portal_pid"
+        ;;
+    absent) export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/missing" ;;
+esac
+if [[ ${GLASS_LIGHTBOX:-0} == 1 ]]; then
+    "${ATSPI_PYTHON:-python3}" "$(dirname "$0")/status_watcher.py" "$out" &
+    companion_pid=$!
+    for _ in {1..60}; do
+        kill -0 "$companion_pid" || exit 1
+        [[ -e "$out/watcher-ready" ]] && break
+        sleep .05
+    done
+    [[ -e "$out/watcher-ready" ]]
 fi
 GLASS_TRACE_FIXTURE=1 RUST_LOG=info "$binary" "${options[@]}" >"$out/window.log" 2>&1 &
 app_pid=$!
@@ -189,8 +370,175 @@ for _ in {1..200}; do
     sleep .1
 done
 focus_fixture
+if [[ ${GLASS_STUDIO:-0} == 1 ]]; then
+    if [[ ${GLASS_FOLIO_PORTAL:-0} == 1 && $backend == x11 && $scale == 1 ]]; then
+        "${ATSPI_PYTHON:-python3}" "$(dirname "$0")/folio_portal.py" "$out" "$wid"
+        exit
+    fi
+    if [[ $backend == wayland ]]; then swaymsg seat seat0 hide_cursor 100 >/dev/null; fi
+    "${ATSPI_PYTHON:-python3}" "$(dirname "$0")/studio.py" "$app_pid" "$backend" "$scale" "$out"
+    exit
+fi
+if [[ -n ${GLASS_PANE_LAYOUT:-} || ${GLASS_TABLE:-0} == 1 || ${GLASS_WAYPOINTS:-0} == 1 || ${GLASS_ADAPTIVE_TOOLBAR:-0} == 1 || ${GLASS_SCROLL_BARS:-0} == 1 || ${GLASS_PALETTE:-0} == 1 || ${GLASS_NOTEBOOK:-0} == 1 ]]; then
+    driver=table.py
+    if [[ ${GLASS_TABLE_COLUMNS:-0} == 1 ]]; then driver=table_columns.py; fi
+    if [[ ${GLASS_TABLE_POSITION:-0} == 1 ]]; then driver=table_position.py; fi
+    if [[ -n ${GLASS_PANE_LAYOUT:-} ]]; then driver=pane_layout.py; fi
+    if [[ ${GLASS_WAYPOINTS:-0} == 1 ]]; then driver=waypoints.py; fi
+    if [[ ${GLASS_ADAPTIVE_TOOLBAR:-0} == 1 ]]; then driver=adaptive_toolbar.py; fi
+    if [[ ${GLASS_PALETTE:-0} == 1 ]]; then driver=palette.py; fi
+    if [[ ${GLASS_NOTEBOOK:-0} == 1 ]]; then driver=notebook.py; fi
+    if [[ ${GLASS_SCROLL_BARS:-0} == 1 ]]; then driver=scroll_bars.py; fi
+    if [[ ${GLASS_TOOLBAR_FOCUS:-0} == 1 ]]; then driver=toolbar_focus.py; fi
+    if [[ ${GLASS_TOOLBAR_MATERIAL:-0} == 1 ]]; then driver=toolbar_material.py; fi
+    if [[ ${GLASS_TOOLBAR_ACTIVATION:-0} == 1 ]]; then driver=toolbar_activation.py; fi
+    if [[ $backend == x11 ]]; then
+        geometry="$wid"
+    else
+        swaymsg seat seat0 hide_cursor 100 >/dev/null
+        geometry=$(rect)
+    fi
+    ln "$out/window.log" "$out/app.log"
+    if [[ ${GLASS_TOOLBAR_EDGE:-0} == 1 ]]; then
+        "${PYTHON:-python3}" scripts/record-toolbar-edge.py "$backend" "$out" "$geometry"
+        exit
+    fi
+    "${ATSPI_PYTHON:-python3}" "$(dirname "$0")/$driver" "$app_pid" "$scale" "$geometry" "$out" "$backend"
+    vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
+    exit 0
+fi
+if [[ -n ${GLASS_PREFERENCES:-} ]]; then
+    if [[ $backend == x11 ]]; then geometry="$wid"; else geometry=$(rect); fi
+    python3 /study/ports/linux/preferences.py "$app_pid" "$backend" "$scale" "$geometry" "$out" >"$out/preferences.json"
+    if [[ $GLASS_PREFERENCES == material ]]; then
+        contrast() { python3 /study/ports/linux/preferences.py contrast "$1"; }
+        sample() {
+            sleep .4
+            kill -0 "$app_pid"
+            capture "$1"
+            printf '%s ' "$1" >>"$out/focus.trace"
+            grep '^fixture strength=' "$out/window.log" | tail -1 >>"$out/focus.trace"
+        }
+        start_companion
+        for preset in clear frosted regular; do
+            focus_fixture
+            await_focus true
+            case "$preset" in clear) key 1 ;; regular) key 3 ;; frosted) key 5 ;; esac
+            sleep .25
+            focus_companion
+            await_focus false
+            sample "inactive-$preset"
+            contrast standard
+            sample "standard-$preset"
+            contrast high
+            sample "repeated-$preset"
+            focus_fixture
+            await_focus true
+            sample "returned-$preset"
+        done
+        key b
+        sample bare
+        key b
+        key g
+        sample group
+        key k
+        sample group-edited
+        focus_companion
+        await_focus false
+        sample group-inactive
+        contrast standard
+        sample group-inactive-standard
+        focus_fixture
+        await_focus true
+        sample group-standard-edited
+        key k
+        sample group-standard
+        contrast high
+        sample group-restored
+
+        # Compare the default continuous capsule without changing the
+        # circular fixture used for the historical before/after scores.
+        key g
+        key d
+        sample shaped-regular
+        key 5
+        sample shaped-frosted
+        key 1
+        sample shaped-clear
+        key d
+
+        # A zero inactive scale must leave active Clear alone and agree
+        # with opting out of refraction on the surface while inactive.
+        key i
+        sample tuned-clear
+        for state in unbent disabled rebound; do
+            focus_companion
+            await_focus false
+            sample "$state-clear"
+            focus_fixture
+            await_focus true
+            case "$state" in
+                unbent) key i; key u ;;
+                disabled) key u ;;
+            esac
+        done
+        sample reset-clear
+    fi
+    vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
+    exit 0
+fi
+if [[ -n ${GLASS_MENU_APPEARANCE:-} ]]; then
+    checkpoint() {
+        sleep .6
+        kill -0 "$app_pid"
+        capture "$1"
+        # Keep the entire sequence, including any wrong renders before settling.
+        awk '/^menu appearance / {print $3}' "$out/window.log" >"$out/$1.trace"
+        test -s "$out/$1.trace"
+    }
+    if [[ $backend == x11 ]]; then geometry="$wid"; else geometry=$(rect); fi
+    # Allow the compositor to map the client. Only a completely black buffer
+    # can be skipped. The render log starts before the first mapping.
+    PYTHONPATH=/study/ports/linux python3 - "$backend" "$geometry" "$out/mapped.png" <<'PYTHON'
+import sys
+from pointer_fixture import visible_snapshot
+visible_snapshot(*sys.argv[1:])
+PYTHON
+    checkpoint initial
+    case $GLASS_MENU_APPEARANCE in
+        late)
+            kill -CONT "$portal_pid"
+            portal_pid=
+            checkpoint recovered
+            ;;
+        absent) vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null; exit 0 ;;
+    esac
+    # Keep three levels open on Fine while the desktop changes twice.
+    python3 /study/ports/linux/menu_tree.py "$app_pid" "$backend" "$geometry" "$out" >"$out/tree.json"
+    checkpoint opened
+    if [[ $appearance == dark ]]; then set_appearance light; else set_appearance dark; fi
+    checkpoint changed
+    set_appearance "$appearance"
+    checkpoint restored
+    key Return
+    checkpoint selected
+    vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
+    exit 0
+fi
+if [[ -n ${GLASS_MENU_TREE:-} ]]; then
+    if [[ $backend == x11 ]]; then geometry="$wid"; else geometry=$(rect); fi
+    python3 /study/ports/linux/menu_tree.py "$app_pid" "$backend" "$geometry" "$out" >"$out/tree.json"
+    vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
+    exit 0
+fi
+if [[ -n ${GLASS_PREPARATION:-} ]]; then
+    if [[ $backend == x11 ]]; then geometry="$wid"; else geometry=$(rect); fi
+    python3 /study/ports/linux/glass_preparation.py "$backend" "$geometry" "$out" >"$out/events.json"
+    vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
+    exit 0
+fi
 if [[ ${GLASS_LIBRARY:-0} == 1 ]]; then
-    python3 /study/ports/linux/library.py "$app_pid" "$backend" "$scale" "$out"
+    "${ATSPI_PYTHON:-python3}" "$(dirname "$0")/library.py" "$app_pid" "$backend" "$scale" "$out"
     vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
     exit 0
 fi
@@ -200,6 +548,17 @@ if [[ ${GLASS_SCROLL_GLASS:-0} == 1 || ${GLASS_SHAPES:-0} == 1 || ${GLASS_SIDEBA
         geometry="$wid"
     else
         geometry=$(rect)
+    fi
+    if [[ $backend == x11 && ( ${GLASS_SCROLL_GLASS:-0} == 1 || ${GLASS_COLLECTIONS:-0} == 1 || ${GLASS_SPLITS:-0} == 1 ) ]]; then
+        # A mapped X window can still be black during the first Vulkan draw.
+        # Keep the first readback and wait before delivering any study input.
+        python3 - "$geometry" "$out" <<'PYTHON'
+from pathlib import Path
+import sys
+sys.path.insert(0, "/study/ports/linux")
+from pointer_fixture import visible_snapshot
+visible_snapshot("x11", sys.argv[1], Path(sys.argv[2]) / "ready.png")
+PYTHON
     fi
     if [[ ${GLASS_SCROLL_GLASS:-0} == 1 ]]; then
         if [[ $backend == wayland ]]; then swaymsg seat seat0 hide_cursor 100 >/dev/null; fi
@@ -406,7 +765,7 @@ PYTHON
         python3 /study/ports/linux/opaque-button.py "$app_pid" "$backend" "$scale" "$geometry" "$out" >"$out/input.json"
     elif [[ ${GLASS_BUTTON_SCROLL:-0} == 1 ]]; then
         key s
-        sleep .6
+        if [[ ${GLASS_BUTTON_PATTERN:-astronaut} != stripes ]]; then sleep .6; fi
         python3 /study/ports/linux/scroll.py "$app_pid" "$backend" "$scale" "$geometry" "$out" "$appearance"
     elif [[ ${GLASS_BUTTON_FOCUS:-0} == 1 ]]; then
         python3 /study/ports/linux/button-input.py "$app_pid" "$backend" "$scale" "$geometry" "$out" >"$out/focus.json"
@@ -500,14 +859,49 @@ if [[ ${GLASS_SHEET:-0} == 1 ]]; then
     exit 0
 fi
 if [[ ${GLASS_MENU:-0} == 1 ]]; then
+    # AT-SPI can acknowledge the action before software Vulkan presents it.
+    # Watch just the panel area so a focus ring or counter cannot end the wait.
+    panel="$((120*scale))x$((106*scale))+$((136*scale))+$((110*scale))"
+    trigger="$((92*scale))x$((24*scale))+$((134*scale))+$((78*scale))"
+    previous=
+    menu_frame() {
+        local name=$1 sample attempt white
+        for attempt in {0..20}; do
+            capture "$name"
+            sample=$(convert "$out/$name.png" -crop "$panel" +repage -alpha off -format '%[fx:maxima] %#' info:)
+            if [[ $sample != "0 "* && $sample != "$previous" ]]; then
+                # The portal can report dark before GPUI repaints the trigger.
+                # Only the dark fixture uses white lettering over the teal canvas.
+                if [[ $name == rest && $appearance == dark ]]; then
+                    white=$(convert "$out/$name.png" -crop "$trigger" +repage -alpha off -format '%[fx:maxima>0.85]' info:)
+                    if [[ $white != 1 ]]; then
+                        if [[ ! -f $out/rest-light.png ]]; then cp "$out/$name.png" "$out/rest-light.png"; fi
+                        sleep .1
+                        continue
+                    fi
+                fi
+                previous=$sample
+                return
+            fi
+            if [[ $attempt == 0 ]]; then cp "$out/$name.png" "$out/$name-first.png"; fi
+            sleep .1
+        done
+        echo "$backend $scale× menu did not present $name" >&2
+        return 1
+    }
     sleep 1
-    capture rest
-    python3 /study/ports/linux/verify-menu.py "$app_pid" open >"$out/open.json"
+    menu_frame rest
+    timing=()
+    if [[ ${GLASS_MENU_TIMING:-0} == 1 ]]; then
+        if [[ $backend == x11 ]]; then geometry="$wid"; else geometry=$(rect); fi
+        timing=("$backend" "$geometry")
+    fi
+    python3 /study/ports/linux/verify-menu.py "$app_pid" open "${timing[@]}" >"$out/open.json"
     sleep .4
-    capture opened
+    menu_frame opened
     python3 /study/ports/linux/verify-menu.py "$app_pid" select >"$out/select.json"
     sleep .4
-    capture selected
+    menu_frame selected
     vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
     exit 0
 fi
@@ -598,6 +992,24 @@ record() {
     sleep .35
     capture "$name"
 }
+# X11 can map a black client while a cold driver compiles its first
+# pipeline. Wait for the chart outside the specimen before recording either
+# appearance. Keep the recovery probe's startup sequence unchanged.
+if [[ ${GLASS_SURFACE_LOSS:-0} != 1 ]]; then
+    for attempt in {1..50}; do
+        capture chart-regular
+        if python3 - "$out/chart-regular.png" <<'PYTHON'
+from PIL import Image
+import sys
+with Image.open(sys.argv[1]) as frame:
+    row = frame.crop((0, 10, frame.width, 11)).convert("RGB")
+    sys.exit(0 if any(high - low > 30 for low, high in row.getextrema()) else 1)
+PYTHON
+        then break; fi
+        if [[ $attempt == 50 ]]; then echo "Chart never appeared" >&2; exit 1; fi
+        sleep .1
+    done
+fi
 if [[ $appearance == dark ]]; then
     capture transition-light
     set_appearance dark
@@ -653,28 +1065,7 @@ record restored
 record labeled-clear o l 1
 record labeled-regular 3
 record labeled-frosted 5
-# A second desktop client takes keyboard focus without covering the captured lens.
-python3 - >"$out/companion.log" 2>&1 <<'PYTHON' &
-import gi
-gi.require_version("Gtk", "3.0")
-from gi.repository import Gtk
-window = Gtk.Window(title="Glass focus fixture")
-window.set_default_size(120, 80)
-window.show_all()
-Gtk.main()
-PYTHON
-companion_pid=$!
-position_companion
-await_focus() {
-    for _ in {1..60}; do
-        if grep '^fixture strength=' "$out/window.log" | tail -1 | grep -q "active=$1 "; then
-            return
-        fi
-        sleep .1
-    done
-    echo "Fixture failed to redraw with active=$1" >&2
-    return 1
-}
+start_companion
 for style in clear regular frosted; do
     focus_fixture
     await_focus true

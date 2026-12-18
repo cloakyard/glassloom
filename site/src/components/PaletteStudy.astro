@@ -1,0 +1,58 @@
+---
+import DesktopFrames from "./DesktopFrames.astro";
+
+const images = import.meta.glob<string>("../../../evidence/interaction/palette/{swiftui,windows,mac,linux/wayland,linux/x11}/**/{start,below,moved,above,right,left,red,half,clear}.png",
+  { eager: true, query: "?url", import: "default" });
+const states = [
+  ["below", "Below", "The panel starts 13 pt below its anchor. Compare the outline, arrow and shadow."],
+  ["moved", "Moved", "The button and the open panel both move 90 pt to the right."],
+  ["above", "Above", "The button sits near the bottom, with the panel above it."],
+  ["right", "Right", "The panel starts just to the right of the button."],
+  ["left", "Left", "The panel ends just to the left of the button."],
+  ["start", "Original", "The initial tint is #227E92. Both halves of the sample look the same."],
+  ["red", "Red", "The red channel changes from 34 to 255. Green and blue stay at 126 and 146."],
+  ["half", "Half", "At 128/255 opacity, the two halves show #FFBEC8 over white and #803F49 over black."],
+  ["clear", "Clear", "At zero opacity, only the white and black backgrounds remain visible."],
+] as const;
+---
+<section id="palette" tabindex="-1" class="measurement-study">
+  <h2>Anchored popovers and live color</h2>
+  <p><a href="/showcase/palette/">Try the tint studio in your browser</a></p>
+  <p>Follow the Details button, then compare the tint over white and black.
+    SwiftUI uses a separate system color panel outside this capture. Glassloom keeps the sliders inside the window.</p>
+  <fieldset class="picker">
+    <legend>Position or color</legend>
+    <div class="air-segments">
+      {states.map(([key, title]) => <label class="air-segment">
+        <input type="radio" name="tint-view" value={key} checked={key === "below"} /><span>{title}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  {(["light", "dark"] as const).map(theme => (
+    <figure class={"capture-" + theme}>
+      <DesktopFrames study="palette" theme={theme} captures={images}
+        frames={states.map(([key, , description]) => ({key, description}))} />
+      <figcaption>
+        {states.map(([key, , description]) => <span data-frame={key}>{description}</span>)}
+        <span class="study-links">
+          <a href={"/source/palette-" + theme + ".txt"}>SwiftUI positions and colors</a>
+          <a href={"/source/palette-focus-" + theme + ".txt"}>Linux focus and values</a>
+          <a href="/source/palette.rs.txt">Tint studio source</a>
+          <a href="/docs/scroll-through-a-collection/#anchor-a-popover-and-edit-a-color">Use the controls</a>
+        </span>
+      </figcaption>
+    </figure>
+  ))}
+</section>
+<style>
+  .air-segments { flex-wrap: wrap; }
+  #palette:not(:has([value="below"]:checked)) :global([data-frame="below"]),
+  #palette:not(:has([value="moved"]:checked)) :global([data-frame="moved"]),
+  #palette:not(:has([value="above"]:checked)) :global([data-frame="above"]),
+  #palette:not(:has([value="right"]:checked)) :global([data-frame="right"]),
+  #palette:not(:has([value="left"]:checked)) :global([data-frame="left"]),
+  #palette:not(:has([value="start"]:checked)) :global([data-frame="start"]),
+  #palette:not(:has([value="red"]:checked)) :global([data-frame="red"]),
+  #palette:not(:has([value="half"]:checked)) :global([data-frame="half"]),
+  #palette:not(:has([value="clear"]:checked)) :global([data-frame="clear"]) { display: none; }
+</style>

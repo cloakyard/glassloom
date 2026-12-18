@@ -1,0 +1,168 @@
+[
+  {
+    "count" : 4,
+    "countStatus" : 0,
+    "focused" : [
+
+    ],
+    "selected" : [
+      "Inbox"
+    ],
+    "state" : "initial",
+    "status" : 0,
+    "visible" : [
+      "Inbox",
+      "Saved",
+      "Local",
+      "Projects"
+    ]
+  },
+  {
+    "actions" : [
+      "AXScrollToVisible",
+      "AXPress"
+    ],
+    "count" : 6,
+    "countStatus" : 0,
+    "focused" : [
+      "Inbox"
+    ],
+    "label" : "Local",
+    "retained" : true,
+    "selected" : [
+      "Inbox"
+    ],
+    "state" : "expand",
+    "status" : 0,
+    "visible" : [
+      "Inbox",
+      "Saved",
+      "Local",
+      "Recent"
+    ]
+  },
+  {
+    "actions" : [
+      "AXScrollToVisible",
+      "AXPress"
+    ],
+    "count" : 6,
+    "countStatus" : 0,
+    "focused" : [
+      "Inbox"
+    ],
+    "label" : "Projects",
+    "retained" : false,
+    "selected" : [
+      "Inbox"
+    ],
+    "state" : "outside",
+    "status" : 0,
+    "visible" : [
+      "Inbox",
+      "Saved",
+      "Local",
+      "Recent"
+    ]
+  },
+  {
+    "actions" : [
+      "AXScrollToVisible",
+      "AXPress"
+    ],
+    "count" : 6,
+    "countStatus" : 0,
+    "focused" : [
+
+    ],
+    "label" : "Projects",
+    "retained" : true,
+    "selected" : [
+      "Inbox"
+    ],
+    "state" : "scroll",
+    "status" : 0,
+    "visible" : [
+      "Saved",
+      "Local",
+      "Recent",
+      "Archive",
+      "Projects"
+    ]
+  },
+  {
+    "actions" : [
+      "AXScrollToVisible",
+      "AXPress"
+    ],
+    "count" : 6,
+    "countStatus" : 0,
+    "focused" : [
+      "Projects"
+    ],
+    "label" : "Projects",
+    "retained" : true,
+    "selected" : [
+      "Projects"
+    ],
+    "state" : "last",
+    "status" : 0,
+    "visible" : [
+      "Saved",
+      "Local",
+      "Recent",
+      "Archive",
+      "Projects"
+    ]
+  },
+  {
+    "actions" : [
+      "AXScrollToVisible",
+      "AXPress"
+    ],
+    "count" : 6,
+    "countStatus" : 0,
+    "focused" : [
+      "Inbox"
+    ],
+    "label" : "Inbox",
+    "retained" : true,
+    "selected" : [
+      "Inbox"
+    ],
+    "state" : "first",
+    "status" : 0,
+    "visible" : [
+      "Inbox",
+      "Saved",
+      "Local",
+      "Recent",
+      "Archive"
+    ]
+  },
+  {
+    "actions" : [
+      "AXScrollToVisible",
+      "AXPress"
+    ],
+    "count" : 6,
+    "countStatus" : 0,
+    "focused" : [
+      "Projects"
+    ],
+    "label" : "Projects",
+    "retained" : true,
+    "selected" : [
+      "Projects"
+    ],
+    "state" : "focus",
+    "status" : 0,
+    "visible" : [
+      "Saved",
+      "Local",
+      "Recent",
+      "Archive",
+      "Projects"
+    ]
+  }
+]

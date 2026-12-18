@@ -1,0 +1,8 @@
+03:06:39.404231 - ORCA: Shutting down and exiting due to signal=15 (Terminated)
+03:06:39.419222 - EVENT MANAGER: deregistering listener for: object:property-change:accessible-name
+Fatal Python error: Segmentation fault
+
+Stack (most recent call first):
+  File "/usr/lib/python3/dist-packages/orca/orca.py", line 234 in main
+  File "/usr/bin/orca", line 277 in main
+  File "/usr/bin/orca", line 280 in <module>

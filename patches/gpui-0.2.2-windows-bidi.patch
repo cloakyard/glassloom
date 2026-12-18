@@ -1,0 +1,87 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -666,4 +666,7 @@
+ [target.'cfg(target_os = "windows")'.dependencies.rand]
+ version = "0.9"
++
++[target.'cfg(target_os = "windows")'.dependencies.unicode-bidi]
++version = "0.3.18"
+
+ [target.'cfg(target_os = "windows")'.dependencies.accesskit]
+--- a/src/platform/windows/direct_write.rs
++++ b/src/platform/windows/direct_write.rs
+@@ -583,4 +583,13 @@
+                     )?
+                     .cast()?;
++                // DirectWrite defaults to LTR, even when the first strong
++                // character is RTL. Keep the unconstrained line anchored
++                // at x = 0 so GPUI can align it to its final content box.
++                if !text.is_ascii()
++                    && unicode_bidi::get_base_direction(text) == unicode_bidi::Direction::Rtl
++                {
++                    format.SetReadingDirection(DWRITE_READING_DIRECTION_RIGHT_TO_LEFT)?;
++                    format.SetTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING)?;
++                }
+                 if let Some(ref fallbacks) = font_info.fallbacks {
+                     format.SetFontFallback(fallbacks)?;
+@@ -1448,5 +1457,5 @@
+         &self,
+         clientdrawingcontext: *const ::core::ffi::c_void,
+-        _baselineoriginx: f32,
++        baselineoriginx: f32,
+         _baselineoriginy: f32,
+         _measuringmode: DWRITE_MEASURING_MODE,
+@@ -1492,5 +1501,9 @@
+             unsafe { std::slice::from_raw_parts(desc.clusterMap, desc.stringLength as usize) };
+
+-        let mut cluster_analyzer = ClusterAnalyzer::new(cluster_map, glyph_count);
++        // The callback supplies the visual origin of this run. Adjacent
++        // callbacks need not be adjacent in the source string.
++        let rtl = glyphrun.bidiLevel % 2 != 0;
++        let mut pen = baselineoriginx;
++        let cluster_analyzer = ClusterAnalyzer::new(cluster_map, glyph_count);
+         let mut utf16_idx = desc.textPosition as usize;
+         let mut glyph_idx = 0;
+@@ -1508,16 +1521,28 @@
+                     && is_color_glyph(font_face, id, &context.text_system.components.factory);
+                 let this_glyph_idx = glyph_idx + cluster_glyph_idx;
++                let advance = glyph_advances[this_glyph_idx];
++                let offset = glyph_offsets[this_glyph_idx].advanceOffset;
++                // RTL advances start at the right edge. The atlas still
++                // draws from the left bearing of the shaped glyph.
++                let x = if rtl {
++                    pen -= advance;
++                    pen - offset
++                } else {
++                    let x = pen + offset;
++                    pen += advance;
++                    x
++                };
+                 glyphs.push(ShapedGlyph {
+                     id,
+-                    position: point(
+-                        px(context.width + glyph_offsets[this_glyph_idx].advanceOffset),
+-                        px(0.0),
+-                    ),
++                    position: point(px(x), px(0.0)),
+                     index: context.index_converter.utf8_ix,
+                     is_emoji,
+                 });
+-                context.width += glyph_advances[this_glyph_idx];
++                context.width += advance;
+             }
+             glyph_idx += cluster_glyph_count;
++        }
++        if rtl {
++            glyphs.reverse();
+         }
+         context.runs.push(ShapedRun { font_id, glyphs });
+@@ -1598,4 +1623,8 @@
+
+     fn advance_to_utf16_ix(&mut self, utf16_target: usize) {
++        if utf16_target < self.utf16_ix {
++            self.utf16_ix = 0;
++            self.utf8_ix = 0;
++        }
+         for (ix, c) in self.text[self.utf8_ix..].char_indices() {
+             if self.utf16_ix >= utf16_target {

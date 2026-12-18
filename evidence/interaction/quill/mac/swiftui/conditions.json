@@ -1,0 +1,67 @@
+{
+  "appearance" : "NSAppearanceNameAqua",
+  "increaseContrast" : false,
+  "keyWindow" : true,
+  "os" : "Version 26.7.3 (Build 25G342)",
+  "reduceMotion" : true,
+  "reduceTransparency" : true,
+  "scale" : 1,
+  "states" : {
+    "cut" : {
+      "selection" : [
+        0,
+        0
+      ],
+      "text" : "\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCafé · é · 🌊\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end."
+    },
+    "lineend" : {
+      "selection" : [
+        10,
+        10
+      ],
+      "text" : "North pier\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCafé · é · 🌊\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end."
+    },
+    "newline" : {
+      "selection" : [
+        11,
+        11
+      ],
+      "text" : "North pier\n\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCafé · é · 🌊\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end."
+    },
+    "start" : {
+      "selection" : [
+        0,
+        0
+      ],
+      "text" : "North pier\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCafé · é · 🌊\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end."
+    },
+    "title" : {
+      "selection" : [
+        0,
+        10
+      ],
+      "text" : "North pier\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCafé · é · 🌊\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end."
+    },
+    "two" : {
+      "selection" : [
+        0,
+        13
+      ],
+      "text" : "North pier\nxy\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCafé · é · 🌊\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end."
+    },
+    "typex" : {
+      "selection" : [
+        12,
+        12
+      ],
+      "text" : "North pier\nx\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCafé · é · 🌊\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end."
+    },
+    "typexy" : {
+      "selection" : [
+        13,
+        13
+      ],
+      "text" : "North pier\nxy\nBlue ink\nDock 3\n\nBlue ink at dawn.\nCafé · é · 🌊\nA long passage wraps at the edge of the writing area so the caret can travel across a visual line without inserting a paragraph break. Follow the tide to the lighthouse.\nLow clouds\nHigh water\nBlue sky\nTwo boats\nLast ferry\nSouth steps\nThe end."
+    }
+  }
+}

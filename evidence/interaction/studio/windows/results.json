@@ -1,0 +1,16 @@
+{
+  "frames": 37,
+  "scale": 1,
+  "titlePreviews": 16,
+  "maximumWindows": 3,
+  "strengthFillPt": {
+    "panel": 131.0,
+    "raised": 131.0,
+    "maximum": 272.0,
+    "minimum": 0.0,
+    "tuned": 272.0,
+    "shown": 272.0
+  },
+  "focusGrants": {},
+  "accessibilityTrees": 0
+}

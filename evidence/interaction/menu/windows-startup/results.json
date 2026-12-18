@@ -1,0 +1,1813 @@
+{
+  "environment": {
+    "os": "Microsoft Windows Server 2022 Datacenter",
+    "narrator_installed": true,
+    "run": "https://github.com/cloakyard/glassloom/actions/runs/49001423811",
+    "build": "20348",
+    "audio_service": "Stopped",
+    "architecture": "64-bit",
+    "wave_output_devices": 0,
+    "rust": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "revision": "423175f6aa6d645f7f82e5c095c4291bd30d306e",
+    "display_adapters": [
+      {
+        "Name": "Microsoft Hyper-V Video",
+        "DriverVersion": "10.0.20348.1"
+      }
+    ]
+  },
+  "windows": {
+    "light/1-1-runtime": {
+      "trace": [
+        "glass-d3d11 embedded=false bytecode_us=513062 pass_us=2824 vs=552 ps=43572",
+        "glass-d3d11 embedded=false bytecode_us=3 pass_us=2913 vs=552 ps=43572"
+      ],
+      "timing": {
+        "cold": {
+          "input_us": 27126,
+          "samples": [
+            [
+              27130,
+              576544,
+              0
+            ],
+            [
+              595551,
+              626530,
+              20002
+            ]
+          ]
+        },
+        "warm": {
+          "input_us": 29093,
+          "samples": [
+            [
+              29096,
+              76320,
+              20002
+            ]
+          ]
+        }
+      },
+      "observations": [
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "rest",
+          "window": 262530,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "cold",
+          "window": 262530,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "closed",
+          "window": 262530,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "warm",
+          "window": 262530,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "resized",
+          "window": 262530,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            672,
+            364
+          ]
+        }
+      ]
+    },
+    "light/1-2-embedded": {
+      "trace": [
+        "glass-d3d11 embedded=true bytecode_us=3 pass_us=2519 vs=552 ps=43572",
+        "glass-d3d11 embedded=true bytecode_us=3 pass_us=2442 vs=552 ps=43572"
+      ],
+      "timing": {
+        "cold": {
+          "input_us": 10175,
+          "samples": [
+            [
+              10178,
+              43034,
+              0
+            ],
+            [
+              61419,
+              94987,
+              20002
+            ]
+          ]
+        },
+        "warm": {
+          "input_us": 9745,
+          "samples": [
+            [
+              9747,
+              41543,
+              20002
+            ]
+          ]
+        }
+      },
+      "observations": [
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "rest",
+          "window": 262596,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "cold",
+          "window": 262596,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "closed",
+          "window": 262596,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "warm",
+          "window": 262596,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "resized",
+          "window": 262596,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            672,
+            364
+          ]
+        }
+      ]
+    },
+    "light/2-1-embedded": {
+      "trace": [
+        "glass-d3d11 embedded=true bytecode_us=3 pass_us=2514 vs=552 ps=43572",
+        "glass-d3d11 embedded=true bytecode_us=3 pass_us=2497 vs=552 ps=43572"
+      ],
+      "timing": {
+        "cold": {
+          "input_us": 10823,
+          "samples": [
+            [
+              10826,
+              79621,
+              20002
+            ]
+          ]
+        },
+        "warm": {
+          "input_us": 25590,
+          "samples": [
+            [
+              25593,
+              88390,
+              20002
+            ]
+          ]
+        }
+      },
+      "observations": [
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "rest",
+          "window": 590228,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "cold",
+          "window": 590228,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "closed",
+          "window": 590228,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "warm",
+          "window": 590228,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "resized",
+          "window": 590228,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            672,
+            364
+          ]
+        }
+      ]
+    },
+    "light/2-2-runtime": {
+      "trace": [
+        "glass-d3d11 embedded=false bytecode_us=508833 pass_us=2502 vs=552 ps=43572",
+        "glass-d3d11 embedded=false bytecode_us=3 pass_us=2387 vs=552 ps=43572"
+      ],
+      "timing": {
+        "cold": {
+          "input_us": 10681,
+          "samples": [
+            [
+              10684,
+              580152,
+              20002
+            ]
+          ]
+        },
+        "warm": {
+          "input_us": 25496,
+          "samples": [
+            [
+              25499,
+              88399,
+              20002
+            ]
+          ]
+        }
+      },
+      "observations": [
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "rest",
+          "window": 655764,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "cold",
+          "window": 655764,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "closed",
+          "window": 655764,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "warm",
+          "window": 655764,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "resized",
+          "window": 655764,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            672,
+            364
+          ]
+        }
+      ]
+    },
+    "light/3-1-runtime": {
+      "trace": [
+        "glass-d3d11 embedded=false bytecode_us=504944 pass_us=2557 vs=552 ps=43572",
+        "glass-d3d11 embedded=false bytecode_us=4 pass_us=2378 vs=552 ps=43572"
+      ],
+      "timing": {
+        "cold": {
+          "input_us": 28317,
+          "samples": [
+            [
+              28320,
+              597241,
+              20002
+            ]
+          ]
+        },
+        "warm": {
+          "input_us": 7913,
+          "samples": [
+            [
+              7916,
+              41467,
+              20002
+            ]
+          ]
+        }
+      },
+      "observations": [
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "rest",
+          "window": 721300,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "cold",
+          "window": 721300,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "closed",
+          "window": 721300,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "warm",
+          "window": 721300,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "resized",
+          "window": 721300,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            672,
+            364
+          ]
+        }
+      ]
+    },
+    "light/3-2-embedded": {
+      "trace": [
+        "glass-d3d11 embedded=true bytecode_us=4 pass_us=2448 vs=552 ps=43572",
+        "glass-d3d11 embedded=true bytecode_us=4 pass_us=2363 vs=552 ps=43572"
+      ],
+      "timing": {
+        "cold": {
+          "input_us": 10287,
+          "samples": [
+            [
+              10291,
+              43143,
+              0
+            ],
+            [
+              60702,
+              95293,
+              20002
+            ]
+          ]
+        },
+        "warm": {
+          "input_us": 9800,
+          "samples": [
+            [
+              9803,
+              41860,
+              20002
+            ]
+          ]
+        }
+      },
+      "observations": [
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "rest",
+          "window": 786836,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "cold",
+          "window": 786836,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "closed",
+          "window": 786836,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "warm",
+          "window": 786836,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "resized",
+          "window": 786836,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            672,
+            364
+          ]
+        }
+      ]
+    },
+    "light/4-1-embedded": {
+      "trace": [
+        "glass-d3d11 embedded=true bytecode_us=3 pass_us=2718 vs=552 ps=43572",
+        "glass-d3d11 embedded=true bytecode_us=3 pass_us=3004 vs=552 ps=43572"
+      ],
+      "timing": {
+        "cold": {
+          "input_us": 10327,
+          "samples": [
+            [
+              10330,
+              43161,
+              0
+            ],
+            [
+              61397,
+              95267,
+              20002
+            ]
+          ]
+        },
+        "warm": {
+          "input_us": 9730,
+          "samples": [
+            [
+              9733,
+              41460,
+              20002
+            ]
+          ]
+        }
+      },
+      "observations": [
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "rest",
+          "window": 852372,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "cold",
+          "window": 852372,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "closed",
+          "window": 852372,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "warm",
+          "window": 852372,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "resized",
+          "window": 852372,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            672,
+            364
+          ]
+        }
+      ]
+    },
+    "light/4-2-runtime": {
+      "trace": [
+        "glass-d3d11 embedded=false bytecode_us=509184 pass_us=2377 vs=552 ps=43572",
+        "glass-d3d11 embedded=false bytecode_us=3 pass_us=2331 vs=552 ps=43572"
+      ],
+      "timing": {
+        "cold": {
+          "input_us": 10698,
+          "samples": [
+            [
+              10701,
+              545026,
+              0
+            ],
+            [
+              561498,
+              600255,
+              null
+            ],
+            [
+              616379,
+              674768,
+              20002
+            ]
+          ]
+        },
+        "warm": {
+          "input_us": 9789,
+          "samples": [
+            [
+              9793,
+              41493,
+              20002
+            ]
+          ]
+        }
+      },
+      "observations": [
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "rest",
+          "window": 917908,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "cold",
+          "window": 917908,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "closed",
+          "window": 917908,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "warm",
+          "window": 917908,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "resized",
+          "window": 917908,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            672,
+            364
+          ]
+        }
+      ]
+    },
+    "dark/1-1-runtime": {
+      "trace": [
+        "glass-d3d11 embedded=false bytecode_us=507290 pass_us=2654 vs=552 ps=43572",
+        "glass-d3d11 embedded=false bytecode_us=4 pass_us=2436 vs=552 ps=43572"
+      ],
+      "timing": {
+        "cold": {
+          "input_us": 10397,
+          "samples": [
+            [
+              10400,
+              579544,
+              2040
+            ]
+          ]
+        },
+        "warm": {
+          "input_us": 9304,
+          "samples": [
+            [
+              9308,
+              56854,
+              2040
+            ]
+          ]
+        }
+      },
+      "observations": [
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "rest",
+          "window": 589976,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "cold",
+          "window": 589976,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "closed",
+          "window": 589976,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "warm",
+          "window": 589976,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "resized",
+          "window": 589976,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            672,
+            364
+          ]
+        }
+      ]
+    },
+    "dark/1-2-embedded": {
+      "trace": [
+        "glass-d3d11 embedded=true bytecode_us=4 pass_us=2509 vs=552 ps=43572",
+        "glass-d3d11 embedded=true bytecode_us=3 pass_us=2488 vs=552 ps=43572"
+      ],
+      "timing": {
+        "cold": {
+          "input_us": 10808,
+          "samples": [
+            [
+              10810,
+              35347,
+              0
+            ],
+            [
+              52112,
+              100562,
+              null
+            ],
+            [
+              117016,
+              137452,
+              2040
+            ]
+          ]
+        },
+        "warm": {
+          "input_us": 25148,
+          "samples": [
+            [
+              25151,
+              87960,
+              2040
+            ]
+          ]
+        }
+      },
+      "observations": [
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "rest",
+          "window": 1048980,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "cold",
+          "window": 1048980,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "closed",
+          "window": 1048980,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "warm",
+          "window": 1048980,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "resized",
+          "window": 1048980,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            672,
+            364
+          ]
+        }
+      ]
+    },
+    "dark/2-1-embedded": {
+      "trace": [
+        "glass-d3d11 embedded=true bytecode_us=4 pass_us=2471 vs=552 ps=43572",
+        "glass-d3d11 embedded=true bytecode_us=3 pass_us=2292 vs=552 ps=43572"
+      ],
+      "timing": {
+        "cold": {
+          "input_us": 10786,
+          "samples": [
+            [
+              10789,
+              43105,
+              0
+            ],
+            [
+              62122,
+              95634,
+              2040
+            ]
+          ]
+        },
+        "warm": {
+          "input_us": 25542,
+          "samples": [
+            [
+              25545,
+              72844,
+              2040
+            ]
+          ]
+        }
+      },
+      "observations": [
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "rest",
+          "window": 1114516,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "cold",
+          "window": 1114516,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "closed",
+          "window": 1114516,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "warm",
+          "window": 1114516,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "resized",
+          "window": 1114516,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            672,
+            364
+          ]
+        }
+      ]
+    },
+    "dark/2-2-runtime": {
+      "trace": [
+        "glass-d3d11 embedded=false bytecode_us=513843 pass_us=2593 vs=552 ps=43572",
+        "glass-d3d11 embedded=false bytecode_us=4 pass_us=2499 vs=552 ps=43572"
+      ],
+      "timing": {
+        "cold": {
+          "input_us": 9795,
+          "samples": [
+            [
+              9798,
+              561302,
+              0
+            ],
+            [
+              581888,
+              612277,
+              2040
+            ]
+          ]
+        },
+        "warm": {
+          "input_us": 25919,
+          "samples": [
+            [
+              25922,
+              73494,
+              2040
+            ]
+          ]
+        }
+      },
+      "observations": [
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "rest",
+          "window": 1180052,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "cold",
+          "window": 1180052,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "closed",
+          "window": 1180052,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "warm",
+          "window": 1180052,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "resized",
+          "window": 1180052,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            672,
+            364
+          ]
+        }
+      ]
+    },
+    "dark/3-1-runtime": {
+      "trace": [
+        "glass-d3d11 embedded=false bytecode_us=516210 pass_us=3033 vs=552 ps=43572",
+        "glass-d3d11 embedded=false bytecode_us=4 pass_us=2369 vs=552 ps=43572"
+      ],
+      "timing": {
+        "cold": {
+          "input_us": 10242,
+          "samples": [
+            [
+              10245,
+              558708,
+              0
+            ],
+            [
+              576828,
+              631616,
+              null
+            ],
+            [
+              648149,
+              687954,
+              2040
+            ]
+          ]
+        },
+        "warm": {
+          "input_us": 9231,
+          "samples": [
+            [
+              9234,
+              41018,
+              2040
+            ]
+          ]
+        }
+      },
+      "observations": [
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "rest",
+          "window": 1245588,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "cold",
+          "window": 1245588,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "closed",
+          "window": 1245588,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "warm",
+          "window": 1245588,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "resized",
+          "window": 1245588,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            672,
+            364
+          ]
+        }
+      ]
+    },
+    "dark/3-2-embedded": {
+      "trace": [
+        "glass-d3d11 embedded=true bytecode_us=3 pass_us=2485 vs=552 ps=43572",
+        "glass-d3d11 embedded=true bytecode_us=3 pass_us=2398 vs=552 ps=43572"
+      ],
+      "timing": {
+        "cold": {
+          "input_us": 10221,
+          "samples": [
+            [
+              10224,
+              33334,
+              0
+            ],
+            [
+              50377,
+              86090,
+              2040
+            ]
+          ]
+        },
+        "warm": {
+          "input_us": 11216,
+          "samples": [
+            [
+              11219,
+              41758,
+              2040
+            ]
+          ]
+        }
+      },
+      "observations": [
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "rest",
+          "window": 1311124,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "cold",
+          "window": 1311124,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "closed",
+          "window": 1311124,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "warm",
+          "window": 1311124,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "resized",
+          "window": 1311124,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            672,
+            364
+          ]
+        }
+      ]
+    },
+    "dark/4-1-embedded": {
+      "trace": [
+        "glass-d3d11 embedded=true bytecode_us=3 pass_us=2479 vs=552 ps=43572",
+        "glass-d3d11 embedded=true bytecode_us=3 pass_us=2458 vs=552 ps=43572"
+      ],
+      "timing": {
+        "cold": {
+          "input_us": 12250,
+          "samples": [
+            [
+              12253,
+              35000,
+              0
+            ],
+            [
+              51345,
+              85633,
+              2040
+            ]
+          ]
+        },
+        "warm": {
+          "input_us": 25579,
+          "samples": [
+            [
+              25581,
+              92445,
+              2040
+            ]
+          ]
+        }
+      },
+      "observations": [
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "rest",
+          "window": 1376660,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "cold",
+          "window": 1376660,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "closed",
+          "window": 1376660,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "warm",
+          "window": 1376660,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "resized",
+          "window": 1376660,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            672,
+            364
+          ]
+        }
+      ]
+    },
+    "dark/4-2-runtime": {
+      "trace": [
+        "glass-d3d11 embedded=false bytecode_us=509185 pass_us=2741 vs=552 ps=43572",
+        "glass-d3d11 embedded=false bytecode_us=4 pass_us=2282 vs=552 ps=43572"
+      ],
+      "timing": {
+        "cold": {
+          "input_us": 9867,
+          "samples": [
+            [
+              9870,
+              551862,
+              0
+            ],
+            [
+              568277,
+              632048,
+              null
+            ],
+            [
+              648332,
+              668796,
+              2040
+            ]
+          ]
+        },
+        "warm": {
+          "input_us": 29998,
+          "samples": [
+            [
+              30001,
+              77505,
+              2040
+            ]
+          ]
+        }
+      },
+      "observations": [
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "rest",
+          "window": 1442196,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "cold",
+          "window": 1442196,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "closed",
+          "window": 1442196,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "warm",
+          "window": 1442196,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            640,
+            340
+          ]
+        },
+        {
+          "translation_px": [
+            0,
+            0
+          ],
+          "state": "resized",
+          "window": 1442196,
+          "title": "Glass menu",
+          "windows": 1,
+          "dpi": 96,
+          "size": [
+            672,
+            364
+          ]
+        }
+      ]
+    }
+  },
+  "summary": {
+    "cold": {
+      "runtime_us": 619403.5,
+      "embedded_us": 95127.0,
+      "paired_saving_us": 524093.0,
+      "faster": 8
+    },
+    "warm": {
+      "runtime_us": 65174.0,
+      "embedded_us": 57352.0,
+      "paired_saving_us": -192.0,
+      "faster": 4
+    },
+    "bytecode": {
+      "runtime_us": 509184.5,
+      "embedded_us": 3.0,
+      "paired_saving_us": 509181.5,
+      "faster": 8
+    },
+    "resources": {
+      "runtime_us": 2623.5,
+      "embedded_us": 2497.0,
+      "paired_saving_us": 133.5,
+      "faster": 6
+    },
+    "resize_bytecode": {
+      "runtime_us": 4.0,
+      "embedded_us": 3.0,
+      "paired_saving_us": 0.5,
+      "faster": 4
+    }
+  }
+}

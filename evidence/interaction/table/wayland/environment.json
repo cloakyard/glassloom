@@ -1,0 +1,10 @@
+{
+  "os": "Debian GNU/Linux 13 (x86_64)",
+  "display": "Sway 1.10.1 headless, pixman, Xwayland disabled, 1024x720 logical, fresh session per appearance and scale",
+  "renderer": "wgpu, llvmpipe (LLVM 19.1.7, 256 bits), Mesa 25.0.7-2+deb13u1",
+  "input": "wtype and zwlr_virtual_pointer_v1",
+  "appearance": ["light", "dark"],
+  "scales": [1, 2],
+  "application_revision": "a0c3534a1c7fd713da026c8611c14fcb8d294957",
+  "command": "./scripts/compare-table-wayland"
+}

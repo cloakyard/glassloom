@@ -1,0 +1,53 @@
+---
+interface Props { id: string; min: number; max: number; step?: number }
+const { id, min, max, step = 1 } = Astro.props;
+---
+<div class="travel" hidden>
+  <button type="button">Play</button>
+  <input id={id} type="range" min={min} max={max} step={step} value={min} aria-label="Backdrop offset in points" />
+  <output for={id} aria-live="off">{min} pt</output>
+</div>
+<script is:inline>
+  (() => {
+    const section = document.currentScript.closest("section");
+    const track = section.querySelector(".travel input");
+    const toggle = section.querySelector(".travel button");
+    const offset = section.querySelector(".travel output");
+    const step = Number(track.step);
+    let timer;
+    function show(value) {
+      track.value = value;
+      section.style.setProperty("--step", (track.valueAsNumber - Number(track.min)) / step);
+      offset.value = track.value + " pt";
+    }
+    function pause() {
+      clearInterval(timer);
+      timer = undefined;
+      toggle.textContent = "Play";
+    }
+    toggle.addEventListener("click", () => {
+      if (timer !== undefined) return pause();
+      if (track.value === track.max) show(track.min);
+      toggle.textContent = "Pause";
+      timer = setInterval(() => {
+        show(track.valueAsNumber + step);
+        if (track.value === track.max) pause();
+      }, 150);
+    });
+    track.addEventListener("input", () => { pause(); show(track.value); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+    show(track.value);
+    section.querySelector(".travel").hidden = false;
+  })();
+</script>
+<style>
+  .travel:not([hidden]) { display: flex; gap: var(--air-space-12); align-items: center; }
+  .travel input { flex: 1; min-inline-size: 0; }
+  .travel output { min-inline-size: 5ch; text-align: end; }
+  .travel button {
+    color: var(--air-ink); background: transparent; font: inherit; font-weight: 500;
+    border: 1px solid var(--air-line, currentColor); cursor: pointer; border-radius: 10px;
+    min-inline-size: 6ch; padding: 0.3em 0.6em; min-block-size: 44px;
+  }
+  .travel { font-variant-numeric: tabular-nums; }
+</style>

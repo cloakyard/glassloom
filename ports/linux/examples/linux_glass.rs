@@ -1,11 +1,13 @@
 #[path = "../../../src/chart.rs"]
 mod chart;
+#[path = "../../../src/probe_profile.rs"]
+mod probe_profile;
 
 use glassloom::GlassSurface;
 use gpui::{
-    App, Application, Bounds, ContentMask, Context, FocusHandle, FontWeight, KeyDownEvent, Render,
-    Window, WindowBounds, WindowDecorations, WindowOptions, canvas, div, fill, point, prelude::*,
-    px, rgb, size,
+    App, Application, Axis, Bounds, ContentMask, Context, FocusHandle, FontWeight, KeyDownEvent,
+    Render, Window, WindowBounds, WindowDecorations, WindowOptions, canvas, div, fill, point,
+    prelude::*, px, rgb, size,
 };
 
 #[derive(Clone, Copy)]
@@ -18,6 +20,10 @@ struct Fixture {
     overlap: bool,
     marker: bool,
     labels: bool,
+    groups: bool,
+    continuous: bool,
+    flat_inactive: bool,
+    flat: bool,
 }
 
 struct Lab {
@@ -41,24 +47,78 @@ impl Render for Lab {
                 state.bare
             );
         }
+        if std::env::var_os("GLASS_PREFERENCES").is_some() {
+            eprintln!(
+                "desktop contrast={} dark={dark}",
+                window.increased_contrast()
+            );
+        }
         let material = canvas(
             |_, _, _| (),
-            move |b, _, w, _| {
+            move |b, _, w, cx| {
+                let profile = glassloom::GlassCalibration::for_window(w, cx);
                 let center = b.center();
                 let lens = Bounds::new(center - point(px(124.), px(38.)), size(px(248.), px(76.)));
-                if !state.bare {
+                let strength = f32::from(state.percent) / 100.;
+                let surface = GlassSurface::at_strength(strength, px(38.));
+                if state.groups && !state.bare {
+                    // All groups use the same material and the same live profile.
+                    let mut paint = |glass: GlassSurface, x, y, width, height| {
+                        let bounds =
+                            Bounds::new(center + point(px(x), px(y)), size(px(width), px(height)));
+                        glass.paint_with_calibration(bounds, w, profile);
+                    };
+                    paint(
+                        surface.horizontal_pair(px(8.), px(32.)),
+                        -86.,
+                        -60.,
+                        96.,
+                        44.,
+                    );
+                    paint(
+                        surface.circle_trio_with_gaps(
+                            Axis::Horizontal,
+                            [px(36.), px(44.), px(32.)],
+                            [px(-4.), px(8.)],
+                            px(32.),
+                        ),
+                        -96.,
+                        16.,
+                        116.,
+                        44.,
+                    );
+                    paint(
+                        surface.vertical_group(3, px(6.), px(26.)),
+                        46.,
+                        -66.,
+                        40.,
+                        132.,
+                    );
+                } else if !state.bare {
+                    let mut calibration = *profile;
+                    if state.flat_inactive {
+                        calibration
+                            .set(glassloom::GlassParameter::InactiveRefractionScale, 0.)
+                            .unwrap();
+                    }
+                    let surface = if state.continuous {
+                        GlassSurface::default_shape_at_strength(strength)
+                    } else {
+                        surface
+                    }
+                    .refraction(!state.flat);
                     let mask = state.clipped.then(|| ContentMask {
                         bounds: Bounds::new(lens.origin, size(px(124.), lens.size.height)),
                     });
                     w.with_content_mask(mask, |w| {
-                        GlassSurface::at_strength(f32::from(state.percent) / 100., px(38.))
-                            .paint(lens, w);
+                        surface.paint_with_calibration(lens, w, &calibration);
                     });
                 }
                 if state.overlap {
                     let second =
                         Bounds::new(center + point(px(34.), px(-22.)), size(px(140.), px(58.)));
-                    GlassSurface::at_strength(0.25, px(29.)).paint(second, w);
+                    GlassSurface::at_strength(0.25, px(29.))
+                        .paint_with_calibration(second, w, profile);
                 }
                 if state.marker {
                     w.paint_quad(fill(
@@ -134,6 +194,10 @@ impl Render for Lab {
                         state.bare = false;
                     }
                     "b" => state.bare = !state.bare,
+                    "g" => state.groups = !state.groups,
+                    "d" => state.continuous = !state.continuous,
+                    "i" => state.flat_inactive = !state.flat_inactive,
+                    "u" => state.flat = !state.flat,
                     "t" => state.steps = !state.steps,
                     "l" => state.labels = !state.labels,
                     "r" => {
@@ -151,13 +215,14 @@ impl Render for Lab {
             .child(chart)
             .child(div().h(px(64.)).p(px(8.)).text_size(px(13.))
                 .child(if state.bare { "Backdrop".to_owned() } else { format!("Glass   {}%",state.percent) })
-                .child(div().child("1–5 Presets   ← → Strength   B Backdrop   T Steps   S Shift   C Clip   O Overlap   F Marker   L Labels")))
+                .child(div().child("1–5 Presets   ← → Strength   B Backdrop   T Steps   S Shift   C Clip   O Overlap   F Marker   L Labels   G Groups")))
     }
 }
 
 fn main() {
     env_logger::init();
     Application::with_platform(gpui_linux::current_platform(false)).run(|cx: &mut App| {
+        probe_profile::install(cx);
         let bounds = Bounds::centered(None, size(px(700.), px(364.)), cx);
         cx.open_window(
             WindowOptions {
@@ -181,6 +246,10 @@ fn main() {
                             overlap: false,
                             marker: false,
                             labels: true,
+                            groups: false,
+                            continuous: false,
+                            flat_inactive: false,
+                            flat: false,
                         },
                     }
                 })

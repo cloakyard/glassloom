@@ -6,7 +6,7 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "docs/swiftui-components.json"
-PLATFORMS = ("macOS", "Linux", "Windows")
+PLATFORMS = ("macOS", "Linux", "Windows", "Web")
 PRIORITIES = {"must": "Must have", "good": "Good to have", "post-1.0": "Post-1.0"}
 
 
@@ -20,7 +20,10 @@ def status(item):
 def load_catalog():
     groups = json.loads(CATALOG.read_text())
     api = (ROOT/"crates/glassloom/src/lib.rs").read_text()
-    consumer = (ROOT/"crates/glassloom/tests/api_0_1.rs").read_text()
+    # The released API stays frozen. Newly covered methods must also have a
+    # consumer, but use the development test until the next release.
+    consumer = "\n".join((ROOT/"crates/glassloom/tests"/test).read_text()
+                         for test in ("api_0_1.rs", "api_dev.rs"))
 
     def public_symbol(symbol):
         owner, _, method = symbol.partition("::")
@@ -75,10 +78,10 @@ def audit_sdk(groups):
 
 
 def workload(groups, priority=None):
-    """Count one outstanding verification for each unfinished component on each OS."""
+    """Count one outstanding verification for each unfinished component on each platform."""
     targets = [item for group in groups if not group.get("reference") for item in group["items"]]
     if not targets:
-        raise ValueError("No desktop components to verify")
+        raise ValueError("No components to verify")
     if priority is not None:
         targets = [item for item in targets if item["priority"] == priority]
 
@@ -94,7 +97,7 @@ def workload(groups, priority=None):
 
 def coverage(groups):
     components, _, _ = workload(groups)
-    return (f"{components['Verified']} of {sum(components.values())} verified on all three platforms. "
+    return (f"{components['Verified']} of {sum(components.values())} verified on all {len(PLATFORMS)} platforms. "
             f"{components['Partial']} partial and {components['Planned']} planned.")
 
 
@@ -103,9 +106,10 @@ def pair_summary(groups):
     total = sum(pairs.values())
     pending = total - pairs["Verified"]
     started = total - pairs["Planned"]
+    gap = f" {pairs['Planned']} have no recorded comparison." if pairs["Planned"] else ""
     return (f"{pending} of {total} component–platform pairs still need verification "
             f"({pending/total:.1%} pending). {started} have evidence ({started/total:.1%}), "
-            f"including {pairs['Verified']} verified. {pairs['Planned']} have no recorded comparison.")
+            f"including {pairs['Partial']} partial and {pairs['Verified']} verified comparisons.{gap}")
 
 
 def priority_counts(groups, priority):
@@ -118,7 +122,7 @@ def priority_counts(groups, priority):
 def priority_summary(groups, priority):
     row = priority_counts(groups, priority)
     share = row["evidence"] / row["pairs"] if row["pairs"] else 0
-    return (f"{row['verified']} of {row['components']} components verified on all three platforms. "
+    return (f"{row['verified']} of {row['components']} components verified on all {len(PLATFORMS)} platforms. "
             f"{row['evidence']}/{row['pairs']} pairs have evidence ({share:.1%}). "
             f"{row['pending']} pairs still need verification.")
 
@@ -133,25 +137,25 @@ def render(groups):
         "| --- | ---: | ---: | ---: | ---: |",
         *(f"| {os} | {row['Verified']} | {row['Partial']} | {row['Planned']} | "
           f"{row['Partial']+row['Planned']} |" for os, row in platforms.items()), "",
-        "Each target needs a separate check on each desktop OS. Partial results stay open. "
+        "Each target needs a separate check on each platform. Partial results stay open. "
         "These counts measure verification coverage. The time needed varies by control and platform.", "",
         "The [release roadmap](roadmap.md) measures milestones separately. This inventory tracks user-facing SwiftUI controls, "
-        "containers, scenes and selected presentation modifiers. It groups styles under their control. It covers the desktop "
+        "containers, scenes and selected presentation modifiers. It groups styles under their control. It covers the "
         "equivalents we want to support, including some interactions with iOS references. Platform-specific references, "
         "legacy APIs and companion frameworks appear separately at the end.", "",
         "Compare the native default first. Apply glass only where the reference uses it. Shared foundations, such as text and "
         "layout, can use GPUI directly when the comparison passes. A planned check can cover a capability GPUI already has.", "",
         "A platform is **Partial** when an implementation has recorded evidence. **Verified** requires representative native "
         "comparisons for appearance, motion, input, keyboard focus and accessibility on that platform. Full parity requires "
-        "verification on macOS, Linux and Windows. Linux results currently use software Vulkan. The Windows fallback earns no glass credit.", "",
+        "verification on macOS, Linux, Windows and [Web](roadmap.md#web). Web adds one target per component across browser engines. Linux uses software Vulkan. Opaque fallbacks count only toward control behavior.", "",
         "Sources include [Apple’s SwiftUI index](https://developer.apple.com/documentation/swiftui) and the SwiftUI and "
         "SwiftUICore interfaces in Xcode 27.2. Links point to Apple’s topic guides. See each API for platform availability. "
         "This is a component inventory, not an index of overloads, protocols or every modifier.", "",
     ]
     lines.extend(["## Release priorities", "",
-                  "Must have covers the desktop workflows required for 1.0. Good to have can ship as comparisons pass. "
+                  "Must have covers the workflows required for 1.0. Good to have can ship as comparisons pass. "
                   "Post-1.0 stays in the full parity backlog. See the [work order](roadmap.md#component-priorities-for-10).", "",
-                  "| Priority | Components | Verified on all three | Pairs with evidence | Pairs still open |",
+                  "| Priority | Components | Verified on all platforms | Pairs with evidence | Pairs still open |",
                   "| --- | ---: | ---: | ---: | ---: |"])
     for priority in PRIORITIES.values():
         row = priority_counts(groups, priority)
@@ -161,9 +165,10 @@ def render(groups):
         lines.extend(["## "+group["title"], ""])
         reference = group.get("reference")
         if reference:
-            lines.extend(["Reference only. Excluded from desktop parity totals.", "", "| Apple API | Scope |", "| --- | --- |"])
+            lines.extend(["Reference only. Excluded from parity totals.", "", "| Apple API | Scope |", "| --- | --- |"])
         else:
-            lines.extend(["| Apple API | Priority | Rust | macOS | Linux | Windows | Next comparison |", "| --- | --- | --- | --- | --- | --- | --- |"])
+            headers = ["Apple API", "Priority", "Rust", *PLATFORMS, "Next comparison"]
+            lines.extend(["| " + " | ".join(headers) + " |", "|" + " --- |" * len(headers)])
         for item in group["items"]:
             topic = item.get("topic", group["topic"])
             path = topic if "/" in topic else "swiftui/"+topic
@@ -176,7 +181,7 @@ def render(groups):
             lines.append("| "+" | ".join([*fields, item["check"]])+" |")
         lines.append("")
     lines.extend(["## Maintenance", "", "Run `python3 scripts/progress.py --remaining` to list the backlog. "
-                  "Use `python3 scripts/progress.py --remaining Windows --tier must` for the Windows 1.0 backlog. "
+                  "Use `python3 scripts/progress.py --remaining Web --tier must` for the Web 1.0 backlog. "
                   "The other tier keys are `good` and `post-1.0`. "
                   "The release checks always cover the full project.", "", "Edit [the inventory](swiftui-components.json). Add the Rust export and a platform result "
                   "with its evidence path when a comparison lands. Run `python3 scripts/progress.py --write`, then "

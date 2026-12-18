@@ -1,0 +1,92 @@
+--- a/crates/gpui/src/gestures.rs
++++ b/crates/gpui/src/gestures.rs
+@@ -1055,4 +1055,11 @@
+     }
+
++    pub(crate) fn finish_momentum(&mut self) -> Option<RecognizedTouchGesture> {
++        let momentum = self.momentum.take()?;
++        Some(RecognizedTouchGesture::Scroll(scroll_event(
++            momentum.position, Point::default(), TouchPhase::Ended,
++        )))
++    }
++
+     pub(crate) fn has_momentum(&self) -> bool {
+         self.momentum.is_some()
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -1531,4 +1531,6 @@
+     touch_tap: bool,
+     touch_hold: bool,
++    touch_viewport_moved: Option<bool>,
++    momentum_frame_pending: bool,
+     touch_gestures: TouchGestureRecognizer,
+     touch_prediction_enabled: bool,
+@@ -2735,4 +2737,6 @@
+             touch_tap: false,
+             touch_hold: false,
++            touch_viewport_moved: None,
++            momentum_frame_pending: false,
+             touch_gestures: TouchGestureRecognizer::new(
+                 cx.platform
+@@ -3404,4 +3408,5 @@
+     /// by the platform's resize callback, but exposed publicly for test infrastructure.
+     pub fn bounds_changed(&mut self, cx: &mut App) {
++        self.finish_viewport_momentum(cx);
+         let scale_factor = self.platform_window.scale_factor();
+         if self.scale_factor != scale_factor {
+@@ -6797,4 +6802,8 @@
+         self.window_profiler.begin_input(event.kind_name());
+         let update_count_before = self.invalidator.update_count();
++        if matches!(event, PlatformInput::MouseDown(_) | PlatformInput::KeyDown(_)
++            | PlatformInput::Scroll(_) | PlatformInput::FileDrop(_)) {
++            self.finish_viewport_momentum(cx);
++        }
+         // Track input modality for focus-visible styling and hover suppression.
+         // Hover is suppressed during keyboard modality so that keyboard navigation
+@@ -7048,4 +7057,7 @@
+             self.dispatch_recognized_touch_gesture(offer, cx);
+         }
++        if event.phase == crate::TouchPhase::Started {
++            self.touch_viewport_moved = None;
++        }
+         let recognized_gestures = self.touch_gestures.handle_event(&event);
+         if event.phase == crate::TouchPhase::Started
+@@ -7087,5 +7099,13 @@
+                 self.mouse_position = scroll_wheel.position;
+                 cx.propagate_event = true;
++                // Don't discard the last movement on a zero-delta lift, or
++                // while a predicted position is waiting for the real motion.
++                if matches!(scroll_wheel.delta, crate::ScrollDelta::Pixels(d) if d != Point::default()) {
++                    self.touch_viewport_moved = self.touch_viewport_moved.map(|_| false);
++                }
+                 self.dispatch_mouse_event(&scroll_wheel, cx);
++                if self.touch_viewport_moved == Some(false) {
++                    self.finish_viewport_momentum(cx);
++                }
+             }
+             RecognizedTouchGesture::Tap { down, up } => {
+@@ -7165,6 +7185,24 @@
+     }
+
++    /// Report whether a scroll step moved this viewport. A blocked child
++    /// still gives ancestors a chance to consume the same step.
++    pub fn report_touch_scroll(&mut self, moved: bool) {
++        self.touch_viewport_moved = Some(moved || self.touch_viewport_moved == Some(true));
++    }
++
++    fn finish_viewport_momentum(&mut self, cx: &mut App) {
++        if self.touch_viewport_moved.is_some()
++            && let Some(end) = self.touch_gestures.finish_momentum()
++        {
++            self.dispatch_recognized_touch_gesture(end, cx);
++        }
++    }
++
+     fn schedule_touch_momentum_tick(&mut self) {
++        if std::mem::replace(&mut self.momentum_frame_pending, true) {
++            return;
++        }
+         self.on_next_frame(|window, cx| {
++            window.momentum_frame_pending = false;
+             if let Some(gesture) = window.touch_gestures.tick_momentum() {
+                 window.dispatch_recognized_touch_gesture(gesture, cx);

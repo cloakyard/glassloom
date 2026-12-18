@@ -1,0 +1,694 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "start",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "disabled",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "notebook",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "first",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "pinned",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "enabled",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "last",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "archived",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "file",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "draft-choice",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "draft",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "snapshot",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "view",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "sidebar",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "hidden",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "restored",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "inspect",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "close",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "bare",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "unavailable",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "escape",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "tools",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "configure",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "custom-choice",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "custom",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "removed",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "done",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "title",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "select",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "edit",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "cut-choice",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "cut",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "undo",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "redo",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "history",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "undo-choice",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "revert",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "all",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "copy",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "location",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "second",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "paste",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "restore-text",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "reapply",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "repin",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "append",
+      "window": 393278,
+      "title": "Field Notes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        800,
+        460
+      ]
+    }
+  ]
+}

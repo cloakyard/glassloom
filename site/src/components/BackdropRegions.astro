@@ -1,14 +1,15 @@
 ---
-import captures from "../../../evidence/performance/direct/first/regions.json";
-import first from "../../../evidence/performance/direct/first/summary.json";
-import repeat from "../../../evidence/performance/direct/repeat/summary.json";
+import captures from "../../../evidence/performance/regions/inward/regions.json";
+import earlier from "../../../evidence/linux/calibration/group-color/regions/regions.json";
+import first from "../../../evidence/performance/regions/inward/summary.json";
+import repeat from "../../../evidence/performance/regions/inward/repeat/summary.json";
 
 const ms = (n: number) => (n / 1000).toFixed(2) + " ms";
 ---
 
 <section class="measurement-study" id="linux-regions" tabindex="-1">
-  <h2>How much of the window does glass need?</h2>
-  <p>A slider thumb and a panel each used to copy the entire window on Linux. Each now copies only the area it can sample. When the window supports it, Glassloom also paints directly into the window and skips the final full-size copy.</p>
+  <h2>How much of the window does Linux glass need?</h2>
+  <p>A Regular capsule bends light inward. Glassloom can copy a smaller area around the panel while keeping room for blur. The slider thumb bends light outward and still needs the same margin.</p>
   <fieldset class="picker">
     <legend>Window width in pixels</legend>
     <div class="air-segments">{first.windows.map(({width}) =>
@@ -18,6 +19,7 @@ const ms = (n: number) => (n / 1000).toFixed(2) + " ms";
   {first.windows.map((row, i) => {
     const {width, height, scale} = row;
     const {boxes, offset_pt} = captures.timings[i].trials[0];
+    const [oldX, oldY, oldWidth, oldHeight] = earlier.timings[i].trials[0].boxes[1];
     const controls = [
       {label: "Slider thumb", x: offset_pt - 14.5, y: -21, w: 29, h: 22},
       {label: "Panel", x: -140, y: 16, w: 280, h: 44},
@@ -31,6 +33,7 @@ const ms = (n: number) => (n / 1000).toFixed(2) + " ms";
               <svg viewBox={`0 0 ${width} ${height}`} role="img"
                    aria-label={`${label} and the ${copiedWidth} by ${copiedHeight} pixel area copied behind it`}>
                 <rect x={left} y={top} width={copiedWidth} height={copiedHeight} class="copy" />
+                {index === 1 && <rect x={oldX} y={oldY} width={oldWidth} height={oldHeight} class="prior" />}
                 <rect x={width / 2 + x * scale} y={height / 2 + y * scale}
                       width={w * scale} height={h * scale} rx={h * scale / 2} fill="currentColor" />
               </svg>
@@ -38,7 +41,7 @@ const ms = (n: number) => (n / 1000).toFixed(2) + " ms";
             </div>;
           })}
         </div>
-        <figcaption>The outlines show the pixels copied for one frame at {width} × {height} ({scale}×). Across 32 paired draws, the two controls copied {row.copy_reduction_pct.toFixed(1)}% fewer pixels on average.</figcaption>
+        <figcaption>At {width} × {height} ({scale}×), the panel’s copy shrank from {oldWidth} × {oldHeight} pixels (dashed) to <strong>{boxes[1][2]} × {boxes[1][3]}</strong> (solid). Across 32 draws, both controls together copied {row.copy_reduction_pct.toFixed(1)}% fewer pixels than two full windows.</figcaption>
       </figure>
       <table class="metrics">
         <caption>Median time for a complete offscreen draw on software Vulkan, including the wait for completion.</caption>
@@ -52,8 +55,8 @@ const ms = (n: number) => (n / 1000).toFixed(2) + " ms";
       <p>Direct rendering finished sooner in {row.direct_faster_pairs + repeat.windows[i].direct_faster_pairs} of 64 comparisons with the local copy alone. It also saved one {(row.scene_bytes_saved / 1048576).toFixed(2)} MiB color texture at this size.</p>
     </div>;
   })}
-  <p>All {first.direct_comparisons} direct renders matched the reference pixel for pixel in each run. All 200 X11 and Wayland window captures matched the previous renderer. Display latency and hardware Vulkan still need testing.</p>
-  <p class="study-links"><a href="/source/direct-samples.txt">First run</a><a href="/source/direct-repeat.txt">Repeat</a><a href="/guide/#use-the-linux-wgpu-port">Run on Linux</a></p>
+  <p>All {first.direct_comparisons + first.ordinary_comparisons} comparisons matched full-window rendering pixel for pixel in each run on Mesa llvmpipe. This includes clipped capsules and tall buttons at 1×, 1.5× and 2×. Hardware Vulkan and display latency still need testing.</p>
+  <p class="study-links"><a href="/source/region-prior.txt">Earlier bounds</a><a href="/source/region-inward.txt">First run</a><a href="/source/region-inward-repeat.txt">Repeat</a><a href="/guide/#use-the-linux-wgpu-port">Run on Linux</a></p>
 </section>
 
 <style>
@@ -61,6 +64,7 @@ const ms = (n: number) => (n / 1000).toFixed(2) + " ms";
   .windows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--air-space-12); }
   .windows span { display: block; text-align: center; font-weight: 500; margin-block-start: var(--air-space-8); }
   svg { display: block; width: 100%; background: var(--air-surface-soft); outline: 1px solid var(--air-line); }
+  .prior { fill: none; stroke: currentColor; stroke-dasharray: 4 3; stroke-opacity: .72; vector-effect: non-scaling-stroke; }
   .copy { fill: var(--air-accent-soft); stroke: var(--air-accent); vector-effect: non-scaling-stroke; }
   td { font-variant-numeric: tabular-nums; }
   #linux-regions:has([value="360"]:checked) [data-region]:not([data-region="360"]),

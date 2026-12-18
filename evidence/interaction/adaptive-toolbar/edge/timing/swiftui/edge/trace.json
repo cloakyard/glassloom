@@ -1,0 +1,170 @@
+[
+  {
+    "step": "start",
+    "requested": 640,
+    "actual": 640,
+    "ms": 0,
+    "paints": 23,
+    "observed": "edge 640 idle Previous Next Pin Copy Share Add"
+  },
+  {
+    "step": "held-0",
+    "requested": 540,
+    "actual": 540,
+    "ms": 1580,
+    "paints": 55,
+    "observed": "edge 540 held Previous Next Pin Copy Share Add"
+  },
+  {
+    "step": "held-1",
+    "requested": 532,
+    "actual": 532,
+    "ms": 2116,
+    "paints": 65,
+    "observed": "edge 532 held Previous Next Pin Copy Share"
+  },
+  {
+    "step": "held-2",
+    "requested": 520,
+    "actual": 520,
+    "ms": 2632,
+    "paints": 76,
+    "observed": "edge 520 held Previous Next"
+  },
+  {
+    "step": "held-3",
+    "requested": 400,
+    "actual": 400,
+    "ms": 3806,
+    "paints": 105,
+    "observed": "edge 400 held Previous Next"
+  },
+  {
+    "step": "held-4",
+    "requested": 360,
+    "actual": 360,
+    "ms": 4608,
+    "paints": 122,
+    "observed": "edge 360 held"
+  },
+  {
+    "step": "held-5",
+    "requested": 400,
+    "actual": 400,
+    "ms": 5547,
+    "paints": 141,
+    "observed": "edge 400 held Previous Next"
+  },
+  {
+    "step": "held-6",
+    "requested": 520,
+    "actual": 520,
+    "ms": 6642,
+    "paints": 169,
+    "observed": "edge 520 held Previous Next"
+  },
+  {
+    "step": "held-7",
+    "requested": 532,
+    "actual": 532,
+    "ms": 7121,
+    "paints": 179,
+    "observed": "edge 532 held Previous Next Pin Copy Share"
+  },
+  {
+    "step": "held-8",
+    "requested": 540,
+    "actual": 540,
+    "ms": 7616,
+    "paints": 191,
+    "observed": "edge 540 held Previous Next Pin Copy Share Add"
+  },
+  {
+    "step": "held-9",
+    "requested": 552,
+    "actual": 552,
+    "ms": 8122,
+    "paints": 202,
+    "observed": "edge 552 held Previous Next Pin Copy Share Add"
+  },
+  {
+    "step": "release-0",
+    "requested": 552,
+    "actual": 552,
+    "ms": 8352,
+    "paints": 210,
+    "observed": "edge 552 idle Previous Next Pin Copy Share Add"
+  },
+  {
+    "step": "settled-0",
+    "requested": 552,
+    "actual": 552,
+    "ms": 9124,
+    "paints": 229,
+    "observed": "edge 552 idle Previous Next Pin Copy Share Add"
+  },
+  {
+    "step": "release-1",
+    "requested": 360,
+    "actual": 360,
+    "ms": 9758,
+    "paints": 246,
+    "observed": "edge 360 idle"
+  },
+  {
+    "step": "settled-1",
+    "requested": 360,
+    "actual": 360,
+    "ms": 10530,
+    "paints": 266,
+    "observed": "edge 360 idle"
+  },
+  {
+    "step": "release-2",
+    "requested": 540,
+    "actual": 540,
+    "ms": 11255,
+    "paints": 278,
+    "observed": "edge 540 idle Previous Next Pin Copy Share Add"
+  },
+  {
+    "step": "settled-2",
+    "requested": 540,
+    "actual": 540,
+    "ms": 12030,
+    "paints": 295,
+    "observed": "edge 540 idle Previous Next Pin Copy Share Add"
+  },
+  {
+    "step": "release-3",
+    "requested": 640,
+    "actual": 640,
+    "ms": 12777,
+    "paints": 312,
+    "observed": "edge 640 idle Previous Next Pin Copy Share Add"
+  },
+  {
+    "step": "settled-3",
+    "requested": 640,
+    "actual": 640,
+    "ms": 13547,
+    "paints": 328,
+    "observed": "edge 640 idle Previous Next Pin Copy Share Add"
+  },
+  {
+    "step": "release-4",
+    "requested": 640,
+    "actual": 640,
+    "ms": 14830,
+    "paints": 351,
+    "observed": "edge 640 idle Previous Next Pin Copy Share Add"
+  },
+  {
+    "step": "settled-4",
+    "requested": 640,
+    "actual": 640,
+    "ms": 15596,
+    "paints": 368,
+    "observed": "edge 640 idle Previous Next Pin Copy Share Add"
+  }
+]

@@ -1,0 +1,34 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1483,4 +1483,5 @@
+   float3 color = 0.0;
+   float energy = 0.0;
++  float3 chromaLuma = 0.0;
+   for (int y = -1; y <= 1; y++) {
+     for (int x = -1; x <= 1; x++) {
+@@ -1492,4 +1493,5 @@
+         float3 chroma = tap - dot(tap, float3(1.0 / 3.0));
+         energy += w * dot(chroma, chroma);
++        chromaLuma += w * chroma * dot(tap, float3(0.2126, 0.7152, 0.0722));
+       }
+     }
+@@ -1554,4 +1556,8 @@
+     float neutral = (1.0 - smoothstep(0.04, 0.16, range)) * smoothstep(0.10, 0.22, abs(tone - 0.5));
+     float detailLod = 0.5 + groupWeight * neutral * (log2(max(q.glass_scale, 1.0)) - 0.25);
++    // Keep sub-point detail on the rim and filter the face over one point.
++    float groupFace = groupWeight * smoothstep(2.0, 3.0, -distance / q.glass_scale);
++    float pointLod = log2(max(q.glass_scale, 1.0));
++    detailLod = mix(detailLod, max(detailLod, pointLod), groupFace);
+     if (groupWeight > 0.0 && q.glass_group_edge.filtering > 0 && q.glass_bend > 0.0) {
+       // Broaden the existing detail sample only where the edge ray varies rapidly.
+@@ -1725,4 +1731,10 @@
+       float polarity = 0.54 * smoothstep(0.08, 0.32, d - w) - 0.27 * smoothstep(0.08, 0.32, w - d);
+       regular = saturate(regular + (q.glass_dark ? -1.0 : 1.0) * isolated * polarity * (contrast - 0.68 * (d - w)));
++      // As in glass.wgsl, use the chroma of the brighter or darker part of
++      // a muted backdrop without taking another sample of the previous layer.
++      float3 covariance = chromaLuma - meanChroma * w;
++      float muted = uniformHue * (1.0 - smoothstep(0.06, 0.26, range));
++      float3 tint = (q.glass_dark ? -6.0 : 4.0) * muted * covariance;
++      regular = saturate(regular + groupFace * clamp(tint, float3(-0.08), float3(0.08)));
+       // Match the outward group ray in glass.wgsl. Unlike the refracted
+       // detail it sees a broad patch beyond the local contour.

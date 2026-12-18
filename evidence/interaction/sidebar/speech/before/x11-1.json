@@ -1,0 +1,526 @@
+{
+  "backend": "x11",
+  "scale": 1,
+  "appearance": "light",
+  "packages": {
+    "libatspi2.0-0t64:amd64": "2.56.2-1+deb13u2",
+    "libgtk-3-0t64:amd64": "3.24.49-3",
+    "orca": "48.1-1+deb13u2",
+    "pulseaudio": "17.0+dfsg1-2+b1",
+    "speech-dispatcher": "0.12.0-5",
+    "speech-dispatcher-espeak-ng": "0.12.0-5",
+    "sway": "1.10.1-2",
+    "wtype": "0.4-3",
+    "xwayland": "2:24.1.6-1"
+  },
+  "source": "auto_null.monitor",
+  "client": "sidebar",
+  "keyboard": "xdotool",
+  "reader_display": "x11",
+  "reader_keys": {
+    "inbox": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "shared": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "removed": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "saved": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "local": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "recent": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "archive": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "projects": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "design": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "icons": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ],
+    "parent": [
+      "Insert",
+      "KP_Insert",
+      "Caps_Lock",
+      "Control_L"
+    ]
+  },
+  "interrupted": null,
+  "states": {
+    "inbox": {
+      "phrases": [
+        "tab"
+      ],
+      "active_audio_ms": 262,
+      "focus": {
+        "role": "frame",
+        "name": "Glass sidebar"
+      }
+    },
+    "shared": {
+      "phrases": [],
+      "active_audio_ms": 0,
+      "focus": {
+        "role": "frame",
+        "name": "Glass sidebar"
+      }
+    },
+    "removed": {
+      "phrases": [
+        "d"
+      ],
+      "active_audio_ms": 210,
+      "focus": {
+        "role": "frame",
+        "name": "Glass sidebar"
+      }
+    },
+    "saved": {
+      "phrases": [],
+      "active_audio_ms": 0,
+      "focus": {
+        "role": "frame",
+        "name": "Glass sidebar"
+      }
+    },
+    "local": {
+      "phrases": [],
+      "active_audio_ms": 0,
+      "focus": {
+        "role": "frame",
+        "name": "Glass sidebar"
+      }
+    },
+    "recent": {
+      "phrases": [],
+      "active_audio_ms": 0,
+      "focus": {
+        "role": "frame",
+        "name": "Glass sidebar"
+      }
+    },
+    "archive": {
+      "phrases": [],
+      "active_audio_ms": 0,
+      "focus": {
+        "role": "frame",
+        "name": "Glass sidebar"
+      }
+    },
+    "projects": {
+      "phrases": [],
+      "active_audio_ms": 0,
+      "focus": {
+        "role": "frame",
+        "name": "Glass sidebar"
+      }
+    },
+    "design": {
+      "phrases": [],
+      "active_audio_ms": 0,
+      "focus": {
+        "role": "frame",
+        "name": "Glass sidebar"
+      }
+    },
+    "icons": {
+      "phrases": [],
+      "active_audio_ms": 0,
+      "focus": {
+        "role": "frame",
+        "name": "Glass sidebar"
+      }
+    },
+    "parent": {
+      "phrases": [],
+      "active_audio_ms": 0,
+      "focus": {
+        "role": "frame",
+        "name": "Glass sidebar"
+      }
+    }
+  },
+  "rows": {
+    "inbox": [
+      {
+        "name": "Inbox",
+        "y": 32,
+        "height": 32,
+        "selected": true
+      },
+      {
+        "name": "Saved",
+        "y": 64,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Local",
+        "y": 128,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Projects",
+        "y": 160,
+        "height": 32,
+        "selected": false
+      }
+    ],
+    "shared": [
+      {
+        "name": "Inbox",
+        "y": 32,
+        "height": 32,
+        "selected": true
+      },
+      {
+        "name": "Saved",
+        "y": 64,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Local",
+        "y": 128,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Projects",
+        "y": 160,
+        "height": 32,
+        "selected": false
+      }
+    ],
+    "removed": [
+      {
+        "name": "Inbox",
+        "y": 32,
+        "height": 32,
+        "selected": true
+      },
+      {
+        "name": "Saved",
+        "y": 64,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Local",
+        "y": 128,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Projects",
+        "y": 160,
+        "height": 32,
+        "selected": false
+      }
+    ],
+    "saved": [
+      {
+        "name": "Inbox",
+        "y": 32,
+        "height": 32,
+        "selected": true
+      },
+      {
+        "name": "Saved",
+        "y": 64,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Local",
+        "y": 128,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Projects",
+        "y": 160,
+        "height": 32,
+        "selected": false
+      }
+    ],
+    "local": [
+      {
+        "name": "Inbox",
+        "y": 32,
+        "height": 32,
+        "selected": true
+      },
+      {
+        "name": "Saved",
+        "y": 64,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Local",
+        "y": 128,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Projects",
+        "y": 160,
+        "height": 32,
+        "selected": false
+      }
+    ],
+    "recent": [
+      {
+        "name": "Inbox",
+        "y": 32,
+        "height": 32,
+        "selected": true
+      },
+      {
+        "name": "Saved",
+        "y": 64,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Local",
+        "y": 128,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Projects",
+        "y": 160,
+        "height": 32,
+        "selected": false
+      }
+    ],
+    "archive": [
+      {
+        "name": "Inbox",
+        "y": 32,
+        "height": 32,
+        "selected": true
+      },
+      {
+        "name": "Saved",
+        "y": 64,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Local",
+        "y": 128,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Projects",
+        "y": 160,
+        "height": 32,
+        "selected": false
+      }
+    ],
+    "projects": [
+      {
+        "name": "Inbox",
+        "y": 32,
+        "height": 32,
+        "selected": true
+      },
+      {
+        "name": "Saved",
+        "y": 64,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Local",
+        "y": 128,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Projects",
+        "y": 160,
+        "height": 32,
+        "selected": false
+      }
+    ],
+    "design": [
+      {
+        "name": "Inbox",
+        "y": 32,
+        "height": 32,
+        "selected": true
+      },
+      {
+        "name": "Saved",
+        "y": 64,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Local",
+        "y": 128,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Projects",
+        "y": 160,
+        "height": 32,
+        "selected": false
+      }
+    ],
+    "icons": [
+      {
+        "name": "Inbox",
+        "y": 32,
+        "height": 32,
+        "selected": true
+      },
+      {
+        "name": "Saved",
+        "y": 64,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Local",
+        "y": 128,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Projects",
+        "y": 160,
+        "height": 32,
+        "selected": false
+      }
+    ],
+    "parent": [
+      {
+        "name": "Inbox",
+        "y": 32,
+        "height": 32,
+        "selected": true
+      },
+      {
+        "name": "Saved",
+        "y": 64,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Local",
+        "y": 128,
+        "height": 32,
+        "selected": false
+      },
+      {
+        "name": "Projects",
+        "y": 160,
+        "height": 32,
+        "selected": false
+      }
+    ]
+  },
+  "failures": {
+    "inbox": [
+      "missing Inbox",
+      "wrong focus"
+    ],
+    "shared": [
+      "missing Shared",
+      "insufficient audio",
+      "wrong focus"
+    ],
+    "removed": [
+      "missing Inbox",
+      "wrong focus"
+    ],
+    "saved": [
+      "missing Saved",
+      "insufficient audio",
+      "wrong focus"
+    ],
+    "local": [
+      "missing Local",
+      "insufficient audio",
+      "wrong focus"
+    ],
+    "recent": [
+      "missing Recent",
+      "insufficient audio",
+      "wrong focus"
+    ],
+    "archive": [
+      "missing Archive",
+      "insufficient audio",
+      "wrong focus"
+    ],
+    "projects": [
+      "missing Projects",
+      "insufficient audio",
+      "wrong focus"
+    ],
+    "design": [
+      "missing Design",
+      "insufficient audio",
+      "wrong focus"
+    ],
+    "icons": [
+      "missing Icons",
+      "insufficient audio",
+      "wrong focus"
+    ],
+    "parent": [
+      "missing Design",
+      "insufficient audio",
+      "wrong focus"
+    ]
+  }
+}

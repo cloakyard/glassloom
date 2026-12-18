@@ -1,0 +1,72 @@
+[
+  {
+    "actions": [
+      "Add"
+    ],
+    "input": "down",
+    "rtl": false,
+    "width": 520
+  },
+  {
+    "actions": [
+      "Add"
+    ],
+    "input": "left",
+    "rtl": false,
+    "width": 360
+  },
+  {
+    "actions": [
+      "Share"
+    ],
+    "input": "right",
+    "rtl": false,
+    "width": 360
+  },
+  {
+    "actions": [
+      "Previous"
+    ],
+    "input": "click-376",
+    "rtl": false,
+    "width": 640
+  },
+  {
+    "actions": [
+      "Next"
+    ],
+    "input": "click-421",
+    "rtl": false,
+    "width": 640
+  },
+  {
+    "actions": [
+      "Pin"
+    ],
+    "input": "click-473",
+    "rtl": false,
+    "width": 640
+  },
+  {
+    "actions": [],
+    "input": "click-518",
+    "rtl": false,
+    "width": 640
+  },
+  {
+    "actions": [
+      "Share"
+    ],
+    "input": "click-562",
+    "rtl": false,
+    "width": 640
+  },
+  {
+    "actions": [
+      "Add"
+    ],
+    "input": "click-614",
+    "rtl": false,
+    "width": 640
+  }
+]

@@ -1,6 +1,6 @@
 # Glassloom showcase
 
-The showcase adopts Cloakyard Air 1.8.13 for its public pages. The complete family contract and the unmodified production stylesheet live in this checkout. The asset manifest records the source paths, revision and SHA-256 digests. The build checks the family assets and shared social-card template before compiling Astro. [Family contract](design/contract.md) · [Asset manifest](design/bundle.json) · [Upstream revision](https://github.com/cloakyard/cloakyard/tree/bf99d8e5f3b8dfd72c61abe72327926348cf5ae3/design/air)
+The showcase adopts Cloakyard Air 1.11.4 for its public pages. The complete family contract and the unmodified production stylesheet live in this checkout. The asset manifest records the source paths, revision and SHA-256 digests. The build checks the family assets and shared social-card template before compiling Astro. [Family contract](design/contract.md) · [Asset manifest](design/bundle.json) · [Upstream revision](https://github.com/cloakyard/cloakyard/tree/5e11b15243e332696faa7cc5f0e900ab2bea05da/design/air)
 
 ## Product mark and link previews
 
@@ -21,7 +21,10 @@ The [1200 × 630 social card](public/og.png) pairs the mark with the same contou
 
 | Surface | Product-specific behavior |
 | --- | --- |
-| Landing | A glass block refracts the lines on a folded contour map. This static illustration introduces the same optical effect studied in the captures. The primary action opens the Rust integration guide. |
+| Landing | The contour map sits beside the introduction. Below it, the Orbit music player poster opens the captioned preview. The primary action opens the Rust guide. Local links jump to the SwiftUI comparison, measured GPU timings and platform captures. |
+| Performance | The homepage and film page share one selector for eight pairs of recorded Metal traces. The two lines show submissions by update after warm-up. A dashed stroke and a solid stroke distinguish layouts without relying on color. Build-time checks match submission counts and p95 to the saved report. |
+| Platform support | Regular glass appears over the same tonal steps on Metal, D3D11 WARP, Wayland and WebGPU. The comparison appearance picker changes all four captures. Each platform links to its setup or working example. |
+| Glass calibration | A live browser rendering and a SwiftUI capture share a fixed 2× crop. A channel difference view isolates the rim and interior. Edits follow the selected appearance and export to the native workbench. |
 | Comparison | Presets select paired window captures. The slider and percentage field share 21 GPUI strength stops. Intermediate stops show GPUI alone. Frosted pairs with the documented SwiftUI thick-material composition. The Light and Dark controls choose the capture appearance. |
 | Showcase | Four paired Mac recordings show merging controls, switch stretch, refraction and keyboard focus. Each example links to its evidence. Light and Dark select the recordings. Playback is explicit, with native controls available during playback and without JavaScript. |
 | Test recordings | The archive groups the original measurements and captures by subject, with direct links from the guide and roadmap. Every study has a heading and an addressable section. The scroll study shows the first eight positions after idle, with separate rows for window recordings and Metal presentation. The single-event study plots first-position times against actual input intervals. The display comparison switches between the original before and after crops from a paired recording. The redraw comparison switches launch order, counts submissions for each resting position and reports missed motion separately. The paired wheel study separates view updates, window frames and filtered display positions over the same outward steps. It reports actual input spacing, agreement by position and the size of each timing comparison against SwiftUI. The rate, redraw and input controls work without JavaScript. |
@@ -35,6 +38,8 @@ The system appearance drives the page and its family mark. The recorded image pi
 The header and footer link to [Glassloom on GitHub](https://github.com/cloakyard/glassloom) and its MIT license. The showcase also serves a local source reader at `/source/`. Set `PUBLIC_REPOSITORY_URL` at build time to point a fork at its own repository.
 
 ## Verify a visual change
+
+Use the Node version in [.node-version](.node-version) and the npm version in [package.json](package.json) when refreshing the lockfile. SVGO 4.1 and css-select 6 still request css-what 7. The override keeps SVG optimization on a parser with the [selector escaping fix](https://github.com/advisories/GHSA-4x64-245j-54h4) and limits for nested selectors. Remove the override once both dependencies accept a fixed release. Check the resolved version with `npm --prefix site why css-what` and run `npm --prefix site audit`.
 
 From the repository root, build the site and start a static preview.
 
@@ -75,4 +80,4 @@ npm run build
 npm run check:worker
 ```
 
-The production deploy command is `npx wrangler deploy`. For a pull request, Workers Builds runs `npx wrangler preview`. Wrangler serves the Astro build from `dist/`. The film URL runs a small Worker that serves byte ranges from the `ASSETS` binding, so browsers can seek in the MP4. The Wrangler build reads the film size from the deployed assets. [Cloudflare static asset range requests](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/#range-requests) An authorized production deployment replaces the starter Worker at the configured hostname. Verify the homepage, `/docs/`, `/guide/`, `/source/registry-slider.rs.txt` and an unknown path returning HTTP 404 over HTTPS. [Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) · [Custom domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)
+The production deploy command is `npx wrangler deploy`. For a pull request, Workers Builds runs `npx wrangler preview`. Wrangler serves the Astro build from `dist/`. Both the 0.1 and 0.2 film URLs use a Worker that serves byte ranges from the `ASSETS` binding. The Wrangler build reads each film’s size from the built assets. Run `npm run test:film-delivery` from `site/` against a local Wrangler server to verify downloads and seeking. [Production notes and captions](../artwork/film/README.md) [Cloudflare static asset range requests](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/#range-requests) An authorized production deployment replaces the starter Worker at the configured hostname. Verify the homepage, `/docs/`, `/guide/`, `/source/registry-slider.rs.txt` and an unknown path returning HTTP 404 over HTTPS. [Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) · [Custom domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)

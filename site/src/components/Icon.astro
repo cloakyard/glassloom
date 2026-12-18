@@ -8,6 +8,7 @@ interface Props {
   size?: number;
   stroke?: number;
   class?: string;
+  mask?: boolean;
 }
 
 const glyphs = {
@@ -16,13 +17,22 @@ const glyphs = {
   chevron: '<path d="m6 9 6 6 6-6"/>',
   link: '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
   arrow: '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
+  previous: '<path d="M15 5 8 12l7 7"/>',
+  next: '<path d="M9 5l7 7-7 7"/>',
+  pin: '<path d="M6 3h12l-3 4v4l4 4H5l4-4V7ZM12 15v6"/>',
+  copy: '<path d="M5 7h7l4 4v10H5ZM9 4V2h7l4 4v11h-1M12 7v4h4"/>',
+  share: '<path d="M7 9H5v12h14V9h-2M12 14V2M8 6l4-4 4 4"/>',
+  add: '<path d="M4 12h16M12 4v16"/>',
 } as const;
 
-const { name, size = 22, stroke = 1.6, class: className } = Astro.props;
+const { name, size = 22, stroke = 1.6, class: className, mask } = Astro.props;
 const inner = glyphs[name] ?? '';
+// WebKitGTK can crash when a screen reader focuses an inline SVG in
+// a button. A mask keeps the same artwork outside the accessible subtree.
+const src = mask && encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`);
 ---
 
-<svg
+{mask ? <i aria-hidden="true" class={className} style={`display:inline-block;width:${size}px;height:${size}px;background:currentColor;forced-color-adjust:preserve-parent-color;mask:url(data:image/svg+xml,${src}) center/contain no-repeat`}></i> : <svg
   xmlns="http://www.w3.org/2000/svg"
   width={size}
   height={size}
@@ -36,4 +46,4 @@ const inner = glyphs[name] ?? '';
   focusable="false"
   class={className}
   set:html={inner}
-/>
+/>}

@@ -1,0 +1,1850 @@
+{
+  "initial": {
+    "Glass strength": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "slider",
+      "size": [
+        280,
+        26
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Fine adjustment": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        20,
+        24
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Current strength": {
+      "control_type": 50012,
+      "orientation": 0,
+      "role": "progress bar",
+      "size": [
+        320,
+        16
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": true,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    }
+  },
+  "tab": {
+    "Glass strength": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "slider",
+      "size": [
+        280,
+        26
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Fine adjustment": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        20,
+        24
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Current strength": {
+      "control_type": 50012,
+      "orientation": 0,
+      "role": "progress bar",
+      "size": [
+        320,
+        16
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": true,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    }
+  },
+  "disabled-slider": {
+    "Glass strength": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "slider",
+      "size": [
+        280,
+        26
+      ],
+      "focused": false,
+      "enabled": false,
+      "read_only": true,
+      "value": 20.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Fine adjustment": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        20,
+        24
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 20.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Current strength": {
+      "control_type": 50012,
+      "orientation": 0,
+      "role": "progress bar",
+      "size": [
+        320,
+        16
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": true,
+      "value": 20.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    }
+  },
+  "blocked-slider": {
+    "Glass strength": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "slider",
+      "size": [
+        280,
+        26
+      ],
+      "focused": false,
+      "enabled": false,
+      "read_only": true,
+      "value": 20.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Fine adjustment": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        20,
+        24
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 20.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Current strength": {
+      "control_type": 50012,
+      "orientation": 0,
+      "role": "progress bar",
+      "size": [
+        320,
+        16
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": true,
+      "value": 20.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    }
+  },
+  "keyboard": {
+    "Glass strength": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "slider",
+      "size": [
+        280,
+        26
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 25.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Fine adjustment": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        20,
+        24
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 25.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Current strength": {
+      "control_type": 50012,
+      "orientation": 0,
+      "role": "progress bar",
+      "size": [
+        320,
+        16
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": true,
+      "value": 25.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    }
+  },
+  "disabled-stepper": {
+    "Glass strength": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "slider",
+      "size": [
+        280,
+        26
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 30.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Fine adjustment": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        20,
+        24
+      ],
+      "focused": false,
+      "enabled": false,
+      "read_only": true,
+      "value": 30.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Current strength": {
+      "control_type": 50012,
+      "orientation": 0,
+      "role": "progress bar",
+      "size": [
+        320,
+        16
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": true,
+      "value": 30.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    }
+  },
+  "stopped": {
+    "Glass strength": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "slider",
+      "size": [
+        280,
+        26
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 30.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Fine adjustment": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        20,
+        24
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 30.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Current strength": {
+      "control_type": 50012,
+      "orientation": 0,
+      "role": "progress bar",
+      "size": [
+        320,
+        16
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": true,
+      "value": 30.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    }
+  },
+  "blocked-stepper": {
+    "Glass strength": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "slider",
+      "size": [
+        280,
+        26
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 30.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Fine adjustment": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        20,
+        24
+      ],
+      "focused": false,
+      "enabled": false,
+      "read_only": true,
+      "value": 30.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Current strength": {
+      "control_type": 50012,
+      "orientation": 0,
+      "role": "progress bar",
+      "size": [
+        320,
+        16
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": true,
+      "value": 30.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    }
+  },
+  "linked": {
+    "Glass strength": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "slider",
+      "size": [
+        280,
+        26
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Fine adjustment": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        20,
+        24
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Current strength": {
+      "control_type": 50012,
+      "orientation": 0,
+      "role": "progress bar",
+      "size": [
+        320,
+        16
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": true,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    }
+  },
+  "escape": {
+    "Glass strength": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "slider",
+      "size": [
+        280,
+        26
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 80.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Fine adjustment": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        20,
+        24
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 80.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Current strength": {
+      "control_type": 50012,
+      "orientation": 0,
+      "role": "progress bar",
+      "size": [
+        320,
+        16
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": true,
+      "value": 80.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    }
+  },
+  "all-disabled": {
+    "Glass strength": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "slider",
+      "size": [
+        280,
+        26
+      ],
+      "focused": false,
+      "enabled": false,
+      "read_only": true,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Fine adjustment": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        20,
+        24
+      ],
+      "focused": false,
+      "enabled": false,
+      "read_only": true,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Current strength": {
+      "control_type": 50012,
+      "orientation": 0,
+      "role": "progress bar",
+      "size": [
+        320,
+        16
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": true,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    }
+  },
+  "resumed-stepper": {
+    "Glass strength": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "slider",
+      "size": [
+        280,
+        26
+      ],
+      "focused": false,
+      "enabled": false,
+      "read_only": true,
+      "value": 55.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Fine adjustment": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        20,
+        24
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 55.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Current strength": {
+      "control_type": 50012,
+      "orientation": 0,
+      "role": "progress bar",
+      "size": [
+        320,
+        16
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": true,
+      "value": 55.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    }
+  },
+  "resumed-slider": {
+    "Glass strength": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "slider",
+      "size": [
+        280,
+        26
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Fine adjustment": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        20,
+        24
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Current strength": {
+      "control_type": 50012,
+      "orientation": 0,
+      "role": "progress bar",
+      "size": [
+        320,
+        16
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": true,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    }
+  },
+  "120-middle": {
+    "Glass strength": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "slider",
+      "size": [
+        350,
+        33
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Fine adjustment": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        25,
+        30
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Current strength": {
+      "control_type": 50012,
+      "orientation": 0,
+      "role": "progress bar",
+      "size": [
+        400,
+        20
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": true,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    }
+  },
+  "120-high": {
+    "Glass strength": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "slider",
+      "size": [
+        350,
+        33
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 80.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Fine adjustment": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        25,
+        30
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 80.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Current strength": {
+      "control_type": 50012,
+      "orientation": 0,
+      "role": "progress bar",
+      "size": [
+        400,
+        20
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": true,
+      "value": 80.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    }
+  },
+  "120-low": {
+    "Glass strength": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "slider",
+      "size": [
+        350,
+        33
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 20.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Fine adjustment": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        25,
+        30
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 20.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Current strength": {
+      "control_type": 50012,
+      "orientation": 0,
+      "role": "progress bar",
+      "size": [
+        400,
+        20
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": true,
+      "value": 20.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    }
+  },
+  "120-increment": {
+    "Glass strength": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "slider",
+      "size": [
+        350,
+        33
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 25.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Fine adjustment": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        25,
+        30
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 25.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Current strength": {
+      "control_type": 50012,
+      "orientation": 0,
+      "role": "progress bar",
+      "size": [
+        400,
+        20
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": true,
+      "value": 25.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    }
+  },
+  "120-restored": {
+    "Glass strength": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "slider",
+      "size": [
+        350,
+        33
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Fine adjustment": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        25,
+        30
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Current strength": {
+      "control_type": 50012,
+      "orientation": 0,
+      "role": "progress bar",
+      "size": [
+        400,
+        20
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": true,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    }
+  },
+  "144-middle": {
+    "Glass strength": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "slider",
+      "size": [
+        420,
+        39
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Fine adjustment": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        30,
+        36
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Current strength": {
+      "control_type": 50012,
+      "orientation": 0,
+      "role": "progress bar",
+      "size": [
+        480,
+        24
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": true,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    }
+  },
+  "144-high": {
+    "Glass strength": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "slider",
+      "size": [
+        420,
+        39
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 80.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Fine adjustment": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        30,
+        36
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 80.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Current strength": {
+      "control_type": 50012,
+      "orientation": 0,
+      "role": "progress bar",
+      "size": [
+        480,
+        24
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": true,
+      "value": 80.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    }
+  },
+  "144-low": {
+    "Glass strength": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "slider",
+      "size": [
+        420,
+        39
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 20.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Fine adjustment": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        30,
+        36
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 20.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Current strength": {
+      "control_type": 50012,
+      "orientation": 0,
+      "role": "progress bar",
+      "size": [
+        480,
+        24
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": true,
+      "value": 20.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    }
+  },
+  "144-increment": {
+    "Glass strength": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "slider",
+      "size": [
+        420,
+        39
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 25.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Fine adjustment": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        30,
+        36
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 25.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Current strength": {
+      "control_type": 50012,
+      "orientation": 0,
+      "role": "progress bar",
+      "size": [
+        480,
+        24
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": true,
+      "value": 25.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    }
+  },
+  "144-restored": {
+    "Glass strength": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "slider",
+      "size": [
+        420,
+        39
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Fine adjustment": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        30,
+        36
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Current strength": {
+      "control_type": 50012,
+      "orientation": 0,
+      "role": "progress bar",
+      "size": [
+        480,
+        24
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": true,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    }
+  },
+  "192-middle": {
+    "Glass strength": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "slider",
+      "size": [
+        560,
+        52
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Fine adjustment": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        40,
+        48
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Current strength": {
+      "control_type": 50012,
+      "orientation": 0,
+      "role": "progress bar",
+      "size": [
+        640,
+        32
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": true,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    }
+  },
+  "192-high": {
+    "Glass strength": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "slider",
+      "size": [
+        560,
+        52
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 80.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Fine adjustment": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        40,
+        48
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 80.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Current strength": {
+      "control_type": 50012,
+      "orientation": 0,
+      "role": "progress bar",
+      "size": [
+        640,
+        32
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": true,
+      "value": 80.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    }
+  },
+  "192-low": {
+    "Glass strength": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "slider",
+      "size": [
+        560,
+        52
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 20.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Fine adjustment": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        40,
+        48
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 20.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Current strength": {
+      "control_type": 50012,
+      "orientation": 0,
+      "role": "progress bar",
+      "size": [
+        640,
+        32
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": true,
+      "value": 20.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    }
+  },
+  "192-increment": {
+    "Glass strength": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "slider",
+      "size": [
+        560,
+        52
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 25.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Fine adjustment": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        40,
+        48
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 25.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Current strength": {
+      "control_type": 50012,
+      "orientation": 0,
+      "role": "progress bar",
+      "size": [
+        640,
+        32
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": true,
+      "value": 25.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    }
+  },
+  "192-restored": {
+    "Glass strength": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "slider",
+      "size": [
+        560,
+        52
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Fine adjustment": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        40,
+        48
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Current strength": {
+      "control_type": 50012,
+      "orientation": 0,
+      "role": "progress bar",
+      "size": [
+        640,
+        32
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": true,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    }
+  },
+  "96-middle": {
+    "Glass strength": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "slider",
+      "size": [
+        280,
+        26
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Fine adjustment": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        20,
+        24
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Current strength": {
+      "control_type": 50012,
+      "orientation": 0,
+      "role": "progress bar",
+      "size": [
+        320,
+        16
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": true,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    }
+  },
+  "96-high": {
+    "Glass strength": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "slider",
+      "size": [
+        280,
+        26
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 80.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Fine adjustment": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        20,
+        24
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 80.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Current strength": {
+      "control_type": 50012,
+      "orientation": 0,
+      "role": "progress bar",
+      "size": [
+        320,
+        16
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": true,
+      "value": 80.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    }
+  },
+  "96-low": {
+    "Glass strength": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "slider",
+      "size": [
+        280,
+        26
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 20.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Fine adjustment": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        20,
+        24
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 20.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Current strength": {
+      "control_type": 50012,
+      "orientation": 0,
+      "role": "progress bar",
+      "size": [
+        320,
+        16
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": true,
+      "value": 20.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    }
+  },
+  "96-increment": {
+    "Glass strength": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "slider",
+      "size": [
+        280,
+        26
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 25.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Fine adjustment": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        20,
+        24
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 25.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Current strength": {
+      "control_type": 50012,
+      "orientation": 0,
+      "role": "progress bar",
+      "size": [
+        320,
+        16
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": true,
+      "value": 25.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    }
+  },
+  "96-restored": {
+    "Glass strength": {
+      "control_type": 50015,
+      "orientation": 1,
+      "role": "slider",
+      "size": [
+        280,
+        26
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": false,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Fine adjustment": {
+      "control_type": 50016,
+      "orientation": 2,
+      "role": "spinner",
+      "size": [
+        20,
+        24
+      ],
+      "focused": true,
+      "enabled": true,
+      "read_only": false,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    },
+    "Current strength": {
+      "control_type": 50012,
+      "orientation": 0,
+      "role": "progress bar",
+      "size": [
+        320,
+        16
+      ],
+      "focused": false,
+      "enabled": true,
+      "read_only": true,
+      "value": 50.0,
+      "limits": [
+        0.0,
+        100.0,
+        5.0
+      ]
+    }
+  }
+}

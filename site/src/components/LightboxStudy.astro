@@ -1,0 +1,35 @@
+---
+import WindowStudy from "./WindowStudy.astro";
+const captures = import.meta.glob<string>("../../../evidence/interaction/lightbox/{mac,windows,linux/{wayland,x11}/1}/{start,scanner,scan-focus,scanned,sources,details,moved,moved-click,hidden,replaced,cleared,restored,panel-mode,panel,done-focus,wrapped,tablet,reverse,done,camera-focus,sketch-focus,sketch,unavailable,skip,offline-mode,offline-panel,outside,reopen,panel-escape,photo-focus,photo}.png",
+  { eager: true, query: "?url", import: "default" });
+const pairs = [
+  ["Scanner", "start", "scanner", "Scanner connected", "Open Capture", "Only Scan Document is available. The menu keeps the position of the two unavailable commands so the same actions stay in the same order."],
+  ["Scan", "scan-focus", "scanned", "Down skips Take Photo", "Enter imports Field record", "The scanner supplies a sample page. After the import the menu closes and the board shows the first item."],
+  ["Inspector", "sources", "details", "Sources on the left", "Details on the right", "The inspector shows one import from the scanner. Adding it leaves the source list open."],
+  ["Move", "details", "moved", "Sidebar before the title", "Sidebar next to Inspector", "Move the sidebar control to the trailing edge. Both panes keep their contents while the toolbar changes."],
+  ["Toggle", "moved", "moved-click", "Both panes open", "Hide Sources", "A click at the new location closes only Sources. Details still shows the scanner and the import count."],
+  ["Replace", "hidden", "replaced", "Sidebar removed", "Clear in the leading slot", "Removing the sidebar control keeps Field record on the board. A custom Clear button takes the original position."],
+  ["Clear", "replaced", "cleared", "One import", "Start again", "Clicking the replacement clears the page and resets the count. Details remains visible."],
+  ["Restore", "cleared", "restored", "Clear before the title", "Sidebar returns", "Restoring the standard toolbar brings back the original control without restoring the discarded page."],
+  ["Panel", "panel-mode", "panel", "Switch to panel mode", "Open Capture", "The same trigger now opens a panel with Next device and Done. Its glass uses a 72% backing to keep text legible over the dark board."],
+  ["Wrap", "done-focus", "wrapped", "Tab to Done", "Tab to Next device", "Focus wraps inside the panel. The device selector behind the panel stays out of the tab order."],
+  ["Tablet", "wrapped", "tablet", "Scanner selected", "Advance to Tablet", "Space on Next device updates the panel and the selector together. The panel stays open."],
+  ["Done", "reverse", "done", "Shift-Tab to Done", "Close the panel", "Done closes the panel with Tablet still selected. On Linux the accessibility tree reports focus back on Capture."],
+  ["Skip", "camera-focus", "sketch-focus", "Take Photo selected", "Move to Add Sketch", "The tablet supports photos and sketches. Down skips the unavailable Scan Document command."],
+  ["Sketch", "sketch-focus", "sketch", "Add Sketch selected", "Import Contour study", "Enter adds the sample drawing to the cleared board. The count starts again at one."],
+  ["Offline", "unavailable", "skip", "No device connected", "Press Down", "All three rows remain disabled and no highlight appears. On Linux focus stays on the Capture menu itself."],
+  ["Activate", "offline-mode", "offline-panel", "Panel mode while offline", "Show connection status", "On Linux a private watcher activates the registered status item. Mac and Windows use a shortcut to exercise the same controller."],
+  ["Outside", "offline-panel", "outside", "Panel over Contour study", "Click outside the panel", "The click dismisses the panel. It leaves the drawing and selected device unchanged."],
+  ["Escape", "reopen", "panel-escape", "Open the panel again", "Dismiss with Escape", "The second Linux activation uses ContextMenu. Escape closes the panel and returns focus to Capture."],
+  ["Photo", "photo-focus", "photo", "Camera offers Take Photo", "Import Delta survey", "The camera supplies a photograph bundled with the example. It replaces the drawing on the board and brings the count to two."],
+] as const;
+const dimensions = () => [680, 456];
+---
+<WindowStudy id="lightbox" title="Desktop controls in Lightbox" initial="start" {pairs} {captures} {dimensions}>
+  <p slot="intro">Move a toolbar control, switch between a menu and a panel, and see how the available commands change with the selected device. These recordings use local sample images.</p>
+  <Fragment slot="links">
+    <a href="/showcase/lightbox/">Try Lightbox</a>
+    <a href="/docs/add-a-status-item/">Add a status item</a>
+    <a href="/source/lightbox.rs.txt">Lightbox source</a>
+  </Fragment>
+</WindowStudy>
