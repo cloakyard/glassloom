@@ -25,6 +25,22 @@ async function start({page, origin, x, key, step, engine}, route, title, selecto
     selector, "Focus mode is sticky");
 }
 
+export async function checkInteractionAccess(context) {
+  const {page, step} = context;
+  await start(context, "interaction", "Glass in motion", "#position");
+  await step("frost", "Tab", "#frost", "Frosted");
+  await step("position", "shift+Tab", "#position", "Sun position");
+  await step("increase", "Right", "#position", "51");
+  assert.equal(await page.locator("#position").inputValue(), "51");
+  await step("restore", "Left", "#position", "50");
+  await step("return", "Tab", "#frost", "Frosted");
+  await step("frosted", "space", "#frost:checked", "on");
+  await step("clear", "space", "#frost:not(:checked)", "off");
+  const {slider,paintedPosition,frosted,commits} = JSON.parse(await page.locator("#report").inputValue());
+  assert.deepEqual([slider,paintedPosition,frosted,commits], [50,50,false,2]);
+  return {slider,paintedPosition,frosted,commits};
+}
+
 export async function checkAlmanacAccess(context) {
   const {page, step} = context;
   await start(context, "almanac", "Almanac", "#term");

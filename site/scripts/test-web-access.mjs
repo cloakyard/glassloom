@@ -23,8 +23,9 @@ const waypoints = process.argv.includes("--waypoints");
 const inspector = process.argv.includes("--inspector");
 const table = process.argv.includes("--table");
 const almanac = process.argv.includes("--almanac");
-const separate = inspector || waypoints || almanac || table || search || toolbar || atlas || splits;
-const fixture = inspector ? "inspector-access" : waypoints ? "waypoints-access" : almanac ? "almanac-access" : table ? "table-access"
+const interaction = process.argv.includes("--interaction");
+const separate = interaction || inspector || waypoints || almanac || table || search || toolbar || atlas || splits;
+const fixture = interaction ? "interaction-access" : inspector ? "inspector-access" : waypoints ? "waypoints-access" : almanac ? "almanac-access" : table ? "table-access"
   : splits ? "splits-access" : atlas ? "atlas-access" : folders ? "folder-access"
   : search ? "search-access" : toolbar ? "toolbar-access" : "access";
 const output = new URL("../../evidence/web/" + fixture + ".json", import.meta.url);
@@ -172,7 +173,7 @@ async function replay(engine, dir) {
         .catch(async () => assert.fail(name + " focused " + await page.evaluate(() => document.activeElement.outerHTML.slice(0, 94))));
       // GTK and rebuilt menus can emit the new name after focus. Keep
       // the next key and its speech outside this interval.
-      const slow = almanac || table || atlas || splits || toolbar || ((folders || search) && engine === webkit);
+      const slow = interaction || almanac || table || atlas || splits || toolbar || ((folders || search) && engine === webkit);
       // In WebKitGTK the journal's landmark and entry can arrive in
       // separate batches. Finish both before activating the next page.
       const paneDelay = engine === webkit ? 4200 : 3000;
@@ -198,7 +199,10 @@ async function replay(engine, dir) {
       }
       intervals.push({name, start, duration: Date.now() - start, label});
     }
-    if (folders) {
+    if (interaction) {
+      const {checkInteractionAccess} = await import("./web-pane-access.mjs");
+      details = await checkInteractionAccess({page, origin, x, key, step, engine: engine.name()});
+    } else if (folders) {
       const {checkFolderAccess} = await import("./web-folder-access.mjs");
       mask = await checkFolderAccess({page, origin, x, key, step, webkit: engine === webkit});
     } else if (search) {
@@ -251,6 +255,14 @@ async function replay(engine, dir) {
       }
       if (name === "empty") assert.doesNotMatch(text, /Shift\+F10/, "Empty list offered row commands");
       if (almanac && name === "choose" && text.includes("not pressed")) return [];
+      if (interaction && (name === "frosted" || name === "clear")) {
+        return text.split(/\W+/).includes(label) ? [text] : [];
+      }
+      if (interaction && /^\d+$/.test(label)) {
+        const values = text.match(/\b\d+\b/g) ?? [];
+        assert(values.every(value => value === label), engine.name() + " stale slider value " + text);
+        return values.length ? [text] : [];
+      }
       if (inspector && /^\d+$/.test(label)) {
         // Count the number itself, independent of the role and selection
         // phrases. The key name by itself cannot satisfy this check.
