@@ -25,8 +25,11 @@ const platforms = [
 ];
 ---
 <section class="chapter platforms" id="platforms" tabindex="-1" aria-labelledby="platform-title">
-  <h2 id="platform-title">Platform support</h2>
-  <p>Compare Regular glass over the same tonal steps. The Mac and Linux windows include a label. The Windows and Web shader captures isolate the surface.</p>
+  <h2 id="platform-title">One material across four platforms</h2>
+  <p>Compare the same Regular glass over the same tonal steps. The macOS and Linux windows include a label. The Windows and Web captures isolate the surface. Switch appearances to compare all four together.</p>
+  <div class="platform-theme" hidden>
+    <button type="button" class="air-button air-button--quiet" aria-pressed="false">Dark captures</button>
+  </div>
   <div class="samples">
     {platforms.map(({name, renderer, light, dark, sample, detail, link, href}) => (
       <div>
@@ -47,7 +50,20 @@ const platforms = [
   </p>
 </section>
 
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>(".platform-theme button")!;
+  const controls = document.querySelectorAll<HTMLInputElement>('input[name="appearance"]');
+  function sync() {
+    toggle.setAttribute("aria-pressed", String([...controls].some(c => c.checked && c.value === "dark")));
+  }
+  for (const control of controls) control.addEventListener("change", sync);
+  toggle.addEventListener("click", () => [...controls].find(c => !c.checked)?.click());
+  window.addEventListener("pageshow", sync);
+  sync();
+  toggle.parentElement!.hidden = false;
+</script>
 <style>
+  .platform-theme { margin-block-start: var(--air-space-16); }
   .platforms { display: block; }
   .platforms > p { max-width: 68ch; margin: 0; color: var(--air-ink-secondary); }
   .samples { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--air-space-24); margin-block-start: var(--air-space-32); }
