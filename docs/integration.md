@@ -1,6 +1,6 @@
 ## Install from crates.io
 
-Add the 0.1.0 developer preview to your Rust app from crates.io. Run this command in the directory containing your app’s `Cargo.toml`.
+The published developer preview is 0.1.0. The [0.2.0 candidate and upgrade guide](../release/0.2.0/README.md) cover the upcoming release, including tables and touch. To install the published version, use Cargo. Run this command in the directory containing your app’s `Cargo.toml`.
 
 ```sh
 cargo add glassloom@0.1.0
@@ -42,7 +42,7 @@ Use `glassloom::gpui` for the window, entities and elements passed to Glassloom.
 
 The 0.1.x series preserves the public Rust calls in the [external consumer test](../crates/glassloom/tests/api_0_1.rs), the GPUI re-export and the material stops at 0, 0.5 and 1. Breaking changes to these calls require a new minor version and a migration guide. Pixel calibration, motion timing and the measured support of each backend can evolve. Use `cargo update -p glassloom` to take available updates within your app’s version requirement. The [release verification](../release/0.1.0/verification.md) records platform coverage.
 
-New APIs under development have their own [consumer test](../crates/glassloom/tests/api_dev.rs). The standalone installer runs both suites. The published package runs the original 0.1.0 suite. To rehearse packaging after a dependency change, run `python3 scripts/check-registry prepare-dev target/development` with a new output directory. Cargo generates a fresh lockfile for the combined development workspace and uses it for packaging and the publish dry run. Reproducing a release with `prepare` still uses the reviewed lockfile under `release/<version>/`. The [release workflow](../.github/workflows/release-candidate.yml) separately rebuilds the tagged sources and checks the reviewed archive hashes.
+The 0.2 candidate keeps these calls and adds controls with their own [consumer test](../crates/glassloom/tests/api_dev.rs). The packaged 0.2 consumer runs both suites. For custom HTTP clients on macOS and Windows, remove the old `type_name` implementation and import `anyhow::Result` directly. See the [migration steps](../release/0.2.0/README.md). To rehearse packaging after a dependency change, run `python3 scripts/check-registry prepare-dev target/development` with a new output directory. Cargo generates a fresh lockfile for the combined development workspace and uses it for packaging and the publish dry run. Reproducing a release with `prepare` still uses the reviewed lockfile under `release/<version>/`. The [release workflow](../.github/workflows/release-candidate.yml) rebuilds the candidate on dev and checks the reviewed archive hashes before exercising the same files on three desktop hosts.
 
 ## Prepare the macOS Metal preview
 
@@ -58,7 +58,7 @@ To repeat the [406 recorded states](../evidence/interaction/touch/macos/touch.js
 
 ## Add the crate to an app
 
-After 0.1.0 is published, add this registry dependency under `[dependencies]` in your app’s `Cargo.toml`. It is equivalent to `cargo add glassloom@0.1.0`.
+For the published preview, add this registry dependency under `[dependencies]` in your app’s `Cargo.toml`. It is equivalent to `cargo add glassloom@0.1.0`.
 
 ```toml
 [dependencies]
@@ -109,6 +109,17 @@ In the Linux glass lab press **D** to compare the continuous default shape with 
 Run `./scripts/compare-linux --preferences` to [check focus changes, joined surfaces and live preferences during a drag](research.md#linux-desktop-contrast). Run `./scripts/compare-linux --menu --appearance` for the startup and live theme cases. Use `./scripts/compare-linux --indicators --system-motion` in both appearances to [check motion and accessibility](research.md#linux-desktop-motion).
 
 ## Check Clear reflections
+
+### Read a glass comparison
+
+The [0.2 preview film](../site/public/media/glassloom-0.2-preview.mp4) compares the same 248 × 76 pt capsule over a contour chart at 2×. Pause at 0:12 for Clear or 0:18 for Regular. Follow the orange line across the top edge, then compare how much detail remains visible under the label.
+
+| Light appearance | Interior | Outer 2 pt | Interior on the shifted chart | Rim on the shifted chart |
+| --- | ---: | ---: | ---: | ---: |
+| Clear | 5.00 | 16.37 | 5.30 | 15.44 |
+| Regular | 6.37 | 16.02 | 6.18 | 16.10 |
+
+These are mean absolute differences per RGB channel from the active SwiftUI reference, out of 255. Lower is closer. The interior excludes the label and rim. Moving the chart tests a different part of the backdrop. Compare the original captures before compression, with the same scale, appearance and accessibility settings. Frosted uses a custom composition and intermediate strengths have no direct SwiftUI reference.
 
 The [Clear rim comparison](research.md#clear-rim-calibration) covers the ordinary active surface below Regular strength. The appearance scale and control APIs are unchanged.
 
@@ -218,7 +229,7 @@ The stepper, slider and both dividers expose numeric values, limits, orientation
 
 ### Use a Windows touchscreen
 
-Touch support is available on `dev`. The published 0.1.0 package predates this work. Follow the [Windows touchscreen setup](../README.md#windows-touchscreen-example) to try the standalone slider with or without D3D11 refraction.
+Touch support is included in the 0.2 candidate on `dev`. The published 0.1.0 package predates this work. Follow the [Windows touchscreen setup](../README.md#windows-touchscreen-example) to try the standalone slider with or without D3D11 refraction.
 
 Leave `WM_POINTER` delivery to GPUI. Translating those contacts into extra mouse messages in the host can activate a control twice.
 
@@ -1022,7 +1033,7 @@ On `dev`, pass `.layout_direction(GlassLayoutDirection::RightToLeft)` to place t
 
 The nested example and the [inspector host](../crates/glassloom/examples/scroll_bars.rs) use session sizes by default. To try a relaunch, point `GLASSLOOM_PANES_DIR` at an existing private directory and run the same example twice. The [example storage code](../crates/glassloom/examples/support/pane_file.rs) writes `splits-layout.json` and `inspector-layout.json` separately. Each file holds a format version and logical dimensions. A null dimension means equal shares. The examples leave malformed or newer files alone and use session sizes. Use one writer per file. The background writer checks for intervening edits before replacement but takes no lock.
 
-During a drag the view previews the new size. In the 0.1 development API, `.on_resize` fires once on release if the displayed size changed. It previously fired during movement. Escape, focus loss or contact cancellation discards the preview. Moving or resizing the parent along the split axis also cancels the drag, as does changing the axis, layout direction or limits. The previous preference survives, including equal sharing. Keyboard and accessibility changes still commit immediately.
+During a drag the view previews the new size. In the 0.2 candidate, `.on_resize` fires once on release if the displayed size changed. It previously fired during movement. Escape, focus loss or contact cancellation discards the preview. Moving or resizing the parent along the split axis also cancels the drag, as does changing the axis, layout direction or limits. The previous preference survives, including equal sharing. Keyboard and accessibility changes still commit immediately.
 
 On a Mac with Xcode, Rust and Python 3, run `./scripts/compare-split-access` from a graphical session with Accessibility permission. Keep the windows in front. A separate client operates the [nested dividers](../evidence/interaction/splits/macos/accessibility/splits.json) and [resizable inspector](../evidence/interaction/splits/macos/accessibility/scroll_bars.json) through the system Accessibility API. It checks focus, range limits, grip positions and notifications. Run `./scripts/compare-split-access --check-recorded` on any desktop to check the saved observations.
 
@@ -1306,7 +1317,7 @@ For the [native sidebar comparison](research.md#sidebar-selection-and-disclosure
 
 Try the [music library](../site/src/pages/showcase/table.astro) in a browser. Open Albums, sort by Tracks and switch to Manual order to move rows. The [Web integration guide](../ports/web/README.md) describes the JavaScript API, custom cells and how the app accepts or rejects a move.
 
-Keep the data and interaction state separate so a scroll or selection change can reuse the same rows. These APIs are on `dev` for the next 0.1.x release. Build from the checkout to try them.
+Keep the data and interaction state separate so a scroll or selection change can reuse the same rows. These APIs are part of the 0.2 candidate on `dev`. Build from the checkout to try them.
 
 ```rust
 use glassloom::{
