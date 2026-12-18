@@ -5,6 +5,7 @@ include!("../../../../crates/glassloom/examples/table/scene.rs");
 use super::Stream;
 use glassloom::gpui::{App, Entity, Keystroke, PlatformInput, WindowOptions};
 use serde_json::{Value, json};
+use std::time::{Duration, Instant};
 
 struct Replay {
     view: Entity<Library>,
@@ -34,6 +35,21 @@ impl Replay {
         }
     }
 
+    // Let the platform recognize a stationary hold. Do not release the
+    // contact until focus leaves the table or the test deadline expires.
+    fn hold_header(self, until: Instant, w: &mut Window, cx: &mut App) {
+        if self.view.read(cx).focus.as_ref().unwrap().is_focused(w) {
+            assert!(
+                Instant::now() < until,
+                "heading hold did not open the width field"
+            );
+            w.refresh();
+            w.on_next_frame(move |w, cx| self.hold_header(until, w, cx));
+        } else {
+            self.advance(34, w, cx);
+        }
+    }
+
     fn advance(mut self, step: usize, w: &mut Window, cx: &mut App) {
         let toolbar = f64::from(f32::from(w.viewport_size().width)) / 2. + 175.;
         let key = |key: &'static str, w: &mut Window, cx: &mut App| {
@@ -53,7 +69,49 @@ impl Replay {
         if (3..26).contains(&step) {
             assert!(host.state.sort().is_none(), "unexpected sort at {step}");
         }
-        if step >= 17 {
+        if step > 26 {
+            let widths =
+                ["tracks", "genre", "title"].map(|k| f32::from(host.state.width(k).unwrap()));
+            let expected = match step {
+                27..=30 => [129., 172., 222.],
+                31..=36 => [140.5, 172., 210.5],
+                _ => [140.5, 180., 202.5],
+            };
+            assert_eq!(widths, expected, "step {step}");
+            assert_eq!(host.state.sort(), Some(("title", false)));
+            assert_eq!(ids.as_slice(), original);
+            let order = host.data.column_order(&host.state);
+            assert_eq!(
+                order,
+                if step < 41 {
+                    ["tracks", "genre", "title"]
+                } else {
+                    ["genre", "tracks", "title"]
+                }
+            );
+            assert_eq!(
+                focused,
+                matches!(step, 27 | 32 | 33 | 38 | 43),
+                "table focus at step {step}"
+            );
+            let label = match step {
+                27 => "cancelled divider tap",
+                28 => "tap divider",
+                30 => "cancelled Apply contact",
+                31 => "fractional width",
+                33 => "cancelled heading hold",
+                35 => "held Genre",
+                37 => "apply Genre",
+                41 => "host moves column while editing",
+                42 => "stale Apply ignored",
+                43 => "back to rows",
+                _ => "",
+            };
+            if !label.is_empty() {
+                self.trace.push(json!({"state":label,"widths":widths,"table_focus":focused,"cursor":host.state.current()}));
+            }
+        }
+        if (17..=26).contains(&step) {
             let columns = host.data.column_order(&host.state);
             let expected = match step {
                 17..=19 => ["title", "genre", "tracks"],
@@ -141,7 +199,49 @@ impl Replay {
             }),
             23 => self.drag_header(118., 138., w, cx),
             25 => self.touch(380., 76., false, w, cx),
-            26 => {
+            26 => self.touch(138., 76., true, w, cx),
+            27 => self.touch(138., 76., false, w, cx),
+            28 => {
+                for digit in ["1", "4", "0", ".", "5"] {
+                    key(digit, w, cx);
+                }
+            }
+            29 => self.touch(374., 267., true, w, cx),
+            30 | 36 => self.touch(374., 267., false, w, cx),
+            31 | 37 | 42 => key("escape", w, cx),
+            32 => self.touch(203., 76., true, w, cx),
+            33 => {
+                let (_, event) = self.contacts.down(1, 1, 203., 76.).unwrap();
+                w.dispatch_event(PlatformInput::Touch(event), cx);
+                return self.hold_header(Instant::now() + Duration::from_secs(5), w, cx);
+            }
+            34 => {
+                w.dispatch_event(PlatformInput::Touch(self.contacts.up(1).unwrap().1), cx);
+            }
+            35 => {
+                for digit in ["1", "8", "0"] {
+                    key(digit, w, cx);
+                }
+            }
+            38 => self.touch(150., 76., false, w, cx),
+            39 => {
+                for digit in ["1", "6", "0"] {
+                    key(digit, w, cx);
+                }
+            }
+            40 => {
+                // Press Apply, then invalidate the layout before lifting.
+                let (_, event) = self.contacts.down(1, 1, 374., 267.).unwrap();
+                w.dispatch_event(PlatformInput::Touch(event), cx);
+                self.view.update(cx, |view, cx| {
+                    assert!(view.data.move_column(&mut view.state, "genre", 1));
+                    cx.notify();
+                });
+            }
+            41 => {
+                w.dispatch_event(PlatformInput::Touch(self.contacts.up(1).unwrap().1), cx);
+            }
+            43 => {
                 println!(
                     "{}",
                     json!({"scale": w.scale_factor(), "trace": self.trace})

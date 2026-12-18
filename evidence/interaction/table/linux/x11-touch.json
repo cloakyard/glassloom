@@ -197,6 +197,106 @@
             false
           ],
           "cursor": 3
+        },
+        {
+          "state": "cancelled divider tap",
+          "widths": [
+            129.0,
+            172.0,
+            222.0
+          ],
+          "table_focus": true,
+          "cursor": 3
+        },
+        {
+          "state": "tap divider",
+          "widths": [
+            129.0,
+            172.0,
+            222.0
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "cancelled Apply contact",
+          "widths": [
+            129.0,
+            172.0,
+            222.0
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "fractional width",
+          "widths": [
+            140.5,
+            172.0,
+            210.5
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "cancelled heading hold",
+          "widths": [
+            140.5,
+            172.0,
+            210.5
+          ],
+          "table_focus": true,
+          "cursor": 3
+        },
+        {
+          "state": "held Genre",
+          "widths": [
+            140.5,
+            172.0,
+            210.5
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "apply Genre",
+          "widths": [
+            140.5,
+            180.0,
+            202.5
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "host moves column while editing",
+          "widths": [
+            140.5,
+            180.0,
+            202.5
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "stale Apply ignored",
+          "widths": [
+            140.5,
+            180.0,
+            202.5
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "back to rows",
+          "widths": [
+            140.5,
+            180.0,
+            202.5
+          ],
+          "table_focus": true,
+          "cursor": 3
         }
       ]
     },
@@ -395,6 +495,106 @@
             "title",
             false
           ],
+          "cursor": 3
+        },
+        {
+          "state": "cancelled divider tap",
+          "widths": [
+            129.0,
+            172.0,
+            222.0
+          ],
+          "table_focus": true,
+          "cursor": 3
+        },
+        {
+          "state": "tap divider",
+          "widths": [
+            129.0,
+            172.0,
+            222.0
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "cancelled Apply contact",
+          "widths": [
+            129.0,
+            172.0,
+            222.0
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "fractional width",
+          "widths": [
+            140.5,
+            172.0,
+            210.5
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "cancelled heading hold",
+          "widths": [
+            140.5,
+            172.0,
+            210.5
+          ],
+          "table_focus": true,
+          "cursor": 3
+        },
+        {
+          "state": "held Genre",
+          "widths": [
+            140.5,
+            172.0,
+            210.5
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "apply Genre",
+          "widths": [
+            140.5,
+            180.0,
+            202.5
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "host moves column while editing",
+          "widths": [
+            140.5,
+            180.0,
+            202.5
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "stale Apply ignored",
+          "widths": [
+            140.5,
+            180.0,
+            202.5
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "back to rows",
+          "widths": [
+            140.5,
+            180.0,
+            202.5
+          ],
+          "table_focus": true,
           "cursor": 3
         }
       ]
@@ -595,6 +795,106 @@
             false
           ],
           "cursor": 3
+        },
+        {
+          "state": "cancelled divider tap",
+          "widths": [
+            129.0,
+            172.0,
+            222.0
+          ],
+          "table_focus": true,
+          "cursor": 3
+        },
+        {
+          "state": "tap divider",
+          "widths": [
+            129.0,
+            172.0,
+            222.0
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "cancelled Apply contact",
+          "widths": [
+            129.0,
+            172.0,
+            222.0
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "fractional width",
+          "widths": [
+            140.5,
+            172.0,
+            210.5
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "cancelled heading hold",
+          "widths": [
+            140.5,
+            172.0,
+            210.5
+          ],
+          "table_focus": true,
+          "cursor": 3
+        },
+        {
+          "state": "held Genre",
+          "widths": [
+            140.5,
+            172.0,
+            210.5
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "apply Genre",
+          "widths": [
+            140.5,
+            180.0,
+            202.5
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "host moves column while editing",
+          "widths": [
+            140.5,
+            180.0,
+            202.5
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "stale Apply ignored",
+          "widths": [
+            140.5,
+            180.0,
+            202.5
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "back to rows",
+          "widths": [
+            140.5,
+            180.0,
+            202.5
+          ],
+          "table_focus": true,
+          "cursor": 3
         }
       ]
     },
@@ -793,6 +1093,106 @@
             "title",
             false
           ],
+          "cursor": 3
+        },
+        {
+          "state": "cancelled divider tap",
+          "widths": [
+            129.0,
+            172.0,
+            222.0
+          ],
+          "table_focus": true,
+          "cursor": 3
+        },
+        {
+          "state": "tap divider",
+          "widths": [
+            129.0,
+            172.0,
+            222.0
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "cancelled Apply contact",
+          "widths": [
+            129.0,
+            172.0,
+            222.0
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "fractional width",
+          "widths": [
+            140.5,
+            172.0,
+            210.5
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "cancelled heading hold",
+          "widths": [
+            140.5,
+            172.0,
+            210.5
+          ],
+          "table_focus": true,
+          "cursor": 3
+        },
+        {
+          "state": "held Genre",
+          "widths": [
+            140.5,
+            172.0,
+            210.5
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "apply Genre",
+          "widths": [
+            140.5,
+            180.0,
+            202.5
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "host moves column while editing",
+          "widths": [
+            140.5,
+            180.0,
+            202.5
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "stale Apply ignored",
+          "widths": [
+            140.5,
+            180.0,
+            202.5
+          ],
+          "table_focus": false,
+          "cursor": 3
+        },
+        {
+          "state": "back to rows",
+          "widths": [
+            140.5,
+            180.0,
+            202.5
+          ],
+          "table_focus": true,
           "cursor": 3
         }
       ]

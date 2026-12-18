@@ -16,9 +16,29 @@ def replay(pid, window, out, backend, pointer):
     app = example_application(pid)
     app.set_cache_mask(Atspi.Cache.NONE)
 
-    def focused():
-        return read_snapshot(lambda: next((node.get_name() for node in descendants(app)
-                                           if node.get_state_set().contains(Atspi.StateType.FOCUSED)), None))
+    def focus_state():
+        # Popovers paint after the table. Visit them first to avoid walking
+        # every virtual row twice for each digit with the AT-SPI cache off.
+        def controls(node):
+            yield node
+            for i in reversed(range(node.get_child_count())):
+                child = node.get_child_at_index(i)
+                if child:
+                    yield from controls(child)
+
+        focused = apply = None
+        for node in controls(app):
+            if node.get_state_set().contains(Atspi.StateType.FOCUSED):
+                name = node.get_name()
+                if name and name != "Glass table":
+                    if " width, " not in name:
+                        return {"focus": name}
+                    focused = node
+            elif node.get_name() == "Apply":
+                apply = node
+            if focused and apply:
+                return dict(focus=focused.get_name(), enabled=click_state(apply)["enabled"],
+                            draft=Atspi.Text.get_text(focused.get_text_iface(), 0, -1))
 
     def key(chord):
         *mods, code = chord.split("-")
@@ -57,19 +77,10 @@ def replay(pid, window, out, backend, pointer):
             if not hold:
                 pointer("release")
         time.sleep(.32)
-        focus = None if name == "initial" else eventually(
-            lambda: (value if (value := focused()) and value != "Glass table" else None),
-            f"Missing focus at {name}")
+        info = {} if name == "initial" else eventually(
+            lambda: read_snapshot(focus_state), f"Missing focus at {name}")
         frame = column_frame((out / "app.log").read_text().splitlines(), name)
-        frame["focus"] = focus
-        if focus and " width, " in focus:
-            def field():
-                nodes = {n.get_name(): n for n in descendants(app)}
-                if focus not in nodes or "Apply" not in nodes:
-                    return None
-                text = Atspi.Text.get_text(nodes[focus].get_text_iface(), 0, -1)
-                return text, click_state(nodes["Apply"])["enabled"]
-            frame["draft"], frame["enabled"] = eventually(lambda: read_snapshot(field), name)
+        frame.update(info)
         history.append(frame)
         snapshot(backend, window, str(out / f"{name}.png"))
     verify_columns(out, history, check_focus=True)
