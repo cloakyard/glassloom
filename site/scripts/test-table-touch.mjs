@@ -101,6 +101,15 @@ export async function checkTableTouch(browser) {
     const range = await action(2,"Select range");
     assert.deepEqual([add,remove,range],[["2","3"],["2"],["2","4","3"]]);
     assert.equal(await order(),result.moved);
+    const field = page.locator("#position");
+    assert.equal(await field.getAttribute("max"), "11");
+    await page.getByRole("treegrid").press("Alt+ArrowDown");
+    const shifted = await order();
+    assert.equal(shifted, "1,5,2,4,3,6,7,8,9,10,11,12,13");
+    assert.deepEqual(await action(4, "Move selection up"), range);
+    assert.equal(await order(), result.moved);
+    assert.equal(await field.inputValue(), "2");
+    result.group = {shifted, restored: await order()};
     await row(2).tap({position:{x:106,y:12}});
     assert.deepEqual(await selected(),["2"]);
     result.selection = {add,remove,range};
@@ -280,6 +289,33 @@ export async function checkTableTouch(browser) {
         sizes.push(state[2]);
       }
       result.emulated.keyboardRowHeights = sizes;
+
+      // Select in reverse order, then drag a non-adjacent pair. The one
+      // callback must follow source order and preserve the cursor.
+      await page.locator("#reset").tap();
+      await page.locator("#manual").tap();
+      await row(4).tap({position:{x:106,y:12}});
+      assert.deepEqual(await action(2, "Add to selection"), ["2", "4"]);
+      assert.equal(await field.inputValue(), "");
+      await page.evaluate(() => { window.touchMoves.length = 0; });
+      await grip(2).scrollIntoViewIfNeeded();
+      const point = await atGrip(2), target = await atGrip(5);
+      for (const end of ["touchCancel", "touchEnd"]) {
+        await send("touchStart", point);
+        await send("touchMove", {...target,y:target.y+10});
+        await line.waitFor();
+        assert.equal(await order(), initial);
+        await send(end);
+        if (end === "touchCancel") {
+          assert.deepEqual(await requests(), []);
+          assert.deepEqual(await selected(), ["2","4"]);
+        }
+      }
+      assert.deepEqual(await requests(), [{rows:["2","4"],parent:null,before:"6"}]);
+      assert.equal(await order(), "1,3,5,2,4,6,7,8,9,10,11,12,13");
+      assert.equal(await selection(), "2");
+      assert.equal(await field.inputValue(), "4");
+      result.group.drag = {request:(await requests())[0], order:await order()};
     }
     assert.deepEqual(errors,[]);
     return result;

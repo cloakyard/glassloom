@@ -43,7 +43,7 @@ import "../../../../ports/web/layout.css";
       </div>
     </div>
     <p>Drag a header divider, tap a width field or press Enter on a divider to type an exact width. Use Shift to select a range. Touch and hold a row to add it to your selection or select a range. Open row actions with a right-click or Shift + F10.</p>
-    <p>In manual order, select one release and tap its position or press Enter on the table. Type a position within the same folder, then choose Move or press Enter. Escape cancels the edit.</p>
+    <p>In manual order, select releases in the same folder. Tap the position field or press Enter on the table. Type where the selection should start, then choose Move or press Enter. Escape cancels the edit.</p>
     <p>Drag the striped handle on a row and hold near an edge to scroll. Swipe elsewhere to scroll without moving a row. For one step, choose Move up or Move down from the row actions, or use Alt + ↑ or ↓.</p>
     <div class="air-page-actions">
       <a href="/showcase/studies/#table-rows">Desktop recordings</a>
@@ -54,7 +54,7 @@ import "../../../../ports/web/layout.css";
 </Frame>
 <script>
   import {mountTouchSlider} from "../../../../ports/web/slider.mjs";
-  import {mountTable, moveTableRow} from "../../../../ports/web/table.mjs";
+  import {mountTable, moveTableRow, moveTableRows} from "../../../../ports/web/table.mjs";
   import {mountSurface, shapeLayer} from "../../../../ports/web/surface.mjs";
   import shader from "../../../../shaders/glass.wgsl?raw";
 
@@ -107,15 +107,16 @@ import "../../../../ports/web/layout.css";
     {id: "tracks", label: "Tracks", width: 109, min: 84, max: 194},
   ];
   const host = get("releases");
-  const names = new Map(catalog.flatMap(row => [row, ...row.children ?? []]).map(row => [row.id, row.label]));
+  const names = new Map(catalog.flatMap(row => [row, ...(row.children ?? [])]).map(row => [row.id, row.label]));
   let items = catalog, table: ReturnType<typeof mountTable>;
   function report() {
     const {selection, cursor, columns, sort} = table.value;
     const genre = columns.some((c: {id: string}) => c.id === "genre");
     get("genre").textContent = genre ? "Hide Genre" : "Show Genre";
     get("manual").toggleAttribute("disabled", !sort);
-    const range = selection.length === 1 && selection[0] === cursor && table.rowPosition(cursor);
-    get("position-label").textContent = range ? "Position of " + names.get(cursor) : "Row position";
+    const range = table.selectionPosition();
+    get("position-label").textContent = !range ? "Row position" : selection.length === 1
+      ? "Position of " + names.get(cursor) : "Start of " + selection.length + " releases";
     get("range").textContent = range ? "of " + range.count : "";
     get("moved").textContent = "";
     get("summary").textContent = selection.length + " selected · " +
@@ -131,23 +132,30 @@ import "../../../../ports/web/layout.css";
   function actions({id}: Release, {touch}: {touch: boolean}) {
     const parent = items.find(row => row.children?.some(child => child.id === id));
     const before = (parent?.children ?? items)[0].id;
+    const {selection, cursor, sort} = table.value;
+    const group = selection.length > 1 && selection.includes(id);
+    const range = table.selectionPosition();
     const commands = [
       {label: get("genre").textContent, run: () => table.toggleColumn("genre")},
-      {label: "Move to top", disabled: id === before,
-        run: () => manual(moveTableRow(items, {row: id, parent: parent?.id, before}))},
+      {label: group ? "Move selection to top" : "Move to top",
+        disabled: group ? !range || range.current === 1 : id === before,
+        run: () => group ? table.moveSelectionTo(1) : manual(moveTableRow(items, {row: id, parent: parent?.id, before}))},
     ];
     if (touch) {
-      const {selection, cursor} = table.value;
       commands.push({
         label: selection.includes(id) ? "Remove from selection" : "Add to selection",
         run: () => table.select(id, {toggle: true}),
       });
       if (cursor) commands.push({label: "Select range", run: () => table.select(id, {extend: true})});
     }
-    if (!table.value.sort) {
-      for (const direction of [-1, 1]) commands.push({
-        label: direction < 0 ? "Move up" : "Move down",
-        disabled: !table.adjacentMove(id, direction), run: () => table.moveBy(id, direction)});
+    if (!sort) {
+      for (const direction of [-1, 1]) {
+        const position = range?.current + direction;
+        commands.push({
+          label: (group ? "Move selection " : "Move ") + (direction < 0 ? "up" : "down"),
+          disabled: group ? !range?.current || position < 1 || position > range.count : !table.adjacentMove(id, direction),
+          run: () => group ? table.moveSelectionTo(position) : table.moveBy(id, direction)});
+      }
     }
     return commands;
   }
@@ -156,12 +164,17 @@ import "../../../../ports/web/layout.css";
     items = catalog;
     table = mountTable(host, {label: "Releases", columns, items, sort: {id: "title"}, multiple: true,
       branchLabel: ({name, expanded}: {name: string, expanded: boolean}) => name + (expanded ? ", expanded" : ", collapsed"),
-      actions, moveForm: get("move"), onChange: report, onMove(request: {row: string, parent: string | null, before: string | null}) {
-        manual(moveTableRow(items, request));
-        const {current, count} = table.rowPosition(request.row);
+      actions, moveForm: get("move"), onChange: report,
+      onMoveRows(request: {rows: string[], parent: string | null, before: string | null}) {
+        const {rows, parent, before} = request;
+        manual(moveTableRows(items, request));
+        const {current, count} = table.rowPosition(rows[0]);
         get("summary").textContent = "";
-        get("moved").textContent = names.get(request.row) + " moved to " + current + " of " + count;
-        host.dispatchEvent(new CustomEvent("tablemove", {detail: request}));
+        get("moved").textContent = rows.length === 1
+          ? names.get(rows[0]) + " moved to " + current + " of " + count
+          : rows.length + " releases moved to " + current + "–" + (current + rows.length - 1) + " of " + count;
+        const detail = rows.length === 1 ? {row: rows[0], parent, before} : request;
+        host.dispatchEvent(new CustomEvent("tablemove", {detail}));
       }});
     report();
   }
