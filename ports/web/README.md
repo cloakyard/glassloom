@@ -311,7 +311,15 @@ The [Orca replay](../../evidence/web/almanac-access.json) checks focus, date nam
 
 ## Edit a table
 
-Try the [music library](../../site/src/pages/showcase/table.astro) at `/showcase/table/`. Give the empty host a height and set `overflow-x: auto` if it can be narrower than the visible column minimums plus 37 CSS pixels. Load the package’s `layout.css` and import `mountTable` and `moveTableRow` from its `index.mjs`.
+Try the [music library](../../site/src/pages/showcase/table.astro) at `/showcase/table/`. Give the empty host a height and set `overflow-x: auto` if it can be narrower than the visible column minimums plus 37 CSS pixels. Load the package’s `layout.css` and import `mountTable` and `moveTableRows` from its `index.mjs`. The optional form gives touch and keyboard users a direct move command.
+
+```html
+<div id="music" style="height: 320px; overflow-x: auto"></div>
+<form id="move" class="gl-pane-size">
+  <label>Starting position <input name="position" type="number" inputmode="numeric" disabled></label>
+  <button type="submit" disabled>Move</button>
+</form>
+```
 
 ```js
 let items = [
@@ -320,6 +328,7 @@ let items = [
     {id: "echo", label: "Echo", tracks: 7},
   ]},
   {id: "dawn", label: "Dawn", tracks: 8},
+  {id: "wind", label: "Wind", tracks: 5},
 ];
 const table = mountTable(document.querySelector("#music"), {
   label: "Releases", items, expanded: ["albums"], multiple: true,
@@ -328,8 +337,9 @@ const table = mountTable(document.querySelector("#music"), {
     {id: "label", label: "Title", width: 200, min: 100},
     {id: "tracks", label: "Tracks", width: 100, min: 80, trailing: true},
   ],
-  onMove(request) {
-    items = moveTableRow(items, request);
+  moveForm: document.querySelector("#move"),
+  onMoveRows(request) {
+    items = moveTableRows(items, request);
     table.update(items);
   },
 });
@@ -345,11 +355,23 @@ Touch a row and lift to select it. With row actions enabled, a half-second hold 
 
 The Music Library lets you hold a row to add it to your selection, remove it or select a range. With `multiple: true`, use `table.select(id, {toggle: true})` to toggle a row and set the anchor. Use `table.select(id, {extend: true})` to select the range from that anchor in the displayed order. Combine both options to add the range to the current selection. A plain `table.select(id)` selects one row. These calls send `onChange` and return true. An unknown ID, a row inside a collapsed branch or a destroyed table returns false without changing the selection.
 
-In manual order, Alt + Up or Down and a mouse or pen drag request one move. Hold near an edge to scroll. Escape cancels and restores the original position. The pen tip can drag the same move grip as a finger without changing the selection. Navigating with the keyboard cancels an unfinished move and stops edge scrolling before moving the cursor. A late release cannot reorder the previous row. The app receives `{row, parent, before}` with `null` for the root or the end of the sibling group. Ignore a request to reject it. The helper copies the affected path and leaves invalid or unchanged orders alone. A folder moves with its subtree. Supply `actions(item, {touch})` returning `{label, disabled, run}` entries for a context menu. Offer Move up and Move down as alternatives to dragging. Use `table.adjacentMove(id, direction)` to check availability and `table.moveBy(id, direction)` to request the move, with −1 for up or 1 for down. Call `table.destroy()` when replacing the view.
+#### Move rows in manual order
 
-The [replay](../../evidence/web/table.json) uses the desktop step files and [table verifier](../../scripts/verify-table.py). It compares cell markers, selection, header dividers and scroll thumb bounds with SwiftUI, checks nine move callbacks, and compares the body immediately after five drops with a later frame. The [package test](../../site/scripts/test-table-consumer.mjs) checks a 10,000-row jump, editor focus, duplicate IDs, deletion, divider rollback and stable sorting. These runs cover single-row moves, two integer scales and a solid grid under a separate glass toolbar. Physical touch drags, column reordering, fractional scale and hardware WebGPU still need comparison.
+Select rows in one folder. Drag a selected row with the mouse, or use the grip with a pen or finger. The table keeps the source order even when you picked the rows in reverse. Each folder brings its entire subtree. Hold near an edge to scroll. Escape, keyboard navigation, a viewport shift detected on release or a resize cancels the drag and restores the scroll offset. The same rollback applies to the scroll thumb.
+
+- **Enter a position.** Pass a dedicated form with a labelled number input named `position` and a submit button as shown above. Press Enter on the grid or tap the field. Type the first position the selection should occupy and submit to move. Positions start at 1 within the parent. Three rows in a list of 13 can start anywhere from 1 to 11. Escape discards the draft. Leaving the field alone never submits it.
+- **Move one step.** Alt + Up or Down shifts a contiguous selection. Supply `actions(item, {touch})` returning `{label, disabled, run}` entries for a context menu. For a single row, use `table.adjacentMove(id, direction)` to check availability and `table.moveBy(id, direction)` to request a move, with −1 for up or 1 for down.
+- **Build custom controls.** Read `table.selectionPosition()` or `table.rowPosition(id)` for `{current, count, parent}`. The maximum starting position is `count`. A scattered selection has `current: null` until you group the rows by entering a position or dragging them. A sorted view, a hidden row, mixed parents or a selection of every sibling has no available range. Use `table.moveSelectionTo(position)` or `table.moveTo(id, position)`. These return true when a request was sent. The app decides whether to accept it.
+
+With `multiple: true`, `onMoveRows` enables group moves. It receives one `{rows, parent, before}` request with stable IDs in source order. A null parent means the root and a null anchor means the end. If you also supply `onMove`, it receives single moves as `{row, parent, before}` just as before. Apps that only need single moves can keep using `onMove` with `moveTableRow(items, request)`.
+
+Publish the new order with `table.update(items)` in the callback, or ignore the request to reject it. The helpers copy only the affected path and leave the original tree unchanged for a no-op, duplicate IDs in a request, missing IDs or a cross-folder move. Call `table.destroy()` when replacing the view to release the form and restore its original values.
+
+The [replay](../../evidence/web/table.json) uses the desktop step files and [table verifier](../../scripts/verify-table.py). It compares cell markers, selection, header dividers and scroll thumb bounds with SwiftUI, checks nine move callbacks, and compares the body immediately after five drops with a later frame. The [package test](../../site/scripts/test-table-consumer.mjs) checks a 10,000-row jump, editor focus, duplicate IDs, deletion, divider rollback and stable sorting. It also moves an expanded folder alongside a sibling, checks a rejected position and interrupts the custom scroll thumb. The visual comparisons cover single-row moves at two integer scales with a solid grid under a separate glass toolbar. Physical touch drags, column reordering, fractional scale and hardware WebGPU still need comparison.
 
 The grid keeps DOM focus while its active row changes. Each disclosure button exposes its expanded state. As in the folder browser, `branchLabel({id, name, expanded, count})` lets the host include a localized state or child count in the row name. The [Orca replay](../../evidence/web/table-access.json) compares generated speech with the selected row through disclosure, a jump to the last row and a return to the first. Chromium and Firefox also check the selected AT-SPI row at both ends. Orca can miss a name after a jump. In WebKitGTK it can defer the state until returning to the folder. The replay checks the native row and disclosure control before moving away.
+
+After moving Albums from first to last, press Enter on the grid to hear the position again. Orca read 1 before the move and 13 afterward in all three Linux browsers. Chromium also spoke “Albums moved to 13 of 13” on submission. Firefox and WebKitGTK read the row name on return to the grid. Chromium and Firefox exposed the range through AT-SPI. WebKitGTK exposed a focused text entry, so the test checks that text and verifies the limits separately in the page.
 
 ## Resize two panes
 
