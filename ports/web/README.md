@@ -814,6 +814,12 @@ renderer.draw(backdrop, [
 
 Supply `symbols` as a transparent, origin-clean canvas or ImageBitmap. It fills the first layer's bounds. Paint only the artwork that later layers should refract. Use HTML for accessible actions and an opaque fallback. A clip limits writes to the given rectangle in canvas-relative CSS pixels. The lens can still sample outside that rectangle.
 
+To share a backdrop, submit the controls together. Both renderers track every write since the last snapshot, including foreground art. Before a later lens can sample one of those writes, the renderer refreshes the changed rectangles. A clip limits the output only. A fractional keyline can extend beyond the layout bounds by half a device pixel plus 0.55 CSS pixels.
+
+In the [Chromium replay](https://github.com/cloakyard/glassloom/actions/runs/50294920437/job/155134117563), four separate 96 × 50 controls at 1× share a single backdrop. Clear needs one WebGPU copy and one render pass, or one WebGL 2 copy with no mipmap generation. Regular uses three downsampling passes and one glass pass on WebGPU, or one mipmap generation on WebGL 2. These counts exclude external image uploads. They measure commands on SwiftShader. Device timings need a hardware run.
+
+The [pixel check](../../site/scripts/capture-web-glass.mjs) submits the same layers separately, taking a fresh full snapshot each time. Both renderers match that reference byte for byte for Clear, Regular, overlapping foregrounds, clipped minification and a return to Clear after deeper blur. To repeat the checks from the repository root with Playwright installed, run `python3 scripts/verify-web-glass.py --capture` and repeat with `--webgl`.
+
 A group uses the short side as its circle diameter and distributes the centers evenly along the long side. Set `vertical: true` for a column. Geometry determines the gap. The `spacing` value controls how far the join extends. Optional `shadow`, `filter`, `falloff` and `diffusion` use the desktop range of 0 to 1 and default to 0. A continuous rectangle and a circular group are separate shapes.
 
 For DOM layout pass `layers: [{target, material}, …]` to `mountSurface` in place of the single target and material. Each material function receives the target's bounding rectangle and device scale. Supply `scrollSource` to invalidate on native scrolling. The host batches updates and observes the original targets for size changes. Reverse the array and call `invalidate()` to swap the paint order. Keep the fallback's CSS stacking order in sync.

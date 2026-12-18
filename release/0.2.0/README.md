@@ -5,10 +5,11 @@
 ## What changed since 0.1.0
 
 - **Glass.** The shared material limits how far a capsule can reach into its backdrop at the rim. On the 2× light chart, the Regular rim error against SwiftUI dropped from 20.60 to 16.02 out of 255. The interior measured 6.37. [Regular calibration](../../docs/research.md#regular-capsule-calibration) · [Clear reflections](../../docs/research.md#clear-rim-calibration)
+- **Rendering.** Metal and D3D11 use smaller backdrop copies for Clear and 1× Regular surfaces. The 1080p Metal replay copied 64.4% fewer pixels for two 2× Clear controls. The largest difference from full-frame rendering was 1/255 per channel. [Copy measurements](../../docs/research.md#sampling-only-the-required-levels) · [GPU timings for shared toolbars](../../docs/research.md#metal-frame-times)
 - **Tables.** Sort, select ranges, move siblings, hide or reorder columns and enter exact widths. Save column order by key so it survives changes in the data. [Table integration](../../docs/integration.md#build-a-table)
 - **Window layout.** Group toolbar commands, move them into overflow as space shrinks and keep state in the host. Navigation columns and inspectors accept limits. [Adaptive toolbar](../../docs/integration.md#adapt-a-toolbar-to-available-width)
 - **Input and access.** Larger hit areas, direct contact routing, interrupted drags and keyboard alternatives have dedicated examples. Screen reader and physical device checks vary across controls. [Touch by platform](../../docs/roadmap.md#touch-support-across-platforms)
-- **Web.** The browser prototype uses app-supplied backdrops, native HTML controls and WebGPU, WebGL 2 or opaque rendering. Its [calibration workbench](../../ports/web/README.md#tune-a-shared-glass-profile) measures the live material against SwiftUI and exchanges profile files with Rust. The browser module ships separately from the Rust packages.
+- **Web.** The browser prototype uses app-supplied backdrops, native HTML controls and WebGPU, WebGL 2 or opaque rendering. Independent surfaces can [share a backdrop](../../ports/web/README.md#layer-glass-over-scrolling-content) while preserving foreground order. Its [calibration workbench](../../ports/web/README.md#tune-a-shared-glass-profile) measures the live material against SwiftUI and exchanges profile files with Rust. The browser module ships separately from the Rust packages.
 
 ## Try the candidate
 
@@ -45,7 +46,7 @@ cmp release/0.2.0/Cargo.lock target/glassloom-0.2.0/workspace/Cargo.lock
 
 The [lockfile](Cargo.lock) pins the combined release workspace. The builder compares the 13 packaged archives with Cargo’s publish dry run. A clean rebuild must match [all 13 hashes](SHA256SUMS). If any package input changes, regenerate in a new directory with `prepare-dev`, review both files and rerun the checks. The preflight distinguishes pending upgrades from occupied names and unexpected bytes. Use `--version 0.1.0` to verify the previous release.
 
-The [workflow](../../.github/workflows/release-candidate.yml) transfers the same archives to each consumer. Cargo resolves the package README and example from the installed crate. Rustdoc runs the [toolbar snippet](../../crates/glassloom/README.md#give-three-buttons-one-surface) with only the public dependency, and the live app uses the packaged slider. The [candidate run](https://github.com/cloakyard/glassloom/actions/runs/50290579071) records the results. See the [verified consumer results and remaining checks](verification.md).
+The [workflow](../../.github/workflows/release-candidate.yml) transfers the same archives to each consumer. Cargo resolves the package README and example from the installed crate. Rustdoc runs the [toolbar snippet](../../crates/glassloom/README.md#give-three-buttons-one-surface) with only the public dependency, and the live app uses the packaged slider. The [candidate run](https://github.com/cloakyard/glassloom/actions/runs/50293953093) records the results. See the [verified consumer results and remaining checks](verification.md).
 
 | Host | Rehearsal using the verified archives |
 | --- | --- |

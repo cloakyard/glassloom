@@ -105,7 +105,7 @@ At 4K and a requested 120 Hz the shared rows used 64% less GPU time at p95. Both
 
 ### Metal backdrop copies
 
-GPUI used to copy the entire drawable and generate four smaller texture levels before each glass draw. The [region calculation](../patches/glass_region.rs) now starts with the full lens bounds, including any part clipped from the final draw. It adds space for refraction in either direction, filtering, shadow and the outer bilinear samples. It aligns the origin to 16 pixels to preserve all four mip levels. If a drawable dimension is not divisible by 16 the renderer keeps that whole axis. For example, a 1080p window keeps all 1,080 rows. A 4K window can trim both axes. The renderer keeps at most four reusable textures with a combined base area no larger than the drawable. In the first version it took a fresh copy before every lens.
+GPUI used to copy the entire drawable and generate four smaller texture levels before each glass draw. The [region calculation](../patches/glass_region.rs) now starts with the full lens bounds, including any part clipped from the final draw. It adds space for refraction in either direction, filtering, shadow and the outer bilinear samples. It aligns the origin to 16 pixels to preserve all four mip levels. Originally every lens reserved four levels and kept the whole axis when its size was not divisible by 16. This kept all 1,080 rows at 1080p. The [current planner](#sampling-only-the-required-levels) checks the levels a lens can read. The renderer keeps at most four reusable textures with a combined base area no larger than the drawable. In the first version it took a fresh copy before every lens.
 
 The [offscreen comparison](https://github.com/cloakyard/glassloom/actions/runs/49076098544) ran on an Apple Paravirtual device with macOS 26.7.3. The probe drew independent 48 pt controls over a photograph using the same GPUI shader and quad layout in both passes. It changed only the snapshot area and texture origin. The table gives the median GPU command buffer time for six samples per method, alternating order after a warm-up pair. [Raw samples and pixel comparisons](../evidence/macos/metal-motion/regions.json)
 
@@ -146,6 +146,24 @@ On an Apple Paravirtual device running macOS 26.7.3 the [first run](https://gith
 With 24 controls, sharing cut the number of source pixels by 83.3% at 1080p and 77.1% at 4K. Both runs were faster at that count. With one or eight controls, the smaller copy alone gave mixed timing results. The virtual device varied between runs. These samples exclude the CPU, window system and display.
 
 The largest RGB difference against either ordered reference was 1/255. The checks included a toolbar casting a shadow over nine circles on stripes and the reverse order. Each used four copies for ten lenses. Both runs reproduced all 66,785,280 pixels in the 26 earlier button and toolbar motion images. The repeat added 1× coverage at 960 × 540. Its offscreen tests completed before a separate window check encountered the runner’s Reduce Transparency setting.
+
+#### Sampling only the required levels
+
+The shared Metal and D3D11 planner now checks the deepest texture level an active, standalone surface can sample. A default Clear lens at 2× samples the original pixels. A Regular lens at 1× reads through level three. Both can trim a 1,080-pixel axis. The planner still aligns the origin to 16 pixels so two lenses can safely share a larger copy. Reflections on buttons, joins, inactive windows and increased contrast keep the conservative four-level bound.
+
+The [Metal replay](https://github.com/cloakyard/glassloom/actions/runs/50293953269/job/155130840230) places two 48 pt controls over a photograph, one at a fractional center and one at the lower right. The table compares the [previous planner](https://github.com/cloakyard/glassloom/blob/674685726ed38a66cd4f37dd9c6b5829e2cf7c92/patches/glass_region.rs) with the [new planner](../patches/glass_region.rs) on the same [inputs](../scripts/metal-replay.py). The last column compares the new pixels to ordered, full-frame copies.
+
+| Drawable and material | Source pixels before | Source pixels after | Reduction | Largest channel error |
+| --- | ---: | ---: | ---: | ---: |
+| 1920 × 1080 · Regular 1× | 276,480 | 32,768 | 88.1% | 0/255 |
+| 1920 × 1080 · Clear 2× | 829,440 | 294,912 | 64.4% | 1/255 |
+| 959 × 719 · Clear 1.5× | 1,379,042 | 204,800 | 85.1% | 1/255 |
+
+The replay’s older `cropped` control predates the Regular inward-ray bound. It reads 552,960 pixels in the first row. The 276,480 baseline above comes from running the previous production planner with that bound enabled. All three cases use two copies. Copy area measures memory traffic at the base level. The [physical Mac timings](#metal-frame-times) compare toolbar layouts in a separate experiment.
+
+In the [Apple Paravirtual device recording](../evidence/macos/metal-motion/batches/shallow/batches.json), median GPU time over six alternating samples went from 2.63 to 2.03 ms for 1080p Clear and from 2.16 to 1.85 ms for fractional Clear. Regular went from 2.86 to 3.03 ms against the older `cropped` control. The short runs vary considerably. Repeat on a physical GPU before drawing a conclusion about speed.
+
+The [Windows test](../crates/glassloom/tests/d3d11.rs) compares fractional and edge-clipped Clear draws with an ordered full copy on WARP. The [WARP recording](../evidence/windows/warp/regions/shallow/snapshots.json) matches both Clear copy areas and both maximum errors. Run `python3 scripts/verify-windows-snapshots.py` to check the two pairs, nine control grids and both paint orders. The [browser renderer](../ports/web/README.md#layer-glass-over-scrolling-content) also avoids generating unused levels and lets independent controls share a snapshot.
 
 #### Live window verification
 
