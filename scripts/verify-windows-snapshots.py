@@ -7,18 +7,47 @@ from statistics import median
 EVIDENCE = Path(__file__).resolve().parents[1] / "evidence"
 
 
+WINDOWS = EVIDENCE / "windows/warp/regions"
+METAL = EVIDENCE / "macos/metal-motion/batches"
+CLEAR = {"1920x1080-clear": "shallow-1920x1080-2x", "959x719-clear": "shallow-959x719-1.5x"}
+
+
+def verify_shallow(metal):
+    cropped = json.loads((METAL / "shallow/regions.json").read_text())
+    cases = set(CLEAR.values()) | {"shallow-1920x1080-1x"}
+    assert {k for k in metal if k.startswith("shallow-")} == cases
+    for key in cases:
+        row = metal[key]
+        w, h = map(int, key.split("-")[1].split("x"))
+        assert row["lenses"] == row["passes"] == 2, key
+        assert row["full_pixels"] == w * h * 2, key
+        assert 0 < 2 * row["copied_pixels"] < cropped[key]["copied_pixels"], key
+        for prefix in ("", "previous_"):
+            assert 0 <= row[prefix + "max_error"] <= 4, key
+            assert 0 <= row[prefix + "mean_error"] < .1, key
+        for mode in ("cropped", "planned"):
+            times = row["gpu_ms"][mode]
+            assert len(times) == 6 and min(times) > 0, key
+
+
 def verify(path):
     rows = json.loads(path.read_text())
-    metal = json.loads((EVIDENCE / "macos/metal-motion/batches/live/batches.json").read_text())
+    # Only these historical captures predate the fractional Clear cases.
+    legacy = path.resolve() in (WINDOWS / "snapshots.json", WINDOWS / "repeat/snapshots.json")
+    clear = {} if legacy else CLEAR
+    metal = json.loads((METAL / ("live" if legacy else "shallow") / "batches.json").read_text())
+    if clear:
+        verify_shallow(metal)
     grids = {f"{size}-{count}" for size in ("960x540", "1920x1080", "3840x2160")
              for count in (1, 8, 24)}
     stacks = {f"{size}-{order}" for size in ("960x720", "959x719")
               for order in ("forward", "reverse")}
-    assert set(rows) == grids | stacks, set(rows) ^ (grids | stacks)
+    expected = grids | stacks | set(clear)
+    assert set(rows) == expected, set(rows) ^ expected
     for key, row in rows.items():
         size, scene = key.split("-")
         w, h = map(int, size.split("x"))
-        count = 4 if key in stacks else int(scene)
+        count = 4 if key in stacks else 2 if key in clear else int(scene)
         full = w * h * count
         assert row["lenses"] == count and row["full_pixels"] == full, key
         assert 0 <= row["max_error"] <= 4 and 0 <= row["mean_error"] < .1, key
@@ -32,9 +61,12 @@ def verify(path):
             else:
                 assert 0 < area < full, key
             continue
-        ref = metal[key]
+        ref = metal[clear.get(key, key)]
         assert row["copies"] == ref["passes"] and area == ref["copied_pixels"], key
         assert 0 < area < full / 5, key
+        if key in clear:
+            print(f"{key}: {area:,}/{full:,} pixels, maximum WARP error {row['max_error']}/255")
+            continue
         # WARP wall time includes transfer costs. Only report the medians.
         times = []
         for source in ("full_us", "planned_us"):
@@ -43,11 +75,11 @@ def verify(path):
             times.append(median(samples) / 1000)
         print(f'{key}: {row["copies"]} copies, {area:,}/{full:,} pixels, '
               f'WARP {times[0]:.2f} → {times[1]:.2f} ms')
-    print("All 9 WARP grids match Metal. Both paint orders passed at both fractional-scale sizes.")
+    print(f"{len(grids)} WARP grids and {len(clear)} Clear pairs match Metal. Both paint orders passed.")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("snapshots", type=Path, nargs="?",
-                        default=EVIDENCE / "windows/warp/regions/snapshots.json")
+                        default=WINDOWS / "shallow/snapshots.json")
     verify(parser.parse_args().snapshots)
