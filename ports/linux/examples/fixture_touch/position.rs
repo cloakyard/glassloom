@@ -1,5 +1,5 @@
-//! Exercise the public table's touch targets, including an external reorder
-//! during an edit. Include the scene here to inspect its private host state.
+//! Exercise touch targets, including external edits during position entry
+//! and header drags. Include the scene here to inspect its private host state.
 include!("../../../../crates/glassloom/examples/table/scene.rs");
 
 use super::Stream;
@@ -24,6 +24,16 @@ impl Replay {
         w.dispatch_event(PlatformInput::Touch(end.unwrap().1), cx);
     }
 
+    fn drag_header(&mut self, from: f64, to: f64, w: &mut Window, cx: &mut App) {
+        let events = [
+            self.contacts.down(1, 1, from, 76.),
+            self.contacts.motion(1, to, 76.),
+        ];
+        for input in events {
+            w.dispatch_event(PlatformInput::Touch(input.unwrap().1), cx);
+        }
+    }
+
     fn advance(mut self, step: usize, w: &mut Window, cx: &mut App) {
         let toolbar = f64::from(f32::from(w.viewport_size().width)) / 2. + 175.;
         let key = |key: &'static str, w: &mut Window, cx: &mut App| {
@@ -40,8 +50,45 @@ impl Replay {
                 [2, 3]
             );
         }
-        if step >= 3 {
-            assert!(host.state.sort().is_none());
+        if (3..26).contains(&step) {
+            assert!(host.state.sort().is_none(), "unexpected sort at {step}");
+        }
+        if step >= 17 {
+            let columns = host.data.column_order(&host.state);
+            let expected = match step {
+                17..=19 => ["title", "genre", "tracks"],
+                20..=21 => ["genre", "tracks", "title"],
+                _ => ["tracks", "genre", "title"],
+            };
+            assert_eq!(columns, expected, "step {step}");
+            assert!(focused, "table lost focus at {step}");
+            let widths = ["tracks", "genre", "title"]
+                .map(|k| host.state.width(k).map(|n| f32::from(n).round() as i32));
+            if step >= 25 {
+                assert_eq!(widths, [Some(129), Some(172), Some(222)]);
+            } else {
+                assert_eq!(widths, [None; 3], "premature resize at {step}");
+            }
+            if step == 26 {
+                assert_eq!(host.state.sort(), Some(("title", false)));
+                assert_eq!(ids.as_slice(), original);
+            } else {
+                assert_eq!(ids.as_slice(), [13, 1, 4, 5, 2, 3, 6, 7, 8, 9, 10, 11, 12]);
+            }
+            let label = match step {
+                17 => "header preview",
+                18 => "header cancel",
+                20 => "header drop",
+                23 => "late release after host move",
+                24 => "divider preview",
+                25 => "divider commit",
+                26 => "tap moved title",
+                _ => "",
+            };
+            if !label.is_empty() {
+                self.trace.push(json!({"state": label, "columns": expected,
+                    "tracks_width": widths[0], "sort": host.state.sort(), "cursor": host.state.current()}));
+            }
         }
         let checkpoint = match step {
             4 => Some(("opened", false)),
@@ -80,7 +127,21 @@ impl Replay {
                 cx.notify();
             }),
             15 => self.touch(374., 267., false, w, cx),
-            16 => {
+            16 | 18 => self.drag_header(100., 510., w, cx),
+            17 => {
+                w.dispatch_event(PlatformInput::Touch(self.contacts.cancel().unwrap().1), cx);
+            }
+            19 | 22 | 24 => {
+                w.dispatch_event(PlatformInput::Touch(self.contacts.up(1).unwrap().1), cx);
+            }
+            20 => self.drag_header(380., 30., w, cx),
+            21 => self.view.update(cx, |view, cx| {
+                assert!(view.data.move_column(&mut view.state, "genre", 2));
+                cx.notify();
+            }),
+            23 => self.drag_header(118., 138., w, cx),
+            25 => self.touch(380., 76., false, w, cx),
+            26 => {
                 println!(
                     "{}",
                     json!({"scale": w.scale_factor(), "trace": self.trace})

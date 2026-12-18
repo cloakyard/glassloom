@@ -117,6 +117,86 @@
             11,
             12
           ]
+        },
+        {
+          "state": "header preview",
+          "columns": [
+            "title",
+            "genre",
+            "tracks"
+          ],
+          "tracks_width": null,
+          "sort": null,
+          "cursor": 3
+        },
+        {
+          "state": "header cancel",
+          "columns": [
+            "title",
+            "genre",
+            "tracks"
+          ],
+          "tracks_width": null,
+          "sort": null,
+          "cursor": 3
+        },
+        {
+          "state": "header drop",
+          "columns": [
+            "genre",
+            "tracks",
+            "title"
+          ],
+          "tracks_width": null,
+          "sort": null,
+          "cursor": 3
+        },
+        {
+          "state": "late release after host move",
+          "columns": [
+            "tracks",
+            "genre",
+            "title"
+          ],
+          "tracks_width": null,
+          "sort": null,
+          "cursor": 3
+        },
+        {
+          "state": "divider preview",
+          "columns": [
+            "tracks",
+            "genre",
+            "title"
+          ],
+          "tracks_width": null,
+          "sort": null,
+          "cursor": 3
+        },
+        {
+          "state": "divider commit",
+          "columns": [
+            "tracks",
+            "genre",
+            "title"
+          ],
+          "tracks_width": 129,
+          "sort": null,
+          "cursor": 3
+        },
+        {
+          "state": "tap moved title",
+          "columns": [
+            "tracks",
+            "genre",
+            "title"
+          ],
+          "tracks_width": 129,
+          "sort": [
+            "title",
+            false
+          ],
+          "cursor": 3
         }
       ]
     },
@@ -236,6 +316,86 @@
             11,
             12
           ]
+        },
+        {
+          "state": "header preview",
+          "columns": [
+            "title",
+            "genre",
+            "tracks"
+          ],
+          "tracks_width": null,
+          "sort": null,
+          "cursor": 3
+        },
+        {
+          "state": "header cancel",
+          "columns": [
+            "title",
+            "genre",
+            "tracks"
+          ],
+          "tracks_width": null,
+          "sort": null,
+          "cursor": 3
+        },
+        {
+          "state": "header drop",
+          "columns": [
+            "genre",
+            "tracks",
+            "title"
+          ],
+          "tracks_width": null,
+          "sort": null,
+          "cursor": 3
+        },
+        {
+          "state": "late release after host move",
+          "columns": [
+            "tracks",
+            "genre",
+            "title"
+          ],
+          "tracks_width": null,
+          "sort": null,
+          "cursor": 3
+        },
+        {
+          "state": "divider preview",
+          "columns": [
+            "tracks",
+            "genre",
+            "title"
+          ],
+          "tracks_width": null,
+          "sort": null,
+          "cursor": 3
+        },
+        {
+          "state": "divider commit",
+          "columns": [
+            "tracks",
+            "genre",
+            "title"
+          ],
+          "tracks_width": 129,
+          "sort": null,
+          "cursor": 3
+        },
+        {
+          "state": "tap moved title",
+          "columns": [
+            "tracks",
+            "genre",
+            "title"
+          ],
+          "tracks_width": 129,
+          "sort": [
+            "title",
+            false
+          ],
+          "cursor": 3
         }
       ]
     }
