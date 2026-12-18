@@ -1358,6 +1358,7 @@ impl Render for Releases {
         })
         .size(px(480.), px(264.))
         .multiple_selection(true)
+        .position_editor(true)
     }
 }
 ```
@@ -1387,6 +1388,12 @@ fn select_range(data: &GlassTableData, state: &mut GlassTableState, target: usiz
 `Replace`, `Add`, `Remove` and `Toggle` set the anchor. Use `Range` to replace the selection or `AddRange` to retain other selections. Both follow the current sort and disclosure order, including rows outside the viewport. A hidden anchor starts a fresh range at the target. `current()` tracks the cursor even after removing that row from the selection. Read `selection()` for membership and call `state.select(None)` to clear it. The [Field Recordings example](../crates/glassloom/examples/rows/scene.rs) exposes these actions through a row menu.
 
 On the development branch, combine `multiple_selection(true)` with `on_move_rows` to move selected siblings together. Drag a selected row with the mouse or use its grip in the touch layout. A plain click still selects just that row. The host gets one `GlassTableGroupMove` with `rows` in manual order, `parent` and the first unmoved sibling to insert `before`. Apply it once with `move_rows` and keep the existing state so the cursor and range anchor follow the same IDs. Each selected folder keeps its descendants.
+
+With `.position_editor(true)` and `.on_move_rows(...)`, select rows in manual order and press Return. The popover selects the current starting position for replacement. Scattered rows start with an empty field. For two of thirteen siblings, enter 12 to place them last. Move stays disabled for 13, fractional values and unchanged positions. Tab and Shift-Tab cycle through available controls. Return submits the field or activates the focused button. Escape, Cancel and a press outside the panel discard the draft. Changing the host snapshot or selection also closes it.
+
+For a touch or mouse command, give the table a stable `FocusHandle` with `.track_focus(&focus)`. In a button callback call `focus.dispatch_action(&EditTablePosition, window, cx)`. Import `EditTablePosition` from `glassloom`. The [Music Library toolbar](../crates/glassloom/examples/table/scene.rs) switches from Manual order to Move… and reserves a 44 pt tap target on the shared glass surface. Closing the editor returns focus to the table. Accept the request with `data.move_rows(request)` and notify the view so the table can reveal the cursor.
+
+To report an accepted move, give `GlassText` a stable ID and set `.announce_changes(true)` on committed status updates. Keep that option off when previewing input. The example derives the displayed position from the updated sibling order. A single-line `GlassTextField` accepts `.height(px(44.))` to give the editor a larger hit area.
 
 Alt-Up and Alt-Down shift a contiguous selection one place. To gather scattered rows, drag them or offer a position control. Read `data.selection_position(&state)` for the one-based range `1..=max_start`. A scattered selection has no `current` position. Pass the desired first position to `data.selection_move_to(&state, position)`. For example, moving rows two and four of five to position three gives the order 1, 3, 2, 4, 5. The [Music Library](../crates/glassloom/examples/table/scene.rs) uses the same API for its top and bottom commands and `adjacent_selection_move` for single steps.
 
