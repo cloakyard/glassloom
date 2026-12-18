@@ -197,6 +197,14 @@ All 3,840 updates reached presentation across 3,928 measured submissions. The la
 
 For each gap between distinct presented updates, the grader divides elapsed time by the requested period, rounds to hundredths of a period and counts whole intervals beyond the first, rounding halves up. At 60 Hz a 25 ms gap counts as one missed interval even if the next update arrives early. The 16 runs at each rate had 190 estimated missed intervals at 60 Hz and 79 at 120 Hz. These are pacing estimates against the requested rate on a variable-refresh display. They do not count physical display blanks or lost updates. [Reproduce the measurement](integration.md#measure-frame-times).
 
+### Presentation confirmation per scene
+
+The [window policy](integration.md#compare-presentation-policies) stores one confirmation per scene in each Metal window. A delayed callback can retire a repeat of its own scene. It cannot acknowledge another window, a replacement surface or a later scene. The [earlier button experiment](#adaptive-redraws) followed input events and included a timeout. Its savings do not establish the savings for this policy.
+
+On the [macOS 26.7.3 virtual runner](https://github.com/cloakyard/glassloom/actions/runs/50357155252/job/155349407601), the renderer fixture used confirmed redraws for 24 explicit lenses at 960 × 540. All 120 measured submissions used eight copies covering 552,960 pixels in total per submission. No frames were submitted in the final idle second. Reduce Transparency was enabled, so ordinary controls used their solid treatment. This check exercises the renderer and the measurement hooks. It cannot establish presentation latency on a physical display.
+
+The grader now inspects presentation order across all reported images, including repeated and warm-up images. Both archived studies passed that ordering check. The 32 standard runs still miss the latency budget. New frame studies report the p95 drawable wait across measured submissions. The paired buffering study uses just the first delivered image of each update for the stage breakdown. The old traces contain no separate drawable wait.
+
 ## Metal buffering
 
 The [paired release study](../evidence/performance/buffering/results.json) compared the default three Metal drawables with an explicit limit of two on the same M2 Max. Each of 48 windows drew 24 opaque, individually glazed or grouped buttons at 1080p or 4K. The test requested 60 and 120 Hz with display synchronization enabled. The second pass reversed both the scene order and the buffering order. The 4K drawable extended beyond the 3,456 px display. The study used the lower-level shared surface layout from the original benchmark.

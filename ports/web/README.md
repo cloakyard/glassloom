@@ -84,7 +84,15 @@ npm run build:offline -- ../touch-demos
 npm run test:offline
 ```
 
-Each HTML file includes the controls, styles, shaders and license. The eighteen standalone demos include Glass calibration (`calibration.html`), Waypoints (`waypoints.html`), Dispatch (`dispatch.html`), Daybreak (`daybreak.html`), Atlas (`atlas.html`), Quill (`quill.html`), Place Search (`search.html`), Settings (`web.html`), Place Library (`library.html`), Glass shapes, Almanac, Folder browser (`folders.html`), Music library (`table.html`), Writing Desk, Field Notes, Palette, the split notebook (`splits.html`) and the scrolling inspector (`scroll-bars.html`). A file previewer may block scripts. Open the file in a browser that permits local JavaScript. The [offline test](../../site/scripts/test-offline.mjs) runs with the network disabled at a 390-pixel viewport. Chromium simulates two declined WebGPU requests and checks WebGL 2. Firefox and WebKit use the opaque fallback. Device policies for local downloads can differ from these tests.
+Each HTML file includes the controls, styles, shaders and license. The nineteen standalone demos include Glass in motion (`interaction.html`), Glass calibration (`calibration.html`), Waypoints (`waypoints.html`), Dispatch (`dispatch.html`), Daybreak (`daybreak.html`), Atlas (`atlas.html`), Quill (`quill.html`), Place Search (`search.html`), Settings (`web.html`), Place Library (`library.html`), Glass shapes, Almanac, Folder browser (`folders.html`), Music library (`table.html`), Writing Desk, Field Notes, Palette, the split notebook (`splits.html`) and the scrolling inspector (`scroll-bars.html`). A file previewer may block scripts. Open the file in a browser that permits local JavaScript. The [offline test](../../site/scripts/test-offline.mjs) runs with the network disabled at a 390-pixel viewport. Chromium simulates two declined WebGPU requests and checks WebGL 2. Firefox and WebKit use the opaque fallback. Device policies for local downloads can differ from these tests.
+
+### Check motion and touch on a device
+
+Open [Glass in motion](https://glassloom.cloakyard.com/showcase/interaction/) or copy `interaction.html` to the device and open it directly. Follow the [phone and desktop checks](../../docs/integration.md#test-on-a-phone-or-another-computer). The file works offline and keeps the report local. A two-second sweep measures draw intervals only. The sample records the browser backend, including an opaque fallback, and makes no assumption about GPU hardware.
+
+The Web slider honors an app’s synchronous `setValue()` during the last input event, including taps. It emits no extra change for the superseded preview. With automatic sizing, `mountSurface` watches for pixel ratio changes even when CSS dimensions stay fixed. The backing scale still caps at 3×. Setting `pixelRatio` explicitly leaves that choice with the host.
+
+To repeat the [Orca checks](../../evidence/web/interaction-access.json), serve the built site on loopback and run `SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --interaction` from `site` on a Linux accessibility test host. The runner creates a fresh Xvfb display and accessibility bus per browser. It checks Orca’s generated words for slider adjustments and both switch states.
 
 ### Browser support
 
