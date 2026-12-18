@@ -30,7 +30,9 @@ pub fn run(dir: PathBuf, dark: bool, access: bool) {
                 .timer(Duration::from_millis(500))
                 .await;
             let positions = !access && std::env::var_os("GLASS_TABLE_POSITION").is_some();
-            let study = if positions {
+            let study = if !access && std::env::var_os("GLASS_TABLE_COLUMNS").is_some() {
+                [include_str!("../ports/table_columns.steps"), "", ""]
+            } else if positions {
                 [include_str!("../ports/table_positions.steps"), "", ""]
             } else {
                 [

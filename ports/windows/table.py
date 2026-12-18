@@ -10,10 +10,11 @@ from appearance import dark_apps
 from desktop import desktop
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from table_replay import EDITS, GROUPS, POSITIONS, position_frame, record, steps, verify_positions
+from table_replay import (COLUMNS, EDITS, GROUPS, POSITIONS, column_frame, position_frame,
+                          record, steps, verify_columns, verify_positions)
 
 
-def replay(exe, out, *, positions=False):
+def replay(exe, out, *, study=None):
     ui = comtypes.client.GetModule("UIAutomationCore.dll")
     client = comtypes.client.CreateObject(ui.CUIAutomation, interface=ui.IUIAutomation)
     with desktop(exe, out, arguments=["--study"]) as (capture, key, click, pointer, _):
@@ -22,7 +23,7 @@ def replay(exe, out, *, positions=False):
         edits = []
         groups = []
         actions = dict([*steps(EDITS), *steps(GROUPS)])
-        sequence = steps(POSITIONS) if positions else [*steps(), *actions.items()]
+        sequence = steps(study) if study else [*steps(), *actions.items()]
         for name, args in sequence:
             if args and args[0] == "invoke":
                 commands = root.FindAll(ui.TreeScope_Descendants, menus)
@@ -43,7 +44,7 @@ def replay(exe, out, *, positions=False):
             elif len(args) == 1:
                 *mods, press = args[0].split("-")
                 code = {"left": 0x25, "right": 0x27, "up": 0x26, "down": 0x28, "f10": 0x79,
-                        "escape": 0x1B, "enter": 0x0D, "home": 0x24, "tab": 9,
+                        "f6": 0x75, "escape": 0x1B, "enter": 0x0D, "home": 0x24, "tab": 9,
                         "1": 0x31, "2": 0x32, "3": 0x33}[press]
                 key(hwnd, code, shift="shift" in mods, alt="alt" in mods)
             elif len(args) == 2:
@@ -70,8 +71,9 @@ def replay(exe, out, *, positions=False):
                 menus = client.CreatePropertyCondition(ui.UIA_ControlTypePropertyId, 50011)
                 table = root.FindFirst(ui.TreeScope_Descendants, condition)
             assert current == hwnd
-            if positions:
-                frame = position_frame((out / "app.log").read_text().splitlines(), name)
+            if study:
+                read = column_frame if study == COLUMNS else position_frame
+                frame = read((out / "app.log").read_text().splitlines(), name)
                 focused = client.GetFocusedElement()
                 frame["focus"] = focused.CurrentName if focused else None
                 history.append(frame)
@@ -108,7 +110,9 @@ def replay(exe, out, *, positions=False):
             record(out, target, name, edit=name in actions,
                    nodes=labels, role=table.CurrentControlType,
                    focused=bool(table.CurrentHasKeyboardFocus), **details)
-        if positions:
+        if study == COLUMNS:
+            verify_columns(out, history)
+        elif study == POSITIONS:
             verify_positions(out, history)
 
 
@@ -120,4 +124,5 @@ if __name__ == "__main__":
     for theme in ("light", "dark"):
         with dark_apps() if theme == "dark" else nullcontext():
             replay(args.exe, args.out / theme)
-            replay(args.exe, args.out / theme / "positions", positions=True)
+            replay(args.exe, args.out / theme / "positions", study=POSITIONS)
+            replay(args.exe, args.out / theme / "columns", study=COLUMNS)

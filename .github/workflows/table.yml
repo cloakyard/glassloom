@@ -37,6 +37,7 @@ on:
       - 'ports/table_edits.steps'
       - 'ports/table_groups.steps'
       - 'ports/table_positions.steps'
+      - 'ports/table_columns.steps'
       - 'reference/appkit.m'
 
 permissions:
@@ -176,6 +177,9 @@ jobs:
             mkdir -p "$out/positions"
             GLASS_TABLE_POSITION=1 target/debug/glassloom-probe --capture-table "$out/positions" "$theme" > "$out/positions/app.log"
             python3 ports/table_replay.py "$out/positions" --positions
+            mkdir -p "$out/columns"
+            GLASS_TABLE_COLUMNS=1 target/debug/glassloom-probe --capture-table "$out/columns" "$theme" > "$out/columns/app.log"
+            python3 ports/table_replay.py "$out/columns" --columns
           done
       - name: Compare Mac pixels and state with SwiftUI
         run: |
@@ -215,6 +219,7 @@ jobs:
             /ports/table_edits.steps
             /ports/table_groups.steps
             /ports/table_positions.steps
+            /ports/table_columns.steps
             /scripts/
             /src/
             /reference/interaction/table.steps

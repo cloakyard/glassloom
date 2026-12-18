@@ -8,6 +8,7 @@ STEPS = Path(__file__).resolve().parents[1] / "reference/interaction/table.steps
 
 EDITS = Path(__file__).with_name("table_edits.steps")
 GROUPS = Path(__file__).with_name("table_groups.steps")
+COLUMNS = Path(__file__).with_name("table_columns.steps")
 POSITIONS = Path(__file__).with_name("table_positions.steps")
 
 
@@ -31,6 +32,61 @@ def position_frame(lines, name):
     members = next(line for line in reversed(lines) if line.startswith("members "))
     requests = [s for s in lines if s.startswith(("move ", "move_rows "))]
     return dict(state=name, members=json.loads(members[8:]), requests=requests, **read_state(last))
+
+
+def column_frame(lines, name):
+    keys = next(s for s in reversed(lines) if s.startswith("columns "))
+    return dict(columns=json.loads(keys[8:]), **position_frame(lines, name))
+
+
+def verify_columns(out, frames, *, check_focus=False):
+    """Check the full keyed layout, selection and ordering after every event."""
+    (out / "columns.json").write_text(json.dumps(frames, indent=2) + "\n")
+    assert [row["state"] for row in frames] == [name for name, _ in steps(COLUMNS)]
+    widths = dict(title=242, genre=172, tracks=109)
+    order = list(widths)
+    ids = list(range(1, 14))
+    sort = "title"
+    selection = 0
+    labels = {
+        "header": "Title, ascending, column 3 of 3", "middle": "Title, ascending, column 2 of 3",
+        "tracks": "Tracks, column 3 of 3", "first": "Tracks, column 1 of 3",
+        "limit": "Tracks, column 1 of 3", "numeric": "Tracks, ascending, column 1 of 3",
+    }
+    for row in frames:
+        name = row["state"]
+        if name == "cascade":
+            selection = 2
+        elif name == "last":
+            order = ["genre", "tracks", "title"]
+        elif name == "middle":
+            order = ["genre", "title", "tracks"]
+        elif name == "first":
+            order = ["tracks", "genre", "title"]
+        elif name == "numeric":
+            sort, ids = "tracks", [10, 5, 13, 12, 7, 3, 11, 8, 6, 2, 9, 4, 1]
+        elif name == "title":
+            sort, ids = "title", list(range(1, 14))
+        elif name == "wider":
+            widths.update(tracks=129, title=222)
+        elif name == "reset":
+            widths.update(tracks=109, title=242)
+        elif name == "expanded":
+            ids = [1, 14, 15, *range(2, 14)]
+        elif name == "child":
+            selection = 14
+        elif name in ("parent", "ancestor"):
+            selection = 1
+        elif name == "close":
+            ids = list(range(1, 14))
+        assert row["columns"] == order and all(abs(w - widths[k]) <= 1 for k, w in zip(order, row["widths"], strict=True)), row
+        assert row["ids"] == ids and row["column"] == sort and not row["descending"], row
+        assert row["selection"] == selection and not row["requests"], row
+        assert row["members"] == ([selection] if selection else []), row
+        if check_focus and name in labels:
+            assert row["focus"] == labels[name], row
+        elif check_focus and selection:
+            assert row["focus"] == {1: "Albums", 2: "Cascade", 14: "Blue Hour"}[selection], row
 
 
 def verify_positions(out, frames):
@@ -86,14 +142,16 @@ if __name__ == "__main__":
     # The macOS driver runs in-process and inserts boundaries in its own log.
     import sys
     folder = Path(sys.argv[1])
-    if sys.argv[2:] == ["--positions"]:
+    if sys.argv[2:] in (["--positions"], ["--columns"]):
+        frame, verify = ((column_frame, verify_columns) if sys.argv[2] == "--columns"
+                         else (position_frame, verify_positions))
         lines, frames = [], []
         for line in (folder / "app.log").read_text().splitlines():
             if line.startswith("frame "):
-                frames.append(position_frame(lines, line.split()[1]))
+                frames.append(frame(lines, line.split()[1]))
             else:
                 lines.append(line)
-        verify_positions(folder, frames)
+        verify(folder, frames)
         raise SystemExit
     current = None
     sequence = [name for name, _ in steps()]

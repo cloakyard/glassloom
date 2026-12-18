@@ -254,6 +254,31 @@ def verify_edits(folder, reference, backend, scale, dark):
     return frames
 
 
+def verify_column_layout(folder, scale=1):
+    """Measure the cell marker and focus ring independently of the data log."""
+    def image(name):
+        return read_rgb(folder, name)[-round(328 * scale):]
+
+    for name, x in [("cascade", 31), ("preview", 31), ("cancel", 31), ("outside", 31),
+                    ("last", 312), ("header", 312), ("middle", 203), ("first", 312),
+                    ("reset", 312)]:
+        marker = image(name)[round(133 * scale), round(x * scale)]
+        assert np.max(np.abs(marker - [242, 46, 32])) <= 5, (folder, name, marker)
+    for name, edge in [("preview", 533), ("cancel", 533), ("last", 533),
+                       ("header", 291), ("middle", 182), ("first", 10)]:
+        x = round(edge * scale)
+        area = image(name)[round(71 * scale):round(81 * scale), x-3:x+4]
+        blue = (area[:, :, 0] < 55) & (area[:, :, 1] > 65) & (area[:, :, 2] > 190)
+        assert bool(blue.all(axis=0).any()) == (name not in ("cancel", "last")), (folder, name)
+
+
+def verify_native_columns(folder):
+    initial, moved = json.loads((folder / "columns.json").read_text())
+    assert initial["slots"] == [0, 1, 2] and moved["slots"] == [1, 2, 0], (folder, moved)
+    assert initial["selection"] == moved["selection"], (folder, moved)
+    assert np.allclose(moved["widths"], [initial["widths"][i] for i in moved["slots"]], atol=1), moved
+
+
 def verify_position_reveal(folder):
     """A focused Dawn alone is insufficient when both moved releases fit."""
     for name in ("end", "escape", "back"):
@@ -438,6 +463,8 @@ if __name__ == "__main__":
                 if not args.check_recorded:
                     if platform in ("mac", "windows"):
                         verify_position_reveal(folder)
+                        verify_native_columns(reference / theme / "swiftui")
+                        verify_column_layout(folder / "columns")
                     groups = verify_groups(folder, reference / theme / "swiftui", platform, scale, theme == "dark")
                     (folder / "group-results.json").write_text(json.dumps(groups, indent=2) + "\n")
                     print(platform, theme, scale, len(groups), "group states")

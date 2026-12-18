@@ -6,7 +6,10 @@ cd "$(dirname "$0")/.."
 verify=()
 # --positions checks the editor independently. Set GLASS_TABLE_ORCA to
 # the path of Orca to require one announcement per committed destination.
-if [[ ${1:-} == --positions ]]; then
+if [[ ${1:-} == --columns ]]; then
+    export GLASS_TABLE_COLUMNS=1
+    shift
+elif [[ ${1:-} == --positions ]]; then
     export GLASS_TABLE_POSITION=1
     shift
 elif [[ ${1:-} == --groups-only ]]; then
@@ -36,5 +39,5 @@ for theme in light dark; do
             >"$out/session.log" 2>&1 || { tail -20 "$out/session.log"; exit 1; }
     done
 done
-if [[ ${GLASS_TABLE_POSITION:-0} == 1 ]]; then exit 0; fi
+if [[ ${GLASS_TABLE_POSITION:-0} == 1 || ${GLASS_TABLE_COLUMNS:-0} == 1 ]]; then exit 0; fi
 "${PYTHON:-python3}" scripts/verify-table.py "${verify[@]}" --wayland "$run"

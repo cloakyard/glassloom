@@ -265,6 +265,24 @@ private func table(in view: NSView) -> NSTableView? {
                 model.order = [KeyPathComparator(\Entry.title)]
                 try await snapshot("sorted")
 
+                // Observe real column identity and width after an AppKit move.
+                // SwiftUI's user-drag policy is independent of this API.
+                let declared = grid.tableColumns
+                func layoutRecord() -> [String: Any] {
+                    let slots = grid.tableColumns.map { column in
+                        declared.firstIndex(where: { $0 === column }) ?? -1
+                    }
+                    return ["slots": slots, "widths": grid.tableColumns.map { $0.width },
+                            "allowsDrag": grid.allowsColumnReordering,
+                            "selection": grid.selectedRowIndexes.map { $0 }]
+                }
+                var layouts = [layoutRecord()]
+                grid.moveColumn(0, toColumn: 2)
+                try await Task.sleep(for: .milliseconds(250))
+                layouts.append(layoutRecord())
+                try JSONSerialization.data(withJSONObject: layouts, options: [.prettyPrinted, .sortedKeys])
+                    .write(to: out.appendingPathComponent("columns.json"))
+
                 model.albums.sort { $0.id < $1.id }
                 model.members = [2, 3]
                 let grouped = NSHostingView(rootView: GroupStudy(model: model))

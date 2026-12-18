@@ -6,7 +6,10 @@ cd "$(dirname "$0")/.."
 verify=()
 # --positions checks the editor independently. Set GLASS_TABLE_ORCA to
 # the path of Orca to require one announcement per committed destination.
-if [[ ${1:-} == --positions ]]; then
+if [[ ${1:-} == --columns ]]; then
+    export GLASS_TABLE_COLUMNS=1
+    shift
+elif [[ ${1:-} == --positions ]]; then
     export GLASS_TABLE_POSITION=1
     shift
 elif [[ ${1:-} == --groups-only ]]; then
@@ -23,7 +26,8 @@ mkdir -p target
 run=$(mktemp -d "$PWD/target/table.XXXXXX")
 echo "X11 table: $run"
 driver=table
+if [[ ${GLASS_TABLE_COLUMNS:-0} == 1 ]]; then driver=table_columns; fi
 if [[ ${GLASS_TABLE_POSITION:-0} == 1 ]]; then driver=table_position; fi
 ./scripts/run-x11-study "$example" "ports/linux/$driver.py" "Glass table" "$run"
-if [[ ${GLASS_TABLE_POSITION:-0} == 1 ]]; then exit 0; fi
+if [[ ${GLASS_TABLE_POSITION:-0} == 1 || ${GLASS_TABLE_COLUMNS:-0} == 1 ]]; then exit 0; fi
 "${PYTHON:-python3}" scripts/verify-table.py "${verify[@]}" --x11 "$run"

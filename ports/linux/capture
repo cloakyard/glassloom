@@ -379,6 +379,7 @@ if [[ ${GLASS_STUDIO:-0} == 1 ]]; then
 fi
 if [[ -n ${GLASS_PANE_LAYOUT:-} || ${GLASS_TABLE:-0} == 1 || ${GLASS_WAYPOINTS:-0} == 1 || ${GLASS_ADAPTIVE_TOOLBAR:-0} == 1 || ${GLASS_SCROLL_BARS:-0} == 1 || ${GLASS_PALETTE:-0} == 1 || ${GLASS_NOTEBOOK:-0} == 1 ]]; then
     driver=table.py
+    if [[ ${GLASS_TABLE_COLUMNS:-0} == 1 ]]; then driver=table_columns.py; fi
     if [[ ${GLASS_TABLE_POSITION:-0} == 1 ]]; then driver=table_position.py; fi
     if [[ -n ${GLASS_PANE_LAYOUT:-} ]]; then driver=pane_layout.py; fi
     if [[ ${GLASS_WAYPOINTS:-0} == 1 ]]; then driver=waypoints.py; fi
