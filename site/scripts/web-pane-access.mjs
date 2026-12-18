@@ -7,7 +7,9 @@ const focused = node => document.hasFocus() && node === document.activeElement;
 async function start({page, origin, x, key, step, engine}, route, title, selector) {
   await page.goto(new URL("/showcase/" + route + "/", origin).href, {timeout: 45000});
   const first = page.locator(selector);
-  await first.waitFor();
+  // First paint includes startup with an active accessibility tree.
+  // Use the navigation allowance here and the normal deadline per key.
+  await first.waitFor({timeout: 45000});
   // Let the longer page summaries finish before setting keyboard focus.
   await wait(["almanac", "waypoints", "table"].includes(route) ? 12000 : 5300);
   const id = x("search", "--onlyvisible", "--name", title).split("\n").at(-1);

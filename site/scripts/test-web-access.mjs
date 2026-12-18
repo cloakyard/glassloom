@@ -165,7 +165,7 @@ async function replay(engine, dir) {
     page.setDefaultTimeout(5500);
     await page.addInitScript(disableGlassAPIs);
     async function step(name, action, expected, label) {
-      const offset = table ? (await stat(debug)).size : 0;
+      const offset = table || interaction ? (await stat(debug)).size : 0;
       const start = Date.now();
       if (typeof action === "string") key(action);
       else await action();
@@ -178,12 +178,11 @@ async function replay(engine, dir) {
       // separate batches. Finish both before activating the next page.
       const paneDelay = engine === webkit ? 4200 : 3000;
       await wait(waypoints || inspector ? paneDelay : slow ? 1600 : 740);
-      // A virtualized jump can keep AT-SPI busy after the DOM settles.
-      // Never send the next table key while waiting for this name. The
-      // timestamp checks below still reject speech from a different step.
-      if (table) {
-        // Page-load speech can queue both sticky focus and the first row.
-        const deadline = name === "sticky" || name === "first" ? 30000 : 8500;
+      // Page summaries and virtualized rows can keep AT-SPI busy after
+      // focus changes. Await the utterance before the next key. The final
+      // timestamp checks still reject speech from another action.
+      if (table || interaction) {
+        const deadline = name === "sticky" || name === "first" || (interaction && name === "frost") ? 30000 : 8500;
         while (Date.now() - start < deadline) {
           const output = (await readFile(debug)).subarray(offset).toString();
           if (output.split("\n").some(line => line.includes("SPEECH OUTPUT:") && line.includes(label))) break;
