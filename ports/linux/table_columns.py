@@ -1,4 +1,7 @@
 """Check header order, keyboard focus and row identity over real desktop input."""
+from datetime import datetime
+import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -6,9 +9,27 @@ import time
 
 from atspi_fixture import Atspi, click_state, descendants, eventually, example_application, read_snapshot
 from pointer_fixture import fixture_pointer, snapshot
+from preferences_orca import announcements
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from table_replay import COLUMNS, column_frame, steps, verify_columns
+
+
+def verify_speech(out, history):
+    # Orca can announce a focus change in the following input window.
+    # Require the full sequence, including unchanged widths after dismissal.
+    report = json.loads((out / "utterances.json").read_text())
+    assert report["shutdown_complete"]
+    spoken = [line for window in report["states"].values() for line in window
+              if "points wide" in line or " width, " in line]
+    expected = [row["focus"] for row in history if row["state"] in {
+        "header", "middle", "tracks", "first", "numeric", "width-title", "width-first",
+        "width-open", "width-cancel", "width-again", "width-commit",
+        "width-mouse", "width-escape", "width-genre", "width-apply",
+    }]
+    assert len(spoken) == len(expected) and all(
+        name in line for name, line in zip(expected, spoken)
+    ), (expected, spoken)
 
 
 def replay(pid, window, out, backend, pointer):
@@ -54,10 +75,7 @@ def replay(pid, window, out, backend, pointer):
                 args.extend(["-m", mod])
             subprocess.run([*args, "-s", "80"], check=True)
 
-    eventually(lambda: read_snapshot(lambda: any(n.get_name() == "Releases" for n in descendants(app))),
-               "Table did not appear")
-    history = []
-    for name, args in steps(COLUMNS):
+    def send(args):
         if len(args) == 1:
             key(args[0])
         elif args and args[0] == "right-click":
@@ -76,14 +94,28 @@ def replay(pid, window, out, backend, pointer):
                 pointer("move", *dest)
             if not hold:
                 pointer("release")
-        time.sleep(.32)
-        info = {} if name == "initial" else eventually(
-            lambda: read_snapshot(focus_state), f"Missing focus at {name}")
-        frame = column_frame((out / "app.log").read_text().splitlines(), name)
-        frame.update(info)
-        history.append(frame)
-        snapshot(backend, window, str(out / f"{name}.png"))
+
+    eventually(lambda: read_snapshot(lambda: any(n.get_name() == "Releases" for n in descendants(app))),
+               "Table did not appear")
+    history = []
+    with announcements(backend, out, key, executable=os.environ.get("GLASS_TABLE_ORCA")) as starts:
+        for name, args in steps(COLUMNS):
+            if starts is not None:
+                starts[name] = datetime.now()
+            send(args)
+            time.sleep(.32)
+            info = {} if name == "initial" else eventually(
+                lambda: read_snapshot(focus_state), f"Missing focus at {name}")
+            frame = column_frame((out / "app.log").read_text().splitlines(), name)
+            frame.update(info)
+            history.append(frame)
+            snapshot(backend, window, str(out / f"{name}.png"))
+            if starts is not None and name in {"width-open", "width-again", "width-mouse", "width-genre"}:
+                # Let the reader describe the selected value before replacing it.
+                time.sleep(.7)
     verify_columns(out, history, check_focus=True)
+    if starts is not None:
+        verify_speech(out, history)
 
 
 if __name__ == "__main__":

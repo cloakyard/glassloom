@@ -4,8 +4,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 # --groups-only skips the legacy column and single-row recording.
 verify=()
-# --positions checks the editor independently. Set GLASS_TABLE_ORCA to
-# the path of Orca to require one announcement per committed destination.
+# Set GLASS_TABLE_ORCA to the Orca executable to check position
+# announcements with --positions or headings and width fields with --columns.
 if [[ ${1:-} == --columns ]]; then
     export GLASS_TABLE_COLUMNS=1
     shift
