@@ -28,6 +28,6 @@ export default defineConfig({
   devToolbar: { enabled: false },
   vite: {
     define: { "import.meta.env.GLASSLOOM_CARD_REVISION": JSON.stringify(cardRevision) },
-    server: { fs: { allow: [local("."), local("../docs"), local("../evidence/macos"), local("../evidence/linux/windows"), local("../evidence/interaction"), local("../evidence/web"), local("../reference/groups"), local("../ports/web"), local("../shaders")] } },
+    server: { fs: { allow: [local("."), local("../docs"), local("../evidence/macos"), local("../evidence/performance/metal"), local("../evidence/linux/windows"), local("../evidence/interaction"), local("../evidence/web"), local("../reference/groups"), local("../ports/web"), local("../shaders")] } },
   },
 });

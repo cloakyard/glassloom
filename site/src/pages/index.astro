@@ -1,7 +1,6 @@
 ---
 import CaptureAppearance from "../components/CaptureAppearance.astro";
 import Icon from "../components/Icon.astro";
-import study from "../assets/glass-study.webp?url";
 import Frame from "../layouts/Frame.astro";
 import swiftClear from "../../../evidence/macos/swiftui-clear.png?url";
 import swiftRegular from "../../../evidence/macos/swiftui-regular.png?url";
@@ -37,7 +36,9 @@ const references = [
       </div>
       <p class="preview-note"><a class="text-link" href="https://crates.io/crates/glassloom/0.1.0">0.1.0 on crates.io</a> · <a class="text-link" href="/showcase/preview/">Watch the 0.2 film</a></p>
     </div>
-    <div class="hero-art"><img src={study} width="1200" height="800" alt="" fetchpriority="high" /></div>
+    <a class="hero-art" href="/showcase/preview/" aria-label="Watch the 44-second Glassloom film">
+      <img class="air-radius-panel" src="/media/glassloom-0.2-poster.webp" width="1920" height="1080" alt="Three playback controls sharing one glass surface" fetchpriority="high" />
+    </a>
   </section>
 
   <section class="chapter specimen" id="compare" tabindex="-1" aria-labelledby="compare-title">

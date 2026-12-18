@@ -5,7 +5,7 @@ description: Build a native Rust app with Glassloom, choose a glass material and
 
 Glassloom brings Liquid Glass surfaces and controls to native Rust apps built with GPUI. Add the developer preview to your app with `cargo add glassloom@0.1.0`. [Glassloom 0.1.0 on crates.io](https://crates.io/crates/glassloom/0.1.0)
 
-The [0.2 candidate](https://github.com/cloakyard/glassloom/blob/dev/release/0.2.0/README.md) adds touch handling, adaptive toolbars and table editing. Use the development checkout to try those examples. [Watch the 44-second comparison](/showcase/preview/) or [inspect the glass](/#compare) against SwiftUI.
+The [0.2 candidate](https://github.com/cloakyard/glassloom/blob/dev/release/0.2.0/README.md) adds touch handling, adaptive toolbars and table editing. Use the development checkout to try those examples. [Watch the controls in motion](/showcase/preview/), [explore measured GPU times](/showcase/preview/#performance) or [compare the glass with SwiftUI](/#compare).
 
 ## Start here
 

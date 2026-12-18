@@ -17,20 +17,49 @@ async function checkPreviewFilm(page) {
   });
   await page.waitForFunction(() => document.querySelector("video").currentTime > 0.2);
   assert.equal(await film.evaluate(v => Math.round(v.duration * 10)), 440);
-  await film.evaluate(v => { v.pause(); v.currentTime = 8.5; });
-  await page.waitForFunction(() => document.querySelector("video").textTracks[0].activeCues?.[0]?.text.includes("180%"));
-  await film.evaluate(v => { v.currentTime = 11.5; });
-  await page.waitForFunction(() => document.querySelector("video").textTracks[0].activeCues?.[0]?.text.includes("One pick"));
-  for (const [chapter, cue] of [["Fieldwork", "macOS"], ["Clear", "5.00"], ["Regular", "6.37"], ["Strength", "Frosted"],
+  // A new cue can be active before the decoder has finished the seek.
+  // Wait for both before sending the next command, especially on WebKit.
+  const checkFrame = (time, text) => page.waitForFunction(({time, text}) => {
+    const video = document.querySelector("video");
+    return !video.seeking && video.paused && Math.abs(video.currentTime - time) < 0.05
+      && video.textTracks[0].activeCues?.[0]?.text.includes(text);
+  }, {time, text}, {timeout: 30000});
+  for (const [time, text] of [[8.5, "180%"], [11.5, "One pick"]]) {
+    await film.evaluate((v, time) => { v.pause(); v.currentTime = time; }, time);
+    await checkFrame(time, text);
+  }
+  for (const [chapter, cue] of [["Fieldwork", "macOS"], ["Switch", "half speed"], ["Clear", "5.00"],
+    ["Regular", "6.37"], ["Strength", "Frosted"], ["GPU time", "2.35 ms"],
     ["macOS and Windows", "D3D11"], ["Linux and Web", "WebGPU"]]) {
-    await page.getByRole("button", { name: chapter }).click();
-    await page.waitForFunction(text => {
-      const video = document.querySelector("video");
-      return !video.seeking && video.paused && video.textTracks[0].activeCues?.[0]?.text.includes(text);
-    }, cue);
+    const button = page.getByRole("button", { name: chapter });
+    await button.click();
+    await checkFrame(Number(await button.getAttribute("data-time")), cue);
   }
   const href = await page.getByRole("link", { name: "Download the film" }).getAttribute("href");
   assert.equal(href, await film.locator("source").getAttribute("src"));
+
+  const timings = page.locator("#performance");
+  const panel = timings.locator("[data-run]:visible");
+  const { runs } = JSON.parse(await readFile(new URL("../../evidence/performance/metal/results.json", import.meta.url)));
+  assert.equal(await panel.getAttribute("data-run"), "24-3840-120");
+  for (const run of runs.filter(r => r.mode === "shared")) {
+    for (const name of ["controls", "width", "target_hz"]) {
+      const input = timings.locator(`input[name="${name}"][value="${run[name]}"]`);
+      await input.locator("..").click();
+      assert(await input.isChecked());
+    }
+    const independent = runs.find(r => r.mode === "independent" && r.width === run.width
+      && r.target_hz === run.target_hz && r.controls === run.controls);
+    const savings = Math.round(100 * (1 - run.gpu_p95_ms / independent.gpu_p95_ms));
+    assert.equal(await panel.locator("strong").innerText(), savings + "% less GPU time at p95");
+    const results = await panel.locator(".result").allTextContents();
+    assert.equal(results.length, 2);
+    for (const [index, r] of [independent, run].entries()) {
+      assert(results[index].includes(r.gpu_p95_ms.toFixed(2) + " ms"));
+      assert(results[index].includes(r.latency_p95_ms.toFixed(2) + " ms to screen"));
+      assert(results[index].includes(r.delivered_hz.toFixed(1) + " updates/s"));
+    }
+  }
 }
 
 async function checkShell(page, route, width, textSize) {
@@ -465,6 +494,12 @@ async function checkShell(page, route, width, textSize) {
     if (route === "/showcase/preview/") {
       assert.equal(await page.locator("main video[controls]").count(), 1);
       assert.equal(await page.locator("main summary").innerText(), "Film transcript");
+      assert(await page.locator("#performance .air-segment").evaluateAll(labels =>
+        labels.length === 6 && labels.every(label => {
+          const span = label.querySelector("span");
+          return label.offsetHeight >= 44 && label.offsetWidth >= 44 &&
+            span.offsetHeight < parseFloat(getComputedStyle(span).lineHeight) * 1.5;
+        })), "Metal selectors must remain readable touch targets");
       return;
     }
     if (route === "/showcase/") {
