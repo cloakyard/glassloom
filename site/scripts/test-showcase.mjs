@@ -38,6 +38,10 @@ async function checkPreviewFilm(page) {
   const href = await page.getByRole("link", { name: "Download the film" }).getAttribute("href");
   assert.equal(href, await film.locator("source").getAttribute("src"));
 
+  await checkTimings(page);
+}
+
+async function checkTimings(page) {
   const timings = page.locator("#performance");
   const panel = timings.locator("[data-run]:visible");
   const { runs } = JSON.parse(await readFile(new URL("../../evidence/performance/metal/results.json", import.meta.url)));
@@ -54,6 +58,8 @@ async function checkPreviewFilm(page) {
     assert.equal(await panel.locator("strong").innerText(), savings + "% less GPU time at p95");
     const results = await panel.locator(".result").allTextContents();
     assert.equal(results.length, 2);
+    const lengths = await panel.locator("polyline").evaluateAll(lines => lines.map(line => line.points.length));
+    assert.deepEqual(lengths, [independent.submissions, run.submissions]);
     for (const [index, r] of [independent, run].entries()) {
       assert(results[index].includes(r.gpu_p95_ms.toFixed(2) + " ms"));
       assert(results[index].includes(r.latency_p95_ms.toFixed(2) + " ms to screen"));
@@ -971,6 +977,12 @@ async function checkPacing(page) {
 
 async function checkMaterials(page) {
   await page.goto(origin);
+  await page.locator('a[href="#performance"]').click();
+  await checkTimings(page);
+  await page.locator('a[href="#platforms"]').click();
+  const samples = page.locator("#platforms .samples");
+  assert.deepEqual(await samples.locator("h3").allTextContents(),
+    ["macOS Metal", "Windows D3D11", "Linux wgpu", "Web WebGPU"]);
   const strength = page.locator("#strength");
   const amount = page.locator("#strength-value");
   const split = page.locator("#split");
@@ -993,6 +1005,8 @@ async function checkMaterials(page) {
         const label = await score.innerText();
         assert.ok(label.includes("Interior " + expected.interior.toFixed(2)));
         assert.ok(label.includes("Rim " + expected.rim.toFixed(2)));
+        const before = (level ? regular.charts : clear)[appearance].chart.before;
+        assert.ok(label.includes("from " + before.rim.toFixed(2) + " to " + expected.rim.toFixed(2)));
       } else {
         assert.equal(await score.count(), 0, "Only measured presets may show a score");
       }
@@ -1006,7 +1020,14 @@ async function checkMaterials(page) {
     const atlas = await page.locator(".filmstrip").evaluate(el => getComputedStyle(el).backgroundImage);
     assert(atlas.startsWith("url("));
     atlases.add(atlas);
-    assert(await page.locator(`.linux-specimens img.capture-${appearance}`).isVisible());
+    // Every platform sample follows the same light/dark choice as the divider.
+    const shown = samples.locator(`img.capture-${appearance}:visible`);
+    assert.equal(await shown.count(), 4);
+    assert.equal(await samples.locator("img:visible").count(), 4);
+    for (const image of await shown.all()) {
+      await image.scrollIntoViewIfNeeded();
+      await image.evaluate(img => img.decode());
+    }
   }
   assert.equal(atlases.size, 2);
   await split.focus();
