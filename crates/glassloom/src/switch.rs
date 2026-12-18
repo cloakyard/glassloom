@@ -927,8 +927,10 @@ impl RenderOnce for GlassSwitch {
                     cx.stop_propagation();
                 })
                 .on_key_down(move |event: &KeyDownEvent, w, cx| {
+                    // SwiftUI keeps tracking a held mouse through Escape.
+                    // Only direct touch owns a cancellable preview here.
                     if event.keystroke.key == "escape"
-                        && key_state.read(cx).input.gesture != Gesture::Idle
+                        && matches!(key_state.read(cx).input.gesture, Gesture::TouchDrag(_))
                     {
                         key_state.update(cx, |s, cx| s.track(Gesture::Idle, cx));
                         w.prevent_default();
