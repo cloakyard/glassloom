@@ -34,6 +34,17 @@ class RegistryStatusTests(unittest.TestCase):
             with self.assertRaises(HTTPError):
                 self.check(responses)
 
+    def test_upgrade_only_accepts_the_reviewed_predecessor_as_pending(self):
+        def check(index):
+            with patch("registry_status.fetch", return_value=index):
+                return published("glassloom", "0.2.0", "next", ("0.1.0", self.checksum))
+
+        self.assertFalse(check(self.row()))
+        for record in (self.row(cksum="wrong"), self.row(yanked=True), self.row(name="unrelated"),
+                       self.row() + b"\n" + self.row(vers="0.3.0")):
+            with self.assertRaises(ValueError):
+                check(record)
+
     def test_release_order_keeps_renderers_before_the_library(self):
         names = [name for name, _, _ in release_packages()]
         self.assertEqual(names[-1], "glassloom")

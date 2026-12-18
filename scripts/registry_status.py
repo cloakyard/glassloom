@@ -18,17 +18,24 @@ import tomllib
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-RELEASE = Path(__file__).resolve().parents[1] / "release/0.1.0"
+ROOT = Path(__file__).resolve().parents[1]
+VERSION = tomllib.loads((ROOT / "crates/glassloom/Cargo.toml").read_text())["package"]["version"]
+RELEASE = ROOT / "release" / VERSION
+PREVIOUS = ROOT / "release/0.1.0"
 AGENT = "Glassloom release preflight (https://github.com/cloakyard/glassloom)"
 
 
-def release_packages():
+def release_packages(release=RELEASE):
     sums = {}
-    for line in (RELEASE/"SHA256SUMS").read_text().splitlines():
+    for line in (release/"SHA256SUMS").read_text().splitlines():
         digest, filename = line.split()
+        if filename in sums:
+            raise ValueError(f"Duplicate release archive {filename}")
         sums[filename] = digest
-    lock = tomllib.loads((RELEASE/"Cargo.lock").read_text())
+    lock = tomllib.loads((release/"Cargo.lock").read_text())
     members = {pkg["name"]: pkg for pkg in lock["package"] if "source" not in pkg}
+    if {pkg["version"] for pkg in members.values()} != {release.name}:
+        raise ValueError("Release directory and package versions disagree")
     graph = {}
     for name, pkg in members.items():
         deps = [dep.split()[0] for dep in pkg.get("dependencies", [])]
@@ -47,15 +54,15 @@ def fetch(url):
         return response.read()
 
 
-def published(name, version, checksum):
+def published(name, version, checksum, previous=None):
     try:
         index = fetch(f"https://index.crates.io/{name[:2]}/{name[2:4]}/{name}")
     except HTTPError as error:
-        if error.code == 404:
+        if error.code == 404 and previous is None:
             return False
         raise
-    for line in index.splitlines():
-        row = json.loads(line)
+    rows = [json.loads(line) for line in index.splitlines()]
+    for row in rows:
         if row["name"] == name and row["vers"] == version:
             if row["yanked"] or row["cksum"] != checksum:
                 raise ValueError(f"{name} {version} is yanked or differs from the reviewed checksum")
@@ -63,6 +70,11 @@ def published(name, version, checksum):
             if hashlib.sha256(archive).hexdigest() != checksum:
                 raise ValueError(f"Downloaded {name} {version} differs from the reviewed checksum")
             return True
+    # An existing package with the reviewed 0.1 archive can await 0.2.
+    # Unknown names and newer versions still require investigation.
+    if previous and any((r["name"], r["vers"], r["cksum"]) == (name, *previous) and not r["yanked"]
+                        for r in rows) and all(r["name"] == name and r["vers"] == previous[0] for r in rows):
+        return False
     raise ValueError(f"{name} already exists without {version}. Verify ownership before continuing.")
 
 
@@ -70,11 +82,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--require-published", action="store_true",
                         help="also fail when any reviewed version is absent")
+    parser.add_argument("--version", choices=(VERSION, PREVIOUS.name), default=VERSION)
     args = parser.parse_args()
+    release = ROOT / "release" / args.version
+    previous = {name: (version, checksum) for name, version, checksum in release_packages(PREVIOUS)}
     pending = []
     verified = 0
-    for name, version, checksum in release_packages():
-        if published(name, version, checksum):
+    for name, version, checksum in release_packages(release):
+        baseline = previous.get(name) if release != PREVIOUS else None
+        if published(name, version, checksum, baseline):
             print(f"Verified {name} {version}")
             verified += 1
         else:
