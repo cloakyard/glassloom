@@ -79,6 +79,16 @@ struct Box { center: vec2f, halfSize: vec2f }
   return textureSampleLevel(source, linear, uv, 0);
 }`;
 
+// lensParameters creates a fresh packed array. Keep only this immutable
+// snapshot, never a reference to a caller's mutable lens or foreground.
+export function sameMaterial(previous, values) {
+  if (!previous) return false;
+  for (let i = 0; i < values.length; i++) {
+    if (!Object.is(previous[i], values[i])) return false;
+  }
+  return true;
+}
+
 function startPass(encoder, target, load) {
   return encoder.beginRenderPass({colorAttachments: [
     {view: target, loadOp: load ? "load" : "clear", storeOp: "store", clearValue: [0, 0, 0, 0]},
@@ -279,7 +289,10 @@ async function initialize(canvas, context, code, adapter, device, onError) {
         slots[index] = {uniform, glass: bind(glass, backdrop.createView(), sampler, {buffer: uniform})};
       }
       const slot = slots[index];
-      device.queue.writeBuffer(slot.uniform, 0, values);
+      if (!sameMaterial(slot.values, values)) {
+        device.queue.writeBuffer(slot.uniform, 0, values);
+        slot.values = values;
+      }
       if (!image) {
         slot.texture?.destroy();
         slot.texture = slot.ink = null;

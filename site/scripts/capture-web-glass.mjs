@@ -176,5 +176,42 @@ function checkBatches({webgl, batches}) {
       compare(strengths.join("-"), stack(strengths), [4, work]);
     }
   }
+  // Keep the same controls while the background and foreground canvases
+  // change in place. Only material changes can cause new uniform uploads.
+  const live = row(0.5);
+  const proto = webgl ? WebGL2RenderingContext.prototype : GPUQueue.prototype;
+  const key = webgl ? "bufferSubData" : "writeBuffer";
+  const write = proto[key];
+  function redraw(expectedBytes) {
+    let bytes = 0;
+    try {
+      proto[key] = function(...args) {
+        bytes += args[2].byteLength;
+        return write.apply(this, args);
+      };
+      submit(source.canvas, live);
+    } finally {
+      proto[key] = write;
+    }
+    if (bytes !== expectedBytes) throw Error("Expected " + expectedBytes + " material bytes, saw " + bytes);
+    return read();
+  }
+  const initial = redraw(4 * 112);
+  source.fillStyle = "#142060";
+  source.fillRect(0, 0, 150, h);
+  const changed = redraw(0);
+  const face = (76 * w + 48) * 4;
+  if (initial[face] === changed[face]) throw Error("Glass lost the live backdrop");
+  mark.fillStyle = "#080808";
+  mark.fillRect(18, 15, 60, 20);
+  const ink = (76 * w + 80) * 4;
+  if (redraw(0)[ink] >= changed[ink]) throw Error("Glass lost the live foreground");
+  live[2].x += 0.5;
+  redraw(112);
+  live[0].strength = 1;
+  redraw(112);
+  live.reverse();
+  redraw(4 * 112);
+  compare("reordered", live);
   return counters;
 }

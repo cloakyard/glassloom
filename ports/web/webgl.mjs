@@ -1,6 +1,6 @@
 // WebGL 2 uses the generated GLSL for the same material as WebGPU. Keep all
 // intermediate rows top-first, including local artwork and layer snapshots.
-import {prepareLayers} from "./glass.mjs";
+import {prepareLayers, sameMaterial} from "./glass.mjs";
 import {fragment, sourceHash} from "./glass-glsl.mjs";
 
 const vertex = `#version 300 es
@@ -64,6 +64,11 @@ export async function openWebGLRenderer(canvas, shader) {
 function initialize(gl, canvas) {
   const tex = gl.TEXTURE_2D, block = gl.UNIFORM_BUFFER;
   const limit = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+  const alignment = gl.getParameter(gl.UNIFORM_BUFFER_OFFSET_ALIGNMENT);
+  const bytes = 28 * Float32Array.BYTES_PER_ELEMENT;
+  const stride = Math.ceil(bytes / alignment) * alignment;
+  const materials = [];
+  let capacity = 0, bound = -1;
   let glass, ink, box, uniforms, frame, target, snapshot, artwork;
   let width = 0, height = 0, disposed = false;
   function destroy() {
@@ -112,6 +117,17 @@ function initialize(gl, canvas) {
   function draw(source, lenses) {
     if (disposed) throw new Error("Glass renderer disposed");
     const {batches} = prepareLayers(lenses, source.width, source.height);
+    // Each layer gets an aligned range so drawing an overlapping neighbor
+    // cannot overwrite the parameters retained for the next frame.
+    const count = batches.reduce((sum, batch) => sum + batch.layers.length, 0);
+    if (count > capacity || (capacity > 32 && count < capacity / 4)) {
+      capacity = 2 ** Math.ceil(Math.log2(Math.max(1, count)));
+      gl.bufferData(block, capacity * stride, gl.DYNAMIC_DRAW);
+      materials.length = 0;
+      bound = -1;
+    }
+    materials.length = count;
+    let slot = 0;
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
     resize(source.width, source.height);
     gl.bindTexture(tex, target);
@@ -132,7 +148,15 @@ function initialize(gl, canvas) {
       if (depth) gl.generateMipmap(tex);
       for (const {rect, values, image} of layers) {
         gl.scissor(rect.x, rect.y, rect.width, rect.height);
-        gl.bufferSubData(block, 0, values);
+        if (!sameMaterial(materials[slot], values)) {
+          gl.bufferSubData(block, slot * stride, values);
+          materials[slot] = values;
+        }
+        if (bound !== slot) {
+          gl.bindBufferRange(block, 0, uniforms, slot * stride, bytes);
+          bound = slot;
+        }
+        slot++;
         gl.useProgram(glass);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         if (image) {
@@ -162,14 +186,14 @@ function initialize(gl, canvas) {
   try {
     glass = program(gl, fragment);
     const index = gl.getUniformBlockIndex(glass, "GlassParameters");
-    const bytes = gl.getActiveUniformBlockParameter(glass, index, gl.UNIFORM_BLOCK_DATA_SIZE);
-    if (bytes !== 28 * Float32Array.BYTES_PER_ELEMENT) throw new Error("Unexpected glass uniform layout");
+    if (gl.getActiveUniformBlockParameter(glass, index, gl.UNIFORM_BLOCK_DATA_SIZE) !== bytes) {
+      throw new Error("Unexpected glass uniform layout");
+    }
     uniforms = gl.createBuffer();
     frame = gl.createFramebuffer();
     if (!frame || !uniforms) throw new Error("Cannot allocate WebGL resources");
     gl.uniformBlockBinding(glass, index, 0);
-    gl.bindBufferBase(block, 0, uniforms);
-    gl.bufferData(block, bytes, gl.DYNAMIC_DRAW);
+    gl.bindBuffer(block, uniforms);
     gl.disable(gl.DITHER);
     gl.disable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
