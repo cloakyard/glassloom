@@ -27,7 +27,7 @@ class BufferingTests(unittest.TestCase):
             self.assertEqual({runs[i][-1], runs[i+1][-1]}, {2, 3})
 
     def test_stages_only_count_the_first_presentation(self):
-        self.rows.extend(dict(row, presented=row["presented"]+30) for row in self.rows[-24:])
+        self.rows.extend(dict(row, presented=row["presented"]+2) for row in self.rows[-24:])
         result = self.report()
         self.assertEqual(result["submissions"], 144)
         self.assertEqual(result["presented"], 120)
@@ -37,7 +37,7 @@ class BufferingTests(unittest.TestCase):
     def test_wait_is_split_before_aggregation_and_only_on_first_delivery(self):
         for row in self.rows:
             row.update(confirmed_redraws=False, drawable_wait_ms=.75)
-        self.rows.extend(dict(row, drawable_wait_ms=0, presented=row["presented"]+30)
+        self.rows.extend(dict(row, drawable_wait_ms=0, presented=row["presented"]+2)
                          for row in self.rows[-24:])
         stages = self.report()["stages"]
         self.assertEqual(stages["drawable_wait"]["p95_ms"], .75)
