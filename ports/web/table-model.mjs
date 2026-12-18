@@ -123,11 +123,14 @@ function adjust(slot, delta) {
 
 // Fit and resize from the trailing edge. Hiding and restoring instead share
 // the freed space between the remaining columns, respecting each limit.
-export function fit(columns, width) {
+export function fit(columns, width, order) {
   const slots = columns.filter(c => !c.hidden).map(c => ({...c}));
   let extra = width - sum(slots, "width");
   for (let i = slots.length - 1; i >= 0 && extra; i--) extra -= adjust(slots[i], extra);
-  return slots;
+  if (!order) return slots;
+  // Fit in declaration order so surplus width stays with its column.
+  const byKey = new Map(slots.map(slot => [slot.id, slot]));
+  return order.map(id => byKey.get(id)).filter(Boolean);
 }
 
 export function limits(slots, i) {
@@ -165,4 +168,26 @@ export function toggle(columns, slots, id) {
     }
   }
   return true;
+}
+
+// Store the full order by key. Resolve old preferences against the new schema
+// without letting stale keys, duplicates or a translated title affect identity.
+export function columnOrder(columns, keys) {
+  const remaining = new Set(columns.map(c => c.id));
+  const order = [];
+  for (const key of keys) if (remaining.delete(key)) order.push(key);
+  return order.concat([...remaining]);
+}
+
+export function movedColumns(order, slots, id, position) {
+  const keys = slots.map(c => c.id);
+  const at = keys.indexOf(id);
+  if (at < 0 || !Number.isInteger(position) || position < 1 || position > keys.length || at + 1 === position) {
+    return null;
+  }
+  keys.splice(at, 1);
+  keys.splice(position - 1, 0, id);
+  const visible = new Set(keys);
+  let next = 0;
+  return order.map(key => visible.has(key) ? keys[next++] : key);
 }

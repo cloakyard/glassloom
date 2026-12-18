@@ -1,4 +1,4 @@
-import {auxiliaryPen, watchContact} from "./contact.mjs";
+import {auxiliaryPen, bindContact, watchContact} from "./contact.mjs";
 import {rowTouch} from "./row-input.mjs";
 
 export const topInset = 5, bottomInset = 10;
@@ -238,4 +238,46 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, dr
   grid.addEventListener("blur", cancel, options);
   body.addEventListener("scroll", sync, {signal, passive: true});
   return {sync, cancel, scroll};
+}
+
+// Keep the original slots mounted throughout the preview. A native button
+// click still sorts on a tap. Only a horizontal drop can change the order.
+export function bindColumnMove(button, header, index, commit, signal) {
+  const cell = button.parentElement;
+  let edge, position;
+  function clear() {
+    cell.removeAttribute("data-moving");
+    edge?.removeAttribute("data-drop");
+    edge = position = null;
+  }
+  return bindContact(button, {
+    signal,
+    begin() { clear(); },
+    move({axis}, {clientX: x, clientY: y}) {
+      if (axis !== "x") return;
+      clear();
+      cell.setAttribute("data-moving", "");
+      const rect = header.getBoundingClientRect();
+      if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return;
+      const rtl = header.matches(":dir(rtl)");
+      const cells = [...header.children];
+      let boundary = 0;
+      for (const heading of cells) {
+        const {left, right} = heading.getBoundingClientRect();
+        if (rtl ? x > (left + right)/2 : x < (left + right)/2) break;
+        boundary++;
+      }
+      const next = boundary > index ? boundary : boundary + 1;
+      if (next === index + 1) return;
+      position = next;
+      edge = cells[boundary] ?? cells.at(-1);
+      edge.dataset.drop = boundary === cells.length ? "end" : "start";
+    },
+    end() {
+      const to = position;
+      clear();
+      if (to) commit(to);
+    },
+    cancel: clear
+  });
 }

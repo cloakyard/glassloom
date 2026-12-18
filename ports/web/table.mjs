@@ -1,16 +1,17 @@
 import {mountLazyCollection, mountForEach} from "./collections.mjs";
 import {bindDivider} from "./panes.mjs";
 import {rowMenu} from "./row-input.mjs";
-import {bindMoveForm, bindTableBody, topInset, bottomInset} from "./table-input.mjs";
-import {columnsFor, fit, limits, movePlan, project, remember, resize, toggle} from "./table-model.mjs";
+import {bindColumnMove, bindMoveForm, bindTableBody, topInset, bottomInset} from "./table-input.mjs";
+import {columnOrder, columnsFor, fit, limits, movedColumns, movePlan, project, remember, resize, toggle} from "./table-model.mjs";
 export {moveTableRow, moveTableRows} from "./table-model.mjs";
 
 let serial = 0;
 
 export function mountTable(root, {label, columns: specs, items, selection = [], multiple = false,
-  expanded = [], sort = null, density = "auto", branchLabel, actions, moveForm, onMove, onMoveRows, onChange = () => {}}) {
+  expanded = [], sort = null, reorderableColumns = false, columnOrder: saved = [], density = "auto", branchLabel, actions, moveForm, onMove, onMoveRows, onChange = () => {}}) {
   if (root.childElementCount || !label) throw new TypeError("Expected an empty table host and a label");
   const columns = columnsFor(specs);
+  let order = columnOrder(columns, saved);
   if (!columns.some(c => !c.hidden)) throw new RangeError("Expected a visible column");
   const events = new AbortController();
   const {signal} = events;
@@ -42,7 +43,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
 
   let open = new Set(expanded), selected = new Set(selection);
   let cursor = [...selected].at(-1), anchor = cursor;
-  let model, slots, reader, input, menu, grips;
+  let model, slots, reader, input, menu, grips, primary;
   const labelFor = item => String(item.label ?? columns[0].value(item) ?? item.id);
   function snapshot(next, order) {
     const column = order && columns.find(c => c.id === order.id && c.sortable !== false);
@@ -58,7 +59,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
   }
   function value() {
     return {selection: [...selected], cursor, expanded: [...open], sort: sort && {...sort},
-      columns: slots.map(({id, width}) => ({id, width}))};
+      columnOrder: [...order], columns: slots.map(({id, width}) => ({id, width}))};
   }
   const changed = () => onChange(value());
   function syncSelection() {
@@ -80,6 +81,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
     if (signal.aborted) return false;
     const index = reader.indexOf(id), from = reader.indexOf(anchor);
     if (index < 0) return false;
+    for (const cancel of headerDrags) cancel();
     input.cancel();
     if (!multiple || !toggle) selected.clear();
     if (multiple && extend && from >= 0) {
@@ -115,8 +117,9 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
       sizeInput.disabled = disabled;
     }, {once:true});
   }
-  const dividers = [];
+  const dividers = [], headerDrags = [];
   function stopResizing() {
+    for (const cancel of headerDrags) cancel();
     for (const {cancel} of dividers) cancel();
   }
   function display() {
@@ -254,7 +257,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
       ? branchLabel({id: item.id, name, expanded: open.has(item.id), count: item.children.length})
       : name;
     if (row.getAttribute("aria-label") !== accessible) row.setAttribute("aria-label", accessible);
-    renderers.get(row).update(slots.map((column, i) => ({id: column.id, column, first: !i, item, depth, branch,
+    renderers.get(row).update(slots.map((column, i) => ({id: column.id, column, first: column.id === primary, item, depth, branch,
       movable: canMove() && group.length > 1 && i === slots.length - 1})));
   }
   const available = () => grid.clientWidth - 37;
@@ -272,29 +275,37 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
   }
   function buildHeader() {
     grips?.abort();
-    dividers.length = 0;
+    dividers.length = headerDrags.length = 0;
     grips = new AbortController();
     const {signal} = grips;
     header.replaceChildren();
     const visible = columns.filter(c => !c.hidden);
     grid.setAttribute("aria-colcount", visible.length);
     grid.style.minWidth = visible.reduce((total, c) => total + c.min, 37) + "px";
-    slots = fit(columns, available());
+    primary = visible[0].id;
+    slots = fit(columns, available(), order);
     for (const [i, column] of slots.entries()) {
       const cell = element("heading", "columnheader");
       cell.dataset.key = column.id;
+      cell.toggleAttribute("data-primary", column.id === primary);
+      cell.setAttribute("aria-colindex", i + 1);
       cell.id = "gl-table-column-" + ++serial;
       cell.setAttribute("aria-label", column.label);
       const button = element("title", null, column.sortable === false ? "span" : "button");
       button.textContent = column.label;
       button.toggleAttribute("data-trailing", !!column.trailing);
-      if (column.sortable !== false) button.onclick = () => {
+      if (column.sortable !== false) button.onclick = event => {
         const descending = sort?.id === column.id && !sort.descending;
         update(items, {sort: {id: column.id, descending}});
-        grid.focus({preventScroll: true});
+        if (!reorderableColumns || event.detail) grid.focus({preventScroll: true});
         changed();
       };
       cell.append(button);
+      if (reorderableColumns) {
+        button.tabIndex = 0;
+        button.setAttribute("aria-keyshortcuts", "Alt+ArrowLeft Alt+ArrowRight Alt+Home Alt+End");
+        headerDrags.push(bindColumnMove(button, header, i, to => moveColumn(column.id, to), signal));
+      }
       if (i < slots.length - 1) {
         const grip = element("grip");
         grip.setAttribute("aria-label", "Resize " + column.label);
@@ -314,21 +325,69 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
     }
     layout();
   }
+  function restoreColumnOrder(keys) {
+    if (signal.aborted) return false;
+    const next = columnOrder(columns, keys);
+    if (next.every((key, i) => key === order[i])) return false;
+    stopResizing();
+    order = next;
+    return refreshColumns();
+  }
+  function moveColumn(id, position) {
+    if (signal.aborted) return false;
+    const next = movedColumns(order, slots, id, position);
+    return next ? restoreColumnOrder(next) : false;
+  }
   function toggleColumn(id) {
     if (signal.aborted) return false;
     // Never persist temporary widths when rebuilding a header mid-drag.
     stopResizing();
     if (!toggle(columns, slots, id)) return false;
-    const focused = header.contains(grid.getRootNode().activeElement);
+    return refreshColumns();
+  }
+  function refreshColumns() {
+    const active = grid.getRootNode().activeElement;
+    const focused = header.contains(active) && active.closest(".gl-table-heading");
     buildHeader();
     display();
-    if (focused) grid.focus({preventScroll: true});
+    if (focused) {
+      const cell = header.children[slots.findIndex(c => c.id === focused.dataset.key)];
+      const grip = active.matches(".gl-table-grip") && cell?.querySelector(".gl-table-grip");
+      const title = cell?.firstElementChild;
+      (grip || (title?.tabIndex === 0 && title) || grid).focus({preventScroll: true});
+    }
     changed();
     return true;
   }
 
+  function headerKey(event) {
+    if (event.shiftKey || event.ctrlKey || event.metaKey) return;
+    const {key, altKey, target} = event;
+    if (target === grid && key === "F6" && !altKey) {
+      event.preventDefault();
+      const sorted = slots.findIndex(c => c.id === sort?.id);
+      if (!event.repeat) header.children[Math.max(0, sorted)].firstElementChild.focus();
+      return;
+    }
+    if (!target.matches(".gl-table-title") || !header.contains(target)) return;
+    if (!altKey && ["Escape", "F6", "ArrowDown"].includes(key)) {
+      event.preventDefault();
+      if (!event.repeat) grid.focus({preventScroll: true});
+      return;
+    }
+    const index = [...header.children].indexOf(target.parentElement);
+    const direction = header.matches(":dir(rtl)") ? -1 : 1;
+    const to = {Home: 0, End: slots.length - 1, ArrowLeft: index - direction, ArrowRight: index + direction}[key];
+    if (!Number.isInteger(to)) return;
+    event.preventDefault();
+    if (altKey) moveColumn(slots[index].id, to + 1);
+    else header.children[to]?.firstElementChild.focus();
+  }
+
   function keydown(event) {
-    if (event.target !== grid || event.defaultPrevented || event.isComposing || !reader.count) return;
+    if (event.defaultPrevented || event.isComposing) return;
+    if (reorderableColumns) headerKey(event);
+    if (event.defaultPrevented || event.target !== grid || !reader.count) return;
     const {key} = event;
     let current = model.byId.get(cursor);
     while (current?.start < 0) current = model.byId.get(current.parent);
@@ -434,7 +493,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
     if (lastWidth === width) return input.sync();
     stopResizing();
     lastWidth = width;
-    slots = fit(columns, lastWidth);
+    slots = fit(columns, lastWidth, order);
     layout();
   });
   observer.observe(grid);
@@ -442,7 +501,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
   coarse.addEventListener("change",() => setDensity(density),{signal});
   display();
   return {
-    update, select, toggleColumn, rowPosition, adjacentMove, moveBy, moveTo, selectionPosition, moveSelectionTo, setDensity,
+    update, select, toggleColumn, moveColumn, restoreColumnOrder, rowPosition, adjacentMove, moveBy, moveTo, selectionPosition, moveSelectionTo, setDensity,
     get value() { return value(); },
     get ids() { return model.rows.map(row => row.id); },
     destroy() {

@@ -35,6 +35,7 @@ import "../../../../ports/web/layout.css";
         </form>
         <label class="gl-pane-size">Title width (px) <input id="title-width" type="number" inputmode="decimal" disabled /></label>
         <label class="gl-pane-size">Genre width (px) <input id="genre-width" type="number" inputmode="decimal" disabled /></label>
+        <label class="gl-pane-size">Tracks width (px) <input id="tracks-width" type="number" inputmode="decimal" disabled /></label>
         <label for="strength">Glass strength <output id="percent" for="strength">50%</output></label>
         <input id="strength" type="range" min="0" max="100" step="5" value="50" />
         <label><input id="opaque" type="checkbox" /> Opaque toolbar</label>
@@ -42,6 +43,7 @@ import "../../../../ports/web/layout.css";
         <small id="diagnostic" role="status" hidden></small>
       </div>
     </div>
+    <p>Drag a heading to move a column. With the table focused, press F6 to reach the headings. Use ← or → to choose a column and hold Alt to move it. Escape returns to the rows.</p>
     <p>Drag a header divider, tap a width field or press Enter on a divider to type an exact width. Use Shift to select a range. Touch and hold a row to add it to your selection or select a range. Open row actions with a right-click or Shift + F10.</p>
     <p>In manual order, select releases in the same folder. Tap the position field or press Enter on the table. Type where the selection should start, then choose Move or press Enter. Escape cancels the edit.</p>
     <p>Drag the striped handle on a row and hold near an edge to scroll. Swipe elsewhere to scroll without moving a row. For one step, choose Move up or Move down from the row actions, or use Alt + ↑ or ↓.</p>
@@ -104,7 +106,7 @@ import "../../../../ports/web/layout.css";
         return label;
       }},
     {id: "genre", label: "Genre", sizeInput: get("genre-width"), width: 172, min: 114, max: 244},
-    {id: "tracks", label: "Tracks", width: 109, min: 84, max: 194},
+    {id: "tracks", label: "Tracks", sizeInput: get("tracks-width"), width: 109, min: 84, max: 194},
   ];
   const host = get("releases");
   const names = new Map(catalog.flatMap(row => [row, ...(row.children ?? [])]).map(row => [row.id, row.label]));
@@ -162,7 +164,7 @@ import "../../../../ports/web/layout.css";
   function reset() {
     table?.destroy();
     items = catalog;
-    table = mountTable(host, {label: "Releases", columns, items, sort: {id: "title"}, multiple: true,
+    table = mountTable(host, {label: "Releases", columns, items, sort: {id: "title"}, multiple: true, reorderableColumns: true,
       branchLabel: ({name, expanded}: {name: string, expanded: boolean}) => name + (expanded ? ", expanded" : ", collapsed"),
       actions, moveForm: get("move"), onChange: report,
       onMoveRows(request: {rows: string[], parent: string | null, before: string | null}) {

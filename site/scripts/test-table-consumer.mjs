@@ -158,7 +158,7 @@ export async function checkTableConsumer(page, src) {
     return [rejected, preserved, hidden, last, clean, table.select("g")];
   }), [true, ["z"], true, false, true, false]);
   const group = await checkGroupMoves(page, src);
-  return {rows: 10000, positions, group, interruptedDrags: ["release", "edge", "thumb"],
+  return {rows: 10000, positions, group, columns: await checkColumnMoves(page, src), interruptedDrags: ["release", "edge", "thumb"],
     builtThroughJump: result.jump[1], rowHeights: [result.density[0],result.density[5]],
     editorSelection: result.retained.slice(2, 4)};
 }
@@ -325,4 +325,107 @@ async function checkGroupMoves(page, src) {
   assert.deepEqual(moved, [{rows:["g","z"],parent:null,before:"y"},
     ["x","g","a","b","d","c","z","y"], "g", {current:2,count:3,parent:null}]);
   return {nested: invalid[4][0], expanded: moved[0]};
+}
+
+// This fixture deliberately gives the first column an editable value.
+// A layout change must keep its DOM node, selection range and unsubmitted text.
+async function checkColumnMoves(page, src) {
+  const retained = await page.evaluate(async src => {
+    const {mountTable} = await import(src);
+    const host = document.body.appendChild(document.createElement("div"));
+    host.id = "column-test";
+    host.style.cssText = "position:fixed;inset:0 auto auto 0;width:337px;height:156px;background:white;z-index:10";
+    const items = [{id:"a", name:"Aspen", count:8, code:"x", children:[{id:"child",name:"Spruce"}]},
+      {id:"b", name:"Beech", count:3, code:"y"}];
+    const changes = [];
+    const table = mountTable(host, {label:"Inventory", reorderableColumns:true, items, selection:["a"],
+      columnOrder:["name","hidden","removed","name"], sort:{id:"name"},
+      columns:[{id:"name", width:120, create:() => document.createElement("input")},
+        {id:"hidden", hidden:true, width:80}, {id:"count", width:80}, {id:"code", width:100, sortable:false}],
+      onChange:state => changes.push(state.columnOrder)});
+    const editor = host.querySelector("input");
+    editor.value = "unfinished";
+    editor.focus();
+    editor.setSelectionRange(3, 6);
+    const invalid = [table.moveColumn("hidden",2), table.moveColumn("name",4), table.moveColumn("name",1)];
+    const before = changes.length;
+    table.moveColumn("name",3);
+    const result = [invalid, before, editor === document.activeElement, editor.selectionStart, editor.selectionEnd,
+      editor.value, table.value.columnOrder, table.value.columns.map(c => c.width), table.value.cursor,
+      editor.parentElement.contains(host.querySelector(".gl-table-disclosure"))];
+    table.restoreColumnOrder([]);
+    changes.length = 0;
+    window.columnTest = {host,table,changes,items};
+    return result;
+  }, src);
+  assert.deepEqual(retained, [[false,false,false],0,true,3,6,"unfinished",
+    ["count","hidden","code","name"],[80,100,120],"a",true]);
+  const grid = page.locator("#column-test .gl-table-grid");
+  const heading = id => grid.locator('.gl-table-heading[data-key="'+id+'"] .gl-table-title');
+  const state = () => page.evaluate(() => {
+    const {table,changes,host} = window.columnTest;
+    return [[...host.querySelectorAll(".gl-table-heading")].map(c => c.dataset.key).join(","),
+      document.activeElement.closest(".gl-table-heading")?.dataset.key ?? null,
+      table.value.sort.id, table.value.cursor, changes.length];
+  });
+  const press = key => page.keyboard.press(key);
+  await grid.focus();
+  await press("F6");
+  await press("Alt+ArrowRight");
+  assert.deepEqual(await state(), ["count,name,code","name","name","a",1]);
+  await press("ArrowLeft");
+  await press("Enter");
+  await press("Alt+End");
+  assert.deepEqual(await state(), ["name,code,count","count","count","a",3]);
+  await press("Escape");
+  assert(await grid.evaluate(el => el === document.activeElement));
+  await grid.evaluate(el => el.dir = "rtl");
+  await grid.focus();
+  await press("F6");
+  await press("Alt+ArrowRight");
+  assert.deepEqual(await state(), ["name,count,code","count","count","a",4]);
+  const at = async id => {
+    const {x,y,width,height} = await heading(id).boundingBox();
+    return [x+width/2, y+height/2];
+  };
+  const start = await at("name"), [x,y] = await at("code");
+  for (const cancel of [true,false]) {
+    await page.mouse.move(...start);
+    await page.mouse.down();
+    await page.mouse.move(x-24,y,{steps:4});
+    assert.equal(await grid.locator("[data-drop=end]").count(), 1);
+    assert.equal((await state())[4],4);
+    if (cancel) await press("Escape");
+    await page.mouse.up();
+    assert.equal(await grid.locator("[data-drop]").count(), 0);
+  }
+  const after = await state();
+  assert.equal(after[0],"count,code,name");
+  assert.deepEqual(after.slice(2), ["count","a",5]);
+  const [from] = await at("name"), [first] = await at("count");
+  const touch = async (type, id = 1) => heading("name").dispatchEvent(type, {
+    pointerType:"touch",pointerId:id,isPrimary:id === 1,bubbles:true,cancelable:true,
+    clientX:type === "pointerdown" ? from : first+18,clientY:y,button:0,buttons:1});
+  for (const interrupt of ["second","cancel","host","drop"]) {
+    await touch("pointerdown");
+    await touch("pointermove");
+    assert.equal(await grid.locator('[data-key="count"][data-drop=start]').count(), 1);
+    if (interrupt === "second") await touch("pointerdown",2);
+    if (interrupt === "cancel") await touch("pointercancel");
+    if (interrupt === "host") await page.evaluate(() => window.columnTest.table.update(window.columnTest.items));
+    await touch("pointerup");
+    assert.equal(await grid.locator("[data-drop]").count(), 0);
+    assert.equal((await state())[4], interrupt === "drop" ? 6 : 5);
+  }
+  const result = await page.evaluate(() => {
+    const {host,table,changes} = window.columnTest;
+    table.toggleColumn("hidden");
+    const answer = [table.value.columnOrder, table.value.columns.map(c => c.id), table.value.selection, changes.length];
+    table.destroy();
+    host.remove();
+    delete window.columnTest;
+    return answer;
+  });
+  assert.deepEqual(result, [["name","hidden","count","code"],["name","hidden","count","code"],["a"],7]);
+  return {restored:result[0], cursor:result[2][0], draftRange:retained.slice(3,5), changes:result[3]};
 }
