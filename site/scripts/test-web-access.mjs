@@ -4,7 +4,7 @@ import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import assert from "node:assert/strict";
 import {execFileSync, spawn} from "node:child_process";
 import {once} from "node:events";
-import {mkdtemp, readFile, rm, writeFile} from "node:fs/promises";
+import {mkdtemp, readFile, rm, stat, writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {setTimeout as wait} from "node:timers/promises";
@@ -44,7 +44,7 @@ async function isolated(engine) {
     const args = ["--", process.execPath, process.argv[1], "--session", dir, ...process.argv.slice(2)];
     if (engine) args.push("--engine", engine.name());
     execFileSync("dbus-run-session", args,
-      {env, stdio: "inherit", timeout: 180000});
+      {env, stdio: "inherit", timeout: table ? 300000 : 180000});
     if (engine) return JSON.parse(await readFile(join(dir, "result.json"), "utf8"));
   } finally {
     display.kill();
@@ -164,6 +164,7 @@ async function replay(engine, dir) {
     page.setDefaultTimeout(5500);
     await page.addInitScript(disableGlassAPIs);
     async function step(name, action, expected, label) {
+      const offset = table ? (await stat(debug)).size : 0;
       const start = Date.now();
       if (typeof action === "string") key(action);
       else await action();
@@ -176,7 +177,18 @@ async function replay(engine, dir) {
       // separate batches. Finish both before activating the next page.
       const paneDelay = engine === webkit ? 4200 : 3000;
       await wait(waypoints || inspector ? paneDelay : slow ? 1600 : 740);
-      if (name === "sticky") {
+      // A virtualized jump can keep AT-SPI busy after the DOM settles.
+      // Never send the next table key while waiting for this name. The
+      // timestamp checks below still reject speech from a different step.
+      if (table) {
+        // Page-load speech can queue both sticky focus and the first row.
+        const deadline = name === "sticky" || name === "first" ? 30000 : 8500;
+        while (Date.now() - start < deadline) {
+          const output = (await readFile(debug)).subarray(offset).toString();
+          if (output.split("\n").some(line => line.includes("SPEECH OUTPUT:") && line.includes(label))) break;
+          await wait(200);
+        }
+      } else if (name === "sticky") {
         // Page-load speech can still be draining. An arrow sent before
         // Orca confirms focus mode may move its reading cursor instead.
         for (let i = 0; i < 40; ++i) {
@@ -286,6 +298,16 @@ if (process.argv[2] !== "--session") {
     // keys in Firefox. Give each replay a fresh bus and reader.
     const browsers = {};
     for (const engine of engines) browsers[engine.name()] = await isolated(engine);
+    // Check the number in the field announcement itself. Hearing the
+    // range description ("of 13") or a typed digit cannot satisfy it.
+    if (table) {
+      for (const [engine, {steps}] of Object.entries(browsers)) {
+        for (const [name, expected] of [["position", "1"], ["readBack", "13"]]) {
+          const numbers = steps[name].utterances.flatMap(text => text.match(/\b\d+\b/g) ?? []);
+          assert.deepEqual([...new Set(numbers)], [expected], engine + " " + name);
+        }
+      }
+    }
     const report = {reader: execFileSync("orca", ["--version"], {encoding: "utf8"}).trim(),
       environment: "Isolated Xvfb and AT-SPI per browser, opaque surfaces, generated speech text", browsers};
     if (process.argv.includes("--write")) await writeFile(output, JSON.stringify(report, null, 2) + "\n");

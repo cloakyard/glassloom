@@ -5,11 +5,11 @@ import {setTimeout as wait} from "node:timers/promises";
 const focused = node => document.hasFocus() && node === document.activeElement;
 
 async function start({page, origin, x, key, step, engine}, route, title, selector) {
-  await page.goto(new URL("/showcase/" + route + "/", origin).href);
+  await page.goto(new URL("/showcase/" + route + "/", origin).href, {timeout: 45000});
   const first = page.locator(selector);
   await first.waitFor();
-  // The two-month calendar and journal previews produce longer page summaries.
-  await wait(route === "almanac" || route === "waypoints" ? 12000 : 5300);
+  // Let the longer page summaries finish before setting keyboard focus.
+  await wait(["almanac", "waypoints", "table"].includes(route) ? 12000 : 5300);
   const id = x("search", "--onlyvisible", "--name", title).split("\n").at(-1);
   x("windowfocus", "--sync", id);
   if (engine === "webkit") {
@@ -68,19 +68,21 @@ print(json.dumps([dict(name=n.get_name(), role=n.get_role_name(),
   return {arrival: "2024-02-27", remainingSessions: ["2024-02-21"], nativeFocus};
 }
 
-async function focusedSeparator(handle) {
+async function focusedRange(handle) {
   const nodes = JSON.parse(execFileSync(process.env.ATSPI_PYTHON || "python3", ["-c", `
 import json
 from atspi_fixture import Atspi, descendants
 items = []
 for node in descendants(Atspi.get_desktop(0)):
-    if node.get_role() == Atspi.Role.SEPARATOR and node.get_state_set().contains(Atspi.StateType.FOCUSED):
+    if node.get_role() in (Atspi.Role.SEPARATOR, Atspi.Role.SPIN_BUTTON) and node.get_state_set().contains(Atspi.StateType.FOCUSED):
         value = node.get_value_iface()
         items.append(dict(name=node.get_name(), current=value.get_current_value(),
                           min=value.get_minimum_value(), max=value.get_maximum_value()))
 print(json.dumps(items))
-`], {cwd: new URL("../../ports/linux/", import.meta.url), encoding: "utf8", timeout: 10000}));
-  const expected = await handle.evaluate(el => ({name: el.getAttribute("aria-label"),
+`], {cwd: new URL("../../ports/linux/", import.meta.url), encoding: "utf8", timeout: 30000}));
+  const expected = await handle.evaluate(el => el.type === "number" ? {
+    name: el.labels[0].textContent, current: el.valueAsNumber, min: +el.min, max: +el.max,
+  } : ({name: el.getAttribute("aria-label"),
     current: +el.ariaValueNow, min: +el.ariaValueMin, max: +el.ariaValueMax}));
   assert.deepEqual(nodes, [expected]);
   return nodes[0];
@@ -102,7 +104,7 @@ export async function checkWaypointsAccess(context) {
     assert.equal(await page.locator("#pane-size").textContent(), text);
     assert(await renderer.evaluate(node => node?.isConnected), "Renderer label replaced on " + name);
     assert.equal(await handle.evaluate(el => el.previousElementSibling.offsetWidth), width);
-    const range = await focusedSeparator(handle);
+    const range = await focusedRange(handle);
     assert.equal(range.current, width);
     ranges[name] = range;
   }
@@ -156,7 +158,7 @@ export async function checkInspectorAccess(context) {
     await step(name, key, "#divider", engine === "webkit" ? "vertical splitter" : text);
     assert.equal(await page.locator("#pane-size").textContent(), text);
     assert.equal((await page.locator("#panel").boundingBox()).width, width);
-    ranges[name] = await focusedSeparator(divider);
+    ranges[name] = await focusedRange(divider);
     assert.equal(ranges[name].current, width);
   }
   // A request for the exact size should read the actual selection, even
@@ -195,7 +197,7 @@ export async function checkSplitAccess(context) {
     assert.equal(await handle.getAttribute("aria-valuenow"), String(value));
     assert((await page.locator("#status").innerText()).includes(value + " pixels"));
     if (!webkit) return;
-    ranges[name] = await focusedSeparator(handle);
+    ranges[name] = await focusedRange(handle);
   }
   await step("column", "shift+Tab", column, "View list width");
   await change("wider", "Right", column, 204);
@@ -228,6 +230,28 @@ export async function checkAtlasAccess(context) {
   return {accessoryFocusRetained: true, stop: "Blue cove"};
 }
 
+async function focusedPosition(field, engine, index) {
+  const name = "Position of Albums";
+  assert.deepEqual(await field.evaluate(el => [+el.min, el.valueAsNumber, +el.max]), [1, index, 13]);
+  if (engine !== "webkit") {
+    const range = await focusedRange(field);
+    assert.deepEqual(range, {name, current:index, min:1, max:13});
+    return range;
+  }
+  // WebKitGTK exposes input[type=number] as a text entry. Read the live
+  // text through AT-SPI without attributing the DOM limits to the reader.
+  const entries = JSON.parse(execFileSync(process.env.ATSPI_PYTHON || "python3", ["-c", `
+import json
+from atspi_fixture import Atspi, descendants
+print(json.dumps([dict(name=node.get_name(), text=Atspi.Text.get_text(node, 0, -1))
+    for node in descendants(Atspi.get_desktop(0))
+    if node.get_role() == Atspi.Role.ENTRY and node.get_state_set().contains(Atspi.StateType.FOCUSED)
+    and node.get_attributes().get("id") == "position"]))
+`], {cwd: new URL("../../ports/linux/", import.meta.url), encoding:"utf8", timeout:30000}));
+  assert.deepEqual(entries, [{name, text:String(index)}]);
+  return entries[0];
+}
+
 export async function checkTableAccess(context) {
   const {page, step, engine} = context;
   const grid = '#releases [role="treegrid"]';
@@ -255,7 +279,7 @@ print(json.dumps([dict(name=node.get_name(), role=node.get_role_name(),
     for node in descendants(Atspi.get_desktop(0))
     if node.get_role() in (Atspi.Role.TABLE_ROW, Atspi.Role.PUSH_BUTTON)
     and ("Albums" in (node.get_name() or "") or node.get_name() == "Wind")]))
-`], {cwd: new URL("../../ports/linux/", import.meta.url), encoding: "utf8", timeout: 10000}));
+`], {cwd: new URL("../../ports/linux/", import.meta.url), encoding: "utf8", timeout: 30000}));
     if (jump) {
       const selected = native.filter(node => node.selected);
       assert.deepEqual(selected.map(node => node.name), [current[0]], JSON.stringify(native));
@@ -278,7 +302,29 @@ print(json.dumps([dict(name=node.get_name(), role=node.get_role_name(),
   await selected("return", "Home", "Albums", "Albums, collapsed");
   await step("header", "Tab", grid + " [role=columnheader] button", "Title");
   await step("divider", "Tab", grid + " [role=separator]", "Resize Title");
-  return {selectedRowNames: 9, viewportCrossings: 2, nativeRows,
+  // Jump an entire folder to the end. Verify the submitted order, the
+  // remounted active row, then read its new position through native AT.
+  await page.locator("#manual").click();
+  await page.locator(grid).focus();
+  await wait(1600);
+  const field = page.locator("#position");
+  const positions = [];
+  for (const [name, index] of [["position", 1], ["readBack", 13]]) {
+    await step(name, "Return", "#position", "Position of Albums");
+    positions.push(await focusedPosition(field, engine, index));
+    if (index === 13) break;
+    context.x("key", "--clearmodifiers", "ctrl+a", "1", "3");
+    await wait(900);
+    assert.equal(await field.inputValue(), "13");
+    await step("move", "Return", grid, "Albums");
+    assert.equal(await page.locator("#moved").textContent(), "Albums moved to 13 of 13");
+    assert.equal(await page.locator(grid).evaluate(el => {
+      const row = document.getElementById(el.getAttribute("aria-activedescendant"));
+      return row?.ariaSelected === "true" && row.dataset.key === "1" && row.ariaPosInSet === "13";
+    }), true);
+  }
+  await step("leavePosition", "Escape", grid, "Albums");
+  return {selectedRowNames: 9, viewportCrossings: 2, nativeRows, positions,
     limitation: engine === "webkit" ? "Orca can defer the disclosure state until returning to the row."
       : "Orca can omit a row name after a jump. AT-SPI must expose the new selection."};
 }

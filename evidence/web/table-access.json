@@ -77,6 +77,31 @@
           "utterances": [
             "vertical splitter Resize Title."
           ]
+        },
+        "position": {
+          "target": "Position of Albums",
+          "utterances": [
+            "Position of Albums spin button 1 required."
+          ]
+        },
+        "move": {
+          "target": "Albums",
+          "utterances": [
+            "Albums, collapsed.",
+            "Albums moved to 13 of 13"
+          ]
+        },
+        "readBack": {
+          "target": "Position of Albums",
+          "utterances": [
+            "Position of Albums spin button 13 required."
+          ]
+        },
+        "leavePosition": {
+          "target": "Albums",
+          "utterances": [
+            "Albums, collapsed."
+          ]
         }
       },
       "selectedRowNames": 9,
@@ -99,6 +124,20 @@
           }
         ]
       },
+      "positions": [
+        {
+          "name": "Position of Albums",
+          "current": 1,
+          "min": 1,
+          "max": 13
+        },
+        {
+          "name": "Position of Albums",
+          "current": 13,
+          "min": 1,
+          "max": 13
+        }
+      ],
       "limitation": "Orca can omit a row name after a jump. AT-SPI must expose the new selection."
     },
     "firefox": {
@@ -176,6 +215,30 @@
           "utterances": [
             "vertical splitter Resize Title."
           ]
+        },
+        "position": {
+          "target": "Position of Albums",
+          "utterances": [
+            "Position of Albums spin button 1 required."
+          ]
+        },
+        "move": {
+          "target": "Albums",
+          "utterances": [
+            "Albums, collapsed."
+          ]
+        },
+        "readBack": {
+          "target": "Position of Albums",
+          "utterances": [
+            "Position of Albums spin button 13 required."
+          ]
+        },
+        "leavePosition": {
+          "target": "Albums",
+          "utterances": [
+            "Albums, collapsed."
+          ]
         }
       },
       "selectedRowNames": 9,
@@ -198,6 +261,20 @@
           }
         ]
       },
+      "positions": [
+        {
+          "name": "Position of Albums",
+          "current": 1,
+          "min": 1,
+          "max": 13
+        },
+        {
+          "name": "Position of Albums",
+          "current": 13,
+          "min": 1,
+          "max": 13
+        }
+      ],
       "limitation": "Orca can omit a row name after a jump. AT-SPI must expose the new selection."
     },
     "webkit": {
@@ -271,6 +348,30 @@
           "utterances": [
             "vertical splitter Resize Title."
           ]
+        },
+        "position": {
+          "target": "Position of Albums",
+          "utterances": [
+            "Position of Albums entry 1 selected required."
+          ]
+        },
+        "move": {
+          "target": "Albums",
+          "utterances": [
+            "Albums, collapsed."
+          ]
+        },
+        "readBack": {
+          "target": "Position of Albums",
+          "utterances": [
+            "Position of Albums entry 13 selected required."
+          ]
+        },
+        "leavePosition": {
+          "target": "Albums",
+          "utterances": [
+            "Albums, collapsed."
+          ]
         }
       },
       "selectedRowNames": 9,
@@ -305,6 +406,16 @@
           }
         ]
       },
+      "positions": [
+        {
+          "name": "Position of Albums",
+          "text": "1"
+        },
+        {
+          "name": "Position of Albums",
+          "text": "13"
+        }
+      ],
       "limitation": "Orca can defer the disclosure state until returning to the row."
     }
   }
