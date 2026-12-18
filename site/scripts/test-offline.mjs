@@ -301,7 +301,9 @@ async function check(engine,directory,names) {
     page.on("request",r => requests.push(r.url()));
     for (const name of names) {
       const file = pathToFileURL(join(directory,name+".html")).href;
-      await page.goto(file);
+      // Keep browser startup and file decoding separate from the tighter
+      // interaction deadlines, especially with software graphics.
+      await page.goto(file, {timeout: 45000});
       try {
         await exercise(page,name,live);
         assert.deepEqual(errors,[]);
