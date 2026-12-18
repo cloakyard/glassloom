@@ -29,6 +29,39 @@ impl Replay {
         }
     }
 
+    // A timer can fire between two slow frames. For explicit menu holds
+    // wait for the actual popup, then let the next sample assert its state.
+    fn hold_for_menu(self, deadline: Instant, w: &mut Window, cx: &mut App) {
+        let open = self
+            .view
+            .read(cx)
+            .menu
+            .as_ref()
+            .is_some_and(|m| m.is_popup_open(cx));
+        if open || Instant::now() >= deadline {
+            self.advance(w, cx);
+        } else {
+            w.refresh();
+            w.on_next_frame(move |w, cx| self.hold_for_menu(deadline, w, cx));
+        }
+    }
+
+    // The table caps each edge-scroll tick at 50 ms. A slow renderer
+    // can spend two wall seconds on fewer than ten frames. Count only
+    // the time the drag could actually use, without injecting motion.
+    fn hold_edge(self, remaining: Duration, w: &mut Window) {
+        let start = Instant::now();
+        w.refresh();
+        w.on_next_frame(move |w, cx| {
+            let tick = start.elapsed().min(Duration::from_millis(50));
+            if tick >= remaining {
+                self.advance(w, cx);
+            } else {
+                self.hold_edge(remaining - tick, w);
+            }
+        });
+    }
+
     fn advance(mut self, w: &mut Window, cx: &mut App) {
         let step = self.trace.len();
         let station = self.view.read(cx).stations.selection;
@@ -275,8 +308,15 @@ impl Replay {
                     "preview escaped into host state"
                 );
             }
+            if expected[10].as_array().is_some_and(|ids| !ids.is_empty()) {
+                assert_eq!(
+                    expected[10],
+                    json!(&s.data.visible_rows(&s.clips)[..4]),
+                    "step {step}"
+                );
+            }
             assert_eq!(
-                &expected.as_array().unwrap()[1..],
+                &expected.as_array().unwrap()[1..10],
                 &actual.as_array().unwrap()[..9],
                 "step {step}: {}",
                 expected[0]
@@ -289,17 +329,29 @@ impl Replay {
         }
         self.trace.push(actual);
         w.refresh();
-        if self
-            .sequence
-            .get(step + 1)
-            .is_some_and(|next| next[0][0] == "hold")
+        if let Some(next) = self.sequence.get(step + 1)
+            && next[0][0] == "hold"
         {
+            if next[8] == true {
+                return self.hold_for_menu(Instant::now() + Duration::from_secs(5), w, cx);
+            }
             return self.hold(Instant::now() + Duration::from_millis(780), w, cx);
         }
         // Only explicit holds should wait on the renderer. Otherwise send
         // the first move, lift or interruption in the same input batch.
         // Two software-rendered frames can exceed the long-press deadline.
-        if started {
+        // A small drift is still a candidate for a long press. Deliver
+        // its lift in this batch too, so a slow frame cannot open a menu.
+        let drift = step > 0
+            && self.sequence.get(step).is_some_and(|sample| {
+                let down = &self.sequence[step - 1][0];
+                let at = &sample[0];
+                down[0] == "down"
+                    && at[0] == "move"
+                    && (1..=2)
+                        .all(|i| down[i].as_i64().unwrap().abs_diff(at[i].as_i64().unwrap()) <= 6)
+            });
+        if started || drift {
             return self.advance(w, cx);
         }
         match step.checked_sub(self.sequence.len()) {
@@ -307,7 +359,7 @@ impl Replay {
             // keyboard navigation. A late hold must not follow the new row.
             Some(2 | 7 | 12) => self.hold(Instant::now() + Duration::from_millis(780), w, cx),
             Some(45) => self.hold(Instant::now() + Duration::from_millis(400), w, cx),
-            Some(49) => self.hold(Instant::now() + Duration::from_secs(2), w, cx),
+            Some(49) => self.hold_edge(Duration::from_secs(2), w),
             _ => w.on_next_frame(move |w, _| w.on_next_frame(move |w, cx| self.advance(w, cx))),
         }
     }

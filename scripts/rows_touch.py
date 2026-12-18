@@ -11,6 +11,7 @@ class State:
     clip: int = 0
     clips_open: bool = False
     moved: bool = False
+    pair_first: bool = False
     reversed: bool = False
     compact: bool = False
     scrolled: bool = False
@@ -69,6 +70,8 @@ def gestures(*, desktop=False):
     yield hold(154), replace(s, menu="Clip 03"), "rows menu Clip 3"
     s = replace(s, clip=3, members=(2, 3))
     yield tap(381, 225), s, "rows Add Clip 3 {2, 3}"
+    # Clip 02 belongs to 01. Dragging 03 must not move just the root.
+    yield drift(535, 171, dy=-101), s
     yield [("down", 335, 83), ("cancel", 335, 83)], s
     yield hold(154), replace(s, menu="Clip 03"), "rows menu Clip 3"
     s = replace(s, members=(2,))
@@ -83,6 +86,23 @@ def gestures(*, desktop=False):
     s = replace(s, clip=0, members=None)
     yield tap(381, 242), s, "rows choose Clip 0"
     s = replace(s, clip=2)
+    yield tap(335, 125), s, "rows clip 2 true manual"
+    # Select siblings in reverse. Pulling the non-cursor grip must move
+    # both in source order, and leave the open folder and child together.
+    s = replace(s, clip=4)
+    yield tap(335, 214), s, "rows clip 4 true manual"
+    yield hold(154), replace(s, menu="Clip 03"), "rows menu Clip 3"
+    s = replace(s, clip=3, members=(3, 4))
+    yield tap(381, 225), s, "rows Add Clip 3 {3, 4}"
+    yield drift(535, 214, dy=-89), s  # Hit the child, never reparent.
+    yield [("down", 535, 214), ("move", 535, 70), ("cancel", 535, 70)], s
+    yield [("down", 535, 214), ("move", 535, 70), ("down", 341, 85, 2),
+           ("up", 535, 70), ("up", 341, 85, 2)], s
+    s = replace(s, pair_first=True)
+    yield drift(535, 214, dy=-144), s, "rows move [3, 4]"
+    s = replace(s, pair_first=False)
+    yield drift(535, 83, dy=102), s, "rows move [3, 4]"
+    s = replace(s, clip=2, members=None)
     yield tap(335, 125), s, "rows clip 2 true manual"
     # Move the open branch as one unit, keeping its child selected.
     # Cancellation, a second finger and a drop on a child must all be inert.
@@ -186,7 +206,9 @@ def verify(stage, nodes, expected, *, windows=False):
         visible = rows["visible"]
         ids = [1, 2, 3, 4] if opened else [1, 3, 4, 5]
         if key == "Clips":
-            if expected.moved:
+            if expected.pair_first:
+                ids = [3, 4, 1, 2]
+            elif expected.moved:
                 ids = [3, 1, 2, 4]
             elif expected.reversed:
                 ids = [20, 19, 18, 17]
@@ -215,5 +237,6 @@ def verify(stage, nodes, expected, *, windows=False):
 if __name__ == "__main__":
     import json
     print(json.dumps([[event, s.station, s.stations_open, s.clip, s.clips_open,
-                       s.reversed, s.compact, 3 if s.moved else (20 if s.reversed else 1), bool(s.menu),
-                       s.selection] for event, s, *_ in samples()]))
+                       s.reversed, s.compact, 3 if s.moved or s.pair_first else (20 if s.reversed else 1), bool(s.menu),
+                       s.selection, [3, 4, 1, 2] if s.pair_first else
+                       ([1, 2, 3, 4] if s.members in ((3, 4), (2, 3)) else [])] for event, s, *_ in samples()]))
