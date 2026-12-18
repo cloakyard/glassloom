@@ -10,10 +10,10 @@ from appearance import dark_apps
 from desktop import desktop
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from table_replay import EDITS, GROUPS, record, steps
+from table_replay import EDITS, GROUPS, POSITIONS, position_frame, record, steps, verify_positions
 
 
-def replay(exe, out):
+def replay(exe, out, *, positions=False):
     ui = comtypes.client.GetModule("UIAutomationCore.dll")
     client = comtypes.client.CreateObject(ui.CUIAutomation, interface=ui.IUIAutomation)
     with desktop(exe, out, arguments=["--study"]) as (capture, key, click, pointer, _):
@@ -22,7 +22,8 @@ def replay(exe, out):
         edits = []
         groups = []
         actions = dict([*steps(EDITS), *steps(GROUPS)])
-        for name, args in [*steps(), *actions.items()]:
+        sequence = steps(POSITIONS) if positions else [*steps(), *actions.items()]
+        for name, args in sequence:
             if args and args[0] == "invoke":
                 commands = root.FindAll(ui.TreeScope_Descendants, menus)
                 item = next(n for n in (commands.GetElement(i) for i in range(commands.Length))
@@ -42,7 +43,8 @@ def replay(exe, out):
             elif len(args) == 1:
                 *mods, press = args[0].split("-")
                 code = {"left": 0x25, "right": 0x27, "up": 0x26, "down": 0x28, "f10": 0x79,
-                        "escape": 0x1B, "enter": 0x0D, "home": 0x24}[press]
+                        "escape": 0x1B, "enter": 0x0D, "home": 0x24, "tab": 9,
+                        "1": 0x31, "2": 0x32, "3": 0x33}[press]
                 key(hwnd, code, shift="shift" in mods, alt="alt" in mods)
             elif len(args) == 2:
                 click(hwnd, *map(int, args))
@@ -68,6 +70,12 @@ def replay(exe, out):
                 menus = client.CreatePropertyCondition(ui.UIA_ControlTypePropertyId, 50011)
                 table = root.FindFirst(ui.TreeScope_Descendants, condition)
             assert current == hwnd
+            if positions:
+                frame = position_frame((out / "app.log").read_text().splitlines(), name)
+                focused = client.GetFocusedElement()
+                frame["focus"] = focused.CurrentName if focused else None
+                history.append(frame)
+                continue
             details = {}
             if name in actions:
                 # The title bar exposes a System menu item even with the
@@ -100,6 +108,8 @@ def replay(exe, out):
             record(out, target, name, edit=name in actions,
                    nodes=labels, role=table.CurrentControlType,
                    focused=bool(table.CurrentHasKeyboardFocus), **details)
+        if positions:
+            verify_positions(out, history)
 
 
 if __name__ == "__main__":
@@ -110,3 +120,4 @@ if __name__ == "__main__":
     for theme in ("light", "dark"):
         with dark_apps() if theme == "dark" else nullcontext():
             replay(args.exe, args.out / theme)
+            replay(args.exe, args.out / theme / "positions", positions=True)

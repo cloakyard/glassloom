@@ -8,6 +8,7 @@ STEPS = Path(__file__).resolve().parents[1] / "reference/interaction/table.steps
 
 EDITS = Path(__file__).with_name("table_edits.steps")
 GROUPS = Path(__file__).with_name("table_groups.steps")
+POSITIONS = Path(__file__).with_name("table_positions.steps")
 
 
 def steps(source=STEPS):
@@ -23,6 +24,48 @@ def read_state(line):
     row, key, descending, widths, ids = match.groups()
     return dict(selection=int(row), column=key, descending=descending == "true",
                 widths=json.loads(widths), ids=json.loads(ids))
+
+
+def position_frame(lines, name):
+    last = next(line for line in reversed(lines) if line.startswith("table "))
+    members = next(line for line in reversed(lines) if line.startswith("members "))
+    requests = [s for s in lines if s.startswith(("move ", "move_rows "))]
+    return dict(state=name, members=json.loads(members[8:]), requests=requests, **read_state(last))
+
+
+def verify_positions(out, frames):
+    """Verify every draft and dismissal as well as each committed order."""
+    (out / "positions.json").write_text(json.dumps(frames, indent=2) + "\n")
+    assert [row["state"] for row in frames] == [name for name, _ in steps(POSITIONS)]
+    ids = list(range(1, 14))
+    requests = []
+    selection, members, column = 0, [], "title"
+    for row in frames:
+        name = row["state"]
+        if name == "cascade":
+            selection, members = 2, [2]
+        elif name == "pair":
+            selection, members = 3, [2, 3]
+        elif name == "manual":
+            column = "manual"
+        elif name == "end":
+            requests.append("move_rows [2, 3] None None")
+            ids = [1, *range(4, 14), 2, 3]
+        elif name == "back":
+            requests.append("move_rows [2, 3] None Some(4)")
+            ids = list(range(1, 14))
+        elif name == "home":
+            selection, members = 1, [1]
+        elif name == "expand":
+            ids = [1, 14, 15, *range(2, 14)]
+        elif name == "child":
+            selection, members = 14, [14]
+        elif name == "commit":
+            requests.append("move 14 Some(1) None")
+            ids = [1, 15, 14, *range(2, 14)]
+        assert row["requests"] == requests and row["ids"] == ids, row
+        assert row["selection"] == selection and row["members"] == members and row["column"] == column, row
+    print(f"{len(frames)} exact-position states, {len(requests)} accepted moves")
 
 
 def record(out, history, name, *, edit=False, **details):
@@ -43,6 +86,15 @@ if __name__ == "__main__":
     # The macOS driver runs in-process and inserts boundaries in its own log.
     import sys
     folder = Path(sys.argv[1])
+    if sys.argv[2:] == ["--positions"]:
+        lines, frames = [], []
+        for line in (folder / "app.log").read_text().splitlines():
+            if line.startswith("frame "):
+                frames.append(position_frame(lines, line.split()[1]))
+            else:
+                lines.append(line)
+        verify_positions(folder, frames)
+        raise SystemExit
     current = None
     sequence = [name for name, _ in steps()]
     moves = group_moves = 0

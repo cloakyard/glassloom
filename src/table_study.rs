@@ -29,15 +29,21 @@ pub fn run(dir: PathBuf, dark: bool, access: bool) {
             cx.background_executor()
                 .timer(Duration::from_millis(500))
                 .await;
-            for line in include_str!("../reference/interaction/table.steps")
-                .lines()
-                .chain(include_str!("../ports/table_edits.steps").lines())
-                .chain(
-                    include_str!("../ports/table_groups.steps")
-                        .lines()
-                        .take_while(|_| !access),
-                )
-            {
+            let positions = !access && std::env::var_os("GLASS_TABLE_POSITION").is_some();
+            let study = if positions {
+                [include_str!("../ports/table_positions.steps"), "", ""]
+            } else {
+                [
+                    include_str!("../reference/interaction/table.steps"),
+                    include_str!("../ports/table_edits.steps"),
+                    if access {
+                        ""
+                    } else {
+                        include_str!("../ports/table_groups.steps")
+                    },
+                ]
+            };
+            for line in study.into_iter().flat_map(str::lines) {
                 let parts: Vec<_> = line.split(':').collect();
                 let name = parts[0];
                 let action = access.then(|| crate::outline_study::table(name)).flatten();
