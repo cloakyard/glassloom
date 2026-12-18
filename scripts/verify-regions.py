@@ -116,6 +116,38 @@ def compare_sampling(data):
             assert before["downsampled"] > after["downsampled"], "Mip area did not shrink"
 
 
+def compare_mips(first, repeat, adapter):
+    """Check the amount of work, without making timing a pass condition."""
+    for data in first, repeat:
+        assert data["backend"] == "Vulkan" and data["adapter"] == adapter
+    results = []
+    cases = [(0., 1), (0., 2), (.5, 1), (.5, 2)]
+    for (strength, scale), a, b in zip(cases, first["runs"], repeat["runs"], strict=True):
+        work = a["copied_and_filtered_pixels"]
+        (base, filtered), (new_base, new_filtered) = work
+        assert 0 < new_base <= base and filtered > 0
+        if strength == 0:
+            assert new_filtered == 0 and new_base < base, "Clear must only copy the base"
+        elif scale == 1:
+            assert 0 < new_filtered < filtered and new_base < base, "Regular 1× needs three levels"
+        else:
+            assert work[0] == work[1], "Regular 2× must retain all four levels"
+        times = []
+        faster = 0
+        for run in a, b:
+            assert run["size"] == [1920, 1080] and run["controls"] == 8
+            assert run["strength"] == strength and run["scale"] == scale
+            assert run["matching_frames"] == 4 and run["copied_and_filtered_pixels"] == work
+            pairs = run["paired_us"]
+            assert len(pairs) == 32 and all(min(old, new) > 0 for old, new in pairs)
+            times.append([median(values) for values in zip(*pairs)])
+            faster += sum(new < old for old, new in pairs)
+        results.append(dict(strength=strength, scale=scale, mean_base_pixels=[base/32, new_base/32],
+                            mean_filtered_pixels=[filtered/32, new_filtered/32],
+                            median_us=times, faster_pairs=faster))
+    return results
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
@@ -124,6 +156,7 @@ if __name__ == "__main__":
     parser.add_argument("--ordinary", action="store_true", help="require the standalone-surface sweep")
     parser.add_argument("--finish", action="store_true", help="require the calibrated panels and thumbs")
     parser.add_argument("--sampling", action="store_true", help="require clipped capsules and vertical buttons")
+    parser.add_argument("--mips", action="store_true", help="check both paired filtering runs")
     args = parser.parse_args()
     data = json.loads((args.directory/"regions.json").read_text())
     report = verify(data, args.direct)
@@ -135,6 +168,9 @@ if __name__ == "__main__":
         compare_sampling(data)
     if args.finish:
         assert report.get("finish_comparisons") == 36, "Missing custom finishes"
+    if args.mips:
+        runs = [json.loads((args.directory/name).read_text()) for name in ("first.json", "repeat.json")]
+        report["mips"] = compare_mips(*runs, report["adapter"])
     path = args.directory/"summary.json"
     if args.check_recorded:
         assert report == json.loads(path.read_text())

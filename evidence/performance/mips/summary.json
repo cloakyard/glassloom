@@ -94,5 +94,99 @@
   "sampling_comparisons": 27,
   "finish_comparisons": 36,
   "ordinary_comparisons": 207,
-  "direct_comparisons": 192
+  "direct_comparisons": 192,
+  "mips": [
+    {
+      "strength": 0.0,
+      "scale": 1,
+      "mean_base_pixels": [
+        340848.0,
+        181804.0
+      ],
+      "mean_filtered_pixels": [
+        113122.875,
+        0.0
+      ],
+      "median_us": [
+        [
+          46998.5,
+          13080.5
+        ],
+        [
+          85557.0,
+          22203.0
+        ]
+      ],
+      "faster_pairs": 62
+    },
+    {
+      "strength": 0.0,
+      "scale": 2,
+      "mean_base_pixels": [
+        928800.0,
+        704484.0
+      ],
+      "mean_filtered_pixels": [
+        308306.25,
+        0.0
+      ],
+      "median_us": [
+        [
+          197326.0,
+          53722.5
+        ],
+        [
+          82714.5,
+          35217.5
+        ]
+      ],
+      "faster_pairs": 61
+    },
+    {
+      "strength": 0.5,
+      "scale": 1,
+      "mean_base_pixels": [
+        112560.0,
+        65648.0
+      ],
+      "mean_filtered_pixels": [
+        37344.125,
+        21540.75
+      ],
+      "median_us": [
+        [
+          28715.0,
+          34571.0
+        ],
+        [
+          70780.0,
+          60786.0
+        ]
+      ],
+      "faster_pairs": 35
+    },
+    {
+      "strength": 0.5,
+      "scale": 2,
+      "mean_base_pixels": [
+        261280.0,
+        261280.0
+      ],
+      "mean_filtered_pixels": [
+        86708.75,
+        86708.75
+      ],
+      "median_us": [
+        [
+          82987.5,
+          89615.5
+        ],
+        [
+          56803.0,
+          44159.5
+        ]
+      ],
+      "faster_pairs": 31
+    }
+  ]
 }

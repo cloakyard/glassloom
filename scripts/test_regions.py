@@ -5,7 +5,8 @@ import runpy
 import unittest
 
 scripts = Path(__file__).resolve().parent
-grade = runpy.run_path(str(scripts/"verify-regions.py"))["verify"]
+verifier = runpy.run_path(str(scripts/"verify-regions.py"))
+grade = verifier["verify"]
 
 
 class RegionsTests(unittest.TestCase):
@@ -37,6 +38,31 @@ class RegionsTests(unittest.TestCase):
         for row in self.report["timings"][-1]["trials"]:
             row["bounded_us"] = row["full_us"] + 1
         self.assertEqual(grade(self.report)["windows"][-1]["faster_pairs"], 0)
+
+
+class FilteringTests(unittest.TestCase):
+    def setUp(self):
+        path = scripts.parent/"evidence/performance/mips"
+        self.runs = [json.loads((path/name).read_text()) for name in ("first.json", "repeat.json")]
+
+    def compare(self):
+        return verifier["compare_mips"](*self.runs, self.runs[0]["adapter"])
+
+    def test_repeated_unnecessary_filtering(self):
+        for run in self.runs:
+            run["runs"][0]["copied_and_filtered_pixels"][1][1] = 1
+        with self.assertRaisesRegex(AssertionError, "Clear"):
+            self.compare()
+
+    def test_fast_but_incomplete_repeat(self):
+        self.runs[1]["runs"][1]["paired_us"].pop()
+        with self.assertRaises(AssertionError):
+            self.compare()
+
+    def test_all_pairs_count_even_if_slower(self):
+        for run in self.runs:
+            run["runs"][2]["paired_us"] = [[10, 20]] * 32
+        self.assertEqual(self.compare()[2]["faster_pairs"], 0)
 
 
 class DirectTests(unittest.TestCase):
