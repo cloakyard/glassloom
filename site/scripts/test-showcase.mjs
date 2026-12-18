@@ -16,11 +16,19 @@ async function checkPreviewFilm(page) {
     return v.play();
   });
   await page.waitForFunction(() => document.querySelector("video").currentTime > 0.2);
-  assert.equal(await film.evaluate(v => Math.round(v.duration * 10)), 240);
+  assert.equal(await film.evaluate(v => Math.round(v.duration * 10)), 440);
   await film.evaluate(v => { v.pause(); v.currentTime = 8.5; });
   await page.waitForFunction(() => document.querySelector("video").textTracks[0].activeCues?.[0]?.text.includes("180%"));
   await film.evaluate(v => { v.currentTime = 11.5; });
   await page.waitForFunction(() => document.querySelector("video").textTracks[0].activeCues?.[0]?.text.includes("One pick"));
+  for (const [chapter, cue] of [["Fieldwork", "macOS"], ["Clear", "5.00"], ["Regular", "6.37"], ["Strength", "Frosted"],
+    ["macOS and Windows", "D3D11"], ["Linux and Web", "WebGPU"]]) {
+    await page.getByRole("button", { name: chapter }).click();
+    await page.waitForFunction(text => {
+      const video = document.querySelector("video");
+      return !video.seeking && video.paused && video.textTracks[0].activeCues?.[0]?.text.includes(text);
+    }, cue);
+  }
   const href = await page.getByRole("link", { name: "Download the film" }).getAttribute("href");
   assert.equal(href, await film.locator("source").getAttribute("src"));
 }
@@ -932,6 +940,9 @@ async function checkMaterials(page) {
   const amount = page.locator("#strength-value");
   const split = page.locator("#split");
   const atlases = new Set();
+  const clear = JSON.parse(await readFile(new URL("../../evidence/macos/clear-rim/results.json", import.meta.url)));
+  const regular = JSON.parse(await readFile(new URL("../../evidence/interaction/scroll-glass/regular-rim/results.json", import.meta.url)));
+
   for (const appearance of ["light", "dark"]) {
     const frames = new Set();
     await page.locator(`input[name=appearance][value=${appearance}]`).check();
@@ -941,6 +952,15 @@ async function checkMaterials(page) {
       if (level) await page.keyboard.press("ArrowRight");
       assert.equal(await amount.inputValue(), String(level));
       frames.add(await page.locator(".filmstrip").evaluate(el => getComputedStyle(el).backgroundPosition));
+      const score = page.locator("[data-score]:visible");
+      if (level === 0 || level === 50) {
+        const expected = (level ? regular.charts : clear)[appearance].chart.after;
+        const label = await score.innerText();
+        assert.ok(label.includes("Interior " + expected.interior.toFixed(2)));
+        assert.ok(label.includes("Rim " + expected.rim.toFixed(2)));
+      } else {
+        assert.equal(await score.count(), 0, "Only measured presets may show a score");
+      }
       const preset = level % 50 === 0;
       assert.equal(await split.isVisible(), preset);
       const image = page.locator(`.pair:visible img.capture-${appearance}`);
@@ -3669,6 +3689,8 @@ async function checkShowcase(page) {
   await page.waitForURL("**/showcase/studies/#button-pacing");
 }
 
+const previewOnly = process.argv.includes("--preview-only");
+const routes = previewOnly ? ["/", "/showcase/preview/"] : pages;
 for (const engine of [chromium, webkit, firefox]) {
   const browser = await engine.launch({ timeout: 25000 });
   try {
@@ -3679,10 +3701,17 @@ for (const engine of [chromium, webkit, firefox]) {
     for (const theme of ["light", "dark"]) {
       await page.emulateMedia({ colorScheme: theme });
       for (const [width, textSize] of [[1440, 16], [390, 16], [320, 32]]) {
-        for (const route of pages) await checkShell(page, route, width, textSize);
+        for (const route of routes) await checkShell(page, route, width, textSize);
       }
     }
     await checkPreviewFilm(page);
+    if (previewOnly) {
+      await page.setViewportSize({ width: 375, height: 812 });
+      await checkMaterials(page);
+      assert.deepEqual(errors, []);
+      console.log(engine.name() + " passed the film, chapter, caption and material comparisons.");
+      continue;
+    }
     await page.setViewportSize({ width: 375, height: 812 });
     for (const id of ["#toolbar-layouts", "#toolbar-overlap", "#nested-sheets", "#sheet-recovery", "#button-sizes", "#button-tones", "#button-detail", "#button-scroll", "#button-validation", "#button-contrast", "#button-input", "#button-stripes", "#button-focus", "#button-recovery", "#button-traversal", "#button-edges"]) {
       await page.goto(new URL("/showcase/studies/" + id, origin).href);

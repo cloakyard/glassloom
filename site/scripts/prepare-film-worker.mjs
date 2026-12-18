@@ -1,6 +1,10 @@
 import { mkdirSync, statSync, writeFileSync } from "node:fs";
 
 const output = new URL("../.wrangler/", import.meta.url);
-const film = new URL("../dist/media/glassloom-0.1-preview.mp4", import.meta.url);
+const sizes = {};
+for (const version of ["0.1", "0.2"]) {
+  const path = `/media/glassloom-${version}-preview.mp4`;
+  sizes[path] = statSync(new URL("../dist" + path, import.meta.url)).size;
+}
 mkdirSync(output, { recursive: true });
-writeFileSync(new URL("film-size.json", output), JSON.stringify(statSync(film).size));
+writeFileSync(new URL("film-size.json", output), JSON.stringify(sizes));

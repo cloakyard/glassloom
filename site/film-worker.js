@@ -1,8 +1,6 @@
 // Serve the film through the assets binding, including the byte ranges used
-// by media players to seek. Only this URL runs the Worker before static assets.
-import filmSize from "./.wrangler/film-size.json";
-
-const filmPath = "/media/glassloom-0.1-preview.mp4";
+// by media players to seek. Retain older editions at their original URLs.
+import filmSizes from "./.wrangler/film-size.json";
 
 function sliceStream(body, start, end) {
   const reader = body.getReader();
@@ -44,7 +42,8 @@ function sizedBody(stream, length) {
 
 export default {
   async fetch(request, env) {
-    if (new URL(request.url).pathname !== filmPath || !["GET", "HEAD"].includes(request.method)) {
+    const size = filmSizes[new URL(request.url).pathname];
+    if (!size || !["GET", "HEAD"].includes(request.method)) {
       return env.ASSETS.fetch(request);
     }
     const headers = new Headers(request.headers);
@@ -54,7 +53,6 @@ export default {
     const asset = await env.ASSETS.fetch(new Request(request, { headers }));
     if (asset.status !== 200) return asset;
 
-    const size = filmSize;
     const responseHeaders = new Headers(asset.headers);
     responseHeaders.set("Accept-Ranges", "bytes");
     responseHeaders.set("Content-Length", String(size));

@@ -194,7 +194,7 @@
 main .capture-dark { display: none; }
 main:has(input[name=appearance][value=dark]:checked) .capture-light { display: none; }
 main:has(input[name=appearance][value=dark]:checked) :is(img, figure).capture-dark { display: block; }
-main:has(input[name=appearance][value=dark]:checked) a.capture-dark { display: inline; }
+main:has(input[name=appearance][value=dark]:checked) :is(a, span).capture-dark { display: inline; }
 .specimen:has(input[name=appearance][value=dark]:checked) .filmstrip { background-image: var(--atlas-dark); }
 .closing { align-items: center; }
 .closing .air-page-actions { justify-content: flex-end; margin: 0; }

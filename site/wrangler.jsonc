@@ -10,7 +10,7 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/media/glassloom-0.1-preview.mp4"],
+    "run_worker_first": ["/media/glassloom-0.1-preview.mp4", "/media/glassloom-0.2-preview.mp4"],
     "not_found_handling": "404-page"
   },
   "routes": [{ "pattern": "glassloom.cloakyard.com", "custom_domain": true }]
