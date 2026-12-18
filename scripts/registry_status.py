@@ -14,6 +14,9 @@ from graphlib import TopologicalSorter
 import hashlib
 import json
 from pathlib import Path
+import shlex
+import subprocess
+import tempfile
 import tomllib
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
@@ -78,15 +81,45 @@ def published(name, version, checksum, previous=None):
     raise ValueError(f"{name} already exists without {version}. Verify ownership before continuing.")
 
 
+def check_candidate(candidate, release, pending):
+    """Rehearse the exact remaining upload from a retained, trusted workspace."""
+    work = candidate.resolve() / "workspace"
+    if (work / "Cargo.lock").read_bytes() != (release / "Cargo.lock").read_bytes():
+        raise ValueError("Candidate lockfile differs from the reviewed release")
+    command = ["cargo", "publish", "--registry", "crates-io", "--locked", "--no-verify"]
+    expected = {}
+    for name, checksum in pending.items():
+        command.extend(["--package", name])
+        expected[f"{name}-{release.name}.crate"] = checksum
+
+    # The workspace may have changed since packaging. Never trust an earlier
+    # archives/ directory or a stale dry run in the workspace's target/.
+    with tempfile.TemporaryDirectory() as target:
+        subprocess.run([*command, "--dry-run", "--target-dir", target], cwd=work, check=True)
+        registry = Path(target) / "package/tmp-registry"
+        files = {path.name: path for path in registry.glob("*.crate")}
+        if files.keys() != expected.keys():
+            raise ValueError(f"Unexpected dry-run package set: {sorted(files.keys() ^ expected.keys())}")
+        for filename, path in files.items():
+            if hashlib.sha256(path.read_bytes()).hexdigest() != expected[filename]:
+                raise ValueError(f"Publish dry run differs from the reviewed {filename}")
+    print(f"Matched all {len(expected)} pending archives. Nothing uploaded.")
+    print(f"After the release checks pass, run from {work}:")
+    print(shlex.join(command))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--require-published", action="store_true",
-                        help="also fail when any reviewed version is absent")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--require-published", action="store_true",
+                      help="also fail when any reviewed version is absent")
+    mode.add_argument("--candidate", type=Path,
+                      help="dry-run only pending packages from a trusted check-registry prepare directory")
     parser.add_argument("--version", choices=(VERSION, PREVIOUS.name), default=VERSION)
     args = parser.parse_args()
     release = ROOT / "release" / args.version
     previous = {name: (version, checksum) for name, version, checksum in release_packages(PREVIOUS)}
-    pending = []
+    pending = {}
     verified = 0
     for name, version, checksum in release_packages(release):
         baseline = previous.get(name) if release != PREVIOUS else None
@@ -95,15 +128,17 @@ def main():
             verified += 1
         else:
             print(f"Pending  {name} {version}")
-            pending.append(name)
+            pending[name] = checksum
     print(f"{verified} public archives matched the release manifest. {len(pending)} pending.")
     if pending:
         print("Pending in dependency order:", *pending, sep="\n  ")
+        if args.candidate:
+            check_candidate(args.candidate, release, pending)
     return int(args.require_published and bool(pending))
 
 
 if __name__ == "__main__":
     try:
         sys.exit(main())
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         sys.exit(f"Registry check incomplete: {exc}")
