@@ -153,6 +153,14 @@ function checkBatches(webgl) {
     {x: 108, y: 34, width: 95, height: 77, radius: 38, bend: -30,
       clip: {x: 144.5, y: 42, width: 64, height: 90}},
   ]);
+  // Each lens reads prior ink. Only the middle one needs filtered pixels.
+  const stack = strengths => strengths.map((strength, i) => ({
+    ...row(strength)[0], x: 33.5 + 8 * i, y: 42.25 + 4 * i,
+  }));
+  compare("oneDeep", stack([0, 0, 1, 0, 0]), [5, webgl ? 1 : 9]);
+  // Levels 1–3 must stay current across both Clear draws. The fourth
+  // level is first built in the middle, and never needs a sparse update.
+  compare("deepAgain", stack([0.5, 0, 1, 0, 0.5]), [5, webgl ? 3 : 21]);
   compare("clearAgain", row(0), [1, webgl ? 0 : 1]);
   return counters;
 }

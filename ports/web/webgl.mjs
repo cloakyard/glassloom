@@ -111,15 +111,19 @@ function initialize(gl, canvas) {
   }
   function draw(source, lenses) {
     if (disposed) throw new Error("Glass renderer disposed");
-    const {batches, depth} = prepareLayers(lenses, source.width, source.height);
+    const {batches} = prepareLayers(lenses, source.width, source.height);
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
     resize(source.width, source.height);
     gl.bindTexture(tex, target);
     gl.texSubImage2D(tex, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, source);
     gl.enable(gl.SCISSOR_TEST);
     gl.bindTexture(tex, snapshot);
-    gl.texParameteri(tex, gl.TEXTURE_MAX_LEVEL, depth);
-    for (const {updates, layers} of batches) {
+    let previousDepth;
+    for (const {updates, layers, depth} of batches) {
+      if (previousDepth !== depth) {
+        gl.texParameteri(tex, gl.TEXTURE_MAX_LEVEL, depth);
+        previousDepth = depth;
+      }
       // Snapshot only at a dependency boundary, never sample the attached target.
       if (!updates.length) gl.copyTexSubImage2D(tex, 0, 0, 0, 0, 0, width, height);
       for (const {x, y, width: w, height: h} of updates) {

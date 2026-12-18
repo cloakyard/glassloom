@@ -146,18 +146,26 @@ function readsPrevious(p, depth, writes) {
 export function prepareLayers(lenses, width, height) {
   const batches = [];
   const limit = Math.min(4, Math.floor(Math.log2(Math.max(width, height))));
-  let depth = 0, writes = [];
+  let writes = [];
   for (const lens of Array.isArray(lenses) ? lenses : [lenses]) {
     const item = layer(lens, width, height);
     if (item.rect.width <= 0 || item.rect.height <= 0) continue;
     const level = Math.min(limit, sampleDepth(item.values));
-    depth = Math.max(depth, level);
     if (!writes.length || readsPrevious(item.values, level, writes)) {
-      batches.push({updates: writes, layers: []});
+      batches.push({updates: writes, layers: [], depth: 0});
       writes = [];
     }
-    batches.at(-1).layers.push(item);
+    const batch = batches.at(-1);
+    batch.depth = Math.max(batch.depth, level);
+    batch.layers.push(item);
     writes.push(item.rect);
+  }
+  // Sparse WebGPU updates must reach every level still needed later.
+  // WebGL regenerates from the base each time and only needs batch.depth.
+  let depth = 0;
+  for (let i = batches.length - 1; i >= 0; i--) {
+    depth = Math.max(depth, batches[i].depth);
+    batches[i].remainingDepth = depth;
   }
   return {batches, depth};
 }
@@ -290,21 +298,21 @@ async function initialize(canvas, context, code, adapter, device, onError) {
     function draw(source, lenses) {
       if (disposed) throw new Error("Glass renderer disposed");
       const {width, height} = source;
-      const {batches, depth} = prepareLayers(lenses, width, height);
+      const {batches} = prepareLayers(lenses, width, height);
       resize(width, height);
       device.queue.copyExternalImageToTexture({source}, {texture: backdrop}, {width, height});
       const encoder = device.createCommandEncoder();
       const frame = context.getCurrentTexture();
       const target = frame.createView();
       encoder.copyTextureToTexture({texture: backdrop}, {texture: frame}, {width, height});
-      function update(changed) {
+      function update(changed, first, end) {
         if (changed) {
           const {x, y, width, height} = changed;
           encoder.copyTextureToTexture({texture: frame, origin: {x, y}},
             {texture: backdrop, origin: {x, y}}, {width, height});
         }
         let w = width, h = height;
-        for (let n = 0; n < depth; n++) {
+        for (let n = first; n < end; n++) {
           const level = levels[n];
           const u = Math.max(1, w >> 1), v = Math.max(1, h >> 1);
           if (changed) {
@@ -319,11 +327,15 @@ async function initialize(canvas, context, code, adapter, device, onError) {
           h = v;
         }
       }
-      let i = 0;
-      for (const {updates, layers} of batches) {
-        // Build the first pyramid once, then update sparse regions separately.
-        if (!updates.length) update();
-        for (const rect of updates) update(rect);
+      let i = 0, ready = 0;
+      for (const {updates, layers, depth, remainingDepth} of batches) {
+        // Before a level's first reader, only refresh its parents. Build
+        // that level once, from all preceding writes. After its final reader
+        // it can go stale for the rest of this frame.
+        const refresh = Math.min(ready, remainingDepth);
+        for (const rect of updates) update(rect, 0, refresh);
+        if (depth > refresh) update(null, refresh, depth);
+        ready = Math.max(refresh, depth);
         const pass = startPass(encoder, target, true);
         for (const {rect, values, image} of layers) {
           const slot = prepare(i++, values, image);
