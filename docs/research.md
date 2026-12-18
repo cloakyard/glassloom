@@ -179,7 +179,7 @@ Linux can stop at an intermediate level and shrink the source copy as well. In [
 
 The Linux renderer keeps uniform buffers and bind groups across frames. Each lens has a distinct aligned range so later paints cannot overwrite an earlier lens before submission. A stationary 24-control scene uploads zero material bytes after warmup. Moving one thumb updates 112 bytes. Pipeline changes replace the affected binding. New targets get fresh resources.
 
-In the [paired software Vulkan replay](../evidence/performance/materials/README.md), median command encoding time fell 28–30% for Regular and 16–24% for Frosted over two runs. All 160 pairs matched byte for byte, including changes in order and scene size. These timings exclude submission, GPU execution and presentation. The physical display checks remain open.
+In the [paired software Vulkan replay](../evidence/performance/materials/README.md), all 320 pairs matched byte for byte, including changes in order and scene size. In two runs without concurrent packaging, median command encoding time fell 24–25% for Regular and 12–25% for Frosted. Both improved at p95 in those runs. The first of two runs during packaging showed higher p95 times for both materials. These timings exclude submission, GPU execution and presentation. The physical display checks remain open.
 
 #### Live window verification
 

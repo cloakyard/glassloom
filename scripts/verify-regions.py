@@ -155,6 +155,7 @@ def compare_materials(first, repeat, adapter):
     results = []
     for strength, a, b in zip((.5, 1.), first["runs"], repeat["runs"], strict=True):
         times = []
+        tails = []
         faster = 0
         for run in a, b:
             assert run["strength"] == strength and run["size"] == [433, 197]
@@ -163,8 +164,10 @@ def compare_materials(first, repeat, adapter):
             pairs = run["paired_encode_us"]
             assert len(pairs) == 32 and all(min(old, new) > 0 for old, new in pairs)
             times.append([median(values) for values in zip(*pairs)])
+            tails.append([sorted(values)[ceil(.95*len(values))-1] for values in zip(*pairs)])
             faster += sum(new < old for old, new in pairs)
-        results.append(dict(strength=strength, median_encode_us=times, faster_pairs=faster))
+        results.append(dict(strength=strength, median_encode_us=times, p95_encode_us=tails,
+                            faster_pairs=faster))
     return results
 
 
@@ -196,6 +199,10 @@ if __name__ == "__main__":
             report["mips"] = compare_mips(*runs, report["adapter"])
         else:
             report["materials"] = compare_materials(*runs, report["adapter"])
+            isolated = [args.directory/f"isolated-{n}.json" for n in (1, 2)]
+            if any(path.exists() for path in isolated):
+                runs = [json.loads(path.read_text()) for path in isolated]
+                report["isolated"] = compare_materials(*runs, report["adapter"])
     path = args.directory/"summary.json"
     if args.check_recorded:
         assert report == json.loads(path.read_text())
