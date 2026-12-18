@@ -1349,9 +1349,9 @@ impl Render for Releases {
                 cx.notify();
             });
         })
-        .on_move(move |request, _, cx| {
+        .on_move_rows(move |request, _, cx| {
             let _ = editor.update(cx, |view, cx| {
-                if view.data.move_row(request) {
+                if view.data.move_rows(request) {
                     cx.notify();
                 }
             });
@@ -1385,6 +1385,12 @@ fn select_range(data: &GlassTableData, state: &mut GlassTableState, target: usiz
 ```
 
 `Replace`, `Add`, `Remove` and `Toggle` set the anchor. Use `Range` to replace the selection or `AddRange` to retain other selections. Both follow the current sort and disclosure order, including rows outside the viewport. A hidden anchor starts a fresh range at the target. `current()` tracks the cursor even after removing that row from the selection. Read `selection()` for membership and call `state.select(None)` to clear it. The [Field Recordings example](../crates/glassloom/examples/rows/scene.rs) exposes these actions through a row menu.
+
+On the development branch, combine `multiple_selection(true)` with `on_move_rows` to move selected siblings together. Drag a selected row with the mouse or use its grip in the touch layout. A plain click still selects just that row. The host gets one `GlassTableGroupMove` with `rows` in manual order, `parent` and the first unmoved sibling to insert `before`. Apply it once with `move_rows` and keep the existing state so the cursor and range anchor follow the same IDs. Each selected folder keeps its descendants.
+
+Alt-Up and Alt-Down shift a contiguous selection one place. To gather scattered rows, drag them or offer a position control. Read `data.selection_position(&state)` for the one-based range `1..=max_start`. A scattered selection has no `current` position. Pass the desired first position to `data.selection_move_to(&state, position)`. For example, moving rows two and four of five to position three gives the order 1, 3, 2, 4, 5. The [Music Library](../crates/glassloom/examples/table/scene.rs) uses the same API for its top and bottom commands and `adjacent_selection_move` for single steps.
+
+Disable the command if the request is absent. Sorting, different parents, hidden or missing members and selecting every sibling prevent a group move. The table never silently drops a member. Rows outside the viewport remain eligible. Use either `on_move_rows` or `on_move`. Installing a handler replaces the previous one.
 
 With `on_move` installed, drag a row with the mouse above or below a sibling or press Alt-Up or Alt-Down with a single row selected. A folder takes its subtree with it. The callback receives a `GlassTableMove` containing a row ID, its parent ID and the sibling to insert before. A missing parent means the root. A missing destination means append. The host can apply, persist or reject this request. Escape and drops outside the table or across parents leave the order unchanged. Clear the active sort with `state.clear_sort()` to resume manual ordering.
 

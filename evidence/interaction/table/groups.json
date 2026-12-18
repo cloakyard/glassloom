@@ -1,0 +1,832 @@
+{
+  "revision": "ea0f5fc188286f6854087c997c7e499ab5d57b99",
+  "table": {
+    "run": "https://github.com/cloakyard/glassloom/actions/runs/50233503673",
+    "appearances": [
+      "light",
+      "dark"
+    ],
+    "swiftui": [
+      {
+        "ids": [
+          2,
+          3,
+          1,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "members": [
+          2,
+          3
+        ],
+        "selected": [
+          2,
+          3
+        ],
+        "state": "group-pair"
+      },
+      {
+        "ids": [
+          1,
+          4,
+          2,
+          3,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "members": [
+          2,
+          3
+        ],
+        "selected": [
+          2,
+          3
+        ],
+        "state": "group-drag"
+      },
+      {
+        "ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "members": [
+          2,
+          3
+        ],
+        "selected": [
+          2,
+          3
+        ],
+        "state": "group-up"
+      },
+      {
+        "ids": [
+          1,
+          4,
+          2,
+          3,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "members": [
+          2,
+          3
+        ],
+        "selected": [
+          2,
+          3
+        ],
+        "state": "group-down"
+      },
+      {
+        "ids": [
+          2,
+          3,
+          1,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "members": [
+          2,
+          3
+        ],
+        "selected": [
+          2,
+          3
+        ],
+        "state": "group-top"
+      },
+      {
+        "ids": [
+          1,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          2,
+          3
+        ],
+        "members": [
+          2,
+          3
+        ],
+        "selected": [
+          2,
+          3
+        ],
+        "state": "group-append"
+      }
+    ],
+    "macOS_and_Windows": [
+      {
+        "state": "group-sorted",
+        "order": [
+          1,
+          14,
+          15,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "cursor": 15,
+        "selection": [
+          2,
+          15
+        ],
+        "callbacks": 0
+      },
+      {
+        "state": "group-click",
+        "order": [
+          1,
+          14,
+          15,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "cursor": 2,
+        "selection": [
+          2
+        ],
+        "callbacks": 0
+      },
+      {
+        "state": "group-context",
+        "order": [
+          1,
+          14,
+          15,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "cursor": 2,
+        "selection": [
+          2
+        ],
+        "callbacks": 0
+      },
+      {
+        "state": "group-manual",
+        "order": [
+          2,
+          3,
+          1,
+          15,
+          14,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "cursor": 2,
+        "selection": [
+          2
+        ],
+        "callbacks": 0
+      },
+      {
+        "state": "group-pair",
+        "order": [
+          2,
+          3,
+          1,
+          15,
+          14,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "cursor": 3,
+        "selection": [
+          2,
+          3
+        ],
+        "callbacks": 0
+      },
+      {
+        "state": "group-drag",
+        "order": [
+          1,
+          15,
+          14,
+          4,
+          2,
+          3,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "cursor": 3,
+        "selection": [
+          2,
+          3
+        ],
+        "callbacks": 1
+      },
+      {
+        "state": "group-up",
+        "order": [
+          1,
+          15,
+          14,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "cursor": 3,
+        "selection": [
+          2,
+          3
+        ],
+        "callbacks": 2
+      },
+      {
+        "state": "group-down",
+        "order": [
+          1,
+          15,
+          14,
+          4,
+          2,
+          3,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "cursor": 3,
+        "selection": [
+          2,
+          3
+        ],
+        "callbacks": 3
+      },
+      {
+        "state": "group-menu",
+        "order": [
+          1,
+          15,
+          14,
+          4,
+          2,
+          3,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "cursor": 3,
+        "selection": [
+          2,
+          3
+        ],
+        "callbacks": 3
+      },
+      {
+        "state": "group-dismiss",
+        "order": [
+          1,
+          15,
+          14,
+          4,
+          2,
+          3,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "cursor": 3,
+        "selection": [
+          2,
+          3
+        ],
+        "callbacks": 3
+      },
+      {
+        "state": "group-edge",
+        "order": [
+          1,
+          15,
+          14,
+          4,
+          2,
+          3,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "cursor": 3,
+        "selection": [
+          2,
+          3
+        ],
+        "callbacks": 3
+      },
+      {
+        "state": "group-cancel",
+        "order": [
+          1,
+          15,
+          14,
+          4,
+          2,
+          3,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "cursor": 3,
+        "selection": [
+          2,
+          3
+        ],
+        "callbacks": 3
+      },
+      {
+        "state": "group-preview",
+        "order": [
+          1,
+          15,
+          14,
+          4,
+          2,
+          3,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "cursor": 3,
+        "selection": [
+          2,
+          3
+        ],
+        "callbacks": 3
+      },
+      {
+        "state": "group-key",
+        "order": [
+          1,
+          15,
+          14,
+          4,
+          2,
+          3,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "cursor": 2,
+        "selection": [
+          2
+        ],
+        "callbacks": 3
+      },
+      {
+        "state": "group-late",
+        "order": [
+          1,
+          15,
+          14,
+          4,
+          2,
+          3,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "cursor": 2,
+        "selection": [
+          2
+        ],
+        "callbacks": 3
+      },
+      {
+        "state": "group-restore",
+        "order": [
+          1,
+          15,
+          14,
+          4,
+          2,
+          3,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "cursor": 3,
+        "selection": [
+          2,
+          3
+        ],
+        "callbacks": 3
+      },
+      {
+        "state": "group-options",
+        "order": [
+          1,
+          15,
+          14,
+          4,
+          2,
+          3,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "cursor": 3,
+        "selection": [
+          2,
+          3
+        ],
+        "callbacks": 3
+      },
+      {
+        "state": "group-top",
+        "order": [
+          2,
+          3,
+          1,
+          15,
+          14,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "cursor": 3,
+        "selection": [
+          2,
+          3
+        ],
+        "callbacks": 4
+      },
+      {
+        "state": "group-pending",
+        "order": [
+          2,
+          3,
+          1,
+          15,
+          14,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "cursor": 3,
+        "selection": [
+          2,
+          3
+        ],
+        "callbacks": 4
+      },
+      {
+        "state": "group-append",
+        "order": [
+          1,
+          15,
+          14,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          2,
+          3
+        ],
+        "cursor": 3,
+        "selection": [
+          2,
+          3
+        ],
+        "callbacks": 5
+      },
+      {
+        "state": "group-home",
+        "order": [
+          1,
+          15,
+          14,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          2,
+          3
+        ],
+        "cursor": 1,
+        "selection": [
+          1
+        ],
+        "callbacks": 5
+      },
+      {
+        "state": "group-child",
+        "order": [
+          1,
+          15,
+          14,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          2,
+          3
+        ],
+        "cursor": 15,
+        "selection": [
+          1,
+          15
+        ],
+        "callbacks": 5
+      },
+      {
+        "state": "group-reject",
+        "order": [
+          1,
+          15,
+          14,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          2,
+          3
+        ],
+        "cursor": 15,
+        "selection": [
+          1,
+          15
+        ],
+        "callbacks": 5
+      },
+      {
+        "state": "group-single",
+        "order": [
+          1,
+          15,
+          14,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          2,
+          3
+        ],
+        "cursor": 15,
+        "selection": [
+          15
+        ],
+        "callbacks": 5
+      }
+    ]
+  },
+  "direct_contact": {
+    "appkit": "https://github.com/cloakyard/glassloom/actions/runs/50233503622",
+    "windows": "https://github.com/cloakyard/glassloom/actions/runs/50233503590",
+    "inputs": 163,
+    "windows_observations": 64,
+    "matching_callbacks": [
+      "rows station 0 true",
+      "rows station 2 true",
+      "rows clip 0 true manual",
+      "rows clip 2 true manual",
+      "rows menu Station 3",
+      "rows menu Clip 3",
+      "rows choose Clip 3",
+      "rows clip 2 true manual",
+      "rows menu Clip 3",
+      "rows Add Clip 3 {2, 3}",
+      "rows menu Clip 3",
+      "rows Remove Clip 3 {2}",
+      "rows menu Clip 1",
+      "rows Range Clip 1 {1, 2, 3}",
+      "rows menu Clip 1",
+      "rows choose Clip 0",
+      "rows clip 2 true manual",
+      "rows clip 4 true manual",
+      "rows menu Clip 3",
+      "rows Add Clip 3 {3, 4}",
+      "rows move [3, 4]",
+      "rows move [3, 4]",
+      "rows clip 2 true manual",
+      "rows move 1",
+      "rows move 3",
+      "rows clip 2 true seconds-asc",
+      "rows clip 20 true seconds-asc",
+      "rows menu Clip 18",
+      "rows Range Clip 18 {18, 19, 20}",
+      "rows clip 20 true seconds-asc",
+      "rows clip 20 true seconds-desc",
+      "rows spacing false",
+      "rows clip 3 true seconds-desc",
+      "rows spacing true",
+      "rows clip 4 true seconds-desc",
+      "rows clip 4 true seconds-desc",
+      "rows station 3 true"
+    ]
+  }
+}
