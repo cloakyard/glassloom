@@ -331,7 +331,7 @@ let items = [
   {id: "wind", label: "Wind", tracks: 5},
 ];
 const table = mountTable(document.querySelector("#music"), {
-  label: "Releases", items, expanded: ["albums"], multiple: true,
+  label: "Releases", items, expanded: ["albums"], multiple: true, reorderableColumns: true,
   branchLabel: ({name, expanded}) => name + (expanded ? ", expanded" : ", collapsed"),
   columns: [
     {id: "label", label: "Title", width: 200, min: 100},
@@ -348,6 +348,10 @@ const table = mountTable(document.querySelector("#music"), {
 Use permanent nonempty string IDs, unique across the whole tree. Give each row a readable `label` or supply it through the first column. Columns read the property named by their ID unless you pass `value(item)`. Click a header to sort siblings, or call `table.update(items, {sort: {id: "tracks", descending: true}})`. Missing values stay last. Pass `{sort: null}` to restore the source order. Set `sortable: false` to omit a sort action. Use `min` and `max` to constrain pointer and keyboard resizing. `table.toggleColumn("tracks")` redistributes the width and keeps at least one column visible.
 
 `table.ids` returns every expanded ID in display order. `table.value` reports selection, cursor, expanded IDs, sort and fitted columns. Use `onChange(state)` for user changes. Shift extends a range and Control or Command toggles a row in multiple selection mode. A collapsed child remains selected. Replacing the data drops deleted IDs. `create(item)` builds a custom cell element and `patch(element, item)` updates it. A mounted cell keeps its element across moves. Store drafts in the app if they must survive scrolling out of view. The table mounts only rows that intersect the viewport.
+
+Enable `reorderableColumns` to drag headings with a mouse, pen or finger. A tap still sorts. Tab to a heading, or press F6 from the grid if the browser delivers it. Left and Right follow the display direction. Hold Alt with either arrow, Home or End to move the focused column. Escape returns to the rows or cancels a drag. The heading and divider are separate targets.
+
+For a custom command, call `table.moveColumn("tracks", 1)`. The final position counts visible columns from one. A hidden column keeps its slot. Invalid or unchanged moves return `false` without calling `onChange`. Save `table.value.columnOrder` for all keys, including hidden ones. Pass the saved array as `columnOrder` when mounting or call `table.restoreColumnOrder(keys)` later. Removed and repeated keys are ignored. New keys follow in declaration order. Pass an empty array to restore declaration order. `table.value.columns` still reports only visible columns and their fitted widths.
 
 The default `density: "auto"` uses 44-pixel rows, headers and disclosure buttons when any pointer is coarse, including on a hybrid laptop. Otherwise it uses 24-pixel rows. Call `table.setDensity("comfortable")`, `table.setDensity("compact")` or `table.setDensity("auto")` to change this without replacing the table. Keyboard paging and drop positions use the current height. The underlying collection’s `setCellSize(pixels)` changes the dimension along the scrolling axis. It keeps the leading row and fraction scrolled, giving priority to a focused editor.
 

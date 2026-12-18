@@ -1,0 +1,395 @@
+{
+  "desktop_revision": "c0ea710e60018966b9c9ab0d823cd2829eefb02a",
+  "desktop_run": "https://github.com/cloakyard/glassloom/actions/runs/50254615773",
+  "web_revision": "a6616afba929573dd7c84090af359498c18c716b",
+  "touch_revision": "4396571a",
+  "scope": "Mouse and keyboard via the public example. AppKit reference uses moveColumn on the SwiftUI outline. Touch data are simulated. Hardware and spoken feedback remain open.",
+  "inputs": "ports/table_columns.steps",
+  "reference": {
+    "light": [
+      {
+        "allowsDrag": false,
+        "selection": [
+          0
+        ],
+        "slots": [
+          0,
+          1,
+          2
+        ],
+        "widths": [
+          233,
+          144,
+          100
+        ]
+      },
+      {
+        "allowsDrag": false,
+        "selection": [
+          0
+        ],
+        "slots": [
+          1,
+          2,
+          0
+        ],
+        "widths": [
+          144,
+          100,
+          233
+        ]
+      }
+    ],
+    "dark": [
+      {
+        "allowsDrag": false,
+        "selection": [
+          0
+        ],
+        "slots": [
+          0,
+          1,
+          2
+        ],
+        "widths": [
+          233,
+          144,
+          100
+        ]
+      },
+      {
+        "allowsDrag": false,
+        "selection": [
+          0
+        ],
+        "slots": [
+          1,
+          2,
+          0
+        ],
+        "widths": [
+          144,
+          100,
+          233
+        ]
+      }
+    ]
+  },
+  "desktop": {
+    "mac/light": {
+      "states": 21,
+      "resize": [
+        129.0,
+        172.0,
+        222.0
+      ]
+    },
+    "windows/light": {
+      "states": 21,
+      "resize": [
+        129.0,
+        172.0,
+        222.0
+      ],
+      "focus": {
+        "header": "Title, ascending, column 3 of 3",
+        "middle": "Title, ascending, column 2 of 3",
+        "tracks": "Tracks, column 3 of 3",
+        "first": "Tracks, column 1 of 3",
+        "numeric": "Tracks, ascending, column 1 of 3",
+        "rows": "Releases"
+      }
+    },
+    "mac/dark": {
+      "states": 21,
+      "resize": [
+        129.0,
+        172.0,
+        222.0
+      ]
+    },
+    "windows/dark": {
+      "states": 21,
+      "resize": [
+        129.0,
+        172.0,
+        222.0
+      ],
+      "focus": {
+        "header": "Title, ascending, column 3 of 3",
+        "middle": "Title, ascending, column 2 of 3",
+        "tracks": "Tracks, column 3 of 3",
+        "first": "Tracks, column 1 of 3",
+        "numeric": "Tracks, ascending, column 1 of 3",
+        "rows": "Releases"
+      }
+    },
+    "x11/1": {
+      "states": 21,
+      "resize": [
+        129.0003,
+        172.0,
+        221.9997
+      ],
+      "focus": {
+        "header": "Title, ascending, column 3 of 3",
+        "middle": "Title, ascending, column 2 of 3",
+        "tracks": "Tracks, column 3 of 3",
+        "first": "Tracks, column 1 of 3",
+        "numeric": "Tracks, ascending, column 1 of 3",
+        "rows": "Cascade"
+      }
+    },
+    "x11/1.25": {
+      "states": 21,
+      "resize": [
+        128.20029,
+        172.0,
+        222.79971
+      ],
+      "focus": {
+        "header": "Title, ascending, column 3 of 3",
+        "middle": "Title, ascending, column 2 of 3",
+        "tracks": "Tracks, column 3 of 3",
+        "first": "Tracks, column 1 of 3",
+        "numeric": "Tracks, ascending, column 1 of 3",
+        "rows": "Cascade"
+      }
+    },
+    "x11/1.5": {
+      "states": 21,
+      "resize": [
+        129.0003,
+        172.0,
+        221.9997
+      ],
+      "focus": {
+        "header": "Title, ascending, column 3 of 3",
+        "middle": "Title, ascending, column 2 of 3",
+        "tracks": "Tracks, column 3 of 3",
+        "first": "Tracks, column 1 of 3",
+        "numeric": "Tracks, ascending, column 1 of 3",
+        "rows": "Cascade"
+      }
+    },
+    "x11/2": {
+      "states": 21,
+      "resize": [
+        129.0003,
+        172.0,
+        221.9997
+      ],
+      "focus": {
+        "header": "Title, ascending, column 3 of 3",
+        "middle": "Title, ascending, column 2 of 3",
+        "tracks": "Tracks, column 3 of 3",
+        "first": "Tracks, column 1 of 3",
+        "numeric": "Tracks, ascending, column 1 of 3",
+        "rows": "Cascade"
+      }
+    },
+    "wayland/light/1": {
+      "states": 21,
+      "resize": [
+        129.0,
+        172.0,
+        222.0
+      ],
+      "focus": {
+        "header": "Title, ascending, column 3 of 3",
+        "middle": "Title, ascending, column 2 of 3",
+        "tracks": "Tracks, column 3 of 3",
+        "first": "Tracks, column 1 of 3",
+        "numeric": "Tracks, ascending, column 1 of 3",
+        "rows": "Cascade"
+      }
+    },
+    "wayland/light/2": {
+      "states": 21,
+      "resize": [
+        129.0,
+        172.0,
+        222.0
+      ],
+      "focus": {
+        "header": "Title, ascending, column 3 of 3",
+        "middle": "Title, ascending, column 2 of 3",
+        "tracks": "Tracks, column 3 of 3",
+        "first": "Tracks, column 1 of 3",
+        "numeric": "Tracks, ascending, column 1 of 3",
+        "rows": "Cascade"
+      }
+    },
+    "wayland/dark/1": {
+      "states": 21,
+      "resize": [
+        129.0,
+        172.0,
+        222.0
+      ],
+      "focus": {
+        "header": "Title, ascending, column 3 of 3",
+        "middle": "Title, ascending, column 2 of 3",
+        "tracks": "Tracks, column 3 of 3",
+        "first": "Tracks, column 1 of 3",
+        "numeric": "Tracks, ascending, column 1 of 3",
+        "rows": "Cascade"
+      }
+    },
+    "wayland/dark/2": {
+      "states": 21,
+      "resize": [
+        129.0,
+        172.0,
+        222.0
+      ],
+      "focus": {
+        "header": "Title, ascending, column 3 of 3",
+        "middle": "Title, ascending, column 2 of 3",
+        "tracks": "Tracks, column 3 of 3",
+        "first": "Tracks, column 1 of 3",
+        "numeric": "Tracks, ascending, column 1 of 3",
+        "rows": "Cascade"
+      }
+    }
+  },
+  "browser_consumer": {
+    "chromium": {
+      "version": "160.0.8195.19",
+      "restored": [
+        "name",
+        "hidden",
+        "count",
+        "code"
+      ],
+      "cursor": "a",
+      "draftRange": [
+        3,
+        6
+      ],
+      "changes": 7
+    },
+    "firefox": {
+      "version": "162.0",
+      "restored": [
+        "name",
+        "hidden",
+        "count",
+        "code"
+      ],
+      "cursor": "a",
+      "draftRange": [
+        3,
+        6
+      ],
+      "changes": 7
+    },
+    "webkit": {
+      "version": "27.2",
+      "restored": [
+        "name",
+        "hidden",
+        "count",
+        "code"
+      ],
+      "cursor": "a",
+      "draftRange": [
+        3,
+        6
+      ],
+      "changes": 7
+    }
+  },
+  "common_states": {
+    "cascade": {
+      "columns": [
+        "title",
+        "genre",
+        "tracks"
+      ],
+      "sort": "title",
+      "cursor": 2
+    },
+    "preview": {
+      "columns": [
+        "title",
+        "genre",
+        "tracks"
+      ],
+      "sort": "title",
+      "cursor": 2
+    },
+    "cancel": {
+      "columns": [
+        "title",
+        "genre",
+        "tracks"
+      ],
+      "sort": "title",
+      "cursor": 2
+    },
+    "last": {
+      "columns": [
+        "genre",
+        "tracks",
+        "title"
+      ],
+      "sort": "title",
+      "cursor": 2
+    },
+    "middle": {
+      "columns": [
+        "genre",
+        "title",
+        "tracks"
+      ],
+      "sort": "title",
+      "cursor": 2
+    },
+    "first": {
+      "columns": [
+        "tracks",
+        "genre",
+        "title"
+      ],
+      "sort": "title",
+      "cursor": 2
+    },
+    "numeric": {
+      "columns": [
+        "tracks",
+        "genre",
+        "title"
+      ],
+      "sort": "tracks",
+      "cursor": 2
+    },
+    "title": {
+      "columns": [
+        "tracks",
+        "genre",
+        "title"
+      ],
+      "sort": "title",
+      "cursor": 2
+    },
+    "child": {
+      "columns": [
+        "tracks",
+        "genre",
+        "title"
+      ],
+      "sort": "title",
+      "cursor": 14
+    },
+    "close": {
+      "columns": [
+        "tracks",
+        "genre",
+        "title"
+      ],
+      "sort": "title",
+      "cursor": 1
+    }
+  }
+}

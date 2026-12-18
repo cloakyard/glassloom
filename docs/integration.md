@@ -1359,6 +1359,7 @@ impl Render for Releases {
         .size(px(480.), px(264.))
         .multiple_selection(true)
         .position_editor(true)
+        .reorderable_columns(true)
     }
 }
 ```
@@ -1366,6 +1367,12 @@ impl Render for Releases {
 Give every row a permanent integer ID, including children of collapsed rows. Use column keys that stay the same when titles are translated. When replacing a snapshot, call `new_data.reconcile(&mut state)` to drop removed rows from the selection. Closing a branch preserves selection inside it. `visible_rows` returns the expanded order, including offscreen rows. Only cells that intersect the viewport run their builders.
 
 Click a header to sort siblings. Numbers sort numerically and missing values stay last. A custom cell’s label supplies its accessible name and text sort key. Drag a divider to resize, or press Escape during a drag to cancel. Use `min_width` and `max_width` to bound each column. To toggle a column in a running table use `data.toggle_column(&mut state, "tracks", px(480.))` with the full table width. The remaining columns share the difference until each reaches its limit. Read the fitted widths with `table.column_widths()`. Use `state.set_column_visible` for initial preferences and `state.reset_widths()` to discard saved sizes. Keep enough room for the visible column minimums plus 37 points of horizontal insets. Narrower tables clip the trailing content.
+
+With `.reorderable_columns(true)`, drag the heading past a neighboring heading’s midpoint. The insertion line shows the destination. Release inside the header to commit, or press Escape to cancel. A tap on a sortable heading still sorts. The outline disclosure stays in the first visible column from the declaration, even if you move that column to the right.
+
+Press F6 from a row to focus the sorted heading or the first visible heading. Use Left, Right, Home or End to navigate. Hold Alt with those keys to move the focused column. Space or Return sorts it. Escape, Down or F6 returns to the rows. The row selection stays intact.
+
+To move a column programmatically, call `data.move_column(&mut state, "tracks", 1)`. Positions count visible columns from one. The method returns `false` for a hidden or unknown column, an invalid position or a no-op. Store `data.column_order(&state)` with your app’s preferences, including hidden keys. Use `data.restore_column_order(&mut state, keys)` to ignore duplicates and removed keys and append new columns in declaration order. Call `state.reset_column_order()` to restore that order and keep widths, visibility and sorting. Save preferred widths separately by key.
 
 To try touch input, run `cargo run --locked -p glassloom --example rows` on macOS or Windows. On Linux, use `cargo run --locked --manifest-path ports/linux/Cargo.toml --example rows`. Open Clip 01 and select Clip 02. Drag the striped grip on Clip 01 below Clip 03. Both rows move together and Clip 02 stays selected. Tap Seconds to sort, scroll the rows and toggle Touch spacing. The visible area stays anchored to the first row until it reaches an edge.
 
