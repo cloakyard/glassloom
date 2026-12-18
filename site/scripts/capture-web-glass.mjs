@@ -6,6 +6,8 @@ import { join } from "node:path";
 const dir = process.argv[2];
 const motion = process.argv.includes("--motion");
 const webgl = process.argv.includes("--webgl");
+const profile = process.argv.indexOf("--calibration");
+const calibration = profile < 0 ? null : await readFile(process.argv[profile + 1], "utf8");
 const inputs = motion ? [] : JSON.parse(await readFile(join(dir, "inputs.json")));
 const browser = await chromium.launch({args: webgl ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : [
   "--enable-unsafe-webgpu", "--use-angle=swiftshader", "--enable-features=Vulkan", "--use-vulkan=swiftshader",
@@ -24,7 +26,11 @@ try {
       : {contentType: "text/html", body: "<canvas></canvas>"});
   });
   await page.goto("http://localhost/");
-  const adapter = await page.evaluate(async ({code, webgl}) => {
+  const adapter = await page.evaluate(async ({code, webgl, calibration}) => {
+    if (calibration !== null) {
+      const {GlassProfiles} = await import("/profiles.mjs");
+      window.profiles = GlassProfiles.parse(calibration);
+    }
     window.canvas = document.querySelector("canvas");
     if (webgl) {
       const {openWebGLRenderer} = await import("/webgl.mjs");
@@ -40,7 +46,7 @@ try {
     if (!glass) throw new Error("No WebGPU adapter for the optical comparison");
     const {vendor, architecture, isFallbackAdapter} = glass.adapter;
     return {vendor, architecture, isFallbackAdapter};
-  }, {code: shader, webgl});
+  }, {code: shader, webgl, calibration});
   console.log(browser.version(), adapter);
   await writeFile(join(dir, "browser.json"), JSON.stringify({chromium: browser.version(), adapter}, null, 2) + "\n");
   for (const {id, lens, crop} of inputs) {
@@ -50,7 +56,7 @@ try {
       source.src = "data:image/png;base64," + image;
       await source.decode();
       if (window.failure) throw new Error(window.failure);
-      glass.draw(source, lens);
+      glass.draw(source, {...lens, profiles: window.profiles});
       // Read the drawing buffer before the next presentation.
       const tile = document.createElement("canvas");
       [tile.width, tile.height] = crop.slice(2);
