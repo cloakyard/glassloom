@@ -1,9 +1,12 @@
 //! A virtualized desktop table with a fixed header and hierarchical rows.
 mod gesture;
 mod model;
+mod position;
 #[cfg(test)]
 use gesture::RowDrag;
 use gesture::{Drag, Resize, ThumbDrag};
+pub use position::EditTablePosition;
+use position::PositionEditor;
 #[cfg(test)]
 mod tests;
 mod views;
@@ -82,6 +85,7 @@ pub struct GlassTable {
     row_size: GlassRowSize,
     focus: Option<FocusHandle>,
     multiple: bool,
+    position_editor: bool,
     menu: Option<RowMenu>,
     on_move: Option<MoveRow>,
     change: Change,
@@ -105,6 +109,7 @@ impl GlassTable {
             row_size: GlassRowSize::default(),
             focus: None,
             multiple: false,
+            position_editor: false,
             menu: None,
             on_move: None,
             change: Rc::new(change),
@@ -147,6 +152,14 @@ impl GlassTable {
     /// Enable Shift ranges and Command (Control on Linux and Windows) toggles.
     pub fn multiple_selection(mut self, enabled: bool) -> Self {
         self.multiple = enabled;
+        self
+    }
+
+    /// Let Return and [EditTablePosition] open a one-based position
+    /// field. Requires [Self::on_move_rows]. The host still decides
+    /// whether to apply the single request on submission.
+    pub fn position_editor(mut self, enabled: bool) -> Self {
+        self.position_editor = enabled;
         self
     }
 
@@ -209,6 +222,7 @@ struct Interaction {
     focus: FocusHandle,
     reader: GlassScrollReader,
     drag: Option<Drag>,
+    editor: Option<Rc<PositionEditor>>,
     reveal_after_move: Option<usize>,
     active_at: Option<(usize, Point<Pixels>)>,
     state: GlassTableState,
@@ -238,6 +252,7 @@ struct View {
     data: GlassTableData,
     change: Change,
     multiple: bool,
+    position_editor: bool,
     menu: Option<RowMenu>,
     on_move: Option<MoveRow>,
     body: Pixels,
@@ -327,7 +342,11 @@ impl View {
             // changes the cursor. A late pointer release cannot commit it.
             self.cancel_drag(w, cx);
         }
-        if key == "f10" && mods == Modifiers::shift() {
+        if key == "enter" && mods == Modifiers::default() && self.position_editor {
+            if e.is_held || !self.open_position(w, cx) {
+                return;
+            }
+        } else if key == "f10" && mods == Modifiers::shift() {
             let Some(open) = &self.menu else { return };
             let Some((id, at)) = self.live.read(cx).active_at else {
                 return;
@@ -419,13 +438,23 @@ impl RenderOnce for GlassTable {
                 reader: GlassScrollReader::new(),
                 drag: None,
                 focus,
+                editor: None,
                 reveal_after_move: None,
                 active_at: None,
                 state: GlassTableState::default(),
             }
         });
         let on_move = self.on_move.filter(|_| self.state.sort().is_none());
-        let (focus, reader, taps) = live.update(cx, |live, _| {
+        let enabled = self.position_editor
+            && on_move.as_ref().is_some_and(|m| m.groups)
+            && (self.multiple || self.state.selection().len() == 1);
+        let (focus, reader, taps, editor) = live.update(cx, |live, app| {
+            if let Some(edit) = &live.editor
+                && (!enabled || !edit.valid(&self.data, &self.state) || !w.is_window_active())
+            {
+                let edit = live.editor.take().unwrap();
+                w.defer(app, move |w, cx| edit.dismiss(w, cx));
+            }
             if live.state != self.state || live.layout != layout || !w.is_window_active() {
                 live.taps.cancel();
             }
@@ -462,7 +491,12 @@ impl RenderOnce for GlassTable {
             if let Some(Drag::TouchColumn(grab)) = &live.drag {
                 slots = grab.preview();
             }
-            (live.focus.clone(), live.reader.clone(), live.taps.clone())
+            (
+                live.focus.clone(),
+                live.reader.clone(),
+                live.taps.clone(),
+                live.editor.clone(),
+            )
         });
         let dark = matches!(
             w.appearance(),
@@ -481,6 +515,7 @@ impl RenderOnce for GlassTable {
             data: self.data,
             change: self.change,
             multiple: self.multiple,
+            position_editor: enabled,
             menu: self.menu,
             on_move,
             body,
@@ -504,6 +539,12 @@ impl RenderOnce for GlassTable {
             move |i, w, cx| rows.row(ids[i], i, w, cx),
         );
         let input = view.tracking();
+        let header = view.header(cx);
+        let header = if let Some(edit) = &editor {
+            edit.anchor(header)
+        } else {
+            header.into_any_element()
+        };
         let table = div()
             .id(self.id)
             .relative()
@@ -520,7 +561,7 @@ impl RenderOnce for GlassTable {
             .track_focus(&focus)
             .tab_stop(true)
             .child(view.taps.reset_on_input())
-            .child(view.header(cx))
+            .child(header)
             .child(div().flex_none().ml(px(LEFT)).child(scroll))
             .children(view.scrollbar(count, &reader, w.scale_factor()))
             .child(input);
@@ -607,6 +648,30 @@ impl RenderOnce for GlassTable {
         };
         #[cfg(not(any(target_os = "windows", target_os = "macos", gpui_accesskit)))]
         let _ = self.label;
-        table.on_key_down(move |e, w, cx| view.key(e, w, cx))
+        let command = view.clone();
+        let table = table
+            .when(enabled, |el| {
+                el.on_action(move |_: &EditTablePosition, w, cx| {
+                    if !command.open_position(w, cx) {
+                        cx.propagate();
+                    }
+                })
+            })
+            .on_key_down({
+                let view = view.clone();
+                move |e, w, cx| view.key(e, w, cx)
+            });
+        if let Some(edit) = editor {
+            div()
+                .relative()
+                .flex_none()
+                .w(self.width)
+                .h(self.height)
+                .child(table)
+                .child(edit.overlay(view, cx))
+                .into_any_element()
+        } else {
+            table.into_any_element()
+        }
     }
 }

@@ -1,8 +1,11 @@
 use glassloom::{
-    GlassDisclosureTableRow, GlassMenu, GlassSurface, GlassTable, GlassTableColumn, GlassTableData,
-    GlassTableGroupMove, GlassTableMoveDirection, GlassTableRow, GlassTableSelection,
-    GlassTableState,
-    gpui::{Context, FontWeight, Pixels, Point, Render, Window, div, prelude::*, px, rgb},
+    EditTablePosition, GlassButton, GlassDisclosureTableRow, GlassMenu, GlassSurface, GlassTable,
+    GlassTableColumn, GlassTableData, GlassTableGroupMove, GlassTableMoveDirection, GlassTableRow,
+    GlassTableSelection, GlassTableState, GlassText,
+    gpui::{
+        Context, FocusHandle, FontWeight, Pixels, Point, Render, Window, div, prelude::*, px, rgb,
+        size,
+    },
 };
 
 fn album(id: usize, title: &'static str, genre: &'static str, tracks: i64) -> GlassTableRow {
@@ -29,6 +32,8 @@ pub struct Library {
     data: GlassTableData,
     state: GlassTableState,
     study: bool,
+    focus: Option<FocusHandle>,
+    moved: bool,
     menu: Option<GlassMenu>,
 }
 
@@ -75,6 +80,8 @@ impl Library {
             data,
             state,
             study,
+            focus: None,
+            moved: false,
             menu: None,
         }
     }
@@ -95,6 +102,7 @@ impl Library {
             }
         }
         if self.data.move_rows(request) {
+            self.moved = true;
             if single.is_some() {
                 self.state.select(single);
             }
@@ -174,7 +182,7 @@ impl Library {
             menu.item("Move to top", move |_, cx| {
                 let _ = move_to_top.update(cx, |view, cx| {
                     view.menu = None;
-                    view.data.move_to_start(row);
+                    view.moved = view.data.move_to_start(row);
                     view.state.clear_sort();
                     view.state.select(Some(row));
                     cx.notify();
@@ -190,6 +198,7 @@ impl Library {
                 move |_: &mut Window, cx: &mut glassloom::gpui::App| {
                     let _ = view.update(cx, |s, cx| {
                         s.menu = None;
+                        s.moved = false;
                         s.data.select_row(&mut s.state, row, action);
                         cx.notify();
                     });
@@ -250,6 +259,10 @@ impl Render for Library {
         let menu = cx.weak_entity();
         let reorder = cx.weak_entity();
         let view = cx.weak_entity();
+        let focus = self
+            .focus
+            .get_or_insert_with(|| cx.focus_handle().tab_stop(true))
+            .clone();
         let table = GlassTable::new(
             "music",
             "Releases",
@@ -257,12 +270,15 @@ impl Render for Library {
             &self.state,
             move |state, _, cx| {
                 let _ = view.update(cx, |host, cx| {
+                    host.moved = false;
                     host.state = state;
                     cx.notify();
                 });
             },
         )
+        .track_focus(&focus)
         .multiple_selection(true)
+        .position_editor(true)
         .on_context_menu(move |row, at, w, cx| {
             let _ = menu.update(cx, |view, cx| view.actions(row, at, w, cx));
         })
@@ -284,6 +300,35 @@ impl Render for Library {
         }
         let (glass, foreground) =
             GlassSurface::at_strength(0.5, px(20.)).with_adaptive_foreground(window);
+        let range = self.data.selection_position(&self.state);
+        let count = self.state.selection().len();
+        let summary = match range.and_then(|r| Some((r.current?, r.max_start + count - 1))) {
+            Some((first, total)) if count == 1 => format!("Position {first} of {total}"),
+            Some((first, total)) => format!("Rows {first}–{} of {total}", first + count - 1),
+            None if count > 0 => format!("{count} selected"),
+            None => "13 releases".to_owned(),
+        };
+        let action = if self.state.sort().is_some() {
+            let host = cx.weak_entity();
+            GlassButton::new("manual", "Manual order", move |w, cx| {
+                let _ = host.update(cx, |view, cx| {
+                    view.state.clear_sort();
+                    cx.notify();
+                });
+                GlassButton::focus_for_navigation(&focus, w, cx);
+            })
+        } else {
+            GlassButton::new("position", "Move…", move |w, cx| {
+                focus.dispatch_action(&EditTablePosition, w, cx);
+            })
+            .disabled(
+                range.is_none()
+                    || !self
+                        .state
+                        .current()
+                        .is_some_and(|id| self.state.selection().contains(&id)),
+            )
+        };
         let bar = div()
             .relative()
             .flex_none()
@@ -314,13 +359,19 @@ impl Render for Library {
                     .text_color(foreground)
                     .child(glass)
                     .child(div().font_weight(FontWeight::SEMIBOLD).child("Library"))
-                    .child("13 releases"),
+                    .child(GlassText::new("order", summary).announce_changes(self.moved))
+                    .child(
+                        action
+                            .on_shared_surface(size(px(116.), px(32.)))
+                            .in_touch_target(size(px(120.), px(44.))),
+                    ),
             );
         div()
             .relative()
             .flex()
             .flex_col()
             .size_full()
+            .on_key_down(GlassButton::handle_tab)
             .child(bar)
             .child(table)
             .children(self.menu.clone())

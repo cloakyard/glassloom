@@ -93,9 +93,9 @@ mod outline_access;
 mod table;
 pub use list::{GlassList, GlassListRow, GlassListSection, GlassListState};
 pub use table::{
-    GlassDisclosureTableRow, GlassTable, GlassTableColumn, GlassTableData, GlassTableGroupMove,
-    GlassTableMove, GlassTableMoveDirection, GlassTablePosition, GlassTableRow,
-    GlassTableSelection, GlassTableState,
+    EditTablePosition, GlassDisclosureTableRow, GlassTable, GlassTableColumn, GlassTableData,
+    GlassTableGroupMove, GlassTableMove, GlassTableMoveDirection, GlassTablePosition,
+    GlassTableRow, GlassTableSelection, GlassTableState,
 };
 mod material;
 mod menu;
