@@ -1359,6 +1359,7 @@ impl Render for Releases {
         .size(px(480.), px(264.))
         .multiple_selection(true)
         .position_editor(true)
+        .width_editor(true)
         .reorderable_columns(true)
     }
 }
@@ -1368,17 +1369,43 @@ Give every row a permanent integer ID, including children of collapsed rows. Use
 
 Click a header to sort siblings. Numbers sort numerically and missing values stay last. A custom cell’s label supplies its accessible name and text sort key. Drag a divider to resize, or press Escape during a drag to cancel. Use `min_width` and `max_width` to bound each column. To toggle a column in a running table use `data.toggle_column(&mut state, "tracks", px(480.))` with the full table width. The remaining columns share the difference until each reaches its limit. Read the fitted widths with `table.column_widths()`. Use `state.set_column_visible` for initial preferences and `state.reset_widths()` to discard saved sizes. Keep enough room for the visible column minimums plus 37 points of horizontal insets. Narrower tables clip the trailing content.
 
+### Enter a column width
+
+Enable `.width_editor(true)` independently of column reordering. Press F6 to reach the headings, choose a column with the arrow keys and press F2. You can also right-click a heading, press and hold it on a touchscreen or tap the divider after it. The last visible column has no trailing divider. A fixed divider cannot open the editor.
+
+The panel selects the fitted width in points and shows the available range. Type a whole or fractional value with a decimal point or comma. Apply and Return commit a valid change once. An incomplete, unchanged or out-of-range value keeps Apply disabled. Escape cancels the draft. Focus returns to the edited heading. Its accessible name includes the column position and the fitted width, so the user can check the result after Apply or Cancel. Press Escape again to return to the rows.
+
+For a custom control, use the full table width passed to `.size(...)`. For example, a host can apply a saved width to the live layout with the following check.
+
+```rust
+let table_width = px(480.);
+if let Some(range) = data.column_width_range(&state, "title", table_width) {
+    let proposed = px(218.5);
+    if (range.min..=range.max).contains(&proposed) {
+        data.resize_column(&mut state, "title", proposed, table_width);
+    }
+}
+```
+
+The range accounts for the current order and how much space columns to the right can give up or absorb. `resize_column` returns `false` without changing state if no divider exists, the width is unchanged or the requested value cannot fit. Use `state.set_width` for an initial preference. It does not redistribute space during a live edit. Changing the data, state or fitted layout while the field is open discards the draft.
+
+### Move columns
+
 With `.reorderable_columns(true)`, drag the heading past a neighboring heading’s midpoint. The insertion line shows the destination. Release inside the header to commit, or press Escape to cancel. A tap on a sortable heading still sorts. The outline disclosure stays in the first visible column from the declaration, even if you move that column to the right.
 
 Press F6 from a row to focus the sorted heading or the first visible heading. Use Left, Right, Home or End to navigate. Hold Alt with those keys to move the focused column. Space or Return sorts it. Escape, Down or F6 returns to the rows. The row selection stays intact.
 
 To move a column programmatically, call `data.move_column(&mut state, "tracks", 1)`. Positions count visible columns from one. The method returns `false` for a hidden or unknown column, an invalid position or a no-op. Store `data.column_order(&state)` with your app’s preferences, including hidden keys. Use `data.restore_column_order(&mut state, keys)` to ignore duplicates and removed keys and append new columns in declaration order. Call `state.reset_column_order()` to restore that order and keep widths, visibility and sorting. Save preferred widths separately by key.
 
+### Use touch in a table
+
 To try touch input, run `cargo run --locked -p glassloom --example rows` on macOS or Windows. On Linux, use `cargo run --locked --manifest-path ports/linux/Cargo.toml --example rows`. Open Clip 01 and select Clip 02. Drag the striped grip on Clip 01 below Clip 03. Both rows move together and Clip 02 stays selected. Tap Seconds to sort, scroll the rows and toggle Touch spacing. The visible area stays anchored to the first row until it reaches an edge.
 
 Drag horizontally near a column divider to preview new widths. The table accepts a touch up to 12 pt on either side, limited to half the adjacent column. The host gets one change on release if the fitted widths changed. Escape, a second finger or a replacement snapshot discards the preview.
 
 With `GlassRowSize::Touch` and `on_move`, a 44 pt grip appears on rows that have siblings. It needs at least 88 pt in the last visible column. Drag the grip vertically to move a row. Hold it near the top or bottom of the table to scroll. Release over a valid gap to send one move request. Cancelling restores the starting scroll position. Swipe anywhere else on the row to scroll normally. Sorting hides the grips.
+
+### Select and move rows
 
 Use Left and Right for disclosure and Up and Down to move through the expanded rows. With multiple selection enabled, Shift extends a range and Command-click toggles a row on Mac. Use Control-click on Linux and Windows. Attach `on_context_menu` to handle a hold or right-click on a row, or Shift-F10 on the current visible row.
 
@@ -1411,6 +1438,8 @@ With `on_move` installed, drag a row with the mouse above or below a sibling or 
 Hold a dragged row near the top or bottom of the body to scroll. The insertion line follows the rows under the pointer. Release to send a single request, or press Escape to return to the starting scroll position. Losing focus or replacing the data during the drag also cancels the move and restores the scroll position. The header and scrollbar stay outside the drop area.
 
 For an accessible alternative, use `data.adjacent_move(&state, row, GlassTableMoveDirection::Up)` and `GlassTableMoveDirection::Down` to build the same requests as the keyboard shortcuts. A missing request means the row is unknown, the table is sorted or there is no sibling in that direction. Use `GlassMenu::disabled_item` in that case. Resolve the request again when activating a command if the host can change the data while the menu is open.
+
+### Inspect table accessibility
 
 On Mac, AppKit exposes the table name, sort direction, visible cells, selection and disclosure state. Give custom cells a readable label. The first visible column supplies the row name. Hide a column through the table state so its cells disappear from both the layout and the accessibility tree.
 

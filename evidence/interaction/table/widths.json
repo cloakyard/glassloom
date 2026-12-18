@@ -1,0 +1,587 @@
+{
+  "mac_replay": "https://github.com/cloakyard/glassloom/actions/runs/50263278066",
+  "mac_revision": "2b0eb8971f0aadcaee285b4a80e57d76fb0e9482",
+  "windows_replay": "https://github.com/cloakyard/glassloom/actions/runs/50264128652",
+  "windows_revision": "4b3aea429ac0334d3275cd444699b9835f7e2dbf",
+  "linux_revision": "213be6207193e628ac8a5f0c29264055cc02efc9",
+  "sequence": "ports/table_columns.steps",
+  "scope": "Column widths after reordering. Mac captures predate the focused width label. Windows UI Automation and Linux AT-SPI check that label. Real desktop input on Windows and Linux, in-process macOS events. Linux touch uses simulated contacts and hardware-keyboard events. Orca logs contain generated speech. Physical touch, audible playback, VoiceOver and Narrator remain open.",
+  "desktop": {
+    "Mac · Light": {
+      "frames": 51,
+      "widths": [
+        [
+          109.0,
+          172.0,
+          242.0
+        ],
+        [
+          130.5,
+          172.0,
+          220.5
+        ],
+        [
+          130.5,
+          172.0,
+          220.5
+        ],
+        [
+          130.5,
+          238.5,
+          154.0
+        ]
+      ]
+    },
+    "Mac · Dark": {
+      "frames": 51,
+      "widths": [
+        [
+          109.0,
+          172.0,
+          242.0
+        ],
+        [
+          130.5,
+          172.0,
+          220.5
+        ],
+        [
+          130.5,
+          172.0,
+          220.5
+        ],
+        [
+          130.5,
+          238.5,
+          154.0
+        ]
+      ]
+    },
+    "Windows · Light": {
+      "frames": 51,
+      "widths": [
+        [
+          109.0,
+          172.0,
+          242.0
+        ],
+        [
+          130.5,
+          172.0,
+          220.5
+        ],
+        [
+          130.5,
+          172.0,
+          220.5
+        ],
+        [
+          130.5,
+          238.5,
+          154.0
+        ]
+      ],
+      "focus": {
+        "open": "Tracks width, 84 to 194 points",
+        "confirm": "Apply",
+        "commit": "Tracks, column 1 of 3, 130.5 points wide",
+        "escape": "Genre, column 2 of 3, 172 points wide",
+        "apply": "Genre, column 2 of 3, 238.5 points wide",
+        "back": "Releases"
+      }
+    },
+    "Windows · Dark": {
+      "frames": 51,
+      "widths": [
+        [
+          109.0,
+          172.0,
+          242.0
+        ],
+        [
+          130.5,
+          172.0,
+          220.5
+        ],
+        [
+          130.5,
+          172.0,
+          220.5
+        ],
+        [
+          130.5,
+          238.5,
+          154.0
+        ]
+      ],
+      "focus": {
+        "open": "Tracks width, 84 to 194 points",
+        "confirm": "Apply",
+        "commit": "Tracks, column 1 of 3, 130.5 points wide",
+        "escape": "Genre, column 2 of 3, 172 points wide",
+        "apply": "Genre, column 2 of 3, 238.5 points wide",
+        "back": "Releases"
+      }
+    },
+    "X11 · 1×": {
+      "frames": 51,
+      "widths": [
+        [
+          109.0,
+          172.0,
+          242.0
+        ],
+        [
+          130.5,
+          172.0,
+          220.5
+        ],
+        [
+          130.5,
+          172.0,
+          220.5
+        ],
+        [
+          130.5,
+          238.5,
+          154.0
+        ]
+      ],
+      "focus": {
+        "open": "Tracks width, 84 to 194 points",
+        "confirm": "Apply",
+        "commit": "Tracks, column 1 of 3, 130.5 points wide",
+        "escape": "Genre, column 2 of 3, 172 points wide",
+        "apply": "Genre, column 2 of 3, 238.5 points wide",
+        "back": "Albums"
+      }
+    },
+    "X11 · 1.25×": {
+      "frames": 51,
+      "widths": [
+        [
+          109.0,
+          172.0,
+          242.0
+        ],
+        [
+          130.5,
+          172.0,
+          220.5
+        ],
+        [
+          130.5,
+          172.0,
+          220.5
+        ],
+        [
+          130.5,
+          238.5,
+          154.0
+        ]
+      ],
+      "focus": {
+        "open": "Tracks width, 84 to 194 points",
+        "confirm": "Apply",
+        "commit": "Tracks, column 1 of 3, 130.5 points wide",
+        "escape": "Genre, column 2 of 3, 172 points wide",
+        "apply": "Genre, column 2 of 3, 238.5 points wide",
+        "back": "Albums"
+      }
+    },
+    "X11 · 1.5×": {
+      "frames": 51,
+      "widths": [
+        [
+          109.0,
+          172.0,
+          242.0
+        ],
+        [
+          130.5,
+          172.0,
+          220.5
+        ],
+        [
+          130.5,
+          172.0,
+          220.5
+        ],
+        [
+          130.5,
+          238.5,
+          154.0
+        ]
+      ],
+      "focus": {
+        "open": "Tracks width, 84 to 194 points",
+        "confirm": "Apply",
+        "commit": "Tracks, column 1 of 3, 130.5 points wide",
+        "escape": "Genre, column 2 of 3, 172 points wide",
+        "apply": "Genre, column 2 of 3, 238.5 points wide",
+        "back": "Albums"
+      }
+    },
+    "X11 · 2×": {
+      "frames": 51,
+      "widths": [
+        [
+          109.0,
+          172.0,
+          242.0
+        ],
+        [
+          130.5,
+          172.0,
+          220.5
+        ],
+        [
+          130.5,
+          172.0,
+          220.5
+        ],
+        [
+          130.5,
+          238.5,
+          154.0
+        ]
+      ],
+      "focus": {
+        "open": "Tracks width, 84 to 194 points",
+        "confirm": "Apply",
+        "commit": "Tracks, column 1 of 3, 130.5 points wide",
+        "escape": "Genre, column 2 of 3, 172 points wide",
+        "apply": "Genre, column 2 of 3, 238.5 points wide",
+        "back": "Albums"
+      }
+    },
+    "Wayland · Light 1×": {
+      "frames": 51,
+      "widths": [
+        [
+          109.0,
+          172.0,
+          242.0
+        ],
+        [
+          130.5,
+          172.0,
+          220.5
+        ],
+        [
+          130.5,
+          172.0,
+          220.5
+        ],
+        [
+          130.5,
+          238.5,
+          154.0
+        ]
+      ],
+      "focus": {
+        "open": "Tracks width, 84 to 194 points",
+        "confirm": "Apply",
+        "commit": "Tracks, column 1 of 3, 130.5 points wide",
+        "escape": "Genre, column 2 of 3, 172 points wide",
+        "apply": "Genre, column 2 of 3, 238.5 points wide",
+        "back": "Albums"
+      }
+    },
+    "Wayland · Light 2×": {
+      "frames": 51,
+      "widths": [
+        [
+          109.0,
+          172.0,
+          242.0
+        ],
+        [
+          130.5,
+          172.0,
+          220.5
+        ],
+        [
+          130.5,
+          172.0,
+          220.5
+        ],
+        [
+          130.5,
+          238.5,
+          154.0
+        ]
+      ],
+      "focus": {
+        "open": "Tracks width, 84 to 194 points",
+        "confirm": "Apply",
+        "commit": "Tracks, column 1 of 3, 130.5 points wide",
+        "escape": "Genre, column 2 of 3, 172 points wide",
+        "apply": "Genre, column 2 of 3, 238.5 points wide",
+        "back": "Albums"
+      }
+    },
+    "Wayland · Dark 1×": {
+      "frames": 51,
+      "widths": [
+        [
+          109.0,
+          172.0,
+          242.0
+        ],
+        [
+          130.5,
+          172.0,
+          220.5
+        ],
+        [
+          130.5,
+          172.0,
+          220.5
+        ],
+        [
+          130.5,
+          238.5,
+          154.0
+        ]
+      ],
+      "focus": {
+        "open": "Tracks width, 84 to 194 points",
+        "confirm": "Apply",
+        "commit": "Tracks, column 1 of 3, 130.5 points wide",
+        "escape": "Genre, column 2 of 3, 172 points wide",
+        "apply": "Genre, column 2 of 3, 238.5 points wide",
+        "back": "Albums"
+      }
+    },
+    "Wayland · Dark 2×": {
+      "frames": 51,
+      "widths": [
+        [
+          109.0,
+          172.0,
+          242.0
+        ],
+        [
+          130.5,
+          172.0,
+          220.5
+        ],
+        [
+          130.5,
+          172.0,
+          220.5
+        ],
+        [
+          130.5,
+          238.5,
+          154.0
+        ]
+      ],
+      "focus": {
+        "open": "Tracks width, 84 to 194 points",
+        "confirm": "Apply",
+        "commit": "Tracks, column 1 of 3, 130.5 points wide",
+        "escape": "Genre, column 2 of 3, 172 points wide",
+        "apply": "Genre, column 2 of 3, 238.5 points wide",
+        "back": "Albums"
+      }
+    }
+  },
+  "linux_fields": {
+    "width-open": {
+      "draft": "109",
+      "enabled": false,
+      "focus": "Tracks width, 84 to 194 points"
+    },
+    "width-hundred": {
+      "draft": "1",
+      "enabled": false,
+      "focus": "Tracks width, 84 to 194 points"
+    },
+    "width-nineteen": {
+      "draft": "19",
+      "enabled": false,
+      "focus": "Tracks width, 84 to 194 points"
+    },
+    "width-too-big": {
+      "draft": "195",
+      "enabled": false,
+      "focus": "Tracks width, 84 to 194 points"
+    },
+    "width-invalid": {
+      "draft": "195",
+      "enabled": false,
+      "focus": "Tracks width, 84 to 194 points"
+    },
+    "width-again": {
+      "draft": "109",
+      "enabled": false,
+      "focus": "Tracks width, 84 to 194 points"
+    },
+    "width-one": {
+      "draft": "1",
+      "enabled": false,
+      "focus": "Tracks width, 84 to 194 points"
+    },
+    "width-thirteen": {
+      "draft": "13",
+      "enabled": false,
+      "focus": "Tracks width, 84 to 194 points"
+    },
+    "width-whole": {
+      "draft": "130",
+      "enabled": true,
+      "focus": "Tracks width, 84 to 194 points"
+    },
+    "width-dot": {
+      "draft": "130.",
+      "enabled": false,
+      "focus": "Tracks width, 84 to 194 points"
+    },
+    "width-ready": {
+      "draft": "130.5",
+      "enabled": true,
+      "focus": "Tracks width, 84 to 194 points"
+    },
+    "width-mouse": {
+      "draft": "172",
+      "enabled": false,
+      "focus": "Genre width, 114 to 238.5 points"
+    },
+    "width-draft": {
+      "draft": "2",
+      "enabled": false,
+      "focus": "Genre width, 114 to 238.5 points"
+    },
+    "width-genre": {
+      "draft": "172",
+      "enabled": false,
+      "focus": "Genre width, 114 to 238.5 points"
+    },
+    "width-two": {
+      "draft": "2",
+      "enabled": false,
+      "focus": "Genre width, 114 to 238.5 points"
+    },
+    "width-tens": {
+      "draft": "23",
+      "enabled": false,
+      "focus": "Genre width, 114 to 238.5 points"
+    },
+    "width-units": {
+      "draft": "238",
+      "enabled": true,
+      "focus": "Genre width, 114 to 238.5 points"
+    },
+    "width-period": {
+      "draft": "238.",
+      "enabled": false,
+      "focus": "Genre width, 114 to 238.5 points"
+    },
+    "width-maximum": {
+      "draft": "238.5",
+      "enabled": true,
+      "focus": "Genre width, 114 to 238.5 points"
+    }
+  },
+  "touch": {
+    "x11": [
+      "1",
+      "1.25",
+      "1.5",
+      "2"
+    ],
+    "wayland": [
+      "1",
+      "2"
+    ]
+  },
+  "orca": {
+    "X11 · 1×": {
+      "reader": "Orca version 48.1, AT-SPI2 version: 2.56.2, Session: x11",
+      "display": "x11",
+      "speech": [
+        "Title, ascending, column 3 of 3, 242 points wide column header.",
+        "Title, ascending, column 2 of 3, 242 points wide column header.",
+        "Tracks, column 3 of 3, 109 points wide column header.",
+        "Tracks, column 1 of 3, 109 points wide column header.",
+        "Tracks, ascending, column 1 of 3, 109 points wide column header.",
+        "Title, ascending, column 3 of 3, 242 points wide column header.",
+        "Tracks, column 1 of 3, 109 points wide column header.",
+        "Tracks width, 84 to 194 points entry 109 selected.",
+        "Tracks, column 1 of 3, 109 points wide column header.",
+        "Tracks width, 84 to 194 points entry 109 selected.",
+        "Tracks, column 1 of 3, 130.5 points wide column header.",
+        "Genre width, 114 to 238.5 points entry 172 selected.",
+        "Genre, column 2 of 3, 172 points wide column header.",
+        "Genre width, 114 to 238.5 points entry 172 selected.",
+        "Genre, column 2 of 3, 238.5 points wide column header."
+      ]
+    },
+    "X11 · 1.25×": {
+      "reader": "Orca version 48.1, AT-SPI2 version: 2.56.2, Session: x11",
+      "display": "x11",
+      "speech": [
+        "Title, ascending, column 3 of 3, 242 points wide column header.",
+        "Title, ascending, column 2 of 3, 242 points wide column header.",
+        "Tracks, column 3 of 3, 109 points wide column header.",
+        "Tracks, column 1 of 3, 109 points wide column header.",
+        "Tracks, ascending, column 1 of 3, 109 points wide column header.",
+        "Title, ascending, column 3 of 3, 242 points wide column header.",
+        "Tracks, column 1 of 3, 109 points wide column header.",
+        "Tracks width, 84 to 194 points entry 109 selected.",
+        "Tracks, column 1 of 3, 109 points wide column header.",
+        "Tracks width, 84 to 194 points entry 109 selected.",
+        "Tracks, column 1 of 3, 130.5 points wide column header.",
+        "Genre width, 114 to 238.5 points entry 172 selected.",
+        "Genre, column 2 of 3, 172 points wide column header.",
+        "Genre width, 114 to 238.5 points entry 172 selected.",
+        "Genre, column 2 of 3, 238.5 points wide column header."
+      ]
+    },
+    "Wayland · Light 1×": {
+      "reader": "Orca version 48.1, AT-SPI2 version: 2.56.2, Session: wayland",
+      "display": "isolated-xvfb",
+      "speech": [
+        "Title, ascending, column 3 of 3, 242 points wide column header.",
+        "Title, ascending, column 2 of 3, 242 points wide column header.",
+        "Tracks, column 3 of 3, 109 points wide column header.",
+        "Tracks, column 1 of 3, 109 points wide column header.",
+        "Tracks, ascending, column 1 of 3, 109 points wide column header.",
+        "Title, ascending, column 3 of 3, 242 points wide column header.",
+        "Tracks, column 1 of 3, 109 points wide column header.",
+        "Tracks width, 84 to 194 points entry 109 selected.",
+        "Tracks, column 1 of 3, 109 points wide column header.",
+        "Tracks width, 84 to 194 points entry 109 selected.",
+        "Tracks, column 1 of 3, 130.5 points wide column header.",
+        "Genre width, 114 to 238.5 points entry 172 selected.",
+        "Genre, column 2 of 3, 172 points wide column header.",
+        "Genre width, 114 to 238.5 points entry 172 selected.",
+        "Genre, column 2 of 3, 238.5 points wide column header."
+      ]
+    },
+    "Wayland · Light 2×": {
+      "reader": "Orca version 48.1, AT-SPI2 version: 2.56.2, Session: wayland",
+      "display": "isolated-xvfb",
+      "speech": [
+        "Title, ascending, column 3 of 3, 242 points wide column header.",
+        "Title, ascending, column 2 of 3, 242 points wide column header.",
+        "Tracks, column 3 of 3, 109 points wide column header.",
+        "Tracks, column 1 of 3, 109 points wide column header.",
+        "Tracks, ascending, column 1 of 3, 109 points wide column header.",
+        "Title, ascending, column 3 of 3, 242 points wide column header.",
+        "Tracks, column 1 of 3, 109 points wide column header.",
+        "Tracks width, 84 to 194 points entry 109 selected.",
+        "Tracks, column 1 of 3, 109 points wide column header.",
+        "Tracks width, 84 to 194 points entry 109 selected.",
+        "Tracks, column 1 of 3, 130.5 points wide column header.",
+        "Genre width, 114 to 238.5 points entry 172 selected.",
+        "Genre, column 2 of 3, 172 points wide column header.",
+        "Genre width, 114 to 238.5 points entry 172 selected.",
+        "Genre, column 2 of 3, 238.5 points wide column header."
+      ]
+    }
+  },
+  "saved_widths": "Tracks, Genre and Title in display order at cancel, commit, escape and apply."
+}
