@@ -138,8 +138,9 @@ function sampleDepth(p) {
   return Math.max(blur, p[8] > 0 ? 1 : 0);
 }
 
-function readsPrevious(p, depth, writes) {
-  if ((p[19] & 3) === 3) return true; // transposed button probes
+// The first snapshot and the dependency test must cover the same samples.
+function sampleRegion(p, depth, width, height) {
+  if ((p[19] & 3) === 3) return {x: 0, y: 0, width, height}; // transposed button probes
   // Match patches/glass_sampling.rs. Account for minification, toolbar
   // spread, the outer shadow and both linear taps on odd-sized mip levels.
   // A clip restricts writes only. Probes can still reach the entire lens.
@@ -148,7 +149,7 @@ function readsPrevious(p, depth, writes) {
   const pad = reach + 3 * (1 << depth) + (p[15] > 1 ? p[14] / 4 : 0);
   const left = p[0] - p[2] - pad, top = p[1] - p[3] - pad;
   const right = p[0] + p[2] + pad, bottom = p[1] + p[3] + pad;
-  return writes.some(r => r.x < right && r.y < bottom && r.x + r.width > left && r.y + r.height > top);
+  return region(left, top, right, bottom, width, height);
 }
 
 // A batch shares one immutable backdrop. Flush *all* preceding writes at
@@ -157,11 +158,18 @@ export function prepareLayers(lenses, width, height) {
   const batches = [];
   const limit = Math.min(4, Math.floor(Math.log2(Math.max(width, height))));
   let writes = [];
+  let left = width, top = height, right = 0, bottom = 0;
   for (const lens of Array.isArray(lenses) ? lenses : [lenses]) {
     const item = layer(lens, width, height);
     if (item.rect.width <= 0 || item.rect.height <= 0) continue;
     const level = Math.min(limit, sampleDepth(item.values));
-    if (!writes.length || readsPrevious(item.values, level, writes)) {
+    const read = sampleRegion(item.values, level, width, height);
+    left = Math.min(left, read.x);
+    top = Math.min(top, read.y);
+    right = Math.max(right, read.x + read.width);
+    bottom = Math.max(bottom, read.y + read.height);
+    if (!writes.length || writes.some(r => r.x < read.x + read.width && r.y < read.y + read.height
+        && r.x + r.width > read.x && r.y + r.height > read.y)) {
       batches.push({updates: writes, layers: [], depth: 0});
       writes = [];
     }
@@ -170,6 +178,9 @@ export function prepareLayers(lenses, width, height) {
     batch.layers.push(item);
     writes.push(item.rect);
   }
+  // A later batch can look outside every earlier lens. Seed those pixels
+  // too, then patch only the preceding writes at each dependency boundary.
+  if (batches.length) batches[0].updates.push(region(left, top, right, bottom, width, height));
   // Sparse WebGPU updates must reach every level still needed later.
   // WebGL regenerates from the base each time and only needs batch.depth.
   let depth = 0;
@@ -189,37 +200,48 @@ export async function createGlassRenderer(canvas, shader, onError = console.erro
 
 // Keep the original null/exception contract for direct callers. The surface
 // also needs the failed stage, without inspecting localized browser errors.
-export async function openGlassRenderer(canvas, shader, onError) {
+export async function openGlassRenderer(canvas, shader, onError, signal) {
   if (!globalThis.isSecureContext) return {reason: "insecure-context"};
   if (!navigator.gpu) return {reason: "missing-api"};
   let reason = "adapter-request";
   try {
     let adapter = await navigator.gpu.requestAdapter();
+    signal?.throwIfAborted();
     const compatibility = !adapter;
     if (compatibility) {
       // Some Android GPUs only expose the WebGPU compatibility feature level.
       // Do not retry rejected requests or a failed device/renderer.
       adapter = await navigator.gpu.requestAdapter({featureLevel: "compatibility"});
+      signal?.throwIfAborted();
     }
     if (!adapter) return {reason: "no-adapter"};
-    reason = "canvas";
-    const context = canvas.getContext("webgpu");
-    if (!context) return {reason};
     reason = "shader-load";
     const code = typeof shader === "function" ? await shader() : shader;
+    signal?.throwIfAborted();
     reason = "device-request";
     const device = await adapter.requestDevice();
+    // getContext permanently selects the canvas API. A refused device must
+    // leave the canvas available to the WebGL renderer.
+    reason = "canvas";
+    let context;
+    try {
+      signal?.throwIfAborted();
+      context = canvas.getContext("webgpu");
+      if (!context) return {reason};
+    } finally {
+      if (!context) device.destroy();
+    }
     reason = "pipeline";
-    const renderer = await initialize(canvas, context, code, adapter, device, onError);
+    const renderer = await initialize(canvas, context, code, adapter, device, onError, signal);
     return {renderer, compatibility};
   } catch (error) {
     return {reason, error};
   }
 }
 
-async function initialize(canvas, context, code, adapter, device, onError) {
+async function initialize(canvas, context, code, adapter, device, onError, signal) {
   const slots = [];
-  let backdrop, levels, disposed = false;
+  let backdrop, levels, disposed = false, configured = false;
   function trim(count) {
     while (slots.length > count) {
       const slot = slots.pop();
@@ -230,7 +252,8 @@ async function initialize(canvas, context, code, adapter, device, onError) {
   function destroy() {
     if (disposed) return;
     disposed = true;
-    context.unconfigure();
+    // A cancelled pipeline may finish after a new owner has configured this canvas.
+    if (configured) context.unconfigure();
     backdrop?.destroy();
     trim(0);
     device.destroy();
@@ -238,7 +261,7 @@ async function initialize(canvas, context, code, adapter, device, onError) {
   function failed(error, reason = "gpu-error") {
     if (disposed) return;
     destroy();
-    onError(error, reason);
+    if (!signal?.aborted) onError(error, reason);
   }
   device.lost.then(info => failed(new Error(info.message || "WebGPU device lost"), "device-lost"));
   device.addEventListener("uncapturederror", event => failed(event.error));
@@ -255,10 +278,12 @@ async function initialize(canvas, context, code, adapter, device, onError) {
       make({module: device.createShaderModule({code: downsample}), entryPoint: "mip"}),
       make({module: device.createShaderModule({code: foreground}), entryPoint: "paint"}, {color: over, alpha: over}),
     ]);
+    signal?.throwIfAborted();
     if (disposed) throw new Error("Glass initialization interrupted");
     const sampler = device.createSampler({minFilter: "linear", magFilter: "linear", mipmapFilter: "linear"});
     const usage = GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_DST;
     context.configure({device, format, alphaMode: "opaque", usage: usage | GPUTextureUsage.COPY_SRC});
+    configured = true;
     const bind = (pipeline, ...resources) => device.createBindGroup({
       layout: pipeline.getBindGroupLayout(0),
       entries: resources.map((resource, binding) => ({binding, resource})),
@@ -275,7 +300,7 @@ async function initialize(canvas, context, code, adapter, device, onError) {
       canvas.height = height;
       const mipLevelCount = Math.min(5, 1 + Math.floor(Math.log2(Math.max(width, height))));
       backdrop = device.createTexture({size: {width, height}, format, mipLevelCount,
-        usage: usage | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC});
+        usage: usage | GPUTextureUsage.TEXTURE_BINDING});
       const view = baseMipLevel => backdrop.createView({baseMipLevel, mipLevelCount: 1});
       levels = Array.from({length: mipLevelCount - 1}, (_, i) => ({
         target: view(i + 1), group: bind(mip, view(i), sampler),
@@ -313,18 +338,20 @@ async function initialize(canvas, context, code, adapter, device, onError) {
       const {width, height} = source;
       const {batches} = prepareLayers(lenses, width, height);
       resize(width, height);
-      device.queue.copyExternalImageToTexture({source}, {texture: backdrop}, {width, height});
       const encoder = device.createCommandEncoder();
       const frame = context.getCurrentTexture();
       const target = frame.createView();
-      encoder.copyTextureToTexture({texture: backdrop}, {texture: frame}, {width, height});
+      // Upload once to the visible frame. Even an empty stack must present
+      // the whole image, but only glass needs a second copy for sampling.
+      device.queue.copyExternalImageToTexture({source}, {texture: frame}, {width, height});
+      const footprint = batches[0]?.updates[0];
       function update(changed, first, end) {
         if (changed) {
           const {x, y, width, height} = changed;
           encoder.copyTextureToTexture({texture: frame, origin: {x, y}},
             {texture: backdrop, origin: {x, y}}, {width, height});
         }
-        let w = width, h = height;
+        let w = Math.max(1, width >> first), h = Math.max(1, height >> first);
         for (let n = first; n < end; n++) {
           const level = levels[n];
           const u = Math.max(1, w >> 1), v = Math.max(1, h >> 1);
@@ -333,8 +360,13 @@ async function initialize(canvas, context, code, adapter, device, onError) {
             const {x, y, width, height} = changed;
             changed = region((x-1)*u/w, (y-1)*v/h, (x+width+1)*u/w, (y+height+1)*v/h, u, v);
           }
+          // On first use, shade just the projected sampling footprint. Use
+          // actual mip dimensions so odd sizes and late readers stay aligned.
           const pass = startPass(encoder, level.target, changed);
-          render(pass, mip, level.group, changed);
+          render(pass, mip, level.group, changed ?? region(
+            footprint.x * u / width, footprint.y * v / height,
+            (footprint.x + footprint.width) * u / width,
+            (footprint.y + footprint.height) * v / height, u, v));
           pass.end();
           w = u;
           h = v;

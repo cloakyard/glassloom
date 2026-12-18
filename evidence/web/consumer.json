@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-600c98880f51b225",
+  "version": "glassloom-8261bee9f5c9429f",
   "sha256": "1fe0b87783e752aafb95424567e44716637570735e3f4b80f24b6f9bdfb4225c",
   "reproducible": true,
   "browsers": {
@@ -427,16 +427,16 @@
           "adapterRequests": [
             "core"
           ],
-          "rendered": false,
-          "detail": "The browser could not create a WebGPU canvas.",
+          "rendered": true,
+          "detail": "Using WebGL 2 because the browser could not create a WebGPU canvas.",
           "check": "Canvas check failed"
         },
         "device": {
           "adapterRequests": [
             "core"
           ],
-          "rendered": false,
-          "detail": "The graphics adapter could not start a WebGPU device.",
+          "rendered": true,
+          "detail": "Using WebGL 2 because the adapter could not start a WebGPU device.",
           "check": "Device refused"
         },
         "pipeline": {
@@ -454,6 +454,11 @@
           "rendered": false,
           "detail": "WebGPU started, but drawing the glass surface failed.",
           "check": "Canvas check failed"
+        },
+        "resume": {
+          "devices": 2,
+          "staleDeviceReleased": true,
+          "volume": "51%"
         }
       }
     },

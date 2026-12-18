@@ -1,0 +1,93 @@
+{
+  "WebGPU": {
+    "chromium": "160.0.8195.19",
+    "adapter": {
+      "vendor": "google",
+      "architecture": "swiftshader",
+      "isFallbackAdapter": true
+    },
+    "pixels": {
+      "empty": {
+        "frame": 301365,
+        "copied": 0
+      },
+      "overlap-1": {
+        "frame": 301365,
+        "copied": 115115
+      },
+      "overlap-1.25": {
+        "frame": 301365,
+        "copied": 169328
+      },
+      "overlap-1.5": {
+        "frame": 301365,
+        "copied": 219114
+      },
+      "overlap-2": {
+        "frame": 301365,
+        "copied": 286713
+      },
+      "edge": {
+        "frame": 301365,
+        "copied": 177905
+      },
+      "clear": {
+        "frame": 2073600,
+        "copied": 176960
+      },
+      "regular": {
+        "frame": 2073600,
+        "copied": 303108
+      },
+      "frosted": {
+        "frame": 2073600,
+        "copied": 473124
+      }
+    }
+  },
+  "WebGL 2": {
+    "chromium": "160.0.8195.19",
+    "adapter": {
+      "api": "WebGL 2",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "pixels": {
+      "empty": {
+        "frame": 301365,
+        "copied": 0
+      },
+      "overlap-1": {
+        "frame": 301365,
+        "copied": 115115
+      },
+      "overlap-1.25": {
+        "frame": 301365,
+        "copied": 169328
+      },
+      "overlap-1.5": {
+        "frame": 301365,
+        "copied": 219114
+      },
+      "overlap-2": {
+        "frame": 301365,
+        "copied": 286713
+      },
+      "edge": {
+        "frame": 301365,
+        "copied": 177905
+      },
+      "clear": {
+        "frame": 2073600,
+        "copied": 176960
+      },
+      "regular": {
+        "frame": 2073600,
+        "copied": 303108
+      },
+      "frosted": {
+        "frame": 2073600,
+        "copied": 473124
+      }
+    }
+  }
+}

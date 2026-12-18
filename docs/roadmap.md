@@ -248,7 +248,7 @@ Each item counts once. Partial work stays pending until the stated check passes.
 
 Glassloom 0.1.0 and its twelve renderer dependencies are available from crates.io. Apps declare one dependency and use the GPUI renderer re-exported by Glassloom. The [release record](../release/0.1.0/verification.md) identifies the reviewed archives and records which adapters exercised the slider. [Published crate](https://crates.io/crates/glassloom/0.1.0)
 
-The [0.2.0 archives and live site](https://github.com/cloakyard/glassloom/blob/dev/release/0.2.0/verification.md) passed their checks. Next, [publish the 13 packages](https://github.com/cloakyard/glassloom/blob/dev/release/0.2.0/README.md#before-announcing), verify their public downloads and rustdoc pages, and repeat the clean install on all three desktops. The 0.2 lockfile no longer includes `proc-macro-error2`. Review the remaining `block 0.1.6` warning before changing the supported Rust toolchain. On physical Linux and Windows GPUs, measure shader behavior, scaling, drag and presentation timing against the [platform baselines](#platform-evidence).
+[Try Glassloom 0.2 from source](https://glassloom.cloakyard.com/docs/try-glassloom-02/). The [desktop consumer runs](../release/0.2.0/verification.md) used the same 13 reviewed archives. Publication is on hold. Before announcing the release, [verify the public downloads, rustdoc and clean installs](https://github.com/cloakyard/glassloom/blob/dev/release/0.2.0/README.md#before-announcing). Review the remaining `block 0.1.6` warning before changing the supported Rust toolchain. On physical Linux and Windows GPUs, measure scaling, drag and presentation timing against the [platform baselines](#platform-evidence).
 
 ## Performance before release
 
@@ -260,7 +260,7 @@ The [Linux backdrop comparison](research.md#linux-backdrop-copies) matched 192 o
 
 ## Launch video
 
-The [0.2 preview film](../site/public/media/glassloom-0.2-preview.mp4) shows Orbit, a music player concept rendered with the shared glass shader, compares Clear and Regular with native SwiftUI and identifies the macOS, Windows, Linux and Web renderers. The [production notes](../artwork/film/README.md) list its inputs and checks. The [0.1 film](../site/public/media/glassloom-0.1-preview.mp4) remains available.
+The [Orbit film](../site/public/media/glassloom-0.2-preview.mp4) follows the music player from dawn to dusk through Clear and Frosted glass. The [homepage](https://glassloom.cloakyard.com/#film) has chapter controls, captions and a transcript. Use the separate [SwiftUI comparison](https://glassloom.cloakyard.com/#compare) for the measured captures and [Metal timings](https://glassloom.cloakyard.com/#performance) for the toolbar benchmark. The [production notes](../artwork/film/README.md) list the film inputs. The [0.1 film](../site/public/media/glassloom-0.1-preview.mp4) remains available.
 
 Once the [full SwiftUI component inventory](components.md) shows parity on all four platforms, produce the full-parity showcase film. This follows the post-1.0 component work. Show the same workflow on each platform and identify the renderer in use. Follow a drag as the switch stretches, bring toolbar buttons together, then open a sheet and follow keyboard focus. Pair selected moments with native SwiftUI at the same speed and scale.
 

@@ -3,6 +3,7 @@ from contextlib import redirect_stdout
 from hashlib import sha256
 from io import StringIO
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -66,18 +67,24 @@ class RegistryStatusTests(unittest.TestCase):
             packages = [("renderer", RELEASE.name, "already verified"),
                         ("glassloom", RELEASE.name, self.checksum)]
 
-            def dry_run(command, *, cwd, check):
+            def dry_run(command, *, cwd, check, env):
                 self.assertTrue(check)
                 self.assertEqual(cwd, work)
                 self.assertIn("--dry-run", command)
                 self.assertNotIn("renderer", command)
                 self.assertEqual(command[command.index("--package") + 1], "glassloom")
-                registry = Path(command[command.index("--target-dir") + 1]) / "package/tmp-registry"
+                target = command[command.index("--target-dir") + 1]
+                self.assertEqual(env["CARGO_TARGET_DIR"], target)
+                self.assertEqual(env["CARGO_BUILD_BUILD_DIR"], target)
+                self.assertNotEqual(os.environ["CARGO_BUILD_BUILD_DIR"], target)
+                registry = Path(env["CARGO_BUILD_BUILD_DIR"]) / "package/tmp-registry"
                 registry.mkdir(parents=True)
                 (registry / filename).write_bytes(contents)
 
             output = StringIO()
-            with (patch("sys.argv", ["registry_status.py", "--candidate", tmp]),
+            with (patch.dict(os.environ, CARGO_BUILD_BUILD_DIR=str(candidate / "shared"),
+                             CARGO_TARGET_DIR=str(candidate / "cache")),
+                  patch("sys.argv", ["registry_status.py", "--candidate", tmp]),
                   patch("registry_status.release_packages", return_value=packages),
                   patch("registry_status.published", side_effect=lambda name, *_: name == "renderer"),
                   patch("subprocess.run", side_effect=dry_run) as cargo, redirect_stdout(output)):

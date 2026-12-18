@@ -97,7 +97,9 @@ The [consumer test](../../site/scripts/test-web-consumer.mjs) builds twice in a 
 
 ### Renderer selection and recovery
 
-On secure pages, `mountSurface` requests the default WebGPU adapter and tries the compatibility level once if the first request returns null. When both return null or the browser has no WebGPU API, the host loads [WebGL 2](webgl.mjs) on demand. A rejected adapter request, shader integrity failure or failed WebGPU device setup leaves the controls opaque. Set `webgl: false` to disable the additional renderer. The lower-level `createGlassRenderer` uses WebGPU only.
+On secure pages, `mountSurface` requests the default WebGPU adapter. If the browser returns null it tries the compatibility feature level once. The host tries [WebGL 2](webgl.mjs) when WebGPU is absent, both requests return null, an adapter refuses a device or the browser cannot create a WebGPU canvas. The fallback must happen before the canvas has a WebGPU context. A rejected adapter request, a shader integrity error or a failed pipeline leaves the controls opaque. Set `webgl: false` to use only WebGPU and opaque rendering. The lower-level `createGlassRenderer` uses WebGPU only.
+
+When the page enters the back-forward cache, the host cancels outstanding setup and releases its renderer. On return it starts a new request immediately. A device arriving late from the previous request is destroyed before it can take the canvas from the current page. The [consumer replay](../../evidence/web/consumer.json) holds a device request across page suspension, releases it after the replacement is drawing and edits the slider again.
 
 Both renderers use the same material bytes, clipping and layer order. WebGL 2 requires the exact shared shader. The builder checks its SHA-256 against [the generated GLSL](glass-glsl.mjs) and the browser checks the loaded source again before compiling. To change the optics, edit [glass.wgsl](../../shaders/glass.wgsl), install `naga-cli` 31.0.1 and run `python3 scripts/webgl-shader.py` from the repository root. Use `--check` to verify the generated file. Consumers need only the built files.
 
@@ -822,7 +824,29 @@ A stack can also change filtering depth as it draws. WebGPU builds each level ju
 
 For five overlapping controls with only the middle one Frosted and the others Clear, Chromium 160 on SwiftShader submitted nine WebGPU render passes, down from 25. WebGL 2 generated mipmaps once, down from five times. Both still copied five times. A Regular → Clear → Frosted → Clear → Regular stack used 21 WebGPU passes and three WebGL generations. The [previous renderer](https://github.com/cloakyard/glassloom/tree/8353a523428e544a99e9b8ce9f803472b67d5600/ports/web) used 25 and five respectively. These are command counts. Device timing remains open.
 
-The [pixel check](../../site/scripts/capture-web-glass.mjs) submits the same layers separately, taking a fresh full snapshot each time. Both renderers match that reference byte for byte for Clear, Regular, overlapping foregrounds, clipped minification and a return to Clear after deeper blur. To repeat the checks from the repository root with Playwright installed, run `python3 scripts/verify-web-glass.py --capture` and repeat with `--webgl`.
+The [pixel check](../../site/scripts/capture-web-glass.mjs) first draws each layer separately to check compositing order. It then forces a full initial copy and full first draw of each WebGPU mip level. The bounded version matched the full reference byte for byte in both renderers across four scales, including clipped minification, layers beyond earlier lenses, an edge group and a frame without lenses after presentation.
+
+### Browser backdrop copy area
+
+The initial snapshot covers the combined sampling area of every visible lens, including later layers. The renderer accounts for blur, refraction, group joins and the filter footprint at each scale. WebGPU uploads the supplied image to the output frame and copies only that region into the sampling texture. It restricts new filter passes to the projected region. WebGL 2 crops the same first copy and uses its built-in mipmap generator. An empty stack presents the whole background without a snapshot.
+
+[Chromium on SwiftShader](../../evidence/web/sample-regions.json) drew two 91 × 38 pt controls at 2× in a 1920 × 1080 frame. The following counts cover only the first texture copy. Both paths still upload the source artwork. GPU time, memory bandwidth and battery use need separate device measurements.
+
+| Material | Previous pixels | Pixels copied on each backend | Reduction |
+| --- | ---: | ---: | ---: |
+| Clear | 2,073,600 | 176,960 | 91.5% |
+| Regular | 2,073,600 | 303,108 | 85.4% |
+| Frosted | 2,073,600 | 473,124 | 77.2% |
+
+With Playwright and Chromium installed, run the following from the repository root. Each directory holds `browser.json` and `sample-regions.json`.
+
+```sh
+mkdir -p target/sampling/webgpu target/sampling/webgl
+node site/scripts/capture-web-glass.mjs target/sampling/webgpu --regions
+node site/scripts/capture-web-glass.mjs target/sampling/webgl --regions --webgl
+```
+
+For the SwiftUI and Metal comparisons, run `python3 scripts/verify-web-glass.py --capture` and repeat with `--webgl`.
 
 WebGPU and WebGL 2 retain the 28 packed material values per draw slot. The [browser check](../../site/scripts/capture-web-glass.mjs) draws four live surfaces, changes the backdrop, repaints the foreground in place, moves one lens, changes one strength and reverses the order. Each renderer uploaded 448 material bytes on first draw, zero for each artwork update, 112 for each single control change and 448 on reversal. These counts exclude image uploads. Mutable canvases still refresh on every draw.
 

@@ -1,6 +1,6 @@
 ## Install from crates.io
 
-The published developer preview is 0.1.0. The [0.2.0 candidate and upgrade guide](../release/0.2.0/README.md) cover the upcoming release, including tables and touch. To install the published version, use Cargo. Run this command in the directory containing your app’s `Cargo.toml`.
+The published developer preview is 0.1.0. For tables, touch input and adaptive toolbars, [try Glassloom 0.2 from source](#try-glassloom-02). To install the published version, use Cargo. Run this command in the directory containing your app’s `Cargo.toml`.
 
 ```sh
 cargo add glassloom@0.1.0
@@ -13,6 +13,47 @@ Zed maintains GPUI in its standalone repository. Glassloom 0.1 exposes the compa
 ### Rehearse a registry install
 
 Release maintainers can reproduce the tests in the [0.1.0 release notes](../release/0.1.0/README.md). The [packaged consumer checks](../release/0.1.0/verification.md) cover macOS Metal, Linux software Vulkan and Windows MSVC on the Microsoft Basic Render Driver.
+
+## Try Glassloom 0.2
+
+Glassloom 0.2.0 is a developer preview candidate. The source installer creates a separate slider app with the matching renderer for your desktop. It leaves existing apps alone. [Install from crates.io](#install-from-cratesio) if you need the published 0.1.0 release.
+
+### Run the candidate
+
+Use Git, Python 3.11 or newer and Rust. The packaged builds used Rust 1.100.1. Check the prerequisites for [macOS](#prepare-the-macos-metal-preview), [Linux](#use-the-linux-wgpu-port) or [Windows](#try-windows-d3d11). On Windows, use Git Bash with the MSVC toolchain and replace `python3` with `python` if needed.
+
+Start in a directory where both `glassloom` and `glassloom-02` are new names. The sparse checkout skips the archived screenshots and videos.
+
+```sh
+git clone --depth 1 --branch dev --filter=blob:none --sparse https://github.com/cloakyard/glassloom.git
+cd glassloom
+git sparse-checkout set crates/glassloom licenses patches ports/linux ports/windows/renderer scripts shaders
+python3 scripts/install ../glassloom-02
+cd ../glassloom-02
+cargo run
+```
+
+The slider starts at 50. Focus it and press Right, then Left. The value should step to 55 and return to 50. Drag to either end to check Clear and Frosted. Windows starts with opaque surfaces. Close the app and run `cargo run --features windows-glass` in the same folder to compare the D3D11 path.
+
+The installer puts the source in `vendor/glassloom`. Run `cargo doc --package glassloom --no-deps --open` in the new app for the candidate API. On Linux, the source app imports `gpui_linux` directly. The registry build exposes that module through `glassloom::gpui_linux`.
+
+### Move an app from 0.1
+
+- **Cargo.** Once 0.2.0 is published, change the Glassloom version requirement to `0.2.0`. Cargo keeps a `0.1` requirement on the 0.1 series. Preserve the `windows-glass` feature if the app uses it.
+- **Renderer types.** Import window and element types from `glassloom::gpui`. Linux uses wgpu 31.0.1. If your app uses wgpu directly, run `cargo tree -d` and check which version owns the types you pass across the boundary.
+- **Custom HTTP clients.** On macOS and Windows, remove `type_name` from implementations of `gpui::http_client::HttpClient` for `gpui_http_client` 0.3.0. If you used its old `Result` re-export, import `anyhow::Result` from a direct dependency. The default client needs no change.
+- **Split views.** [Pane resizing](#resize-two-panes) now previews the size during a drag and calls `.on_resize` once on release when the displayed size changed. Check a cancelled drag and a keyboard resize before persisting widths.
+- **Material settings.** Keep existing strengths. Clear, Regular and Frosted still use 0, 0.5 and 1. [Calibrate a shared glass profile](#calibrate-a-shared-glass-profile) to adjust the appearance across controls.
+
+### What to try first
+
+| Goal | Check in your app |
+| --- | --- |
+| [Adaptive toolbar](#adapt-a-toolbar-to-available-width) | Shrink the window until an action moves into overflow. Invoke it and widen the window. Check that both presentations share state. |
+| [Editable table](#build-a-table) | Sort, move a column and restore its width by key after changing the data. |
+| [Touch targets](#size-controls-for-touch) | Cancel a drag, scroll through the control and repeat the edit from the keyboard. Check for a second activation. |
+
+The [packaged desktop checks](../release/0.2.0/verification.md) include software-rendered Windows and Linux runs. Touch hardware, screen readers and display timing still need checks on the target device. The [Web prototype](../ports/web/README.md) ships separately and uses an app-provided backdrop.
 
 ## Start a standalone app
 
@@ -112,7 +153,7 @@ Run `./scripts/compare-linux --preferences` to [check focus changes, joined surf
 
 ### Read a glass comparison
 
-The [0.2 preview film](../site/public/media/glassloom-0.2-preview.mp4) compares the same 248 × 76 pt capsule over a contour chart at 2×. Pause at 0:12 for Clear or 0:18 for Regular. Follow the orange line across the top edge, then compare how much detail remains visible under the label.
+In the [material comparison](https://glassloom.cloakyard.com/#compare), select Clear and then Regular. Drag the divider across the 248 × 76 pt capsule on the 2× contour chart. Follow the orange line across the top edge and compare how much detail remains visible under the label. The [Orbit film](https://glassloom.cloakyard.com/#film) shows the same material in motion over a forest lake.
 
 | Light appearance | Interior | Outer 2 pt | Interior on the shifted chart | Rim on the shifted chart |
 | --- | ---: | ---: | ---: | ---: |
