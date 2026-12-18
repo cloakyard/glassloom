@@ -212,7 +212,7 @@ def consumer(work, index, version, names, linux, *, host_test=False):
     (app / "tests").mkdir()
     for suite in ("api_0_1", "api_dev"):
         shutil.copy(LIB / f"tests/{suite}.rs", app / "tests")
-    dependency = [f"glassloom@{version}"] if public else ["glassloom", "--registry", "rehearsal"]
+    dependency = [f"glassloom@={version}"] if public else ["glassloom", "--registry", "rehearsal"]
     run(app, "cargo", "add", *dependency)
     host = subprocess.check_output(["rustc", "-vV"], text=True).split("host: ")[1].splitlines()[0]
     packages = json.loads(subprocess.check_output(
@@ -248,11 +248,13 @@ def consumer(work, index, version, names, linux, *, host_test=False):
         with subprocess.Popen([app_path], cwd=app) as slider:
             try:
                 probe = ROOT / "ports/linux/verify-slider.py"
-                run(app, os.environ.get("ATSPI_PYTHON", sys.executable), probe, str(slider.pid), "50")
-                run(app, os.environ.get("ATSPI_PYTHON", sys.executable), probe, str(slider.pid), "75", "73")
+                python = os.environ.get("ATSPI_PYTHON", sys.executable)
+                # Exercise both ends and a return into the range on the same live window.
+                for sample in (("50",), ("75", "73"), ("0", "2"), ("100", "98"), ("50", "49")):
+                    run(app, python, probe, str(slider.pid), *sample)
             finally:
                 slider.terminate()
-    if not linux and not host_test:
+    if not linux:
         ax = json.loads(subprocess.check_output([ROOT / "scripts/check-slider-access", app_path]))
         if ax != json.loads((ROOT / "evidence/interaction/slider/macos/ax.json").read_text()):
             raise ValueError("Packaged slider accessibility differs from the reference")
