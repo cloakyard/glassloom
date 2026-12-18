@@ -145,6 +145,7 @@ private func table(in view: NSView) -> NSTableView? {
                 for line in steps.split(separator: "\n") {
                     let parts = line.split(separator: ":").map(String.init)
                     let name = parts[0]
+                    let previousRows = grid.numberOfRows
                     if parts.count == 3 || parts.count == 5 {
                         let x = CGFloat(Int(parts[1])!), y = CGFloat(Int(parts[2])!)
                         let toX = parts.count == 5 ? CGFloat(Int(parts[3])!) : x
@@ -164,7 +165,19 @@ private func table(in view: NSView) -> NSTableView? {
                     }
                     try await Task.sleep(for: .milliseconds(380))
                     guard window.isKeyWindow && app.isActive else { throw ReplayError(message: "Inactive table") }
-                    try await recorder.capture(to: out.appendingPathComponent(name + ".png"))
+                    let frame = out.appendingPathComponent(name + ".png")
+                    try await recorder.capture(to: frame)
+                    // AppKit reports the final row rects while disclosure is still
+                    // animating. Wait for matching frames after a row count change.
+                    // Keep the last capture for the geometry checks even on timeout.
+                    if grid.numberOfRows != previousRows {
+                        for _ in 0..<6 {
+                            let before = try Data(contentsOf: frame)
+                            try await Task.sleep(for: .milliseconds(90))
+                            try await recorder.capture(to: frame)
+                            if try Data(contentsOf: frame) == before { break }
+                        }
+                    }
                     let order = model.order[0]
                     let key = order.keyPath == \Entry.title ? "title" : order.keyPath == \Entry.tracks ? "tracks" : "genre"
                     let row = grid.convert(grid.rect(ofRow: 0), to: nil)
