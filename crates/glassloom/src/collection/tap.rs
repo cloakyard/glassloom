@@ -13,6 +13,7 @@ pub(crate) enum Target {
     Row(usize),
     Disclosure(usize, bool),
     Column(SharedString, Option<bool>),
+    Divider(SharedString),
 }
 
 struct Contact {
@@ -93,6 +94,18 @@ impl Taps {
         focus: gpui::FocusHandle,
         open: RowMenu,
     ) -> impl IntoElement + use<> {
+        self.hold_on(Target::Row(id), grip, move |at, w, cx| {
+            crate::focus::focus(&focus, w, cx);
+            open(id, at, w, cx);
+        })
+    }
+
+    pub(crate) fn hold_on<F: Fn(Point<Pixels>, &mut Window, &mut App) + 'static>(
+        &self,
+        target: Target,
+        grip: Pixels,
+        activate: F,
+    ) -> impl IntoElement + use<F> {
         let taps = self.clone();
         canvas(
             |bounds, w, _| w.insert_hitbox(bounds, HitboxBehavior::Normal),
@@ -105,11 +118,10 @@ impl Taps {
                         && !w.default_prevented()
                         && at.x < bounds.right() - grip
                         && hit.is_hovered_at(at, w)
-                        && taps.began_on(Target::Row(id), bounds, at)
+                        && taps.began_on(target.clone(), bounds, at)
                     {
                         taps.cancel();
-                        crate::focus::focus(&focus, w, cx);
-                        open(id, at, w, cx);
+                        activate(at, w, cx);
                         w.prevent_default();
                         cx.stop_propagation();
                     }

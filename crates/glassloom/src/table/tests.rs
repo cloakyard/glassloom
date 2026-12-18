@@ -417,3 +417,62 @@ fn fitted_columns_move_with_widths_without_reordering_the_rows() {
     assert_eq!(*rows, [2, 1]);
     assert_eq!(state.sort(), Some(("b", false)));
 }
+
+#[test]
+fn exact_widths_match_divider_travel_and_preserve_host_state_on_rejection() {
+    let data = GlassTableData::new(
+        [
+            column("title").min_width(px(64.)).max_width(px(240.)),
+            column("genre").min_width(px(100.)).max_width(px(135.)),
+            column("tracks").min_width(px(96.)).max_width(px(130.)),
+        ],
+        [GlassTableRow::new(1)],
+    );
+    let mut state = GlassTableState::default();
+    state.select(Some(1));
+    state.sort_by("genre", false);
+    let total = px(397.);
+    let before = data.fit(&state, px(360.));
+    let range = data.column_width_range(&state, "title", total).unwrap();
+    assert_eq!(
+        (range.min, range.current, range.max),
+        (px(95.), px(120.), px(164.))
+    );
+    for delta in [-500., -18.25, 44., 500.] {
+        let drag = Slot::resized(&before, 0, px(delta));
+        let mut edited = state.clone();
+        assert!(data.resize_column(&mut edited, "title", drag[0].width, total));
+        assert_eq!(data.fit(&edited, px(360.)), drag);
+        assert_eq!(edited.current(), Some(1));
+        assert_eq!(edited.sort(), Some(("genre", false)));
+    }
+    let initial = state.clone();
+    for value in [94.99, 120., 164.01, f32::NAN, f32::INFINITY] {
+        assert!(!data.resize_column(&mut state, "title", px(value), total));
+    }
+    for key in ["tracks", "unknown"] {
+        assert_eq!(data.column_width_range(&state, key, total), None);
+        assert!(!data.resize_column(&mut state, key, px(115.), total));
+    }
+    assert!(state == initial);
+    let fixed = data.column_width_range(&state, "title", px(297.)).unwrap();
+    assert_eq!((fixed.min, fixed.max), (px(64.), px(64.)));
+    assert!(!data.resize_column(&mut state, "title", px(65.), px(297.)));
+    assert!(state == initial);
+}
+
+#[test]
+fn exact_widths_resolve_the_live_divider_by_key_after_hiding_and_moving() {
+    let data = GlassTableData::new([column("a"), column("b"), column("c")], []);
+    let mut state = GlassTableState::default();
+    state.set_width("b", px(128.));
+    state.set_column_visible("b", false);
+    assert!(data.move_column(&mut state, "c", 1));
+    assert!(!data.resize_column(&mut state, "a", px(95.), px(277.)));
+    assert!(!data.resize_column(&mut state, "b", px(95.), px(277.)));
+    assert!(data.resize_column(&mut state, "c", px(154.5), px(277.)));
+    assert_eq!(state.width("b"), Some(px(128.)));
+    assert_eq!(state.width("a"), Some(px(85.5)));
+    assert_eq!(state.width("c"), Some(px(154.5)));
+    assert_eq!(data.column_order(&state), ["c", "b", "a"]);
+}

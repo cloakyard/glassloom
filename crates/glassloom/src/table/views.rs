@@ -122,9 +122,30 @@ impl View {
                                 .border_color(rgb(0x007aff)),
                         )
                     })
-                    .child(self.touch_header(i, Target::Column(key.clone(), direction)));
+                    .when(self.reorderable, |el| {
+                        el.child(self.touch_header(i, Target::Column(key.clone(), direction)))
+                    });
             }
-            if column.sortable || self.reorderable {
+            let editable = self.width_editor && i + 1 < self.slots.len();
+            if editable {
+                let mouse = self.clone();
+                let touch = self.clone();
+                cell = cell
+                    .on_mouse_down(MouseButton::Right, move |_, w, cx| {
+                        if mouse.open_width(i, w, cx) {
+                            w.prevent_default();
+                            cx.stop_propagation();
+                        }
+                    })
+                    .child(self.taps.hold_on(
+                        Target::Column(key.clone(), direction),
+                        px(0.),
+                        move |_, w, cx| {
+                            touch.open_width(i, w, cx);
+                        },
+                    ));
+            }
+            if column.sortable || self.reorderable || editable {
                 let sortable = column.sortable;
                 let view = self.clone();
                 let click_key = key.clone();
@@ -147,7 +168,7 @@ impl View {
                         cx.stop_propagation();
                         if view.reorderable {
                             view.begin_header(i, e.position, false, w, cx);
-                        } else {
+                        } else if sortable {
                             view.sort(&click_key, w, cx);
                         }
                     });
@@ -239,6 +260,13 @@ impl View {
                     .occlude()
                     .cursor(CursorStyle::ResizeColumn)
                     .child(self.touch_separator(index))
+                    .when(self.width_editor, |el| {
+                        let tap = self.clone();
+                        let key = self.data.columns()[slot.index].key.clone();
+                        el.child(self.taps.region(Target::Divider(key), move |_, w, cx| {
+                            tap.open_width(index, w, cx);
+                        }))
+                    })
                     .on_mouse_down(MouseButton::Left, move |event, w, cx| {
                         w.prevent_default();
                         cx.stop_propagation();

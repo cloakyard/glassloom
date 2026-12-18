@@ -1,13 +1,13 @@
 //! A virtualized desktop table with a fixed header and hierarchical rows.
 mod columns;
+mod editor;
 mod gesture;
 mod model;
-mod position;
+pub use editor::EditTablePosition;
+use editor::TableEditor;
 #[cfg(test)]
 use gesture::RowDrag;
 use gesture::{Drag, Resize, ThumbDrag};
-pub use position::EditTablePosition;
-use position::PositionEditor;
 #[cfg(test)]
 mod tests;
 mod views;
@@ -25,7 +25,7 @@ use model::Slot;
 pub use model::{
     GlassDisclosureTableRow, GlassTableColumn, GlassTableData, GlassTableGroupMove, GlassTableMove,
     GlassTableMoveDirection, GlassTablePosition, GlassTableRow, GlassTableSelection,
-    GlassTableState,
+    GlassTableState, GlassTableWidthRange,
 };
 use std::rc::Rc;
 
@@ -124,6 +124,7 @@ pub struct GlassTable {
     multiple: bool,
     reorderable: bool,
     position_editor: bool,
+    width_editor: bool,
     menu: Option<RowMenu>,
     on_move: Option<MoveRow>,
     change: Change,
@@ -149,6 +150,7 @@ impl GlassTable {
             multiple: false,
             reorderable: false,
             position_editor: false,
+            width_editor: false,
             menu: None,
             on_move: None,
             change: Rc::new(change),
@@ -199,6 +201,14 @@ impl GlassTable {
     /// Return to sort, and Escape or Down to return to the rows.
     pub fn reorderable_columns(mut self, enabled: bool) -> Self {
         self.reorderable = enabled;
+        self
+    }
+
+    /// Let F2 on a focused header, a secondary click, a long press or
+    /// a divider tap open an exact width field. F6 enters the headers.
+    /// This option is independent of [Self::reorderable_columns].
+    pub fn width_editor(mut self, enabled: bool) -> Self {
+        self.width_editor = enabled;
         self
     }
 
@@ -270,7 +280,7 @@ struct Interaction {
     reader: GlassScrollReader,
     drag: Option<Drag>,
     headers: std::collections::HashMap<SharedString, FocusHandle>,
-    editor: Option<Rc<PositionEditor>>,
+    editor: Option<Rc<TableEditor>>,
     reveal_after_move: Option<usize>,
     active_at: Option<(usize, Point<Pixels>)>,
     state: GlassTableState,
@@ -303,6 +313,7 @@ struct View {
     change: Change,
     multiple: bool,
     position_editor: bool,
+    width_editor: bool,
     menu: Option<RowMenu>,
     on_move: Option<MoveRow>,
     body: Pixels,
@@ -396,7 +407,7 @@ impl View {
                 return;
             }
         }
-        if self.reorderable && self.header_key(e, w, cx) {
+        if (self.reorderable || self.width_editor) && self.header_key(e, w, cx) {
             w.prevent_default();
             cx.stop_propagation();
             return;
@@ -521,9 +532,20 @@ impl RenderOnce for GlassTable {
             && on_move.as_ref().is_some_and(|m| m.groups)
             && (self.multiple || self.state.selection().len() == 1);
         let (focus, reader, taps, editor) = live.update(cx, |live, app| {
-            if self.reorderable || !live.headers.is_empty() {
+            let headers = self.reorderable || self.width_editor;
+            // Retain key-based handles across moves. Rebuild the map only
+            // when the set of focusable columns actually changes.
+            let keys_changed = if headers {
+                live.headers.len() != slots.len()
+                    || slots
+                        .iter()
+                        .any(|s| !live.headers.contains_key(&self.data.columns()[s.index].key))
+            } else {
+                !live.headers.is_empty()
+            };
+            if keys_changed {
                 let mut previous = std::mem::take(&mut live.headers);
-                if self.reorderable {
+                if headers {
                     for slot in slots.iter() {
                         let key = &self.data.columns()[slot.index].key;
                         let handle = previous.remove(key).unwrap_or_else(|| app.focus_handle());
@@ -541,7 +563,9 @@ impl RenderOnce for GlassTable {
                 live.interrupt_drag();
             }
             if let Some(edit) = &live.editor
-                && (!enabled || !edit.valid(&self.data, &self.state) || !w.is_window_active())
+                && (!edit.available(enabled, self.width_editor, &slots)
+                    || !edit.valid(&self.data, &self.state)
+                    || !w.is_window_active())
             {
                 let edit = live.editor.take().unwrap();
                 w.defer(app, move |w, cx| edit.dismiss(w, cx));
@@ -629,6 +653,7 @@ impl RenderOnce for GlassTable {
             change: self.change,
             multiple: self.multiple,
             position_editor: enabled,
+            width_editor: self.width_editor,
             menu: self.menu,
             on_move,
             body,

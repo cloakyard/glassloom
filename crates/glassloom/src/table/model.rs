@@ -664,6 +664,52 @@ impl GlassTableData {
         true
     }
 
+    fn divider(
+        &self,
+        state: &GlassTableState,
+        key: &str,
+        table_width: Pixels,
+    ) -> Option<(Vec<Slot>, usize)> {
+        let inner = table_width - px(super::LEFT + super::RIGHT);
+        if inner <= px(0.) || !f32::from(inner).is_finite() {
+            return None;
+        }
+        let slots = self.fit(state, inner);
+        let at = slots
+            .iter()
+            .position(|s| self.columns()[s.index].key.as_ref() == key)?;
+        (at + 1 < slots.len()).then_some((slots, at))
+    }
+
+    /// Fitted width and achievable limits for the divider after `key`.
+    /// Pass the full width supplied to [super::GlassTable::size]. The last
+    /// visible column, hidden columns and unknown keys have no divider.
+    pub fn column_width_range(
+        &self,
+        state: &GlassTableState,
+        key: &str,
+        table_width: Pixels,
+    ) -> Option<GlassTableWidthRange> {
+        let (slots, at) = self.divider(state, key, table_width)?;
+        Slot::width_range(&slots, at)
+    }
+
+    /// Set an exact width through the same divider as a drag. The remaining
+    /// visible columns absorb the difference from the trailing edge. Return
+    /// false without changing preferences for an unavailable or unchanged width.
+    pub fn resize_column(
+        &self,
+        state: &mut GlassTableState,
+        key: &str,
+        width: Pixels,
+        table_width: Pixels,
+    ) -> bool {
+        let Some((slots, at)) = self.divider(state, key, table_width) else {
+            return false;
+        };
+        state.resize_exact(self, &slots, at, width)
+    }
+
     /// Show or hide a column in a live table. Give the other visible columns
     /// equal shares of the change, redistributing any overflow at their limits.
     /// Pass the full width supplied to `GlassTable::size`. Returns false for
@@ -750,7 +796,40 @@ pub(super) struct Slot {
     pub width: Pixels,
 }
 
+/// Inclusive limits in logical pixels for an on-screen column divider.
+/// A fixed divider has equal `min`, `current` and `max`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct GlassTableWidthRange {
+    pub min: Pixels,
+    pub current: Pixels,
+    pub max: Pixels,
+}
+
+impl GlassTableWidthRange {
+    pub(super) fn accepts(self, width: Pixels) -> bool {
+        width != self.current && (self.min..=self.max).contains(&width)
+    }
+}
+
 impl Slot {
+    pub(super) fn width_range(slots: &[Self], index: usize) -> Option<GlassTableWidthRange> {
+        let slot = slots.get(index)?;
+        let after = &slots[index + 1..];
+        if after.is_empty() {
+            return None;
+        }
+        // Cap each contribution at the source's own remaining travel.
+        // The default maximum is f32::MAX, so summing maxima can overflow.
+        let current = slot.width;
+        let mut min = current;
+        let mut max = current;
+        for next in after {
+            min = (min - (next.max - next.width)).max(slot.min);
+            max = (max + (next.width - next.min)).min(slot.max);
+        }
+        Some(GlassTableWidthRange { min, current, max })
+    }
+
     // Pointer edits, touch previews and touch commits share the same limits.
     pub(super) fn resized(start: &[Self], index: usize, delta: Pixels) -> Vec<Self> {
         let mut slots = start.to_vec();
@@ -816,6 +895,23 @@ impl GlassTableState {
         } else {
             self.order.expanded.remove(&id);
         }
+    }
+
+    pub(super) fn resize_exact(
+        &mut self,
+        data: &GlassTableData,
+        slots: &[Slot],
+        index: usize,
+        width: Pixels,
+    ) -> bool {
+        let Some(range) = Slot::width_range(slots, index) else {
+            return false;
+        };
+        if !range.accepts(width) {
+            return false;
+        }
+        self.resize(data, slots, index, width - range.current);
+        true
     }
 
     pub(super) fn resize(

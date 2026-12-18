@@ -210,6 +210,17 @@ impl View {
             }
             return true;
         }
+        if self.width_editor && unmodified && key == "f2" {
+            if !e.is_held
+                && let Some(index) = self
+                    .slots
+                    .iter()
+                    .position(|s| self.data.columns()[s.index].key == *column)
+            {
+                self.open_width(index, w, cx);
+            }
+            return true;
+        }
         if !matches!(key, "left" | "right" | "home" | "end" | "space" | "enter") {
             return false;
         }
@@ -236,7 +247,7 @@ impl View {
             "home" => 0,
             _ => visible.len() - 1,
         };
-        if mods == Modifiers::alt() {
+        if self.reorderable && mods == Modifiers::alt() {
             let column = column.clone();
             self.edit(w, cx, |live| {
                 self.data.move_column(&mut live.state, &column, next + 1);

@@ -279,6 +279,7 @@ impl Render for Library {
         .track_focus(&focus)
         .multiple_selection(true)
         .position_editor(true)
+        .width_editor(true)
         .reorderable_columns(true)
         .on_context_menu(move |row, at, w, cx| {
             let _ = menu.update(cx, |view, cx| view.actions(row, at, w, cx));
