@@ -92,12 +92,12 @@
   background: var(--air-surface-soft);
   border-radius: var(--air-radius-panel);
 }
-.layer, .pair, .stage input { position: absolute; inset: 0; }
+.stage .layer, .stage .pair, .stage input { position: absolute; inset: 0; }
 /* The atlas tiles are 400×221; register the native window crop to the same capsule. */
 .layer img { position: absolute; width: 175%; max-width: none; height: auto; left: 50%; top: 50%; transform: translate(-50%, -45.97%); }
 .layer.rust { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
 .filmstrip { background-image: var(--atlas-light); background-size: 700% 300%; background-position: var(--frame-x, 0%) var(--frame-y, 0%); }
-.pair, .composite-label { display: none; }
+.stage .pair, .composite-label { display: none; }
 .specimen:has(input[name=material][value="0"]:checked) .clear,
 .specimen:has(input[name=material][value="50"]:checked) .regular,
 .specimen:has(input[name=material][value="100"]:checked) .frosted { display: block; }

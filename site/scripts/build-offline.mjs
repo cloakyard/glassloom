@@ -7,7 +7,7 @@ import {build} from "esbuild";
 import {parse,render} from "ultrahtml";
 import {querySelector,querySelectorAll} from "ultrahtml/selector";
 
-const demos = {shapes:750, almanac:730, web:1060, quill:730, search:1060, notebook:860, studio:790, table:980, palette:1050,
+const demos = {calibration:1060, shapes:750, almanac:730, web:1060, quill:730, search:1060, notebook:860, studio:790, table:980, palette:1050,
   library:1060, folders:980, splits:920, "scroll-bars":800, dispatch:750, daybreak:750, atlas:750, waypoints:1040};
 const read = path => readFile(path,"utf8");
 
@@ -28,6 +28,15 @@ async function bundle(name,width,base,logo,license) {
       parent.children = parent.children.filter(child => child !== item);
       if (status) parent.children.push(status);
     }
+  }
+  if (name === "calibration") {
+    const attributes = querySelector(main,"[data-captures]").attributes;
+    const paths = JSON.parse(decodeURIComponent(attributes["data-captures"]));
+    for (const [key,path] of Object.entries(paths)) {
+      assert.match(path,/^\/_astro\/[\w.-]+\.png$/);
+      paths[key] = "data:image/png;base64," + (await readFile(join("dist",path))).toString("base64");
+    }
+    attributes["data-captures"] = encodeURIComponent(JSON.stringify(paths));
   }
   // In a download the new tab must reopen this document even after a rename.
   const self = name === "library" && querySelector(main, 'a[href="/showcase/library/"][target="_blank"]');

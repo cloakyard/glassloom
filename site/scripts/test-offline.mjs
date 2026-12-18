@@ -18,6 +18,23 @@ async function exercise(page,name,live) {
   const expected = live ? "WebGL 2" : name === "palette" ? "Lens off" : "Opaque";
   await page.waitForFunction(([id,text]) => document.querySelector(id)?.textContent.includes(text),[status,expected]);
   switch (name) {
+  case "calibration": {
+    await el("#activity").selectOption("inactive");
+    assert.equal(await el("#scene").inputValue(),"steps");
+    assert(await el("#scene").isDisabled());
+    await el("#appearance").selectOption("dark");
+    await el("#brightness").fill("24");
+    await page.waitForFunction(text => document.querySelector("#renderer").textContent.includes(text),expected);
+    assert.equal(await el("#difference").isEnabled(),live);
+    if (live) {
+      await tap("#difference");
+      await page.waitForFunction(() => document.querySelector("#label").hidden);
+      assert(Number.isFinite(Number(await el("#rim-error").innerText())));
+    } else assert.equal(await el("#rim-error").innerText(),"—");
+    await tap("#reset");
+    assert.equal(await el("#brightness").inputValue(),"0");
+    break;
+  }
   case "waypoints": {
     await tap('[data-book="1"]');
     assert(await el('[data-index="1"] [data-page="0"]').evaluate(el => el === document.activeElement));

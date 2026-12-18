@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-eab6ececd79537c8",
+  "version": "glassloom-871a4800c09008cb",
   "sha256": "1fe0b87783e752aafb95424567e44716637570735e3f4b80f24b6f9bdfb4225c",
   "reproducible": true,
   "browsers": {
@@ -40,6 +40,20 @@
             "parent": null,
             "before": "y"
           }
+        },
+        "columns": {
+          "restored": [
+            "name",
+            "hidden",
+            "count",
+            "code"
+          ],
+          "cursor": "a",
+          "draftRange": [
+            3,
+            6
+          ],
+          "changes": 7
         },
         "interruptedDrags": [
           "release",
@@ -469,6 +483,20 @@
             "before": "y"
           }
         },
+        "columns": {
+          "restored": [
+            "name",
+            "hidden",
+            "count",
+            "code"
+          ],
+          "cursor": "a",
+          "draftRange": [
+            3,
+            6
+          ],
+          "changes": 7
+        },
         "interruptedDrags": [
           "release",
           "edge",
@@ -814,6 +842,20 @@
             "parent": null,
             "before": "y"
           }
+        },
+        "columns": {
+          "restored": [
+            "name",
+            "hidden",
+            "count",
+            "code"
+          ],
+          "cursor": "a",
+          "draftRange": [
+            3,
+            6
+          ],
+          "changes": 7
         },
         "interruptedDrags": [
           "release",

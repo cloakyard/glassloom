@@ -18,6 +18,7 @@
     "test:docs": "node scripts/test-docs.mjs",
     "test:web": "node scripts/test-web.mjs",
     "test:web-consumer": "node scripts/test-web-consumer.mjs",
+    "test:calibration": "node scripts/test-calibration.mjs",
     "test:showcase": "node scripts/test-showcase.mjs",
     "build:offline": "node scripts/build-offline.mjs",
     "test:offline": "node scripts/test-offline.mjs"
