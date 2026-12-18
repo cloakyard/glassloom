@@ -148,6 +148,26 @@ def compare_mips(first, repeat, adapter):
     return results
 
 
+def compare_materials(first, repeat, adapter):
+    """Report both runs without turning a software driver timing into a gate."""
+    for capture in first, repeat:
+        assert capture["adapter"] == adapter and capture["backend"] == "Vulkan"
+    results = []
+    for strength, a, b in zip((.5, 1.), first["runs"], repeat["runs"], strict=True):
+        times = []
+        faster = 0
+        for run in a, b:
+            assert run["strength"] == strength and run["size"] == [433, 197]
+            assert run["controls"] == 24 and run["matching_frames"] == 40
+            assert run["stationary_bytes"] == 0 and run["single_change_bytes"] == 28*4
+            pairs = run["paired_encode_us"]
+            assert len(pairs) == 32 and all(min(old, new) > 0 for old, new in pairs)
+            times.append([median(values) for values in zip(*pairs)])
+            faster += sum(new < old for old, new in pairs)
+        results.append(dict(strength=strength, median_encode_us=times, faster_pairs=faster))
+    return results
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
@@ -156,7 +176,9 @@ if __name__ == "__main__":
     parser.add_argument("--ordinary", action="store_true", help="require the standalone-surface sweep")
     parser.add_argument("--finish", action="store_true", help="require the calibrated panels and thumbs")
     parser.add_argument("--sampling", action="store_true", help="require clipped capsules and vertical buttons")
-    parser.add_argument("--mips", action="store_true", help="check both paired filtering runs")
+    pairs = parser.add_mutually_exclusive_group()
+    pairs.add_argument("--mips", action="store_true", help="check both paired filtering runs")
+    pairs.add_argument("--materials", action="store_true", help="check both uniform reuse runs")
     args = parser.parse_args()
     data = json.loads((args.directory/"regions.json").read_text())
     report = verify(data, args.direct)
@@ -168,9 +190,12 @@ if __name__ == "__main__":
         compare_sampling(data)
     if args.finish:
         assert report.get("finish_comparisons") == 36, "Missing custom finishes"
-    if args.mips:
+    if args.mips or args.materials:
         runs = [json.loads((args.directory/name).read_text()) for name in ("first.json", "repeat.json")]
-        report["mips"] = compare_mips(*runs, report["adapter"])
+        if args.mips:
+            report["mips"] = compare_mips(*runs, report["adapter"])
+        else:
+            report["materials"] = compare_materials(*runs, report["adapter"])
     path = args.directory/"summary.json"
     if args.check_recorded:
         assert report == json.loads(path.read_text())

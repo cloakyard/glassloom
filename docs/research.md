@@ -175,6 +175,12 @@ For the two 1080p Clear lenses, median GPU time was 1.27 ms with the new planner
 
 Linux can stop at an intermediate level and shrink the source copy as well. In [two paired software Vulkan runs](../evidence/performance/mips/README.md), Clear was faster in 123 of 128 pairs. Regular at 1× generated fewer pixels but its timings varied. Regular at 2× still reads every level. All 399 full-window comparisons matched. [WebGPU and WebGL 2](../ports/web/README.md#layer-glass-over-scrolling-content) also avoid filtering unused levels in mixed stacks.
 
+#### Linux material reuse
+
+The Linux renderer keeps uniform buffers and bind groups across frames. Each lens has a distinct aligned range so later paints cannot overwrite an earlier lens before submission. A stationary 24-control scene uploads zero material bytes after warmup. Moving one thumb updates 112 bytes. Pipeline changes replace the affected binding. New targets get fresh resources.
+
+In the [paired software Vulkan replay](../evidence/performance/materials/README.md), median command encoding time fell 28–30% for Regular and 16–24% for Frosted over two runs. All 160 pairs matched byte for byte, including changes in order and scene size. These timings exclude submission, GPU execution and presentation. The physical display checks remain open.
+
 #### Live window verification
 
 In the [follow-up run](https://github.com/cloakyard/glassloom/actions/runs/49085335340), GPUI counted the glass draws, backdrop copies and source pixels encoded for each successful command buffer. The [four window traces](../evidence/macos/metal-motion/batches/live/window.json) used 960 × 540 pixels at 1×, a scrolling photograph and 24 labeled buttons. Each recorded all 120 distinct updates after warming up. No window submitted a frame in the final second at rest.
