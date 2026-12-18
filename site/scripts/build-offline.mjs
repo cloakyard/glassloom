@@ -72,14 +72,13 @@ async function bundle(name,width,base,logo,license) {
 ${css.join("\n")}
 .air-page-width { max-inline-size: ${width}px; }
 .brand { display: flex; align-items: center; gap: 10px; padding-top: 1.4rem; font-size: 1.15rem; font-weight: 600; }
-.brand svg { width: 38px; height: 38px; }
 .air-page .air-page-intro { padding-block: 1.75rem .25rem; }
 .air-page .air-page-lede { margin-bottom: 0; }
 .air-page h1 { margin: 6px 0 14px; }
 </style>
 </head>
 <body class="air-page">
-<div class="air-page-width brand">${logo}Glassloom</div>
+<div class="air-page-width brand"><img src="data:image/png;base64,${logo}" alt="" width="38" height="38">Glassloom</div>
 ${await render(main)}
 <script>${js}</script>
 </body>
@@ -88,7 +87,9 @@ ${await render(main)}
 }
 
 export async function buildOffline(directory) {
-  const assets = await Promise.all(["src/styles/air.css","public/brand/glassloom-mark.svg","../LICENSE"].map(read));
+  const assets = await Promise.all([
+    read("src/styles/air.css"), readFile("public/brand/glassloom.png", "base64"), read("../LICENSE"),
+  ]);
   await mkdir(directory);
   for (const [name,width] of Object.entries(demos)) {
     const html = await bundle(name,width,...assets);

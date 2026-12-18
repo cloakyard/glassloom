@@ -12,7 +12,7 @@ from PIL import Image, ImageCms
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "artwork/Glassloom.icon"
-PUBLIC = ROOT / "site/public/brand"
+OUTPUT = ROOT / "target/native-brand"
 NS = "http://www.w3.org/2000/svg"
 ET.register_namespace("", NS)
 
@@ -82,10 +82,10 @@ def main():
         tile.save(work / "apple-touch-icon.png", optimize=True)
         (work / "glassloom-mark.svg").write_text(vector_master(document, square=False))
         (work / "glassloom-app-icon.svg").write_text(vector_master(document, square=True))
-        PUBLIC.mkdir(parents=True, exist_ok=True)
+        OUTPUT.mkdir(parents=True, exist_ok=True)
         for asset in ["glassloom-light.webp", "glassloom-dark.webp", "apple-touch-icon.png",
                       "glassloom-mark.svg", "glassloom-app-icon.svg"]:
-            shutil.copyfile(work / asset, PUBLIC / asset)
+            shutil.copyfile(work / asset, OUTPUT / asset)
 
 
 if __name__ == "__main__":

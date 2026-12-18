@@ -16,7 +16,7 @@ const values = {
   SUBTITLE: escape(config.headline[1]),
   DESCRIPTION: config.description.map(escape).join("<br />"),
   ART_ALT: escape(config.artAlt),
-  LOGO: await webp("public/brand/glassloom-light.webp"),
+  LOGO: await webp("public/brand/glassloom-circle.webp"),
   ARTWORK: await webp("src/assets/glass-study.webp"),
   AIR_CSS: await read("src/styles/air.css", "utf8"),
 };
