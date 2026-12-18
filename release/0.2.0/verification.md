@@ -2,9 +2,17 @@
 
 ## Current candidate
 
-The [current rehearsal](https://github.com/cloakyard/glassloom/actions/runs/50359511424) uses [b680a008](https://github.com/cloakyard/glassloom/commit/b680a008388e7fac7ebbdef035789bce6e6528de). The [independent Ubuntu rebuild](https://github.com/cloakyard/glassloom/actions/runs/50359511424/job/155357590143) matched all [13 checksums](SHA256SUMS). Only `glassloom` and `glassloom-gpui-desktop` changed from the [previous manifest](https://github.com/cloakyard/glassloom/blob/9e46def8/release/0.2.0/SHA256SUMS). The release lockfile and other 11 archives are unchanged. Publication remains on hold.
+The [current rehearsal](https://github.com/cloakyard/glassloom/actions/runs/50359511424) passed on [b680a008](https://github.com/cloakyard/glassloom/commit/b680a008388e7fac7ebbdef035789bce6e6528de). The [independent Ubuntu rebuild](https://github.com/cloakyard/glassloom/actions/runs/50359511424/job/155357590143) matched all [13 checksums](SHA256SUMS). Only `glassloom` and `glassloom-gpui-desktop` changed from the [previous manifest](https://github.com/cloakyard/glassloom/blob/9e46def8/release/0.2.0/SHA256SUMS). The release lockfile and other 11 archives are unchanged. Publication remains on hold.
 
-The clean source starter built on [macOS](https://github.com/cloakyard/glassloom/actions/runs/50359511424/job/155357590561), [Linux](https://github.com/cloakyard/glassloom/actions/runs/50359511424/job/155357590557) and [Windows](https://github.com/cloakyard/glassloom/actions/runs/50359511424/job/155357590443). The packaged [Linux consumer](https://github.com/cloakyard/glassloom/actions/runs/50359511424/job/155357893089) and [Windows opaque and D3D11 consumers](https://github.com/cloakyard/glassloom/actions/runs/50359511424/job/155357893023) passed. Verify the [packaged Mac consumer](https://github.com/cloakyard/glassloom/actions/runs/50359511424) independently of the source build. The earlier three-host records below cover different hashes.
+The clean source starter built on [macOS](https://github.com/cloakyard/glassloom/actions/runs/50359511424/job/155357590561), [Linux](https://github.com/cloakyard/glassloom/actions/runs/50359511424/job/155357590557) and [Windows](https://github.com/cloakyard/glassloom/actions/runs/50359511424/job/155357590443). Each packaged app declared one direct dependency. Its renderer came from the candidate registry.
+
+| Packaged app | API tests | Live check |
+| --- | --- | --- |
+| [Apple silicon Mac](https://github.com/cloakyard/glassloom/actions/runs/50359511424/job/155371901455) | 16 original and 28 additional | The focused AXSlider stepped from 50 to 55 and back. Setting 73 produced 75. Out-of-range writes clamped to 0 and 100. |
+| [Linux](https://github.com/cloakyard/glassloom/actions/runs/50359511424/job/155357893089) | 16 original and 28 additional | AT-SPI reported the 0–100 range, step 5, rounding to 75 and both limits. |
+| [Windows](https://github.com/cloakyard/glassloom/actions/runs/50359511424/job/155357893023) | 16 original and 27 additional per build | The opaque and D3D11 apps passed. Turning glass on changed 15,481 capsule pixels in the 370 × 180 capture. |
+
+The first Mac consumer job could not acquire a hosted runner. Its retry used the same package artifact. The [separate Windows integration job](https://github.com/cloakyard/glassloom/actions/runs/50359511427/job/155357590455) passed 250 Rust tests across four suites. The [SwiftUI comparison](https://github.com/cloakyard/glassloom/actions/runs/50359511427/job/155376798397) verified eight keyboard checkpoints, both window returns and 20 sidebar states. The form still showed up to 9.5 pt of text edge error and a 5 pt switch offset. The earlier records below cover different hashes.
 
 A second local dry run used the retained candidate workspace and matched all 13 pending archives. The registry still serves 0.1.0. No 0.2 packages were uploaded.
 
