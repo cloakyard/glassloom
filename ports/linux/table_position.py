@@ -106,8 +106,14 @@ def replay(pid, scale, window, out, backend, pointer):
         (out / "positions.json").write_text(json.dumps(history, indent=2) + "\n")
         return row
 
+    def wake_reader(code):
+        # After the last measurement Wayland ends on a mixed selection.
+        # Move… is disabled, so Tab has no other stop and may generate no
+        # AT-SPI event. Home moves focus without invoking a command.
+        key("Home" if backend == "wayland" else code)
+
     wait("Manual order")
-    with announcements(backend, out, key, executable=os.environ.get("GLASS_TABLE_ORCA")) as starts:
+    with announcements(backend, out, wake_reader, executable=os.environ.get("GLASS_TABLE_ORCA")) as starts:
         mark("selection")
         click(100, 133)
         wait("Cascade", True)
