@@ -17,8 +17,8 @@ export async function checkGPUFallbacks(browser, url, assets) {
     ["noAPI", /Using WebGL 2 because WebGPU is unavailable/, []],
     ["unsupported", /WebGL 2 is also unavailable/, ["core", "compatibility"]],
     ["compatibility", /compatibility adapter/, ["core", "compatibility"]],
-    ["canvas", /WebGPU canvas/, ["core"]],
-    ["device", /start a WebGPU device/, ["core"]],
+    ["canvas", /Using WebGL 2.*WebGPU canvas/, ["core"]],
+    ["device", /Using WebGL 2.*start a WebGPU device/, ["core"]],
     ["pipeline", /rendering pipeline/, ["core"]],
     ["draw", /drawing the glass/, ["core"]],
   ]) {
@@ -64,7 +64,7 @@ export async function checkGPUFallbacks(browser, url, assets) {
       assert.match(await diagnostic.innerText(), message);
       assert.doesNotMatch(await diagnostic.innerText(), /private/);
       assert.equal(await page.evaluate(() => isSecureContext), scenario !== "insecure");
-      const webgl = scenario === "noAdapter" || scenario === "noAPI";
+      const webgl = ["noAdapter", "noAPI", "canvas", "device"].includes(scenario);
       const live = webgl || scenario === "compatibility";
       assert.equal(await page.locator("#lens").isVisible(), live);
       if (webgl) await page.getByText("WebGL 2 · Shared glass shader", {exact: true}).waitFor();
@@ -109,6 +109,43 @@ export async function checkGPUFallbacks(browser, url, assets) {
     } finally {
       await page.close();
     }
+  }
+  // Suspend after the adapter responds but before the first device is
+  // delivered. A resumed page must not wait for, or lose its canvas to,
+  // that earlier request. Use real devices for both generations.
+  const page = await browser.newPage();
+  try {
+    await page.addInitScript(() => {
+      const request = GPUAdapter.prototype.requestDevice;
+      window.requests = 0;
+      GPUAdapter.prototype.requestDevice = async function(...args) {
+        const first = ++window.requests === 1;
+        const device = await request.apply(this, args);
+        if (first) {
+          device.lost.then(() => window.released = true);
+          await new Promise(resolve => window.resumeRequest = resolve);
+        }
+        return device;
+      };
+    });
+    await page.goto(url);
+    await page.waitForFunction(() => window.resumeRequest !== undefined);
+    await page.evaluate(() => {
+      window.dispatchEvent(new PageTransitionEvent("pagehide", {persisted: true}));
+      window.dispatchEvent(new PageTransitionEvent("pageshow", {persisted: true}));
+    });
+    await page.getByText("WebGPU · Shared glass shader", {exact: true}).waitFor();
+    await page.evaluate(() => window.resumeRequest());
+    await page.waitForFunction(() => window.released);
+    await page.locator("#volume").press("ArrowRight");
+    await page.setViewportSize({width: 387, height: 764});
+    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+    assert.equal(await page.evaluate(() => window.requests), 2);
+    assert(await page.locator("#lens").isVisible());
+    assert.equal(await page.locator("output").innerText(), "51%");
+    report.resume = {devices: 2, staleDeviceReleased: true, volume: "51%"};
+  } finally {
+    await page.close();
   }
   return report;
 }

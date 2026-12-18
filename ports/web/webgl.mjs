@@ -43,7 +43,7 @@ function program(gl, source) {
   }
 }
 
-export async function openWebGLRenderer(canvas, shader) {
+export async function openWebGLRenderer(canvas, shader, signal) {
   let reason = "webgl-context";
   try {
     const gl = canvas.getContext("webgl2", {alpha: false, antialias: false, depth: false, stencil: false});
@@ -51,7 +51,9 @@ export async function openWebGLRenderer(canvas, shader) {
     // Never substitute the stock material for a custom or stale shader.
     reason = "shader-load";
     const code = typeof shader === "function" ? await shader() : shader;
+    signal?.throwIfAborted();
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(code));
+    signal?.throwIfAborted();
     const hash = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, "0")).join("");
     if (hash !== sourceHash) return {reason: "webgl-source"};
     reason = "webgl-pipeline";
@@ -179,6 +181,9 @@ function initialize(gl, canvas) {
     }
     gl.disable(gl.SCISSOR_TEST);
     gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
+    // Without a draw call Chromium can discard the first blit following
+    // presentation. Initialize the visible buffer when the last lens hides.
+    if (!count) gl.clear(gl.COLOR_BUFFER_BIT);
     gl.blitFramebuffer(0, 0, width, height, 0, height, width, 0, gl.COLOR_BUFFER_BIT, gl.NEAREST);
     check();
   }

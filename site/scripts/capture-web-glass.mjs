@@ -91,7 +91,7 @@ try {
 // Replace the first snapshot with a full copy, and shade every texel on
 // first use of a mip. Keep subsequent ordered updates exactly as submitted.
 // Change the artwork between cases so stale pixels cannot pass by accident.
-function checkSampling({webgl, regions}) {
+async function checkSampling({webgl, regions}) {
   const source = document.createElement("canvas"), output = document.createElement("canvas");
   const art = source.getContext("2d", {willReadFrequently: true});
   const result = output.getContext("2d", {willReadFrequently: true});
@@ -147,6 +147,11 @@ function checkSampling({webgl, regions}) {
     if (layers.length ? !report[name].copied : report[name].copied) throw Error(name + " unexpected snapshot");
   }
   const lens = {x: 61.5, y: 57.25, width: 91, height: 38, radius: 19, continuous: true};
+  // Actually present a nonempty frame before hiding all lenses. Two draws
+  // in the same task miss Chromium's post-presentation buffer discard.
+  art.fillRect(0, 0, source.width, source.height);
+  glass.draw(source, lens);
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   check("empty", 905, 333, []);
   for (const scale of [1, 1.25, 1.5, 2]) {
     check("overlap-" + scale, 905, 333, [

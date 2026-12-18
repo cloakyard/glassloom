@@ -200,37 +200,48 @@ export async function createGlassRenderer(canvas, shader, onError = console.erro
 
 // Keep the original null/exception contract for direct callers. The surface
 // also needs the failed stage, without inspecting localized browser errors.
-export async function openGlassRenderer(canvas, shader, onError) {
+export async function openGlassRenderer(canvas, shader, onError, signal) {
   if (!globalThis.isSecureContext) return {reason: "insecure-context"};
   if (!navigator.gpu) return {reason: "missing-api"};
   let reason = "adapter-request";
   try {
     let adapter = await navigator.gpu.requestAdapter();
+    signal?.throwIfAborted();
     const compatibility = !adapter;
     if (compatibility) {
       // Some Android GPUs only expose the WebGPU compatibility feature level.
       // Do not retry rejected requests or a failed device/renderer.
       adapter = await navigator.gpu.requestAdapter({featureLevel: "compatibility"});
+      signal?.throwIfAborted();
     }
     if (!adapter) return {reason: "no-adapter"};
-    reason = "canvas";
-    const context = canvas.getContext("webgpu");
-    if (!context) return {reason};
     reason = "shader-load";
     const code = typeof shader === "function" ? await shader() : shader;
+    signal?.throwIfAborted();
     reason = "device-request";
     const device = await adapter.requestDevice();
+    // getContext permanently selects the canvas API. A refused device must
+    // leave the canvas available to the WebGL renderer.
+    reason = "canvas";
+    let context;
+    try {
+      signal?.throwIfAborted();
+      context = canvas.getContext("webgpu");
+      if (!context) return {reason};
+    } finally {
+      if (!context) device.destroy();
+    }
     reason = "pipeline";
-    const renderer = await initialize(canvas, context, code, adapter, device, onError);
+    const renderer = await initialize(canvas, context, code, adapter, device, onError, signal);
     return {renderer, compatibility};
   } catch (error) {
     return {reason, error};
   }
 }
 
-async function initialize(canvas, context, code, adapter, device, onError) {
+async function initialize(canvas, context, code, adapter, device, onError, signal) {
   const slots = [];
-  let backdrop, levels, disposed = false;
+  let backdrop, levels, disposed = false, configured = false;
   function trim(count) {
     while (slots.length > count) {
       const slot = slots.pop();
@@ -241,7 +252,8 @@ async function initialize(canvas, context, code, adapter, device, onError) {
   function destroy() {
     if (disposed) return;
     disposed = true;
-    context.unconfigure();
+    // A cancelled pipeline may finish after a new owner has configured this canvas.
+    if (configured) context.unconfigure();
     backdrop?.destroy();
     trim(0);
     device.destroy();
@@ -249,7 +261,7 @@ async function initialize(canvas, context, code, adapter, device, onError) {
   function failed(error, reason = "gpu-error") {
     if (disposed) return;
     destroy();
-    onError(error, reason);
+    if (!signal?.aborted) onError(error, reason);
   }
   device.lost.then(info => failed(new Error(info.message || "WebGPU device lost"), "device-lost"));
   device.addEventListener("uncapturederror", event => failed(event.error));
@@ -266,10 +278,12 @@ async function initialize(canvas, context, code, adapter, device, onError) {
       make({module: device.createShaderModule({code: downsample}), entryPoint: "mip"}),
       make({module: device.createShaderModule({code: foreground}), entryPoint: "paint"}, {color: over, alpha: over}),
     ]);
+    signal?.throwIfAborted();
     if (disposed) throw new Error("Glass initialization interrupted");
     const sampler = device.createSampler({minFilter: "linear", magFilter: "linear", mipmapFilter: "linear"});
     const usage = GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_DST;
     context.configure({device, format, alphaMode: "opaque", usage: usage | GPUTextureUsage.COPY_SRC});
+    configured = true;
     const bind = (pipeline, ...resources) => device.createBindGroup({
       layout: pipeline.getBindGroupLayout(0),
       entries: resources.map((resource, binding) => ({binding, resource})),

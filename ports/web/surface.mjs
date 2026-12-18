@@ -118,7 +118,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, materi
   }
   let renderer = null;
   let webgpuReason = null, webgpuBound = false;
-  let pending = false, failure = null, compatibility = false, frame = 0, paused = false;
+  let pending = null, failure = null, compatibility = false, frame = 0, paused = false;
 
   function present(live, dark = isDark()) {
     canvas.hidden = !live;
@@ -139,32 +139,45 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, materi
     failure = recover ? null : reason;
     schedule();
   }
+  function cancelSetup() {
+    pending?.abort();
+    pending = null;
+  }
   async function prepare() {
-    pending = true;
+    const request = pending = new AbortController();
+    const {signal} = request;
+    // A WebGPU device refusal can fall back to WebGL. Use exactly the
+    // same shader bytes, including the WebGL source integrity check.
+    let code;
+    const load = () => code ??= typeof shader === "function" ? shader() : shader;
     try {
       // A canvas cannot switch context types. Only try WebGL before a
       // WebGPU context has been acquired, and reuse that choice on resume.
       let next;
       if (!webgpuReason) {
-        next = await openGlassRenderer(canvas, shader, fallback);
+        next = await openGlassRenderer(canvas, load, fallback, signal);
+        if (signal.aborted) return next.renderer?.destroy();
         if (next.renderer) webgpuBound = true;
-        if (webgl && !webgpuBound && (next.reason === "missing-api" || next.reason === "no-adapter")) {
+        if (webgl && !webgpuBound && ["missing-api", "no-adapter", "device-request", "canvas"].includes(next.reason)) {
           webgpuReason = next.reason;
         }
       }
       if (webgpuReason) {
         const {openWebGLRenderer} = await import("./webgl.mjs");
-        if (paused || reduced.matches || opaque()) return;
-        next = await openWebGLRenderer(canvas, shader);
+        if (signal.aborted || reduced.matches || opaque()) return;
+        next = await openWebGLRenderer(canvas, load, signal);
       }
-      if (paused || failure === "webgl-lost") next.renderer?.destroy();
+      if (signal.aborted) next.renderer?.destroy();
       else if (!next.renderer) fallback(next.error, next.reason);
       else {
         renderer = next.renderer;
         compatibility = next.compatibility;
       }
-    } catch (error) { fallback(error, webgpuReason ? "webgl-pipeline" : "gpu-error"); }
-    finally { pending = false; schedule(); }
+    } catch (error) {
+      if (!signal.aborted) fallback(error, webgpuReason ? "webgl-pipeline" : "gpu-error");
+    } finally {
+      if (pending === request) { pending = null; schedule(); }
+    }
   }
   function schedule() {
     if (!frame && !paused) frame = requestAnimationFrame(paint);
@@ -180,6 +193,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, materi
     const dark = isDark();
     paintBackdrop(art, dark);
     const solid = opaque() || reduced.matches;
+    if (solid && pending) cancelSetup();
     if (!solid && !renderer && !failure && !pending) void prepare();
     for (const layer of layers) {
       layer.backdrop?.(art, {dark, live: !solid && !!renderer, reduced: reduced.matches});
@@ -208,8 +222,12 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, materi
       : renderer ? backend + " · Shared glass shader" : "Checking " + backend + "…";
     const reason = solid ? null : failure;
     const detail = reason ? (webgpuReason ? explanations[webgpuReason] + " " : "") + explanations[reason]
-      : !solid && renderer && webgpuReason ? "Using WebGL 2 because " +
-        (webgpuReason === "no-adapter" ? "WebGPU offered no adapter." : "WebGPU is unavailable.")
+      : !solid && renderer && webgpuReason ? "Using WebGL 2 because " + ({
+          "no-adapter": "WebGPU offered no adapter.",
+          "missing-api": "WebGPU is unavailable.",
+          "device-request": "the adapter could not start a WebGPU device.",
+          canvas: "the browser could not create a WebGPU canvas.",
+        })[webgpuReason]
       : !solid && renderer && compatibility ? "Using a WebGPU compatibility adapter." : "";
     if (diagnostic && diagnostic.textContent !== detail) {
       diagnostic.textContent = detail;
@@ -226,6 +244,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, materi
   canvas.addEventListener("webglcontextlost", event => {
     if (!webgpuReason) return;
     event.preventDefault();
+    cancelSetup();
     fallback(null, "webgl-lost");
   }, options);
   canvas.addEventListener("webglcontextrestored", () => {
@@ -243,6 +262,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, materi
   scrollSource?.addEventListener("scroll", schedule, {...options, passive: true});
   function suspend() {
     paused = true;
+    cancelSetup();
     cancelAnimationFrame(frame);
     frame = 0;
     renderer?.destroy();
