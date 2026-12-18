@@ -309,3 +309,30 @@ fn mixed_hidden_and_stale_selections_never_move_a_subset() {
     assert!(data.move_rows(request));
     assert_eq!(*data.visible_rows(&s), [1, 4, 2, 3, 5, 6, 7]);
 }
+
+#[test]
+fn moved_group_reveals_both_ends_or_keeps_the_cursor_when_too_tall() {
+    let row = GlassTableRow::new;
+    let folder = GlassDisclosureTableRow::new(row(2), [row(3), row(4)]);
+    let data = GlassTableData::new([column("n")], [row(1), folder.into(), row(5), row(6)]);
+    let mut state = GlassTableState::default();
+    let layout = Layout::new(GlassRowSize::default(), px(264.));
+    let target = |state: &GlassTableState, body, offset| {
+        let ids = data.visible_rows(state);
+        let cursor = ids
+            .iter()
+            .position(|id| Some(*id) == state.current())
+            .unwrap();
+        layout.move_target(&ids, state, cursor, px(body), px(offset))
+    };
+    state.select(Some(2));
+    data.select_row(&mut state, 5, GlassTableSelection::Add);
+    assert_eq!(target(&state, 48., 40.), 1);
+    state.set_expanded(2, true);
+    assert_eq!(target(&state, 96., 40.), 1);
+    assert_eq!(target(&state, 95., 40.), 4);
+    state.select(Some(5));
+    data.select_row(&mut state, 2, GlassTableSelection::Add);
+    assert_eq!(target(&state, 96., 0.), 4);
+    assert_eq!(target(&state, 95., 0.), 1);
+}

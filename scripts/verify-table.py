@@ -254,6 +254,20 @@ def verify_edits(folder, reference, backend, scale, dark):
     return frames
 
 
+def verify_position_reveal(folder):
+    """A focused Dawn alone is insufficient when both moved releases fit."""
+    for name in ("end", "escape", "back"):
+        image = read_rgb(folder / "positions", name)[-328:]
+        # Read the uninterrupted selection at the trailing edge, independently
+        # of the callback, then locate the two colored row identifiers in it.
+        red, green, blue = image[92:, 500].T
+        selected = np.flatnonzero((red < 45) & (green > 55) & (blue > 160)) + 92
+        assert len(selected) == 48 and selected[-1] - selected[0] == 47, (folder, name, selected)
+        for i, row in enumerate((2, 3)):
+            marker = image[selected[0] + i * 24 + 12, 31]
+            assert np.max(np.abs(marker - [242, 46, row * 16])) <= 5, (folder, name, row, marker)
+
+
 def verify_groups(folder, reference, backend, scale, dark):
     """Check cursor and membership separately. The release after a keyboard
     interruption must not submit the old drag or collapse the new selection."""
@@ -422,6 +436,8 @@ if __name__ == "__main__":
                 if platform == "mac":
                     folder /= "gpui"
                 if not args.check_recorded:
+                    if platform in ("mac", "windows"):
+                        verify_position_reveal(folder)
                     groups = verify_groups(folder, reference / theme / "swiftui", platform, scale, theme == "dark")
                     (folder / "group-results.json").write_text(json.dumps(groups, indent=2) + "\n")
                     print(platform, theme, scale, len(groups), "group states")

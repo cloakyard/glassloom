@@ -92,7 +92,13 @@ def replay(pid, scale, window, out, backend, pointer):
             bounds = node.get_component_iface().get_extents(Atspi.CoordType.WINDOW)
             table = wait("Releases").get_component_iface().get_extents(Atspi.CoordType.WINDOW)
             assert table.y <= bounds.y < table.y + table.height, (name, bounds.y, table.y)
-        if name in ("open", "invalid", "ready", "end", "single", "scattered"):
+            if name in ("end", "escape", "back"):
+                for title in ("Cascade", "Dawn"):
+                    rect = wait(title).get_component_iface().get_extents(Atspi.CoordType.WINDOW)
+                    assert rect.y >= table.y + round(28 * scale) - 1, (name, title, rect.y)
+                    assert rect.y + rect.height <= table.y + table.height + 1, (name, title, rect.y)
+                    assert abs(rect.height - 24 * scale) <= 1, (name, title, rect.height)
+        if name in ("open", "invalid", "ready", "end", "escape", "back", "single", "scattered"):
             time.sleep(.35)
             snapshot(backend, window, str(out / (name + ".png")))
         history.append(dict(state=name, focus=focus, requests=moves, members=members, position=position,

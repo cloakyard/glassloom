@@ -53,6 +53,42 @@ impl Layout {
         }
     }
 
+    // Reveal the moved block if it fits. Count visible descendants between
+    // siblings, and inspect at most one viewport on either side of the cursor.
+    fn move_target(
+        self,
+        ids: &[usize],
+        state: &GlassTableState,
+        cursor: usize,
+        body: Pixels,
+        offset: Pixels,
+    ) -> usize {
+        let selected = state.selection();
+        let capacity = (f32::from(body) / self.row).floor() as usize;
+        if !(2..=capacity).contains(&selected.len()) || !selected.contains(&ids[cursor]) {
+            return cursor;
+        }
+        let start = cursor.saturating_sub(capacity - 1);
+        let end = cursor.saturating_add(capacity).min(ids.len());
+        let mut first = cursor;
+        let mut last = cursor;
+        let mut found = 0;
+        for (i, id) in ids.iter().enumerate().take(end).skip(start) {
+            if selected.contains(id) {
+                first = first.min(i);
+                last = last.max(i);
+                found += 1;
+            }
+        }
+        if found != selected.len() || last - first >= capacity {
+            cursor
+        } else if px(first as f32 * self.row) < offset {
+            first
+        } else {
+            last
+        }
+    }
+
     fn limit(self, count: usize, body: Pixels) -> Pixels {
         let rows = px(self.row * count as f32);
         if rows <= body {
@@ -476,7 +512,14 @@ impl RenderOnce for GlassTable {
                 && live.state.current() == Some(id)
                 && let Some(index) = ids.iter().position(|&r| r == id)
             {
-                live.reveal(index, body);
+                let target = layout.move_target(
+                    &ids,
+                    &live.state,
+                    index,
+                    body,
+                    live.reader.vertical_offset(),
+                );
+                live.reveal(target, body);
             }
             live.active_at = None;
             if live.drag.as_ref().is_some_and(|drag| {
