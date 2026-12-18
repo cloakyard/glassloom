@@ -29,7 +29,7 @@ def capture(root, binary):
         path = root / filename(order, width, hz, mode, limit)
         print(f"Capturing {path.name}", flush=True)
         subprocess.run([binary, "--frame-study", path.resolve(), str(width), "24", mode, str(hz)],
-                       env={**os.environ, "GLASS_FRAME_DRAWABLES": str(limit)}, check=True, timeout=30)
+                       env={**os.environ, "GLASS_FRAME_DRAWABLES": str(limit), "GLASS_FRAME_PACING": "standard"}, check=True, timeout=30)
         trace = json.loads(path.read_text())
         trace["case"] = dict(width=width, count=24, mode=mode, hz=hz)
         trace["order"] = order
@@ -42,12 +42,16 @@ def measure(trace, order, width, hz, mode, limit):
     stats = grade(trace, width, 24, mode, hz)
     starts = {i: time for i, time, _ in trace["updates"]}
     shown = {}
+    traced = any("drawable_wait_ms" in row for row in trace["drawables"])
     for row in trace["drawables"]:
         assert row["limit"] == limit, "Metal drawable limit changed"
         assert row["synchronized"], "Display synchronization disabled"
         assert row["encoded"] <= row["gpu_start"] < row["gpu_end"] <= trace["end"]
         assert abs(row["gpu_end"] - row["gpu_start"] - row["gpu_ms"]) < .001
         frame = int(-row["x"] / trace["scale"])
+        if traced:
+            assert row.get("confirmed_redraws") is False, "Use standard pacing to compare queue depth"
+            assert 0 <= row.get("drawable_wait_ms", -1) <= row["encoded"] - starts[frame], "Invalid drawable wait"
         if frame <= 24 or not row.get("presented"):
             continue
         assert row["gpu_end"] <= row["presented"], "GPU completion after presentation"
@@ -62,6 +66,12 @@ def measure(trace, order, width, hz, mode, limit):
     for j, name in enumerate(("update_to_encoded", "encoded_to_gpu", "gpu", "gpu_to_screen")):
         durations = [s[j+1]-s[j] for s in stamps]
         stages[name] = dict(median_ms=round(statistics.median(durations), 3), p95_ms=p95(durations))
+    if traced:
+        # Subtract before aggregation. The p95 values can come from different frames.
+        waits = [d["drawable_wait_ms"] for d in shown.values()]
+        other = [d["encoded"] - starts[i] - d["drawable_wait_ms"] for i, d in shown.items()]
+        for name, durations in (("drawable_wait", waits), ("other_pre_gpu", other)):
+            stages[name] = dict(median_ms=round(statistics.median(durations), 3), p95_ms=p95(durations))
     return dict(**stats, order=order, drawables=limit, stages=stages)
 
 

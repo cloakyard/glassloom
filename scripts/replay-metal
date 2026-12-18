@@ -7,6 +7,8 @@ python=${PYTHON:-python3}
 mkdir -p target
 rustc --edition 2024 --test patches/glass_region.rs -o target/check-metal-region
 target/check-metal-region
+rustc --edition 2024 --test patches/glass_pacing.rs -o target/check-metal-pacing
+target/check-metal-pacing
 build=$(cargo build --locked -p glassloom-probe --features presentation-trace --message-format=json-render-diagnostics | "$python" -c '
 import json, pathlib, sys
 dirs = {pathlib.Path(m["out_dir"]) for m in map(json.loads, sys.stdin)

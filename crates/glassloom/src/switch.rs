@@ -466,22 +466,83 @@ impl GlassSwitchFrame {
     }
 }
 
+// Input can cross the midpoint more than once between paints. Advance the
+// spring on each edge, without retaining a queue or notifying the host for a
+// preview. Only the release needs the value accepted by the host at render.
+struct SwitchInput {
+    gesture: Gesture,
+    motion: GlassSwitchMotion,
+    released_at: Option<Instant>,
+    thumb: GlassSwitchThumb,
+}
+
+impl SwitchInput {
+    fn new(checked: bool, now: Instant, motion: GlassSwitchMotion) -> Self {
+        Self {
+            gesture: Gesture::Idle,
+            motion,
+            released_at: None,
+            thumb: GlassSwitchThumb::new(checked, now),
+        }
+    }
+
+    fn track(&mut self, gesture: Gesture, checked: bool, now: Instant) -> bool {
+        if gesture == self.gesture {
+            return false;
+        }
+        // A second press may arrive before the release was painted.
+        if let Some(at) = self.released_at.take() {
+            self.thumb.release_at(checked, at, self.motion);
+        }
+        self.gesture = gesture;
+        if gesture == Gesture::Idle {
+            self.released_at = Some(now);
+        } else {
+            self.preview(checked, now);
+        }
+        true
+    }
+
+    fn preview(&mut self, checked: bool, now: Instant) {
+        match self.gesture {
+            Gesture::Press(_) => self.thumb.press_at(checked, now, self.motion),
+            Gesture::Drag(side) | Gesture::TouchDrag(side) => {
+                self.thumb.drag_at(side, now, self.motion)
+            }
+            Gesture::Idle => {}
+        }
+    }
+
+    fn sample(
+        &mut self,
+        checked: bool,
+        motion: GlassSwitchMotion,
+        now: Instant,
+    ) -> (GlassSwitchFrame, bool) {
+        let changed = self.motion != motion;
+        self.motion = motion;
+        if self.gesture == Gesture::Idle {
+            self.thumb
+                .release_at(checked, self.released_at.take().unwrap_or(now), motion);
+        } else if changed {
+            self.preview(checked, now);
+        }
+        self.thumb.sample(now)
+    }
+}
+
 struct State {
     focus: FocusHandle,
     checked: bool,
-    gesture: Gesture,
+    input: SwitchInput,
     finishing_disabled_drag: bool,
-    changed_at: Option<Instant>,
     #[cfg(all(target_os = "linux", gpui_accesskit))]
     preparing_at: Option<Instant>,
-    thumb: GlassSwitchThumb,
 }
 
 impl State {
     fn track(&mut self, gesture: Gesture, cx: &mut Context<Self>) {
-        if self.gesture != gesture {
-            self.gesture = gesture;
-            self.changed_at = Some(Instant::now());
+        if self.input.track(gesture, self.checked, Instant::now()) {
             cx.notify();
         }
     }
@@ -494,18 +555,10 @@ impl State {
         now: Instant,
     ) -> (GlassSwitchFrame, bool) {
         if self.checked != checked || (disabled && !self.finishing_disabled_drag) {
-            self.gesture = Gesture::Idle;
+            self.input.track(Gesture::Idle, self.checked, now);
             self.checked = checked;
         }
-        // Start at the input timestamp even if a busy frame delayed rendering.
-        let start = self.changed_at.take().unwrap_or(now);
-        match self.gesture {
-            Gesture::Idle => self.thumb.release_at(checked, start, motion),
-            Gesture::Press(_) => self.thumb.press_at(checked, start, motion),
-            Gesture::Drag(side) => self.thumb.drag_at(side, start, motion),
-            Gesture::TouchDrag(side) => self.thumb.drag_at(side, start, motion),
-        }
-        self.thumb.sample(now)
+        self.input.sample(checked, motion, now)
     }
 }
 
@@ -610,6 +663,7 @@ impl RenderOnce for GlassSwitch {
         self.opaque |= crate::reduced_transparency(window);
         let checked = self.checked;
         let disabled = self.disabled;
+        let motion = GlassSwitchMotion::resolve(disabled, self.reduce_motion, reduced_motion(cx));
         let now = Instant::now();
         let state = window.use_keyed_state(self.id.clone(), cx, |w, cx| {
             let focus = self
@@ -632,23 +686,22 @@ impl RenderOnce for GlassSwitch {
             State {
                 focus,
                 checked,
-                gesture: Gesture::Idle,
+                input: SwitchInput::new(checked, now, motion),
                 finishing_disabled_drag: false,
-                changed_at: None,
                 #[cfg(all(target_os = "linux", gpui_accesskit))]
                 preparing_at: None,
-                thumb: GlassSwitchThumb::new(checked, now),
             }
         });
         let focus = state.read(cx).focus.clone();
         state.update(cx, |s, _| {
-            s.finishing_disabled_drag =
-                disabled && s.gesture.survives_disable(self.finish_drag_when_disabled);
+            s.finishing_disabled_drag = disabled
+                && s.input
+                    .gesture
+                    .survives_disable(self.finish_drag_when_disabled);
         });
         if disabled {
             crate::focus::leave_disabled(&focus, window, cx);
         }
-        let motion = GlassSwitchMotion::resolve(disabled, self.reduce_motion, reduced_motion(cx));
         #[cfg(all(target_os = "linux", gpui_accesskit))]
         let preparing = !self.opaque && window.preparing_interactive_glass();
         #[cfg(not(all(target_os = "linux", gpui_accesskit)))]
@@ -658,14 +711,14 @@ impl RenderOnce for GlassSwitch {
             if let Some(last) = s.preparing_at.take()
                 && !self.opaque
                 && motion == GlassSwitchMotion::Glass
-                && s.gesture != Gesture::Idle
+                && s.input.gesture != Gesture::Idle
                 && checked == s.checked
             {
-                s.thumb.lift.resume_lift(last, now);
+                s.input.thumb.lift.resume_lift(last, now);
             }
             let sample = s.sample(checked, disabled, motion, now);
             #[cfg(all(target_os = "linux", gpui_accesskit))]
-            if preparing && s.thumb.lift.to == 1. && sample.0.lift < 1. {
+            if preparing && s.input.thumb.lift.to == 1. && sample.0.lift < 1. {
                 s.preparing_at = Some(now);
             }
             sample
@@ -678,7 +731,7 @@ impl RenderOnce for GlassSwitch {
         let release = self.change;
         let tracking = state.clone();
         // Keyboard and assistive activation toggle the committed setting.
-        // Retire a touch preview synchronously, before the host redraws.
+        // Retire any pointer preview synchronously, before the host redraws.
         let toggle = {
             let change = release.clone();
             let target = state.downgrade();
@@ -686,7 +739,7 @@ impl RenderOnce for GlassSwitch {
                 let Some(target) = target.upgrade() else {
                     return;
                 };
-                if matches!(target.read(cx).gesture, Gesture::TouchDrag(_)) {
+                if target.read(cx).input.gesture != Gesture::Idle {
                     target.update(cx, |s, cx| s.track(Gesture::Idle, cx));
                 }
                 change(!checked, w, cx);
@@ -736,7 +789,7 @@ impl RenderOnce for GlassSwitch {
                         gpui::Axis::Horizontal,
                         [_hitbox],
                         tracking.clone(),
-                        move |s| match s.gesture {
+                        move |s| match s.input.gesture {
                             Gesture::Idle if !disabled => Capture::Available,
                             Gesture::TouchDrag(_) => Capture::Tracking,
                             _ => Capture::Blocked,
@@ -752,7 +805,7 @@ impl RenderOnce for GlassSwitch {
                                 .update(cx, |s, cx| s.track(Gesture::TouchDrag(x >= center.x), cx)),
                             Drag::End(x) => {
                                 let value = target.update(cx, |s, cx| {
-                                    let value = s.gesture.release(checked, x >= center.x);
+                                    let value = s.input.gesture.release(checked, x >= center.x);
                                     s.track(Gesture::Idle, cx);
                                     value
                                 });
@@ -770,12 +823,12 @@ impl RenderOnce for GlassSwitch {
                 w.on_mouse_event(move |e: &MouseUpEvent, phase, w, cx| {
                     if !phase.capture()
                         || e.button != MouseButton::Left
-                        || !up.read(cx).gesture.mouse_tracking()
+                        || !up.read(cx).input.gesture.mouse_tracking()
                     {
                         return;
                     }
                     let value = up.update(cx, |s, cx| {
-                        let value = s.gesture.release(checked, e.position.x >= center.x);
+                        let value = s.input.gesture.release(checked, e.position.x >= center.x);
                         s.track(Gesture::Idle, cx);
                         value
                     });
@@ -789,15 +842,15 @@ impl RenderOnce for GlassSwitch {
                 w.on_mouse_event(move |e: &MouseDownEvent, phase, _, cx| {
                     if phase.capture()
                         && e.button == MouseButton::Left
-                        && previous.read(cx).gesture.mouse_tracking()
+                        && previous.read(cx).input.gesture.mouse_tracking()
                     {
                         previous.update(cx, |s, cx| s.track(Gesture::Idle, cx));
                     }
                 });
                 w.on_mouse_event(move |e: &MouseMoveEvent, phase, _, cx| {
-                    if phase.capture() && tracking.read(cx).gesture.mouse_tracking() {
+                    if phase.capture() && tracking.read(cx).input.gesture.mouse_tracking() {
                         let next = if e.pressed_button == Some(MouseButton::Left) {
-                            tracking.read(cx).gesture.moved(e.position, center.x)
+                            tracking.read(cx).input.gesture.moved(e.position, center.x)
                         } else {
                             Gesture::Idle
                         };
@@ -867,7 +920,7 @@ impl RenderOnce for GlassSwitch {
                     if !crate::picker_access::pointer_takes_focus() {
                         _w.prevent_default();
                     }
-                    if state.read(cx).gesture != Gesture::Idle {
+                    if state.read(cx).input.gesture != Gesture::Idle {
                         return;
                     }
                     state.update(cx, |s, cx| s.track(Gesture::Press(event.position), cx));
@@ -875,7 +928,7 @@ impl RenderOnce for GlassSwitch {
                 })
                 .on_key_down(move |event: &KeyDownEvent, w, cx| {
                     if event.keystroke.key == "escape"
-                        && matches!(key_state.read(cx).gesture, Gesture::TouchDrag(_))
+                        && key_state.read(cx).input.gesture != Gesture::Idle
                     {
                         key_state.update(cx, |s, cx| s.track(Gesture::Idle, cx));
                         w.prevent_default();
@@ -897,6 +950,62 @@ impl RenderOnce for GlassSwitch {
 mod tests {
     use super::*;
     use std::time::Duration;
+
+    #[test]
+    fn coalesced_turns_match_individually_painted_drag_and_release() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let motion = GlassSwitchMotion::Glass;
+        for initial in [false, true] {
+            for drag in [Gesture::Drag, Gesture::TouchDrag] {
+                for delay in [8, 16, 90, 150, 230] {
+                    let mut batched = SwitchInput::new(initial, start, motion);
+                    let mut direct = GlassSwitchThumb::new(initial, start);
+                    batched.track(Gesture::Press(Default::default()), initial, start);
+                    direct.press_at(initial, start, motion);
+                    batched.track(drag(!initial), initial, at(12));
+                    direct.drag_at(!initial, at(12), motion);
+                    batched.track(drag(initial), initial, at(12 + delay));
+                    direct.drag_at(initial, at(12 + delay), motion);
+                    let release = at(19 + delay);
+                    batched.track(Gesture::Idle, initial, release);
+                    direct.release_at(initial, release, motion);
+                    for dt in [1, 8, 16, 32, 64, 120, 240, 480, 720] {
+                        let now = release + Duration::from_millis(dt);
+                        assert_eq!(batched.sample(initial, motion, now), direct.sample(now));
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn coalesced_release_obeys_the_host_and_motion_preference() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        for accepted in [true, false] {
+            for motion in [
+                GlassSwitchMotion::Glass,
+                GlassSwitchMotion::Instant,
+                GlassSwitchMotion::Slide,
+            ] {
+                let mut input = SwitchInput::new(false, start, motion);
+                input.track(Gesture::TouchDrag(true), false, start);
+                assert!(!input.track(Gesture::TouchDrag(true), false, at(20)));
+                input.track(Gesture::Idle, false, at(100));
+                let (frame, moving) = input.sample(accepted, motion, at(110));
+                assert_eq!(moving, motion != GlassSwitchMotion::Instant);
+                if motion != GlassSwitchMotion::Glass {
+                    assert_eq!((frame.lift, frame.stretch), (0., 0.));
+                }
+                let resting = GlassSwitchThumb::new(accepted, start);
+                assert_eq!(
+                    input.sample(accepted, motion, at(900)),
+                    resting.sample(at(900))
+                );
+            }
+        }
+    }
 
     #[test]
     fn queue_delay_preserves_lift_without_retiming_release() {

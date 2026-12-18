@@ -82,7 +82,7 @@ mod indicators;
 mod progress_timer;
 pub use indicators::{GlassGauge, GlassProgressView};
 mod frame;
-pub use frame::{GlassBuffering, request_glass_frame};
+pub use frame::{GlassBuffering, GlassFramePacing, request_glass_frame};
 mod label;
 mod launch;
 pub use label::{GlassLabel, GlassLabelStyle, GlassText};

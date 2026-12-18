@@ -8,7 +8,8 @@ use gpui::Window;
 /// Returns true if the layer request was made. Other platforms, hidden views
 /// and non-key windows retain normal GPUI scheduling and return false.
 /// With [`GlassBuffering::Double`], the helper also returns false to avoid
-/// stale frames. With three buffers, a pending display-link repeat can
+/// stale frames. [Confirmed redraws](GlassFramePacing::Confirmed) also
+/// leave the update on the display link. With three buffers, a pending display-link repeat can
 /// appear after a newer layer update. Prefer ordinary GPUI scheduling
 /// when intermediate positions must stay in order.
 pub fn request_glass_frame(window: &Window) -> bool {
@@ -17,6 +18,9 @@ pub fn request_glass_frame(window: &Window) -> bool {
         use raw_window_handle::{HasWindowHandle, RawWindowHandle};
         unsafe extern "C" {
             fn gpg_request_glass_frame(host: *mut std::ffi::c_void) -> bool;
+        }
+        if window.confirmed_redraws() {
+            return false;
         }
         let Ok(handle) = HasWindowHandle::window_handle(window) else {
             return false;
@@ -69,6 +73,38 @@ impl GlassBuffering {
             };
             // The handle borrows the view and the native helper retains no pointers.
             unsafe { gpg_set_glass_buffering(view.ns_view.as_ptr(), limit) }
+        }
+        #[cfg(any(not(target_os = "macos"), gpui_accesskit))]
+        {
+            let _ = window;
+            false
+        }
+    }
+}
+
+/// Per-window control over speculative Metal redraws after input.
+/// This does not change the drawable count or disable display synchronization.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum GlassFramePacing {
+    /// Keep GPUI's normal refresh behavior for one second after input.
+    #[default]
+    Standard,
+    /// Stop repeating an unchanged scene once Metal reports that it was shown.
+    /// New scenes and explicit display requests always draw. Without a positive
+    /// presentation timestamp GPUI keeps its ordinary one-second fallback.
+    /// This disables the optional [request_glass_frame] layer hint.
+    Confirmed,
+}
+
+impl GlassFramePacing {
+    /// Apply outside render, layout and paint, for example after opening the
+    /// window. Returns false on unsupported backends. Use [Self::Standard]
+    /// to restore GPUI's normal scheduling.
+    #[must_use]
+    pub fn apply(self, window: &Window) -> bool {
+        #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+        {
+            window.set_confirmed_redraws(self == Self::Confirmed)
         }
         #[cfg(any(not(target_os = "macos"), gpui_accesskit))]
         {

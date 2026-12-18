@@ -34,6 +34,25 @@ class BufferingTests(unittest.TestCase):
         self.assertEqual(result["stages"]["gpu_to_screen"]["p95_ms"], 8)
         self.assertEqual(result["latency_p95_ms"], 12)
 
+    def test_wait_is_split_before_aggregation_and_only_on_first_delivery(self):
+        for row in self.rows:
+            row.update(confirmed_redraws=False, drawable_wait_ms=.75)
+        self.rows.extend(dict(row, drawable_wait_ms=0, presented=row["presented"]+30)
+                         for row in self.rows[-24:])
+        stages = self.report()["stages"]
+        self.assertEqual(stages["drawable_wait"]["p95_ms"], .75)
+        self.assertEqual(stages["other_pre_gpu"]["p95_ms"], .25)
+        for change in (dict(drawable_wait_ms=-1), dict(drawable_wait_ms=1.1),
+                       dict(confirmed_redraws=True)):
+            old = self.rows[-1]
+            self.rows[-1] = dict(old, **change)
+            with self.subTest(change=change), self.assertRaises(AssertionError):
+                self.report()
+            self.rows[-1] = old
+        del self.rows[-1]["drawable_wait_ms"]
+        with self.assertRaises(AssertionError):
+            self.report()
+
     def test_reject_unmatched_settings_and_clock_errors(self):
         for change in (dict(synchronized=False), dict(limit=3), dict(gpu_start=0),
                        dict(gpu_ms=1), dict(presented=144*16+3)):

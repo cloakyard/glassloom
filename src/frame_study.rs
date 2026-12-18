@@ -1,6 +1,6 @@
 //! Release-build measurement of a GPUI update through drawable presentation.
 use futures_channel::oneshot;
-use glassloom::{GlassBuffering, GlassButton, GlassMaterial, GlassSurface};
+use glassloom::{GlassBuffering, GlassButton, GlassFramePacing, GlassMaterial, GlassSurface};
 use gpui::{
     App, Application, Bounds, Context, Render, Window, WindowBounds, WindowOptions, canvas, div,
     point, prelude::*, px, size,
@@ -14,6 +14,7 @@ use std::{
 
 unsafe extern "C" {
     fn probe_frame_start(frame: u32, active: bool);
+    fn probe_frame_wait(milliseconds: f64, confirmed: bool);
     fn probe_frame_backdrops(lenses: u32, copies: u32, pixels: u64);
     fn probe_frame_drawable(
         drawable: *mut c_void,
@@ -171,9 +172,17 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
         Ok("2") => Some(GlassBuffering::Double),
         _ => panic!("GLASS_FRAME_DRAWABLES must be 2 or 3"),
     };
+    let pacing = match std::env::var("GLASS_FRAME_PACING").as_deref() {
+        Err(std::env::VarError::NotPresent) | Ok("standard") => GlassFramePacing::Standard,
+        Ok("confirmed") => GlassFramePacing::Confirmed,
+        _ => panic!("GLASS_FRAME_PACING must be standard or confirmed"),
+    };
     let renderer = mode == "renderer";
     let shared = mode == "shared";
     let opaque = mode == "opaque";
+    gpui::GLASS_DRAWABLE_WAIT_TRACE
+        .set(probe_frame_wait)
+        .unwrap();
     gpui::GLASS_BACKDROP_TRACE
         .set(probe_frame_backdrops)
         .unwrap();
@@ -218,6 +227,8 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
         cx.activate(true);
         handle
             .update(cx, |_, w, _| {
+                assert!(pacing.apply(w), "Metal redraw policy unavailable");
+                assert_eq!(w.confirmed_redraws(), pacing == GlassFramePacing::Confirmed);
                 if let Some(policy) = buffering {
                     assert!(policy.apply(w), "Metal buffering change was rejected");
                 }
