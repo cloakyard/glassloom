@@ -79,15 +79,17 @@ struct Box { center: vec2f, halfSize: vec2f }
   return textureSampleLevel(source, linear, uv, 0);
 }`;
 
-function render(encoder, target, pipeline, bindings, rect) {
-  const pass = encoder.beginRenderPass({colorAttachments: [
-    {view: target, loadOp: rect ? "load" : "clear", storeOp: "store", clearValue: [0, 0, 0, 0]},
+function startPass(encoder, target, load) {
+  return encoder.beginRenderPass({colorAttachments: [
+    {view: target, loadOp: load ? "load" : "clear", storeOp: "store", clearValue: [0, 0, 0, 0]},
   ]});
+}
+
+function render(pass, pipeline, bindings, rect) {
   if (rect) pass.setScissorRect(rect.x, rect.y, rect.width, rect.height);
   pass.setPipeline(pipeline);
   pass.setBindGroup(0, bindings);
   pass.draw(3);
-  pass.end();
 }
 
 function region(left, top, right, bottom, width, height) {
@@ -98,28 +100,66 @@ function region(left, top, right, bottom, width, height) {
 function layer(lens, width, height) {
   const values = lensParameters(lens);
   const {x, y, scale = 1, clip, group} = lens;
-  // Include the keyline, join and optional ten-point exterior shadow.
-  const pad = group ? Math.max(1 + values[14] / scale / 4, values[27] ? 10 : 0) : 1;
-  let left = x - pad, top = y - pad, right = x + lens.width + pad, bottom = y + lens.height + pad;
+  // Round the shader footprint outwards. Even below 1×, the exterior
+  // antialiasing ramp extends half a device pixel beyond the keyline.
+  const pad = Math.max(0.5 + 0.55 * scale + (group ? values[14] / 4 : 0), values[27] ? 10 * scale : 0);
+  let left = x * scale - pad, top = y * scale - pad;
+  let right = (x + lens.width) * scale + pad, bottom = (y + lens.height) * scale + pad;
   if (clip) {
     if (![clip.x, clip.y, clip.width, clip.height].every(Number.isFinite) || clip.width < 0 || clip.height < 0) {
       throw new RangeError("Invalid glass clip");
     }
-    left = Math.max(left, clip.x);
-    top = Math.max(top, clip.y);
-    right = Math.min(right, clip.x + clip.width);
-    bottom = Math.min(bottom, clip.y + clip.height);
+    // Only the explicit clip snaps to pixel centers, including zero-width clips.
+    left = Math.max(left, Math.round(clip.x * scale));
+    top = Math.max(top, Math.round(clip.y * scale));
+    right = Math.min(right, Math.round((clip.x + clip.width) * scale));
+    bottom = Math.min(bottom, Math.round((clip.y + clip.height) * scale));
   }
-  // A clip only limits writes. Round clip edges to pixel centers, including zero-width clips.
-  const rect = region(Math.round(left * scale), Math.round(top * scale),
-    Math.round(right * scale), Math.round(bottom * scale), width, height);
+  const rect = region(left, top, right, bottom, width, height);
   return {rect, values, image: lens.foreground};
 }
 
-// Both backends use the same material bytes, clipping and layer ordering.
+// The sharp face samples log2(frost). Non-Clear glass also takes a
+// half-level detail tap. Complex reflections retain all four levels.
+function sampleDepth(p) {
+  const blur = Math.ceil(Math.log2(Math.max(1, p[7])));
+  if (!p[15]) return blur; // standard material
+  if (p[15] !== 1 || p[19] || p[10] || p[11]) return 4;
+  return Math.max(blur, p[8] > 0 ? 1 : 0);
+}
+
+function readsPrevious(p, depth, writes) {
+  if ((p[19] & 3) === 3) return true; // transposed button probes
+  // Match patches/glass_sampling.rs. Account for minification, toolbar
+  // spread, the outer shadow and both linear taps on odd-sized mip levels.
+  // A clip restricts writes only. Probes can still reach the entire lens.
+  const bend = p[6] < 0 ? -1.5 * p[6] : p[6];
+  const reach = Math.max(1 + bend + Math.max(1.5 * p[7], 4 * p[5]), 10 * p[5]);
+  const pad = reach + 3 * (1 << depth) + (p[15] > 1 ? p[14] / 4 : 0);
+  const left = p[0] - p[2] - pad, top = p[1] - p[3] - pad;
+  const right = p[0] + p[2] + pad, bottom = p[1] + p[3] + pad;
+  return writes.some(r => r.x < right && r.y < bottom && r.x + r.width > left && r.y + r.height > top);
+}
+
+// A batch shares one immutable backdrop. Flush *all* preceding writes at
+// the first dependency, including foreground art, without reordering layers.
 export function prepareLayers(lenses, width, height) {
-  return (Array.isArray(lenses) ? lenses : [lenses]).map(l => layer(l, width, height))
-    .filter(({rect}) => rect.width > 0 && rect.height > 0);
+  const batches = [];
+  const limit = Math.min(4, Math.floor(Math.log2(Math.max(width, height))));
+  let depth = 0, writes = [];
+  for (const lens of Array.isArray(lenses) ? lenses : [lenses]) {
+    const item = layer(lens, width, height);
+    if (item.rect.width <= 0 || item.rect.height <= 0) continue;
+    const level = Math.min(limit, sampleDepth(item.values));
+    depth = Math.max(depth, level);
+    if (!writes.length || readsPrevious(item.values, level, writes)) {
+      batches.push({updates: writes, layers: []});
+      writes = [];
+    }
+    batches.at(-1).layers.push(item);
+    writes.push(item.rect);
+  }
+  return {batches, depth};
 }
 
 // Accept the unmodified text of shaders/glass.wgsl or a lazy loader.
@@ -250,39 +290,49 @@ async function initialize(canvas, context, code, adapter, device, onError) {
     function draw(source, lenses) {
       if (disposed) throw new Error("Glass renderer disposed");
       const {width, height} = source;
-      const layers = prepareLayers(lenses, width, height);
+      const {batches, depth} = prepareLayers(lenses, width, height);
       resize(width, height);
-      trim(layers.length);
       device.queue.copyExternalImageToTexture({source}, {texture: backdrop}, {width, height});
       const encoder = device.createCommandEncoder();
       const frame = context.getCurrentTexture();
       const target = frame.createView();
       encoder.copyTextureToTexture({texture: backdrop}, {texture: frame}, {width, height});
-      let changed;
-      for (const [i, {rect, values, image}] of layers.entries()) {
-        const slot = prepare(i, values, image);
-        // The previous layer is the only difference between the frame and snapshot.
+      function update(changed) {
         if (changed) {
           const {x, y, width, height} = changed;
           encoder.copyTextureToTexture({texture: frame, origin: {x, y}},
             {texture: backdrop, origin: {x, y}}, {width, height});
         }
         let w = width, h = height;
-        for (const level of levels) {
+        for (let n = 0; n < depth; n++) {
+          const level = levels[n];
           const u = Math.max(1, w >> 1), v = Math.max(1, h >> 1);
           if (changed) {
             // The ratio need not be two on odd-sized levels. Include both linear taps.
             const {x, y, width, height} = changed;
             changed = region((x-1)*u/w, (y-1)*v/h, (x+width+1)*u/w, (y+height+1)*v/h, u, v);
           }
-          render(encoder, level.target, mip, level.group, changed);
+          const pass = startPass(encoder, level.target, changed);
+          render(pass, mip, level.group, changed);
+          pass.end();
           w = u;
           h = v;
         }
-        render(encoder, target, glass, slot.glass, rect);
-        if (slot.ink) render(encoder, target, ink, slot.ink, rect);
-        changed = rect;
       }
+      let i = 0;
+      for (const {updates, layers} of batches) {
+        // Build the first pyramid once, then update sparse regions separately.
+        if (!updates.length) update();
+        for (const rect of updates) update(rect);
+        const pass = startPass(encoder, target, true);
+        for (const {rect, values, image} of layers) {
+          const slot = prepare(i++, values, image);
+          render(pass, glass, slot.glass, rect);
+          if (slot.ink) render(pass, ink, slot.ink, rect);
+        }
+        pass.end();
+      }
+      trim(i);
       device.queue.submit([encoder.finish()]);
     }
     return {draw, destroy, adapter: adapter.info};

@@ -111,41 +111,44 @@ function initialize(gl, canvas) {
   }
   function draw(source, lenses) {
     if (disposed) throw new Error("Glass renderer disposed");
-    const layers = prepareLayers(lenses, source.width, source.height);
+    const {batches, depth} = prepareLayers(lenses, source.width, source.height);
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
     resize(source.width, source.height);
     gl.bindTexture(tex, target);
     gl.texSubImage2D(tex, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, source);
     gl.enable(gl.SCISSOR_TEST);
-    let changed = {x: 0, y: 0, width, height};
-    for (const {rect, values, image} of layers) {
-      // Capture each previous write before the next lens samples it. Reading
-      // directly from the attached render target would create a feedback loop.
-      const {x, y, width: w, height: h} = changed;
-      gl.bindTexture(tex, snapshot);
-      gl.copyTexSubImage2D(tex, 0, x, y, x, y, w, h);
-      gl.generateMipmap(tex);
-      gl.scissor(rect.x, rect.y, rect.width, rect.height);
-      gl.bufferSubData(block, 0, values);
-      gl.useProgram(glass);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      if (image) {
-        if (!ink) {
-          ink = program(gl, foreground);
-          box = gl.getUniformLocation(ink, "box");
-          artwork = texture(0);
-        }
-        gl.useProgram(ink);
-        gl.uniform4fv(box, values.subarray(0, 4));
-        gl.bindTexture(tex, artwork);
-        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-        gl.texImage2D(tex, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-        gl.enable(gl.BLEND);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-        gl.disable(gl.BLEND);
+    gl.bindTexture(tex, snapshot);
+    gl.texParameteri(tex, gl.TEXTURE_MAX_LEVEL, depth);
+    for (const {updates, layers} of batches) {
+      // Snapshot only at a dependency boundary, never sample the attached target.
+      if (!updates.length) gl.copyTexSubImage2D(tex, 0, 0, 0, 0, 0, width, height);
+      for (const {x, y, width: w, height: h} of updates) {
+        gl.copyTexSubImage2D(tex, 0, x, y, x, y, w, h);
       }
-      changed = rect;
+      if (depth) gl.generateMipmap(tex);
+      for (const {rect, values, image} of layers) {
+        gl.scissor(rect.x, rect.y, rect.width, rect.height);
+        gl.bufferSubData(block, 0, values);
+        gl.useProgram(glass);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        if (image) {
+          if (!ink) {
+            ink = program(gl, foreground);
+            box = gl.getUniformLocation(ink, "box");
+            artwork = texture(0);
+          }
+          gl.useProgram(ink);
+          gl.uniform4fv(box, values.subarray(0, 4));
+          gl.bindTexture(tex, artwork);
+          gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+          gl.texImage2D(tex, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+          gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+          gl.enable(gl.BLEND);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          gl.disable(gl.BLEND);
+          gl.bindTexture(tex, snapshot);
+        }
+      }
     }
     gl.disable(gl.SCISSOR_TEST);
     gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);

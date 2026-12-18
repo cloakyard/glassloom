@@ -8,7 +8,8 @@ const motion = process.argv.includes("--motion");
 const webgl = process.argv.includes("--webgl");
 const profile = process.argv.indexOf("--calibration");
 const calibration = profile < 0 ? null : await readFile(process.argv[profile + 1], "utf8");
-const inputs = motion ? [] : JSON.parse(await readFile(join(dir, "inputs.json")));
+const batches = process.argv.includes("--batches");
+const inputs = motion || batches ? [] : JSON.parse(await readFile(join(dir, "inputs.json")));
 const browser = await chromium.launch({args: webgl ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : [
   "--enable-unsafe-webgpu", "--use-angle=swiftshader", "--enable-features=Vulkan", "--use-vulkan=swiftshader",
 ]});
@@ -67,6 +68,9 @@ try {
     }, {image, lens, crop});
     await writeFile(join(dir, id + ".png"), Buffer.from(result, "base64"));
   }
+  if (!motion && !calibration) {
+    console.log("Web glass batches", await page.evaluate(checkBatches, webgl));
+  }
   if (motion) {
     const {captureMotion} = await import("./web-motion.mjs");
     await captureMotion(page, dir);
@@ -78,4 +82,77 @@ try {
   });
 } finally {
   await browser.close();
+}
+
+// Compare the actual composited pixels to a fresh snapshot per layer.
+// Count submitted work separately, so pixel parity alone cannot hide a regression.
+function checkBatches(webgl) {
+  const bitmap = (width, height) => {
+    const image = document.createElement("canvas");
+    image.width = width;
+    image.height = height;
+    return image.getContext("2d", {willReadFrequently: true});
+  };
+  const w = 905, h = 173;
+  const source = bitmap(w, h), result = bitmap(w, h), mark = bitmap(96, 50);
+  source.fillStyle = "#aaa";
+  source.fillRect(0, 0, w, h);
+  for (let x = 70; x < w; x += 9) {
+    source.fillStyle = "hsl(" + x + " 90% 50%)";
+    source.fillRect(x, 0, 5, h);
+  }
+  mark.fillStyle = "#fff";
+  mark.fillRect(18, 15, 60, 20);
+  const row = strength => Array.from({length: 4}, (_, i) => ({
+    x: 36.5 + i * 210, y: 51, width: 96, height: 50, radius: 25,
+    strength, continuous: true, foreground: mark.canvas,
+  }));
+  const read = () => result.getImageData(0, 0, w, h).data;
+  const submit = (input, lenses) => {
+    glass.draw(input, lenses);
+    result.drawImage(canvas, 0, 0);
+  };
+  const counters = {};
+  function compare(label, lenses, expected) {
+    const proto = webgl ? WebGL2RenderingContext.prototype : GPUCommandEncoder.prototype;
+    const methods = webgl ? ["copyTexSubImage2D", "generateMipmap"] : ["copyTextureToTexture", "beginRenderPass"];
+    const original = methods.map(key => proto[key]);
+    const counts = counters[label] = [0, 0];
+    try {
+      methods.forEach((key, i) => {
+        proto[key] = function(...args) {
+          counts[i]++;
+          return original[i].apply(this, args);
+        };
+      });
+      submit(source.canvas, lenses);
+    } finally {
+      methods.forEach((key, i) => proto[key] = original[i]);
+    }
+    if (expected && counts.join() !== expected.join()) throw Error(label + " work changed to " + counts);
+    const batched = read();
+    result.drawImage(source.canvas, 0, 0);
+    for (const lens of lenses) submit(result.canvas, lens);
+    const ordered = read();
+    const mismatch = ordered.findIndex((v, i) => v !== batched[i]);
+    if (mismatch >= 0) throw Error(label + " diverged from ordered draw at byte " + mismatch);
+    return batched;
+  }
+
+  compare("clear", row(0), [1, webgl ? 0 : 1]);
+  const regular = row(0.5);
+  const edge = (76 * w + 35) * 4;
+  const pixels = compare("regular", regular, [1, webgl ? 1 : 4]);
+  if (pixels[edge] >= 170) throw Error("Missing fractional outer keyline");
+  submit(source.canvas, {...regular[0], clip: {x: 36, y: 0, width: 96, height: h}});
+  if (read()[edge] !== 170) throw Error("Keyline escaped the clip");
+  // Sample across two earlier controls and their artwork, then through a
+  // clipped, minifying lens. The last frame returns from deep mips to zero.
+  compare("overlap", [...regular,
+    {x: 34, y: 42, width: 315, height: 82, radius: 40, strength: 1},
+    {x: 108, y: 34, width: 95, height: 77, radius: 38, bend: -30,
+      clip: {x: 144.5, y: 42, width: 64, height: 90}},
+  ]);
+  compare("clearAgain", row(0), [1, webgl ? 0 : 1]);
+  return counters;
 }
