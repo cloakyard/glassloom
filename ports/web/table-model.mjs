@@ -1,14 +1,22 @@
 // The host owns the source order. View sorting and disclosure never mutate it.
-export function moveTableRow(items, {row, parent = null, before = null}) {
+export function moveTableRow(items, {row, parent, before}) {
+  return moveTableRows(items, {rows: [row], parent, before});
+}
+
+// Apply the whole request or none of it. Preserve source order even if
+// the user added the rows to their selection in a different order.
+export function moveTableRows(items, {rows, parent = null, before = null}) {
+  if (!Array.isArray(rows) || !rows.length) return items;
+  const selected = new Set(rows);
+  if (selected.size !== rows.length || selected.has(before)) return items;
   function move(group, owner) {
     if (owner === parent) {
-      const from = group.findIndex(item => item.id === row);
-      const to = before === null ? group.length : group.findIndex(item => item.id === before);
-      if (from < 0 || to < 0 || from === to || from + 1 === to) return group;
-      const next = group.slice();
-      next.splice(from, 1);
-      next.splice(to > from ? to - 1 : to, 0, group[from]);
-      return next;
+      const moving = [], rest = [];
+      for (const item of group) (selected.has(item.id) ? moving : rest).push(item);
+      if (moving.length !== rows.length) return group;
+      const to = before === null ? rest.length : rest.findIndex(item => item.id === before);
+      if (to < 0 || moving.every((item, i) => group[to + i] === item)) return group;
+      return rest.slice(0, to).concat(moving, rest.slice(to));
     }
     for (const [i, item] of group.entries()) {
       if (!item.children?.length) continue;
@@ -48,15 +56,48 @@ export function project(items, expanded, column, descending) {
   return {rows, byId};
 }
 
-// Resolve gaps from the current projection in constant time, even when a
-// held pointer scrolls across an expanded branch with thousands of children.
-export function destination(rows, source, target, after) {
-  if (!target || target.parent !== source.parent) return;
-  const line = after ? target.end : target.start;
-  if (line >= source.start && line <= source.end) return;
-  const parent = source.parent;
-  const before = rows[line]?.parent === parent ? rows[line].id : null;
-  return {line, request: {row: source.id, parent, before}};
+// Cache one plan per selection. A held pointer can cross thousands of
+// virtualized rows. Resolve each gap without rescanning the selection.
+export function movePlan(model, ids) {
+  if (!ids.length) return;
+  const entries = ids.map(id => model.byId.get(id));
+  if (entries.some(row => !row || row.start < 0 || row.parent !== entries[0].parent)) return;
+  const {group, parent} = entries[0];
+  if (entries.length >= group.length) return;
+  entries.sort((a, b) => a.index - b.index);
+  const first = entries[0], last = entries.at(-1);
+  const current = last.index - first.index + 1 === entries.length ? first.index + 1 : null;
+  const count = group.length - entries.length + 1;
+  const rows = entries.map(row => row.id);
+  // Skip selected neighbours when translating a gap to a stable anchor.
+  const next = new Map();
+  for (let i = entries.length - 1; i >= 0; i--) {
+    const {id, index} = entries[i];
+    const after = group[index + 1]?.id ?? null;
+    next.set(id, next.has(after) ? next.get(after) : after);
+  }
+  function request(before) {
+    if (current && before === next.get(last.id)) return;
+    return rows.length === 1 ? {row:first.id, parent, before} : {rows, parent, before};
+  }
+  return {
+    range: {current, count, parent},
+    at(position) {
+      if (!Number.isInteger(position) || position < 1 || position > count) return;
+      let index = position - 1;
+      for (const row of entries) {
+        if (row.index > index) break;
+        index++;
+      }
+      return request(group[index]?.id ?? null);
+    },
+    drop(target, after) {
+      if (!target || target.parent !== parent) return;
+      const id = group[target.index + Number(after)]?.id ?? null;
+      const move = request(next.has(id) ? next.get(id) : id);
+      if (move) return {line: after ? target.end : target.start, request: move};
+    }
+  };
 }
 
 export function columnsFor(columns) {

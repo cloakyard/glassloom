@@ -2,13 +2,13 @@ import {mountLazyCollection, mountForEach} from "./collections.mjs";
 import {bindDivider} from "./panes.mjs";
 import {rowMenu} from "./row-input.mjs";
 import {bindMoveForm, bindTableBody, topInset, bottomInset} from "./table-input.mjs";
-import {columnsFor, fit, limits, project, remember, resize, toggle} from "./table-model.mjs";
-export {moveTableRow} from "./table-model.mjs";
+import {columnsFor, fit, limits, movePlan, project, remember, resize, toggle} from "./table-model.mjs";
+export {moveTableRow, moveTableRows} from "./table-model.mjs";
 
 let serial = 0;
 
 export function mountTable(root, {label, columns: specs, items, selection = [], multiple = false,
-  expanded = [], sort = null, density = "auto", branchLabel, actions, moveForm, onMove, onChange = () => {}}) {
+  expanded = [], sort = null, density = "auto", branchLabel, actions, moveForm, onMove, onMoveRows, onChange = () => {}}) {
   if (root.childElementCount || !label) throw new TypeError("Expected an empty table host and a label");
   const columns = columnsFor(specs);
   if (!columns.some(c => !c.hidden)) throw new RangeError("Expected a visible column");
@@ -80,6 +80,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
     if (signal.aborted) return false;
     const index = reader.indexOf(id), from = reader.indexOf(anchor);
     if (index < 0) return false;
+    input.cancel();
     if (!multiple || !toggle) selected.clear();
     if (multiple && extend && from >= 0) {
       for (let i = Math.min(from, index); i <= Math.max(from, index); i++) selected.add(reader.itemAt(i).id);
@@ -146,40 +147,50 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
     update(items);
     changed();
   }
-  function movableRow(id) {
-    if (signal.aborted || sort || !onMove) return;
-    const row = model.byId.get(id);
-    if (row && row.start >= 0 && row.group.length > 1) return row;
+  const canMove = () => !signal.aborted && !sort && (onMove || onMoveRows);
+  let selectionPlan;
+  function single(id) {
+    if (canMove()) return movePlan(model, [id]);
   }
-  // Positions count siblings, never the flattened rows of expanded folders.
   function rowPosition(id) {
-    const row = movableRow(id);
-    if (row) return {current: row.index + 1, count: row.group.length, parent: row.parent};
+    return single(id)?.range;
   }
-  function requestAt(row, index) {
-    if (!row || !Number.isInteger(index) || index === row.index || index < 0 || index >= row.group.length) return;
-    // Moving forward removes the source before the insertion point.
-    const before = row.group[index > row.index ? index + 1 : index]?.id ?? null;
-    return {row: row.id, parent: row.parent, before};
+  function selectionPosition() {
+    if (!signal.aborted && selectionPlan) return {...selectionPlan.range};
   }
   function adjacentMove(id, direction) {
-    const row = movableRow(id);
-    if (row && (direction === -1 || direction === 1)) return requestAt(row, row.index + direction);
+    const plan = single(id);
+    if (plan && (direction === -1 || direction === 1)) return plan.at(plan.range.current + direction);
   }
   function move(request) {
-    if (signal.aborted || !request) return false;
-    onMove(request);
-    if (!signal.aborted) reveal(request.row);
+    if (!canMove() || !request) return false;
+    const {row, parent, before} = request;
+    const revealId = row ?? (selected.has(cursor) ? cursor : request.rows[0]);
+    if (row && onMove) onMove(request);
+    else onMoveRows({rows: row ? [row] : [...request.rows], parent, before});
+    if (!signal.aborted) reveal(revealId);
     return true;
   }
   function moveBy(id, direction) {
     return move(adjacentMove(id, direction));
   }
   function moveTo(id, position) {
-    return Number.isInteger(position) && move(requestAt(movableRow(id), position - 1));
+    return move(single(id)?.at(position));
+  }
+  function moveSelectionTo(position) {
+    return move(selectionPlan?.at(position));
   }
   function syncMove() {
-    moveEditor?.sync(selected.size === 1 && selected.has(cursor) ? rowPosition(cursor) : undefined);
+    selectionPlan = undefined;
+    if (canMove() && selected.has(cursor) && (selected.size === 1 || onMoveRows)) {
+      selectionPlan = movePlan(model, [...selected]);
+    }
+    moveEditor?.sync(selectionPlan?.range);
+  }
+  function dragPlan(id) {
+    if (!canMove()) return;
+    if (onMoveRows && selected.size > 1 && selected.has(id)) return selectionPlan;
+    return single(id);
   }
 
   // A row renderer lives only while its key intersects the viewport. Keep
@@ -244,7 +255,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
       : name;
     if (row.getAttribute("aria-label") !== accessible) row.setAttribute("aria-label", accessible);
     renderers.get(row).update(slots.map((column, i) => ({id: column.id, column, first: !i, item, depth, branch,
-      movable: onMove && !sort && group.length > 1 && i === slots.length - 1})));
+      movable: canMove() && group.length > 1 && i === slots.length - 1})));
   }
   const available = () => grid.clientWidth - 37;
   function layout() {
@@ -322,9 +333,10 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
     let current = model.byId.get(cursor);
     while (current?.start < 0) current = model.byId.get(current.parent);
     if (event.altKey) {
-      if (selected.size !== 1 || !selected.has(cursor)) return;
+      const position = selectionPlan?.range.current;
+      if (!position) return;
       if (key === "ArrowUp" || key === "ArrowDown") {
-        if (moveBy(cursor, key === "ArrowUp" ? -1 : 1)) event.preventDefault();
+        if (moveSelectionTo(position + (key === "ArrowUp" ? -1 : 1))) event.preventDefault();
       }
       return;
     }
@@ -391,7 +403,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
   sort = sort && {...sort};
   model = snapshot(items, sort);
   const moveEditor = moveForm && bindMoveForm(moveForm, grid, signal, position => {
-    moveTo(cursor, position);
+    moveSelectionTo(position);
     if (!signal.aborted) syncMove();
   });
   root.append(grid);
@@ -403,7 +415,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
       actions, signal});
   }
   input = bindTableBody(grid, body, thumb, line, {signal, reader, pick, move, open: menu?.open,
-    movable: () => onMove && !sort && model.rows});
+    dragPlan, deferPick: id => canMove() && onMoveRows && selected.size > 1 && selected.has(id)});
   body.tabIndex = -1;
   body.addEventListener("focus", () => grid.focus({preventScroll: true}), {signal});
   body.addEventListener("click", event => {
@@ -430,7 +442,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
   coarse.addEventListener("change",() => setDensity(density),{signal});
   display();
   return {
-    update, select, toggleColumn, rowPosition, adjacentMove, moveBy, moveTo, setDensity,
+    update, select, toggleColumn, rowPosition, adjacentMove, moveBy, moveTo, selectionPosition, moveSelectionTo, setDensity,
     get value() { return value(); },
     get ids() { return model.rows.map(row => row.id); },
     destroy() {

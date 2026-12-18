@@ -1,6 +1,5 @@
 import {auxiliaryPen, watchContact} from "./contact.mjs";
 import {rowTouch} from "./row-input.mjs";
-import {destination} from "./table-model.mjs";
 
 export const topInset = 5, bottomInset = 10;
 const clamp = (min, value, max) => Math.max(min, Math.min(max, value));
@@ -19,7 +18,7 @@ export function bindMoveForm(form, grid, signal, submit) {
   field.min = field.step = "1";
   function sync(next) {
     range = next;
-    field.value = next ? String(next.current) : "";
+    field.value = next?.current == null ? "" : String(next.current);
     if (next) field.max = String(next.count);
     else field.removeAttribute("max");
     field.disabled = button.disabled = !next;
@@ -55,7 +54,7 @@ export function bindMoveForm(form, grid, signal, submit) {
   }};
 }
 
-export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, movable, move, open}) {
+export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, dragPlan, deferPick, move, open}) {
   const win = grid.ownerDocument.defaultView;
   const options = {signal};
   let drag, frame;
@@ -90,7 +89,7 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, mo
   }
   function mark(box) {
     const rowHeight = reader.cellSize;
-    const {x, y, source} = drag;
+    const {x, y, plan} = drag;
     const local = y - box.top;
     const pos = local + body.scrollTop - topInset;
     line.hidden = true;
@@ -98,7 +97,7 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, mo
         pos < -topInset || pos >= reader.count * rowHeight + bottomInset) return;
     const index = clamp(0, Math.floor(pos / rowHeight), reader.count - 1);
     const target = reader.itemAt(index);
-    const gap = destination(drag.rows, source, target, pos >= (index + .5) * rowHeight);
+    const gap = plan?.drop(target, pos >= (index + .5) * rowHeight);
     if (gap) {
       const edge = gap.line * rowHeight + topInset - body.scrollTop;
       line.style.top = body.offsetTop + clamp(1, edge, box.height - 1) - 1 + "px";
@@ -160,14 +159,14 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, mo
     drag.x = event.clientX;
     drag.y = event.clientY;
     drag.request = mark(box);
-    if (!frame) {
+    if (drag.plan && !frame) {
       drag.time = win.performance.now();
       frame = win.requestAnimationFrame(tick);
     }
   }
   function finish(cancel, event) {
     if (!drag) return;
-    const {capture, id, request, top, active, grip, source} = drag;
+    const {capture, id, request, top, active, tap} = drag;
     drag.events.abort();
     drag = undefined;
     win.cancelAnimationFrame(frame);
@@ -176,8 +175,8 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, mo
     if (capture.hasPointerCapture(id)) capture.releasePointerCapture(id);
     if (cancel || (active && !request)) scroll(top);
     else if (request) move(request);
-    else if (grip && grip.row.contains(grid.getRootNode().elementFromPoint(event.clientX,event.clientY))) {
-      pick(source.id,event);
+    else if (tap && tap.contains(grid.getRootNode().elementFromPoint(event.clientX,event.clientY))) {
+      pick(tap.dataset.key,event);
     }
   }
   const touch = rowTouch(body,key => reader.get(key),(key,event) => {
@@ -199,12 +198,11 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, mo
     const handle = event.target.closest(".gl-table-move");
     if (event.pointerType === "touch" || (pen && handle)) {
       if (!handle) return touch.start(event,row);
-      const rows = movable();
-      const source = reader.itemAt(reader.indexOf(row.dataset.key));
-      if (rows && source?.group.length > 1) {
+      const plan = dragPlan(row.dataset.key);
+      if (plan || deferPick(row.dataset.key)) {
         event.preventDefault();
         grid.focus({preventScroll:true});
-        start(event,{source,rows,grip:{row,x:event.clientX,slop:pen ? 2 : 10}});
+        start(event,{plan,tap:row,grip:{x:event.clientX,slop:pen ? 2 : 10}});
       }
       return;
     }
@@ -213,12 +211,12 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, mo
     event.preventDefault();
     grid.focus({preventScroll: true});
     const id = row.dataset.key;
-    pick(id, event);
-    const rows = movable();
-    if (rows && !event.shiftKey && !event.ctrlKey && !event.metaKey) {
-      const source = reader.itemAt(reader.indexOf(id));
-      if (source) start(event, {source, rows});
-    }
+    if (event.shiftKey || event.ctrlKey || event.metaKey) return pick(id, event);
+    // Keep the group together until this proves to be a plain click.
+    const tap = deferPick(id) ? row : null;
+    if (!tap) pick(id, event);
+    const plan = dragPlan(id);
+    if (plan || tap) start(event, {plan, tap});
   }, options);
   grid.addEventListener("pointermove", track, options);
   for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {

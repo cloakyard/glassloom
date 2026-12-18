@@ -157,7 +157,10 @@ export async function checkTableConsumer(page, src) {
     delete window.inventory;
     return [rejected, preserved, hidden, last, clean, table.select("g")];
   }), [true, ["z"], true, false, true, false]);
-  return {rows: 10000, positions, interruptedDrags: ["release", "edge", "thumb"], builtThroughJump: result.jump[1], rowHeights: [result.density[0],result.density[5]], editorSelection: result.retained.slice(2, 4)};
+  const group = await checkGroupMoves(page, src);
+  return {rows: 10000, positions, group, interruptedDrags: ["release", "edge", "thumb"],
+    builtThroughJump: result.jump[1], rowHeights: [result.density[0],result.density[5]],
+    editorSelection: result.retained.slice(2, 4)};
 }
 
 async function interruptDrags(page, grid) {
@@ -262,4 +265,64 @@ async function checkPositions(page, grid) {
     moves.length = changes.length = 0;
   });
   return {accepted: Number(position[1]), declined: 2};
+}
+
+async function checkGroupMoves(page, src) {
+  const invalid = await page.evaluate(async src => {
+    const {mountTable, moveTableRows} = await import(src);
+    const host = document.body.appendChild(document.createElement("div"));
+    host.style.cssText = "position:fixed;inset:0 auto auto 0;width:337px;height:300px;background:white;z-index:10";
+    const row = id => ({id});
+    const children = ["a","b","c","d"].map(row);
+    let items = [{id:"g",children}, row("z"), row("x"), row("y")];
+    const requests = [];
+    const table = mountTable(host, {label:"Groups", multiple:true, expanded:["g"], items,
+      columns:[{id:"id"}], onMoveRows(request) {
+        requests.push(request);
+        items = moveTableRows(items,request);
+        table.update(items);
+      }});
+    const rejected = [["a","a"],["a","x"],["a","missing"]].every(rows =>
+      moveTableRows(items,{rows,parent:"g"}) === items);
+    table.select("a");
+    table.select("z",{toggle:true});
+    const mixed = !table.selectionPosition() && !table.moveSelectionTo(2);
+    table.select("d");
+    table.select("b",{toggle:true});
+    const scattered = table.selectionPosition();
+    table.moveSelectionTo(2);
+    window.groups = {table, host, requests};
+    return [rejected, mixed, scattered, table.ids, requests.slice()];
+  }, src);
+  assert.deepEqual(invalid, [true, true, {current:null,count:3,parent:"g"},
+    ["g","a","b","d","c","z","x","y"], [{rows:["b","d"],parent:"g",before:"c"}]]);
+  const grid = page.getByRole("treegrid",{name:"Groups"});
+  const at = async id => {
+    const box = await grid.locator('.gl-table-row[data-key="' + id + '"]').boundingBox();
+    return [box.x + 110, box.y + 15];
+  };
+  await page.mouse.click(...await at("z"));
+  await grid.locator('[data-key="g"].gl-table-row').click({modifiers:["Control"],position:{x:100,y:10}});
+  const start = await at("g"), end = await at("x");
+  for (const cancel of [true,false]) {
+    await page.mouse.move(...start);
+    await page.mouse.down();
+    await page.mouse.move(...end);
+    assert(await grid.locator(".gl-table-line").isVisible());
+    if (cancel) await page.keyboard.press("Escape");
+    await page.mouse.up();
+    assert.deepEqual(await page.evaluate(() => window.groups.table.value.selection), ["z","g"]);
+    assert.equal(await page.evaluate(() => window.groups.requests.length), cancel ? 1 : 2);
+  }
+  const moved = await page.evaluate(() => {
+    const {table,host,requests} = window.groups;
+    const result = [requests.at(-1), table.ids, table.value.cursor, table.selectionPosition()];
+    table.destroy();
+    host.remove();
+    delete window.groups;
+    return result;
+  });
+  assert.deepEqual(moved, [{rows:["g","z"],parent:null,before:"y"},
+    ["x","g","a","b","d","c","z","y"], "g", {current:2,count:3,parent:null}]);
+  return {nested: invalid[4][0], expanded: moved[0]};
 }
