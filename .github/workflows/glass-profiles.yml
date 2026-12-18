@@ -66,6 +66,7 @@ jobs:
             evidence/macos/dark
             evidence/macos/contrast/increased/light
             evidence/macos/contrast/increased/dark
+            evidence/macos/contrast/metal
             evidence/web/glass
             ports/web
             scripts
