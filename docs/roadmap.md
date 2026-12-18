@@ -23,7 +23,7 @@ Applications can use the experimental surface on macOS Metal and on the separate
 
 ## After 0.1
 
-**0.2.0 candidate.** The [release notes and upgrade guide](../release/0.2.0/README.md) cover calibrated glass, touch handling, adaptive toolbars and tables. The [candidate workflow](https://github.com/cloakyard/glassloom/actions/runs/50281155586) verifies one set of 13 archives across three desktop hosts. The Web prototype ships independently. The published install remains 0.1.0 until registry verification passes.
+**0.2.0 candidate.** The [release notes and upgrade guide](../release/0.2.0/README.md) cover calibrated glass, touch handling, adaptive toolbars and tables. The [candidate workflow](https://github.com/cloakyard/glassloom/actions/runs/50290579071) verifies one set of 13 archives across three desktop hosts. The Web prototype ships independently. The published install remains 0.1.0 until registry verification passes.
 
 **Release handoff · December 10, 2026.** Add the 0.1.0 developer preview to a Rust app with `cargo add glassloom@0.1.0`. Cargo selects the platform renderer. Enable `windows-glass` for D3D11 refraction. [Install guide](https://glassloom.cloakyard.com/docs/start-a-standalone-app/) · [Crate and checksums](../release/0.1.0/README.md)
 

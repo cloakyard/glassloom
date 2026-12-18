@@ -1,6 +1,6 @@
 # Glassloom 0.2.0
 
-**Unpublished developer preview candidate.** The [published crate](https://crates.io/crates/glassloom/0.1.0) is still 0.1.0. The [0.2 film](../../site/public/media/glassloom-0.2-preview.mp4) compares the material with native SwiftUI and shows the available renderers.
+**Unpublished developer preview candidate.** The [published crate](https://crates.io/crates/glassloom/0.1.0) is still 0.1.0. The [0.2 film](../../site/public/media/glassloom-0.2-preview.mp4) shows a merging toolbar, compares the switch and glass with SwiftUI and visualizes [Metal timings](../../docs/research.md#metal-frame-times).
 
 ## What changed since 0.1.0
 
@@ -45,7 +45,7 @@ cmp release/0.2.0/Cargo.lock target/glassloom-0.2.0/workspace/Cargo.lock
 
 The [lockfile](Cargo.lock) pins the combined release workspace. The builder compares the 13 packaged archives with Cargo’s publish dry run. A clean rebuild must match [all 13 hashes](SHA256SUMS). If any package input changes, regenerate in a new directory with `prepare-dev`, review both files and rerun the checks. The preflight distinguishes pending upgrades from occupied names and unexpected bytes. Use `--version 0.1.0` to verify the previous release.
 
-The [workflow](../../.github/workflows/release-candidate.yml) transfers the same archives to each consumer. The [candidate run](https://github.com/cloakyard/glassloom/actions/runs/50281155586) records the results. See the [verified consumer results and remaining checks](verification.md).
+The [workflow](../../.github/workflows/release-candidate.yml) transfers the same archives to each consumer. Cargo resolves the package README and example from the installed crate. Rustdoc runs the [toolbar snippet](../../crates/glassloom/README.md#give-three-buttons-one-surface) with only the public dependency, and the live app uses the packaged slider. The [candidate run](https://github.com/cloakyard/glassloom/actions/runs/50290579071) records the results. See the [verified consumer results and remaining checks](verification.md).
 
 | Host | Rehearsal using the verified archives |
 | --- | --- |
@@ -55,4 +55,4 @@ The [workflow](../../.github/workflows/release-candidate.yml) transfers the same
 
 ## Before announcing
 
-Check that the [verified archives and live slider results](verification.md) still match the build you plan to publish. Keep Windows and Linux hardware validation, display scaling, touch hardware and assistive technology limits visible in the [roadmap](../../docs/roadmap.md). After publication, run **Release candidate** with **Install the released version from crates.io** enabled. It runs `python3 scripts/registry_status.py --require-published` and `python3 scripts/check-registry public` on clean desktop hosts. It pins the direct dependency to `=0.2.0` and repeats the window checks, including both Windows builds. Check the public rustdoc links. Update the install examples only after the registry checks pass.
+Check that the [verified archives and live slider results](verification.md) still match the build you plan to publish. Keep Windows and Linux hardware validation, display scaling, touch hardware and assistive technology limits visible in the [roadmap](../../docs/roadmap.md). Before publishing, check that the [film page](https://glassloom.cloakyard.com/showcase/preview/), its captions and the [platform prerequisites](https://glassloom.cloakyard.com/docs/start-a-standalone-app/) are live. The crates.io README links directly to them. After publication, run **Release candidate** with **Install the released version from crates.io** enabled. It runs `python3 scripts/registry_status.py --require-published` and `python3 scripts/check-registry public` on clean desktop hosts. It pins the direct dependency to `=0.2.0` and repeats the window checks, including both Windows builds. Check the public rustdoc links. Update the install examples only after the registry checks pass.
