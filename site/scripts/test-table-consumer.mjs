@@ -77,7 +77,7 @@ export async function checkTableConsumer(page, src) {
       moveTableRow(group, {row: "c", parent: "g", before: "a"}) === group];
     table.update(group, {sort: null});
     changes.length = 0;
-    window.inventory = {table, changes, host, moves};
+    window.inventory = {table, changes, host, moves, rows, group};
     return {start, jump, density, retained, unchanged, removed, asc, desc, immutable};
   }, src);
   assert.deepEqual(result, {start: 5, jump: ["row/9999", 10, 5, true],
@@ -86,6 +86,7 @@ export async function checkTableConsumer(page, src) {
     removed: [[], true, false], asc: ["a", "b", "z", "g"], desc: ["z", "a", "b", "g"],
     immutable: ["c", "d", true, true]});
   const grid = page.getByRole("treegrid", {name: "Inventory"});
+  await interruptDrags(page, grid);
   const divider = grid.getByRole("separator", {name: "Resize Item"});
   const box = await divider.boundingBox();
   await page.mouse.move(box.x + 4, box.y + 10);
@@ -146,5 +147,52 @@ export async function checkTableConsumer(page, src) {
     delete window.inventory;
     return [rejected, preserved, hidden, last, clean, table.select("g")];
   }), [true, ["z"], true, false, true, false]);
-  return {rows: 10000, builtThroughJump: result.jump[1], rowHeights: [result.density[0],result.density[5]], editorSelection: result.retained.slice(2, 4)};
+  return {rows: 10000, interruptedDrags: ["release", "edge", "thumb"], builtThroughJump: result.jump[1], rowHeights: [result.density[0],result.density[5]], editorSelection: result.retained.slice(2, 4)};
+}
+
+async function interruptDrags(page, grid) {
+  await page.evaluate(() => {
+    const {table, rows} = window.inventory;
+    table.update(rows);
+  });
+  const body = grid.getByRole("rowgroup"), line = grid.locator(".gl-table-line");
+  const {x, y, height} = await body.boundingBox();
+  const drag = async end => {
+    await page.mouse.move(x + 63, y + 18);
+    await page.mouse.down();
+    await page.mouse.move(x + 63, end);
+    assert(await line.isVisible());
+  };
+  // Simulate an ancestor reflow between the last move and the release.
+  // No resize notification can reach the table in this interval.
+  await drag(y + 69);
+  await page.evaluate(() => window.addEventListener("pointerup", () => {
+    window.inventory.host.style.top = "8px";
+  }, {capture:true, once:true}));
+  await page.mouse.up();
+  assert.deepEqual(await page.evaluate(() => window.inventory.moves), []);
+  await page.evaluate(() => { window.inventory.host.style.top = "0"; });
+
+  // A shrinking pane must stop edge scrolling even without another event.
+  await drag(y + height - 3);
+  await page.waitForFunction(() => document.querySelector(".gl-table-body").scrollTop > 30);
+  await page.evaluate(() => { window.inventory.host.style.height = "140px"; });
+  await line.waitFor({state:"hidden"});
+  await page.mouse.up();
+  assert.equal(await body.evaluate(el => el.scrollTop), 0);
+
+  const thumb = await grid.locator(".gl-table-thumb").boundingBox();
+  await page.mouse.move(thumb.x + 5, thumb.y + 5);
+  await page.mouse.down();
+  await page.mouse.move(thumb.x + 5, thumb.y + 30);
+  assert(await body.evaluate(el => el.scrollTop > 100));
+  await page.evaluate(() => { window.inventory.host.style.height = "153px"; });
+  await page.mouse.up();
+  assert.equal(await body.evaluate(el => el.scrollTop), 0);
+  assert.deepEqual(await page.evaluate(() => {
+    const {table, group, moves, changes} = window.inventory;
+    table.update(group);
+    changes.length = 0;
+    return moves;
+  }), []);
 }

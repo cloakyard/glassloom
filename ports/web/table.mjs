@@ -387,16 +387,20 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
     }
   }, {signal});
   grid.addEventListener("keydown", keydown, {signal});
-  let lastWidth = available();
+  let lastWidth = available(), lastHeight = body.clientHeight;
   const observer = new ResizeObserver(() => {
-    if (lastWidth === available()) return;
-    stopResizing();
+    const width = available(), height = body.clientHeight;
+    if (lastWidth === width && lastHeight === height) return;
     input.cancel();
-    lastWidth = available();
+    lastHeight = height;
+    if (lastWidth === width) return input.sync();
+    stopResizing();
+    lastWidth = width;
     slots = fit(columns, lastWidth);
     layout();
   });
   observer.observe(grid);
+  observer.observe(body);
   coarse.addEventListener("change",() => setDensity(density),{signal});
   display();
   return {

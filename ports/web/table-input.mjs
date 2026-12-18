@@ -28,10 +28,19 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, mo
     const start = grid.matches(":dir(rtl)") ? box.right - x : x - box.left;
     return start >= 10 && start < box.width - 27 && y >= box.top && y < box.bottom;
   }
-  function mark() {
+  // A moved viewport changes the drop target under a stationary pointer.
+  // Check on release too, before resize or scroll notifications can run.
+  // The body's own scroll offset is deliberately free to change.
+  function currentBox() {
+    const box = body.getBoundingClientRect();
+    const {left, top, width, height} = drag.box;
+    if (left === box.left && top === box.top && width === box.width &&
+        height === box.height && drag.rtl === grid.matches(":dir(rtl)")) return box;
+    cancel();
+  }
+  function mark(box) {
     const rowHeight = reader.cellSize;
     const {x, y, source} = drag;
-    const box = body.getBoundingClientRect();
     const local = y - box.top;
     const pos = local + body.scrollTop - topInset;
     line.hidden = true;
@@ -49,8 +58,8 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, mo
   }
   function tick(now) {
     frame = undefined;
-    const box = body.getBoundingClientRect();
-    if (!inside(drag.x, drag.y, box)) return;
+    const box = currentBox();
+    if (!box || !inside(drag.x, drag.y, box)) return;
     const speed = Math.max(0, 24 - (box.bottom - drag.y)) - Math.max(0, 24 - (drag.y - box.top));
     if (!speed) return;
     const dt = clamp(0, now - drag.time, 50);
@@ -58,7 +67,7 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, mo
     const previous = body.scrollTop;
     drag.offset += speed * dt / 48;
     scroll(drag.offset);
-    if (body.scrollTop !== previous) drag.request = mark();
+    if (body.scrollTop !== previous) drag.request = mark(box);
     if (speed > 0 ? body.scrollTop + body.clientHeight < body.scrollHeight : body.scrollTop > 0) {
       frame = win.requestAnimationFrame(tick);
     }
@@ -68,10 +77,14 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, mo
     capture.setPointerCapture(event.pointerId);
     const top = body.scrollTop;
     const events = new AbortController();
-    drag = {...data, id: event.pointerId, capture, start: event.clientY, top, offset: top, events};
+    drag = {...data, id: event.pointerId, capture, start: event.clientY, top, offset: top, events,
+      box: body.getBoundingClientRect(), rtl: grid.matches(":dir(rtl)")};
     // Keep capture on the viewport as rows unmount during edge scrolling.
     const opts = {signal: events.signal, capture:true};
     watchContact(capture,event,opts,cancel);
+    win.addEventListener("scroll", e => {
+      if (e.target !== body) currentBox();
+    }, opts);
     if (data.grip) {
       body.addEventListener("contextmenu", e => {
         e.preventDefault();
@@ -82,6 +95,8 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, mo
   function track(event) {
     if (drag?.id !== event.pointerId) return;
     if (auxiliaryPen(event)) return cancel();
+    const box = currentBox();
+    if (!box) return;
     if (drag.ratio) return scroll(drag.top + (event.clientY - drag.start) * drag.ratio);
     if (!drag.active) {
       const dy = Math.abs(event.clientY - drag.start);
@@ -94,7 +109,7 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, mo
     drag.active = true;
     drag.x = event.clientX;
     drag.y = event.clientY;
-    drag.request = mark();
+    drag.request = mark(box);
     if (!frame) {
       drag.time = win.performance.now();
       frame = win.requestAnimationFrame(tick);
