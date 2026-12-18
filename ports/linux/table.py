@@ -5,7 +5,7 @@ import subprocess
 import sys
 import time
 
-from atspi_fixture import Atspi, click_state, descendants, eventually, example_application
+from atspi_fixture import Atspi, click_state, descendants, eventually, example_application, read_snapshot
 from pointer_fixture import fixture_pointer, snapshot
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -46,6 +46,22 @@ def replay(pid, scale, window, out, backend, pointer):
 
     def top(node):
         return node.get_component_iface().get_extents(Atspi.CoordType.WINDOW).y
+
+    def rows():
+        views = list(descendants(table))
+        nodes, focus = [], []
+        for node in views:
+            label, state = node.get_name(), node.get_state_set()
+            if label:
+                nodes.append(dict(role=node.get_role_name(), label=label,
+                                  selected=state.contains(Atspi.StateType.SELECTED)))
+            if state.contains(Atspi.StateType.FOCUSED):
+                focus.append(label)
+        # A menu move can replace rows during traversal without invalidating
+        # the old peers. Never combine two different viewport generations.
+        if views != list(descendants(table)):
+            return None
+        return views, nodes, focus
 
     def check_interrupted_drag():
         # Harbor stays visible at both scroll limits. Track the same accessible
@@ -130,15 +146,7 @@ def replay(pid, scale, window, out, backend, pointer):
             eventually(lambda: any(n.get_role_name() == "table row" and n.get_name() == "Albums"
                                    and n.get_state_set().contains(Atspi.StateType.FOCUSED)
                                    for n in descendants(table)), "Home did not focus Albums")
-        views = list(descendants(table))
-        nodes, focus = [], []
-        for node in views:
-            label, state = node.get_name(), node.get_state_set()
-            if label:
-                nodes.append(dict(role=node.get_role_name(), label=label,
-                                  selected=state.contains(Atspi.StateType.SELECTED)))
-            if state.contains(Atspi.StateType.FOCUSED):
-                focus.append(label)
+        views, nodes, focus = eventually(lambda: read_snapshot(rows), f"Unstable table at {name}")
         details = {}
         if name == "next":
             selected = next(n for n in views if n.get_role_name() == "table row" and n.get_name() == "Cascade")
