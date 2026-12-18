@@ -7,6 +7,9 @@ example=fixture_touch
 if [[ ${1:-} == --direction ]]; then
     example=touch_edit
     shift
+elif [[ ${1:-} == --table ]]; then
+    export GLASS_TOUCH_TABLE=1
+    shift
 elif [[ ${1:-} == --rows ]]; then
     GLASS_TOUCH_ROWS=$(python3 -B scripts/rows_touch.py)
     export GLASS_TOUCH_ROWS

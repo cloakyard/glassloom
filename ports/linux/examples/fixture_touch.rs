@@ -12,6 +12,8 @@ mod menu;
 mod navigation;
 #[path = "fixture_touch/nested.rs"]
 mod nested;
+#[path = "fixture_touch/position.rs"]
+mod position;
 #[path = "fixture_touch/rows.rs"]
 mod rows;
 #[path = "../tests/support/xinput.rs"]
@@ -703,6 +705,9 @@ fn main() {
         }
         if let Ok(steps) = std::env::var("GLASS_TOUCH_TARGETS") {
             return targets::open(cx, &steps);
+        }
+        if std::env::var_os("GLASS_TOUCH_TABLE").is_some() {
+            return position::open(cx);
         }
         if let Ok(steps) = std::env::var("GLASS_TOUCH_ROWS") {
             return rows::open(cx, &steps);
