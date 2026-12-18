@@ -1,4 +1,5 @@
 //! A virtualized desktop table with a fixed header and hierarchical rows.
+mod columns;
 mod gesture;
 mod model;
 mod position;
@@ -121,6 +122,7 @@ pub struct GlassTable {
     row_size: GlassRowSize,
     focus: Option<FocusHandle>,
     multiple: bool,
+    reorderable: bool,
     position_editor: bool,
     menu: Option<RowMenu>,
     on_move: Option<MoveRow>,
@@ -145,6 +147,7 @@ impl GlassTable {
             row_size: GlassRowSize::default(),
             focus: None,
             multiple: false,
+            reorderable: false,
             position_editor: false,
             menu: None,
             on_move: None,
@@ -188,6 +191,14 @@ impl GlassTable {
     /// Enable Shift ranges and Command (Control on Linux and Windows) toggles.
     pub fn multiple_selection(mut self, enabled: bool) -> Self {
         self.multiple = enabled;
+        self
+    }
+
+    /// Allow header drags and keyboard column moves. F6 focuses a header.
+    /// Use Left/Right to navigate, Alt with an arrow or Home/End to move,
+    /// Return to sort, and Escape or Down to return to the rows.
+    pub fn reorderable_columns(mut self, enabled: bool) -> Self {
+        self.reorderable = enabled;
         self
     }
 
@@ -258,6 +269,7 @@ struct Interaction {
     focus: FocusHandle,
     reader: GlassScrollReader,
     drag: Option<Drag>,
+    headers: std::collections::HashMap<SharedString, FocusHandle>,
     editor: Option<Rc<PositionEditor>>,
     reveal_after_move: Option<usize>,
     active_at: Option<(usize, Point<Pixels>)>,
@@ -285,6 +297,8 @@ struct View {
     layout: Layout,
     taps: Taps,
     live: Entity<Interaction>,
+    reorderable: bool,
+    header_focus: Option<SharedString>,
     data: GlassTableData,
     change: Change,
     multiple: bool,
@@ -293,6 +307,7 @@ struct View {
     on_move: Option<MoveRow>,
     body: Pixels,
     grips: bool,
+    primary: Option<usize>,
     slots: Rc<Vec<Slot>>,
     dark: bool,
     active: bool,
@@ -359,6 +374,10 @@ impl View {
 
     fn sort(&self, key: &SharedString, w: &mut Window, cx: &mut App) {
         self.focus(w, cx);
+        self.toggle_sort(key, w, cx);
+    }
+
+    fn toggle_sort(&self, key: &SharedString, w: &mut Window, cx: &mut App) {
         self.edit(w, cx, |live| {
             let descending = live.state.sort() == Some((key.as_ref(), false));
             live.state.sort_by(key.clone(), descending);
@@ -369,6 +388,22 @@ impl View {
         self.taps.cancel();
         let key = e.keystroke.key.as_str();
         let mods = e.keystroke.modifiers;
+        if matches!(self.live.read(cx).drag, Some(Drag::Header(_))) {
+            self.cancel_drag(w, cx);
+            if key == "escape" {
+                w.prevent_default();
+                cx.stop_propagation();
+                return;
+            }
+        }
+        if self.reorderable && self.header_key(e, w, cx) {
+            w.prevent_default();
+            cx.stop_propagation();
+            return;
+        }
+        if self.live.read(cx).headers.values().any(|h| h.is_focused(w)) {
+            return;
+        }
         if matches!(
             key,
             "up" | "down" | "left" | "right" | "home" | "end" | "pageup" | "pagedown" | "f10"
@@ -474,6 +509,7 @@ impl RenderOnce for GlassTable {
                 reader: GlassScrollReader::new(),
                 drag: None,
                 focus,
+                headers: Default::default(),
                 editor: None,
                 reveal_after_move: None,
                 active_at: None,
@@ -485,6 +521,25 @@ impl RenderOnce for GlassTable {
             && on_move.as_ref().is_some_and(|m| m.groups)
             && (self.multiple || self.state.selection().len() == 1);
         let (focus, reader, taps, editor) = live.update(cx, |live, app| {
+            if self.reorderable || !live.headers.is_empty() {
+                let mut previous = std::mem::take(&mut live.headers);
+                if self.reorderable {
+                    for slot in slots.iter() {
+                        let key = &self.data.columns()[slot.index].key;
+                        let handle = previous.remove(key).unwrap_or_else(|| app.focus_handle());
+                        live.headers.insert(key.clone(), handle);
+                    }
+                }
+                if previous.values().any(|h| h.is_focused(w)) {
+                    let table = live.focus.clone();
+                    w.defer(app, move |w, cx| focus::focus(&table, w, cx));
+                }
+            }
+            if matches!(live.drag, Some(Drag::Header(_)))
+                && (!self.reorderable || live.state != self.state)
+            {
+                live.interrupt_drag();
+            }
             if let Some(edit) = &live.editor
                 && (!enabled || !edit.valid(&self.data, &self.state) || !w.is_window_active())
             {
@@ -550,8 +605,23 @@ impl RenderOnce for GlassTable {
         let grips = self.row_size == GlassRowSize::Touch
             && on_move.is_some()
             && slots.last().is_some_and(|s| s.width >= px(2. * layout.row));
+        let header_focus = live
+            .read(cx)
+            .headers
+            .iter()
+            .find(|(_, h)| h.is_focused(w))
+            .map(|(k, _)| k.clone());
         let view = Rc::new(View {
+            reorderable: self.reorderable,
+            header_focus,
             grips,
+            // The outline and row name belong to the first declared visible
+            // column, even after it moves away from the leading edge.
+            primary: slots
+                .iter()
+                .enumerate()
+                .min_by_key(|(_, s)| s.index)
+                .map(|(i, _)| i),
             taps,
             layout,
             live,
@@ -646,7 +716,7 @@ impl RenderOnce for GlassTable {
                 Row {
                     title: model.row_title(id),
                     level: item.depth,
-                    focused: state.current() == Some(id),
+                    focused: model.header_focus.is_none() && state.current() == Some(id),
                     expanded: item.branch.then_some(state.is_expanded(id)),
                 }
             });
@@ -654,7 +724,7 @@ impl RenderOnce for GlassTable {
             table.child(view.outline.publish(
                 self.label,
                 rows,
-                view.active,
+                view.active || (view.header_focus.is_some() && w.is_window_active()),
                 move |request, w, cx| match request {
                     Request::Focus => target.focus(w, cx),
                     Request::Navigate { id, index, select } => {

@@ -179,6 +179,8 @@ pub struct GlassTableState {
     anchor: Option<usize>,
     pub(super) widths: BTreeMap<SharedString, Pixels>,
     hidden: BTreeSet<SharedString>,
+    // Empty follows the declaration. Include hidden keys to retain their slots.
+    column_order: Vec<SharedString>,
 }
 
 impl GlassTableState {
@@ -231,6 +233,11 @@ impl GlassTableState {
     pub fn width(&self, key: &str) -> Option<Pixels> {
         self.widths.get(key).copied()
     }
+    /// Return to schema order without changing visibility or preferred widths.
+    pub fn reset_column_order(&mut self) {
+        self.column_order.clear();
+    }
+
     pub fn reset_widths(&mut self) {
         self.widths.clear();
     }
@@ -571,6 +578,9 @@ impl GlassTableData {
     /// Remove stale row identities after replacing a data set. Rows in closed
     /// branches still exist and keep both selection and expansion.
     pub fn reconcile(&self, state: &mut GlassTableState) {
+        if !state.column_order.is_empty() {
+            state.column_order = self.column_order(state);
+        }
         state.selection.retain(|id| self.0.items.contains_key(id));
         state
             .order
@@ -588,6 +598,70 @@ impl GlassTableData {
         {
             state.anchor = state.cursor;
         }
+    }
+
+    /// Resolve the full display order for persistence, including hidden keys.
+    pub fn column_order(&self, state: &GlassTableState) -> Vec<SharedString> {
+        self.ordered_keys(&state.column_order)
+    }
+
+    /// Load saved keys from a previous session. Ignore stale and repeated keys
+    /// and append new columns in their declaration order.
+    pub fn restore_column_order(
+        &self,
+        state: &mut GlassTableState,
+        keys: impl IntoIterator<Item = impl AsRef<str>>,
+    ) {
+        state.column_order = self.ordered_keys(keys);
+    }
+
+    fn ordered_keys(&self, keys: impl IntoIterator<Item = impl AsRef<str>>) -> Vec<SharedString> {
+        let mut remaining: HashMap<_, _> = self
+            .columns()
+            .iter()
+            .map(|c| (c.key.as_ref(), &c.key))
+            .collect();
+        let mut order = Vec::with_capacity(remaining.len());
+        for key in keys {
+            if let Some(key) = remaining.remove(key.as_ref()) {
+                order.push(key.clone());
+            }
+        }
+        order.extend(
+            self.columns()
+                .iter()
+                .filter(|c| remaining.contains_key(c.key.as_ref()))
+                .map(|c| c.key.clone()),
+        );
+        order
+    }
+
+    /// Move a column to its final one-based visible position. Hidden columns
+    /// keep their slots. Reject unknown, hidden, unchanged or out-of-range moves.
+    pub fn move_column(&self, state: &mut GlassTableState, key: &str, position: usize) -> bool {
+        let mut order = self.column_order(state);
+        let visible: Vec<_> = order
+            .iter()
+            .enumerate()
+            .filter_map(|(i, k)| state.column_visible(k).then_some(i))
+            .collect();
+        let Some(to) = position.checked_sub(1).filter(|&i| i < visible.len()) else {
+            return false;
+        };
+        let Some(from) = visible.iter().position(|&i| order[i].as_ref() == key) else {
+            return false;
+        };
+        if from == to {
+            return false;
+        }
+        let mut at = from;
+        while at != to {
+            let next = if at < to { at + 1 } else { at - 1 };
+            order.swap(visible[at], visible[next]);
+            at = next;
+        }
+        state.column_order = order;
+        true
     }
 
     /// Show or hide a column in a live table. Give the other visible columns
@@ -647,7 +721,23 @@ impl GlassTableData {
             })
             .collect();
         let extra = slots.iter().fold(width, |left, slot| left - slot.width);
+        // Fit before permuting. A move alone must not transfer spare width
+        // from one key to another, even with no saved width preferences.
         absorb(&mut slots, extra);
+        if !state.column_order.is_empty() {
+            let ranks: HashMap<_, _> = state
+                .column_order
+                .iter()
+                .enumerate()
+                .map(|(i, key)| (key, i))
+                .collect();
+            slots.sort_by_key(|slot| {
+                ranks
+                    .get(&self.columns()[slot.index].key)
+                    .copied()
+                    .unwrap_or(usize::MAX)
+            });
+        }
         slots
     }
 }

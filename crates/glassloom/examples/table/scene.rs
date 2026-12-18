@@ -279,6 +279,7 @@ impl Render for Library {
         .track_focus(&focus)
         .multiple_selection(true)
         .position_editor(true)
+        .reorderable_columns(true)
         .on_context_menu(move |row, at, w, cx| {
             let _ = menu.update(cx, |view, cx| view.actions(row, at, w, cx));
         })
@@ -289,6 +290,15 @@ impl Render for Library {
             let (key, desc) = self.state.sort().unwrap_or(("manual", false));
             let ids = self.data.visible_rows(&self.state);
             let widths: Vec<_> = table.column_widths().into_iter().map(f32::from).collect();
+            let columns = self.data.column_order(&self.state);
+            println!(
+                "columns {:?}",
+                columns
+                    .iter()
+                    .filter(|key| self.state.column_visible(key))
+                    .map(|key| key.as_ref())
+                    .collect::<Vec<&str>>()
+            );
             println!(
                 "members {:?}",
                 self.state.selection().iter().collect::<Vec<_>>()

@@ -336,3 +336,84 @@ fn moved_group_reveals_both_ends_or_keeps_the_cursor_when_too_tall() {
     assert_eq!(target(&state, 96., 0.), 4);
     assert_eq!(target(&state, 95., 0.), 1);
 }
+
+#[test]
+fn column_preferences_survive_hidden_keys_and_schema_changes() {
+    let data = GlassTableData::new(
+        [column("name"), column("price"), column("qty"), column("id")],
+        [GlassTableRow::new(1)],
+    );
+    let mut s = GlassTableState::default();
+    s.set_column_visible("price", false);
+    s.set_width("price", px(93.));
+    let initial = s.clone();
+    for (key, to) in [
+        ("gone", 1),
+        ("price", 2),
+        ("qty", 2),
+        ("id", 0),
+        ("name", 4),
+    ] {
+        assert!(!data.move_column(&mut s, key, to));
+        assert!(s == initial);
+    }
+    assert!(data.move_column(&mut s, "name", 3));
+    assert_eq!(data.column_order(&s), ["qty", "price", "id", "name"]);
+    assert!(data.move_column(&mut s, "id", 1));
+    let saved = data.column_order(&s);
+    assert_eq!(saved, ["id", "price", "qty", "name"]);
+
+    let replacement = GlassTableData::new(
+        [
+            column("name"),
+            column("sku"),
+            column("price"),
+            column("id"),
+            column("units"),
+        ],
+        [GlassTableRow::new(1)],
+    );
+    replacement.reconcile(&mut s);
+    let mut restored = GlassTableState::default();
+    replacement.restore_column_order(&mut restored, saved.iter().chain(saved.iter()));
+    assert_eq!(
+        replacement.column_order(&s),
+        replacement.column_order(&restored)
+    );
+    assert_eq!(
+        replacement.column_order(&s),
+        ["id", "price", "name", "sku", "units"]
+    );
+    s.reset_column_order();
+    assert_eq!(
+        replacement.column_order(&s),
+        ["name", "sku", "price", "id", "units"]
+    );
+    assert!(!s.column_visible("price"));
+    assert_eq!(s.width("price"), Some(px(93.)));
+}
+
+#[test]
+fn fitted_columns_move_with_widths_without_reordering_the_rows() {
+    let data = GlassTableData::new(
+        [column("a"), column("b"), column("c")],
+        [
+            GlassTableRow::new(1).number("b", 8),
+            GlassTableRow::new(2).number("b", 2),
+        ],
+    );
+    let mut state = GlassTableState::default();
+    state.set_width("b", px(140.));
+    state.select(Some(1));
+    state.sort_by("b", false);
+    let rows = data.visible_rows(&state);
+    let before = data.fit(&state, px(430.));
+    assert!(data.move_column(&mut state, "a", 3));
+    let after = data.fit(&state, px(430.));
+    assert_eq!(after, [before[1], before[2], before[0]]);
+    assert_eq!(state.width("b"), Some(px(140.)));
+    assert_eq!(state.current(), Some(1));
+    assert!(Rc::ptr_eq(&rows, &data.visible_rows(&state)));
+    assert_eq!(*rows, [2, 1]);
+    assert_eq!(state.sort(), Some(("b", false)));
+}

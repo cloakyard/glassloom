@@ -282,7 +282,10 @@ void glass_outline_update(void *ptr, const uint8_t *name, NSUInteger length, NSR
                 [cells[@(item.row)] addObject:node];
             } else {
                 [children addObject:node];
-                if (item.kind == Column) [columns addObject:node];
+                if (item.kind == Column) {
+                    [columns addObject:node];
+                    if (item.focused) tree.cursor = node;
+                }
                 if (item.kind == Row) {
                     [byIndex setObject:node forKey:@(item.index)];
                     [rows addObject:node];

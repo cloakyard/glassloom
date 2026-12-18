@@ -31,6 +31,7 @@ pub(crate) enum Part {
         source: usize,
         index: usize,
         sortable: bool,
+        focused: bool,
     },
     Cell {
         row: usize,
@@ -98,11 +99,13 @@ impl Part {
                 source,
                 index,
                 sortable,
+                focused,
             } => {
                 r.kind = 1;
                 r.source = source;
                 r.index = index;
                 r.sortable = sortable;
+                r.focused = focused;
             }
             Self::Cell { row, source, index } => {
                 r.kind = 2;

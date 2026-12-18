@@ -95,7 +95,7 @@ impl View {
                 .flex()
                 .items_center()
                 .justify_between()
-                .pl(px(if i == 0 {
+                .pl(px(if Some(i) == self.primary {
                     self.layout.disclosure + 2.
                 } else {
                     10.
@@ -107,25 +107,49 @@ impl View {
                 .child(div().min_w_0().truncate().child(column.title.clone()))
                 .when_some(direction, |el, desc| el.child(sort_indicator(desc)))
                 .child(div().absolute().right_0().w(px(1.)).h(px(16.)).bg(rule));
-            if column.sortable {
+            let handle = self.live.read(cx).headers.get(&key).cloned();
+            let focused = self.header_focus.as_ref() == Some(&key);
+            if let Some(handle) = &handle {
+                cell = cell
+                    .track_focus(handle)
+                    .when(focused, |el| {
+                        el.child(
+                            div()
+                                .absolute()
+                                .inset_0()
+                                .rounded(px(5.))
+                                .border_2()
+                                .border_color(rgb(0x007aff)),
+                        )
+                    })
+                    .child(self.touch_header(i, Target::Column(key.clone(), direction)));
+            }
+            if column.sortable || self.reorderable {
+                let sortable = column.sortable;
                 let view = self.clone();
                 let click_key = key.clone();
                 let touch = view.clone();
                 let sort_key = key.clone();
                 cell = cell
-                    .child(
-                        self.taps
-                            .region(Target::Column(key.clone(), direction), move |_, w, cx| {
-                                touch.sort(&sort_key, w, cx)
-                            }),
-                    )
-                    .on_mouse_down(MouseButton::Left, move |_, w, cx| {
+                    .child(self.taps.region(
+                        Target::Column(key.clone(), direction),
+                        move |_, w, cx| {
+                            if sortable {
+                                touch.sort(&sort_key, w, cx);
+                            }
+                        },
+                    ))
+                    .on_mouse_down(MouseButton::Left, move |e, w, cx| {
                         if w.is_touch_tap() {
                             return;
                         }
                         w.prevent_default();
                         cx.stop_propagation();
-                        view.sort(&click_key, w, cx);
+                        if view.reorderable {
+                            view.begin_header(i, e.position, false, w, cx);
+                        } else {
+                            view.sort(&click_key, w, cx);
+                        }
                     });
             }
             #[cfg(any(gpui_accesskit, target_os = "windows", target_os = "macos"))]
@@ -133,6 +157,12 @@ impl View {
                 Some(true) => format!("{}, descending", column.title),
                 Some(false) => format!("{}, ascending", column.title),
                 None => column.title.to_string(),
+            };
+            #[cfg(any(gpui_accesskit, target_os = "windows", target_os = "macos"))]
+            let label = if focused {
+                format!("{label}, column {} of {}", i + 1, self.slots.len())
+            } else {
+                label
             };
             #[cfg(gpui_accesskit)]
             let cell = cell
@@ -156,13 +186,20 @@ impl View {
                     node.add_action(Action::Click);
                 }
                 let view = self.clone();
+                if handle.is_some() {
+                    node.add_action(Action::Focus);
+                }
                 cell.child(control(
                     None,
                     Some(self.node),
                     node,
-                    None,
+                    handle.clone(),
                     move |action, w, cx| {
-                        if sortable && action.action == Action::Click {
+                        if action.action == Action::Focus
+                            && let Some(h) = &handle
+                        {
+                            focus::focus(h, w, cx);
+                        } else if sortable && action.action == Action::Click {
                             view.sort(&key, w, cx);
                         }
                     },
@@ -174,6 +211,7 @@ impl View {
                     source: slot.index,
                     index: i,
                     sortable: column.sortable,
+                    focused,
                 },
                 label.into(),
             ));
@@ -345,8 +383,8 @@ impl View {
 
     pub(super) fn row_title(&self, id: usize) -> SharedString {
         let item = self.data.item(id);
-        self.slots
-            .first()
+        self.primary
+            .and_then(|i| self.slots.get(i))
             .and_then(|slot| item.row.cells.get(&self.data.columns()[slot.index].key))
             .map(|cell| cell.label.clone())
             .unwrap_or_default()
@@ -406,8 +444,12 @@ impl View {
                 } else {
                     6.
                 }))
-                .pl(px(if i == 0 { item.depth as f32 * 13. } else { 8. }));
-            if i == 0 {
+                .pl(px(if Some(i) == self.primary {
+                    item.depth as f32 * 13.
+                } else {
+                    8.
+                }));
+            if Some(i) == self.primary {
                 el = if branch {
                     el.child(self.disclosure(
                         id,

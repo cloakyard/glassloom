@@ -66,6 +66,7 @@ pub(super) struct RowDrag {
 }
 
 pub(super) enum Drag {
+    Header(columns::HeaderDrag),
     Column(Resize),
     TouchColumn(TouchResize),
     Scroll(ThumbDrag),
@@ -74,10 +75,11 @@ pub(super) enum Drag {
 
 impl Drag {
     fn is_touch(&self) -> bool {
-        matches!(
-            self,
-            Self::TouchColumn(_) | Self::Row(RowDrag { touch: true, .. })
-        )
+        matches!(self, Self::Header(grab) if grab.touch)
+            || matches!(
+                self,
+                Self::TouchColumn(_) | Self::Row(RowDrag { touch: true, .. })
+            )
     }
 
     pub(super) fn valid(
@@ -88,6 +90,7 @@ impl Drag {
         movable: bool,
     ) -> bool {
         match self {
+            Self::Header(g) => g.valid(data, slots),
             Self::Column(g) => {
                 g.slots.len() == slots.len()
                     && g.slots.iter().zip(slots).all(|(a, b)| a.index == b.index)
@@ -443,6 +446,9 @@ impl View {
         let Some(drag) = &self.live.read(cx).drag else {
             return;
         };
+        if matches!(drag, Drag::Header(_)) {
+            return self.track_header(pos, bounds, end, w, cx);
+        }
         if matches!(drag, Drag::TouchColumn(_)) {
             return;
         }
@@ -512,6 +518,9 @@ impl View {
             |_, _, _| (),
             move |bounds, _, w, cx| {
                 let live = tracking.live.read(cx);
+                if let Some(Drag::Header(grab)) = &live.drag {
+                    grab.paint(bounds, px(tracking.layout.header), w);
+                }
                 if let Some(Drag::Row(grab)) = &live.drag
                     && let Some(pos) = grab.pointer
                     && let Some((_, y)) =
@@ -528,8 +537,10 @@ impl View {
                 let touch = tracking.clone();
                 w.on_mouse_event(move |e: &gpui::TouchDragEvent, phase, w, cx| {
                     use gpui::TouchPhase;
+                    let drag = &touch.live.read(cx).drag;
                     if !phase.bubble()
-                        || !matches!(&touch.live.read(cx).drag, Some(Drag::Row(g)) if g.touch)
+                        || !(matches!(drag, Some(Drag::Row(g)) if g.touch)
+                            || matches!(drag, Some(Drag::Header(g)) if g.touch))
                     {
                         return;
                     }
