@@ -45,7 +45,15 @@ impl ThumbDrag {
     }
 }
 
+enum Moving {
+    One,
+    Group(Box<model::GroupDrag>),
+    // A mixed selection can still become a click, never a partial drag.
+    Blocked,
+}
+
 pub(super) struct RowDrag {
+    moving: Moving,
     touch: bool,
     layout: Layout,
     pub(super) data: GlassTableData,
@@ -105,6 +113,7 @@ impl RowDrag {
     ) -> Self {
         let end = Self::after_subtree(&data, &ids, index);
         Self {
+            moving: Moving::One,
             touch: false,
             layout,
             data,
@@ -115,6 +124,17 @@ impl RowDrag {
             pointer: None,
             edge: None,
         }
+    }
+
+    pub(super) fn grouped(&self) -> bool {
+        !matches!(self.moving, Moving::One)
+    }
+
+    fn with_selection(&mut self, state: &GlassTableState) {
+        self.moving = match self.data.group_drag(state) {
+            Some(group) => Moving::Group(Box::new(group)),
+            None => Moving::Blocked,
+        };
     }
 
     fn after_subtree(data: &GlassTableData, ids: &[usize], index: usize) -> usize {
@@ -133,6 +153,9 @@ impl RowDrag {
             return;
         }
         self.pointer = Some(pos);
+        if matches!(self.moving, Moving::Blocked) {
+            return;
+        }
         self.edge = self.local(pos, bounds).and_then(|y| {
             let height = f32::from(bounds.size.height) - self.layout.header;
             let band = self.layout.row.min(height / 2.);
@@ -219,14 +242,17 @@ impl RowDrag {
         } else {
             i
         };
-        if (self.source.start..=self.source.end).contains(&line) {
-            return None;
-        }
         let before = self
             .ids
             .get(line)
             .copied()
             .filter(|id| self.data.item(*id).parent == parent);
+        let before = match &self.moving {
+            Moving::One if (self.source.start..=self.source.end).contains(&line) => return None,
+            Moving::One => before,
+            Moving::Group(group) => group.anchor(before)?,
+            Moving::Blocked => return None,
+        };
         let request = GlassTableMove {
             row,
             parent,
@@ -237,6 +263,24 @@ impl RowDrag {
             request,
             marker.clamp(px(self.layout.header + 1.), bounds.size.height - px(1.)),
         ))
+    }
+
+    fn release(
+        &self,
+        pos: Point<Pixels>,
+        bounds: Bounds<Pixels>,
+        offset: Pixels,
+    ) -> Option<GlassTableGroupMove> {
+        let (request, _) = self.destination(pos, bounds, offset)?;
+        match &self.moving {
+            Moving::Group(group) => Some(GlassTableGroupMove {
+                rows: group.rows.clone(),
+                parent: request.parent,
+                before: request.before,
+            }),
+            Moving::One => Some(request.into()),
+            Moving::Blocked => None,
+        }
     }
 }
 
@@ -256,6 +300,9 @@ impl View {
                 live.reader.vertical_offset(),
             );
             grab.touch = touch;
+            if self.moves_selection(&live.state, id) {
+                grab.with_selection(&live.state);
+            }
             live.drag = Some(Drag::Row(grab));
         });
     }
@@ -415,15 +462,27 @@ impl View {
             });
             return;
         }
-        let request = self.live.update(cx, |live, _| {
+        let (request, click) = self.live.update(cx, |live, _| {
             let mut request = None;
+            let mut click = None;
             match &mut live.drag {
                 Some(Drag::Scroll(g)) => live.reader.set_vertical_offset(g.offset_at(pos.y)),
                 Some(Drag::Row(g)) => {
                     if end {
-                        request = g
-                            .destination(pos, bounds, live.reader.vertical_offset())
-                            .map(|(op, _)| op);
+                        let offset = live.reader.vertical_offset();
+                        request = g.release(pos, bounds, offset);
+                        if g.grouped()
+                            && !g.touch
+                            && g.pointer.is_none()
+                            && (pos.y - g.start).abs() < px(4.)
+                            && g.local(pos, bounds).is_some_and(|y| {
+                                let top =
+                                    TOP + g.layout.row * g.source.start as f32 - f32::from(offset);
+                                (top..top + g.layout.row).contains(&y)
+                            })
+                        {
+                            click = Some(g.ids[g.source.start]);
+                        }
                     } else {
                         g.track(pos, bounds, Instant::now());
                     }
@@ -437,10 +496,12 @@ impl View {
                     live.interrupt_drag();
                 }
             }
-            request
+            (request, click)
         });
         if let (Some(handler), Some(op)) = (&self.on_move, request) {
-            handler(op, w, cx);
+            (handler.submit)(op, w, cx);
+        } else if let Some(id) = click {
+            self.select(id, Modifiers::default(), w, cx);
         }
         w.refresh();
     }

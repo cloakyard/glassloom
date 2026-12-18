@@ -182,3 +182,130 @@ fn catching_a_fling_keeps_the_same_thumb_height_and_reaches_both_ends() {
         }
     }
 }
+
+#[test]
+fn sibling_moves_match_removal_and_insertion_at_every_gap() {
+    use GlassTableMoveDirection::*;
+    let row = GlassTableRow::new;
+    let ids = [7, 4, 12, 8, 5, 2];
+    let branch = GlassDisclosureTableRow::new(row(4), [row(40)]);
+    let folder = GlassDisclosureTableRow::new(
+        row(20),
+        [row(7), branch.into(), row(12), row(8), row(5), row(2)],
+    );
+    let data = GlassTableData::new([column("n")], [folder.into(), row(30)]);
+    for mask in 1..(1 << ids.len()) {
+        let mut state = GlassTableState::default();
+        state.set_expanded(20, true);
+        state.set_expanded(4, true);
+        let (selected, rest): (Vec<_>, Vec<_>) = ids
+            .into_iter()
+            .partition(|id| mask & (1 << ids.iter().position(|v| v == id).unwrap()) != 0);
+        for &id in selected.iter().rev() {
+            assert!(data.select_row(&mut state, id, GlassTableSelection::Add));
+        }
+        if rest.is_empty() {
+            assert_eq!(data.selection_position(&state), None);
+            assert!(data.group_drag(&state).is_none());
+            continue;
+        }
+        let current = ids
+            .windows(selected.len())
+            .position(|w| w == selected)
+            .map(|i| i + 1);
+        assert_eq!(
+            data.selection_position(&state),
+            Some(GlassTablePosition {
+                parent: Some(20),
+                current,
+                max_start: rest.len() + 1
+            })
+        );
+        assert!(data.selection_move_to(&state, 0).is_none());
+        assert!(data.selection_move_to(&state, rest.len() + 2).is_none());
+        for (direction, delta) in [(Up, -1), (Down, 1)] {
+            assert_eq!(
+                data.adjacent_selection_move(&state, direction),
+                current.and_then(
+                    |p| data.selection_move_to(&state, p.checked_add_signed(delta).unwrap())
+                )
+            );
+        }
+        let drag = data.group_drag(&state).unwrap();
+        assert_eq!(drag.rows, selected);
+        let original = data.visible_rows(&state);
+        for gap in 0..=ids.len() {
+            let index = ids[..gap]
+                .iter()
+                .filter(|id| !selected.contains(id))
+                .count();
+            let mut expected = rest.clone();
+            expected.splice(index..index, selected.iter().copied());
+            let request = data.selection_move_to(&state, index + 1);
+            assert_eq!(
+                drag.anchor(ids.get(gap).copied()),
+                request.as_ref().map(|m| m.before)
+            );
+            if expected == ids {
+                assert!(request.is_none());
+                continue;
+            }
+            let mut moved = data.clone();
+            let request = request.unwrap();
+            assert_eq!(request.rows, selected);
+            assert_eq!(request.before, rest.get(index).copied());
+            assert!(moved.move_rows(request.clone()));
+            expected.insert(0, 20);
+            expected.insert(expected.iter().position(|&id| id == 4).unwrap() + 1, 40);
+            expected.push(30);
+            let projection = moved.visible_rows(&state);
+            assert_eq!(*projection, expected);
+            assert!(!moved.move_rows(request));
+            assert!(Rc::ptr_eq(&projection, &moved.visible_rows(&state)));
+            assert!(Rc::ptr_eq(&original, &data.visible_rows(&state)));
+        }
+    }
+}
+
+#[test]
+fn mixed_hidden_and_stale_selections_never_move_a_subset() {
+    let row = GlassTableRow::new;
+    let folder = GlassDisclosureTableRow::new(row(1), [row(2), row(3), row(4)]);
+    let mut data = GlassTableData::new([column("n")], [folder.into(), row(5), row(6), row(7)]);
+    let mut s = GlassTableState::default();
+    s.set_expanded(1, true);
+    s.select(Some(2));
+    data.select_row(&mut s, 3, GlassTableSelection::Add);
+    let request = data.selection_move_to(&s, 2).unwrap();
+    s.set_expanded(1, false);
+    assert!(data.selection_position(&s).is_none());
+    s.set_expanded(1, true);
+    s.sort_by("n", false);
+    assert!(data.selection_move_to(&s, 2).is_none());
+    s.clear_sort();
+    data.select_row(&mut s, 5, GlassTableSelection::Add);
+    assert!(data.group_drag(&s).is_none());
+    s.select(Some(99));
+    data.select_row(&mut s, 5, GlassTableSelection::Add);
+    assert!(data.selection_position(&s).is_none());
+    let original = data.visible_rows(&s);
+    for (rows, parent, before) in [
+        (vec![], None, None),
+        (vec![5, 5], None, None),
+        (vec![5, 99], None, None),
+        (vec![5, 2], None, None),
+        (vec![5, 6], Some(1), None),
+        (vec![5, 6], None, Some(6)),
+        (vec![5, 6], None, Some(2)),
+        (vec![5, 6], None, Some(99)),
+    ] {
+        assert!(!data.move_rows(GlassTableGroupMove {
+            rows,
+            parent,
+            before
+        }));
+        assert!(Rc::ptr_eq(&original, &data.visible_rows(&s)));
+    }
+    assert!(data.move_rows(request));
+    assert_eq!(*data.visible_rows(&s), [1, 4, 2, 3, 5, 6, 7]);
+}

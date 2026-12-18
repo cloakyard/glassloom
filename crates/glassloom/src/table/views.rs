@@ -553,8 +553,14 @@ impl View {
             }
             w.prevent_default();
             cx.stop_propagation();
-            view.select(id, e.modifiers, w, cx);
-            if view.on_move.is_some() && e.modifiers == Modifiers::default() {
+            let plain = e.modifiers == Modifiers::default();
+            if plain && view.moves_selection(&view.live.read(cx).state, id) {
+                // Keep the selection until release distinguishes a click from a drag.
+                view.focus(w, cx);
+            } else {
+                view.select(id, e.modifiers, w, cx);
+            }
+            if view.on_move.is_some() && plain {
                 view.begin_move(id, index, e.position.y, false, cx);
             }
         })

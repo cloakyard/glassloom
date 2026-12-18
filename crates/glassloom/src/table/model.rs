@@ -1,5 +1,8 @@
 //! Immutable table content and host-owned interaction state.
+mod reorder;
 use gpui::{AnyElement, App, IntoElement, Pixels, SharedString, Window, px};
+pub(super) use reorder::GroupDrag;
+pub use reorder::{GlassTableGroupMove, GlassTablePosition};
 use std::{
     cell::RefCell,
     collections::{BTreeMap, BTreeSet, HashMap},

@@ -154,12 +154,16 @@ impl Render for Recordings {
         .on_context_menu(move |id, at, w, cx| {
             let _ = clip_menu.update(cx, |s, cx| s.actions(false, id, at, w, cx));
         })
-        .on_move(move |request, _, cx| {
+        .on_move_rows(move |request, _, cx| {
             let _ = reorder.update(cx, |s, cx| {
                 if s.study {
-                    println!("rows move {}", request.row);
+                    if let [row] = request.rows.as_slice() {
+                        println!("rows move {row}");
+                    } else {
+                        println!("rows move {:?}", request.rows);
+                    }
                 }
-                if s.data.move_row(request) {
+                if s.data.move_rows(request) {
                     cx.notify();
                 }
             });

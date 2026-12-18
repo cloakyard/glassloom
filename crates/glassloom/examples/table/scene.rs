@@ -1,6 +1,7 @@
 use glassloom::{
     GlassDisclosureTableRow, GlassMenu, GlassSurface, GlassTable, GlassTableColumn, GlassTableData,
-    GlassTableMove, GlassTableMoveDirection, GlassTableRow, GlassTableSelection, GlassTableState,
+    GlassTableGroupMove, GlassTableMoveDirection, GlassTableRow, GlassTableSelection,
+    GlassTableState,
     gpui::{Context, FontWeight, Pixels, Point, Render, Window, div, prelude::*, px, rgb},
 };
 
@@ -78,16 +79,44 @@ impl Library {
         }
     }
 
-    fn reorder(&mut self, request: GlassTableMove, cx: &mut Context<Self>) {
+    fn reorder(&mut self, request: GlassTableGroupMove, cx: &mut Context<Self>) {
+        let single = match request.rows.as_slice() {
+            [row] => Some(*row),
+            _ => None,
+        };
         if self.study {
-            println!(
-                "move {} {:?} {:?}",
-                request.row, request.parent, request.before
-            );
+            if let Some(row) = single {
+                println!("move {row} {:?} {:?}", request.parent, request.before);
+            } else {
+                println!(
+                    "move_rows {:?} {:?} {:?}",
+                    request.rows, request.parent, request.before
+                );
+            }
         }
-        if self.data.move_row(request) {
-            self.state.select(Some(request.row));
+        if self.data.move_rows(request) {
+            if single.is_some() {
+                self.state.select(single);
+            }
             cx.notify();
+        }
+    }
+
+    fn grouped(&self, row: usize) -> bool {
+        self.state.selection().len() > 1 && self.state.selection().contains(&row)
+    }
+
+    fn adjacent(
+        &self,
+        row: usize,
+        direction: GlassTableMoveDirection,
+    ) -> Option<GlassTableGroupMove> {
+        if self.grouped(row) {
+            self.data.adjacent_selection_move(&self.state, direction)
+        } else {
+            self.data
+                .adjacent_move(&self.state, row, direction)
+                .map(Into::into)
         }
     }
 
@@ -105,12 +134,43 @@ impl Library {
                 });
             },
         );
-        let can_raise = self.state.sort().is_some()
-            || self
-                .data
-                .adjacent_move(&self.state, row, GlassTableMoveDirection::Up)
-                .is_some();
-        menu = if can_raise {
+        let grouped = self.grouped(row);
+        let sorted = self.state.sort().is_some();
+        menu = if grouped && sorted {
+            menu.item("Use manual order", move |_, cx| {
+                let _ = move_to_top.update(cx, |view, cx| {
+                    view.menu = None;
+                    view.state.clear_sort();
+                    cx.notify();
+                });
+            })
+        } else if grouped {
+            for (label, end) in [
+                ("Move selection to top", false),
+                ("Move selection to bottom", true),
+            ] {
+                let host = cx.weak_entity();
+                let request = move |view: &Self| {
+                    let range = view.data.selection_position(&view.state)?;
+                    view.data
+                        .selection_move_to(&view.state, if end { range.max_start } else { 1 })
+                };
+                menu = if request(self).is_some() {
+                    menu.item(label, move |_, cx| {
+                        let _ = host.update(cx, |view, cx| {
+                            view.menu = None;
+                            if let Some(op) = request(view) {
+                                view.reorder(op, cx);
+                            }
+                            cx.notify();
+                        });
+                    })
+                } else {
+                    menu.disabled_item(label)
+                };
+            }
+            menu
+        } else if sorted || self.adjacent(row, GlassTableMoveDirection::Up).is_some() {
             menu.item("Move to top", move |_, cx| {
                 let _ = move_to_top.update(cx, |view, cx| {
                     view.menu = None;
@@ -146,21 +206,29 @@ impl Library {
         }
         if self.state.sort().is_none() {
             for (label, direction) in [
-                ("Move up", GlassTableMoveDirection::Up),
-                ("Move down", GlassTableMoveDirection::Down),
+                (
+                    if grouped {
+                        "Move selection up"
+                    } else {
+                        "Move up"
+                    },
+                    GlassTableMoveDirection::Up,
+                ),
+                (
+                    if grouped {
+                        "Move selection down"
+                    } else {
+                        "Move down"
+                    },
+                    GlassTableMoveDirection::Down,
+                ),
             ] {
                 let host = cx.weak_entity();
-                menu = if self
-                    .data
-                    .adjacent_move(&self.state, row, direction)
-                    .is_some()
-                {
+                menu = if self.adjacent(row, direction).is_some() {
                     menu.item(label, move |_, cx| {
                         let _ = host.update(cx, |view, cx| {
                             view.menu = None;
-                            if let Some(request) =
-                                view.data.adjacent_move(&view.state, row, direction)
-                            {
+                            if let Some(request) = view.adjacent(row, direction) {
                                 view.reorder(request, cx);
                             } else {
                                 cx.notify();
@@ -198,13 +266,17 @@ impl Render for Library {
         .on_context_menu(move |row, at, w, cx| {
             let _ = menu.update(cx, |view, cx| view.actions(row, at, w, cx));
         })
-        .on_move(move |request, _, cx| {
+        .on_move_rows(move |request, _, cx| {
             let _ = reorder.update(cx, |view, cx| view.reorder(request, cx));
         });
         if self.study {
             let (key, desc) = self.state.sort().unwrap_or(("manual", false));
             let ids = self.data.visible_rows(&self.state);
             let widths: Vec<_> = table.column_widths().into_iter().map(f32::from).collect();
+            println!(
+                "members {:?}",
+                self.state.selection().iter().collect::<Vec<_>>()
+            );
             println!(
                 "table {} {key} {desc} {widths:?} {ids:?}",
                 self.state.current().unwrap_or(0)

@@ -19,8 +19,9 @@ use gpui::{
 };
 use model::Slot;
 pub use model::{
-    GlassDisclosureTableRow, GlassTableColumn, GlassTableData, GlassTableMove,
-    GlassTableMoveDirection, GlassTableRow, GlassTableSelection, GlassTableState,
+    GlassDisclosureTableRow, GlassTableColumn, GlassTableData, GlassTableGroupMove, GlassTableMove,
+    GlassTableMoveDirection, GlassTablePosition, GlassTableRow, GlassTableSelection,
+    GlassTableState,
 };
 use std::rc::Rc;
 
@@ -60,7 +61,12 @@ impl Layout {
 }
 
 type Change = Rc<dyn Fn(GlassTableState, &mut Window, &mut App)>;
-type MoveRow = Rc<dyn Fn(GlassTableMove, &mut Window, &mut App)>;
+type MoveRows = Rc<dyn Fn(GlassTableGroupMove, &mut Window, &mut App)>;
+
+struct MoveRow {
+    groups: bool,
+    submit: MoveRows,
+}
 
 /// Render a table backed by a persistent data snapshot and a host-owned state.
 /// Store the changed state in the host and notify the view before the next frame.
@@ -152,7 +158,38 @@ impl GlassTable {
         mut self,
         handler: impl Fn(GlassTableMove, &mut Window, &mut App) + 'static,
     ) -> Self {
-        self.on_move = Some(Rc::new(handler));
+        self.on_move = Some(MoveRow {
+            groups: false,
+            submit: Rc::new(move |request, w, cx| {
+                if let [row] = request.rows.as_slice() {
+                    handler(
+                        GlassTableMove {
+                            row: *row,
+                            parent: request.parent,
+                            before: request.before,
+                        },
+                        w,
+                        cx,
+                    );
+                }
+            }),
+        });
+        self
+    }
+
+    /// Receive one request for a single row or a whole sibling selection.
+    /// With [Self::multiple_selection], dragging a selected row carries the
+    /// selection and Alt-Up/Down shifts a contiguous group. This replaces
+    /// [Self::on_move]. Call [GlassTableData::move_rows] and notify the host
+    /// to accept. Selection, cursor and anchor remain keyed by row ID.
+    pub fn on_move_rows(
+        mut self,
+        handler: impl Fn(GlassTableGroupMove, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.on_move = Some(MoveRow {
+            groups: true,
+            submit: Rc::new(handler),
+        });
         self
     }
 
@@ -233,6 +270,13 @@ impl View {
         }
     }
 
+    fn moves_selection(&self, state: &GlassTableState, id: usize) -> bool {
+        self.multiple
+            && self.on_move.as_ref().is_some_and(|handler| handler.groups)
+            && state.selection().len() > 1
+            && state.selection().contains(&id)
+    }
+
     fn select(&self, id: usize, mods: Modifiers, w: &mut Window, cx: &mut App) {
         self.focus(w, cx);
         let toggle = if cfg!(target_os = "macos") {
@@ -241,6 +285,9 @@ impl View {
             mods.control
         };
         self.edit(w, cx, |live| {
+            if matches!(live.drag, Some(Drag::Row(_))) {
+                live.interrupt_drag();
+            }
             use GlassTableSelection::*;
             let action = match (self.multiple && mods.shift, self.multiple && toggle) {
                 (false, false) => Replace,
@@ -271,6 +318,15 @@ impl View {
         self.taps.cancel();
         let key = e.keystroke.key.as_str();
         let mods = e.keystroke.modifiers;
+        if matches!(
+            key,
+            "up" | "down" | "left" | "right" | "home" | "end" | "pageup" | "pagedown" | "f10"
+        ) && matches!(self.live.read(cx).drag, Some(Drag::Row(_)))
+        {
+            // Retire the marker and edge scroll before a keyboard command
+            // changes the cursor. A late pointer release cannot commit it.
+            self.cancel_drag(w, cx);
+        }
         if key == "f10" && mods == Modifiers::shift() {
             let Some(open) = &self.menu else { return };
             let Some((id, at)) = self.live.read(cx).active_at else {
@@ -287,8 +343,7 @@ impl View {
             let Some(id) = live.state.current() else {
                 return;
             };
-            if live.state.selection().len() != 1
-                || !live.state.selection().contains(&id)
+            if !live.state.selection().contains(&id)
                 || live.active_at.is_none()
                 || live.drag.is_some()
             {
@@ -299,10 +354,19 @@ impl View {
             } else {
                 GlassTableMoveDirection::Up
             };
-            if let Some(request) = self.data.adjacent_move(&live.state, id, direction) {
+            let request = if self.moves_selection(&live.state, id) {
+                self.data.adjacent_selection_move(&live.state, direction)
+            } else if live.state.selection().len() == 1 {
+                self.data
+                    .adjacent_move(&live.state, id, direction)
+                    .map(Into::into)
+            } else {
+                return;
+            };
+            if let Some(request) = request {
                 self.live
                     .update(cx, |live, _| live.reveal_after_move = Some(id));
-                change(request, w, cx);
+                (change.submit)(request, w, cx);
             }
         } else {
             let extend = self.multiple && mods == Modifiers::shift();
@@ -369,6 +433,14 @@ impl RenderOnce for GlassTable {
                 live.interrupt_drag();
                 live.reader.rescale_rows(live.layout.row, layout.row);
                 live.layout = layout;
+            }
+            if let Some(Drag::Row(grab)) = &live.drag
+                && (live.state.selection() != self.state.selection()
+                    || live.state.current() != self.state.current()
+                    || (grab.grouped()
+                        && !(self.multiple && on_move.as_ref().is_some_and(|m| m.groups))))
+            {
+                live.interrupt_drag();
             }
             live.state = self.state;
             if let Some(id) = live.reveal_after_move.take()
