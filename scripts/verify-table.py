@@ -261,7 +261,8 @@ def verify_column_layout(folder, scale=1):
 
     for name, x in [("cascade", 31), ("preview", 31), ("cancel", 31), ("outside", 31),
                     ("last", 312), ("header", 312), ("middle", 203), ("first", 312),
-                    ("reset", 312)]:
+                    ("reset", 312), ("width-cancel", 312), ("width-commit", 333.5),
+                    ("width-escape", 333.5), ("width-apply", 400), ("width-back", 400)]:
         marker = image(name)[round(133 * scale), round(x * scale)]
         assert np.max(np.abs(marker - [242, 46, 32])) <= 5, (folder, name, marker)
     for name, edge in [("preview", 533), ("cancel", 533), ("last", 533),

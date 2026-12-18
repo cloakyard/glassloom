@@ -45,7 +45,7 @@ def replay(exe, out, *, study=None):
                 *mods, press = args[0].split("-")
                 code = {"left": 0x25, "right": 0x27, "up": 0x26, "down": 0x28, "f10": 0x79,
                         "f6": 0x75, "escape": 0x1B, "enter": 0x0D, "home": 0x24, "tab": 9,
-                        "1": 0x31, "2": 0x32, "3": 0x33}[press]
+                        "f2": 0x71, ".": 0xBE, **{str(n): 0x30 + n for n in range(10)}}[press]
                 key(hwnd, code, shift="shift" in mods, alt="alt" in mods)
             elif len(args) == 2:
                 click(hwnd, *map(int, args))

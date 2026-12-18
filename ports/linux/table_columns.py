@@ -4,7 +4,7 @@ import subprocess
 import sys
 import time
 
-from atspi_fixture import Atspi, descendants, eventually, example_application, read_snapshot
+from atspi_fixture import Atspi, click_state, descendants, eventually, example_application, read_snapshot
 from pointer_fixture import fixture_pointer, snapshot
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -22,7 +22,7 @@ def replay(pid, window, out, backend, pointer):
 
     def key(chord):
         *mods, code = chord.split("-")
-        code = {"enter": "Return", "f6": "F6"}.get(code, code.capitalize())
+        code = {"enter": "Return", ".": "period"}.get(code, code.capitalize())
         if backend == "x11":
             subprocess.run(["xdotool", "key", "+".join([*mods, code])], check=True)
         else:
@@ -40,6 +40,10 @@ def replay(pid, window, out, backend, pointer):
     for name, args in steps(COLUMNS):
         if len(args) == 1:
             key(args[0])
+        elif args and args[0] == "right-click":
+            pointer("move", *map(int, args[1:]))
+            pointer("right-press")
+            pointer("right-release")
         elif args and args[0] == "cancel-release":
             key("escape")
             pointer("release")
@@ -58,6 +62,14 @@ def replay(pid, window, out, backend, pointer):
             f"Missing focus at {name}")
         frame = column_frame((out / "app.log").read_text().splitlines(), name)
         frame["focus"] = focus
+        if focus and " width, " in focus:
+            def field():
+                nodes = {n.get_name(): n for n in descendants(app)}
+                if focus not in nodes or "Apply" not in nodes:
+                    return None
+                text = Atspi.Text.get_text(nodes[focus].get_text_iface(), 0, -1)
+                return text, click_state(nodes["Apply"])["enabled"]
+            frame["draft"], frame["enabled"] = eventually(lambda: read_snapshot(field), name)
         history.append(frame)
         snapshot(backend, window, str(out / f"{name}.png"))
     verify_columns(out, history, check_focus=True)
