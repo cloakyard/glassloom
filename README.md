@@ -34,6 +34,8 @@ I compare Glassloom with native SwiftUI over the same backdrop. On a 248 × 76 p
 
 Each number is the mean absolute difference per RGB channel out of 255. Lower is closer to SwiftUI. The interior excludes the foreground label and rim. Across [16 scroll positions](evidence/interaction/scroll-glass/regular-rim/results.json) the average Regular rim error fell from 21.53 to 13.02. Results vary with geometry, appearance and content. Frosted is a custom composition.
 
+[Tune the same capsule in a browser](ports/web/README.md#tune-a-shared-glass-profile). Compare the pixels from WebGPU or WebGL 2 with SwiftUI, isolate the rim and take both appearance profiles into a Rust app.
+
 ### Platform support
 
 | Platform | Rendering | What has been checked |
@@ -100,6 +102,8 @@ Use Node.js 22.23.4 or newer and npm.
 npm --prefix site ci
 npm --prefix site run dev
 ```
+
+Open [Glass calibration](http://localhost:4321/showcase/calibration/) on the local server. Try **Regular** over the contour map, switch on **Show difference ×4** and move **Refraction**. Swap to **Tonal steps** to check the same edits on an independent backdrop.
 
 <details>
 <summary>Component evidence and release checks</summary>

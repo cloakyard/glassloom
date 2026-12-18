@@ -15,6 +15,64 @@ Open [the volume slider](http://127.0.0.1:4321/). To integrate it, copy the gene
 
 [The host](surface.mjs) accepts separate background and output canvases, a DOM target, a drawing function and a material function. Pass `shader: loadShader` to load the file only after acquiring a rendering context. A material supplies at least a radius in CSS pixels. Call `invalidate()` after a backdrop, position or finish change and `destroy()` when removing the view. Size and appearance changes update automatically. The host keeps the output hidden on failure. Give the foreground an opaque default fill.
 
+### Tune a shared glass profile
+
+Run the showcase and open [Glass calibration](http://localhost:4321/showcase/calibration/) or open `calibration.html` from the offline build below. Start with Regular. Follow the orange line while you vary refraction. Use tonal steps to check the brightness change on neutral colors. The inactive window uses the steps capture automatically. Frosted compares against thick material over Regular glass.
+
+**Show difference ×4** displays four times the absolute difference in each color channel. Black pixels match. The areas outside the capsule and behind its text are excluded. The two numbers always use the original values out of 255. Check both the interior and the outer 2 pt. Scores are hidden for opaque output and when the browser requests increased contrast. Color management can change the readings. The [automated shader replay](../../scripts/verify-web-glass.py) uses raw capture bytes.
+
+**Save profiles** writes `glassloom.calibration`. Rust can read it with `text.parse::<GlassProfiles>()?.apply(cx)`. The desktop [calibration workbench](../../docs/integration.md#try-the-calibration-workbench) can edit it further. Load either a single v1 profile or paired v2 profiles. Invalid files leave both appearances untouched. Missing values take the framework defaults. The eight sliders edit only the selected appearance. Other settings, including those used only on desktop, survive the round trip.
+
+In the [standalone app](example/app.mjs), add `GlassProfiles` to the existing module import. Pass the same object to every surface in the window. Each subscriber schedules a draw when a value changes.
+
+```js
+const profiles = new GlassProfiles();
+const surface = mountSurface({
+  art, canvas, target, shader: loadShader, paintBackdrop, profiles,
+  active: () => document.hasFocus(),
+  material: () => ({radius: 38, strength: .5}),
+});
+profiles.set("rim.width.scale", 1.05, "light");
+profiles.set("frost.scale", .99); // Both appearances
+const text = profiles.toString();
+profiles.load(text);
+surface.destroy(); // When the host view is removed
+```
+
+| Option | Behavior |
+| --- | --- |
+| `profiles` | The surface uses the selected appearance for all layers. Explicit finish values override the resolved values. The exported `glassParameters` lists each key, default and range. |
+| `active` | Defaults to true. Supply a boolean or a callback. A callback also listens to window focus and blur. |
+| `appearance`, `pixelRatio` | Defaults follow the browser. The comparison sets the appearance callback to return `"light"` or `"dark"` and fixes the scale to 2. The scale is capped at 3. Call `invalidate()` when changing an external input. |
+| `role` in a material | Choose `surface`, `button`, `menu`, `slider` or `switch`. A group uses the surface role. The host supplies button `pressed` state and thumb `lift` from 0 to 1. Set `refracts: false` to disable displacement. |
+
+The [parameter generator](profile-schema.mjs) checks the Rust catalog whenever the standalone app builds. Run `node ports/web/profile-schema.mjs --write` after editing the catalog. The [native comparison](../../site/scripts/test-profiles.mjs) exercises 2,592 shader inputs across nine profiles, including group edge rounding and inactive windows. Run it on Linux with the prepared renderer checkout. For the browser replay, build and serve the showcase on port 4321 and run the last command from the repository root.
+
+```sh
+node site/scripts/test-profiles.mjs --native
+npm --prefix site run test:calibration
+```
+
+#### Measure a saved profile
+
+The [workbench replay](../../evidence/web/calibration.json) measures the browser’s decoded pixels in Chromium on SwiftShader. For the light Regular contour chart at 2× it recorded interior and rim errors of 6.39 and 16.09 on WebGPU, and 6.38 and 16.07 on WebGL 2. The [Mac comparison](../../README.md#how-close-is-it-to-macos-liquid-glass) measured 6.37 and 16.02 for GPUI. Each pair compares one rendering with SwiftUI. These scores do not measure frame time.
+
+For a repeatable test with the original RGB bytes, run the command below from the repository root with the site dependencies, Playwright Chromium, Pillow and NumPy installed. Substitute a saved profile to check your own changes. The tool renders the same 24 frames on each backend, checks the existing thresholds and writes the settings and both sets of measurements to a new file. It refuses to overwrite recorded results.
+
+```sh
+python3 scripts/verify-web-glass.py --calibration evidence/web/profiles/regular.calibration --report regular-results.json
+```
+
+The optional [Regular profile](../../evidence/web/profiles/regular.calibration) adjusts the light halo and saturation, and the dark rim width, highlight and halo. The fit used the contour map and tonal steps. The shifted map was held out. These [WebGPU results](../../evidence/web/profiles/regular.json) use the same masks as the [defaults](../../evidence/web/glass/results.json).
+
+| Regular at 2× with standard contrast | Default interior | Edited interior | Default rim | Edited rim |
+| --- | ---: | ---: | ---: | ---: |
+| Light, shifted contours | 5.392 | 5.060 | 15.223 | 14.689 |
+| Dark, shifted contours | 5.352 | 5.344 | 11.883 | 11.827 |
+| Mean of all six Regular frames | 4.761 | 4.656 | 12.755 | 12.533 |
+
+Both scores improved on every standard-contrast Regular frame on both backends. On Clear, the dark tonal-step rim error rose from 8.000 to 8.156 on WebGPU. Keep this preset opt-in. Check your other materials and window states before applying it across an app.
+
 ### Take the demos offline
 
 After installing the pinned site tools, build a fresh copy of the showcase. Choose an output directory that does not exist yet.
@@ -26,7 +84,7 @@ npm run build:offline -- ../touch-demos
 npm run test:offline
 ```
 
-Each HTML file includes the controls, styles, shaders and license. The seventeen standalone demos include Waypoints (`waypoints.html`), Dispatch (`dispatch.html`), Daybreak (`daybreak.html`), Atlas (`atlas.html`), Quill (`quill.html`), Place Search (`search.html`), Settings (`web.html`), Place Library (`library.html`), Glass shapes, Almanac, Folder browser (`folders.html`), Music library (`table.html`), Writing Desk, Field Notes, Palette, the split notebook (`splits.html`) and the scrolling inspector (`scroll-bars.html`). A file previewer may block scripts. Open the file in a browser that permits local JavaScript. The [offline test](../../site/scripts/test-offline.mjs) runs with the network disabled at a 390-pixel viewport. Chromium simulates two declined WebGPU requests and checks WebGL 2. Firefox and WebKit use the opaque fallback. Device policies for local downloads can differ from these tests.
+Each HTML file includes the controls, styles, shaders and license. The eighteen standalone demos include Glass calibration (`calibration.html`), Waypoints (`waypoints.html`), Dispatch (`dispatch.html`), Daybreak (`daybreak.html`), Atlas (`atlas.html`), Quill (`quill.html`), Place Search (`search.html`), Settings (`web.html`), Place Library (`library.html`), Glass shapes, Almanac, Folder browser (`folders.html`), Music library (`table.html`), Writing Desk, Field Notes, Palette, the split notebook (`splits.html`) and the scrolling inspector (`scroll-bars.html`). A file previewer may block scripts. Open the file in a browser that permits local JavaScript. The [offline test](../../site/scripts/test-offline.mjs) runs with the network disabled at a 390-pixel viewport. Chromium simulates two declined WebGPU requests and checks WebGL 2. Firefox and WebKit use the opaque fallback. Device policies for local downloads can differ from these tests.
 
 ### Browser support
 

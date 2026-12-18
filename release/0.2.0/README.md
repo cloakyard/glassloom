@@ -8,7 +8,7 @@
 - **Tables.** Sort, select ranges, move siblings, hide or reorder columns and enter exact widths. Save column order by key so it survives changes in the data. [Table integration](../../docs/integration.md#build-a-table)
 - **Window layout.** Group toolbar commands, move them into overflow as space shrinks and keep state in the host. Navigation columns and inspectors accept limits. [Adaptive toolbar](../../docs/integration.md#adapt-a-toolbar-to-available-width)
 - **Input and access.** Larger hit areas, direct contact routing, interrupted drags and keyboard alternatives have dedicated examples. Screen reader and physical device checks vary across controls. [Touch by platform](../../docs/roadmap.md#touch-support-across-platforms)
-- **Web.** The browser prototype uses app-supplied backdrops, native HTML controls and WebGPU, WebGL 2 or opaque rendering. It ships [separately](../../ports/web/README.md) from the Rust packages.
+- **Web.** The browser prototype uses app-supplied backdrops, native HTML controls and WebGPU, WebGL 2 or opaque rendering. Its [calibration workbench](../../ports/web/README.md#tune-a-shared-glass-profile) measures the live material against SwiftUI and exchanges profile files with Rust. The browser module ships separately from the Rust packages.
 
 ## Try the candidate
 
@@ -49,10 +49,10 @@ The [workflow](../../.github/workflows/release-candidate.yml) transfers the same
 
 | Host | Rehearsal using the verified archives |
 | --- | --- |
-| macOS | `python3 scripts/check-registry host --archives target/glassloom-0.2.0/archives` builds the slider and runs both API suites. Use `macos` in place of `host` for the local window check with Accessibility access. |
-| Linux | Run the same `host` command in an AT-SPI session with Xvfb, D-Bus and software Vulkan as configured in the workflow. It also drives the running slider. |
+| macOS | `python3 scripts/check-registry host --archives target/glassloom-0.2.0/archives` runs both API suites and opens the slider in a graphical session. The external AX client needs Accessibility access to check focus, increments and clamping. |
+| Linux | Run the same `host` command in an AT-SPI session with Xvfb, D-Bus and software Vulkan as configured in the workflow. It checks the initial slider value, snapping, both limits and a return to the midpoint. |
 | Windows | Install `ports/windows/requirements.txt`, then run `python scripts/check-registry windows --archives target/glassloom-0.2.0/archives` to exercise opaque and D3D11 builds, including slider and surface captures. |
 
 ## Before announcing
 
-Review the archive checks and platform results, including a live Mac window. Keep Windows and Linux hardware validation, display scaling, touch hardware and assistive technology limits visible in the [roadmap](../../docs/roadmap.md). After publication, require `python3 scripts/registry_status.py --require-published`, repeat `python3 scripts/check-registry public` from clean desktop hosts and check the public rustdoc links. Update the install examples only after the registry checks pass.
+Review the archive checks and platform results, including a live Mac window. Keep Windows and Linux hardware validation, display scaling, touch hardware and assistive technology limits visible in the [roadmap](../../docs/roadmap.md). After publication, run **Release candidate** with **Install the released version from crates.io** enabled. It runs `python3 scripts/registry_status.py --require-published` and `python3 scripts/check-registry public` on clean desktop hosts. It pins the direct dependency to `=0.2.0` and repeats the window checks, including both Windows builds. Check the public rustdoc links. Update the install examples only after the registry checks pass.

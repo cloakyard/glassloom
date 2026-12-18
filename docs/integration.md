@@ -3326,6 +3326,19 @@ Start on a contour background. Set the halo to zero to isolate the highlight, th
 
 #### Try the calibration workbench
 
+For a quick comparison, start the [showcase](https://github.com/cloakyard/glassloom/tree/dev/site) with `npm --prefix site run dev` and open `/showcase/calibration/`. The browser uses the same profile keys as Rust. Choose a material, adjust the finish, then compare the rim against the interior on tonal steps. **Save profiles** exports both appearances. You can load the result directly in your app.
+
+```rust
+use glassloom::{GlassProfiles, gpui::App};
+
+fn load_profiles(text: &str, cx: &mut App) -> Result<(), String> {
+    text.parse::<GlassProfiles>()?.apply(cx);
+    Ok(())
+}
+```
+
+To try those edits in the desktop workbench, copy the saved file to `target/glassloom.calibration` and press **L**. Keep a copy of any previous edits first. The browser needs WebGPU or WebGL 2 for live measurements. It can still read and save profiles on an opaque surface.
+
 [Build the calibration workbench for your desktop](https://github.com/cloakyard/glassloom/blob/dev/docs/research.md#build-the-calibration-workbench) from a development checkout. It reads the original macOS captures from the repository.
 
 Compare the recorded SwiftUI capsule above the live Glassloom surface. Select a material, then press **T** to switch between contours and tonal steps. Drag a parameter or use its arrow keys for finer adjustments. Hold the sample button, open the menu and drag the slider and switch to check the control responses. Move focus to another window to see inactive frost. The recorded reference is an active 2× window. For visual checks use the same appearance at 2× with standard contrast and transparency.
@@ -3384,6 +3397,9 @@ For quantitative comparisons, save the profile and run the matching material pro
 # Linux with Docker
 ./scripts/compare-linux --calibration target/glassloom.calibration
 GLASS_APPEARANCE=dark ./scripts/compare-linux --calibration target/glassloom.calibration
+
+# WebGPU and WebGL 2 with Playwright Chromium
+python3 scripts/verify-web-glass.py --calibration target/glassloom.calibration --report target/web-results.json
 ```
 
 #### Replay slider motion
