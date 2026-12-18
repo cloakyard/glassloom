@@ -48,19 +48,19 @@ def verify_columns(out, frames, *, check_focus=False):
     ids = list(range(1, 14))
     sort = "title"
     selection = 0
+    # The fitted width belongs to the focused key, even after a move.
+    tracks = "Tracks, column 1 of 3, 109 points wide"
+    title = "Title, ascending, column 3 of 3, 242 points wide"
     labels = {
-        "header": "Title, ascending, column 3 of 3", "middle": "Title, ascending, column 2 of 3",
-        "tracks": "Tracks, column 3 of 3", "first": "Tracks, column 1 of 3",
-        "limit": "Tracks, column 1 of 3", "numeric": "Tracks, ascending, column 1 of 3",
+        "header": title, "middle": "Title, ascending, column 2 of 3, 242 points wide",
+        "tracks": "Tracks, column 3 of 3, 109 points wide", "first": tracks, "limit": tracks,
+        "numeric": "Tracks, ascending, column 1 of 3, 109 points wide",
+        "width-title": title, "width-last": title, "width-first": tracks,
+        "width-skip": "Cancel", "width-cancel": tracks, "width-confirm": "Apply",
+        "width-commit": "Tracks, column 1 of 3, 130.5 points wide",
+        "width-escape": "Genre, column 2 of 3, 172 points wide",
+        "width-apply": "Genre, column 2 of 3, 238.5 points wide",
     }
-    tracks = "Tracks, column 1 of 3"
-    genre = "Genre, column 2 of 3"
-    labels.update({
-        "width-title": labels["header"], "width-last": labels["header"],
-        "width-first": tracks, "width-skip": "Cancel", "width-cancel": tracks,
-        "width-confirm": "Apply", "width-commit": tracks,
-        "width-escape": genre, "width-apply": genre,
-    })
     # Field values and button state come from AT-SPI, independently of layout logs.
     track_drafts = dict(open="109", hundred="1", nineteen="19", **{"too-big": "195"},
                         invalid="195", again="109", one="1", thirteen="13", whole="130",
@@ -109,7 +109,7 @@ def verify_columns(out, frames, *, check_focus=False):
             assert row["focus"] == field, row
             assert row["draft"] == track_drafts.get(step, genre_drafts.get(step)), row
             assert row["enabled"] == (step in {"whole", "ready", "units", "maximum"}), row
-        elif check_focus and name in labels:
+        elif (check_focus or "focus" in row) and name in labels:
             assert row["focus"] == labels[name], row
         elif check_focus and selection:
             assert row["focus"] == {1: "Albums", 2: "Cascade", 14: "Blue Hour"}[selection], row

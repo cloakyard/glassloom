@@ -181,7 +181,14 @@ impl View {
             };
             #[cfg(any(gpui_accesskit, target_os = "windows", target_os = "macos"))]
             let label = if focused {
-                format!("{label}, column {} of {}", i + 1, self.slots.len())
+                // Restoring focus after Apply or Cancel should report the
+                // fitted width, never a draft or a rejected host change.
+                let location = format!("{label}, column {} of {}", i + 1, self.slots.len());
+                if self.width_editor {
+                    format!("{location}, {} points wide", f32::from(slot.width))
+                } else {
+                    location
+                }
             } else {
                 label
             };
