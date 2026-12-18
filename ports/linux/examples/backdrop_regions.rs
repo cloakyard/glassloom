@@ -164,6 +164,116 @@ impl Probe {
 
     // Keep the old bounded, four-level pass as the control. Both paths
     // render directly, use the same pipeline and wait for queue completion.
+    // Isolate material reuse from the earlier copy and filtering changes.
+    // Both paths use the same regions, textures, pipeline and draw order.
+    fn compare_materials(&self, strength: f32) -> serde_json::Value {
+        let dims = (433, 197);
+        let (w, h) = dims;
+        let format = gpu::TextureFormat::Bgra8Unorm;
+        let mut target = GlassTarget::new(&self.device, dims, format, true, true, None);
+        let scene = self.frame(dims, format);
+        let input: Vec<u8> = (0..w * h)
+            .flat_map(|i| {
+                let x = ((i % w + 3 * (i / w)) % 256) as u8;
+                [x, 255 - x, x, 255]
+            })
+            .collect();
+        let mut lenses: Vec<_> = (0..24)
+            .map(|i| {
+                lens(
+                    dims,
+                    28. + (i % 8) as f32 * 52.,
+                    24. + (i / 8) as f32 * 44.,
+                    1.,
+                    strength,
+                )
+            })
+            .collect();
+        let mut timings = Vec::new();
+        let mut bindings = Vec::new();
+        let mut buffer = None;
+        // Warm up four frames. Measure 32 stationary or single-slider frames,
+        // then cross a page boundary, switch pipeline, reorder and shrink.
+        for frame in 0..40 {
+            match frame {
+                36 => {
+                    for i in 0..10 {
+                        let mut g = lens(dims, 20. + i as f32 * 43., 172., 1., 0.5);
+                        g.button = i == 0;
+                        lenses.push(g);
+                    }
+                }
+                37 => lenses.reverse(),
+                38 => lenses.truncate(3),
+                39 => lenses[0].inactive = true,
+                _ if frame % 2 == 1 => lenses[7].bounds.origin.x.0 += 0.5,
+                _ => {}
+            }
+            let mut result = None;
+            let mut times = [0; 2];
+            for path in [frame % 2, 1 - frame % 2] {
+                self.queue.write_texture(
+                    scene.texture().as_image_copy(),
+                    &input,
+                    gpu::TexelCopyBufferLayout {
+                        offset: 0,
+                        bytes_per_row: Some(4 * w),
+                        rows_per_image: Some(h),
+                    },
+                    scene.texture().size(),
+                );
+                self.finish(self.device.create_command_encoder(&Default::default()));
+                let start = Instant::now();
+                let mut encoder = self.device.create_command_encoder(&Default::default());
+                let uploaded = if path == 1 {
+                    target.prepare_materials(&self.device, &self.queue, &lenses)
+                } else {
+                    0
+                };
+                for (i, g) in lenses.iter().enumerate() {
+                    if path == 0 {
+                        target.draw(&self.device, &mut encoder, &scene, g);
+                    } else {
+                        target.draw_prepared(&mut encoder, &scene, i, g);
+                    }
+                }
+                let commands = encoder.finish();
+                times[path] = start.elapsed().as_micros() as u64;
+                let id = self.queue.submit([commands]).unwrap();
+                self.device
+                    .poll(gpu::PollType::Wait {
+                        submission_index: Some(id),
+                        timeout: Some(Duration::from_secs(30)),
+                    })
+                    .unwrap();
+                if path == 1 {
+                    assert_eq!(target.materials.len(), lenses.len().div_ceil(PAGE_SLOTS));
+                    let page = &target.materials[0];
+                    if frame == 0 {
+                        buffer = Some(page.buffer.clone());
+                        bindings = page.bindings.clone();
+                    } else if frame < 36 {
+                        assert_eq!(uploaded, if frame % 2 == 0 { 0 } else { MATERIAL_BYTES });
+                        assert_eq!(buffer.as_ref().unwrap(), &page.buffer);
+                        assert_eq!(bindings, page.bindings);
+                    }
+                }
+                let pixels = self.read(scene.texture());
+                if let Some(previous) = result {
+                    assert!(pixels == previous, "stale uniform at frame {frame}");
+                } else {
+                    assert!(pixels != input);
+                }
+                result = Some(pixels);
+            }
+            if (4..36).contains(&frame) {
+                timings.push(times);
+            }
+        }
+        json!({"strength":strength, "size":dims,"controls":24,"matching_frames":40,
+            "stationary_bytes":0,"single_change_bytes":MATERIAL_BYTES,"paired_encode_us":timings})
+    }
+
     fn compare_mips(&self, scale: f32, strength: f32) -> serde_json::Value {
         let dims = (1920, 1080);
         let (w, h) = dims;
@@ -462,21 +572,24 @@ impl Probe {
             early.ordinary.as_ref().unwrap().pipeline.get().is_some(),
             ordinary
         );
-        let bounded = if ordinary {
+        let mut bounded = if ordinary {
             early
         } else {
             GlassTarget::new(&self.device, dims, format, false, true, Some(warm))
         };
-        let direct = GlassTarget::new(&self.device, dims, format, true, true, Some(&bounded));
+        let mut direct = GlassTarget::new(&self.device, dims, format, true, true, Some(&bounded));
         assert_eq!(bounded.lifted.is_some(), !ordinary);
         assert_eq!(direct.lifted.is_some(), !ordinary);
         assert!(reference.lifted.is_none());
         let frame = self.frame(dims, format);
         let blit = self.frame(dims, format);
         let a = reference.target(&blit);
-        let b = bounded.target(&blit);
-        let c = direct.target(&frame);
-        assert!(std::ptr::eq(c, &frame) && !std::ptr::eq(b, &blit));
+        let b = &bounded.target(&blit).clone();
+        let c = &frame;
+        assert!(
+            std::ptr::eq(direct.target(&frame), &frame)
+                && !std::ptr::eq(bounded.target(&blit), &blit)
+        );
         let input = self.device.create_texture(&gpu::TextureDescriptor {
             label: None,
             size: frame.texture().size(),
@@ -644,7 +757,11 @@ impl Probe {
             } else {
                 None
             };
-            for (index, glass) in [&thumb, &panel].into_iter().chain(extra.iter()).enumerate() {
+            let mut lenses = vec![thumb, panel];
+            lenses.extend(extra);
+            bounded.prepare_materials(&self.device, &self.queue, &lenses);
+            direct.prepare_materials(&self.device, &self.queue, &lenses);
+            for (index, glass) in lenses.iter().enumerate() {
                 let mut encoder = self.device.create_command_encoder(&Default::default());
                 reference.draw_regions(
                     &self.device,
@@ -654,9 +771,9 @@ impl Probe {
                     &material(glass),
                     &full_regions(w, h),
                 );
-                bounded.draw(&self.device, &mut encoder, b, glass);
+                bounded.draw_prepared(&mut encoder, b, index, glass);
                 bounded.present(&mut encoder, &blit);
-                direct.draw(&self.device, &mut encoder, c, glass);
+                direct.draw_prepared(&mut encoder, c, index, glass);
                 direct.present(&mut encoder, &frame);
                 self.finish(encoder);
                 let expected = self.read(a.texture());
@@ -713,6 +830,16 @@ fn main() {
     let adapter = pollster::block_on(instance.request_adapter(&Default::default())).unwrap();
     let (device, queue) = pollster::block_on(adapter.request_device(&Default::default())).unwrap();
     let probe = Probe { device, queue };
+    if std::env::args().nth(1).as_deref() == Some("--materials") {
+        let runs = [0.5, 1.].map(|s| probe.compare_materials(s));
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&json!({"adapter":adapter.get_info().name,
+              "backend":format!("{:?}",adapter.get_info().backend),"runs":runs}))
+            .unwrap()
+        );
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--mips") {
         let runs = [(1., 0.), (2., 0.), (1., 0.5), (2., 0.5)]
             .map(|(scale, strength)| probe.compare_mips(scale, strength));

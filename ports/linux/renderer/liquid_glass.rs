@@ -300,11 +300,43 @@ impl Warmup {
     }
 }
 
+// Queue writes run before the next submission. Every draw in that
+// submission needs a distinct uniform range, even across paint boundaries.
+const PAGE_SLOTS: usize = 32;
+const MATERIAL_BYTES: usize = std::mem::size_of::<[f32; 28]>();
+
+struct MaterialPage {
+    buffer: gpu::Buffer,
+    stride: usize,
+    bytes: Vec<u8>,
+    bindings: Vec<Option<(gpu::RenderPipeline, gpu::BindGroup)>>,
+}
+
+impl MaterialPage {
+    fn new(device: &gpu::Device) -> Self {
+        let alignment = device.limits().min_uniform_buffer_offset_alignment as usize;
+        let stride = MATERIAL_BYTES.next_multiple_of(alignment);
+        let size = stride * PAGE_SLOTS;
+        Self {
+            buffer: device.create_buffer(&gpu::BufferDescriptor {
+                label: Some("glass materials"),
+                size: size as u64,
+                usage: gpu::BufferUsages::UNIFORM | gpu::BufferUsages::COPY_DST,
+                mapped_at_creation: false,
+            }),
+            stride,
+            bytes: vec![0; size],
+            bindings: vec![None; PAGE_SLOTS],
+        }
+    }
+}
+
 pub(crate) struct GlassTarget {
     // Never retain a surface view across frames. Only the fallback owns a scene.
     intermediate: Option<(gpu::TextureView, gpu::BindGroup)>,
     snapshot: gpu::Texture,
     snapshot_view: gpu::TextureView,
+    materials: Vec<MaterialPage>,
     sampler: gpu::Sampler,
     mips: Vec<(gpu::BindGroup, gpu::TextureView)>,
     copy: gpu::RenderPipeline,
@@ -362,7 +394,7 @@ fn group(
     pipeline: &gpu::RenderPipeline,
     view: &gpu::TextureView,
     sampler: &gpu::Sampler,
-    material: Option<&gpu::Buffer>,
+    material: Option<gpu::BufferBinding<'_>>,
 ) -> gpu::BindGroup {
     let mut entries = vec![
         gpu::BindGroupEntry {
@@ -377,7 +409,7 @@ fn group(
     if let Some(buffer) = material {
         entries.push(gpu::BindGroupEntry {
             binding: 2,
-            resource: buffer.as_entire_binding(),
+            resource: gpu::BindingResource::Buffer(buffer),
         });
     }
     device.create_bind_group(&gpu::BindGroupDescriptor {
@@ -607,6 +639,7 @@ impl GlassTarget {
             intermediate,
             snapshot,
             snapshot_view,
+            materials: Vec::new(),
             sampler,
             mips,
             copy,
@@ -685,6 +718,8 @@ impl GlassTarget {
         self.intermediate.as_ref().map_or(frame, |(view, _)| view)
     }
 
+    // The background warmup is a single, isolated draw. Its uniform
+    // must never write into the live window's queued materials.
     pub(crate) fn draw(
         &self,
         device: &gpu::Device,
@@ -707,6 +742,142 @@ impl GlassTarget {
         lens: &GlassBackdrop,
         params: &[f32; 28],
         regions: &[Region],
+    ) {
+        let buffer = device.create_buffer_init(&gpu::util::BufferInitDescriptor {
+            label: Some("glass material"),
+            contents: bytemuck::cast_slice(params),
+            usage: gpu::BufferUsages::UNIFORM,
+        });
+        let selected = self.select_pipeline(device, lens);
+        let group = group(
+            device,
+            selected,
+            &self.snapshot_view,
+            &self.sampler,
+            Some(buffer.as_entire_buffer_binding()),
+        );
+        self.encode(encoder, scene, lens, regions, selected, &group);
+    }
+
+    fn select_pipeline(&self, device: &gpu::Device, lens: &GlassBackdrop) -> &gpu::RenderPipeline {
+        let standalone = standalone(lens);
+        if let Some(lifted) = self.lifted.as_ref().and_then(|slot| slot.get())
+            && standalone
+            && !lens.vertical
+            && lens.bend < 0.
+        {
+            lifted
+        } else {
+            // Reuse a previously built general pipeline if this is the first ordinary surface.
+            let ordinary = self
+                .ordinary
+                .as_ref()
+                .map(|slot| &slot.pipeline)
+                .filter(|cell| standalone && (cell.get().is_some() || self.lens.get().is_none()));
+            // Worker probes always use an intermediate scene. Only time
+            // pipeline access on the direct, visible presentation path.
+            #[cfg(debug_assertions)]
+            let access = (self.intermediate.is_none() && ordinary.is_some() && lens.bend >= 0.)
+                .then(preparation_timing::start)
+                .flatten();
+            let selected = ordinary.unwrap_or(&self.lens).get_or_init(|| {
+                lens_pipeline(
+                    device,
+                    self.snapshot.format(),
+                    surface_shader(ordinary.is_some()),
+                    ordinary.is_some(),
+                )
+            });
+            #[cfg(debug_assertions)]
+            preparation_timing::end("access", access);
+            selected
+        }
+    }
+
+    // Keep uploads per page rather than per draw. Compare packed uniforms
+    // exactly, including finish, appearance, group settings and fractional motion.
+    pub(crate) fn prepare_materials(
+        &mut self,
+        device: &gpu::Device,
+        queue: &gpu::Queue,
+        lenses: &[GlassBackdrop],
+    ) -> usize {
+        let mut uploaded = 0;
+        self.materials.truncate(lenses.len().div_ceil(PAGE_SLOTS));
+        for (index, chunk) in lenses.chunks(PAGE_SLOTS).enumerate() {
+            if index == self.materials.len() {
+                self.materials.push(MaterialPage::new(device));
+            }
+            let mut dirty = self.materials[index].bytes.len()..0;
+            for (slot, lens) in chunk.iter().enumerate() {
+                let page = &self.materials[index];
+                let offset = slot * page.stride;
+                let pipeline = self.select_pipeline(device, lens);
+                // Implicit layouts belong to one pipeline. An ordinary surface
+                // can become a button or a lifted switch at the very same index.
+                if page.bindings[slot]
+                    .as_ref()
+                    .is_none_or(|(p, _)| p != pipeline)
+                {
+                    let binding = group(
+                        device,
+                        pipeline,
+                        &self.snapshot_view,
+                        &self.sampler,
+                        Some(gpu::BufferBinding {
+                            buffer: &page.buffer,
+                            offset: offset as u64,
+                            size: gpu::BufferSize::new(MATERIAL_BYTES as u64),
+                        }),
+                    );
+                    self.materials[index].bindings[slot] = Some((pipeline.clone(), binding));
+                }
+                let page = &mut self.materials[index];
+                let range = offset..offset + MATERIAL_BYTES;
+                let params = material(lens);
+                let bytes = bytemuck::bytes_of(&params);
+                if &page.bytes[range.clone()] != bytes {
+                    dirty.start = dirty.start.min(range.start);
+                    dirty.end = range.end;
+                    page.bytes[range].copy_from_slice(bytes);
+                }
+            }
+            if !dirty.is_empty() {
+                let page = &self.materials[index];
+                uploaded += dirty.len();
+                queue.write_buffer(&page.buffer, dirty.start as u64, &page.bytes[dirty]);
+            }
+        }
+        uploaded
+    }
+
+    pub(crate) fn draw_prepared(
+        &self,
+        encoder: &mut gpu::CommandEncoder,
+        scene: &gpu::TextureView,
+        index: usize,
+        lens: &GlassBackdrop,
+    ) {
+        let page = &self.materials[index / PAGE_SLOTS];
+        let slot = index % PAGE_SLOTS;
+        let (pipeline, binding) = page.bindings[slot].as_ref().unwrap();
+        let offset = slot * page.stride;
+        let params: [f32; 28] =
+            bytemuck::pod_read_unaligned(&page.bytes[offset..offset + MATERIAL_BYTES]);
+        let sample = sampling::Lens::from(&params);
+        let last = self.mips.len().min(sample.sampled_mip() as usize);
+        let regions = backdrop_regions(sample, self.snapshot.width(), self.snapshot.height(), last);
+        self.encode(encoder, scene, lens, &regions[..=last], pipeline, binding);
+    }
+
+    fn encode(
+        &self,
+        encoder: &mut gpu::CommandEncoder,
+        scene: &gpu::TextureView,
+        lens: &GlassBackdrop,
+        regions: &[Region],
+        selected: &gpu::RenderPipeline,
+        group: &gpu::BindGroup,
     ) {
         // Match the Metal raster extent while keeping the original lens and clip.
         let paint = lens.bounds.dilate(gpui::ScaledPixels(paint_outset(lens)));
@@ -758,50 +929,6 @@ impl GlassTarget {
             pass.set_bind_group(0, source, &[]);
             pass.draw(0..3, 0..1);
         }
-        let buffer = device.create_buffer_init(&gpu::util::BufferInitDescriptor {
-            label: Some("glass material"),
-            contents: bytemuck::cast_slice(params),
-            usage: gpu::BufferUsages::UNIFORM,
-        });
-        let standalone = standalone(lens);
-        let selected = if let Some(lifted) = self.lifted.as_ref().and_then(|slot| slot.get())
-            && standalone
-            && !lens.vertical
-            && lens.bend < 0.
-        {
-            lifted
-        } else {
-            // Reuse a previously built general pipeline if this is the first ordinary surface.
-            let ordinary = self
-                .ordinary
-                .as_ref()
-                .map(|slot| &slot.pipeline)
-                .filter(|cell| standalone && (cell.get().is_some() || self.lens.get().is_none()));
-            // Worker probes always use an intermediate scene. Only time
-            // pipeline access on the direct, visible presentation path.
-            #[cfg(debug_assertions)]
-            let access = (self.intermediate.is_none() && ordinary.is_some() && lens.bend >= 0.)
-                .then(preparation_timing::start)
-                .flatten();
-            let selected = ordinary.unwrap_or(&self.lens).get_or_init(|| {
-                lens_pipeline(
-                    device,
-                    self.snapshot.format(),
-                    surface_shader(ordinary.is_some()),
-                    ordinary.is_some(),
-                )
-            });
-            #[cfg(debug_assertions)]
-            preparation_timing::end("access", access);
-            selected
-        };
-        let group = group(
-            device,
-            selected,
-            &self.snapshot_view,
-            &self.sampler,
-            Some(&buffer),
-        );
         let mut pass = pass(encoder, scene, gpu::LoadOp::Load);
         pass.set_pipeline(selected);
         let a = f64::from(lens.opacity);
@@ -812,7 +939,7 @@ impl GlassTarget {
             a,
         });
         pass.set_scissor_rect(x, y, right - x, bottom - y);
-        pass.set_bind_group(0, &group, &[]);
+        pass.set_bind_group(0, group, &[]);
         pass.draw(0..3, 0..1);
     }
 
