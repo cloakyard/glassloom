@@ -263,7 +263,17 @@ def check_drop_frames(folder, conditions, scale=1):
         # clipping, the drop indicator and the scroll thumb.
         early = read_rgb(folder, name)[-round(236 * scale):]
         late = read_rgb(folder, idle)[-round(236 * scale):]
-        assert np.array_equal(early, late), (folder, name, "row pixels changed after drop")
+        if early.shape != late.shape:
+            raise AssertionError((folder, name, "row image resized", early.shape, late.shape))
+        if not np.array_equal(early, late):
+            # Web replays use temporary folders. Keep enough information in
+            # the failure log to distinguish a stale row from a moving thumb.
+            delta = np.abs(early - late)
+            y, x = np.nonzero(delta.any(axis=2))
+            raise AssertionError((folder, name, "row pixels changed after drop", {
+                "pixels": len(x), "max_channel_delta": int(delta.max()),
+                "body_xywh": [int(x.min()), int(y.min()), int(np.ptp(x)) + 1, int(np.ptp(y)) + 1],
+            }))
 
 
 def verify(folder, reference, backend, dark=False, scale=1):
