@@ -3,6 +3,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import time
 
 from atspi_fixture import Atspi, descendants, example_application
@@ -15,12 +16,39 @@ context = GLib.MainContext.default()
 rows = []
 
 
+def capture_window():
+    # The isolated Xvfb fixture never moves or resizes during a drag.
+    # Launching ImageMagick for each frame can exhaust the 73 ms between
+    # samples. Check the crop against the original window capture first.
+    if backend == "x11":
+        from PIL import Image, ImageGrab, features
+        if features.check_feature("xcb"):
+            info = subprocess.check_output(["xdotool", "getwindowgeometry", "--shell", geometry], text=True)
+            rect = dict(line.split("=", 1) for line in info.splitlines())
+            x, y, width, height = (int(rect[key]) for key in ("X", "Y", "WIDTH", "HEIGHT"))
+            box = (x, y, x + width, y + height)
+
+            def grab():
+                return ImageGrab.grab(bbox=box, xdisplay="")
+
+            with tempfile.TemporaryDirectory() as temp:
+                path = f"{temp}/rest.png"
+                snapshot(backend, geometry, path)
+                with Image.open(path) as image:
+                    if image.size == (width, height) and image.convert("RGB").tobytes() == grab().tobytes():
+                        return lambda path: grab().save(path, compress_level=1)
+    return lambda path: snapshot(backend, geometry, path)
+
+
+capture = capture_window()
+
+
 def record(name, start=None, delay=.32):
     if start is None:
         start = time.monotonic()
     time.sleep(max(0, start+delay-time.monotonic()))
     before = time.monotonic()
-    snapshot(backend, geometry, f"{out}/{name}.png")
+    capture(f"{out}/{name}.png")
     after = time.monotonic()
     while context.pending():
         context.iteration(False)

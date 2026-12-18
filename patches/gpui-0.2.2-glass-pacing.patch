@@ -1,0 +1,176 @@
+--- a/src/platform.rs
++++ b/src/platform.rs
+@@ -509,4 +509,11 @@
+     fn on_appearance_changed(&self, callback: Box<dyn FnMut()>);
+     fn draw(&self, scene: &Scene);
++    fn repeat_last_frame(&self, scene: &Scene) {
++        self.draw(scene);
++    }
++    #[cfg(target_os = "macos")]
++    fn set_confirmed_redraws(&self, _enabled: bool) -> bool { false }
++    #[cfg(target_os = "macos")]
++    fn confirmed_redraws(&self) -> bool { false }
+     fn completed_frame(&self) {}
+     fn sprite_atlas(&self) -> Arc<dyn PlatformAtlas>;
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -1097,6 +1097,5 @@
+                         .get()
+                         .is_none_or(|allow| unsafe { allow() });
+-                let needs_present =
+-                    request_frame_options.require_presentation || needs_present.get() || keep_alive;
++                let requested = request_frame_options.require_presentation || needs_present.get();
+
+                 if invalidator.is_dirty() || request_frame_options.force_render {
+@@ -1111,7 +1110,16 @@
+                             .log_err();
+                     })
+-                } else if needs_present {
++                } else if requested {
+                     handle
+                         .update(&mut cx, |_, window, _| window.present())
++                        .log_err();
++                } else if keep_alive {
++                    // Only speculative refreshes can be suppressed. Always
++                    // service explicit presentation and dirty frames above.
++                    handle
++                        .update(&mut cx, |_, window, _| {
++                            window.platform_window.repeat_last_frame(&window.rendered_frame.scene);
++                            profiling::finish_frame!();
++                        })
+                         .log_err();
+                 }
+@@ -2131,4 +2139,16 @@
+     }
+
++    /// Configure presentation-confirmed keep-alive redraws on a Metal window.
++    #[cfg(target_os = "macos")]
++    pub fn set_confirmed_redraws(&self, enabled: bool) -> bool {
++        self.platform_window.set_confirmed_redraws(enabled)
++    }
++
++    /// Whether this Metal window suppresses confirmed, unchanged frames.
++    #[cfg(target_os = "macos")]
++    pub fn confirmed_redraws(&self) -> bool {
++        self.platform_window.confirmed_redraws()
++    }
++
+     #[profiling::function]
+     fn present(&self) {
+--- a/src/platform/mac/window.rs
++++ b/src/platform/mac/window.rs
+@@ -1540,4 +1540,20 @@
+     }
+
++    #[cfg(not(feature = "macos-blade"))]
++    fn repeat_last_frame(&self, scene: &crate::Scene) {
++        self.0.lock().renderer.repeat_last_frame(scene);
++    }
++
++    #[cfg(not(feature = "macos-blade"))]
++    fn set_confirmed_redraws(&self, enabled: bool) -> bool {
++        self.0.lock().renderer.pacing.set_enabled(enabled);
++        true
++    }
++
++    #[cfg(not(feature = "macos-blade"))]
++    fn confirmed_redraws(&self) -> bool {
++        self.0.lock().renderer.pacing.enabled()
++    }
++
+     fn sprite_atlas(&self) -> Arc<dyn PlatformAtlas> {
+         self.0.lock().renderer.sprite_atlas().clone()
+--- a/src/platform/mac/metal_renderer.rs
++++ b/src/platform/mac/metal_renderer.rs
+@@ -1,4 +1,6 @@
+ #[path = "glass_region.rs"]
+ mod glass_region;
++#[path = "glass_pacing.rs"]
++mod glass_pacing;
+
+ use super::metal_atlas::MetalAtlas;
+@@ -120,4 +122,5 @@
+     layer: metal::MetalLayer,
+     layer_issued: bool,
++    pub(super) pacing: glass_pacing::Pacing,
+     presents_with_transaction: bool,
+     command_queue: CommandQueue,
+@@ -295,4 +298,5 @@
+             layer,
+             layer_issued: false,
++            pacing: glass_pacing::Pacing::default(),
+             presents_with_transaction: false,
+             command_queue,
+@@ -356,4 +360,5 @@
+             self.glass_backdrops.clear();
+             self.layer = next;
++            self.pacing.invalidate();
+         }
+         self.layer_issued = true;
+@@ -372,4 +377,5 @@
+
+     pub fn update_drawable_size(&mut self, size: Size<DevicePixels>) {
++        self.pacing.invalidate();
+         let size = NSSize {
+             width: size.width.0 as f64,
+@@ -427,4 +433,15 @@
+
+     pub fn draw(&mut self, scene: &Scene) {
++        self.pacing.invalidate();
++        self.submit(scene);
++    }
++
++    pub fn repeat_last_frame(&mut self, scene: &Scene) {
++        if self.pacing.should_repeat() {
++            self.submit(scene);
++        }
++    }
++
++    fn submit(&mut self, scene: &Scene) {
+         let layer = self.layer.clone();
+         let viewport_size = layer.drawable_size();
+@@ -433,4 +450,6 @@
+             (viewport_size.height.ceil() as i32).into(),
+         );
++        #[cfg(feature = "glass-presentation-trace")]
++        let wait = crate::GLASS_DRAWABLE_WAIT_TRACE.get().map(|trace| (trace, std::time::Instant::now()));
+         let drawable = if let Some(drawable) = layer.next_drawable() {
+             drawable
+@@ -442,4 +461,9 @@
+             return;
+         };
++
++        #[cfg(feature = "glass-presentation-trace")]
++        if let Some((trace, start)) = wait {
++            unsafe { trace(start.elapsed().as_secs_f64() * 1000., self.pacing.enabled()) };
++        }
+
+         loop {
+@@ -467,4 +491,14 @@
+                     let block = block.copy();
+                     command_buffer.add_completed_handler(&block);
++
++                    if let Some(receipt) = self.pacing.receipt() {
++                        let presented = ConcreteBlock::new(move |frame: &metal::MetalDrawableRef| {
++                            let seconds: f64 = unsafe { msg_send![frame, presentedTime] };
++                            receipt.presented(seconds);
++                        }).copy();
++                        unsafe {
++                            let _: () = msg_send![drawable, addPresentedHandler: &*presented];
++                        }
++                    }
+
+                     #[cfg(feature = "glass-presentation-trace")]
+--- a/src/gpui.rs
++++ b/src/gpui.rs
+@@ -14,4 +14,10 @@
+     unsafe extern "C" fn(*mut std::ffi::c_void, *mut std::ffi::c_void, bool, f32),
+ > = std::sync::OnceLock::new();
++
++/// Probe-only reporting of drawable acquisition time and pacing configuration.
++#[cfg(all(target_os = "macos", feature = "glass-presentation-trace"))]
++#[doc(hidden)]
++pub static GLASS_DRAWABLE_WAIT_TRACE: std::sync::OnceLock<unsafe extern "C" fn(f64, bool)> =
++    std::sync::OnceLock::new();
+
+ /// Snapshot statistics for the probe, delivered on the rendering thread

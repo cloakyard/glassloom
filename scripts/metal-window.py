@@ -1,6 +1,7 @@
 """Check actual GPUI backdrop traffic, independent of the physical frame-time gate."""
 import argparse
 import json
+import os
 from pathlib import Path
 import subprocess
 
@@ -29,10 +30,15 @@ def verify(root, binary):
     report = {}
     for mode in ("opaque", "independent", "shared", "renderer"):
         path = root / f"window-{mode}.json"
+        confirmed = mode == "renderer"
         if binary:
             subprocess.run([binary, "--frame-study", path.resolve(), "1920", "24", mode, "60"],
+                           env={**os.environ, "GLASS_FRAME_PACING": "confirmed" if confirmed else "standard"},
                            check=True, timeout=45)
         trace = json.loads(path.read_text())
+        if binary or any("drawable_wait_ms" in d for d in trace["drawables"]):
+            assert all(d["confirmed_redraws"] == confirmed and 0 <= d["drawable_wait_ms"] <= d["encoded"]
+                       for d in trace["drawables"]), "Pacing or drawable acquisition trace mismatch"
         report[mode] = summarize(trace)
         print(mode, report[mode], flush=True)
     assert len({(r["width"], r["height"], r["scale"], r["reduce_transparency"]) for r in report.values()}) == 1

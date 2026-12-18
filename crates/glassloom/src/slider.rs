@@ -198,7 +198,11 @@ impl GlassSliderThumb {
         self.geometry(now, reduce_motion).0
     }
 
-    fn geometry(&self, now: Instant, reduce_motion: bool) -> (GlassSliderThumbFrame, bool) {
+    pub(super) fn geometry(
+        &self,
+        now: Instant,
+        reduce_motion: bool,
+    ) -> (GlassSliderThumbFrame, bool) {
         let held = self.is_pressed();
         let target = if held {
             GlassSliderThumbFrame::HELD

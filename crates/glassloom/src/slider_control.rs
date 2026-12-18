@@ -35,6 +35,21 @@ struct Follow {
 }
 
 impl Follow {
+    // Retarget from the presentation at the input time, even when the
+    // previous edit has not reached a display callback yet.
+    fn retarget(
+        previous: Option<Self>,
+        from: f32,
+        to: f32,
+        length: Pixels,
+        moved: Instant,
+    ) -> Self {
+        let from = previous.map_or(from, |tracking| {
+            (tracking.offset(length * from, length, moved) / length).clamp(0., 1.)
+        });
+        Self { from, to, moved }
+    }
+
     fn offset(self, target: Pixels, length: Pixels, now: Instant) -> Pixels {
         // Ignore a host correction larger than the rounding of a rendered pixel.
         if (target - length * self.to).abs() > px(0.5) {
@@ -189,8 +204,8 @@ impl GlassSlider {
         self
     }
     /// Ease the thumb and track together during a pointer drag. A stepped slider
-    /// still publishes each snapped value immediately. This opt-in uses early frames
-    /// in active three-buffer Mac windows. Reduce Motion uses direct tracking.
+    /// still publishes each snapped value immediately. The visual response runs
+    /// on desktop frame callbacks. Reduce Motion uses direct tracking.
     pub fn smooth_tracking(mut self, enabled: bool) -> Self {
         self.smooth_tracking = enabled;
         self
@@ -297,23 +312,26 @@ impl RenderOnce for GlassSlider {
                 }
                 let next = input.resolve(scale, s.value, &mut s.last_pointer_value)?;
                 let previous = s.value;
-                s.follow = None;
+                let follow = smooth && s.thumb.is_pressed() && matches!(input, Input::Drag(_));
+                s.follow = follow.then(|| {
+                    Follow::retarget(
+                        s.follow,
+                        scale.fraction(previous),
+                        scale.fraction(next),
+                        travel(s.bounds),
+                        Instant::now(),
+                    )
+                });
                 s.value = next;
                 cx.notify();
-                Some((previous, next))
+                Some((next, follow))
             });
-            if let Some((previous, next)) = next {
+            if let Some((next, follow)) = next {
                 change(next, w, cx);
-                if smooth && matches!(input, Input::Drag(_)) && crate::request_glass_frame(w) {
-                    target.update(cx, |s, _| {
-                        if s.thumb.is_pressed() {
-                            s.follow = Some(Follow {
-                                from: scale.fraction(previous),
-                                to: scale.fraction(next),
-                                moved: Instant::now(),
-                            });
-                        }
-                    });
+                if follow {
+                    // A layer request is optional. GPUI's ordinary callback
+                    // also drives the response on two-buffer Macs and other hosts.
+                    crate::request_glass_frame(w);
                 }
             }
         });
@@ -329,7 +347,12 @@ impl RenderOnce for GlassSlider {
                 let x = bounds.left() + px(15.);
                 let y = bounds.center().y;
                 let target = length * scale.fraction(value);
-                let offset = follow.map_or(target, |f| f.offset(target, length, Instant::now()));
+                let now = Instant::now();
+                let offset = follow.map_or(target, |f| f.offset(target, length, now));
+                let (frame, animating) = thumb.geometry(now, reduced);
+                if animating || offset != target {
+                    w.request_animation_frame();
+                }
                 if focused {
                     w.paint_quad(
                         gpui::outline(bounds, rgba(0x2484ff98), Default::default())
@@ -368,11 +391,10 @@ impl RenderOnce for GlassSlider {
                         }
                     }
                 }
-                thumb.paint_with_calibration(
+                frame.paint(
                     point(x + offset, y),
                     Hsla::from(rgb(0xffffff)).opacity(opacity),
                     GlassSurface::at_strength(self.strength, px(16.)).opaque(self.opaque),
-                    reduced,
                     w,
                     crate::GlassCalibration::for_window(w, _cx),
                 );
@@ -586,6 +608,23 @@ mod tests {
 
     fn discrete(min: f64, max: f64, step: f64) -> GlassValueRange {
         GlassValueRange::new(min..=max).step(step)
+    }
+
+    #[test]
+    fn rapid_drag_retargets_from_visible_track_and_honors_corrections() {
+        let moved = Instant::now();
+        let length = px(100.);
+        let first = Follow::retarget(None, 0.4, 0.5, length, moved);
+        for ms in [0, 4, 8, 16, 40] {
+            let now = moved + std::time::Duration::from_millis(ms);
+            let reverse = Follow::retarget(Some(first), 0.5, 0.4, length, now);
+            let visible = first.offset(px(50.), length, now);
+            assert!((length * reverse.from - visible).abs() < px(0.0001));
+            let next = reverse.offset(px(40.), length, now);
+            assert!(px(40.) <= next && next <= visible);
+            let corrected = Follow::retarget(Some(first), 0.3, 0.1, length, now);
+            assert!((corrected.from - 0.3).abs() < 0.0001);
+        }
     }
 
     #[test]

@@ -18,6 +18,49 @@ async function exercise(page,name,live) {
   const expected = live ? "WebGL 2" : name === "palette" ? "Lens off" : "Opaque";
   await page.waitForFunction(([id,text]) => document.querySelector(id)?.textContent.includes(text),[status,expected]);
   switch (name) {
+  case "interaction": {
+    const read = () => el("#report").evaluate(node => JSON.parse(node.value));
+    const settled = value => page.waitForFunction(value => {
+      const state = JSON.parse(document.querySelector("#report").value);
+      return state.slider === value && state.paintedPosition === value;
+    }, value);
+    await tap("#position");
+    const range = page.getByRole("slider",{name:"Sun position"});
+    await range.press("End");
+    await settled(100);
+    const capture = () => el(".scene").screenshot({scale:"css"});
+    const right = await capture();
+    await range.press("Home");
+    await settled(0);
+    const left = await capture();
+    assert(!right.equals(left), "Moving the backdrop left the pixels unchanged");
+    await range.press("End");
+    await settled(100);
+    assert(right.equals(await capture()), "Returning to the same position left a stale frame");
+    await range.press("Home");
+    await settled(0);
+    await tap("#frost");
+    await tap("#sweep");
+    await page.waitForFunction(() => document.querySelector("#sweep").textContent === "Stop sweep");
+    await tap("#solid");
+    await page.waitForFunction(() => document.querySelector("#renderer").textContent === "Opaque");
+    const state = await read();
+    assert.equal(state.lastSweep,null);
+    assert(state.inputs.includes("touch") && state.inputs.includes("keyboard"));
+    assert(state.reversals >= 1 && state.commits >= 2 && state.frosted && state.opaqueRequested);
+    assert.equal(state.paintedPosition,0);
+    await tap("#solid");
+    await page.waitForFunction(text => document.querySelector("#renderer").textContent.includes(text),expected);
+    const restored = await read();
+    assert.equal(restored.backend,live ? "WebGL 2" : null);
+    if (live) assert.equal(restored.webgpuReason,"no-adapter");
+    await page.emulateMedia({reducedMotion:"reduce"});
+    await page.waitForFunction(() => document.querySelector("#sweep").disabled);
+    await range.press("ArrowRight");
+    await settled(1);
+    await page.emulateMedia({reducedMotion:"no-preference"});
+    break;
+  }
   case "calibration": {
     await el("#activity").selectOption("inactive");
     assert.equal(await el("#scene").inputValue(),"steps");

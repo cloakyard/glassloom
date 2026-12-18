@@ -1,8 +1,32 @@
 # 0.2.0 candidate verification
 
+## Current candidate
+
+The [current rehearsal](https://github.com/cloakyard/glassloom/actions/runs/50359511424) passed on [b680a008](https://github.com/cloakyard/glassloom/commit/b680a008388e7fac7ebbdef035789bce6e6528de). The [independent Ubuntu rebuild](https://github.com/cloakyard/glassloom/actions/runs/50359511424/job/155357590143) matched all [13 checksums](SHA256SUMS). Only `glassloom` and `glassloom-gpui-desktop` changed from the [previous manifest](https://github.com/cloakyard/glassloom/blob/9e46def8/release/0.2.0/SHA256SUMS). The release lockfile and other 11 archives are unchanged. Publication remains on hold.
+
+The clean source starter built on [macOS](https://github.com/cloakyard/glassloom/actions/runs/50359511424/job/155357590561), [Linux](https://github.com/cloakyard/glassloom/actions/runs/50359511424/job/155357590557) and [Windows](https://github.com/cloakyard/glassloom/actions/runs/50359511424/job/155357590443). Each packaged app declared one direct dependency. Its renderer came from the candidate registry.
+
+| Packaged app | API tests | Live check |
+| --- | --- | --- |
+| [Apple silicon Mac](https://github.com/cloakyard/glassloom/actions/runs/50359511424/job/155371901455) | 16 original and 28 additional | The focused AXSlider stepped from 50 to 55 and back. Setting 73 produced 75. Out-of-range writes clamped to 0 and 100. |
+| [Linux](https://github.com/cloakyard/glassloom/actions/runs/50359511424/job/155357893089) | 16 original and 28 additional | AT-SPI reported the 0–100 range, step 5, rounding to 75 and both limits. |
+| [Windows](https://github.com/cloakyard/glassloom/actions/runs/50359511424/job/155357893023) | 16 original and 27 additional per build | The opaque and D3D11 apps passed. Turning glass on changed 15,481 capsule pixels in the 370 × 180 capture. |
+
+The first Mac consumer job could not acquire a hosted runner. Its retry used the same package artifact. The [separate Windows integration job](https://github.com/cloakyard/glassloom/actions/runs/50359511427/job/155357590455) passed 250 Rust tests across four suites. The [SwiftUI comparison](https://github.com/cloakyard/glassloom/actions/runs/50359511427/job/155376798397) verified eight keyboard checkpoints, both window returns and 20 sidebar states. The form still showed up to 9.5 pt of text edge error and a 5 pt switch offset. The earlier records below cover different hashes.
+
+A second local dry run used the retained candidate workspace and matched all 13 pending archives. The registry still serves 0.1.0. No 0.2 packages were uploaded.
+
+The [Metal job](https://github.com/cloakyard/glassloom/actions/runs/50357155252/job/155349407601) exercised [confirmed redraws](../../docs/research.md#presentation-confirmation-per-scene) on the virtual Apple device. The later change to the switch restored the [SwiftUI mouse release behavior](../../docs/research.md#switch-release-and-interruption). A Linux X11 replay confirmed a rightward drag still committed when Escape was pressed before release. The touch cancellation path remains distinct. A separate [42-checkpoint X11 replay](../../evidence/interaction/switch/turns-x11/README.md) passed the existing pixel, timing and AT-SPI checks at 1× on llvmpipe.
+
+The [AppKit replay](https://github.com/cloakyard/glassloom/actions/runs/50359511501/job/155357590423) checked 23 switch frames and three callbacks with simulated contacts. The [Mac Settings replay](https://github.com/cloakyard/glassloom/actions/runs/50359511485/job/155357591149) checked 42 availability states and 30 focus moves, including two commits and both cancellations.
+
+The [standalone browser comparison](../../evidence/web/consumer.json) covers host replacement on tap and drag release. A fixed 100 CSS pixel canvas tracked four simulated scale changes at 125, 200, 300 and 100 backing pixels. The [Orca check](../../evidence/web/interaction-access.json) recorded the Sun position slider, 51 and 50 after Right and Left, and on and off for the Frosted switch in three Linux browsers. It covers generated speech with opaque controls. Use [the device procedure](../../docs/integration.md#test-on-a-phone-or-another-computer) to check a physical display and assistive input.
+
+## Earlier candidate rehearsals
+
 The [release rehearsal](https://github.com/cloakyard/glassloom/actions/runs/50312040078) passed for the archives from [91ac8d9e](https://github.com/cloakyard/glassloom/commit/91ac8d9e15e9eb8dad5e7469d6a9f6087d0baf28). macOS, Linux and Windows installed them from the candidate registry. Publication and clean public installs remain open.
 
-## Source install audit
+### Source install audit
 
 The [December 18 rehearsal](https://github.com/cloakyard/glassloom/actions/runs/50345034568) rebuilt all 13 reviewed packages and passed the packaged app checks on each host. Separate jobs started from the [sparse desktop checkout](../../docs/integration.md#get-the-source), installed outside the checkout in a path containing a space, built the slider and generated its local Rust API reference. These jobs cover the source installer. The packaged jobs below exercise running windows.
 
@@ -16,13 +40,13 @@ On Debian 13, the [Linux source starter](../../docs/integration.md#run-the-candi
 
 The [Web build comparison](https://github.com/cloakyard/glassloom/actions/runs/50345630544) produced identical output under normal checkout and automatic CRLF conversion. In the [Volume example](../../docs/integration.md#run-the-web-preview), Right changed the readout from 50% to 51% in Chromium, Firefox and WebKit. The material stayed at Regular. This checks browser behavior on Linux. Physical phone and GPU coverage remains open.
 
-## Archive identity
+### Archive identity
 
-Rust 1.100.1 packaged Glassloom and 12 renderer dependencies using the [reviewed lockfile](Cargo.lock). Cargo’s workspace publish dry run produced identical bytes. The [independent Ubuntu rebuild](https://github.com/cloakyard/glassloom/actions/runs/50312040078/job/155192511804) matched all [13 SHA-256 checksums](SHA256SUMS). Each consumer verifies the transferred archives, adds only `glassloom` as a direct dependency and resolves the renderer for its host.
+Rust 1.100.1 packaged Glassloom and 12 renderer dependencies using the [reviewed lockfile](Cargo.lock). Cargo’s workspace publish dry run produced identical bytes. The [independent Ubuntu rebuild](https://github.com/cloakyard/glassloom/actions/runs/50312040078/job/155192511804) matched all [13 SHA-256 checksums from that run](https://github.com/cloakyard/glassloom/blob/91ac8d9e/release/0.2.0/SHA256SUMS). Each consumer verifies the transferred archives, adds only `glassloom` as a direct dependency and resolves the renderer for its host.
 
 The [Linux material change](../../evidence/performance/materials/README.md) and updated [Orbit artwork link](../../crates/glassloom/README.md) affected three archives. Glassloom, the Linux host and its wgpu renderer have new hashes. The other ten match the [previous candidate](https://github.com/cloakyard/glassloom/blob/6535d6280a91819d8d3dacf3ba183a15a68615d2/release/0.2.0/SHA256SUMS).
 
-## Packaged apps
+### Packaged apps
 
 All three hosts ran the toolbar example from the installed README as a Rustdoc test. They built their windows from the installed `examples/slider.rs`. The API counts below exclude the README test.
 
@@ -36,7 +60,7 @@ On Windows the two samples behind Clear measured RGB (134, 209, 199) and (255, 2
 
 The [Windows integration run](https://github.com/cloakyard/glassloom/actions/runs/50312040094) passed shader, native and screenshot checks. The [native job](https://github.com/cloakyard/glassloom/actions/runs/50312040094/job/155192511498) passed 247 Rust tests across four suites. The [SwiftUI comparison](https://github.com/cloakyard/glassloom/actions/runs/50312040094/job/155215692209) verified eight keyboard checkpoints and both window returns, matched ten plain text ranges and three protected field states, and checked 20 sidebar states. Some visual differences remain. In the form comparison, text edges differed by up to 9.5 pt and the switch position by 5 pt.
 
-The desktop renderer is unchanged from the [last three-host run](https://github.com/cloakyard/glassloom/actions/runs/50306002965). The [Metal replay](https://github.com/cloakyard/glassloom/actions/runs/50306003071) and [D3D11 readback](../../evidence/windows/warp/regions/mips/warp.txt) matched full-frame draws exactly when alternating Frosted and Clear on a reused texture. The two larger Clear cases stayed within 1/255 per channel. The [recorded comparisons](../../docs/research.md#filtering-depth-per-pass) include 18 Metal scenes and 15 WARP scenes.
+That desktop renderer was unchanged from the [earlier three-host run](https://github.com/cloakyard/glassloom/actions/runs/50306002965). The [Metal replay](https://github.com/cloakyard/glassloom/actions/runs/50306003071) and [D3D11 readback](../../evidence/windows/warp/regions/mips/warp.txt) matched full-frame draws exactly when alternating Frosted and Clear on a reused texture. The two larger Clear cases stayed within 1/255 per channel. The [recorded comparisons](../../docs/research.md#filtering-depth-per-pass) include 18 Metal scenes and 15 WARP scenes.
 
 ## Browser prototype
 

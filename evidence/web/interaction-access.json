@@ -1,0 +1,177 @@
+{
+  "reader": "Orca version 48.1, AT-SPI2 version: 2.56.2",
+  "environment": "Isolated Xvfb and AT-SPI per browser, opaque surfaces, generated speech text",
+  "browsers": {
+    "chromium": {
+      "version": "159.0.8154.6",
+      "steps": {
+        "sticky": {
+          "target": "Focus mode is sticky",
+          "utterances": [
+            "Focus mode is sticky."
+          ]
+        },
+        "frost": {
+          "target": "Frosted",
+          "utterances": [
+            "Frosted off switch."
+          ]
+        },
+        "position": {
+          "target": "Sun position",
+          "utterances": [
+            "Sun position horizontal slider 50 50 percent."
+          ]
+        },
+        "increase": {
+          "target": "51",
+          "utterances": [
+            "51"
+          ]
+        },
+        "restore": {
+          "target": "50",
+          "utterances": [
+            "50"
+          ]
+        },
+        "return": {
+          "target": "Frosted",
+          "utterances": [
+            "Frosted off switch."
+          ]
+        },
+        "frosted": {
+          "target": "on",
+          "utterances": [
+            "on"
+          ]
+        },
+        "clear": {
+          "target": "off",
+          "utterances": [
+            "off"
+          ]
+        }
+      },
+      "slider": 50,
+      "paintedPosition": 50,
+      "frosted": false,
+      "commits": 2
+    },
+    "firefox": {
+      "version": "162.0",
+      "steps": {
+        "sticky": {
+          "target": "Focus mode is sticky",
+          "utterances": [
+            "Focus mode is sticky."
+          ]
+        },
+        "frost": {
+          "target": "Frosted",
+          "utterances": [
+            "Frosted off switch."
+          ]
+        },
+        "position": {
+          "target": "Sun position",
+          "utterances": [
+            "Sun position slider 50 50 percent."
+          ]
+        },
+        "increase": {
+          "target": "51",
+          "utterances": [
+            "51"
+          ]
+        },
+        "restore": {
+          "target": "50",
+          "utterances": [
+            "50"
+          ]
+        },
+        "return": {
+          "target": "Frosted",
+          "utterances": [
+            "Frosted off switch."
+          ]
+        },
+        "frosted": {
+          "target": "on",
+          "utterances": [
+            "on"
+          ]
+        },
+        "clear": {
+          "target": "off",
+          "utterances": [
+            "off"
+          ]
+        }
+      },
+      "slider": 50,
+      "paintedPosition": 50,
+      "frosted": false,
+      "commits": 2
+    },
+    "webkit": {
+      "version": "27.2",
+      "steps": {
+        "sticky": {
+          "target": "Focus mode is sticky",
+          "utterances": [
+            "Focus mode is sticky."
+          ]
+        },
+        "frost": {
+          "target": "Frosted",
+          "utterances": [
+            "Frosted off switch."
+          ]
+        },
+        "position": {
+          "target": "Sun position",
+          "utterances": [
+            "Sun position horizontal slider 50 50 percent."
+          ]
+        },
+        "increase": {
+          "target": "51",
+          "utterances": [
+            "51"
+          ]
+        },
+        "restore": {
+          "target": "50",
+          "utterances": [
+            "50"
+          ]
+        },
+        "return": {
+          "target": "Frosted",
+          "utterances": [
+            "Frosted off switch."
+          ]
+        },
+        "frosted": {
+          "target": "on",
+          "utterances": [
+            "on"
+          ]
+        },
+        "clear": {
+          "target": "off",
+          "utterances": [
+            "off"
+          ]
+        }
+      },
+      "slider": 50,
+      "paintedPosition": 50,
+      "frosted": false,
+      "commits": 2
+    }
+  }
+}

@@ -2,6 +2,7 @@
 import argparse
 import json
 import math
+import os
 from pathlib import Path
 import statistics
 import subprocess
@@ -18,7 +19,7 @@ def cases():
                     yield width, count, mode, hz
 
 
-def capture(root, binary):
+def capture(root, binary, pacing="standard"):
     root.mkdir(parents=True, exist_ok=False)
     binary = binary.resolve(strict=True)
     for width, count, mode, hz in cases():
@@ -26,6 +27,7 @@ def capture(root, binary):
         print(f"Capturing {key}", flush=True)
         path = root/f"{key}.json"
         subprocess.run([binary, "--frame-study", path.resolve(), str(width), str(count), mode, str(hz)],
+                       env={**os.environ, "GLASS_FRAME_PACING": pacing, "GLASS_FRAME_DRAWABLES": "3"},
                        check=True, timeout=30)
         trace = json.loads(path.read_text())
         trace["case"] = dict(width=width, count=count, mode=mode, hz=hz)
@@ -51,6 +53,7 @@ def grade(trace, width, count, mode, hz):
     # image don't represent new updates and must not inflate delivered cadence.
     submitted = set()
     first = {}
+    displayed = []
     gpu = []
     idle = skipped = unknown = 0
     for row in trace["drawables"]:
@@ -60,6 +63,9 @@ def grade(trace, width, count, mode, hz):
         assert frame in starts and row["encoded"] >= starts[frame], "Unmatched scene"
         if row["encoded"] >= trace["end"] - 1000:
             idle += 1
+        if row.get("presented"):
+            assert row["encoded"] <= row["presented"] <= trace["end"]
+            displayed.append((row["presented"], frame))
         if frame <= 24:
             continue
         submitted.add(frame)
@@ -70,8 +76,12 @@ def grade(trace, width, count, mode, hz):
             skipped += 1
         else:
             stamp = row["presented"]
-            assert row["encoded"] <= stamp <= trace["end"]
             first[frame] = min(first.get(frame, stamp), stamp)
+    # Completion callbacks may arrive in any order. Sort by actual display
+    # time, and include repeats and warmup frames that could flash back later.
+    displayed.sort()
+    for (before, older), (after, newer) in zip(displayed, displayed[1:]):
+        assert older <= newer, f"Stale scene {int(newer)} at {after} ms after {int(older)} at {before} ms"
     assert 144 in first, "Last update never reached the display"
     assert len(first) >= 2, "Too few presentations"
     times = [first[i] for i in sorted(first)]
@@ -95,7 +105,35 @@ def grade(trace, width, count, mode, hz):
                 interval_p95_ms=p95(gaps), longest_interval_ms=round(max(gaps), 3))
 
 
-def verify(root):
+def check_pacing(trace, pacing, *, legacy=False):
+    rows = trace["drawables"]
+    if legacy and pacing == "standard" and not any("confirmed_redraws" in row for row in rows):
+        return
+    for row in rows:
+        assert row.get("confirmed_redraws") is (pacing == "confirmed"), "Mismatched redraw policy"
+        assert row["limit"] == 3 and row["synchronized"], "Expected synchronized triple buffering"
+        assert 0 <= row["drawable_wait_ms"] <= row["encoded"], "Invalid drawable wait"
+
+
+def check_budget(runs):
+    failures = []
+    for row in runs:
+        issues = []
+        if row["latency_p95_ms"] > 1000 / row["target_hz"]:
+            issues.append(f'p95 {row["latency_p95_ms"]} ms')
+        if row["presented"] != row["updates"]:
+            issues.append(f'{row["updates"] - row["presented"]} unseen updates')
+        for field in ("idle_submissions", "missing_callbacks"):
+            if row[field]:
+                issues.append(f'{row[field]} {field.replace("_", " ")}')
+        if issues:
+            failures.append(f'{row["width"]} px, {row["controls"]} {row["mode"]}, '
+                            f'{row["target_hz"]} Hz · {", ".join(issues)}')
+    if failures:
+        raise SystemExit("Metal frame budget missed\n" + "\n".join(failures))
+
+
+def verify(root, pacing="standard", *, fresh=False):
     runs = []
     conditions = None
     for width, count, mode, hz in cases():
@@ -107,9 +145,16 @@ def verify(root):
             conditions = env
         assert conditions == env, f"Changed measurement conditions in {path}"
         try:
-            runs.append(grade(trace, width, count, mode, hz))
+            check_pacing(trace, pacing, legacy=not fresh)
+            run = grade(trace, width, count, mode, hz)
+            if "confirmed_redraws" in trace["drawables"][0]:
+                run["pacing"] = pacing
+                run["drawable_wait_p95_ms"] = p95([d["drawable_wait_ms"] for d in trace["drawables"]
+                                                  if -d["x"] / trace["scale"] > 24])
+            runs.append(run)
         except AssertionError as error:
             raise ValueError(f"{path}: {error}") from error
+    assert len({"pacing" in row for row in runs}) == 1, "Mixed legacy and current traces"
     return dict(conditions=conditions, warmup_updates=24, idle_ms=1000, runs=runs)
 
 
@@ -119,16 +164,21 @@ def main():
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--capture", type=Path, metavar="BINARY")
     action.add_argument("--check-recorded", action="store_true")
+    parser.add_argument("--pacing", choices=("standard", "confirmed"), default="standard")
+    parser.add_argument("--require-budget", action="store_true",
+                        help="Fail after writing the report if any case misses the presentation budget")
     args = parser.parse_args()
     if args.capture:
-        capture(args.root, args.capture)
-    report = verify(args.root)
+        capture(args.root, args.capture, args.pacing)
+    report = verify(args.root, args.pacing, fresh=bool(args.capture))
     dest = args.root/"results.json"
     if args.check_recorded:
         assert json.loads(dest.read_text()) == report
     else:
         dest.write_text(json.dumps(report, indent=2)+"\n")
     print(f"Verified {len(report['runs'])} Metal frame studies")
+    if args.require_budget:
+        check_budget(report["runs"])
 
 
 if __name__ == "__main__":

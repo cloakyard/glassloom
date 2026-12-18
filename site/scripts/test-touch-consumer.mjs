@@ -25,6 +25,15 @@ export async function checkTouchConsumer(page,src) {
     slider.setValue(35);
     press("pointerup",1);
     const replaced = volume.valueAsNumber;
+    // Both an unreported final move and a tap can synchronously revoke
+    // ownership. A late change here would overwrite the host's commit.
+    const release = [];
+    for (const x of [.5,1]) {
+      volume.addEventListener("input", () => slider.setValue(35), {once:true});
+      press("pointerdown",x);
+      press("pointerup",1);
+      release.push(volume.valueAsNumber);
+    }
     press("pointerdown",.5);
     press("pointermove",1);
     slider.destroy();
@@ -74,9 +83,9 @@ export async function checkTouchConsumer(page,src) {
     const resumed = calendar.cursor;
     calendar.destroy();
     host.remove();
-    return {changes,replaced,detached,action,colors,returned,reopened,refreshed,locked,resumed};
+    return {changes,replaced,release,detached,action,colors,returned,reopened,refreshed,locked,resumed};
   },src);
-  assert.deepEqual(result,{changes:[100,100,35],replaced:35,detached:35,action:"manipulation",
+  assert.deepEqual(result,{changes:[100,100,100,100,35],replaced:35,release:[35,35],detached:35,action:"manipulation",
     colors:[[255,20,40,255]],returned:true,reopened:[25,50,75,100],refreshed:"2024-05-22",
     locked:"2024-05-22",resumed:"2024-06-22"});
   return result;

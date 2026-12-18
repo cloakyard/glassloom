@@ -1,7 +1,7 @@
 """Guard event identity, p95 and pacing calculations using a deterministic clock."""
 import unittest
 
-from frame_study import cases, grade, p95
+from frame_study import cases, check_budget, check_pacing, grade, p95
 
 
 class Frames(unittest.TestCase):
@@ -29,6 +29,34 @@ class Frames(unittest.TestCase):
         r = self.report()
         self.assertEqual((r["submissions"], r["presented"], r["idle_submissions"]), (121, 120, 1))
         self.assertEqual(r["delivered_hz"], 60)
+
+    def test_stale_repeat_after_newer_scene_fails_even_if_first_presentations_match(self):
+        self.rows.reverse()
+        check_budget([self.report()])
+        self.rows.append(dict(self.rows[-1], presented=2500))
+        with self.assertRaisesRegex(AssertionError, "Stale scene 1 "):
+            self.report()
+        self.rows[-1] = dict(self.rows[2], presented=2500)
+        with self.assertRaisesRegex(AssertionError, "Stale scene 142 "):
+            self.report()
+
+    def test_budget_cannot_hide_unseen_updates_or_idle_work(self):
+        run = self.report()
+        for change in (dict(latency_p95_ms=16.7), dict(presented=119),
+                       dict(idle_submissions=1), dict(missing_callbacks=1)):
+            with self.subTest(change=change), self.assertRaises(SystemExit):
+                check_budget([run, dict(run, **change)])
+
+    def test_redraw_policy_matches_all_submissions(self):
+        check_pacing(self.trace, "standard", legacy=True)
+        with self.assertRaises(AssertionError):
+            check_pacing(self.trace, "confirmed", legacy=True)
+        for row in self.rows:
+            row.update(confirmed_redraws=True, drawable_wait_ms=.1, limit=3, synchronized=True)
+        check_pacing(self.trace, "confirmed")
+        self.rows[-1]["confirmed_redraws"] = False
+        with self.assertRaises(AssertionError):
+            check_pacing(self.trace, "confirmed")
 
     def test_skip_missing_callback_and_no_submission_are_distinct(self):
         self.rows[29]["presented"] = 0

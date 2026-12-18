@@ -35,6 +35,7 @@ on:
       - 'reference/interaction/MetalReplay.m'
       - 'reference/interaction/MetalRegion.rs'
       - 'patches/glass_region.rs'
+      - 'patches/glass_pacing.rs'
       - 'patches/glass_sampling.rs'
       - 'reference/groups/*.png'
 

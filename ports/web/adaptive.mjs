@@ -18,13 +18,23 @@ function sameFrame(a, b) {
     a.frame.width === b.frame.width && a.frame.height === b.frame.height);
 }
 
+// Moving between displays can change only the device pixel ratio. A query
+// for the old resolution stops matching once, so re-arm it at every crossing.
+export function watchScale(win, schedule, signal) {
+  function listen() {
+    const resolution = win.matchMedia("(resolution: " + win.devicePixelRatio + "dppx)");
+    resolution.addEventListener("change", () => { listen(); schedule(); }, {once: true, signal});
+  }
+  listen();
+}
+
 // Observe border-box size, nested scroll, zoom and display scale. Call refresh
 // after a position-only change, e.g. an application-driven transform.
 export function mountGeometryReader(element, onChange, {relativeTo} = {}) {
   const win = element.ownerDocument.defaultView;
   const events = new AbortController();
   const {signal} = events;
-  let previous, origin, frame = 0, resolution;
+  let previous, origin, frame = 0;
   function refresh() {
     if (signal.aborted) return;
     const next = readGeometry(element);
@@ -38,11 +48,7 @@ export function mountGeometryReader(element, onChange, {relativeTo} = {}) {
     if (frame || signal.aborted) return;
     frame = win.requestAnimationFrame(() => { frame = 0; refresh(); });
   }
-  function watchScale() {
-    resolution = win.matchMedia("(resolution: " + win.devicePixelRatio + "dppx)");
-    resolution.addEventListener("change", () => { watchScale(); schedule(); }, {once: true, signal});
-  }
-  watchScale();
+  watchScale(win, schedule, signal);
   const sizes = new ResizeObserver(refresh);
   sizes.observe(element, {box: "border-box"});
   if (relativeTo) sizes.observe(relativeTo, {box: "border-box"});

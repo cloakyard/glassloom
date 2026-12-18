@@ -125,6 +125,14 @@ Open [Volume](http://127.0.0.1:8080/) on the same computer. Focus the slider and
 
 ### Test on a phone or another computer
 
+Open [Glass in motion](https://glassloom.cloakyard.com/showcase/interaction/) on the device. This showcase uses the same Web renderer as the module. For an offline test, open `interaction.html` from the [showcase build](https://github.com/cloakyard/glassloom/blob/dev/ports/web/README.md#take-the-demos-offline). The standalone Volume build above includes a separate WebGPU diagnostic.
+
+1. Drag **Sun position** past the small lens and reverse. Lift, then wait. Check that the last position stays put. Try the arrow keys and repeat with **Frosted** enabled.
+2. Turn **Opaque** on and off. Rotate the phone or move the window to a display with a different scale. Check the small lens still overlaps the larger one. With Reduce Transparency or forced colors enabled, expect a solid surface.
+3. With Reduce Motion off, choose **Run sweep**. The scene makes one round trip in two seconds and returns to the slider value. Run again after changing the glass finish. With Reduce Motion on, move the slider manually.
+4. Open **Device check report**. Compare `slider` with `paintedPosition` after release. The report records input types, reversals, commits, renderer changes and canvas dimensions. The sweep reports intervals between browser draw callbacks. Display latency requires a separate measurement. Browser events alone cannot establish whether a touchscreen or physical GPU was involved.
+5. With a screen reader, focus **Sun position** at 50, then press Right and Left. Listen for 51 and 50. Tab to **Frosted** and press Space twice. Listen for on and off. For touch navigation, use the screen reader’s adjustment and activation gestures. Record the device, OS, browser, reader and any differences alongside the local report.
+
 Serve the complete output directory on a trusted HTTPS origin. Open that URL on the device. The loopback address above points to the device itself. A plain HTTP address on your local network may lack a secure context. Use a server that serves `.mjs` as JavaScript and keeps the hashed module folder and its shader together.
 
 - **No adapter offered** in [the local GPU check](http://127.0.0.1:8080/check-gpu.html) means both WebGPU adapter requests returned empty before the shader ran. On another host, open `check-gpu.html` beside the example. This checks WebGPU only. Read the Volume page to see whether WebGL 2 drew the glass.
@@ -2510,7 +2518,7 @@ GlassSwitch::new("soundings", "Soundings", self.selected, move |on, _, cx| {
 
 Click or press Space while focused to toggle. During a drag, crossing the midpoint changes the preview. The callback runs on release if the value changed. Dragging back to the original side cancels the change. Releasing past the far end can still commit. Allow room around the 54 × 24 pt track for the lifted thumb, which extends outside the hit area.
 
-For a drag, the pointer’s position at release decides which side wins, even if the last movement event pointed the other way. Escape leaves a held mouse drag active. Removing the switch cancels it, even when you put it back with the same ID before release.
+The switch processes each midpoint crossing when the input arrives, including multiple turns between paints. Only release can commit the drag. The pointer’s position at release decides which side wins, even if the last movement event pointed the other way. Escape leaves a held mouse drag active. Removing the switch cancels it, even when you put it back with the same ID before release.
 
 On macOS, Windows and Linux, tap the switch to toggle it or drag horizontally to preview a side. Reversing the drag back to its starting side leaves the value alone. Escape, a second contact or an interrupted touch cancels the preview. Space or an accessibility activation during a touch drag toggles the committed setting once. Lifting the finger afterward has no effect. A vertical swipe goes to the scrolling parent. X11 selects enabled direct-touch devices individually and retains pointer input when a subscription fails. Trackpads keep their existing gesture handling.
 
@@ -3062,7 +3070,7 @@ If you round a continuous value before storing it, holding the pointer still wil
 
 Add `.smooth_tracking(true)` to ease the thumb and filled track during a pointer drag. Keep `.step(5.)` for a discrete control. Its callback receives each snapped value immediately and the thumb can move between those positions on screen. Omit the step for continuous input. Keep `cx.notify()` in the callback. See the [stepped](research.md#stepped-slider-travel) and [continuous](research.md#continuous-slider-travel) comparisons.
 
-Smooth tracking requires an active three-buffer Mac window. Reduce Motion, two-buffer windows and other backends use direct tracking. For direct tracking with [an early redraw](research.md#slider-position-after-a-reversal), leave smoothing off and call `glassloom::request_glass_frame(window)` immediately after `cx.notify()` in the callback.
+Smooth tracking works on macOS, Windows and Linux, including a two-buffer Metal window. A reversal starts from the eased position at the time of the edit. The visual gap is capped at 6 pt and ends within 40 ms of the last drag update. Reduce Motion uses direct tracking. The optional Mac layer hint is independent of smoothing. For direct tracking with [an early redraw](research.md#slider-position-after-a-reversal), leave smoothing off and call `glassloom::request_glass_frame(window)` immediately after `cx.notify()` in the callback.
 
 Arrow keys change the value by one step, or 1% of a continuous range. Page Up and Page Down move ten increments. Home and End select the limits. The example routes Tab at the window root. Use `.track_focus(&self.focus)` to supply a focus handle. Use `.on_editing_change(...)` to observe the start and end of tracking. Escape ends a mouse drag and keeps the last published value. Dragging past either end clamps the value.
 
@@ -3803,6 +3811,30 @@ Compare opaque controls, individual Regular surfaces and rows of eight buttons o
 
 The [frame study](research.md#metal-frame-times) reports GPU time and the time from a scene update to its first presentation. Inspect the actual drawable size and the display size separately. The update rate is requested by the app and may differ from the display’s refresh rate. The archived report includes skipped drawables, missing callbacks and idle work.
 
+### Compare presentation policies
+
+Use the same Mac setup for the next run. Each capture uses synchronized triple buffering and records the time spent waiting for a drawable. Compare the same resolution, number of controls, grouping and requested rate.
+
+```sh
+python3 scripts/frame_study.py target/confirmed-study --pacing confirmed --capture "${CARGO_TARGET_DIR:-target}/release/glassloom-probe"
+python3 scripts/frame_study.py target/confirmed-study --pacing confirmed --check-recorded
+python3 scripts/frame_study.py target/confirmed-study --pacing confirmed --check-recorded --require-budget
+```
+
+The last command exits unsuccessfully if any case misses the one-refresh p95 budget, loses an update, lacks a measured presentation callback or submits work in the idle second. A repeat of an older scene after a newer one is a replay error even without this flag. The [archived timings](research.md#metal-frame-times) miss the latency budget. They predate the drawable wait measurement.
+
+To try the policy in an app, apply it after opening the window, outside render, layout and paint.
+
+```rust
+use glassloom::GlassFramePacing;
+
+let supported = handle.update(cx, |_, window, _| {
+    GlassFramePacing::Confirmed.apply(window)
+})?;
+```
+
+On Metal, a positive presentation timestamp stops speculative redraws of the unchanged scene. A new scene, drawable resize or replacement layer invalidates the confirmation. Explicit presentations and dirty frames still draw. Missing or zero timestamps keep the usual GPUI fallback. This policy disables the early `request_glass_frame` hint. Use `GlassFramePacing::Standard` to restore the default. Other backends return `false` and keep their scheduler.
+
 ## Choose Metal buffering
 
 GPUI uses three drawables by default. Keep that setting for general use. For windows with a small number of shared surfaces, test `GlassBuffering::Double` to see whether a shorter queue reduces the time to presentation. The setting applies to every element in that window. With two drawables, `request_glass_frame` skips the extra layer request to avoid leaving a stale frame after a quick reversal. On unsupported backends `apply` returns false and leaves the window alone.
@@ -3827,7 +3859,7 @@ python3 scripts/buffering.py target/my-buffer-study --capture "${CARGO_TARGET_DI
 python3 scripts/buffering.py evidence/performance/buffering --check-recorded
 ```
 
-The replay uses the same Mac display setup as the frame study. It opens 48 fixture windows in sequence. Compare both the p95 update-to-screen time and the rate of distinct presented updates.
+The replay uses the same Mac display setup as the frame study. It opens 48 fixture windows in sequence using standard pacing. New traces split update-to-encoding time into drawable acquisition and the remaining work before GPU submission. The grader subtracts the wait per delivered frame before computing percentiles. Compare both the p95 update-to-screen time and the rate of distinct presented updates.
 
 ## Compare a change against SwiftUI
 

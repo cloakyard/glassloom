@@ -7,7 +7,7 @@ import {build} from "esbuild";
 import {parse,render} from "ultrahtml";
 import {querySelector,querySelectorAll} from "ultrahtml/selector";
 
-const demos = {calibration:1060, shapes:750, almanac:730, web:1060, quill:730, search:1060, notebook:860, studio:790, table:980, palette:1050,
+const demos = {interaction:672, calibration:1060, shapes:750, almanac:730, web:1060, quill:730, search:1060, notebook:860, studio:790, table:980, palette:1050,
   library:1060, folders:980, splits:920, "scroll-bars":800, dispatch:750, daybreak:750, atlas:750, waypoints:1040};
 const read = path => readFile(path,"utf8");
 

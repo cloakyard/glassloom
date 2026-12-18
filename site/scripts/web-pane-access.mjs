@@ -7,7 +7,9 @@ const focused = node => document.hasFocus() && node === document.activeElement;
 async function start({page, origin, x, key, step, engine}, route, title, selector) {
   await page.goto(new URL("/showcase/" + route + "/", origin).href, {timeout: 45000});
   const first = page.locator(selector);
-  await first.waitFor();
+  // First paint includes startup with an active accessibility tree.
+  // Use the navigation allowance here and the normal deadline per key.
+  await first.waitFor({timeout: 45000});
   // Let the longer page summaries finish before setting keyboard focus.
   await wait(["almanac", "waypoints", "table"].includes(route) ? 12000 : 5300);
   const id = x("search", "--onlyvisible", "--name", title).split("\n").at(-1);
@@ -23,6 +25,22 @@ async function start({page, origin, x, key, step, engine}, route, title, selecto
   await wait(1200);
   await step("sticky", () => x("keydown", "Insert", "key", "--delay", "140", "a", "a", "keyup", "Insert"),
     selector, "Focus mode is sticky");
+}
+
+export async function checkInteractionAccess(context) {
+  const {page, step} = context;
+  await start(context, "interaction", "Glass in motion", "#position");
+  await step("frost", "Tab", "#frost", "Frosted");
+  await step("position", "shift+Tab", "#position", "Sun position");
+  await step("increase", "Right", "#position", "51");
+  assert.equal(await page.locator("#position").inputValue(), "51");
+  await step("restore", "Left", "#position", "50");
+  await step("return", "Tab", "#frost", "Frosted");
+  await step("frosted", "space", "#frost:checked", "on");
+  await step("clear", "space", "#frost:not(:checked)", "off");
+  const {slider,paintedPosition,frosted,commits} = JSON.parse(await page.locator("#report").inputValue());
+  assert.deepEqual([slider,paintedPosition,frosted,commits], [50,50,false,2]);
+  return {slider,paintedPosition,frosted,commits};
 }
 
 export async function checkAlmanacAccess(context) {

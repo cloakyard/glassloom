@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-8261bee9f5c9429f",
+  "version": "glassloom-9127f17708321115",
   "sha256": "1fe0b87783e752aafb95424567e44716637570735e3f4b80f24b6f9bdfb4225c",
   "reproducible": true,
   "browsers": {
@@ -344,9 +344,15 @@
         "changes": [
           100,
           100,
+          100,
+          100,
           35
         ],
         "replaced": 35,
+        "release": [
+          35,
+          35
+        ],
         "detached": 35,
         "action": "manipulation",
         "colors": [
@@ -368,6 +374,12 @@
         "locked": "2024-05-22",
         "resumed": "2024-06-22"
       },
+      "surfaceWidths": [
+        125,
+        200,
+        300,
+        100
+      ],
       "opaque": {
         "status": "Opaque · WebGPU unavailable",
         "detail": "This page is secure, but the browser did not expose WebGPU. WebGL 2 is also unavailable.",
@@ -791,9 +803,15 @@
         "changes": [
           100,
           100,
+          100,
+          100,
           35
         ],
         "replaced": 35,
+        "release": [
+          35,
+          35
+        ],
         "detached": 35,
         "action": "manipulation",
         "colors": [
@@ -815,6 +833,12 @@
         "locked": "2024-05-22",
         "resumed": "2024-06-22"
       },
+      "surfaceWidths": [
+        125,
+        200,
+        300,
+        100
+      ],
       "opaque": {
         "status": "Opaque · WebGPU unavailable",
         "detail": "This page is secure, but the browser did not expose WebGPU. WebGL 2 is also unavailable.",
@@ -1151,9 +1175,15 @@
         "changes": [
           100,
           100,
+          100,
+          100,
           35
         ],
         "replaced": 35,
+        "release": [
+          35,
+          35
+        ],
         "detached": 35,
         "action": "manipulation",
         "colors": [
@@ -1175,6 +1205,12 @@
         "locked": "2024-05-22",
         "resumed": "2024-06-22"
       },
+      "surfaceWidths": [
+        125,
+        200,
+        300,
+        100
+      ],
       "opaque": {
         "status": "Opaque · WebGPU unavailable",
         "detail": "This page is secure, but the browser did not expose WebGPU. WebGL 2 is also unavailable.",

@@ -1,4 +1,4 @@
-import {readGeometry} from "./adaptive.mjs";
+import {readGeometry, watchScale} from "./adaptive.mjs";
 import {openGlassRenderer} from "./glass.mjs";
 import {materialPaint} from "./material.mjs";
 
@@ -258,6 +258,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, materi
     window.addEventListener("focus", schedule, options);
     window.addEventListener("blur", schedule, options);
   }
+  if (pixelRatio === undefined) watchScale(art.ownerDocument.defaultView, schedule, events.signal);
   window.addEventListener("resize", schedule, options);
   scrollSource?.addEventListener("scroll", schedule, {...options, passive: true});
   function suspend() {

@@ -1,0 +1,200 @@
+---
+import Frame from "../../layouts/Frame.astro";
+---
+<Frame title="Glass in motion" description="Move light and lettering through two layers of glass. Check touch, display scaling and rendering on this device.">
+  <header class="air-page-intro">
+    <h1>Glass in motion</h1>
+    <p class="air-page-lede">Watch the sun cross the two rims. The small lens sits above the wider one. Reverse the slider halfway through and check where the light settles.</p>
+  </header>
+  <noscript>Enable JavaScript to run this check.</noscript>
+  <section id="study" aria-label="Glass check" hidden>
+    <div class="scene" aria-hidden="true">
+      <canvas id="art"></canvas>
+      <canvas id="glass" hidden></canvas>
+      <div id="plate"></div>
+      <div id="disc"></div>
+    </div>
+    <p id="renderer" role="status">Checking graphics…</p>
+    <p id="diagnostic" hidden></p>
+    <div><label for="position">Sun position</label><span id="percent" aria-hidden="true">50%</span></div>
+    <input type="range" id="position" value="50" min="0" max="100" />
+    <div class="controls">
+      <label><input type="checkbox" role="switch" id="frost" /> Frosted</label>
+      <label><input type="checkbox" id="solid" /> Opaque</label>
+      <button type="button" id="sweep" class="air-button air-button--primary">Run sweep</button>
+    </div>
+    <p id="result" role="status">Run a two-second sweep to measure the time between draw calls.</p>
+    <details>
+      <summary>Device check report</summary>
+      <p>Drag with a finger or pen, try the arrow keys, then rotate the display or change its scale. With a screen reader, check the slider name and value and listen for the Frosted switch state.</p>
+      <p>The report stays on this page. Draw intervals measure browser callbacks. They cannot confirm physical input, hardware acceleration, screen reader speech or when a frame reached the display.</p>
+      <label for="report">Local results</label>
+      <textarea id="report" readonly rows="12" spellcheck="false"></textarea>
+    </details>
+  </section>
+</Frame>
+
+<script>
+  import {shapeLayer, mountSurface} from "../../../../ports/web/surface.mjs";
+  import {mountTouchSlider} from "../../../../ports/web/slider.mjs";
+  import shader from "../../../../shaders/glass.wgsl?raw";
+
+  const get = (id: string) => document.getElementById(id)!;
+  const field = (id: string) => get(id) as HTMLInputElement;
+  const slider = field("position"), solid = field("solid"), frost = field("frost");
+  const art = get("art") as HTMLCanvasElement, canvas = get("glass") as HTMLCanvasElement;
+  const report = get("report") as HTMLTextAreaElement;
+  const sweep = get("sweep") as HTMLButtonElement;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const inputs = new Set<string>();
+  const history: string[] = [];
+  let previous = slider.valueAsNumber, direction = 0, reversals = 0, commits = 0;
+  let run: {start:number, times:number[], key:string} | undefined;
+  let sample: {draws:number, p95Ms:number, elapsedMs:number, key:string} | undefined;
+  let position = previous;
+  mountTouchSlider(slider);
+
+  function scenery(output: HTMLCanvasElement, dark: boolean) {
+    const ctx = output.getContext("2d")!;
+    const {width:w,height:h} = output;
+    if (run) {
+      const now = performance.now();
+      if (!run.times.length) run.start = now;
+      run.times.push(now);
+      const t = Math.min(1,(now-run.start)/2000);
+      // One full cycle from the current slider location and back, with
+      // smooth direction changes at both ends and no reset jump.
+      const phase = Math.acos(1-slider.valueAsNumber/50);
+      position = t === 1 ? slider.valueAsNumber : 50 - 50*Math.cos(phase+2*Math.PI*t);
+    } else position = slider.valueAsNumber;
+    const x = w * position / 100;
+    const sky = ctx.createLinearGradient(0,0,0,h);
+    sky.addColorStop(0,dark ? "#132d54" : "#66bfe1");
+    sky.addColorStop(.62,dark ? "#c15c70" : "#ffb276");
+    sky.addColorStop(1,"#ffdfb0");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0,0,w,h);
+    ctx.fillStyle = "#fff6ce";
+    ctx.beginPath();
+    ctx.arc(x,.36*h,.17*h,0,2*Math.PI);
+    ctx.fill();
+    for (let i = 0;i < 3;i++) {
+      ctx.fillStyle = ["#765376","#284c68","#0c3542"][i];
+      ctx.beginPath();
+      ctx.moveTo(0,h);
+      for (let j = 0;j <= 80;j++) {
+        const a = j/80*(6+i*2)+x/w*(1+i)+i;
+        ctx.lineTo(w*j/80,h*(.55+i*.14 + .112*Math.cos(a) + .035*Math.sin(a*3)));
+      }
+      ctx.lineTo(w,h);
+      ctx.fill();
+    }
+    ctx.fillStyle = "#fff6df";
+    ctx.textAlign = "center";
+    ctx.font = "600 "+(.12*h)+"px system-ui";
+    ctx.fillText("A L P I N E", x, .705*h);
+    ctx.fillStyle = "#ffb76d";
+    ctx.fillRect(x-.004*w,.36*h,.008*w,.23*h);
+  }
+
+  function stop(message: string) {
+    run = undefined;
+    sweep.textContent = "Run sweep";
+    get("result").textContent = message;
+  }
+  const finish = () => ({continuous:true,strength:frost.checked ? 1 : 0});
+  const surface = mountSurface({art,canvas,shader,diagnostic:get("diagnostic"),
+    layers:[shapeLayer(get("plate"),finish),shapeLayer(get("disc"),finish)],
+    opaque:() => solid.checked, paintBackdrop:scenery,
+    onState({mode,backend,webgpuReason,reason}: {mode:string,backend:string|null,webgpuReason:string|null,reason:string|null}) {
+      if (get("renderer").textContent !== mode) get("renderer").textContent = mode;
+      if (history.at(-1) !== mode) {
+        history.push(mode);
+        if (history.length > 12) history.shift();
+      }
+      const key = [mode,art.width,art.height,frost.checked ? "Frosted" : "Clear"].join(" / ");
+      if (run) {
+        run.key ||= key;
+        const {times,start} = run;
+        const elapsed = times.at(-1)!-start;
+        if (run.key !== key || document.hidden || reduced.matches) {
+          stop("Conditions changed. Run the sweep again.");
+          surface.invalidate();
+          return;
+        }
+        if (elapsed < 2000) { surface.invalidate(); return; }
+        const gaps = times.slice(1).map((t,i) => t-times[i]).sort((a,b) => a-b);
+        const p95Ms = Number(gaps[Math.ceil(.95*gaps.length)-1].toFixed(2));
+        sample = {draws:times.length,p95Ms,elapsedMs:Math.round(elapsed),key};
+        stop(times.length < 21 ? "Too few draws to measure. Run the sweep again." :
+          times.length+" draws · 95% of intervals were at most "+p95Ms+" ms.");
+        if (times.length < 21) sample = undefined;
+      }
+      report.value = JSON.stringify({backend,webgpuReason,reason,history,
+        pixels:[art.width,art.height],pixelRatio:devicePixelRatio,reduceMotion:reduced.matches,
+        frosted:frost.checked,opaqueRequested:solid.checked,inputs:[...inputs],reversals,commits,
+        slider:slider.valueAsNumber,paintedPosition:position,lastSweep:sample ?? null},null,2);
+    },
+  });
+  function interrupt() {
+    if (run) stop("Sweep stopped. The slider controls the scene again.");
+    surface.invalidate();
+  }
+  function preferences() {
+    interrupt();
+    sweep.disabled = reduced.matches;
+    if (reduced.matches) stop("Reduce Motion is on. Use the slider to move the sun manually.");
+    else stop("Run a two-second sweep to measure the time between draw calls.");
+  }
+  for (const control of [solid,frost]) control.addEventListener("change",interrupt);
+  slider.addEventListener("pointerdown", e => { inputs.add(e.pointerType || "pointer"); interrupt(); });
+  slider.addEventListener("keydown", e => {
+    if (["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","PageUp","PageDown","Home","End"].includes(e.key)) {
+      inputs.add("keyboard");
+      interrupt();
+    }
+  });
+  slider.addEventListener("input", () => {
+    const next = slider.valueAsNumber, delta = Math.sign(next-previous);
+    if (delta && direction && delta !== direction) reversals++;
+    if (delta) direction = delta;
+    previous = next;
+    get("percent").textContent = next+"%";
+    interrupt();
+  });
+  slider.addEventListener("change", () => { commits++; surface.invalidate(); });
+  sweep.addEventListener("click", () => {
+    if (run) return interrupt();
+    run = {start:0,times:[],key:""};
+    sample = undefined;
+    sweep.textContent = "Stop sweep";
+    get("result").textContent = "Measuring draw intervals…";
+    surface.invalidate();
+  });
+  document.addEventListener("visibilitychange",interrupt);
+  window.addEventListener("pagehide",interrupt);
+  reduced.addEventListener("change",preferences);
+  // History traversal can restore form values before the first draw.
+  get("percent").textContent = slider.value+"%";
+  get("study").hidden = false;
+  preferences();
+</script>
+<style>
+  #study { max-width: 42rem; padding-bottom: 3rem; }
+  .scene { position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 2; border-radius: 24px; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #plate, #disc { position: absolute; border-radius: 999px; background: var(--air-surface); }
+  #plate { inset: 25% 14% 25% 14%; }
+  #disc { top: 38%; left: 58%; width: 22%; aspect-ratio: 1; }
+  #glass:not([hidden]) ~ div { background: transparent; }
+  #renderer { font-weight: 600; }
+  p { line-height: 1.5; }
+  #diagnostic, #result, details p { color: var(--air-ink-secondary); }
+  #percent { float: right; font-variant-numeric: tabular-nums; }
+  input[type="range"] { width: 100%; min-height: 44px; margin: 0; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+  .controls label { display: flex; gap: 6px; align-items: center; }
+  .controls label, button, summary { min-height: 44px; cursor: pointer; }
+  #report { width: 100%; background: var(--air-surface); color: var(--air-ink); padding: 12px;
+    font: .875rem/1.45 var(--air-font-mono); border: 1px solid var(--air-line-control); border-radius: 12px; }
+</style>
