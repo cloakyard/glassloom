@@ -1,6 +1,6 @@
 {
-  "example_revision": "7ef31757d700d638f9b4d6259948470e0bf94866",
-  "driver_revision": "8999d1b1",
+  "example_revision": "64d395617e8e48bb77a6bdf484a553ee34e3fa36",
+  "driver_revision": "778341d2da52ef2870087db9e418a0680a545695",
   "source": "Glassloom table example in study mode. AT-SPI focus and text plus generated Orca speech, recorded separately on each private bus.",
   "recordings": {
     "x11/1": {
@@ -42,24 +42,24 @@
         "shutdown_complete": true,
         "states": {
           "selection": [
-            "left shift",
-            "Dawn."
+            "left shift"
           ],
           "edit": [
+            "Dawn.",
             "return",
             "Move to position dialog Move 2 rows Current position. Choose 1 to 12.",
             "Starting position, 1 to 12 entry 2 selected.",
             "1",
             "3",
-            "Text unselected.",
             "return",
+            "3",
+            "selected",
             "left shift",
             "Cancel button.",
             "return",
             "Dawn."
           ],
           "toolbar": [
-            "Move… button.",
             "Move to position dialog Move 2 rows Current position. Choose 1 to 12.",
             "Starting position, 1 to 12 entry 2 selected.",
             "1",
@@ -98,8 +98,8 @@
             "5",
             "Text unselected.",
             "return",
-            "Position 5 of 13",
-            "Albums."
+            "Albums.",
+            "Position 5 of 13"
           ],
           "child": [
             "Blue Hour.",
@@ -109,14 +109,16 @@
             "2",
             "Text unselected.",
             "return",
-            "Blue Hour.",
-            "Position 2 of 2"
+            "Position 2 of 2",
+            "Blue Hour."
           ],
           "mixed": [
             "Cascade.",
             "left shift",
+            "Dawn.",
             "left shift",
             "left shift",
+            "Glass.",
             "left shift",
             "left shift",
             "Echo.",
@@ -183,7 +185,7 @@
             "Glass table frame"
           ],
           "edit": [
-            "Dawn.",
+            "Cascade.",
             "left shift",
             "return",
             "1",
@@ -202,15 +204,14 @@
             "Starting position, 1 to 12 entry 2 selected.",
             "1",
             "2",
-            "Selection deleted.",
-            "12",
+            "Text unselected.",
             "left shift",
             "Move button."
           ],
           "end": [
             "return",
-            "Rows 12–13 of 13",
-            "Dawn."
+            "Dawn.",
+            "Rows 12–13 of 13"
           ],
           "escape": [
             "return",
@@ -225,7 +226,6 @@
             "Move to position dialog Move 2 rows Current position. Choose 1 to 12.",
             "Starting position, 1 to 12 entry 12 selected.",
             "2",
-            "Text unselected.",
             "return",
             "Dawn.",
             "Rows 2–3 of 13"
@@ -236,7 +236,6 @@
             "Move to position dialog Current position. Choose 1 to 13.",
             "Starting position, 1 to 13 entry 1 selected.",
             "5",
-            "Text unselected.",
             "return",
             "Albums.",
             "Position 5 of 13"
@@ -254,12 +253,10 @@
           "mixed": [
             "Cascade.",
             "left shift",
-            "Dawn.",
+            "left shift",
+            "Fields.",
             "left shift",
             "left shift",
-            "Glass.",
-            "left shift",
-            "Albums.",
             "left shift",
             "Echo.",
             "return"
@@ -277,8 +274,8 @@
             "Move to position dialog Move 2 rows Starting position from 1 to 12",
             "Starting position, 1 to 12 entry.",
             "3",
-            "Rows 3–4 of 13",
-            "Fields."
+            "Fields.",
+            "Rows 3–4 of 13"
           ]
         }
       }
@@ -317,15 +314,18 @@
         "shutdown_complete": true,
         "states": {
           "selection": [
-            "Glass table frame"
+            "Dawn."
           ],
           "edit": [
-            "Dawn.",
+            "Move to position dialog Move 2 rows Current position. Choose 1 to 12.",
+            "Starting position, 1 to 12 entry 2 selected.",
+            "Selection deleted.",
+            "13",
+            "selected",
             "Cancel button.",
             "Dawn."
           ],
           "toolbar": [
-            "Move… button.",
             "Move to position dialog Move 2 rows Current position. Choose 1 to 12.",
             "Starting position, 1 to 12 entry 2 selected.",
             "Selection deleted.",
@@ -359,8 +359,8 @@
             "Move to position dialog Current position. Choose 1 to 2.",
             "Starting position, 1 to 2 entry 1 selected.",
             "Selection deleted.",
-            "Blue Hour.",
-            "Position 2 of 2"
+            "Position 2 of 2",
+            "Blue Hour."
           ],
           "mixed": [
             "Cascade.",
@@ -408,7 +408,8 @@
         "states": {
           "selection": [
             "Glass table frame",
-            "Cascade."
+            "Cascade.",
+            "Dawn."
           ],
           "edit": [
             "Move to position dialog Move 2 rows Current position. Choose 1 to 12.",
@@ -444,16 +445,16 @@
             "Move to position dialog Current position. Choose 1 to 13.",
             "Starting position, 1 to 13 entry 1 selected.",
             "Selection deleted.",
-            "Albums.",
-            "Position 5 of 13"
+            "Position 5 of 13",
+            "Albums."
           ],
           "child": [
             "Blue Hour.",
             "Move to position dialog Current position. Choose 1 to 2.",
             "Starting position, 1 to 2 entry 1 selected.",
             "Selection deleted.",
-            "Position 2 of 2",
-            "Blue Hour."
+            "Blue Hour.",
+            "Position 2 of 2"
           ],
           "mixed": [
             "Cascade.",
@@ -468,8 +469,8 @@
     }
   },
   "desktop": {
-    "run": "https://github.com/cloakyard/glassloom/actions/runs/50244766879",
-    "revision": "84e6cb7641b46a34c929780268da586e65b0e4e3",
+    "run": "https://github.com/cloakyard/glassloom/actions/runs/50247947175",
+    "revision": "64d395617e8e48bb77a6bdf484a553ee34e3fa36",
     "platforms": [
       "macOS",
       "Windows"
@@ -681,6 +682,11 @@
           "move 14 Some(1) None"
         ]
       }
-    }
+    },
+    "fully_visible": [
+      "end",
+      "escape",
+      "back"
+    ]
   }
 }
