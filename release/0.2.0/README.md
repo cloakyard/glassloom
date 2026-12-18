@@ -1,6 +1,6 @@
 # Glassloom 0.2.0
 
-**Unpublished developer preview candidate.** The [published crate](https://crates.io/crates/glassloom/0.1.0) is still 0.1.0. The [0.2 film](../../site/public/media/glassloom-0.2-preview.mp4) shows the shared glass shader in a music player concept and compares Clear and Regular with SwiftUI. The [Metal timings](../../docs/research.md#metal-frame-times) come from a separate toolbar benchmark.
+**Unpublished developer preview candidate.** The [published crate](https://crates.io/crates/glassloom/0.1.0) is still 0.1.0. The [0.2 film](https://glassloom.cloakyard.com/showcase/preview/) shows the shared glass shader in a music player concept and compares Clear and Regular with SwiftUI. The [Metal timings](../../docs/research.md#metal-frame-times) come from a separate toolbar benchmark.
 
 ## What changed since 0.1.0
 
@@ -60,8 +60,8 @@ The [workflow](../../.github/workflows/release-candidate.yml) transfers the same
 ### Before publishing
 
 1. Reproduce the packages from the release revision. Compare the lockfile and all 13 archive hashes with the reviewed files. Confirm the [packaged apps](verification.md) passed on macOS, Linux and Windows for those hashes.
-2. Check the public site with the pinned [site dependencies](../../site/package.json) installed. Run `npm --prefix site run test:release-links` from the repository root. The [check](../../site/scripts/test-release-links.mjs) follows the five site links in the crate README, checks the platform guide and verifies the 0.2 film, captions, poster and a byte-range seek. An older film can still return HTTP 200. To rehearse against a local Worker, set `SITE_URL` to its origin. Repeat against production before publishing.
-3. Review `python3 scripts/registry_status.py` and confirm access to update all 13 existing packages. Use the retained release workspace with Rust 1.100.1. Publish from the approved revision in dependency order. If the upload is interrupted, rerun the registry check and resume only at pending packages. Investigate any checksum mismatch or yanked version before continuing.
+2. With the pinned [site dependencies](../../site/package.json) installed, run `npm --prefix site run test:release-links` from the repository root. The [check](../../site/scripts/test-release-links.mjs) follows the five site links in the crate README. It checks the published install commands, D3D11 feature and slider download independently of the 0.2 film, captions, poster and byte-range seek. To rehearse against a local Worker, set `SITE_URL` to its origin. Unset it for the production check.
+3. Confirm access to update all 13 existing packages. With Rust 1.100.1, run `python3 scripts/registry_status.py --candidate target/glassloom-0.2.0` against the trusted directory created by `prepare`. It verifies public downloads, checks the lockfile and dry-runs Cargo for the remaining packages. Only a match against the reviewed hashes produces a publish command. The check itself uploads nothing. Run the printed command in the indicated workspace after all checks pass. If interrupted, repeat the check before resuming so the next command excludes completed uploads. Investigate any checksum mismatch or yanked version before continuing.
 4. Keep the [hardware and accessibility limits](../../docs/roadmap.md#platform-evidence) visible. The replay results cover software Vulkan, Windows WARP and a virtual Metal device. Physical display timing, fractional scaling, touch and assistive technology coverage remain incomplete.
 
 ### After publication
