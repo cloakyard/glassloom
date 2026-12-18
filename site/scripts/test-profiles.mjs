@@ -1,0 +1,89 @@
+// Run from the repository root. --native compares the browser uniforms
+// against calibration.rs on Linux, including both directions of file IO.
+import assert from "node:assert/strict";
+import {execFileSync} from "node:child_process";
+import {readFileSync} from "node:fs";
+import "../../ports/web/profile-schema.mjs";
+import {GlassProfiles} from "../../ports/web/profiles.mjs";
+import {glassParameters} from "../../ports/web/parameters.mjs";
+import {lensParameters} from "../../ports/web/glass.mjs";
+
+const v1 = "glassloom-calibration-v1\n";
+const v2 = "glassloom-calibration-v2\n";
+const pair = new GlassProfiles();
+let paints = 0;
+const stop = pair.subscribe(() => paints++);
+pair.load(v2 + "light.group.edge.filter=.75\r\ndark.surface.refraction=4.5e1\r\n");
+pair.set("group.edge.filter", .75, "light");
+assert.equal(paints, 1);
+const prior = pair.toString();
+for (const invalid of [
+  v1 + "light.brightness=1", v1 + "brightness=NaN", v2 + "dark.brightness=0x1",
+  v2 + "frost.scale=0\nlight.frost.scale=1", v2 + "dark.frost.scale=1\nfrost.scale=0",
+  v2 + "surface.refraction=1\nlight.rim.width.scale=.24", v1 + "missing=0",
+]) {
+  assert.throws(() => pair.load(invalid), {name: /SyntaxError|RangeError/});
+  assert.equal(pair.toString(), prior);
+}
+assert.equal(paints, 1);
+stop();
+pair.reset();
+assert.equal(paints, 1);
+assert.equal(pair.toString(), new GlassProfiles().toString());
+const tuned = GlassProfiles.parse(v2 + [
+  "frost.scale=1.5", "group.frost.scale=1.8", "refraction.scale=0.7", "inactive.refraction.scale=1.4",
+  "dark.surface.refraction=25.5", "light.rim.width.scale=.3", "group.rim.width.scale=.4",
+  "dark.group.saturation.scale=.9", "dark.saturation=1.25", "group.shadow=.4",
+  "group.edge.diffusion=.3", "group.edge.filter=.7", "group.edge.falloff=.9",
+  "button.dark.press=30", "button.inactive.brightness=-7", "switch.refraction=6",
+  "menu.frost.scale=.875", "light.menu.refraction.scale=1.8", "menu.saturation.scale=2",
+  "material.tint.scale=.5", "material.blur.scale=1.2", "light.material.brightness=-12",
+].join("\n"));
+const box = {x: 15, y: 24, width: 126, height: 42, radius: 21, scale: 1.25};
+const standard = lensParameters({...box, profiles: tuned, standard: {thickness: "regular"}});
+assert.equal(standard[7], 15);
+assert.equal(standard[8], Math.fround(.35));
+assert.equal(standard[12], Math.fround(240 / 255));
+assert.equal(lensParameters({...box, profiles: tuned, standard: {thickness: "regular", blurScale: 0}})[7], 0);
+
+const extremes = new GlassProfiles();
+for (const [name, {min, max}] of Object.entries(glassParameters)) {
+  extremes.set(name, min, "light");
+  extremes.set(name, max, "dark");
+}
+const samples = [pair, tuned, extremes, GlassProfiles.parse(prior),
+  ...["profile", "filter/paired", "finish", "motion/edited", "diffusion/diffusion"].map(name =>
+    GlassProfiles.parse(readFileSync(new URL("../../evidence/linux/calibration/" + name + ".calibration", import.meta.url), "utf8")))];
+for (const sample of samples) assert.equal(GlassProfiles.parse(sample.toString()).toString(), sample.toString());
+console.log("Profile edits, atomic rejection, standard materials and saved workbench files passed.");
+
+if (process.argv.includes("--native")) {
+  const results = JSON.parse(execFileSync("cargo", ["run", "--locked", "--manifest-path",
+    "ports/linux/Cargo.toml", "--example", "web_profiles"], {
+    input: JSON.stringify(samples.map(sample => sample.toString())), maxBuffer: 4 * 1024 * 1024,
+  }));
+  assert.equal(results.length, samples.length);
+  let total = 0;
+  for (const [i, {saved, cases}] of results.entries()) {
+    const profiles = GlassProfiles.parse(saved);
+    assert.equal(profiles.toString(), samples[i].toString(), "Native round trip changed profile " + i);
+    assert.equal(cases.length, 288);
+    for (const row of cases) {
+      const {dark, active, refracts, role, strength} = row;
+      const lens = {...box, profiles, dark, active, refracts, strength, pressed: true, lift: .75,
+        ...(role === "group" ? {group: {}} : {role})};
+      const values = lensParameters(lens);
+      const close = (actual, expected) => assert(Math.abs(actual - expected) < 0.000025,
+        `profile ${i} ${role} at ${strength} · ${actual} vs ${expected}`);
+      close(values[6], row.bend * box.scale);
+      close(values[7], row.frost * box.scale);
+      close(values[12], row.brightness);
+      assert.equal(values[10], Number(!active));
+      assert.equal(values[19], row.button ? 2 : 0);
+      row.finish.forEach((v, k) => close(values[21 + k], v));
+      assert.deepEqual([20, 25, 26, 27].map(k => Math.round(values[k] * 255)), row.edge, role);
+      total++;
+    }
+  }
+  console.log(`${total} browser lenses matched the Rust resolver across ${results.length} profiles.`);
+}

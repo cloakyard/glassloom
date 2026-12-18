@@ -14,7 +14,7 @@ try {
   const page = await browser.newPage();
   page.on("console", msg => console.warn(msg.text().slice(0, 450)));
   const modules = new Map();
-  for (const name of ["glass", "material", "webgl", "glass-glsl"]) {
+  for (const name of ["glass", "profiles", "parameters", "material", "webgl", "glass-glsl"]) {
     modules.set("/" + name + ".mjs", await readFile(new URL("../../ports/web/" + name + ".mjs", import.meta.url)));
   }
   const shader = await readFile(new URL("../../shaders/glass.wgsl", import.meta.url), "utf8");

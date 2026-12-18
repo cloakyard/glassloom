@@ -1,0 +1,65 @@
+// Compare the browser's actual uniforms with the native resolver, without
+// adding a test surface to the public Rust API or opening a display.
+#[cfg(not(test))]
+#[allow(dead_code)]
+#[path = "../../../crates/glassloom/src/calibration.rs"]
+mod calibration;
+
+#[cfg(not(test))]
+fn main() {
+    use calibration::{Environment, GlassProfiles, Lens};
+    use serde_json::json;
+    use std::io;
+
+    let inputs: Vec<String> = serde_json::from_reader(io::stdin().lock()).unwrap();
+    let mut results = Vec::new();
+    for file in inputs {
+        let pair = file.parse::<GlassProfiles>().unwrap();
+        let mut cases = Vec::new();
+        for dark in [false, true] {
+            let profile = if dark { &pair.dark } else { &pair.light };
+            for active in [false, true] {
+                for refracts in [true, false] {
+                    for (role, lens) in [
+                        ("surface", Lens::Surface),
+                        ("group", Lens::Group),
+                        ("menu", Lens::Menu { backdrop: None }),
+                        ("slider", Lens::Slider { lift: 0.75 }),
+                        ("switch", Lens::Switch { lift: 0.75 }),
+                        (
+                            "button",
+                            Lens::Button {
+                                pressed: true,
+                                adjust_inactive: true,
+                            },
+                        ),
+                    ] {
+                        for strength in [0., 0.15, 0.5, 0.85, 1., profile.button_strength(dark)] {
+                            let params = profile.resolve(
+                                strength,
+                                lens,
+                                Environment {
+                                    active,
+                                    dark,
+                                    refracts,
+                                    short_side: 42.,
+                                },
+                            );
+                            let edge = params.group_edge;
+                            let finish = params.finish;
+                            cases.push(json!({
+                                "role": role, "active": active, "refracts": refracts, "dark": dark,
+                                "strength": strength, "bend": params.bend, "frost": params.frost,
+                                "brightness": params.brightness, "button": params.button_rim,
+                                "finish": [finish.rim_width, finish.highlight, finish.halo, finish.saturation],
+                                "edge": [edge.diffusion, edge.falloff, edge.filtering, edge.shadow],
+                            }));
+                        }
+                    }
+                }
+            }
+        }
+        results.push(json!({"saved": pair.to_string(), "cases": cases}));
+    }
+    serde_json::to_writer(io::stdout().lock(), &results).unwrap();
+}

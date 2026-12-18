@@ -107,19 +107,23 @@ const explanations = {
 // Both canvases share a CSS box. Anchors supply geometry in back-to-front order.
 // The host owns the art and controls. Invalidate on content or position changes.
 export function mountSurface({art, canvas, target, shader, paintBackdrop, material,
-  layers = [{target, material}], scrollSource,
+  layers = [{target, material}], scrollSource, profiles, active, appearance, pixelRatio,
   opaque = () => false, webgl = true, diagnostic, onState = () => {}}) {
   const reduced = matchMedia("(prefers-reduced-transparency: reduce), (forced-colors: active)");
   const contrast = matchMedia("(prefers-contrast: more)");
   const dark = matchMedia("(prefers-color-scheme: dark)");
+  const isDark = () => appearance ? appearance() === "dark" : dark.matches;
+  if (pixelRatio !== undefined && (!Number.isFinite(pixelRatio) || pixelRatio <= 0)) {
+    throw new RangeError("Expected a positive pixel ratio");
+  }
   let renderer = null;
   let webgpuReason = null, webgpuBound = false;
   let pending = false, failure = null, compatibility = false, frame = 0, paused = false;
 
-  function present(live) {
+  function present(live, dark = isDark()) {
     canvas.hidden = !live;
     for (const anchor of layers) {
-      anchor.present?.({live, dark: dark.matches, contrast: contrast.matches});
+      anchor.present?.({live, dark, contrast: contrast.matches});
     }
   }
 
@@ -170,18 +174,20 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, materi
     const backdrop = readGeometry(art);
     const area = backdrop.frame;
     if (!area.width || !area.height) return;
-    const scale = Math.min(backdrop.scaleFactor, 3);
+    const scale = Math.min(pixelRatio ?? backdrop.scaleFactor, 3);
     const w = Math.round(area.width * scale), h = Math.round(area.height * scale);
     if (art.width !== w || art.height !== h) { art.width = w; art.height = h; }
-    paintBackdrop(art, dark.matches);
+    const dark = isDark();
+    paintBackdrop(art, dark);
     const solid = opaque() || reduced.matches;
     if (!solid && !renderer && !failure && !pending) void prepare();
     for (const layer of layers) {
-      layer.backdrop?.(art, {dark: dark.matches, live: !solid && !!renderer, reduced: reduced.matches});
+      layer.backdrop?.(art, {dark, live: !solid && !!renderer, reduced: reduced.matches});
     }
     if (!solid && renderer) {
       try {
         const stack = [];
+        const isActive = typeof active === "function" ? active() : active ?? true;
         for (const anchor of layers) {
           if (anchor.enabled && !anchor.enabled()) continue;
           // Inactive fit choices stay measurable but must leave no glass behind.
@@ -190,13 +196,13 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, materi
           const box = anchorGeometry.frame;
           if (!box.width || !box.height) continue;
           const {x, y} = anchorGeometry.relativeTo(backdrop);
-          stack.push({...anchor.material(box, scale, dark.matches), x, y,
-            width: box.width, height: box.height, scale, dark: dark.matches, contrast: contrast.matches});
+          stack.push({profiles, active: isActive, ...anchor.material(box, scale, dark), x, y,
+            width: box.width, height: box.height, scale, dark, contrast: contrast.matches});
         }
         renderer.draw(art, stack);
       } catch (error) { fallback(error); }
     }
-    present(!solid && !!renderer);
+    present(!solid && !!renderer, dark);
     const backend = webgpuReason ? "WebGL 2" : "WebGPU";
     const mode = solid ? "Opaque" : failure ? "Opaque · WebGPU unavailable"
       : renderer ? backend + " · Shared glass shader" : "Checking " + backend + "…";
@@ -228,6 +234,11 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, materi
     schedule();
   }, options);
   for (const pref of [dark, contrast, reduced]) pref.addEventListener("change", schedule, options);
+  const unsubscribe = profiles?.subscribe(schedule);
+  if (typeof active === "function") {
+    window.addEventListener("focus", schedule, options);
+    window.addEventListener("blur", schedule, options);
+  }
   window.addEventListener("resize", schedule, options);
   scrollSource?.addEventListener("scroll", schedule, {...options, passive: true});
   function suspend() {
@@ -248,6 +259,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, materi
       suspend();
       observer.disconnect();
       events.abort();
+      unsubscribe?.();
       for (const layer of layers) layer.destroy?.();
     },
   };

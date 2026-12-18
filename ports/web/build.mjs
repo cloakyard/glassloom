@@ -2,6 +2,7 @@
 import {createHash} from "node:crypto";
 import {mkdir, readFile, writeFile} from "node:fs/promises";
 import {join} from "node:path";
+import "./profile-schema.mjs";
 import {sourceHash} from "./glass-glsl.mjs";
 
 const output = process.argv[2];
@@ -11,7 +12,9 @@ const shader = await read("../../shaders/glass.wgsl");
 const digest = createHash("sha256").update(shader).digest();
 if (digest.toString("hex") !== sourceHash) throw new Error("WebGL shader is stale. Run python3 scripts/webgl-shader.py");
 const filename = "glass-" + digest.toString("hex").slice(0, 16) + ".wgsl";
-const entry = `export {createGlassRenderer, lensParameters} from "./glass.mjs";
+const entry = `export {GlassProfiles} from "./profiles.mjs";
+export {glassParameters} from "./parameters.mjs";
+export {createGlassRenderer, lensParameters} from "./glass.mjs";
 export {mountSurface, shapeLayer, defaultGlassLayer, materialLayer, scrollEdgeLayer} from "./surface.mjs";
 export {thicknesses} from "./material.mjs";
 export {setLinkDestination} from "./link.mjs";
@@ -58,7 +61,7 @@ export async function loadShader() {
 const files = new Map([["index.mjs", entry], [filename, shader], ["LICENSE", await read("../../LICENSE")]]);
 files.set("layout.css", await read("layout.css"));
 for (const css of ["documents.css","commands.css","presentation.css","share.css"]) files.set(css, await read(css));
-for (const name of ["glass", "webgl", "glass-glsl", "surface", "material", "link", "picker", "calendar", "preferences", "library", "search", "library-settings", "navigation", "navigation-columns", "panes", "collections", "table", "table-input", "row-input", "table-model", "adaptive", "toolbar", "controls", "documents", "launch-view", "text-document", "text-editor", "editing-viewport", "windows", "commands", "extra", "contact", "slider", "swipe", "presentation", "share", "drawing", "animation", "async-image", "refresh", "canvas", "popover"]) {
+for (const name of ["parameters", "profiles", "glass", "webgl", "glass-glsl", "surface", "material", "link", "picker", "calendar", "preferences", "library", "search", "library-settings", "navigation", "navigation-columns", "panes", "collections", "table", "table-input", "row-input", "table-model", "adaptive", "toolbar", "controls", "documents", "launch-view", "text-document", "text-editor", "editing-viewport", "windows", "commands", "extra", "contact", "slider", "swipe", "presentation", "share", "drawing", "animation", "async-image", "refresh", "canvas", "popover"]) {
   files.set(name + ".mjs", await read(name + ".mjs"));
 }
 const hash = createHash("sha256");
