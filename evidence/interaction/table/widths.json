@@ -1,11 +1,9 @@
 {
-  "mac_replay": "https://github.com/cloakyard/glassloom/actions/runs/50263278066",
-  "mac_revision": "2b0eb8971f0aadcaee285b4a80e57d76fb0e9482",
-  "windows_replay": "https://github.com/cloakyard/glassloom/actions/runs/50264128652",
-  "windows_revision": "4b3aea429ac0334d3275cd444699b9835f7e2dbf",
+  "desktop_replay": "https://github.com/cloakyard/glassloom/actions/runs/50264128652",
+  "desktop_revision": "4b3aea429ac0334d3275cd444699b9835f7e2dbf",
   "linux_revision": "213be6207193e628ac8a5f0c29264055cc02efc9",
   "sequence": "ports/table_columns.steps",
-  "scope": "Column widths after reordering. Mac captures predate the focused width label. Windows UI Automation and Linux AT-SPI check that label. Real desktop input on Windows and Linux, in-process macOS events. Linux touch uses simulated contacts and hardware-keyboard events. Orca logs contain generated speech. Physical touch, audible playback, VoiceOver and Narrator remain open.",
+  "scope": "Column widths after reordering. Windows UI Automation and Linux AT-SPI check the focused heading’s position and fitted width. Real desktop input on Windows and Linux, in-process macOS events. Linux touch uses simulated contacts and hardware-keyboard events. Orca logs contain generated speech. Physical touch, audible playback, VoiceOver and Narrator remain open.",
   "desktop": {
     "Mac · Light": {
       "frames": 51,
