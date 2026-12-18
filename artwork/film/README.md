@@ -4,22 +4,27 @@
 
 ## Orbit
 
-Orbit is a scripted music player designed for this film. Its two record sleeves, spinning vinyl and lake at sunset are original illustrations. The [player](player.py) animates the controls and track change. The [landscape renderer](horizon.py) prepares the sky and mountain layers, then [a fragment shader](horizon.wgsl) adds an orbit and moving reflections.
+Orbit is a scripted music player designed for this film. The sleeves show a sunlit forest stream on [First Light](first-light.png) and a moonlit lake on [Blue Hour](blue-hour.png). The sleeve art and [other woodland covers](woodland.png) were generated with OpenAI image generation. The [player](player.py) uses the same images on the spinning records and in the queue.
+
+The [landscape renderer](horizon.py) places firs at three depths along the shore. A [fragment shader](horizon.wgsl) moves the light through dawn, daylight, sunset and blue hour and reflects the trees and sky in the water. The lighting holds steady during each glass comparison. The track change switches both the material and the control colors from Light Mode to Dark Mode.
+
+The full player changes from Clear to Frosted over 3.15 seconds, then back over 2.89 seconds after the track change. Each frame uses one strength value for the panel, transport group, waveform and volume control. The second pass samples the first, so the controls refract the softened player. Pause and switch between **Clear player** and **Frosted player** on the [film page](https://glassloom.cloakyard.com/showcase/preview/) to compare the trees on the right.
 
 Each glass pass uses the unmodified [Glassloom shader](../../shaders/glass.wgsl) and [replay parameters](../../scripts/glass_replay.py). Overlapping surfaces sample the previous composite, including the waveform under the seek handle and the mini player behind its controls. The film renders offline through wgpu. It illustrates the material. For measured GPU time on actual controls, see the [Metal toolbar experiment](../../docs/research.md#metal-frame-times).
 
 | Time | What to watch |
 | --- | --- |
-| 0:00 | Three playback buttons meet at the rim, then the central glyph changes to pause. |
-| 0:04 | The camera pulls back to reveal Afterglow by June Vale. |
+| 0:00 | At dawn, three playback buttons meet at the rim and the play icon changes to pause. |
+| 0:04 | First Light by June Vale plays in Light Mode. Watch the trees through the Clear player. |
+| 0:08 | The player reaches Frosted as the heart lights up. |
 | 0:09 | A clear handle travels across a minute of the waveform. |
-| 0:13 | The queue opens. A second glass layer highlights Blue Hour. |
-| 0:18 | The sleeve changes and the sun becomes an eclipse. |
+| 0:13 | The queue opens at sunset. A second glass layer highlights Blue Hour. |
+| 0:18 | Blue Hour begins in Dark Mode. The player gradually returns to Clear over the moonlit lake. |
 | 0:22 | Five sliders take shape over a translucent equalizer. |
 | 0:26 | The light on the playback controls changes as the mini player moves across the lake. |
 | 0:30 and 0:32 | A hard wipe compares the same area of [Clear](../../evidence/macos/clear-rim) and [Regular](../../evidence/interaction/scroll-glass/regular-rim/charts) at 2×. Both sides are original macOS captures. Errors come from the uncompressed windows. |
 | 0:34 | The playback group returns with macOS, Windows, Linux and Web rendering paths. [Platform details and limits](../../README.md#platform-support) |
-| 0:40 | The sun sets behind the group. The site and crate addresses appear. |
+| 0:40 | The playback group returns in moonlight. The site and crate addresses appear. |
 
 ## Rebuild
 
@@ -37,7 +42,7 @@ npm --prefix site run verify
 
 By default the renderer streams frames to FFmpeg. For a repeat encode, `--plates DIRECTORY` reads pre-rendered 1920 × 1080 JPEG frames numbered from `0000.jpg` to `1319.jpg`, skipping frames 900–1019 for the native comparisons. The checked-in cut used quality 97 with 4:4:4 chroma for those intermediates.
 
-The [timeline](chapters.json) defines chapter boundaries and inspection frames. The landscape cut has 1,320 frames at 30 fps, 48 kHz stereo AAC, a poster in `site/public/media/` and two README comparisons here. The optional `--export` command copies the audio and video and embeds English captions and eleven chapters. Choose new filenames for exports.
+The [timeline](chapters.json) defines chapter boundaries and inspection frames. The landscape cut has 1,320 frames at 30 fps, 48 kHz stereo AAC, a poster in `site/public/media/` and two README comparisons here. The optional `--export` command copies the audio and video and embeds English captions and twelve chapters. Choose new filenames for exports.
 
 The [portrait edit](portrait.py) renders Orbit through a narrower camera, rearranges the player for 720 × 1280 and takes four excerpts from the score. Review the short before replacing `artwork/film/vertical.mp4`. It stays outside the site bundle.
 

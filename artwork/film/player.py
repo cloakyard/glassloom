@@ -2,20 +2,22 @@
 
 from functools import lru_cache
 from math import cos, pi, sin
+from pathlib import Path
 
 import numpy as np
 from horizon import H, W, lens, transport
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 WHITE = "#ffffff"
+INK = "#081f27"
 PALE = "#e8e7fc"
 TRACKS = (
-    ("Afterglow", "June Vale", 228),
+    ("First Light", "June Vale", 228),
     ("Blue Hour", "June Vale", 206),
-    ("Murmuration", "The Quiet Sea", 243),
+    ("Canopy", "The Quiet Sea", 243),
     ("Palisades", "Sola", 208),
     ("In Bloom", "June Vale", 192),
-    ("Luna", "The Quiet Sea", 220),
+    ("Cascades", "The Quiet Sea", 220),
 )
 
 
@@ -42,7 +44,7 @@ def font(size, face="sans"):
 def text(im, x, y, title, size, face="sans", color=WHITE, anchor="lm", shadow=True):
     d = ImageDraw.Draw(im)
     face = font(size, face)
-    if shadow:
+    if shadow and color != INK:
         d.text((round(x), round(y + 2)), title, font=face, fill="#17132c", anchor=anchor)
     d.text((round(x), round(y)), title, font=face, fill=color, anchor=anchor)
 
@@ -130,43 +132,22 @@ def bars(im, x, y, t, height=38, count=5, color=WHITE):
         )
 
 
-# Each sleeve is an original print. The ridges on the foil follow a different
-# spiral for every track. The LP underneath has its own engraved grooves.
+# Use the same art on the jacket, spinning label and queue thumbnail.
 @lru_cache(None)
 def sleeve(index):
-    palettes = (
-        ("210522", "981030", "fa4322", "ff924c", "ffefbc"),
-        ("050833", "1934a1", "2863eb", "4bd9f9", "effcff"),
-        ("0c2041", "036b75", "32ad8a", "97ebcb", "edffda"),
-        ("24052a", "9226a6", "ed4b89", "ff898b", "ffeba3"),
-        ("133329", "59923d", "e0ad55", "ffe9af", "ffffff"),
-        ("160452", "44269b", "ae62dd", "d9a5ee", "fffafa"),
-    )
-    colors = np.array([list(bytes.fromhex(c)) for c in palettes[index]])
-    y, x = np.mgrid[-1:1:800j, -1:1:800j].astype("f")
-    x, y = x - 0.08, y - 0.04
-    a = np.arctan2(y, x)
-    r = np.hypot(x, y)
-    phase = a * (3 + index % 3) + r * 7 + index * 0.68
-    fold = np.sin(phase + 0.8 * np.sin(2 * a - r * 3)) * r * 0.16 + r
-    v = np.clip(0.15 + fold * 0.51 + 0.3 * np.cos(8 * fold - 1) + 0.16 * np.sin(phase) + 0.08 * np.sin(a), 0, 1)
-    v = v * np.clip((1.37 - r) / 0.5, 0.14, 1.0) * np.clip((r - 0.10) * 3, 0, 1.0)
-    rings = np.sin(244 * fold + 2 * np.cos(a * 8))
-    v += 0.105 * np.maximum(rings, 0) ** 3 * np.clip(0.9 - r * 0.55, 0, 1)
-    v += np.random.default_rng(index).normal(0, 0.014, r.shape)
-    cover = Image.fromarray(
-        np.stack([np.interp(v, np.arange(5) / 4, c) for c in colors.T], 2).astype("uint8")
-    ).convert("RGBA")
-    d = ImageDraw.Draw(cover)
-    d.ellipse((345, 335, 518, 508), outline="#fff1ce", width=2)
-    d.ellipse((385, 375, 478, 468), fill="#fff3d5")
-    d.ellipse((274, 264, 589, 579), outline="#ffebd1", width=1)
-    title, artist, _ = TRACKS[index]
-    text(cover, 43, 95, title, 117 if len(title) < 10 else 99, "italic", shadow=False)
-    text(cover, 49, 734, artist.upper(), 34, "bold", shadow=False)
-    text(cover, 752, 734, f"V   /   0{index + 1}", 28, anchor="rm", shadow=False)
+    if index < 2:
+        path = Path(__file__).with_name(("first-light.png", "blue-hour.png")[index])
+        with Image.open(path) as art:
+            cover = art.convert("RGBA")
+    else:
+        with Image.open(Path(__file__).with_name("woodland.png")) as art:
+            col, row = (index - 2) % 2, (index - 2) // 2
+            edge = art.width // 2
+            cover = art.crop((col*edge, row*edge, (col+1)*edge, (row+1)*edge)).convert("RGBA")
     mask = Image.new("L", cover.size)
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, 799, 799), 34, 255)
+    ImageDraw.Draw(mask).rounded_rectangle(
+        (0, 0, cover.width - 1, cover.height - 1), round(cover.width * 0.043), 255
+    )
     cover.putalpha(mask)
     return cover
 
@@ -203,14 +184,14 @@ def record(im, index, cx, cy, side, t, extension):
     put(im, album(index, side), cx, cy)
 
 
-def controls(im, cx, cy, d, gap, t):
+def controls(im, cx, cy, d, gap, t, ink=WHITE):
     tap = ease((t - 1.76) * 5) - ease((t - 2.0) * 4)
     for i, name in enumerate(("prev", "play" if t < 2 else "pause", "next")):
         size = d * (0.34 if i else 0.43 * (1 - 0.2 * tap))
-        icon(im, cx + (i - 1) * (d + gap), cy, name, size)
+        icon(im, cx + (i - 1) * (d + gap), cy, name, size, ink)
 
 
-def wave(im, cx, cy, width, h, value, t):
+def wave(im, cx, cy, width, h, value, t, ink=WHITE):
     d = ImageDraw.Draw(im)
     for i in range(115):
         x = cx + (i / 114 - 0.5) * width
@@ -218,7 +199,7 @@ def wave(im, cx, cy, width, h, value, t):
         v *= 0.91 + 0.09 * sin(i * 0.42 - t * 6.283)
         bar = h * v / 2
         a = width / 390
-        d.rounded_rectangle((x - a, cy - bar, x + a, cy + bar), a, WHITE if i / 114 <= value else "#a396bd")
+        d.rounded_rectangle((x - a, cy - bar, x + a, cy + bar), a, ink if i / 114 <= value else ("#a396bd" if ink == WHITE else "#66888c"))
 
 
 def queue(stage, im, t, amount):
@@ -243,6 +224,22 @@ def queue(stage, im, t, amount):
     return im
 
 
+def glass_strength(t):
+    # Hold the end stops for a beat on either side of each move.
+    return ease((t - 5.05) / 3.15) - ease((t - 18.68) / 2.89)
+
+
+def material_track(im, center, y, strength, ink):
+    text(im, center - 202, y, "Clear", 31, "bold", ink, anchor="mm")
+    text(im, center + 187, y, "Frosted", 31, "bold", ink, anchor="mm")
+    left, right = center - 125, center + 92
+    knob = round(left + (right - left) * strength)
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((left, y - 4, right, y + 4), 4, "#a39bad")
+    d.rounded_rectangle((left, y - 4, knob + 4, y + 4), 4, ink)
+    d.ellipse((knob - 16, y - 16, knob + 16, y + 16), ink)
+
+
 def player(stage, t):
     reveal = ease((t - 3.15) / 1.8)
     opened = ease((t - 12.7) / 1.05) - ease((t - 17.62) / 1.10)
@@ -259,22 +256,32 @@ def player(stage, t):
     x = 1365 + round(1600 * entry + dismiss)
     dx = round(520 * entry)
     slide = round(1040 * (1 - 2 * abs(shift - 0.5)))
-    l = [transport(cx, cy, dia, gap, 0.10, True)]
+    strength = glass_strength(t)
+    dark = t >= 17.8
+    ink = WHITE if dark else INK
+    lenses = [transport(cx, cy, dia, gap, strength, dark)]
     if reveal > 0.33:
-        l.extend(
+        lenses.extend(
             [
-                lens(247, 110 - dx, 310, 84, 42, 0.24),
-                lens(1590, 110 - dx, 88, 88, 44),
-                lens(1703, 110 - dx, 88, 88, 44),
-                lens(1816, 110 - dx, 88, 88, 44),
-                lens(x, 819, 895, 120, 60, 0.24),
-                lens(x, 944, 390, 65, 33, 0.17, 1.5),
+                lens(247, 110 - dx, 310, 84, 42, strength, dark=dark),
+                lens(960, 110 - dx - dismiss, 564, 84, 42, 0.55, dark=dark),
+                lens(1590, 110 - dx, 88, 88, 44, dark=dark),
+                lens(1703, 110 - dx, 88, 88, 44, dark=dark),
+                lens(1816, 110 - dx, 88, 88, 44, dark=dark),
+                lens(x, 819, 879, 120, 60, strength, dark=dark),
+                lens(x, 944, 390, 65, 33, strength, 1.5, dark),
             ]
         )
+    # The player and its controls are two real glass passes. Sample the
+    # filtered pane under the buttons throughout the continuous strength sweep.
+    pane = lens(x, 619, 974, 816, 94, strength, 2.6, dark, brightness=-0.045 if dark else 0.11) if x - 487 < W else None
     im = stage.render(
-        t, shift, l, focus=(0.613 - entry * 0.117, 0.5 - entry * 0.1), zoom=1.12 + entry * 0.56, shade=entry
+        t, shift, [pane] if pane else lenses, focus=(0.613 - entry * 0.117, 0.5 - entry * 0.1),
+        zoom=1.12 + entry * 0.56, shade=entry
     )
-    controls(im, cx, cy, dia, gap, t)
+    if pane:
+        im = stage.render(t, shift, lenses, source=im)
+    controls(im, cx, cy, dia, gap, t, ink)
     if entry > 0.62:
         plate = Image.new("RGBA", (W, H))
         text(plate, 960, 158 + entry * 21, "Glassloom", 163, "bold", anchor="mm")
@@ -282,35 +289,36 @@ def player(stage, t):
         plate.putalpha(plate.getchannel("A").point(lambda a: a * ease(entry * 2.7 - 1.7)))
         im.alpha_composite(plate)
     if reveal > 0.33:
-        bars(im, 156, 110 - dx, t)
-        text(im, 201, 110 - dx, "Now Playing", 30, "bold")
+        material_track(im, 960, 110 - dx - dismiss, strength, ink)
+        bars(im, 156, 110 - dx, t, color=ink)
+        text(im, 201, 110 - dx, "Dark Mode" if dark else "Light Mode", 30, "bold", ink)
         liked = 8 <= t < 17.45
         size = 41 + 14 * sin(pi * ease((t - 7.8) * 2))
-        icon(im, 1590, 110 - dx, "like" if liked else "heart", size, "#ff557b" if liked else WHITE)
-        icon(im, 1703, 110 - dx, "mix", 40)
-        icon(im, 1816, 110 - dx, "queue", 40)
+        icon(im, 1590, 110 - dx, "like" if liked else "heart", size, "#ff557b" if liked else ink)
+        icon(im, 1703, 110 - dx, "mix", 40, ink)
+        icon(im, 1816, 110 - dx, "queue", 40, ink)
         elapsed = 66 + t if t < 10 else 126 + t if shift <= 0.5 else t - 17
-        text(im, x, 398, title, 112, "bold", anchor="mm")
-        text(im, x, 505, artist, 51, anchor="mm")
-        wave(im, x, 819, 550, 77, elapsed / total, t)
-        text(im, x - 393, 819, fmt(elapsed), 32)
-        text(im, x + 393, 819, "−" + fmt(total - elapsed), 32, anchor="rm")
+        text(im, x, 398, title, 107, "bold", ink, anchor="mm")
+        text(im, x, 505, artist, 51, color=ink, anchor="mm")
+        wave(im, x, 819, 550, 77, elapsed / total, t, ink)
+        text(im, x - 393, 819, fmt(elapsed), 32, color=ink)
+        text(im, x + 393, 819, "−" + fmt(total - elapsed), 32, color=ink, anchor="rm")
         px = x - 270 + 540 * elapsed / total
-        ImageDraw.Draw(im).rounded_rectangle((px - 4, 775, px + 4, 863), 4, WHITE)
-        icon(im, x - 148, 944, "speaker", 34)
+        ImageDraw.Draw(im).rounded_rectangle((px - 4, 775, px + 4, 863), 4, ink)
+        icon(im, x - 148, 944, "speaker", 34, ink)
         d = ImageDraw.Draw(im)
         d.rounded_rectangle((x - 100, 940, x + 137, 948), 4, "#817993")
-        d.rounded_rectangle((x - 100, 940, x + 61, 948), 4, WHITE)
-        d.ellipse((x + 45, 928, x + 77, 960), WHITE)
+        d.rounded_rectangle((x - 100, 940, x + 61, 948), 4, ink)
+        d.ellipse((x + 45, 928, x + 77, 960), ink)
         side = round(588 - 100 * opened + 7 * sin(t * 0.57))
         record(
             im,
             int(shift > 0.5),
-            409 - round(1110 * entry + slide) - 60 * opened,
+            381 - round(1110 * entry + slide) - 32 * opened,
             557,
             side,
             t,
-            0.31 + 0.29 * opened + 0.06 * sin(t * 1.36),
+            0.26 + 0.34 * opened + 0.027 * sin(t * 1.36),
         )
     if opened > 0.001:
         im = queue(stage, im, t, opened)
@@ -335,7 +343,7 @@ def seek(stage, t):
         source=im,
     )
     text(im, x, 345, fmt(elapsed), 56, "bold", anchor="mm")
-    text(im, 960, 130, "Afterglow", 90, "bold", anchor="mm")
+    text(im, 960, 130, "First Light", 90, "bold", anchor="mm")
     text(im, 960, 900, "June Vale", 51, anchor="mm")
     return im
 
@@ -399,7 +407,7 @@ def finale(stage, t):
     tiles = [(354 + i * 404, 855 + 490 * (1 - ease((u - i * 0.21) / 0.75) + finish)) for i in range(4)]
     im = stage.render(
         t,
-        1 - shift,
+        1,
         [
             transport(960, 498, dia, gap, 0.1, True),
             *(lens(x, y, 372, 165, 65, 0.32, 2.25, brightness=-0.16) for x, y in tiles),

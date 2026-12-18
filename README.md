@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://glassloom.cloakyard.com/showcase/preview/">
-    <img src="site/public/media/glassloom-0.2-poster.webp" alt="Watch Orbit play Afterglow. Glass playback controls catch the sunset over a lake." width="800" height="450">
+    <img src="site/public/media/glassloom-0.2-poster.webp" alt="Watch Orbit from dawn to dusk as the player shifts from Clear to Frosted glass over a forest lake." width="800" height="450">
   </a>
 </p>
 

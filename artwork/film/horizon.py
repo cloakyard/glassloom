@@ -7,10 +7,44 @@ from pathlib import Path
 import numpy as np
 import wgpu
 from glass_replay import lens_parameters
-from PIL import Image
+from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent
 W, H = 1920, 1080
+
+
+def firs(ridge, layer, height):
+    """Build one depth layer of irregular firs along the shore, fixed across the day."""
+    width = len(ridge)
+    rng = np.random.default_rng(508 + layer)
+    stand = Image.new("L", (width * 2, height * 2))
+    pen = ImageDraw.Draw(stand)
+    for x in range(0, width, (2, 4, 7)[layer]):
+        distance = abs(x / width - 0.56)
+        size = (27, 74, 158)[layer] * rng.uniform(0.34, 1.14) * (0.16 + 2.6 * distance)
+        top = ridge[x] * height / 0.59 - size + 5
+        # Individual branch tiers lean differently on each side of the trunk.
+        outline = []
+        for sign in (-1, 1):
+            side = [(x * 2, round(top * 2))]
+            for level in range(1, 22):
+                f = level / 21
+                span = size * (f ** 0.72) * rng.uniform(0.09, 0.21)
+                tip = round((top + f * size + rng.uniform(-0.015, 0.015) * size) * 2)
+                side.extend([(round(2*x + sign*span*0.63), tip - 2),
+                             (round(2*x + sign*span*2), tip + round(size*0.06))])
+            outline.extend(side if sign < 0 else reversed(side))
+        pen.polygon(outline, fill=255)
+    return np.asarray(stand.resize((width, height), Image.Resampling.LANCZOS), dtype="f") / 255
+
+
+def light_phase(t, dusk):
+    # Hold the lighting still during each glass comparison.
+    def ease(x):
+        x = min(1, max(0, x))
+        return x*x*(3 - 2*x)
+    daylight = ease((t - 2.7) / 2.25) + ease((t - 10.3) / 4.7)
+    return daylight + (3 - daylight) * dusk
 
 
 def scenery():
@@ -18,7 +52,6 @@ def scenery():
     w, h = 2360, 664
     x = np.linspace(-0.09, 1.09, w, dtype="f") - 0.576
     y = np.linspace(0, 0.59, h, dtype="f")[:, None]
-    radius = np.hypot(x * 16 / 9, y - 0.349)
     # A band of dust at an angle to the plane of the orbit.
     field = np.zeros((h, w), dtype="f")
     for n in (6, 12, 24, 48, 96, 192, 384, 768):
@@ -38,62 +71,45 @@ def scenery():
         a[:, :, 3] = np.clip(255 * mask, 0, 255)
         return a
 
-    for night in (False, True):
-        sky = (
-            ["080b25", "272673", "5861c2", "8b57d9", "eb8eb6", "ffad85", "fa8174"]
-            if night
-            else ["0b1032", "3a398b", "9846a2", "ee5873", "ff814e", "ffb54f", "ff5856"]
-        )
-        palette = np.stack([tint(c) for c in sky])
-        rgb = np.stack([np.interp(y, ramp, c) for c in palette.T], -1).astype("f")
-        color = rgb + (dust * np.maximum(field + 0.6, 0) ** 1.8)[:, :, None] * tint("070408")
-        color += (np.maximum(stars - 0.9988, 0) * 120000 * np.maximum(1 - y * 1.9, 0))[:, :, None]
-        glow = np.exp(-np.abs(radius - 0.158) * 10)
-        color += glow[:, :, None] * (tint("29aadb") if night else tint("ff9423"))
-        color += np.exp(-np.abs(radius - 0.158) * 115)[:, :, None] * tint("a2a97e")
-        disk = np.clip((0.158 - radius) * 1200, 0, 1)[:, :, None]
-        shade = np.clip(1 - ((y - 0.349) / 0.158 + 1) * 0.5, 0, 1)[:, :, None]
-        if night:
-            face = (
-                tint("101436")
-                + (1 - shade) ** 3 * tint("4347ac")
-                + np.exp((radius - 0.158).clip(max=0) * 130)[:, :, None] * tint("6de9f3")
-            )
-        else:
-            face = tint("ff9853") + shade**0.7 * tint("0090d4")
-        yield plane(color * (1 - disk) + face * disk)
-        # Distinct ridgelines with nested spans of eroded rock and atmospheric haze.
-        hills = (
-            ["9b77ed", "765bd7", "3f389b", "201d67", "151345", "090e2c"]
-            if night
-            else ["fa7055", "ce3e65", "86256c", "471658", "241149", "0d0c28"]
-        )
+    # Reuse geometry across lighting keys. Only the light, mist and sky change.
+    layers = []
+    for j in range(6):
+        random = np.random.default_rng(37 * j + 270)
+        ridge = np.zeros(w, dtype="f")
+        for octave in range(10):
+            n = 4 << octave
+            ridge += np.interp(np.arange(w), np.linspace(0, w, n), random.normal(size=n)) * 0.022 * 0.62**octave
+        edge = 0.403 + 0.03 * j - 0.16 * abs(x) ** 1.35 + 0.021 * np.sin(x * 12 + j * 2) + ridge
+        edge += 0.014 * np.cos(j * 0.61)
+        mask = np.clip((y - edge) * 960 + 0.5, 0, 1)
+        if j >= 3:
+            mask = np.maximum(mask, firs(edge, j - 3, h))
+        depth = np.maximum(0, y - edge)
+        fog = np.exp(-(((x + 0.02) * 3.3) ** 2)) * (0.56 + 0.30 * np.cos(j * 0.85))
+        fog = fog * (0.36 + depth * 1.2) + (0.48 + field * 0.15) * np.exp(-depth * 33) * 0.21
+        layers.append((mask, fog))
+
+    keys = [
+        ("162c59 735188 e28386 ffba75 ffd280 ffc381 f3a975", "ac7572 99535b 663c56 3d374b 202c3b 0b1f2b", "ffae63"),
+        ("349aae 8ccfd9 cfe9da fff2cc ffefab fff0c9 e6efd8", "8ab5ac 629c97 387e75 23594f 113e37 082927", "fff7b9"),
+        ("4c4982 b4637a f48855 ffc561 ffe59b ffa74f f16e3a", "bc6751 9c4a46 6b3940 4c2e35 302535 171d28", "ff943a"),
+        ("06112b 0d347a 295fb2 617aca c292a6 f49772 f1936e", "4574bc 275d9f 15467e 0d3462 081e3c 041122", "549de4"),
+    ]
+    for phase, (sky, hills, light) in enumerate(keys):
+        colors = np.stack([tint(c) for c in sky.split()])
+        rgb = np.stack([np.interp(y, ramp, c) for c in colors.T], -1).astype("f")
+        color = rgb + (dust * np.maximum(field + 0.6, 0) ** 1.8)[:, :, None] * tint("070706")
+        if phase == 3:
+            color += (np.maximum(stars - 0.9988, 0) * 120000 * np.maximum(1 - y * 2.3, 0))[:, :, None]
+        yield plane(color)
         for band in range(2):
             mountains = np.zeros((h, w, 3), dtype="f")
             alpha = np.zeros((h, w), dtype="f")
             for j in range(3 * band, 3 * band + 3):
-                random = np.random.default_rng(37 * j + 270 + 12 * night)
-                ridge = np.zeros(w, dtype="f")
-                for octave in range(10):
-                    n = 4 << octave
-                    ridge += (
-                        np.interp(np.arange(w), np.linspace(0, w, n), random.normal(size=n))
-                        * 0.029
-                        * 0.60**octave
-                    )
-                edge = 0.438 + 0.026 * j - 0.22 * abs(x) ** 1.35 + 0.021 * np.sin(x * 12 + j * 2) + ridge
-                edge += 0.014 * np.cos(j * 0.61)
-                mask = np.clip((y - edge) * 960 + 0.5, 0, 1).astype("f")
-                depth = (y - edge).clip(0, 0.15)
-                mist = np.exp(-(((x + 0.02) * 4) ** 2)) * (0.55 + 0.45 * np.cos(j * 0.85))
-                light = tint("3d73c0" if night else "ff923b")
-                fill = tint(hills[j]) + (mist * (0.40 + depth * 1.3))[:, :, None] * light
-                fill += ((0.46 + field * 0.17) * np.exp(-depth * 34))[:, :, None] * light * 0.22
-                mountains = np.where(
-                    (mask > 0)[:, :, None],
-                    fill * mask[:, :, None] + mountains * (1 - mask[:, :, None]),
-                    mountains,
-                )
+                mask, fog = layers[j]
+                fill = tint(hills.split()[j]) + fog[:, :, None] * tint(light)
+                mountains = np.where((alpha > 0)[:, :, None],
+                    fill * mask[:, :, None] + mountains * (1 - mask[:, :, None]), fill)
                 alpha = np.maximum(alpha, mask)
             yield plane(mountains, alpha)
 
@@ -132,7 +148,7 @@ class Stage:
         self.target = self.output.create_view()
         self.mips = [self.bind(self.down, [view, self.sampler]) for view in self.levels[:-1]]
         self.camera = self.buffer(32)
-        self.sky = self.texture((2360, 664, 6))
+        self.sky = self.texture((2360, 664, 12))
         for i, plane in enumerate(scenery()):
             self.write(self.sky, plane, i)
         noise = np.random.default_rng(413).normal(127, 43, (256, 256, 4)).clip(0, 255).astype("uint8")
@@ -202,7 +218,7 @@ class Stage:
 
         if source is None:
             d.queue.write_buffer(
-                self.camera, 0, struct.pack("8f", width, H, time, palette, *focus, zoom, shade)
+                self.camera, 0, struct.pack("8f", width, H, time, light_phase(time, palette), *focus, zoom, shade)
             )
             render = start(self.levels[0])
             render.set_pipeline(self.scene)
