@@ -1,6 +1,6 @@
 # 0.2.0 candidate verification
 
-The [release rehearsal](https://github.com/cloakyard/glassloom/actions/runs/50274151325) passed for [bd2fb9e0](https://github.com/cloakyard/glassloom/commit/bd2fb9e06a6b3b15f9816f0044d5522f4070e84a). These are results from the candidate registry. The [expanded rehearsal](https://github.com/cloakyard/glassloom/actions/runs/50281155586) adds a live Mac accessibility assertion and more Linux slider actions. Publication and clean public installs remain open.
+The [release rehearsal](https://github.com/cloakyard/glassloom/actions/runs/50281155586) passed for [83793078](https://github.com/cloakyard/glassloom/commit/8379307838f24245ae8420154eaf332b5ed7fc8e) on macOS, Linux and Windows. Each app installed from the candidate registry. Publication and clean public installs remain open.
 
 ## Archive identity
 
@@ -10,7 +10,7 @@ Rust 1.100.1 packaged Glassloom and 12 renderer dependencies using the [reviewed
 
 | Runner | Selected packages | Original API | Additional API | Window and input checks |
 | --- | ---: | ---: | ---: | --- |
-| [macOS 26 arm64](https://github.com/cloakyard/glassloom/actions/runs/50274151325/job/155072669179) | 2 | 16 passed | 28 passed | Built the slider. A live Accessibility replay still needs a Mac session with permission. |
+| [macOS 26 arm64](https://github.com/cloakyard/glassloom/actions/runs/50281155586/job/155104682149) | 2 | 16 passed | 28 passed | The running AXSlider matched the [reference](../../evidence/interaction/slider/macos/ax.json). It took focus, stepped from 50 to 55 and back, snapped 73 to 75 and clamped −5 and 110 to 0 and 100. |
 | [Ubuntu 24.04 x86-64](https://github.com/cloakyard/glassloom/actions/runs/50281155586/job/155087815892) | 12 | 16 passed | 28 passed | Xvfb and AT-SPI reported a 0–100 slider in steps of 5. The initial value was 50. Writing 73, 2, 98 and 49 returned 75, 0, 100 and 50. |
 | [Windows Server 2022 MSVC](https://github.com/cloakyard/glassloom/actions/runs/50281155586/job/155087815966) | 2 | 16 passed per build | 27 passed per build | Opaque and D3D11 builds both ran the slider and surface checks. One file operation test is Unix-only. |
 
@@ -23,5 +23,5 @@ The browser build ships separately. The [native comparison and optical replay](h
 ## Follow-up
 
 - Address Cargo’s future-compatibility warning for `block 0.1.6` on macOS before changing the supported Rust toolchain.
-- Run the [live Mac rehearsal](README.md#reproduce-the-release-checks) and retain the accessibility result. Track optical and hardware validation in the [roadmap](../../docs/roadmap.md#release-milestones).
+- Track optical and hardware validation in the [roadmap](../../docs/roadmap.md#release-milestones).
 - After publication, match public index entries and downloads against the reviewed checksums. Record the [public installs](README.md#before-announcing) separately.

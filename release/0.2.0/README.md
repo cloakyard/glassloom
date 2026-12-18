@@ -45,7 +45,7 @@ cmp release/0.2.0/Cargo.lock target/glassloom-0.2.0/workspace/Cargo.lock
 
 The [lockfile](Cargo.lock) pins the combined release workspace. The builder compares the 13 packaged archives with Cargo’s publish dry run. A clean rebuild must match [all 13 hashes](SHA256SUMS). If any package input changes, regenerate in a new directory with `prepare-dev`, review both files and rerun the checks. The preflight distinguishes pending upgrades from occupied names and unexpected bytes. Use `--version 0.1.0` to verify the previous release.
 
-The [workflow](../../.github/workflows/release-candidate.yml) transfers the same archives to each consumer. The [candidate run](https://github.com/cloakyard/glassloom/actions/runs/50274151325) records the results. See the [verified consumer results and remaining checks](verification.md).
+The [workflow](../../.github/workflows/release-candidate.yml) transfers the same archives to each consumer. The [candidate run](https://github.com/cloakyard/glassloom/actions/runs/50281155586) records the results. See the [verified consumer results and remaining checks](verification.md).
 
 | Host | Rehearsal using the verified archives |
 | --- | --- |
@@ -55,4 +55,4 @@ The [workflow](../../.github/workflows/release-candidate.yml) transfers the same
 
 ## Before announcing
 
-Review the archive checks and platform results, including a live Mac window. Keep Windows and Linux hardware validation, display scaling, touch hardware and assistive technology limits visible in the [roadmap](../../docs/roadmap.md). After publication, run **Release candidate** with **Install the released version from crates.io** enabled. It runs `python3 scripts/registry_status.py --require-published` and `python3 scripts/check-registry public` on clean desktop hosts. It pins the direct dependency to `=0.2.0` and repeats the window checks, including both Windows builds. Check the public rustdoc links. Update the install examples only after the registry checks pass.
+Check that the [verified archives and live slider results](verification.md) still match the build you plan to publish. Keep Windows and Linux hardware validation, display scaling, touch hardware and assistive technology limits visible in the [roadmap](../../docs/roadmap.md). After publication, run **Release candidate** with **Install the released version from crates.io** enabled. It runs `python3 scripts/registry_status.py --require-published` and `python3 scripts/check-registry public` on clean desktop hosts. It pins the direct dependency to `=0.2.0` and repeats the window checks, including both Windows builds. Check the public rustdoc links. Update the install examples only after the registry checks pass.
