@@ -15,6 +15,7 @@
     "verify": "npm run build && npm run check:worker",
     "check:worker": "wrangler deploy --dry-run",
     "test:film-delivery": "node scripts/test-film-delivery.mjs",
+    "test:release-links": "node scripts/test-release-links.mjs",
     "test:docs": "node scripts/test-docs.mjs",
     "test:web": "node scripts/test-web.mjs",
     "test:web-consumer": "node scripts/test-web-consumer.mjs",

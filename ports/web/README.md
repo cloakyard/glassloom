@@ -824,6 +824,8 @@ For five overlapping controls with only the middle one Frosted and the others Cl
 
 The [pixel check](../../site/scripts/capture-web-glass.mjs) submits the same layers separately, taking a fresh full snapshot each time. Both renderers match that reference byte for byte for Clear, Regular, overlapping foregrounds, clipped minification and a return to Clear after deeper blur. To repeat the checks from the repository root with Playwright installed, run `python3 scripts/verify-web-glass.py --capture` and repeat with `--webgl`.
 
+WebGPU and WebGL 2 retain the 28 packed material values per draw slot. The [browser check](../../site/scripts/capture-web-glass.mjs) draws four live surfaces, changes the backdrop, repaints the foreground in place, moves one lens, changes one strength and reverses the order. Each renderer uploaded 448 material bytes on first draw, zero for each artwork update, 112 for each single control change and 448 on reversal. These counts exclude image uploads. Mutable canvases still refresh on every draw.
+
 The [four-layer sweep](../../evidence/web/filtering.csv) covers every ordering of Clear, Regular and Frosted, including repeats. On Chromium 160.0.8195.19 with SwiftShader, 67 of 81 stacks used fewer WebGPU passes (1,544 → 1,196 total) and 64 used fewer WebGL 2 mipmap builds (320 → 216 total). The rest used the same number. Each case still copied four times and matched the ordered reference byte for byte. The CSV lists strengths in paint order, with `8353a523` as the baseline and `bf286ec3` as the new renderer.
 
 To check all 81 orderings and their command counts, run the longer sweep separately.
