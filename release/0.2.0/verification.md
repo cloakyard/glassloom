@@ -20,6 +20,8 @@ All three hosts ran the toolbar example from the installed README as a Rustdoc t
 
 On Windows the two samples behind Clear measured RGB (134, 209, 199) and (255, 204, 155). Opaque returned (229, 233, 235) at both locations. Switching on glass changed 15,481 capsule pixels. Both variants preserved the sampled region through resize and restoration at 96 DPI. This verifies the feature switch. It gives no estimate of physical GPU timing or error against SwiftUI.
 
+The [Windows integration run](https://github.com/cloakyard/glassloom/actions/runs/50312040094) passed shader, native and screenshot checks. The [native job](https://github.com/cloakyard/glassloom/actions/runs/50312040094/job/155192511498) passed 247 Rust tests across four suites. The [SwiftUI comparison](https://github.com/cloakyard/glassloom/actions/runs/50312040094/job/155215692209) verified eight keyboard checkpoints and both window returns, matched ten plain text ranges and three protected field states, and checked 20 sidebar states. Some visual differences remain. In the form comparison, text edges differed by up to 9.5 pt and the switch position by 5 pt.
+
 The desktop renderer is unchanged from the [last three-host run](https://github.com/cloakyard/glassloom/actions/runs/50306002965). The [Metal replay](https://github.com/cloakyard/glassloom/actions/runs/50306003071) and [D3D11 readback](../../evidence/windows/warp/regions/mips/warp.txt) matched full-frame draws exactly when alternating Frosted and Clear on a reused texture. The two larger Clear cases stayed within 1/255 per channel. The [recorded comparisons](../../docs/research.md#filtering-depth-per-pass) include 18 Metal scenes and 15 WARP scenes.
 
 ## Browser prototype
@@ -28,9 +30,11 @@ The [standalone Web build](../../evidence/web/consumer.json) passed on Chromium,
 
 ## Publication checks
 
-On December 18, 2026 the [production preview](https://glassloom.cloakyard.com/showcase/preview/) returned HTTP 200 but still selected the 0.1 film. The 0.2 poster and captions returned 404. The candidate Worker passed all five README routes, the Orbit media checks, full downloads and byte-range seeking locally. Repeat [the site check](README.md#before-publishing) against production after deployment.
+The [production preview](https://glassloom.cloakyard.com/showcase/preview/) passed on December 18, 2026 after the [0.2 merge](https://github.com/cloakyard/glassloom/pull/11). The [live check](../../site/scripts/test-release-links.mjs) followed all five links from the crate README. The 22,636,751-byte Orbit film, poster and captions matched the reviewed files. Both the 0.1 and 0.2 films passed [full download and seek checks](../../site/scripts/test-film-delivery.mjs), including suffix ranges, out-of-bounds requests and stale validators.
 
-The crates.io preflight found all 13 versions pending. The reviewed 0.2 lockfile no longer includes `proc-macro-error2`. The macOS desktop renderer and nine dependencies still use `block 0.1.6`.
+The public install guide still targets 0.1.0. Its copyable commands matched the default and Windows D3D11 instructions. The [downloadable slider](https://glassloom.cloakyard.com/source/registry-slider.rs.txt) matched the published example. The [API index](https://docs.rs/glassloom/0.1.0/glassloom/) and [slider reference](https://docs.rs/glassloom/0.1.0/glassloom/struct.GlassSlider.html) both loaded.
+
+The crates.io check matched the index entries and downloaded archives of all 13 packages at 0.1.0. All 13 upgrades to 0.2.0 were pending. A fresh [publish dry run](README.md#before-publishing) selected those 13 packages from the retained workspace and reproduced all 13 reviewed hashes. The reviewed 0.2 lockfile no longer includes `proc-macro-error2`. The macOS desktop renderer and nine dependencies still use `block 0.1.6`.
 
 ## Follow-up
 

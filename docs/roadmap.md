@@ -248,7 +248,7 @@ Each item counts once. Partial work stays pending until the stated check passes.
 
 Glassloom 0.1.0 and its twelve renderer dependencies are available from crates.io. Apps declare one dependency and use the GPUI renderer re-exported by Glassloom. The [release record](../release/0.1.0/verification.md) identifies the reviewed archives and records which adapters exercised the slider. [Published crate](https://crates.io/crates/glassloom/0.1.0)
 
-Before publishing 0.2.0, verify the [candidate archives and live site](../release/0.2.0/README.md#before-announcing). After publication, check the public downloads and repeat the clean install on all three desktops. The 0.2 lockfile no longer includes `proc-macro-error2`. Review the remaining `block 0.1.6` warning before changing the supported Rust toolchain. On physical Linux and Windows GPUs, measure shader behavior, scaling, drag and presentation timing against the [platform baselines](#platform-evidence).
+The [0.2.0 archives and live site](https://github.com/cloakyard/glassloom/blob/dev/release/0.2.0/verification.md) passed their checks. Next, [publish the 13 packages](https://github.com/cloakyard/glassloom/blob/dev/release/0.2.0/README.md#before-announcing), verify their public downloads and rustdoc pages, and repeat the clean install on all three desktops. The 0.2 lockfile no longer includes `proc-macro-error2`. Review the remaining `block 0.1.6` warning before changing the supported Rust toolchain. On physical Linux and Windows GPUs, measure shader behavior, scaling, drag and presentation timing against the [platform baselines](#platform-evidence).
 
 ## Performance before release
 

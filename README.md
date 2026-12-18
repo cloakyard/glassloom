@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/cloakyard/glassloom/raw/refs/heads/dev/site/public/media/glassloom-0.2-preview.mp4">
+  <a href="https://glassloom.cloakyard.com/showcase/preview/">
     <img src="site/public/media/glassloom-0.2-poster.webp" alt="Watch Orbit play Afterglow. Glass playback controls catch the sunset over a lake." width="800" height="450">
   </a>
 </p>
@@ -20,7 +20,7 @@
 
 Glassloom is a Rust UI library for GPUI. A glass surface samples the content behind it as you scroll or drag. Lines bend at the rim, the backdrop softens, and the text and controls above it stay sharp.
 
-[Watch the 44-second 0.2 film](https://github.com/cloakyard/glassloom/raw/refs/heads/dev/site/public/media/glassloom-0.2-preview.mp4) · [18-second vertical cut](https://github.com/cloakyard/glassloom/raw/refs/heads/dev/artwork/film/vertical.mp4) · [Compare materials](https://glassloom.cloakyard.com/#compare) · [Documentation](https://glassloom.cloakyard.com/docs/)
+[Watch the 44-second 0.2 film](https://glassloom.cloakyard.com/showcase/preview/) · [18-second vertical cut](https://github.com/cloakyard/glassloom/raw/refs/heads/dev/artwork/film/vertical.mp4) · [Compare materials](https://glassloom.cloakyard.com/#compare) · [Documentation](https://glassloom.cloakyard.com/docs/)
 
 ### How close is it to macOS Liquid Glass?
 

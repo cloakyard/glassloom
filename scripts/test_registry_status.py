@@ -1,11 +1,15 @@
-"""A partially published first release must resume only from reviewed public bytes."""
+"""A partially published release must resume only from reviewed bytes."""
+from contextlib import redirect_stdout
 from hashlib import sha256
+from io import StringIO
 import json
+from pathlib import Path
+import tempfile
 import unittest
 from urllib.error import HTTPError
 from unittest.mock import patch
 
-from registry_status import published, release_packages
+from registry_status import RELEASE, main, published, release_packages
 
 
 class RegistryStatusTests(unittest.TestCase):
@@ -50,6 +54,44 @@ class RegistryStatusTests(unittest.TestCase):
         self.assertEqual(names[-1], "glassloom")
         self.assertLess(names.index("glassloom-gpui"), names.index("glassloom-gpui-wgpu"))
         self.assertLess(names.index("glassloom-gpui-wgpu"), names.index("glassloom-gpui-linux"))
+
+    def test_resume_only_rehearses_missing_packages_and_rejects_changed_bytes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            candidate = Path(tmp).resolve()
+            work = candidate / "workspace"
+            work.mkdir()
+            lock = work / "Cargo.lock"
+            lock.write_bytes((RELEASE / "Cargo.lock").read_bytes())
+            filename = f"glassloom-{RELEASE.name}.crate"
+            packages = [("renderer", RELEASE.name, "already verified"),
+                        ("glassloom", RELEASE.name, self.checksum)]
+
+            def dry_run(command, *, cwd, check):
+                self.assertTrue(check)
+                self.assertEqual(cwd, work)
+                self.assertIn("--dry-run", command)
+                self.assertNotIn("renderer", command)
+                self.assertEqual(command[command.index("--package") + 1], "glassloom")
+                registry = Path(command[command.index("--target-dir") + 1]) / "package/tmp-registry"
+                registry.mkdir(parents=True)
+                (registry / filename).write_bytes(contents)
+
+            output = StringIO()
+            with (patch("sys.argv", ["registry_status.py", "--candidate", tmp]),
+                  patch("registry_status.release_packages", return_value=packages),
+                  patch("registry_status.published", side_effect=lambda name, *_: name == "renderer"),
+                  patch("subprocess.run", side_effect=dry_run) as cargo, redirect_stdout(output)):
+                contents = b"modified"
+                with self.assertRaisesRegex(ValueError, "differs from the reviewed"):
+                    main()
+                self.assertNotIn("cargo publish", output.getvalue())
+                contents = self.archive
+                self.assertEqual(main(), 0)
+                self.assertIn("--package glassloom", output.getvalue())
+                lock.write_bytes(b"stale")
+                with self.assertRaisesRegex(ValueError, "lockfile"):
+                    main()
+                self.assertEqual(cargo.call_count, 2)
 
 
 if __name__ == "__main__":
