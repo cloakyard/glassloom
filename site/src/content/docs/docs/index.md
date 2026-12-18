@@ -1,19 +1,30 @@
 ---
 title: Glassloom documentation
-description: Build a native Rust app with Glassloom, choose a glass material and integrate controls on macOS, Windows and Linux.
+description: Run the Glassloom 0.2 candidate on macOS, Windows or Linux, build the Web preview and choose a glass material.
 ---
 
 [Try Glassloom 0.2](/docs/try-glassloom-02/) in a standalone Rust app. The candidate adds touch handling, adaptive toolbars, editable tables and shared material profiles. The guide covers setup and migration from 0.1. For the published 0.1.0 package, follow [Install from crates.io](/docs/install-from-cratesio/).
 
 [Watch the music player](/#film) move from Clear to Frosted, [try merging two lenses](/#motion), [compare the glass with SwiftUI](/#compare) or [explore measured GPU times](/#performance).
 
-## Start here
+## Choose a platform
 
-1. [Run your first app](/docs/start-a-standalone-app/) on macOS, Linux or Windows. On Windows you can [enable D3D11 glass](/docs/try-windows-d3d11/).
+| Platform | First run | What to check |
+| --- | --- | --- |
+| [macOS](/docs/prepare-the-macos-metal-preview/) | Check Xcode and the SDK, then [start the slider](/docs/try-glassloom-02/#get-the-source). | Metal renders the backdrop as you change glass strength. |
+| [Windows](/docs/try-windows-d3d11/) | Use MSVC and [install from Git Bash](/docs/try-glassloom-02/#get-the-source). | Compare the opaque default with opt-in D3D11 glass. |
+| [Linux](/docs/use-the-linux-wgpu-port/#linux-build-packages) | Check Vulkan and [run the starter](/docs/try-glassloom-02/#get-the-source) under X11 or Wayland. | The slider moves in steps of five using the arrow keys. |
+| [Web](/docs/run-the-web-preview/) | Build the standalone Volume page with Node.js 24. | Check the renderer status and try the [browser demo](/showcase/web/). |
+
+For a current app, [test the local 0.2 dependency](/docs/try-glassloom-02/#try-02-in-an-existing-app) or [add the published crate](/docs/install-into-an-existing-app/). The [platform support table](/docs/platform-support/) distinguishes recorded comparisons from work that still needs hardware.
+
+## Build a Rust app
+
+1. [Run your first app](/docs/start-a-standalone-app/) with the published 0.1.0 crate or use the [0.2 starter](/docs/try-glassloom-02/).
 2. [Place a glass surface](/docs/put-glass-behind-content/) between the backdrop and the foreground content.
 3. [Add a slider](/docs/add-a-glass-slider/) and [connect the appearance setting](/docs/give-users-an-appearance-setting/) to switch between Clear, Regular and Frosted.
 
-For an existing app, follow the [dependency guide](/docs/install-into-an-existing-app/). Use the [Rust API reference](/docs/rust-api/) to find a type or open rustdoc for your installed version. The [platform support table](/docs/platform-support/) lists the graphics, input and accessibility checks for each desktop.
+Use the [Rust API reference](/docs/rust-api/) to find a type or generate rustdoc for your build.
 
 ## Build an interface
 

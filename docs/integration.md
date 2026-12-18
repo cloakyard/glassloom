@@ -16,26 +16,69 @@ Release maintainers can reproduce the tests in the [0.1.0 release notes](../rele
 
 ## Try Glassloom 0.2
 
-Glassloom 0.2.0 is a developer preview candidate. The source installer creates a separate slider app with the matching renderer for your desktop. It leaves existing apps alone. [Install from crates.io](#install-from-cratesio) if you need the published 0.1.0 release.
+Glassloom 0.2.0 is an unpublished developer preview. Use the source installer below to run a native slider on macOS, Windows or Linux. For a browser app, [run the Web preview](#run-the-web-preview). For the published 0.1.0 release, [install from crates.io](#install-from-cratesio).
 
-### Run the candidate
+### Choose your desktop
 
-Use Git, Python 3.11 or newer and Rust. The packaged builds used Rust 1.100.1. Check the prerequisites for [macOS](#prepare-the-macos-metal-preview), [Linux](#use-the-linux-wgpu-port) or [Windows](#try-windows-d3d11). On Windows, use Git Bash with the MSVC toolchain and replace `python3` with `python` if needed.
+Install [Rust with rustup](https://rustup.rs/), Git, Python 3.11 or newer, curl and tar. The installer downloads and verifies the pinned renderer. The first build downloads the Cargo dependencies. The checks use Rust 1.100.1. Run `rustc -Vv` and `cargo --version` in the shell you will use to build.
 
-Start in a directory where both `glassloom` and `glassloom-02` are new names. The sparse checkout skips the archived screenshots and videos.
+- **macOS** — Install Xcode, open it once to finish setup and check `xcrun --find clang` and `xcrun --sdk macosx --show-sdk-path` in Terminal. Run in a logged-in desktop session on a Metal-capable Mac. See [Metal setup](#prepare-the-macos-metal-preview) for the separate SwiftUI comparisons.
+- **Windows** — Install Git for Windows, Python 3 and Visual Studio Build Tools with **Desktop development with C++**, the MSVC toolset and a Windows SDK. Open **Git Bash**. Check `python --version`, `command -v cygpath` and the `host` line of `rustc -Vv`. The tested x64 host is `x86_64-pc-windows-msvc`. If it ends in `-gnu`, on x64 install the MSVC toolchain with `rustup toolchain install stable-x86_64-pc-windows-msvc` and use `cargo +stable-x86_64-pc-windows-msvc` in place of `cargo` below.
+- **Linux** — Use an X11 or Wayland session with a working Vulkan driver. Install the [Linux build packages](#linux-build-packages) before starting. Check `vulkaninfo --summary` in the same session. A software device such as llvmpipe is useful for testing behavior. Use a hardware device for performance measurements.
+
+### Get the source
+
+Start in a directory where both `glassloom` and `glassloom-02` are new names. This sparse checkout skips the large capture archives. If you already have the current `dev` sources, start the next step in the repository root. Save the result of `git rev-parse HEAD` when comparing builds because `dev` moves.
 
 ```sh
 git clone --depth 1 --branch dev --filter=blob:none --sparse https://github.com/cloakyard/glassloom.git
 cd glassloom
 git sparse-checkout set crates/glassloom licenses patches ports/linux ports/windows/renderer scripts shaders
+```
+
+### Run the candidate
+
+On **macOS or Linux** run this block.
+
+```sh
 python3 scripts/install ../glassloom-02
 cd ../glassloom-02
 cargo run
 ```
 
-The slider starts at 50. Focus it and press Right, then Left. The value should step to 55 and return to 50. Drag to either end to check Clear and Frosted. Windows starts with opaque surfaces. Close the app and run `cargo run --features windows-glass` in the same folder to compare the D3D11 path.
+On **Windows** run this block in Git Bash. The installer uses the Python interpreter you launch.
 
-The installer puts the source in `vendor/glassloom`. Run `cargo doc --package glassloom --no-deps --open` in the new app for the candidate API. On Linux, the source app imports `gpui_linux` directly. The registry build exposes that module through `glassloom::gpui_linux`.
+```sh
+python scripts/install ../glassloom-02
+cd ../glassloom-02
+cargo run
+```
+
+In **Glass slider**, focus **Glass strength** and press Right, then Left. The readout should move from 50% to 55% and back to 50%. Drag the thumb to either end to compare Clear and Frosted. Windows starts opaque. Close the window and run `cargo run --features windows-glass` from the app directory to [enable D3D11 refraction](#try-windows-d3d11).
+
+The generated app contains `src/main.rs` and a platform-specific `vendor/glassloom`. Run `cargo tree --depth 1` to check that the dependency is `glassloom v0.2.0`. The starter’s own package version is independent of the library.
+
+Let the first build update the starter lockfile, then commit the resulting `Cargo.lock`. Run `cargo run --locked` to repeat the build and `cargo doc --locked --package glassloom --no-deps --open` to read the 0.2 API. To try another revision or platform, install into a new directory. The installer refuses to overwrite an existing path.
+
+### Try 0.2 in an existing app
+
+Use a working copy of your app. From the Glassloom repository, replace `my-app` with the name of the sibling directory that contains the app’s `Cargo.toml`. Use `python` on Windows.
+
+```sh
+python3 scripts/install --library-only ../my-app/vendor/glassloom
+```
+
+Replace the existing `glassloom` entry in the app’s dependencies. Keep the existing `[dependencies]` heading and include the `gpui_linux` line only on Linux. For a workspace, keep the vendor tree outside the workspace members, as in the generated starter’s `[workspace]` exclusion.
+
+```toml
+[dependencies]
+glassloom = { path = "vendor/glassloom" }
+gpui_linux = { path = "vendor/glassloom/zed-linux/crates/gpui_linux" } # Linux source only
+```
+
+On macOS and Windows, start with `glassloom::gpui::Application::new()`. On Windows, add `features = ["windows-glass"]` inside the `glassloom` dependency to opt into refraction. The generated starter also forwards that feature from the app.
+
+On Linux, the **source** build uses `glassloom::gpui::Application::with_platform(gpui_linux::current_platform(false))`. When moving to the **packaged** crate, remove the direct `gpui_linux` dependency and use `glassloom::gpui_linux::current_platform(false)` instead. Run `cargo check` from the app directory and review the lockfile before committing.
 
 ### Move an app from 0.1
 
@@ -53,9 +96,48 @@ The installer puts the source in `vendor/glassloom`. Run `cargo doc --package gl
 | [Editable table](#build-a-table) | Sort, move a column and restore its width by key after changing the data. |
 | [Touch targets](#size-controls-for-touch) | Cancel a drag, scroll through the control and repeat the edit from the keyboard. Check for a second activation. |
 
-The [packaged desktop checks](../release/0.2.0/verification.md) include software-rendered Windows and Linux runs. Touch hardware, screen readers and display timing still need checks on the target device. The [Web prototype](../ports/web/README.md) ships separately and uses an app-provided backdrop.
+The [packaged desktop checks](../release/0.2.0/verification.md) include software-rendered Windows and Linux runs. Touch hardware, screen readers and display timing still need checks on the target device. The [Web preview](#run-the-web-preview) ships separately and uses an app-provided backdrop.
+
+## Run the Web preview
+
+The experimental Web port is a JavaScript module with HTML controls and an app-provided backdrop. Try [Settings](../site/src/pages/showcase/web.astro) in the browser or build the standalone Volume example below. The build uses Node.js built-ins. You can skip Rust and npm installation for this example.
+
+### Build and serve the slider
+
+Use Node.js 24, Git and Python 3. Start in a directory where `glassloom-web-src` and `glassloom-web` do not exist. The builder reads the shared calibration settings from the Rust source directory.
+
+```sh
+git clone --depth 1 --branch dev --filter=blob:none --sparse https://github.com/cloakyard/glassloom.git glassloom-web-src
+cd glassloom-web-src
+git sparse-checkout set crates/glassloom/src ports/web shaders
+```
+
+If you already have the [desktop checkout](#get-the-source), run `git sparse-checkout add ports/web` from its root instead of cloning again. A full checkout already contains these files.
+
+From the checkout root, run the builder once with a new output path. On Windows, use `python` for the server command.
+
+```sh
+node ports/web/build.mjs ../glassloom-web
+python3 -m http.server 8080 --bind 127.0.0.1 --directory ../glassloom-web
+```
+
+Open [Volume](http://127.0.0.1:8080/) on the same computer. Focus the slider and press Right. The readout should move from 50% to 51%. This slider changes the volume readout while the glass stays at Regular. The line below shows **WebGPU**, **WebGL 2** or **Opaque**. Stop the server with Ctrl+C. To serve the same build again, repeat just the server command.
+
+### Test on a phone or another computer
+
+Serve the complete output directory on a trusted HTTPS origin. Open that URL on the device. The loopback address above points to the device itself. A plain HTTP address on your local network may lack a secure context. Use a server that serves `.mjs` as JavaScript and keeps the hashed module folder and its shader together.
+
+- **No adapter offered** in [the local GPU check](http://127.0.0.1:8080/check-gpu.html) means both WebGPU adapter requests returned empty before the shader ran. On another host, open `check-gpu.html` beside the example. This checks WebGPU only. Read the Volume page to see whether WebGL 2 drew the glass.
+- **WebGL 2** can appear when WebGPU is missing, both adapter requests return empty, device creation fails or the browser cannot provide a WebGPU canvas. This fallback is available before WebGPU takes the canvas.
+- **Opaque** keeps the HTML control usable. Read the diagnostic below the status and check the secure context, reduced transparency or forced colors settings and shader delivery. A rejected adapter request or failed shader integrity check can leave the control opaque. Keep browser safety settings enabled.
+
+### Use the module in an app
+
+Copy the generated `glassloom-<hash>` folder as a unit. Follow the imports in `app.mjs` and the stylesheet link in `index.html`. Draw your backdrop into the input canvas and keep the output canvas separate. Give the foreground an opaque default style. Call `invalidate()` when the backdrop or material changes and `destroy()` when removing the view. See the [Web module guide](../ports/web/README.md) for profiles, touch input and recovery.
 
 ## Start a standalone app
+
+These steps use the published 0.1.0 crate. To try the 0.2 controls, [run the source starter](#try-glassloom-02). Check the [desktop build tools](#choose-your-desktop) first. The registry install needs Cargo and the native toolchain for your platform. Python and Git Bash are used by the separate source installer.
 
 Create a binary project with Rust and Cargo. The example opens a window with a slider that moves the material from Clear through Regular to Frosted.
 
@@ -71,9 +153,11 @@ Save the [standalone slider](../release/0.1.0/slider.rs) as `src/main.rs`, repla
 cargo run
 ```
 
-On macOS, install Xcode for Metal compilation. On Linux, install the [Vulkan and window system dependencies](#use-the-linux-wgpu-port). On Windows, use the MSVC Rust toolchain, Visual Studio C++ build tools and the Windows SDK. To enable refraction on Windows, follow [Try Windows D3D11](#try-windows-d3d11). Commit the generated `Cargo.lock` with your app.
+On macOS, [check Xcode and the SDK](#prepare-the-macos-metal-preview). On Linux, install the [Vulkan and window system dependencies](#use-the-linux-wgpu-port). On Windows, use the MSVC Rust toolchain, Visual Studio C++ build tools and the Windows SDK. To enable refraction on Windows, follow [Try Windows D3D11](#try-windows-d3d11). Commit the generated `Cargo.lock` with your app.
 
 ## Install into an existing app
+
+For the 0.2 source candidate, [use a local path dependency](#try-02-in-an-existing-app). For the published 0.1.0 package, follow these steps.
 
 Run `cargo add glassloom@0.1.0` in the package that owns your GPUI window. For a Cargo workspace, use `cargo add --package my-app glassloom@0.1.0`, replacing `my-app` with the member name.
 
@@ -87,11 +171,21 @@ The 0.2 candidate keeps these calls and adds controls with their own [consumer t
 
 ## Prepare the macOS Metal preview
 
-Install Xcode and a stable Rust toolchain. The macOS preview was built with Rust 1.100.1 and Xcode 27.2. In the [first app](#start-a-standalone-app), `glassloom::gpui::Application::new()` selects the Metal renderer. The separate [native SwiftUI comparisons](#compare-a-change-against-swiftui) require macOS 26 or newer and its SDK.
+Install Xcode and a stable Rust toolchain. From Terminal, verify the active developer directory, compiler and macOS SDK.
+
+```sh
+xcode-select -p
+xcrun --find clang
+xcrun --sdk macosx --show-sdk-path
+```
+
+If the SDK or compiler is missing, open Xcode and choose the installed toolchain under **Settings → Locations → Command Line Tools**. Restart Terminal and repeat the checks.
+
+In both the [0.2 source starter](#run-the-candidate) and the [published app](#start-a-standalone-app), `glassloom::gpui::Application::new()` selects Metal. The desktop starter enables runtime shaders. No extra Cargo feature is required. The separate [native SwiftUI comparisons](#compare-a-change-against-swiftui) require macOS 26 or newer and its SDK.
 
 ### Handle direct touches in AppKit
 
-Touch support requires the [development checkout](../README.md#development). The GPUI view opts into direct contacts. It keeps the existing handling for indirect trackpad gestures. Leave touch delivery to the view so the host does not turn a tap into an extra click.
+Direct touch handling is part of the [0.2 candidate](#try-glassloom-02). The GPUI view opts into direct contacts. It keeps the existing handling for indirect trackpad gestures. Leave touch delivery to the view so the host does not turn a tap into an extra click.
 
 GPUI tracks the contact by its AppKit identity across events. Positions are logical points in the view, independent of backing scale. A stationary tap activates on release. Holding a list or table row for 500 ms offers its context action. After 8 pt of movement, a slider, switch, divider or table row grip can claim its own axis. A swipe across that axis scrolls the parent. A fast swipe can continue after lift. Touch a [moving page](#scroll-with-direct-touch) to stop it. A second contact cancels the edit. Wait for both fingers to lift before starting another drag.
 
@@ -110,9 +204,26 @@ Import GPUI using `glassloom::gpui` throughout code that exchanges elements, ent
 
 ## Use the Linux wgpu port
 
-The crates.io package selects wgpu on Linux. Install the Rust toolchain, a C/C++ compiler and the development libraries for X11/XCB, Wayland, xkbcommon, Fontconfig, FreeType, ALSA, OpenSSL, udev and Vulkan. The [Linux build environment](https://github.com/cloakyard/glassloom/blob/main/ports/linux/Dockerfile) lists the Debian package names. Run the [first app](#start-a-standalone-app) in an X11 or Wayland session with a working Vulkan driver.
+The packaged crate selects wgpu on Linux. Use an X11 or Wayland session with a working Vulkan driver. For a new app, choose the [0.2 source starter](#try-glassloom-02) or the [published 0.1 slider](#start-a-standalone-app).
 
-Use `glassloom::gpui::Application::with_platform(glassloom::gpui_linux::current_platform(false))` on Linux. Cargo resolves both re-exports through your Glassloom dependency.
+### Linux build packages
+
+For Ubuntu 24.04, install the build tools, X11 and Wayland headers, and Vulkan tools. Keep the Vulkan driver supplied for your GPU. Mesa also provides a software path for testing.
+
+```sh
+sudo apt-get update
+sudo apt-get install -y build-essential clang cmake libclang-dev pkg-config git curl python3 \
+  libssl-dev libasound2-dev libudev-dev libfontconfig-dev libfreetype-dev libzstd-dev \
+  libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libx11-dev libx11-xcb-dev \
+  libxcb1-dev libxcb-xkb-dev libxcb-xinput-dev libvulkan-dev mesa-vulkan-drivers vulkan-tools
+vulkaninfo --summary
+```
+
+For other distributions, match the development packages in the [Debian build environment](https://github.com/cloakyard/glassloom/blob/main/ports/linux/Dockerfile). If the app builds but no window opens, check `echo "$WAYLAND_DISPLAY $DISPLAY"` from the launching shell. If both values are empty, start it from a graphical session. If Vulkan lists no device, check the installed driver before changing the app.
+
+### Start the Linux window
+
+Use `glassloom::gpui::Application::with_platform(glassloom::gpui_linux::current_platform(false))` with the packaged crate. With the 0.2 source installer, use the [direct gpui_linux dependency](#try-02-in-an-existing-app) shown in the generated app.
 
 ### Linux renderer studies
 
@@ -187,13 +298,28 @@ The [calibration study](research.md#regular-capsule-calibration) includes the la
 
 ## Try Windows D3D11
 
-Windows uses opaque surfaces by default. Add the crate with the `windows-glass` feature to enable D3D11 refraction. Use the MSVC Rust toolchain with Visual Studio C++ build tools and the Windows SDK.
+Windows uses opaque surfaces by default. Use the MSVC Rust toolchain with Visual Studio C++ build tools and the Windows SDK. See [desktop prerequisites](#choose-your-desktop) for the Git Bash checks. A missing `link.exe` usually means the C++ tools are absent or the wrong Rust host is active.
+
+### Enable glass in the 0.2 starter
+
+After the first run, close the window. From the generated `glassloom-02` directory, run the following to enable the feature forwarded by the app.
+
+```sh
+cargo run --locked --features windows-glass
+```
+
+Drag the slider to Clear and compare the backdrop with the same position in `cargo run --locked`. If it stays opaque, run `cargo tree -e features -i glassloom --features windows-glass` and check that the dependency receives the feature. The [packaged checks](../release/0.2.0/verification.md) compare both variants through a resize and restore on the Microsoft Basic Render Driver.
+
+### Enable glass in the published 0.1 app
+
+In the [published slider project](#start-a-standalone-app), enable the dependency feature directly and run the app.
 
 ```sh
 cargo add glassloom@0.1.0 --features windows-glass
+cargo run
 ```
 
-Run the [standalone slider](#start-a-standalone-app) with `cargo run`. The [Windows comparisons](research.md#native-windows-readback) cover WARP and six matched material captures in light and dark appearances.
+The [Windows comparisons](research.md#native-windows-readback) cover WARP and six matched material captures in light and dark appearances.
 
 ### Reproduce the Windows renderer tests
 
@@ -3609,16 +3735,18 @@ Each command prints the capture directory. The [verification script](../scripts/
 
 ## Platform support
 
-Use this matrix to choose a preview backend. The archived checks cover the configurations listed here. The [component inventory](components.md) tracks individual SwiftUI behaviors.
+Use this matrix to choose a preview backend. Follow the setup instructions for [macOS](#prepare-the-macos-metal-preview), [Windows](#try-windows-d3d11), [Linux](#use-the-linux-wgpu-port) or [Web](#run-the-web-preview). The archived checks cover the configurations listed here. The [component inventory](components.md) tracks individual SwiftUI behaviors.
 
 | Platform | Rendering and appearance | Input and accessibility | Performance |
 | --- | --- | --- | --- |
 | macOS Metal | Live glass, Clear, Regular and composed Frosted. SwiftUI comparisons on an M2 Max at 2×. | Pointer, keyboard and selected accessibility actions, including AXSlider. Screen reader announcements remain open. | [32 runs at 1080p and 4K](research.md#metal-frame-times). No idle submissions. All runs exceeded the p95 latency budget. |
 | Linux wgpu | Cargo selects the Linux renderer. X11 and Wayland on Mesa llvmpipe at 1× and 2× in light and dark. | Keyboard, AT-SPI actions and slider interruption checked. Physical input devices and screen readers still need testing. | Software Vulkan only. Hardware timing and fractional scaling remain open. |
-| Windows | Opaque by default. Opt-in D3D11 glass passed [18 WARP readbacks](https://github.com/cloakyard/glassloom/actions/runs/49068128200) against SwiftUI, including high contrast and inactive windows. | The 96 DPI light Settings replay matched 13 SwiftUI states. Windows accessibility and physical GPU testing remain open. | Unmeasured. |
-| Web prototype | [Glass in motion](../site/src/pages/showcase/layers.astro), [Place Library](../site/src/pages/showcase/library.astro) and [Settings](../site/src/pages/showcase/web.astro) with an app-provided backdrop, WebGPU, a WebGL 2 fallback and an opaque mode. The 0.1.0 Cargo package targets desktops. | Keyboard, pointer and [emulated touch](../evidence/web/library.json) in Chromium, Firefox and WebKit. [Orca and zoom](../evidence/web/access.json) cover the Library on X11. [Pinyin](../evidence/web/ime.json) covers Chromium and Firefox. Physical touch remains open. | Chromium software comparisons cover [WebGPU capsules](../evidence/web/glass/results.json), [WebGL 2 capsules](../evidence/web/webgl/results.json) and [scrolling, overlap and scaling](../evidence/web/motion/results.json). Hardware timings remain open. |
+| Windows | Opaque by default. Opt-in D3D11 glass passed [18 WARP readbacks](https://github.com/cloakyard/glassloom/actions/runs/49068128200) against SwiftUI, including high contrast and inactive windows. | The 96 DPI light Settings replay matched 13 SwiftUI states. Keyboard and selected [UI Automation checks](../release/0.2.0/verification.md) cover focus and text. Screen reader and physical input checks remain open. | Physical GPU timing remains open. |
+| Web prototype | [Glass in motion](../site/src/pages/showcase/layers.astro), [Place Library](../site/src/pages/showcase/library.astro) and [Settings](../site/src/pages/showcase/web.astro) with an app-provided backdrop, WebGPU, a WebGL 2 fallback and an opaque mode. The Web module ships separately from the desktop crates. | Keyboard, pointer and [emulated touch](../evidence/web/library.json) in Chromium, Firefox and WebKit. [Orca and zoom](../evidence/web/access.json) cover the Library on X11. [Pinyin](../evidence/web/ime.json) covers Chromium and Firefox. Physical touch remains open. | Chromium software comparisons cover [WebGPU capsules](../evidence/web/glass/results.json), [WebGL 2 capsules](../evidence/web/webgl/results.json) and [scrolling, overlap and scaling](../evidence/web/motion/results.json). Hardware timings remain open. |
 
-To check the archived results on a clean checkout, use Python 3 with Pillow and NumPy. Run these commands from the repository root.
+### Recheck the archived comparisons
+
+Use a full repository checkout on Linux with Python 3.11 or newer and venv support. The small starter checkouts omit the recordings. For an existing sparse clone, run `git sparse-checkout disable` only if you have room for the complete evidence archive. Run these commands from the repository root.
 
 ```sh
 python3 -m venv target/glass-python
@@ -3626,7 +3754,7 @@ target/glass-python/bin/python -m pip install 'Pillow>=10.1' numpy
 PYTHON=target/glass-python/bin/python ./scripts/check-preview
 ```
 
-The check compares the Mac material and refraction captures with SwiftUI, reads the recorded Mac accessibility actions, verifies the Linux slider values against its pixels and recomputes the Metal frame report. A successful exit means the evidence is reproducible. The final lines show how many runs met the latency target. No desktop settings change during this check.
+The check compares the Mac material and refraction captures with SwiftUI, reads the recorded Mac accessibility actions, verifies the Linux slider values against its pixels and recomputes the Metal frame report. A successful exit means the recorded results are reproducible, including the known misses. Look for the 60 Hz and 120 Hz summaries to see how many runs met the latency target. This check leaves desktop settings unchanged.
 
 For a fresh comparison, use the [SwiftUI setup](#compare-a-change-against-swiftui) and run `./scripts/compare-native`, `./scripts/compare-pointer` and `./scripts/check-slider-access` on a Mac with the necessary capture and accessibility access. For Linux, run `./scripts/compare-linux` and `./scripts/compare-linux --slider` in Docker, then repeat each with `GLASS_APPEARANCE=dark`. See [the Linux setup](#use-the-linux-wgpu-port) for the separate dependency and platform requirements.
 

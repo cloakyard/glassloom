@@ -2,6 +2,7 @@
 export const groups = [
   ["Getting started", [
     ["try-glassloom-02", "Try Glassloom 0.2"],
+    ["run-the-web-preview", "Run the Web preview"],
     ["install-from-cratesio", "Install from crates.io"],
     ["start-a-standalone-app", "Your first app"],
     ["install-into-an-existing-app", "Existing apps"],

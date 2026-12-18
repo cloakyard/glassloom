@@ -4,14 +4,14 @@ This experimental JavaScript port shares [glass.wgsl](../../shaders/glass.wgsl) 
 
 ## Build a standalone app
 
-From the repository root, choose a new output directory. The [builder](build.mjs) uses Node built-ins. The recorded build used Node 24. The output contains plain HTML, CSS, ES modules, the untouched WGSL file and the MIT license. No npm install is needed for this build.
+For a minimal checkout and phone testing, follow [Run the Web preview](https://glassloom.cloakyard.com/docs/run-the-web-preview/). From the repository root, choose a new output directory. On Windows, use `python` for the server command. The [builder](build.mjs) uses Node built-ins. The recorded build used Node 24. The output contains plain HTML, CSS, ES modules, the untouched WGSL file and the MIT license. No npm install is needed for this build.
 
 ```sh
 node ports/web/build.mjs ./volume-demo
 python3 -m http.server 4321 --bind 127.0.0.1 --directory ./volume-demo
 ```
 
-Open [the volume slider](http://127.0.0.1:4321/). To integrate it, copy the generated `glassloom-<hash>` folder beside your application. Follow the import in the generated `app.mjs`. The [example](example/app.mjs) imports `mountSurface` and `loadShader`. The builder fills in the versioned path. Serve the directory over HTTPS or localhost with `text/css` for `.css` and a JavaScript MIME type for `.mjs`. Keep all files together. The folder name changes when a module, stylesheet or shader changes. The loader resolves the shader relative to the module and checks its full SHA-256 digest using Fetch integrity.
+Open [the volume slider](http://127.0.0.1:4321/) on the same computer. The local [GPU check](http://127.0.0.1:4321/check-gpu.html) tests WebGPU only. The slider page reports the active renderer, including WebGL 2 fallback. To integrate it, copy the generated `glassloom-<hash>` folder beside your application. Follow the import in the generated `app.mjs`. The [example](example/app.mjs) imports `mountSurface` and `loadShader`. The builder fills in the versioned path. Serve the directory over HTTPS or localhost with `text/css` for `.css` and a JavaScript MIME type for `.mjs`. Keep all files together. The folder name changes when a module, stylesheet or shader changes. The loader resolves the shader relative to the module and checks its full SHA-256 digest using Fetch integrity.
 
 [The host](surface.mjs) accepts separate background and output canvases, a DOM target, a drawing function and a material function. Pass `shader: loadShader` to load the file only after acquiring a rendering context. A material supplies at least a radius in CSS pixels. Call `invalidate()` after a backdrop, position or finish change and `destroy()` when removing the view. Size and appearance changes update automatically. The host keeps the output hidden on failure. Give the foreground an opaque default fill.
 

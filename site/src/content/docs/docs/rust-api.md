@@ -7,7 +7,7 @@ Glassloom exports its controls at the crate root. Import GPUI through `glassloom
 
 Browse the published type signatures, methods and trait implementations in the [Glassloom 0.1.0 API reference](https://docs.rs/glassloom/0.1.0/glassloom/). For a first control, see [`GlassSlider`](https://docs.rs/glassloom/0.1.0/glassloom/struct.GlassSlider.html).
 
-The [0.2 upgrade guide](/docs/try-glassloom-02/) covers renderer dependencies and custom HTTP clients. For the candidate, see [tables](/docs/build-a-table/), [adaptive toolbars](/docs/adapt-a-toolbar-to-available-width/) and [touch targets](/docs/size-controls-for-touch/). These examples use the development sources.
+For 0.2 signatures, [generate the reference locally](#browse-your-installed-version) in the starter directory. The [0.2 upgrade guide](/docs/try-glassloom-02/) covers renderer dependencies and custom HTTP clients. For the candidate, see [tables](/docs/build-a-table/), [adaptive toolbars](/docs/adapt-a-toolbar-to-available-width/) and [touch targets](/docs/size-controls-for-touch/). These examples use the development sources.
 
 ## Browse your installed version
 
@@ -17,9 +17,11 @@ From an app that already builds with Glassloom, generate the API reference with 
 cargo doc --package glassloom --no-deps --open
 ```
 
-To run a control from the published crate, follow the [standalone slider example](/docs/start-a-standalone-app/).
+In the 0.2 Windows starter, append `--features windows-glass` to include the opt-in D3D11 configuration. To run a control from the published crate, follow the [standalone slider example](/docs/start-a-standalone-app/).
 
 ## Find a type
+
+For 0.2, look up `GlassProfiles`, `GlassAdaptiveToolbar` and `GlassTable` in the local reference. The table below links the common controls to their examples.
 
 | Rust type | Integration example |
 | --- | --- |
