@@ -3,24 +3,25 @@ import { readFile } from "node:fs/promises";
 import { chromium, firefox, webkit } from "playwright";
 
 const origin = process.env.SITE_URL || "http://127.0.0.1:4321";
-const pages = ["/", "/showcase/", "/showcase/preview/", "/showcase/calibration/", "/showcase/web/", "/showcase/library/", "/showcase/navigation/", "/showcase/layout/", "/showcase/folders/", "/showcase/drawing/", "/showcase/materials/", "/showcase/palette/", "/showcase/search/", "/showcase/splits/", "/showcase/waypoints/", "/showcase/atlas/", "/showcase/table/", "/showcase/almanac/", "/showcase/studio/", "/showcase/shapes/", "/showcase/notebook/", "/showcase/dispatch/", "/showcase/lightbox/", "/showcase/postcard/", "/showcase/folio/", "/showcase/quill/", "/showcase/daybreak/", "/showcase/paths/", "/showcase/collections/", "/showcase/scroll-bars/", "/showcase/adaptive/", "/showcase/toolbar/", "/showcase/layers/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
+const pages = ["/", "/showcase/", "/showcase/calibration/", "/showcase/web/", "/showcase/library/", "/showcase/navigation/", "/showcase/layout/", "/showcase/folders/", "/showcase/drawing/", "/showcase/materials/", "/showcase/palette/", "/showcase/search/", "/showcase/splits/", "/showcase/waypoints/", "/showcase/atlas/", "/showcase/table/", "/showcase/almanac/", "/showcase/studio/", "/showcase/shapes/", "/showcase/notebook/", "/showcase/dispatch/", "/showcase/lightbox/", "/showcase/postcard/", "/showcase/folio/", "/showcase/quill/", "/showcase/daybreak/", "/showcase/paths/", "/showcase/collections/", "/showcase/scroll-bars/", "/showcase/adaptive/", "/showcase/toolbar/", "/showcase/layers/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
 
 async function checkPreviewFilm(page) {
-  await page.goto(new URL("/showcase/preview/", origin).href);
-  const film = page.locator("video");
-  await page.waitForFunction(() => document.querySelector("video")?.readyState >= 1);
+  await page.goto(new URL("/showcase/preview/", origin).href, {waitUntil: "commit"});
+  await page.waitForURL(new URL("/#film", origin).href);
+  const film = page.locator("#orbit");
+  await page.waitForFunction(() => document.querySelector("#orbit")?.readyState >= 1);
   assert.deepEqual(await film.evaluate(v => [v.videoWidth, v.videoHeight, v.paused]), [1920, 1080, true]);
   await film.evaluate(v => {
     v.textTracks[0].mode = "hidden";
     v.muted = true;
     return v.play();
   });
-  await page.waitForFunction(() => document.querySelector("video").currentTime > 0.2);
+  await page.waitForFunction(() => document.querySelector("#orbit").currentTime > 0.2);
   assert.equal(await film.evaluate(v => Math.round(v.duration * 10)), 440);
   // A new cue can be active before the decoder has finished the seek.
   // Wait for both before sending the next command, especially on WebKit.
   const checkFrame = (time, text) => page.waitForFunction(({time, text}) => {
-    const video = document.querySelector("video");
+    const video = document.querySelector("#orbit");
     return !video.seeking && video.paused && Math.abs(video.currentTime - time) < 0.05
       && video.textTracks[0].activeCues?.[0]?.text.includes(text);
   }, {time, text}, {timeout: 30000});
@@ -28,14 +29,20 @@ async function checkPreviewFilm(page) {
     await film.evaluate((v, time) => { v.pause(); v.currentTime = time; }, time);
     await checkFrame(time, text);
   }
+  for (const [name, cue] of [["Clear", "Light Mode"], ["Frosted", "Frosted"], ["Blue Hour", "Dark Mode"]]) {
+    const button = page.locator(".scenes").getByRole("button", {name, exact: true});
+    await button.click();
+    await checkFrame(Number(await button.getAttribute("data-time")), cue);
+  }
+  await page.locator("#chapters summary").click();
   const targets = [
-    ["Clear player", "First Light"], ["Frosted player", "Frosted"], ["Seek", "waveform"], ["Up Next", "sunset"],
+    ["Glassloom", "dawn"], ["Clear player", "First Light"], ["Frosted player", "Frosted"], ["Seek", "waveform"], ["Up Next", "sunset"],
     ["Blue Hour", "Dark Mode"], ["Equalizer", "sliders"], ["Mini player", "mini player"],
-    ["Clear vs SwiftUI", "5.00"], ["Regular vs SwiftUI", "6.37"], ["Platforms", "D3D11"],
+    ["Metal timings", "GPU time"], ["Platforms", "D3D11"], ["Get started", "Final chord"],
   ];
   assert.equal(await page.locator("#chapters button").count(), targets.length);
   for (const [chapter, cue] of targets) {
-    const button = page.getByRole("button", { name: chapter });
+    const button = page.locator("#chapters").getByRole("button", { name: chapter });
     await button.click();
     await checkFrame(Number(await button.getAttribute("data-time")), cue);
   }
@@ -232,10 +239,21 @@ async function checkShell(page, route, width, textSize) {
     const hero = page.locator(".hero-art img");
     await hero.evaluate(img => img.decode());
     assert.deepEqual(await hero.evaluate(img => [img.naturalWidth, img.naturalHeight]), [1200, 800]);
-    const poster = page.locator('.player-film a[href="/showcase/preview/"] img');
-    await poster.evaluate(img => { img.loading = "eager"; return img.decode(); });
-    assert.deepEqual(await poster.evaluate(img => [img.naturalWidth, img.naturalHeight]), [1920, 1080]);
-    assert((await poster.boundingBox()).y >= (await hero.boundingBox()).y + (await hero.boundingBox()).height);
+    const film = page.locator("#film video[controls][playsinline]");
+    assert.equal(await film.count(), 1);
+    assert.equal(await film.evaluate(v => v.autoplay), false);
+    assert((await film.boundingBox()).y >= (await hero.boundingBox()).y + (await hero.boundingBox()).height);
+    const mark = page.locator(".air-page-brand img");
+    await mark.evaluate(img => img.decode());
+    assert.deepEqual(await mark.evaluate(img => [img.naturalWidth, img.naturalHeight, img.offsetWidth, img.offsetHeight]),
+      [512, 512, 36, 36]);
+    assert(!/\b0\.[12]\b/.test(await page.locator("header").innerText() + await page.locator(".hero").innerText()));
+    assert.equal(await page.locator(".candidate span").innerText(), "0.2");
+    assert(!/\b0\.1\b/.test(await page.locator("main").innerText()));
+    assert.equal(await page.locator("#chapters summary").innerText(), "Chapters and transcript");
+    assert(await page.locator("#performance .air-segment").evaluateAll(labels =>
+      labels.length === 6 && labels.every(label => label.offsetHeight >= 44 && label.offsetWidth >= 44)),
+      "Metal selectors must remain readable touch targets");
     const type = await page.locator("h1").evaluate(el => {
       const style = getComputedStyle(el);
       return { size: parseFloat(style.fontSize), weight: style.fontWeight };
@@ -246,7 +264,7 @@ async function checkShell(page, route, width, textSize) {
     const wordsFit = await page.locator(".air-segment span").evaluateAll(labels =>
       labels.every(label => label.offsetHeight < parseFloat(getComputedStyle(label).lineHeight) * 1.5));
     assert(wordsFit, "Material or appearance label broke inside a word");
-    assert.equal(await page.locator("#measurements, main .measurement-study, main video").count(), 0);
+    assert.equal(await page.locator("#measurements, main .measurement-study").count(), 0);
     assert.equal(await page.locator('main a[href="/showcase/"]').count(), 1);
   } else if (route.startsWith("/showcase/")) {
     assert.equal(await page.locator('.desktop-nav a[href="/showcase/"][aria-current]').count(), 1);
@@ -553,17 +571,6 @@ async function checkShell(page, route, width, textSize) {
       await form.waitFor();
       assert(await form.evaluate(el => el.scrollWidth <= el.clientWidth + 1), "Settings must reflow");
       assert.equal(await form.getByRole("radio").count(), 3);
-      return;
-    }
-    if (route === "/showcase/preview/") {
-      assert.equal(await page.locator("main video[controls]").count(), 1);
-      assert.equal(await page.locator("main summary").innerText(), "Film transcript");
-      assert(await page.locator("#performance .air-segment").evaluateAll(labels =>
-        labels.length === 6 && labels.every(label => {
-          const span = label.querySelector("span");
-          return label.offsetHeight >= 44 && label.offsetWidth >= 44 &&
-            span.offsetHeight < parseFloat(getComputedStyle(span).lineHeight) * 1.5;
-        })), "Metal selectors must remain readable touch targets");
       return;
     }
     if (route === "/showcase/") {
@@ -1035,10 +1042,34 @@ async function checkPacing(page) {
 
 async function checkMaterials(page) {
   await page.goto(origin);
+  await page.locator('a[href="#motion"]').click();
+  const gap = page.locator("#gap");
+  await gap.waitFor({timeout: 30000});
+  const view = page.locator(".spacing-view");
+  await gap.press("Home");
+  const first = await view.screenshot();
+  await gap.press("End");
+  assert.equal(await gap.getAttribute("aria-valuetext"), "36 points");
+  assert(!first.equals(await view.screenshot()), "The rendered lenses must separate as the gap widens");
+  const select = name => page.locator(`input[name=example][value="${name}"]`).check();
+  await select("Stretch");
+  const clip = page.locator("#motion .highlight video:visible");
+  assert.match(await clip.getAttribute("aria-label"), /switch under pressure/);
+  await page.locator("#motion .highlight:visible button").click();
+  await page.waitForFunction(() => [...document.querySelectorAll(".highlight video")].some(v => v.currentTime > 0));
+  await select("Refract");
+  assert.match(await clip.getAttribute("aria-label"), /Light bending/);
+  assert(await page.locator(".highlight video").evaluateAll(videos => videos.every(v => v.paused)));
   await page.locator('a[href="#performance"]').click();
   await checkTimings(page);
   await page.locator('a[href="#platforms"]').click();
   const samples = page.locator("#platforms .samples");
+  const toggle = page.getByRole("button", {name: "Dark captures"});
+  await toggle.click();
+  assert.equal(await samples.locator("img.capture-dark:visible").count(), 4);
+  assert(await page.locator("input[name=appearance][value=dark]").isChecked());
+  await toggle.click();
+  assert.equal(await samples.locator("img.capture-light:visible").count(), 4);
   assert.deepEqual(await samples.locator("h3").allTextContents(),
     ["macOS Metal", "Windows D3D11", "Linux wgpu", "Web WebGPU"]);
   const strength = page.locator("#strength");
@@ -3804,7 +3835,7 @@ async function checkShowcase(page) {
 }
 
 const previewOnly = process.argv.includes("--preview-only");
-const routes = previewOnly ? ["/", "/showcase/preview/"] : pages;
+const routes = previewOnly ? ["/", "/showcase/"] : pages;
 for (const engine of [chromium, webkit, firefox]) {
   const browser = await engine.launch({ timeout: 25000 });
   try {

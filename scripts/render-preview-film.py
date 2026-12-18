@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the 0.2 film from the Orbit animation and registered macOS captures."""
+"""Render the Orbit 0.2 film and export the separate macOS comparison stills."""
 
 import argparse
 import json
@@ -50,18 +50,6 @@ def font(size, face):
 
 def text(im, xy, value, size, color, face="sans", anchor="lt"):
     ImageDraw.Draw(im).text(xy, value, font=font(size, face), fill=color, anchor=anchor)
-
-
-def ease(x):
-    x = min(1, max(0, x))
-    return x * x * (3 - 2 * x)
-
-
-NIGHT, LILAC = "#090922", "#c3c4ef"
-
-
-def label(im, xy, title, size, color="white", bold=False, anchor="lt"):
-    ImageDraw.Draw(im).text(xy, title, font=font(size, "bold" if bold else "sans"), fill=color, anchor=anchor)
 
 
 @lru_cache(None)
@@ -120,28 +108,6 @@ def matched(theme, material):
     return im
 
 
-def compare(t, material):
-    pair, scores = comparison("light", material)
-    im = Image.new("RGB", (W, H), NIGHT)
-    label(im, (88, 76), material, 95, bold=True)
-    label(im, (1832, 100), "macOS   /   2×", 45, LILAC, anchor="rt")
-    # Both frames use the identical source rectangle and a hard wipe.
-    x = round(544 * (0.17 + 0.66 * ease(t / 2.0)))
-    if material == "Regular":
-        x = 544 - x
-    panel = pair[1].copy()
-    panel.paste(pair[0].crop((0, 0, x, 192)))
-    place_panel(im, (89, 230), 1742, panel)
-    boundary = 89 + round(x * 1742 / 544)
-    draw = ImageDraw.Draw(im)
-    draw.line((boundary, 211, boundary, 864), fill="white", width=5)
-    draw.ellipse((boundary - 11, 849, boundary + 11, 871), fill="white")
-    label(im, (89, 911), "Glassloom", 53, bold=True)
-    label(im, (1831, 911), "SwiftUI", 53, bold=True, anchor="rt")
-    label(im, (960, 920), f"Interior error   {scores['after']['interior']:.2f} / 255", 44, LILAC, anchor="mt")
-    return im
-
-
 def frames(plates):
     if not plates:
         from horizon import Stage
@@ -150,9 +116,7 @@ def frames(plates):
         stage = Stage()
     for i in range(TIMELINE["frames"]):
         time = i / FPS
-        if 30 <= time < 34:
-            yield compare(time % 2, "Clear" if time < 32 else "Regular")
-        elif plates:
+        if plates:
             with Image.open(plates / f"{i:04d}.jpg") as image:
                 if image.size != (W, H):
                     raise ValueError(f"Wrong dimensions on frame {i}")
@@ -168,7 +132,7 @@ def end_frame(chapter):
 
 def export_movie(destination):
     """Mux the finished site film with optional English text and chapter markers."""
-    meta = [";FFMETADATA1", "title=Glassloom 0.2 · Liquid Glass for Rust"]
+    meta = [";FFMETADATA1", "title=Glassloom · Liquid Glass for Rust"]
     for chapter in CHAPTERS:
         meta.extend(
             [

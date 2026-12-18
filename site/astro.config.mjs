@@ -14,8 +14,8 @@ export default defineConfig({
   output: "static",
   integrations: [starlight({
     title: "Glassloom Docs",
-    favicon: "/brand/glassloom-mark.svg",
-    logo: { light: "./public/brand/glassloom-light.webp", dark: "./public/brand/glassloom-dark.webp", alt: "" },
+    favicon: "/brand/glassloom.png",
+    logo: { src: "./public/brand/glassloom-circle.webp", alt: "" },
     components: { Head: "./src/components/DocsHead.astro" },
     social: [{ icon: "github", label: "GitHub", href: "https://github.com/cloakyard/glassloom" }],
     disable404Route: true,

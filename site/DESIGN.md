@@ -4,12 +4,11 @@ The showcase adopts Cloakyard Air 1.11.4 for its public pages. The complete fami
 
 ## Product mark and link previews
 
-Three indigo, violet and aqua strands bend through a thin, clear slab. The rounded corners, shallow lower bevel and small edge reflections follow the glass on the landing page’s contour map. The four editable layers in [Glassloom.icon](../artwork/Glassloom.icon) control the strands behind the lens, its beveled return, the displaced strands and the polished face. The face uses Icon Composer’s refraction, translucency and inside specular highlight. Open the bundle in Icon Composer to edit the materials. [Apple Icon Composer](https://developer.apple.com/icon-composer/)
+The [circle](../artwork/contour-circle.png) and [rounded rectangle](../artwork/contour.png) adapt the polished tile, teal contours and gold trail from the [hero artwork](src/assets/glass-study.webp). Each shape was generated with its own glass edge using OpenAI image generation. Both WebP exports are 512 × 512. The site displays the circle at 36 × 36 CSS pixels. Documentation, browser tabs, offline demos and link previews use the same circle. Home-screen bookmarks use the rounded rectangle.
 
-The showcase and docs headers use native circular light and dark exports. Browser tabs use the adaptive circular vector, and home-screen bookmarks use the square iOS export. The square and circular [vector masters](public/brand/) are assembled from the same layer paths. To regenerate the assets on a Mac with Xcode 27 selected and Pillow installed, run the following from the repository root.
+Run the following with the pinned site dependencies installed. The social command exports all three sizes before it renders the card. The separate [Icon Composer project](../artwork/Glassloom.icon) remains available for native work. Its Mac exporter writes to `target/native-brand`.
 
 ```sh
-python3 scripts/export-brand.py
 npm --prefix site exec -- playwright install chromium
 npm --prefix site run render:social
 npm --prefix site run build
@@ -21,9 +20,10 @@ The [1200 × 630 social card](public/og.png) pairs the mark with the same contou
 
 | Surface | Product-specific behavior |
 | --- | --- |
-| Landing | The contour map sits beside the introduction. Below it, the Orbit music player poster opens the captioned preview. The primary action opens the Rust guide. Local links jump to the SwiftUI comparison, measured GPU timings and platform captures. |
-| Performance | The homepage and film page share one selector for eight pairs of recorded Metal traces. The two lines show submissions by update after warm-up. A dashed stroke and a solid stroke distinguish layouts without relying on color. Build-time checks match submission counts and p95 to the saved report. |
-| Platform support | Regular glass appears over the same tonal steps on Metal, D3D11 WARP, Wayland and WebGPU. The comparison appearance picker changes all four captures. Each platform links to its setup or working example. |
+| Landing | The contour map sits beside the introduction. The film plays inline at `/#film` with native controls, captions, a transcript and shortcuts for Clear, Frosted and Blue Hour. The previous preview URL takes existing readers to the same section. The primary action opens the interactive glass study. The release badge sits beside the source link near the bottom of the page. Local links jump to the SwiftUI comparison, measured GPU timings and platform captures. |
+| Motion | Merge lets the visitor adjust the distance between the sun and moon using 35 frames of the shared glass shader. The atlas loads near the viewport. Stretch and Refract reuse the switch and scroll recordings from the showcase. |
+| Performance | The homepage has one selector for eight pairs of recorded Metal traces. The two lines show submissions by update after warm-up. A dashed stroke and a solid stroke distinguish layouts without relying on color. Build-time checks match submission counts and p95 to the saved report. |
+| Platform support | Regular glass appears over the same tonal steps on Metal, D3D11 WARP, Wayland and WebGPU. The comparison appearance picker and the Dark captures button change all four captures together. Each platform links to its setup or working example. |
 | Glass calibration | A live browser rendering and a SwiftUI capture share a fixed 2× crop. A channel difference view isolates the rim and interior. Edits follow the selected appearance and export to the native workbench. |
 | Comparison | Presets select paired window captures. The slider and percentage field share 21 GPUI strength stops. Intermediate stops show GPUI alone. Frosted pairs with the documented SwiftUI thick-material composition. The Light and Dark controls choose the capture appearance. |
 | Showcase | Four paired Mac recordings show merging controls, switch stretch, refraction and keyboard focus. Each example links to its evidence. Light and Dark select the recordings. Playback is explicit, with native controls available during playback and without JavaScript. |

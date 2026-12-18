@@ -11,8 +11,8 @@
 </p>
 
 <p align="center">
-  <a href="https://glassloom.cloakyard.com/showcase/preview/">
-    <img src="site/public/media/glassloom-0.2-poster.webp" alt="Watch Orbit from dawn to dusk as the player shifts from Clear to Frosted glass over a forest lake." width="800" height="450">
+  <a href="https://glassloom.cloakyard.com/#film">
+    <img src="site/public/media/glassloom-0.2-poster.webp" alt="Watch Orbit play First Light beside a sunlit tent, with the forest visible through the glass controls." width="800" height="450">
   </a>
 </p>
 
@@ -20,7 +20,7 @@
 
 Glassloom is a Rust UI library for GPUI. A glass surface samples the content behind it as you scroll or drag. Lines bend at the rim, the backdrop softens, and the text and controls above it stay sharp.
 
-[Watch the 44-second 0.2 film](https://glassloom.cloakyard.com/showcase/preview/) · [18-second vertical cut](https://github.com/cloakyard/glassloom/raw/refs/heads/dev/artwork/film/vertical.mp4) · [Compare materials](https://glassloom.cloakyard.com/#compare) · [Documentation](https://glassloom.cloakyard.com/docs/)
+[Watch the 44-second film](https://glassloom.cloakyard.com/#film) · [18-second vertical cut](https://github.com/cloakyard/glassloom/raw/refs/heads/dev/artwork/film/vertical.mp4) · [Compare materials](https://glassloom.cloakyard.com/#compare) · [Documentation](https://glassloom.cloakyard.com/docs/)
 
 ### How close is it to macOS Liquid Glass?
 
@@ -137,7 +137,7 @@ Open [Glass calibration](http://localhost:4321/showcase/calibration/) on the loc
 
 ## Design and assets
 
-The [layered glass mark](artwork/Glassloom.icon) and [showcase](site/DESIGN.md) follow Cloakyard Air. The [film sources](artwork/film/README.md) include the animated album artwork, player choreography, comparison inputs, music credits and rebuild instructions.
+The [circular logo](artwork/contour-circle.png) and [rounded rectangular logo](artwork/contour.png) use the [showcase](site/DESIGN.md) hero’s contour map. The [film sources](artwork/film/README.md) include the animated album artwork, player choreography, comparison inputs, music credits and rebuild instructions.
 
 ## Project structure
 

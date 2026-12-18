@@ -10,8 +10,7 @@
     { "title": "Blue Hour", "start": 540, "still": 592 },
     { "title": "Equalizer", "start": 660, "still": 740 },
     { "title": "Mini player", "start": 780, "still": 852 },
-    { "title": "Clear vs SwiftUI", "start": 900, "still": 925 },
-    { "title": "Regular vs SwiftUI", "start": 960, "still": 990 },
+    { "title": "Metal timings", "start": 900, "still": 946 },
     { "title": "Platforms", "start": 1020, "still": 1083 },
     { "title": "Get started", "start": 1200, "still": 1260 }
   ]

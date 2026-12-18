@@ -63,7 +63,10 @@ console.log("Verified", version, "install commands, D3D11 feature and standalone
 
 // An old cut can still return 200 at the same URL. Check both the player
 // attributes and the bytes, including the seek behavior of the film worker.
-const player = querySelector(pages.get(preview).doc, "video");
+const fallback = querySelector(pages.get(preview).doc, 'a[href="/#film"]');
+assert(fallback, "Existing package links must lead to the homepage player");
+const landing = await page("/");
+const player = querySelector(landing.doc, "#film video");
 assert(player, "Missing preview player");
 for (const [name, source, type] of [
   ["glassloom-0.2-preview.mp4", querySelector(player, "source")?.attributes.src, "video/mp4"],
@@ -72,7 +75,7 @@ for (const [name, source, type] of [
 ]) {
   const path = "/media/" + name;
   assert(source, "Missing " + path);
-  const url = new URL(source, origin + preview);
+  const url = new URL(source, origin);
   assert.equal(url.origin, origin);
   assert.equal(url.pathname, path, "Preview uses " + source + " instead of " + path);
   const response = await get(url);

@@ -17,69 +17,62 @@ EDIT = [(0, 8), (9, 4), (16, 2), (40, 4)]
 def mobile(stage, t):
     intro = 1 - ease((t - 2.98) / 1.08)
     outro = ease((t - 14.55) / 0.92)
-    cover = intro + outro
-    x = 304
     shift = ease((t - 11.55) / 1.33)
     dark = shift > 0.5
     ink = WHITE if dark else INK
-    y = 779 - 293 * cover
-    d = 108 + 39 * cover
-    gap = 10 + 55 * (1 - ease(t / 1.45))
-    offset = round(411 * cover)
+    x = 304
+    offset = round(35 * intro - 116 * outro)
+    y = 771 + offset
+    gap = 9 + 23 * (1 - ease(t / 1.55))
     strength = ease((t - 4.35) / 3.1) - ease((t - 11.97) / 2.34)
-    pane = lens(x, 779 + round(cover * 625), 580, 490, 58, strength, dark=dark, brightness=-0.045 if dark else 0.14)
+    pane = lens(x, y, 566, 488, 58, strength, dark=dark, brightness=-0.115 if dark else 0.22)
+    im = stage.render(t, shift, [pane], focus=(0.54 + 0.054 * shift, 0.504), zoom=1.05, shade=intro + outro)
+    heading = 90 - 320 * (intro + outro)
     im = stage.render(
-        t, shift, [pane], focus=(0.54 + 0.054 * shift, 0.504), zoom=1.05, shade=cover
-    )
-    im = stage.render(
-        t,
-        shift,
+        t, shift,
         [
-            transport(x, y, d, gap, strength, dark),
-            lens(x, 937 + offset, 536, 85, 42, strength, dark=dark),
-            lens(104, 99 - offset, 78, 78, 39, dark=dark),
-            lens(504, 99 - offset, 78, 78, 39, dark=dark),
+            transport(x, y + 143, 99, gap, strength, dark),
+            lens(x, y - 10, 504, 78, 39, strength, dark=dark, brightness=-0.08 if dark else 0.12),
+            lens(500, y - 137, 72, 72, 36, strength, dark=dark),
+            lens(x, heading, 448, 73, 36, 0.55, dark=dark),
         ],
         source=im,
     )
-    controls(im, x, y, d, gap, t, ink)
-    if cover < 1:
-        icon(im, 104, 99 - offset, "heart", 36, ink)
-        icon(im, 504, 99 - offset, "queue", 37, ink)
-        # Keep both labels readable without covering the sleeve or the controls.
-        text(im, x, 83 - offset, "Clear   ·   Frosted", 28, "bold", ink, anchor="mm")
-        knob = x - 97 + round(194 * strength)
-        track_y = 117 - offset
-        draw = ImageDraw.Draw(im)
-        draw.rounded_rectangle((x - 97, track_y - 3, x + 97, track_y + 3), 3, "#aea6c0")
-        draw.rounded_rectangle((x - 97, track_y - 3, knob + 3, track_y + 3), 3, ink)
-        draw.ellipse((knob - 10, track_y - 10, knob + 10, track_y + 10), ink)
-        i = int(shift > 0.5)
-        name, artist, duration = TRACKS[i]
-        slide = round(830 * (cover + 1 - 2 * abs(shift - 0.5)))
-        record(im, i, 234 - slide, 353, 334, t, 0.38)
-        text(im, x - slide, 583, name, 65, "bold", ink, anchor="mm")
-        text(im, x - slide, 654, artist, 35, color=ink, anchor="mm")
-        elapsed = 66 + t + 60 * ease((t - 8.36) / 2.67) if not i else max(0, t - 12)
-        value = elapsed / duration
-        waveform(im, x, 937 + offset, 342, 57, value, t, ink)
-        text(im, 53, 937 + offset, fmt(elapsed), 26, color=ink)
-        text(im, 556, 937 + offset, fmt(duration), 26, color=ink, anchor="rm")
-        px = x + 342 * (value - 0.5)
-        if 8 <= t < 12:
-            w = 20 + 41 * (ease((t - 8) * 3) - ease((t - 11.25) * 2))
-            im = stage.render(t, shift, [lens(px, 937, w, 104, w / 2, 0.01, 1.25, False)], source=im)
-        else:
-            ImageDraw.Draw(im).rounded_rectangle((px - 3, 902 + offset, px + 3, 972 + offset), 3, ink)
-    if cover > 0:
-        title = Image.new("RGBA", im.size)
-        text(title, x, 138, "Glassloom", 93, "bold", anchor="mm")
-        text(title, x, 215, "Liquid Glass for Rust", 41, anchor="mm")
-        if outro:
-            text(title, x, 878, "glassloom.cloakyard.com", 40, "bold", anchor="mm")
-            text(title, x, 947, "macOS   Windows   Linux   Web", 31, anchor="mm")
-        title.putalpha(title.getchannel("A").point(lambda a: a * ease(cover * 2.5 - 1.5)))
-        im.alpha_composite(title)
+    controls(im, x, y + 143, 99, gap, t, ink)
+    icon(im, 500, y - 137, "heart" if t < 7.8 or dark else "like", 36,
+         ink if t < 7.8 or dark else "#ff4665")
+    icon(im, 86, y + 143, "mix", 36, ink)
+    icon(im, 522, y + 143, "queue", 36, ink)
+    text(im, 155, heading, "Clear", 26, "bold", ink, anchor="mm")
+    text(im, 428, heading, "Frosted", 26, "bold", ink, anchor="mm")
+    knob = 226 + round(117 * strength)
+    draw = ImageDraw.Draw(im)
+    draw.rounded_rectangle((226, heading - 3, 343, heading + 3), 3, "#aea6c0")
+    draw.rounded_rectangle((226, heading - 3, knob + 3, heading + 3), 3, ink)
+    draw.ellipse((knob - 11, heading - 11, knob + 11, heading + 11), ink)
+    i = int(dark)
+    name, artist, duration = TRACKS[i]
+    slide = round(830 * (1 - 2 * abs(shift - 0.5)))
+    record(im, i, 234 - slide, 328 + offset, 342, max(0, t - 2), 0.39)
+    text(im, 65 - slide, y - 162, name, 53, "bold", ink)
+    text(im, 67 - slide, y - 105, artist, 32, color=ink)
+    elapsed = 66 + max(0, t - 2) + 60 * ease((t - 8.36) / 2.67) if not i else max(0, t - 12)
+    value = elapsed / duration
+    waveform(im, x, y - 10, 445, 50, value, t, ink)
+    text(im, 66, y + 58, fmt(elapsed), 23, color=ink)
+    text(im, 542, y + 58, "−" + fmt(duration - elapsed), 23, color=ink, anchor="rm")
+    px = x + 445 * (value - 0.5)
+    if 8 <= t < 12:
+        w = 12 + 41 * (ease((t - 8) * 3) - ease((t - 11.25) * 2))
+        im = stage.render(t, shift, [lens(px, y - 10, w, 103, w / 2, 0.01, 1.25, False)], source=im)
+    else:
+        draw.rounded_rectangle((px - 3, y - 39, px + 3, y + 19), 3, ink)
+    if intro:
+        text(im, x, 84 - 240 * (1 - intro), "Glassloom", 61, "bold", anchor="mm")
+        text(im, x, 146 - 240 * (1 - intro), "Liquid Glass for Rust", 33, anchor="mm")
+    if outro:
+        text(im, x, 949 + 320 * (1 - outro), "glassloom.cloakyard.com", 39, "bold", anchor="mm")
+        text(im, x, 1008 + 320 * (1 - outro), "macOS   Windows   Linux   Web", 29, anchor="mm")
     return im
 
 

@@ -1,0 +1,83 @@
+---
+import Recordings from "./Recordings.astro";
+import bridge from "../assets/glass-bridge.webp?url";
+import spacing from "../assets/glass-spacing.webp?url";
+import Icon from "./Icon.astro";
+---
+<section id="motion" tabindex="-1" aria-label="Glass in motion">
+  <fieldset class="picker">
+    <legend>Glass in motion</legend>
+    <div class="air-segments">
+      {["Merge", "Stretch", "Refract"].map((choice, i) =>
+        <label class="air-segment">
+          <input type="radio" name="example" value={choice} checked={!i} />
+          <span>{choice}</span>
+        </label>)}
+    </div>
+  </fieldset>
+  <div class="chapter bridge">
+    <div>
+      <h2>When two lenses meet</h2>
+      <p>Bring the sun and moon together. Watch the glass join at the edges and bend the tree line while the symbols stay sharp.</p>
+      <div class="spacing" hidden>
+        <label for="gap">Lens spacing <output for="gap">10 pt</output></label>
+        <input type="range" id="gap" min="2" max="36" value="10" />
+      </div>
+      <a class="text-link" href="/showcase/layers/">Try overlapping layers <Icon name="arrow" size={16} /></a>
+    </div>
+    <figure>
+      <div class="spacing-view air-radius-panel" data-frames={spacing}>
+        <img loading="lazy" width="768" height="432" src={bridge} alt="Glass sun and moon controls join over a lake at sunset" />
+      </div>
+      <figcaption>35 positions rendered with Glassloom’s shared shader.</figcaption>
+    </figure>
+  </div>
+  <Recordings compact />
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>("#motion")!;
+  const view = root.querySelector<HTMLElement>(".spacing-view")!;
+  const gap = root.querySelector<HTMLInputElement>("#gap")!;
+  const readout = root.querySelector<HTMLOutputElement>("output")!;
+  const frames = new Image();
+  function showGap() {
+    const i = gap.valueAsNumber - Number(gap.min);
+    view.style.backgroundPosition = (i % 5 * 25) + "% " + (Math.floor(i / 5) * 100 / 6) + "%";
+    readout.value = gap.value + " pt";
+    gap.setAttribute("aria-valuetext", gap.value + " points");
+  }
+  // Load the atlas only as the study approaches the viewport. A single
+  // inexpensive still remains if decoding fails or JavaScript is disabled.
+  const observer = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    observer.disconnect();
+    frames.src = view.dataset.frames!;
+    frames.decode().then(() => {
+      showGap();
+      view.style.backgroundImage = "url(" + frames.src + ")";
+      view.querySelector("img")!.style.opacity = "0";
+      root.querySelector<HTMLElement>(".spacing")!.hidden = false;
+    }).catch(() => {});
+  }, { rootMargin: "320px" });
+  observer.observe(view);
+  gap.addEventListener("input", showGap);
+  window.addEventListener("pageshow", showGap);
+</script>
+<style>
+  #motion { border-top: 1px solid var(--air-line); padding-top: var(--air-space-48); scroll-margin-top: var(--air-space-24); }
+  .picker { margin-top: 0; }
+  .picker legend { font-weight: 500; font-size: 1.125rem; }
+  .bridge, #motion :global(.compact) { border: none; padding-top: var(--air-space-24); align-items: center; }
+  figure { margin: 0; }
+  figcaption { margin-top: var(--air-space-12); color: var(--air-ink-secondary); }
+  .spacing { margin-top: var(--air-space-24); }
+  .spacing label { display: flex; justify-content: space-between; font-weight: 500; }
+  output { font-variant-numeric: tabular-nums; }
+  input[type=range] { display: block; width: 100%; min-height: 44px; margin: 0; }
+  .spacing-view { overflow: hidden; background-size: 500% 700%; }
+  .spacing-view img { display: block; width: 100%; height: auto; }
+  #motion:not(:has([value="Merge"]:checked)) .bridge,
+  #motion:not(:has([value="Stretch"]:checked)) :global([data-example="glass-switch"]),
+  #motion:not(:has([value="Refract"]:checked)) :global([data-example="toolbar-refraction"]) { display: none; }
+</style>
