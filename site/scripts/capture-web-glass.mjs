@@ -9,7 +9,8 @@ const webgl = process.argv.includes("--webgl");
 const profile = process.argv.indexOf("--calibration");
 const calibration = profile < 0 ? null : await readFile(process.argv[profile + 1], "utf8");
 const batches = process.argv.includes("--batches");
-const inputs = motion || batches ? [] : JSON.parse(await readFile(join(dir, "inputs.json")));
+const regions = process.argv.includes("--regions");
+const inputs = motion || batches || regions ? [] : JSON.parse(await readFile(join(dir, "inputs.json")));
 const browser = await chromium.launch({args: webgl ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : [
   "--enable-unsafe-webgpu", "--use-angle=swiftshader", "--enable-features=Vulkan", "--use-vulkan=swiftshader",
 ]});
@@ -69,7 +70,10 @@ try {
     await writeFile(join(dir, id + ".png"), Buffer.from(result, "base64"));
   }
   if (!motion && !calibration) {
-    console.log("Web glass batches", await page.evaluate(checkBatches, {webgl, batches}));
+    if (!regions) console.log("Web glass batches", await page.evaluate(checkBatches, {webgl, batches}));
+    const samples = await page.evaluate(checkSampling, {webgl, regions});
+    console.log("First snapshot pixels", samples);
+    if (regions) await writeFile(join(dir, "sample-regions.json"), JSON.stringify(samples, null, 2) + "\n");
   }
   if (motion) {
     const {captureMotion} = await import("./web-motion.mjs");
@@ -82,6 +86,84 @@ try {
   });
 } finally {
   await browser.close();
+}
+
+// Replace the first snapshot with a full copy, and shade every texel on
+// first use of a mip. Keep subsequent ordered updates exactly as submitted.
+// Change the artwork between cases so stale pixels cannot pass by accident.
+function checkSampling({webgl, regions}) {
+  const source = document.createElement("canvas"), output = document.createElement("canvas");
+  const art = source.getContext("2d", {willReadFrequently: true});
+  const result = output.getContext("2d", {willReadFrequently: true});
+  const proto = webgl ? WebGL2RenderingContext.prototype : GPUCommandEncoder.prototype;
+  const key = webgl ? "copyTexSubImage2D" : "copyTextureToTexture";
+  const copy = proto[key], begin = proto.beginRenderPass;
+  const report = {};
+  function check(name, width, height, layers) {
+    source.width = output.width = width;
+    source.height = output.height = height;
+    const phase = Object.keys(report).length;
+    for (let x = 0; x < width; x += 7) {
+      art.fillStyle = "hsl(" + (x * 13 + phase * 50) + " 80% 46%)";
+      art.fillRect(x, 0, 7, height);
+    }
+    for (let y = phase; y < height; y += 13) {
+      art.fillStyle = "rgba(0,0,0,0.7)";
+      art.fillRect(0, y, width, 4);
+    }
+    function draw(full) {
+      let first = null;
+      try {
+        proto[key] = function(...args) {
+          if (first === null) {
+            first = webgl ? args[6] * args[7] : args[2].width * args[2].height;
+            if (full) args = webgl ? [args[0], 0, 0, 0, 0, 0, width, height]
+              : [{texture: args[0].texture}, {texture: args[1].texture}, {width, height}];
+          }
+          return copy.apply(this, args);
+        };
+        if (full && !webgl) proto.beginRenderPass = function(desc) {
+          const pass = begin.call(this, desc);
+          if (desc.colorAttachments[0].loadOp === "clear") pass.setScissorRect = () => {};
+          return pass;
+        };
+        glass.draw(source, layers);
+      } finally {
+        proto[key] = copy;
+        if (!webgl) proto.beginRenderPass = begin;
+      }
+      if (!full) report[name] = {frame: width * height, copied: first ?? 0};
+      result.drawImage(canvas, 0, 0);
+      return result.getImageData(0, 0, width, height).data;
+    }
+    const cropped = draw(false), reference = draw(true);
+    const mismatch = cropped.findIndex((v, i) => v !== reference[i]);
+    if (mismatch >= 0) throw Error(name + " snapshot diverged at byte " + mismatch
+      + " (" + cropped[mismatch] + " vs " + reference[mismatch] + ")");
+    if (!layers.length) {
+      const input = art.getImageData(0, 0, width, height).data;
+      if (cropped.some((v, i) => v !== input[i])) throw Error("Empty stack must preserve the source");
+    }
+    if (layers.length ? !report[name].copied : report[name].copied) throw Error(name + " unexpected snapshot");
+  }
+  const lens = {x: 61.5, y: 57.25, width: 91, height: 38, radius: 19, continuous: true};
+  check("empty", 905, 333, []);
+  for (const scale of [1, 1.25, 1.5, 2]) {
+    check("overlap-" + scale, 905, 333, [
+      {...lens, scale, strength: 0},
+      {...lens, scale, strength: 1, x: 132, bend: -42, clip: {x: 144, y: 44, width: 47, height: 72}},
+      {...lens, scale, strength: 0.5, x: 182, y: 61.75},
+      {...lens, scale, x: 300, y: 120, continuous: false, standard: {thickness: "regular"}},
+    ]);
+  }
+  check("edge", 905, 333, [{...lens, x: -12, y: 306, strength: 1},
+    {...lens, x: 503, y: 226, width: 188, continuous: false, group: {members: 3}}]);
+  if (regions) for (const [index, name] of ["clear", "regular", "frosted"].entries()) {
+    const pair = [375, 498].map(x => ({...lens, x, y: 251, scale: 2, strength: index / 2}));
+    check(name, 1920, 1080, pair);
+    if (report[name].copied >= report[name].frame / 2) throw Error(name + " full snapshot regression");
+  }
+  return report;
 }
 
 // Compare the actual composited pixels to a fresh snapshot per layer.

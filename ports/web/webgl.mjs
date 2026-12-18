@@ -140,8 +140,7 @@ function initialize(gl, canvas) {
         gl.texParameteri(tex, gl.TEXTURE_MAX_LEVEL, depth);
         previousDepth = depth;
       }
-      // Snapshot only at a dependency boundary, never sample the attached target.
-      if (!updates.length) gl.copyTexSubImage2D(tex, 0, 0, 0, 0, 0, width, height);
+      // First copy the sampled region, then only intervening lens writes.
       for (const {x, y, width: w, height: h} of updates) {
         gl.copyTexSubImage2D(tex, 0, x, y, x, y, w, h);
       }
