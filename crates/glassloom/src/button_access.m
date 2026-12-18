@@ -145,7 +145,7 @@ void *glass_label_new(void *host) {
     [(__bridge NSView *)host addSubview:peer];
     return (__bridge_retained void *)peer;
 }
-void glass_label_update(void *ptr, const uint8_t *title, size_t length, const double *rect) {
+void glass_label_update(void *ptr, const uint8_t *title, size_t length, const double *rect, bool announce) {
     GlassLabelPeer *peer = (__bridge GlassLabelPeer *)ptr;
     NSString *name = [[NSString alloc] initWithBytes:title length:length encoding:NSUTF8StringEncoding];
     BOOL changed = peer.title && ![peer.title isEqualToString:name];
@@ -156,6 +156,10 @@ void glass_label_update(void *ptr, const uint8_t *title, size_t length, const do
                               MAX(0, rect[2]), MAX(0, rect[3]));
     if (!NSEqualRects(frame, peer.frame)) peer.frame = frame;
     if (changed) NSAccessibilityPostNotification(peer, NSAccessibilityValueChangedNotification);
+    if (changed && announce && !peer.hidden && name.length && peer.window.isKeyWindow) {
+        NSAccessibilityPostNotificationWithUserInfo(peer.window, NSAccessibilityAnnouncementRequestedNotification,
+            @{ NSAccessibilityAnnouncementKey: name, NSAccessibilityPriorityKey: @(NSAccessibilityPriorityMedium) });
+    }
 }
 void glass_label_drop(void *ptr) {
     GlassLabelPeer *peer = (__bridge_transfer GlassLabelPeer *)ptr;

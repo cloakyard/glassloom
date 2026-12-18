@@ -156,11 +156,6 @@ impl GlassTextEditor {
         true
     }
 
-    /// The editor owns its viewport. Heights below 40 points use 40 points.
-    pub fn height(mut self, height: Pixels) -> Self {
-        self.height = height.max(px(40.));
-        self
-    }
     /// Select a UTF-16 range, as used by GPUI input handlers. A boundary inside
     /// a surrogate pair rounds forward. Active composition takes priority.
     pub fn select_utf16(&mut self, range: Range<usize>, cx: &mut Context<Self>) {
@@ -257,6 +252,19 @@ impl<const M: bool, const L: bool> GlassField<M, L> {
             contact: Default::default(),
         }
     }
+    /// Set the field's height, including its hit area. The minimum is
+    /// 24 points for single-line fields and 40 for multiline editors.
+    pub fn height(mut self, height: Pixels) -> Self {
+        if f32::from(height).is_finite() {
+            self.height = height.max(px(if L { 40. } else { 24. }));
+        }
+        self
+    }
+
+    pub(crate) fn composing(&self) -> bool {
+        self.editor.marked.is_some()
+    }
+
     pub fn border_shape(mut self, shape: GlassTextInputBorderShape) -> Self {
         self.shape = shape;
         self
