@@ -2,6 +2,13 @@
 # Run each scale on a fresh X11 server and accessibility bus.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# --groups-only skips the legacy column and single-row recording.
+verify=()
+if [[ ${1:-} == --groups-only ]]; then
+    export GLASS_TABLE_GROUPS=1
+    verify+=(--groups-only)
+    shift
+fi
 if [[ $# == 0 ]]; then
     ./scripts/prepare-linux
     cargo build --locked --manifest-path ports/linux/Cargo.toml --example table
@@ -11,4 +18,4 @@ mkdir -p target
 run=$(mktemp -d "$PWD/target/table.XXXXXX")
 echo "X11 table: $run"
 ./scripts/run-x11-study "$example" ports/linux/table.py "Glass table" "$run"
-"${PYTHON:-python3}" scripts/verify-table.py --x11 "$run"
+"${PYTHON:-python3}" scripts/verify-table.py "${verify[@]}" --x11 "$run"

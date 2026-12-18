@@ -13,6 +13,9 @@ from table_replay import EDITS, GROUPS, record, steps
 
 
 def replay(pid, scale, window, out, backend, pointer):
+    # A software-rendered frame can block the accessibility bus longer
+    # than its default method timeout. Keep every state assertion intact.
+    Atspi.set_timeout(15000, 20000)
     app = example_application(pid)
     table = eventually(lambda: next((n for n in descendants(app) if n.get_name() == "Releases"), None),
                        "Missing table")
@@ -76,9 +79,8 @@ def replay(pid, scale, window, out, backend, pointer):
     if os.environ.get("GLASS_TABLE_GROUPS") == "1":
         # Recreate the state at the end of the single-row study with the
         # same UI, without recording that entire sequence at every scale.
-        setup = [["100", "133"], ["shift-f10"], ["invoke", "Move to top"],
-                 ["100", "157", "100", "125"], ["18", "157"],
-                 ["100", "181", "100", "211"], ["90", "76"], ["100", "181"]]
+        setup = [["100", "109"], ["right"], ["down"], ["shift-f10"], ["invoke", "Move to top"],
+                 ["alt-down"], ["home"], ["alt-down"], ["alt-down"], ["90", "76"], ["100", "181"]]
         sequence = [*(("setup", args) for args in setup), *steps(GROUPS)]
     for name, args in sequence:
         if args and args[0] == "invoke":
@@ -114,13 +116,22 @@ def replay(pid, scale, window, out, backend, pointer):
         # both items before the compositor presents the first popup frame.
         time.sleep(.75 if name == "context" or args == ["shift-f10"] else .22)
         if name == "setup":
+            time.sleep(.4)
             continue
-        snapshot(backend, window, str(out / (name + ".png")))
+        # Read accessibility first in the group study. A menu action can
+        # update the host before the compositor presents the new selection.
+        grouped = name.startswith("group-")
+        if not grouped:
+            snapshot(backend, window, str(out / (name + ".png")))
         views = list(descendants(table))
-        nodes = [dict(role=n.get_role_name(), label=n.get_name(),
-                      selected=n.get_state_set().contains(Atspi.StateType.SELECTED))
-                 for n in views if n.get_name()]
-        focus = [n.get_name() for n in views if n.get_state_set().contains(Atspi.StateType.FOCUSED)]
+        nodes, focus = [], []
+        for node in views:
+            label, state = node.get_name(), node.get_state_set()
+            if label:
+                nodes.append(dict(role=node.get_role_name(), label=label,
+                                  selected=state.contains(Atspi.StateType.SELECTED)))
+            if state.contains(Atspi.StateType.FOCUSED):
+                focus.append(label)
         details = {}
         if name == "next":
             selected = next(n for n in views if n.get_role_name() == "table row" and n.get_name() == "Cascade")
@@ -130,7 +141,9 @@ def replay(pid, scale, window, out, backend, pointer):
             items = [n for n in descendants(app) if n.get_role_name() == "menu item"]
             if name.startswith("command-") and items:
                 details["enabled"] = [click_state(n)["enabled"] for n in items]
-            record(out, groups if name.startswith('group-') else edits, name, edit=True, nodes=nodes, focus=focus,
+            if grouped:
+                snapshot(backend, window, str(out / (name + ".png")))
+            record(out, groups if grouped else edits, name, edit=True, nodes=nodes, focus=focus,
                    menu=[n.get_name() for n in items], **details)
             if name == "menu-up":
                 # The next recorded hold checks that no move was committed.

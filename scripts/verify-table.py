@@ -264,7 +264,11 @@ def verify_groups(folder, reference, backend, scale, dark):
     swift = {}
     if backend in ("mac", "windows") or (reference / "groups.json").is_file():
         swift = {r["state"]: r for r in read(reference, ["group-pair", *commits], "groups.json")}
-    layout = next(r for r in json.loads((reference / "edits.json").read_text()) if r["state"] == "open")
+    if backend in ("x11", "wayland") and not (folder / "edits.json").exists():
+        # The focused replay skips the column resizing and visibility edits.
+        layout = read(reference, STEPS)[0]
+    else:
+        layout = next(r for r in json.loads((reference / "edits.json").read_text()) if r["state"] == "open")
     widths = np.diff([10, *layout["columns"]]).tolist()
     branch = [1, 15, 14]
     first = [2, 3, *branch, *range(4, 14)]

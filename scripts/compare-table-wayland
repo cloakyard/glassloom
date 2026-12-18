@@ -2,6 +2,13 @@
 # Each appearance and scale gets a private D-Bus session and headless Sway seat.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# --groups-only skips the legacy column and single-row recording.
+verify=()
+if [[ ${1:-} == --groups-only ]]; then
+    export GLASS_TABLE_GROUPS=1
+    verify+=(--groups-only)
+    shift
+fi
 if [[ $# == 0 ]]; then
     ./scripts/prepare-linux
     cargo build --locked --manifest-path ports/linux/Cargo.toml --example table --example fixture_pointer
@@ -24,4 +31,4 @@ for theme in light dark; do
             >"$out/session.log" 2>&1 || { tail -20 "$out/session.log"; exit 1; }
     done
 done
-"${PYTHON:-python3}" scripts/verify-table.py --wayland "$run"
+"${PYTHON:-python3}" scripts/verify-table.py "${verify[@]}" --wayland "$run"

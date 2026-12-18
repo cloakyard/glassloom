@@ -10,9 +10,9 @@ group-menu:shift-f10
 group-dismiss:escape
 group-edge:hold:100:205:100:325
 group-cancel:cancel-release:100:325
-group-preview:hold:100:205:100:277
+group-preview:hold:100:205:100:281
 group-key:shift-up
-group-late:release:100:277
+group-late:release:100:281
 group-restore:shift-down
 group-options:shift-f10
 group-top:invoke:Move selection to top
