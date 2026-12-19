@@ -23,7 +23,7 @@ Applications can use the experimental surface on macOS Metal and on the separate
 
 ## Glassloom 0.2
 
-[Try the source starter](https://glassloom.cloakyard.com/docs/try-glassloom-02/) on macOS, Windows or Linux. The [Web preview](https://glassloom.cloakyard.com/docs/run-the-web-preview/) runs separately. The [release notes](../release/0.2.0/README.md) cover glass calibration, touch, adaptive toolbars and tables.
+[Build a Rust app](https://glassloom.cloakyard.com/docs/start-a-standalone-app/) on macOS, Windows or Linux. The [Web preview](https://glassloom.cloakyard.com/docs/run-the-web-preview/) runs separately. The [release notes](../release/0.2.0/README.md) cover glass calibration, touch, adaptive toolbars and tables.
 
 | When | Work to pick up | Evidence to record |
 | --- | --- | --- |
@@ -232,7 +232,7 @@ Each item counts once. Partial work stays pending until the stated check passes.
 - **Done** Measure [end-to-end frame times](research.md#metal-frame-times) for 1, 8 and 24 controls at 1080p and 4K on Metal.
 - **Pending** Meet the Metal end-to-end p95 budgets of 16.7 ms at 60 Hz and 8.3 ms at 120 Hz while keeping idle submissions at zero. The [32 recorded runs](research.md#metal-frame-times) passed the idle check and missed both latency budgets. [Smaller Metal backdrop copies](research.md#metal-backdrop-copies) reduced GPU time on the virtual Mac. [Sharing copies between independent lenses](research.md#sharing-metal-backdrops) reduced 24 copies to eight. Retest end-to-end latency on a physical display.
 - **Done** Publish a [support matrix](integration.md#platform-support) with reproducible visual, accessibility and performance checks.
-- **Done** Verified the original developer preview from crates.io with `cargo add glassloom` in clean desktop apps. [Publication of 0.2.0](#cratesio-release) is still on hold.
+- **Done** Verify [crates.io installs](#cratesio-release) in clean desktop apps, including the optional Windows renderer.
 
 ### 5 · Web preview
 
@@ -242,9 +242,9 @@ Each item counts once. Partial work stays pending until the stated check passes.
 
 ## crates.io release
 
-The [0.2.0 rehearsal](https://github.com/cloakyard/glassloom/actions/runs/50481147042) tests [13 archives](../release/0.2.0/SHA256SUMS) on three desktops. Apps declare one dependency. See [verification and limits](../release/0.2.0/verification.md).
+[Glassloom 0.2.0](https://crates.io/crates/glassloom/0.2.0) ships as [13 packages](../release/0.2.0/SHA256SUMS). Declare one dependency with `cargo add glassloom@0.2.0`. Cargo selects the renderer for your desktop. The [Web ZIP](https://github.com/cloakyard/glassloom/releases/download/v0.2.0/Glassloom-Web-0.2.0.zip) runs separately.
 
-Publication is on hold. Before announcing, [verify public downloads, Rust documentation and clean installs](../release/0.2.0/README.md#before-announcing).
+[Installation checks and limits](../release/0.2.0/verification.md) · [Release notes](../release/0.2.0/README.md)
 
 ## Performance before release
 

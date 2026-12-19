@@ -1,5 +1,6 @@
-// Check the exact destinations advertised by the candidate crate before publishing.
+// Check the installation paths advertised by the crate and the landing page.
 import assert from "node:assert/strict";
+import {createHash} from "node:crypto";
 import {readFile} from "node:fs/promises";
 import {parse} from "ultrahtml";
 import {querySelector, querySelectorAll} from "ultrahtml/selector";
@@ -125,14 +126,30 @@ const fallback = querySelector(pages.get(preview).doc, 'a[href="/#film"]');
 assert(fallback, "Existing package links must lead to the homepage player");
 const landing = await page("/");
 const upgrade = "/docs/try-glassloom-02/";
-for (const doc of [landing.doc, docs.doc]) {
-  assert(querySelector(doc, `a[href="${upgrade}"]`), "Missing candidate guide link");
+assert(querySelector(docs.doc, `main a[href="${upgrade}"]`), "Missing source starter");
+if (!pending) {
+  assert.doesNotMatch(landing.html, /release candidate|awaiting publication/i);
+  assert(querySelector(landing.doc, `.release a[href="https://crates.io/crates/glassloom/${version}"]`),
+    "The landing page must link to the published crate");
+  assert(querySelector(landing.doc, `.closing a[href="${setup}"]`), "Missing first app link");
 }
-const candidate = (await page(upgrade)).doc;
+const sourceGuide = (await page(upgrade)).doc;
 const browserSetup = "/docs/run-the-web-preview/";
-const desktopCommands = shellCommands(candidate);
+const desktopCommands = shellCommands(sourceGuide);
 const web = (await page(browserSetup)).doc;
 const webCommands = shellCommands(web);
+if (published) {
+  const name = `Glassloom-Web-${version}.zip`;
+  const href = `https://github.com/cloakyard/glassloom/releases/download/v${version}/${name}`;
+  assert(querySelector(web, `main a[href="${href}"]`), "Missing versioned Web download");
+  // GitHub redirects public release assets to temporary download URLs.
+  const zip = await fetch(href, {signal: AbortSignal.timeout(45000)});
+  assert.equal(zip.status, 200, "Web archive is not public");
+  const sum = createHash("sha256").update(Buffer.from(await zip.arrayBuffer())).digest("hex");
+  const manifest = new URL(`../../release/${version}/WEB-SHA256SUMS`, import.meta.url);
+  assert.equal((await readFile(manifest, "utf8")).trim(), `${sum}  ${name}`, "Wrong public Web archive");
+  console.log("Verified the public Web ZIP against the release checksum");
+}
 
 // The previous site serves the same film and installation commands. Exercise
 // the new entry points too, including anchors that would otherwise return 200.
@@ -172,10 +189,10 @@ for (const block of desktopCommands) {
 }
 assert(shellCommands((await page(windows)).doc).includes("cargo run --locked --features windows-glass"),
   "The generated Windows app must enable glass without adding the registry dependency");
-assert(querySelector(candidate, `main a[href="${browserSetup}"]`), "Missing Web instructions");
+assert(querySelector(sourceGuide, `main a[href="${browserSetup}"]`), "Missing Web instructions");
 for (const link of ["build-a-table", "adapt-a-toolbar-to-available-width", "size-controls-for-touch"]) {
   const href = "/docs/" + link + "/";
-  assert(querySelector(candidate, `main a[href="${href}"]`), "Missing candidate example " + link);
+  assert(querySelector(sourceGuide, `main a[href="${href}"]`), "Missing example " + link);
   await page(href);
 }
 console.log("Verified the desktop and Web setup commands and linked examples");

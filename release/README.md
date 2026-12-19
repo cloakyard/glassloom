@@ -1,0 +1,28 @@
+# Release workflow
+
+Run from a full checkout on Ubuntu 24.04 with the release Rust toolchain, Python 3.11 or newer, Git, curl and tar. The commands below use 0.2.0 as an example. Use a fresh output directory.
+
+## Check the candidate
+
+1. Review the changelog, upgrade instructions and package versions. After package inputs change, run `prepare-dev` in a new directory and review the new lockfile and hashes before running `prepare`.
+2. Run the rehearsal. It does not upload packages.
+
+```sh
+python3 -m unittest discover -s scripts -p 'test_install.py'
+python3 -m unittest discover -s scripts -p 'test_registry*.py'
+python3 scripts/check-registry prepare target/glassloom-0.2.0
+cmp release/0.2.0/Cargo.lock target/glassloom-0.2.0/workspace/Cargo.lock
+(cd target/glassloom-0.2.0/archives && sha256sum --check ../../../release/0.2.0/SHA256SUMS)
+python3 scripts/registry_status.py --candidate target/glassloom-0.2.0
+```
+
+3. Confirm [Release candidate](../.github/workflows/release-candidate.yml) passed on the reviewed hashes. Confirm the token permits updates to every package.
+4. Run `npm --prefix site ci` and `npm --prefix site run test:release-links`. Set `SITE_URL` for a local Worker or preview.
+5. Match the tested Web ZIP to the version’s `WEB-SHA256SUMS`. Run [Attach Web ZIP to draft](../.github/workflows/stage-web.yml) on `main` with its artifact ID and an existing draft release.
+
+## Publish and verify
+
+- After approval, use the command and directory printed by `registry_status.py`. If interrupted, repeat the check with the same trusted candidate to exclude completed uploads. Stop on a mismatch or yanked version.
+- Run **Release candidate** with **Install the released version from crates.io** enabled. Check the three desktop jobs and both Windows modes. Verify the versioned crate, slider and surface pages on docs.rs.
+- Date the changelog, open a new Unreleased section, and update the README, setup guides and site together. Record the public results in the version’s verification file.
+- Publish the draft against the reviewed commit. Confirm the tag and download the Web ZIP signed out. With `SITE_URL` unset, run `npm --prefix site run test:release-links -- --published` to check production and the Web checksum.
