@@ -10,14 +10,14 @@ import tempfile
 import numpy as np
 from PIL import Image, ImageCms, ImageDraw
 import wgpu
-from glass_replay import button_scene, button_tile, lens_parameters, toolbar_tiles
+from glass_replay import button_scene, button_tile, check_clear_capsule, lens_parameters, toolbar_tiles
 from ordered_scene import check_ordered_scene
 import toolbar_motion
 import layer_travel
 from stripe_metrics import check_displacement, compare_scale
 from toolbar_layers import capture as capture_layers, paint_pair, replay_layers
 from toolbar_metrics import recorded_frames, LAYOUTS, face_mask, lane, layer_masks, line_mask, rim_samples, specimen
-from fixture import STRENGTHS, capsule_masks, center_y, strength_crop, tile_position
+from fixture import STRENGTHS, capsule_masks, center_y, strength_crop, tile_position, transect_offset
 
 root = Path(__file__).resolve().parent.parent
 parser = argparse.ArgumentParser(description=__doc__)
@@ -25,6 +25,7 @@ parser.add_argument("directory", nargs="?", type=Path, default=root / "evidence/
 parser.add_argument("--inactive", type=Path, help="matching raw focus capture for this appearance")
 parser.add_argument("--hlsl", action="store_true",
                     help="compile Windows HLSL through glslang and run it on the host WebGPU adapter")
+parser.add_argument("--clear-capsules", action="store_true", help="only grade standard Clear against SwiftUI")
 parser.add_argument("--export-steps", type=Path, help="save three tonal-step crops and their SwiftUI references")
 parser.add_argument("--group-diffusion", type=Path, metavar="REPORT",
                     help="compare diffuse and default group edges on moving content and write JSON")
@@ -133,6 +134,17 @@ def render(source, cy, strength, *, stripe_mips=False, **material):
     device.queue.submit([commands.finish()])
     raw = device.queue.read_texture({"texture": output}, layout, extent)
     return np.frombuffer(raw, dtype=np.uint8).reshape(h, w, 4)[:, :, :3].astype(float)
+
+
+if args.clear_capsules:
+    if increased_contrast or args.inactive or args.group_diffusion or args.group_refraction_scale is not None or args.export_steps:
+        parser.error("--clear-capsules requires active standard contrast and no other studies")
+    print(language, adapter.info["device"], check_clear_capsule(directory, render))
+    if not args.hlsl:
+        from ordinary_shader import ordinary_shader
+        ordinary = make_pipeline(device.create_shader_module(code=ordinary_shader(shader)), ordinary=True)
+        print("Linux ordinary", check_clear_capsule(directory, lambda *a: render(*a, renderer=ordinary)))
+    raise SystemExit(0)
 
 
 def content_scores(**profile):
@@ -824,15 +836,6 @@ if not increased_contrast:
     check_layers()
 
 
-def transect(pixels, row, scale):
-    r, g, b = pixels[row, round(226*scale):round(474*scale), :3].T
-    # Clear attenuates the orange stripe's channel differences at increased contrast.
-    gain = 0.41967 if increased_contrast else 1.
-    hits = np.flatnonzero((r-g > 12*gain) & (r-b > 32*gain))
-    assert hits.size > 4, "missing chart transect"
-    return hits.mean()
-
-
 print(f"Offscreen {language} on {adapter.info['device']} through {adapter.info['backend_type']}")
 fixtures = [
     ("backdrop", "glass", "gpui-regular", "swiftui-clear", "swiftui-regular"),
@@ -873,8 +876,7 @@ for bare, clear, regular, swift_clear, swift_regular in fixtures:
         assert metal_error < 4.0, "portable shader diverged from GPUI Metal"
         assert swift_error < (9 if style == "clear" else 12), "portable shader diverged from SwiftUI"
         if style == "clear" and bare != "steps-backdrop":
-            rows = [round(cy + side * (38 - inset) * scale) for inset in range(2, 13) for side in (-1, 1)]
-            error = np.median([abs(transect(actual, row, scale) - transect(native, row, scale)) / scale for row in rows])
+            error = transect_offset(actual, native, cy, scale, increased_contrast=increased_contrast)
             print(f"  median line position difference from live GPUI Metal {error:.2f} pt")
             assert error < 1.0, "portable refraction diverged from GPUI Metal"
 

@@ -20,6 +20,7 @@ on:
       - 'reference/FrameTrace.m'
       - 'scripts/replay-metal'
       - 'scripts/glass_replay.py'
+      - 'scripts/fixture.py'
       - 'scripts/button_optics.py'
       - 'scripts/button_scroll_metrics.py'
       - 'scripts/scroll_metrics.py'
@@ -63,6 +64,7 @@ jobs:
             reference
             scripts
             shaders
+            evidence/macos/dark
             evidence/interaction/button/scroll/paired/stripes
             evidence/interaction/button/scroll/exposure/photos
             evidence/interaction/content/text

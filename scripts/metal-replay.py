@@ -13,7 +13,7 @@ from PIL import Image
 
 import toolbar_diffusion
 from button_optics import LAST, verify
-from glass_replay import button_scene, button_tile, lens_parameters
+from glass_replay import button_scene, button_tile, check_clear_capsule, lens_parameters
 from stripe_metrics import check_displacement
 from toolbar_layers import capture as split_layers, pair, panel_at, replay_layers
 from layer_travel import check_travel
@@ -255,6 +255,11 @@ def main():
         print(host, flush=True)
         args.output.mkdir(parents=True, exist_ok=True)
         (args.output / "environment.json").write_text(json.dumps(host, indent=2) + "\n")
+        refs = ROOT / "evidence/macos"
+        clear = {theme: check_clear_capsule(folder, partial(metal.render, dark=theme == "dark"))
+                 for theme, folder in (("light", refs), ("dark", refs / "dark"))}
+        print("Clear vs SwiftUI", clear, flush=True)
+        (args.output / "clear.json").write_text(json.dumps(clear, indent=2) + "\n")
         capture(metal, args.output)
         layers, stripes = {}, {}
         for theme in ("light", "dark"):

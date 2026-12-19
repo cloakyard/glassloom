@@ -82,5 +82,10 @@ if __name__ == "__main__":
     if args.check_recorded:
         assert results == json.loads(path.read_text())
     else:
+        # Fresh D3D11 readbacks use the same Clear tonal-step limits as
+        # Metal and Vulkan. Historical captures retain their original scores.
+        for mode in ("light", "dark"):
+            clear = results[mode]["clear"]
+            assert clear["rim"] < 4 and clear["interior"] < 2, (mode, clear)
         path.write_text(json.dumps(results, indent=2)+"\n")
     print("Offscreen HLSL vs SwiftUI, mean absolute error per RGB channel out of 255", results)

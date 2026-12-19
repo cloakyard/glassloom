@@ -8,6 +8,36 @@ from PIL import Image
 ART = Path(__file__).resolve().parents[1] / "reference/groups"
 
 
+def check_clear_capsule(directory, render):
+    """Grade the circular Clear pass against SwiftUI at the recorded 2× scale."""
+    from fixture import capsule_masks, center_y, read_rgb, transect_offset
+
+    scores = {}
+    for chart, reference in (("backdrop", "swiftui-clear"),
+                             ("backdrop-shifted", "swiftui-clear-shifted"),
+                             ("steps-backdrop", "steps-swiftui-clear")):
+        with Image.open(directory / (chart + ".png")) as image:
+            source = image.convert("RGBA")
+        swift = read_rgb(directory, reference)
+        assert source.width == 1400
+        bare = np.asarray(source)
+        cy = center_y(bare, swift)
+        _, masks = capsule_masks(bare, cy)
+        actual = render(source, cy, 0.)
+        error = np.abs(actual.astype(float) - swift)
+        row = {key: round(float(error[mask].mean()), 3) for key, mask in masks.items()}
+        # The flat steps isolate the crest. The shifted chart tests ray
+        # placement independently of the chart used to adjust it.
+        steps = chart == "steps-backdrop"
+        assert row["rim"] < (4 if steps else 8), (chart, row)
+        assert row["interior"] < (2 if steps else 4.5), (chart, row)
+        if not steps:
+            row["median_offset_pt"] = round(transect_offset(actual, swift, cy, 2), 3)
+            assert row["median_offset_pt"] < .25, (chart, row)
+        scores[chart] = row
+    return scores
+
+
 def lens_parameters(w, cy, strength, *, dark, cx=None,
                     scale=None, inactive=False, brightness=0., group=None, vertical=False, diameters=None,
                     group_refraction_scale=1., group_edge=(0., 0.), group_shadow=0., group_diffusion=0.,

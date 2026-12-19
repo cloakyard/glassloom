@@ -8,7 +8,7 @@ import tempfile
 import numpy as np
 from PIL import Image
 
-from fixture import capsule_masks, center_y, read_rgb
+from fixture import capsule_masks, center_y, read_rgb, transect_offset
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = ROOT / "evidence/web/glass"
@@ -56,8 +56,9 @@ def capture(out, webgl, calibration=None):
     subprocess.run(["node", "site/scripts/capture-web-glass.mjs", out, *flags], cwd=ROOT, check=True)
 
 
-def grade(folder, webgl=False, webgpu=ARCHIVE):
+def grade(folder, webgl=False, webgpu=ARCHIVE, *, custom=False):
     results = {}
+    offsets = {}
     for spec, pixels, cy, refs, metal, native in cases():
         x, y, w, h = spec["crop"]
         area = np.s_[y:y+h, x:x+w]
@@ -82,7 +83,14 @@ def grade(folder, webgl=False, webgpu=ARCHIVE):
                 if not target.startswith("steps-"):
                     continue
                 directory = ROOT / "evidence/macos/contrast/metal" / refs.name
-            delta = abs(actual - read_rgb(directory, target)[area])
+            expected = read_rgb(directory, target)[area]
+            delta = abs(actual - expected)
+            lens = spec["lens"]
+            if (not custom and label == "swiftui" and lens["strength"] == 0 and
+                    not lens["contrast"] and "steps" not in spec["id"]):
+                offset = transect_offset(actual, expected, cy - y, lens["scale"])
+                assert offset < .25, (spec["id"], "Clear stripe displacement", offset)
+                offsets[spec["id"]] = round(offset, 3)
             for region, mask in masks.items():
                 scores[label + "_" + region] = round(float(delta[mask[area]].mean()), 3)
         # The newer WGSL contrast fit intentionally differs from the old Metal fit.
@@ -94,8 +102,11 @@ def grade(folder, webgl=False, webgpu=ARCHIVE):
     print(len(results), "WebGL 2" if webgl else "WebGPU", "frames · worst mean absolute RGB differences / 255", maxima)
     differences = [name for name, row in results.items() if row.get("metal_interior", 0) >= 4]
     print("Above the 4/255 Metal interior limit", differences)
-    return dict(browser=json.loads((folder/"browser.json").read_text()), maxima=maxima,
-                aboveMetalLimit=differences, frames=results)
+    report = dict(browser=json.loads((folder/"browser.json").read_text()), maxima=maxima,
+                  aboveMetalLimit=differences, frames=results)
+    if offsets:
+        report["clear_median_offset_pt"] = offsets
+    return report
 
 
 def check_swiftui_fit(report, baseline):
@@ -126,7 +137,7 @@ def compare_profile(profile):
         for folder in (gpu, gl):
             folder.mkdir()
             capture(folder, folder == gl, source)
-            reports[folder.name] = grade(folder, folder == gl, gpu)
+            reports[folder.name] = grade(folder, folder == gl, gpu, custom=True)
         return {"calibration": source.read_text(), **reports}
 
 

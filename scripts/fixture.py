@@ -41,6 +41,23 @@ def capsule_masks(bare, center):
     }
 
 
+def transect_offset(actual, reference, cy, scale, *, increased_contrast=False):
+    """Median displacement of the orange stripe in points, on full windows or centered crops."""
+    cx = actual.shape[1] / 2
+    span = slice(round(cx - 124 * scale), round(cx + 124 * scale))
+    gain = .41967 if increased_contrast else 1.
+
+    def stripe(frame, row):
+        r, g, b = frame[row, span, :3].astype(float).T
+        hits = np.flatnonzero((r - g > 12 * gain) & (r - b > 32 * gain))
+        if hits.size <= 4:
+            raise ValueError(f"Missing chart transect at row {row}")
+        return hits.mean()
+
+    rows = [round(cy + side * (38 - inset) * scale) for inset in range(2, 13) for side in (-1, 1)]
+    return float(np.median([abs(stripe(actual, row) - stripe(reference, row)) / scale for row in rows]))
+
+
 STRENGTHS = range(0, 101, 5)
 ATLAS_COLUMNS = 7
 
