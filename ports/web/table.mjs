@@ -81,7 +81,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
     if (signal.aborted) return false;
     const index = reader.indexOf(id), from = reader.indexOf(anchor);
     if (index < 0) return false;
-    for (const cancel of headerDrags) cancel();
+    stopHeaderMoves();
     input.cancel();
     if (!multiple || !toggle) selected.clear();
     if (multiple && extend && from >= 0) {
@@ -118,8 +118,11 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
     }, {once:true});
   }
   const dividers = [], headerDrags = [];
-  function stopResizing() {
+  function stopHeaderMoves() {
     for (const cancel of headerDrags) cancel();
+  }
+  function stopResizing() {
+    stopHeaderMoves();
     for (const {cancel} of dividers) cancel();
   }
   function display() {
@@ -167,6 +170,9 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
   }
   function move(request) {
     if (!canMove() || !request) return false;
+    // The host can defer its next snapshot or decline a move altogether.
+    // Either way a captured pointer no longer owns the request.
+    input.cancel();
     const {row, parent, before} = request;
     const revealId = row ?? (selected.has(cursor) ? cursor : request.rows[0]);
     if (row && onMove) onMove(request);
@@ -366,12 +372,14 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
     if (target === grid && key === "F6" && !altKey) {
       event.preventDefault();
       const sorted = slots.findIndex(c => c.id === sort?.id);
+      stopHeaderMoves();
       if (!event.repeat) header.children[Math.max(0, sorted)].firstElementChild.focus();
       return;
     }
     if (!target.matches(".gl-table-title") || !header.contains(target)) return;
     if (!altKey && ["Escape", "F6", "ArrowDown"].includes(key)) {
       event.preventDefault();
+      stopHeaderMoves();
       if (!event.repeat) grid.focus({preventScroll: true});
       return;
     }
@@ -380,6 +388,8 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
     const to = {Home: 0, End: slots.length - 1, ArrowLeft: index - direction, ArrowRight: index + direction}[key];
     if (!Number.isInteger(to)) return;
     event.preventDefault();
+    // A key at a boundary can leave both the order and focus unchanged.
+    stopHeaderMoves();
     if (altKey) moveColumn(slots[index].id, to + 1);
     else header.children[to]?.firstElementChild.focus();
   }

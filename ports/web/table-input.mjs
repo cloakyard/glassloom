@@ -54,6 +54,10 @@ export function bindMoveForm(form, grid, signal, submit) {
   }};
 }
 
+function sameBox(a,b) {
+  return a.left === b.left && a.top === b.top && a.width === b.width && a.height === b.height;
+}
+
 export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, dragPlan, deferPick, move, open}) {
   const win = grid.ownerDocument.defaultView;
   const options = {signal};
@@ -82,9 +86,7 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, dr
   // The body's own scroll offset is deliberately free to change.
   function currentBox() {
     const box = body.getBoundingClientRect();
-    const {left, top, width, height} = drag.box;
-    if (left === box.left && top === box.top && width === box.width &&
-        height === box.height && drag.rtl === grid.matches(":dir(rtl)")) return box;
+    if (sameBox(drag.box,box) && drag.rtl === grid.matches(":dir(rtl)")) return box;
     cancel();
   }
   function mark(box) {
@@ -244,22 +246,33 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, dr
 // click still sorts on a tap. Only a horizontal drop can change the order.
 export function bindColumnMove(button, header, index, commit, signal) {
   const cell = button.parentElement;
-  let edge, position;
+  let edge, position, origin, rtl;
   function clear() {
     cell.removeAttribute("data-moving");
     edge?.removeAttribute("data-drop");
     edge = position = null;
   }
-  return bindContact(button, {
+  const cancel = bindContact(button, {
     signal,
-    begin() { clear(); },
+    begin() {
+      clear();
+      origin = header.getBoundingClientRect();
+      rtl = header.matches(":dir(rtl)");
+    },
     move({axis}, {clientX: x, clientY: y}) {
+      // The header can move or mirror without a ResizeObserver callback.
+      // On the final sample capture is already gone, so also invalidate end().
+      const rect = header.getBoundingClientRect();
+      if (!sameBox(origin,rect) || rtl !== header.matches(":dir(rtl)")) {
+        origin = undefined;
+        clear();
+        cancel();
+        return;
+      }
       if (axis !== "x") return;
       clear();
       cell.setAttribute("data-moving", "");
-      const rect = header.getBoundingClientRect();
       if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return;
-      const rtl = header.matches(":dir(rtl)");
       const cells = [...header.children];
       let boundary = 0;
       for (const heading of cells) {
@@ -274,10 +287,13 @@ export function bindColumnMove(button, header, index, commit, signal) {
       edge.dataset.drop = boundary === cells.length ? "end" : "start";
     },
     end() {
+      if (!origin) return false;
       const to = position;
       clear();
       if (to) commit(to);
     },
     cancel: clear
   });
+  button.addEventListener("blur", cancel, {signal});
+  return cancel;
 }

@@ -8,6 +8,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 - Linux windows retry the current scene once after an outdated or suboptimal surface. A resize can now finish painting without another input event.
 - Native tables cancel a row move if the table shifts or resizes. A late mouse release leaves a replacement column width set by the app intact.
+- Web tables cancel column drags on a layout shift or keyboard takeover. Releasing a row after an app move no longer sends a second request. Touches that span a page suspension or row removal no longer select a row on return.
 - Web dividers now accept keyboard adjustments during a mouse drag. Releasing the primary mouse button while another button stays down cancels the preview.
 - Native sliders end a drag when the track moves or resizes. A late mouse release no longer overwrites keyboard or accessibility adjustments.
 - Web glass now recovers when the device is lost during startup. The first loss triggers one replacement. A repeated loss leaves controls usable in opaque mode.

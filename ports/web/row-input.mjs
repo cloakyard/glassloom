@@ -1,3 +1,5 @@
+import {watchRemoval} from "./contact.mjs";
+
 const clamp = (min, value, max) => Math.max(min, Math.min(max, value));
 
 // Defer touch selection until release. Leave native scrolling and pinch zoom
@@ -12,6 +14,9 @@ export function rowTouch(body, get, select, open, signal, keyOf = row => row.dat
     press = undefined;
   }
   function valid(event) {
+    // A recycled row can have the same node and key by the time of release.
+    press.checkRemoval();
+    if (!press) return false;
     const {x,y,key,row} = press;
     return row.isConnected && get(key) === row && keyOf(row) === key &&
       Math.hypot(event.clientX-x,event.clientY-y) <= 10 &&
@@ -22,7 +27,7 @@ export function rowTouch(body, get, select, open, signal, keyOf = row => row.dat
     const key = keyOf(row);
     const events = new AbortController();
     const options = {capture:true,passive:true,signal:events.signal};
-    press = {key,row,x,y,events};
+    press = {key,row,x,y,events,checkRemoval:watchRemoval(row,events.signal,cancel)};
     win.addEventListener("pointermove", e => {
       if (e.pointerId === pointerId && !valid(e)) cancel();
     }, options);
@@ -35,7 +40,7 @@ export function rowTouch(body, get, select, open, signal, keyOf = row => row.dat
     for (const name of ["pointercancel","lostpointercapture"]) win.addEventListener(name, e => {
       if (e.pointerId === pointerId) cancel();
     }, options);
-    for (const name of ["pointerdown","scroll","resize","keydown","contextmenu","visibilitychange"]) {
+    for (const name of ["pointerdown","scroll","resize","keydown","contextmenu","visibilitychange","pagehide"]) {
       win.addEventListener(name,cancel,options);
     }
     win.addEventListener("blur",cancel,{signal:events.signal});

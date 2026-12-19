@@ -158,7 +158,7 @@ export async function checkTableConsumer(page, src) {
     return [rejected, preserved, hidden, last, clean, table.select("g")];
   }), [true, ["z"], true, false, true, false]);
   const group = await checkGroupMoves(page, src);
-  return {rows: 10000, positions, group, columns: await checkColumnMoves(page, src), interruptedDrags: ["release", "edge", "thumb"],
+  return {rows: 10000, positions, group, columns: await checkColumnMoves(page, src), interruptedDrags: ["release", "edge", "thumb", "appMove", "headerShift", "headerFocus"],
     builtThroughJump: result.jump[1], rowHeights: [result.density[0],result.density[5]],
     editorSelection: result.retained.slice(2, 4)};
 }
@@ -176,6 +176,50 @@ async function interruptDrags(page, grid) {
     await page.mouse.move(x + 63, end);
     assert(await line.isVisible());
   };
+  // A valid app command owns the move even if it delays publishing
+  // the next snapshot. A late release cannot send a second request.
+  const row = grid.locator('.gl-table-row[data-key="row/1"]');
+  const start = await row.boundingBox();
+  const request = {row:"row/1",parent:null,before:"row/0"};
+  for (const override of [true,false]) {
+    await page.mouse.move(x + 63, start.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(x + 63, override ? y + 74 : y + 10);
+    assert(await line.isVisible());
+    if (override) {
+      assert(await page.evaluate(() => window.inventory.table.moveSelectionTo(1)));
+      assert(await line.isHidden());
+    }
+    await page.mouse.up();
+    assert.deepEqual(await page.evaluate(() => window.inventory.moves.splice(0)), [request]);
+    assert.equal(await grid.getAttribute("aria-activedescendant"), await row.getAttribute("id"));
+    assert.equal(await row.getAttribute("aria-selected"), "true");
+    assert(await grid.evaluate(el => el === document.activeElement));
+  }
+  // Start unfocused so removing the host cannot cancel via blur.
+  // Restore the same node and key before the observer's microtask.
+  await grid.blur();
+  assert.deepEqual(await page.evaluate(() => {
+    const {host, table} = window.inventory;
+    const row = host.querySelector('.gl-table-row[data-key="row/0"]');
+    const {left,top} = row.getBoundingClientRect();
+    const point = type => row.dispatchEvent(new PointerEvent(type, {bubbles:true, isPrimary:true,
+      pointerId:13, pointerType:"touch", clientX:left+64, clientY:top+10}));
+    const cursors = [];
+    for (const action of ["remount","pagehide","tap"]) {
+      point("pointerdown");
+      if (action === "remount") { host.remove(); document.body.append(host); }
+      if (action === "pagehide") {
+        for (const name of ["pagehide","pageshow"]) {
+          window.dispatchEvent(new PageTransitionEvent(name,{persisted:true}));
+        }
+      }
+      point("pointerup");
+      cursors.push(table.value.cursor);
+    }
+    return cursors;
+  }), ["row/1","row/1","row/0"]);
+
   // Simulate an ancestor reflow between the last move and the release.
   // No resize notification can reach the table in this interval.
   await drag(y + 69);
@@ -403,9 +447,27 @@ async function checkColumnMoves(page, src) {
   assert.equal(after[0],"count,code,name");
   assert.deepEqual(after.slice(2), ["count","a",5]);
   const [from] = await at("name"), [first] = await at("count");
-  const touch = async (type, id = 1) => heading("name").dispatchEvent(type, {
-    pointerType:"touch",pointerId:id,isPrimary:id === 1,bubbles:true,cancelable:true,
+  const touch = async (type, id = 1, pointerType = "touch") => heading("name").dispatchEvent(type, {
+    pointerType,pointerId:id,isPrimary:id === 1,bubbles:true,cancelable:true,
     clientX:type === "pointerdown" ? from : first+18,clientY:y,button:0,buttons:1});
+  // Keyboard focus and geometry can change without a window resize.
+  // A stale release must neither move the column nor sort the table.
+  for (const interrupt of ["shift","focus","key","limit","rtl"]) {
+    await heading("name").focus();
+    await touch("pointerdown",1,"pen");
+    await touch("pointermove",1,"pen");
+    assert.equal(await grid.locator("[data-drop]").count(),1);
+    if (interrupt === "focus") await grid.focus();
+    if (interrupt === "key") await press("ArrowRight");
+    if (interrupt === "limit") await press("Alt+End");
+    if (interrupt === "shift") await grid.evaluate(el => el.parentElement.style.left = "9px");
+    if (interrupt === "rtl") await grid.evaluate(el => el.dir = "ltr");
+    await touch("pointerup",1,"pen");
+    const active = interrupt === "focus" ? null : interrupt === "key" ? "code" : "name";
+    assert.deepEqual(await state(), ["count,code,name",active,"count","a",5], interrupt);
+    assert.equal(await grid.locator("[data-moving],[data-drop]").count(),0);
+    await grid.evaluate(el => { el.parentElement.style.left = "0"; el.dir = "rtl"; });
+  }
   for (const interrupt of ["second","cancel","host","drop"]) {
     await touch("pointerdown");
     await touch("pointermove");
