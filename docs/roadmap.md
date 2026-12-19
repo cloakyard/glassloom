@@ -48,6 +48,8 @@ Applications can use the experimental surface on macOS Metal and on the separate
 
 **Hardware still needed.** Repeat the recovery and input checks on Metal, hardware D3D11, Vulkan on Wayland and X11, and mobile WebGPU and WebGL 2. Record the adapter, display scale and input device. Report software rendering, emulated contacts and physical results separately in [platform evidence](#platform-evidence).
 
+**Optional Windows D3D12 experiment.** Replay the [D3D11 scenes](research.md#native-windows-readback) on the same physical GPU with both APIs, matching the glass shader, BGRA8 target and sampling. Then test linear-light filtering and FP16 intermediates separately on both. Compare the 2 pt rim and interior against SwiftUI and check for shimmer during motion. Pursue D3D12 only if it shows a repeatable visual improvement over tuned D3D11 at comparable p95 frame time and GPU memory use. Keep the opaque default and opt-in D3D11 path.
+
 Keep the [upstream GPUI experiment](research.md#standalone-gpui-03) isolated until the same scene order, input and package checks pass. Glassloom 0.3 can ship independently of that migration.
 
 ## Glassloom 0.2
