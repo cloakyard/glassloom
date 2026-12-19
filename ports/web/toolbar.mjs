@@ -49,6 +49,11 @@ function label(node) {
 
 // Rows reference the actual buttons. A menu activation uses the same disabled
 // state and action as the inline command, even if its label is localized.
+function available(command) {
+  return command.isConnected && !command.matches(":disabled") &&
+    !command.closest('[aria-disabled="true" i], [inert]');
+}
+
 function overflowMenu(more, backLabel, signal) {
   const doc = more.ownerDocument;
   const dialog = doc.createElement("dialog");
@@ -60,6 +65,22 @@ function overflowMenu(more, backLabel, signal) {
   more.after(dialog);
   let groups = [], branch;
   const entries = new Map();
+  function enabled(item) {
+    if (!item) return true; // Back
+    if (item.commands) return item.commands.some(enabled);
+    return available(item) && groups.some(({node, commands}) =>
+      node.parentElement === more.parentElement && item.parentElement === node && commands.includes(item));
+  }
+  // Keep the menu live if undo history changes while it is open. Observe only
+  // the source groups, never the proxy buttons we are about to update.
+  const availability = new MutationObserver(() => {
+    const active = dialog.getRootNode().activeElement;
+    for (const [button, item] of entries) button.disabled = !enabled(item);
+    if (!active?.disabled) return;
+    const next = menu.querySelector("button:enabled:not([data-back])") ?? menu.querySelector("button:enabled");
+    if (next) next.focus();
+    else popup.dismiss();
+  });
   function rows(group) {
     branch = group;
     entries.clear();
@@ -73,7 +94,7 @@ function overflowMenu(more, backLabel, signal) {
       if (toggle) button.setAttribute("aria-checked", toggle);
       button.textContent = text;
       if (item?.commands) button.setAttribute("aria-haspopup", "menu");
-      if (item?.disabled) button.disabled = true;
+      button.disabled = !enabled(item);
       if (!item) button.dataset.back = "";
       entries.set(button, item);
       menu.append(button);
@@ -88,7 +109,12 @@ function overflowMenu(more, backLabel, signal) {
       }
     }
   }
-  const popup = mountPopover({opener: more, dialog, onOpen: () => rows(null)});
+  const popup = mountPopover({opener: more, dialog, onOpen() {
+    rows(null);
+    for (const {node} of groups) availability.observe(node, {childList:true, subtree:true,
+      attributes:true, attributeFilter:["disabled","aria-disabled","inert"]});
+    availability.observe(more.parentElement, {childList:true});
+  }, onClose: () => availability.disconnect()});
   const options = {signal};
   function enter(group) {
     rows(group);
@@ -101,12 +127,13 @@ function overflowMenu(more, backLabel, signal) {
   }
   menu.addEventListener("click", event => {
     const item = entries.get(event.target);
-    if (item === undefined) return;
+    if (!dialog.open || item === undefined || !enabled(item)) return;
     if (item === null) back();
     else if (item.commands) enter(item);
-    else if (!item.disabled && item.isConnected) {
+    else {
       popup.dismiss();
-      item.click();
+      // Returning focus can itself replace or disable a command.
+      if (!signal.aborted && enabled(item)) item.click();
     }
   }, options);
   dialog.addEventListener("keydown", event => {
@@ -115,7 +142,7 @@ function overflowMenu(more, backLabel, signal) {
     const active = doc.activeElement;
     const item = entries.get(active);
     if (branch && (key === "Escape" || key === (rtl ? "ArrowRight" : "ArrowLeft"))) back();
-    else if (item?.commands && key === (rtl ? "ArrowLeft" : "ArrowRight")) enter(item);
+    else if (item?.commands && enabled(item) && key === (rtl ? "ArrowLeft" : "ArrowRight")) enter(item);
     else if (["ArrowDown", "ArrowUp", "Home", "End"].includes(key)) {
       const enabled = [...menu.querySelectorAll("button:enabled:not([data-back])")];
       const i = enabled.indexOf(active), count = enabled.length;
@@ -193,7 +220,7 @@ export function mountToolbar(root, {
     let first = true;
     let promoted;
     for (const slot of slots) {
-      if (slot.node.hidden && plan.visible.has(slot)) promoted ??= slot.commands.find(node => !node.disabled);
+      if (slot.node.hidden && plan.visible.has(slot)) promoted ??= slot.commands.find(available);
       slot.node.hidden = !plan.visible.has(slot);
       if (slot.node.hidden) continue;
       const gap = first ? 0 : slot.gap + (slot.flexible ? plan.extra : 0);
@@ -202,7 +229,7 @@ export function mountToolbar(root, {
     }
     const inline = [...plan.visible].flatMap(slot => slot.commands);
     if (active === more && (inline.includes(origin) || !hidden.length)) {
-      const target = inline.includes(origin) && !origin.disabled ? origin : promoted ?? inline.find(node => !node.disabled);
+      const target = inline.includes(origin) && available(origin) ? origin : promoted ?? inline.find(available);
       target?.focus({preventScroll: true});
       origin = null;
     }

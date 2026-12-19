@@ -1,3 +1,4 @@
+import {checkOverflow} from "./test-editor-consumer.mjs";
 import {checkContactConsumer} from "./test-contact-consumer.mjs";
 import {checkBackdropReuse} from "./check-backdrop-reuse.mjs";
 import {checkSurfaceScale, checkSurfaceBudget} from "./check-surface-scale.mjs";
@@ -126,6 +127,7 @@ try {
           if (gpu) await checkReleasedRows(page, "/demo/" + version + "/index.mjs");
           await checkPaneConsumer(page, "/demo/" + version + "/index.mjs");
           await checkDockConsumer(page, "/demo/" + version + "/index.mjs");
+          await checkOverflow(page, "/demo/" + version + "/index.mjs");
           results.table = await checkTableConsumer(page, "/demo/" + version + "/index.mjs");
           results.calendar = await checkCalendarConsumer(page, "/demo/" + version + "/index.mjs");
           results.animation = await checkAnimationConsumer(page, "/demo/" + version + "/index.mjs");
