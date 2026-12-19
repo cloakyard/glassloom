@@ -22,9 +22,8 @@
 //! macOS uses Metal. Windows defaults to opaque controls and offers experimental
 //! D3D11 glass through the `windows-glass` feature.
 //!
-//! Version 0.2 keeps the 0.1 calls covered by the consumer suite. Check the
-//! [migration guide](https://glassloom.cloakyard.com/docs/try-glassloom-02/#move-an-app-from-01)
-//! for changes to HTTP clients and split view callbacks.
+//! Upgrading an app? The [0.2 guide](https://glassloom.cloakyard.com/docs/try-glassloom-02/)
+//! covers custom HTTP clients and when split views commit a resize.
 
 mod activity;
 mod animation;
