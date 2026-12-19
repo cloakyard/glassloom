@@ -188,6 +188,7 @@ function initialize(gl, canvas, overlay) {
   function draw(source, lenses, painting) {
     if (disposed) throw new Error("Glass renderer disposed");
     const {batches, depth} = prepareLayers(lenses, source.width, source.height);
+    if (overlay && !batches.length) return false;
     // Each layer gets an aligned range so drawing an overlapping neighbor
     // cannot overwrite the parameters retained for the next frame.
     const count = batches.reduce((sum, batch) => sum + batch.layers.length, 0);
@@ -201,7 +202,7 @@ function initialize(gl, canvas, overlay) {
     let slot = 0;
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
     if (!target || source.width !== width || source.height !== height) resize(source.width, source.height);
-    retained = planSnapshot(batches, painting, retained, overlay);
+    retained = planSnapshot(batches, painting, retained, overlay && source);
     if (depth + 1 > capacityLevels) growSnapshot(depth + 1);
     const base = retained && !retained.lower.length;
     if (!retained?.reuse) {

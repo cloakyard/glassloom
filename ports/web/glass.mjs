@@ -195,16 +195,19 @@ function extendFilter(previous, rect, width, height, panel) {
 // The final batch reads one snapshot. Its lenses may move or change finish
 // without changing the pixels under them. Compare packed materials and the
 // actual write scissors in paint order. A canvas can change in place.
-export function planSnapshot(batches, painting, previous, overlay = false) {
+export function planSnapshot(batches, painting, previous, overlaySource) {
   // An overlay sits directly above the opaque art canvas. Independent
   // lenses write their own complete pixels, including the antialias ramp.
   // Keep the texture origin, mip grid and odd dimensions identical to a
   // full draw. Only the uploaded region can be reused on the next frame.
-  if (overlay && batches.length === 1) {
+  if (overlaySource && batches.length === 1) {
     const bounds = batches[0].updates[0];
-    const reuse = painting !== undefined && painting === previous?.painting &&
-      !!previous.region && covers(previous.region, bounds);
-    return {painting, lower:[], store:true, reuse, region:reuse ? previous.region : bounds};
+    const prior = painting !== undefined && painting === previous?.painting ? previous.region : undefined;
+    const reuse = !!prior && covers(prior, bounds);
+    // A moving lens on a static photo should not trigger another upload
+    // for every pixel. Look ahead only on edges that just advanced.
+    const region = reuse ? prior : extendFilter(prior, bounds, overlaySource.width, overlaySource.height, false);
+    return {painting, lower:[], store:true, reuse, region};
   }
   if (painting === undefined) return;
   if (previous?.region) previous = undefined;
@@ -439,7 +442,8 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       const {width, height} = source;
       const {batches, depth} = prepareLayers(lenses, width, height);
       const sameSize = backdrop?.width === width && backdrop.height === height;
-      retained = planSnapshot(batches, painting, sameSize ? retained : undefined, overlay);
+      if (overlay && !batches.length) return false;
+      retained = planSnapshot(batches, painting, sameSize ? retained : undefined, overlay && source);
       // A replacement is only needed when the footprint grows or the
       // window changes size. Keep the old image until its copy is submitted.
       if (sameSize && depth <= levels.length) return submit(source, batches);
@@ -476,7 +480,7 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       if (!retained?.region && (base || retained?.reuse)) {
         encoder.copyTextureToTexture({texture: backdrop}, {texture: frame}, {width, height});
       }
-      const footprint = batches[0]?.updates[0];
+      const footprint = retained?.region ?? batches[0]?.updates[0];
       function filter(changes, first, end, bounds = footprint) {
         let w = Math.max(1, width >> first), h = Math.max(1, height >> first);
         for (let n = first; n < end; n++) {
@@ -525,8 +529,8 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
           if (!base && !retained.reuse) {
             encoder.copyTextureToTexture({texture: frame}, {texture: backdrop}, {width, height});
           }
-          // The base is complete, but the mip levels only cover the last
-          // filtered area. A move or a stronger blur may expand the reads.
+          // A partial upload includes the look-ahead margin. Filter it
+          // once so small steps inside that margin need no extra passes.
           if (depth) {
             const inside = filtered && covers(filtered.rect, footprint);
             const readyDepth = inside ? filtered.depth : 0;

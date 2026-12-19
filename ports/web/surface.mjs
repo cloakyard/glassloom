@@ -297,7 +297,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
         // With the art canvas visible underneath, an empty overlay has
         // nothing to present. Discard the previous lens and its snapshot.
         visible = !overlay || stack.length > 0;
-        if (visible) renderer.draw(art, stack, painting);
+        if (visible) visible = renderer.draw(art, stack, painting) !== false; // Every write may be clipped.
       } catch (error) { fallback(error); }
     }
     present(visible && !solid && !!renderer, dark);

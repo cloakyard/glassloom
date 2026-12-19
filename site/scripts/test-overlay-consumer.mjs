@@ -87,6 +87,18 @@ export async function checkOverlay(page, src, backend) {
         if (!partial || partial >= full/2) throw Error("Unexpected small-lens upload "+partial);
       }
       if (await compare()) throw Error("Repeated a stationary upload");
+      // Cross the uploaded edge once, then take seven more one-pixel
+      // steps inside the new footprint without reading the photo again.
+      let motionUploads = 0;
+      for (let step=1;step<=8;step++) {
+        first.style.left = (97.5+step)+"px";
+        if (await compare()) motionUploads++;
+      }
+      if (motionUploads !== 1) throw Error("Small moves needed "+motionUploads+" uploads");
+      clip = {x:0,y:0,width:0,height:0};
+      if (await compare()) throw Error("Uploaded a fully clipped lens");
+      clip = undefined;
+      first.style.left = "97.5px";
       for (strength of [.5,1,0,.3]) await compare();
       // Same key, new sample footprint, a foreground and real layer overlap.
       for (const x of [-12,208.25,270,97.5]) { first.style.left = x+"px"; await compare(); }
@@ -104,7 +116,7 @@ export async function checkOverlay(page, src, backend) {
       await compare();
       candidate.surface.setBackdrop(null);
       if (candidate.art.width !== 1 || candidate.art.height !== 1) throw Error("Retained revoked art");
-      return {frames,full,partial};
+      return {frames,full,partial,motionUploads};
     } finally {
       reference.surface.destroy();
       candidate.surface.destroy();
