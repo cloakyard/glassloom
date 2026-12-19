@@ -99,14 +99,18 @@ jobs:
           npm ci --prefix site --ignore-scripts --no-audit --no-fund
           site/node_modules/.bin/playwright install --with-deps --only-shell chromium firefox webkit
           sudo apt-get install -y python3-numpy python3-pil
-      - name: Check the standalone app in Chromium, Firefox and WebKit
+      - name: Build and unpack the Web ZIP
+        run: |
+          python3 scripts/package-web "$RUNNER_TEMP/web"
+          python3 -m zipfile -e "$RUNNER_TEMP"/web/Glassloom-Web-*.zip "$RUNNER_TEMP/unpacked"
+      - name: Verify the extracted app in Chromium, Firefox and WebKit
+        env:
+          GLASSLOOM_WEB_PACKAGE: ${{ runner.temp }}/unpacked/glassloom-web
         run: node site/scripts/test-web-consumer.mjs
       - name: Compare WebGPU and WebGL 2 with the SwiftUI and Metal captures
         run: |
           /usr/bin/python3 scripts/verify-web-glass.py --capture
           /usr/bin/python3 scripts/verify-web-glass.py --capture --webgl
-      - name: Package the tested browser module and standalone app
-        run: python3 scripts/package-web "$RUNNER_TEMP/web"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           path: ${{ runner.temp }}/web/Glassloom-Web-*.zip

@@ -9,7 +9,7 @@ import {once} from "node:events";
 import {mkdtemp, readFile, readdir, rm, writeFile} from "node:fs/promises";
 import {createServer} from "node:http";
 import {tmpdir} from "node:os";
-import {join} from "node:path";
+import {join, relative, resolve, sep} from "node:path";
 import {fileURLToPath, pathToFileURL} from "node:url";
 import {chromium, firefox, webkit} from "playwright";
 import {checkCollectionConsumer, checkReleasedRows} from "./test-collection-consumer.mjs";
@@ -53,24 +53,39 @@ try {
   const build = folder => execFileSync(process.execPath, [builder, folder], {cwd: scratch, encoding: "utf8"}).trim();
   const version = build("first");
   assert.match(version, /^glassloom-[0-9a-f]{16}$/);
-  assert.equal(build("repeat"), version);
-  async function readTree(folder) {
-    const dir = join(scratch, folder);
+  // In CI the second build comes from the actual release archive.
+  const unpacked = process.env.GLASSLOOM_WEB_PACKAGE;
+  if (!unpacked) assert.equal(build("repeat"), version);
+  const consumer = unpacked ? resolve(unpacked) : join(scratch, "repeat");
+  async function readTree(dir) {
     const files = await readdir(dir, {recursive: true, withFileTypes: true});
     const map = new Map();
     for (const file of files) {
       if (file.isDirectory()) continue;
       assert(file.isFile());
-      const prefix = file.parentPath === dir ? "" : version + "/";
-      map.set("/demo/" + prefix + file.name, await readFile(join(file.parentPath, file.name)));
+      const path = join(file.parentPath, file.name);
+      map.set(relative(dir,path).split(sep).join("/"), await readFile(path));
     }
     return map;
   }
-  const first = await readTree("first");
-  assert.deepEqual(first, await readTree("repeat"));
+  const files = await readTree(consumer);
+  if (unpacked) {
+    const manifest = files.get("SHA256SUMS");
+    files.delete("SHA256SUMS");
+    const sums = [...files.keys()].sort().map(name =>
+      createHash("sha256").update(files.get(name)).digest("hex") + "  " + name + "\n").join("");
+    assert.equal(manifest?.toString(), sums, "Web ZIP checksums must cover every file");
+    assert(files.get("README.md")?.toString().includes(version), "Web ZIP instructions name the wrong module");
+    files.delete("README.md");
+  }
+  const fresh = await readTree(join(scratch, "first"));
+  assert.deepEqual([...files.keys()].sort(), [...fresh.keys()].sort());
+  for (const [name, data] of files) {
+    assert(data.equals(fresh.get(name)), "Web build differs at " + name);
+    assets.set("/demo/" + name, data);
+  }
   const shaderPath = "/demo/" + version + "/glass-" + sha256.slice(0, 16) + ".wgsl";
-  assert.deepEqual(first.get(shaderPath), shader);
-  for (const [name, data] of first) assets.set(name, data);
+  assert.deepEqual(assets.get(shaderPath), shader);
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   const url = "http://127.0.0.1:" + server.address().port + "/demo/index.html";
@@ -308,7 +323,7 @@ try {
           results[mode].fader = await checkGlassFader(page,expected,mode === "webgpu");
           // Load the check from a file URL. No server, imports or fetches.
           await page.context().setOffline(true);
-          await page.goto(pathToFileURL(join(scratch, "first", "check-gpu.html")).href);
+          await page.goto(pathToFileURL(join(consumer, "check-gpu.html")).href);
           const heading = mode === "webgpu" ? "Graphics ready" : "WebGPU API missing";
           await page.getByRole("heading", {name: heading, exact: true}).waitFor();
           assert.equal(await page.locator("#scheme").textContent(), "file:");
