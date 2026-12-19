@@ -80,7 +80,15 @@ async function viewer(page, live) {
   await page.locator('[data-view="Full"]').waitFor();
   assert.equal(await page.locator(".scene canvas").last().isVisible(), live);
   if (live) {
-    const counts = await page.evaluate(() => window.layerCounts);
+    const counts = await page.evaluate(async () => {
+      // Include stable invalidations as well as width changes. A retained
+      // lower panel still has to be present under the active controls.
+      for (let i = 0; i < 4; i++) {
+        window.dispatchEvent(new Event("resize"));
+        await new Promise(requestAnimationFrame);
+      }
+      return window.layerCounts;
+    });
     assert(counts.length && counts.every(count => count === 3),
       "Expected one material and two lenses in each frame, saw " + counts.join(", "));
   }
@@ -102,13 +110,16 @@ export async function checkAdaptive(browser, accelerated) {
         const live = accelerated && interact;
         if (!live) await page.addInitScript(disableGlassAPIs);
         else await page.addInitScript(() => {
-          // Unchanged lenses reuse their uniforms. Count actual glass draws,
-          // excluding downsample and foreground passes, even on a warm frame.
+          // Count glass draws and the draws carried by a full snapshot
+          // restore. A new source upload discards the previous composition.
           const device = GPUDevice.prototype, create = device.createRenderPipelineAsync;
           const pass = GPURenderPassEncoder.prototype, {setPipeline, draw} = pass;
-          const queue = GPUQueue.prototype, {submit} = queue;
+          const queue = GPUQueue.prototype, {submit,copyExternalImageToTexture} = queue;
+          const encoder = GPUCommandEncoder.prototype, {copyTextureToTexture} = encoder;
+          const context = GPUCanvasContext.prototype, {getCurrentTexture} = context;
           const glass = new WeakSet(), active = new WeakMap();
-          let layers = 0;
+          const snapshots = new WeakMap();
+          let layers = 0, frame;
           window.layerCounts = [];
           device.createRenderPipelineAsync = async function (desc) {
             const pipeline = await create.call(this, desc);
@@ -122,6 +133,20 @@ export async function checkAdaptive(browser, accelerated) {
           pass.draw = function (...args) {
             if (active.get(this)) layers++;
             return draw.apply(this, args);
+          };
+          context.getCurrentTexture = function () {
+            return frame = getCurrentTexture.call(this);
+          };
+          queue.copyExternalImageToTexture = function (source, dest, extent) {
+            snapshots.delete(dest.texture);
+            return copyExternalImageToTexture.call(this, source, dest, extent);
+          };
+          encoder.copyTextureToTexture = function (source, dest, extent) {
+            if (extent.width === frame.width && extent.height === frame.height) {
+              if (source.texture === frame) snapshots.set(dest.texture, layers);
+              if (dest.texture === frame) layers = snapshots.get(source.texture) ?? 0;
+            } else snapshots.delete(dest.texture);
+            return copyTextureToTexture.call(this, source, dest, extent);
           };
           queue.submit = function (...args) {
             window.layerCounts.push(layers);
