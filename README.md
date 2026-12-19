@@ -75,25 +75,33 @@ The renderer samples content in the app’s own window. Capture tools save fixtu
 
 ## Getting started
 
-The published developer preview is **0.1.0**. From a Rust app, run
+Choose **0.2.0 from source** for the latest controls or **0.1.0 from crates.io** for the published preview. The Web module ships separately.
+
+### Try the 0.2 candidate
+
+Start with the [macOS](https://glassloom.cloakyard.com/docs/try-glassloom-02/#macos-setup), [Windows](https://glassloom.cloakyard.com/docs/try-glassloom-02/#windows-setup) or [Linux](https://glassloom.cloakyard.com/docs/try-glassloom-02/#linux-setup) prerequisites. You’ll need Rust, Git, Python 3.11 or newer, curl and tar. From a [`dev` checkout](docs/integration.md#get-the-source), create a new sibling directory for the app. Use `python` in Git Bash on Windows.
+
+```sh
+python3 scripts/install ../glassloom-02
+cd ../glassloom-02
+cargo run
+```
+
+Focus **Glass strength** and press Right. The readout should change from 50% to 55%. On Windows, close the window and run `cargo run --locked --features windows-glass` to enable D3D11. [Make your first edit](docs/integration.md#make-your-first-edit) · [Use 0.2 in an existing app](docs/integration.md#try-02-in-an-existing-app) · [Release notes](release/0.2.0/README.md)
+
+### Use the published crate
+
+From a Rust app, run the following command.
 
 ```sh
 cargo add glassloom@0.1.0
 ```
 
-Copy the [standalone slider](release/0.1.0/slider.rs) to `src/main.rs` in a new project and run `cargo run`. Use `glassloom::gpui` for matching window and element types. [Platform prerequisites](docs/integration.md#start-a-standalone-app) · [Rust API](https://docs.rs/glassloom/)
+For a new app, follow the [standalone slider guide](docs/integration.md#start-a-standalone-app). Import GPUI through `glassloom::gpui` so the window and controls share the same types. [0.1.0 API](https://docs.rs/glassloom/0.1.0/glassloom/) · [Migration to 0.2](docs/integration.md#move-an-app-from-01)
 
-**0.2.0 is an unpublished candidate.** To try the new controls, run the following from a checkout of `dev` with Python 3.11 or newer, Git, Rust and the [desktop build tools](docs/integration.md#choose-your-desktop). Choose a new output directory. On Windows, use Git Bash and run `python scripts/install ../glassloom-demo` for the first line.
+### Try it in a browser
 
-```sh
-python3 scripts/install ../glassloom-demo
-cd ../glassloom-demo
-cargo run
-```
-
-The source starter uses Metal on macOS and wgpu on Linux. On Windows, compare the opaque default with `cargo run --features windows-glass`. For a browser app, [build the separate Web preview](https://glassloom.cloakyard.com/docs/run-the-web-preview/) with Node.js 24.
-
-[Try 0.2 and migrate an app](https://glassloom.cloakyard.com/docs/try-glassloom-02/) · [Release notes](release/0.2.0/README.md) · [Examples](crates/glassloom/examples)
+[Move light behind two glass surfaces](https://glassloom.cloakyard.com/showcase/interaction/), [check GPU support](https://glassloom.cloakyard.com/check-gpu/) or [build the separate Web preview](https://glassloom.cloakyard.com/docs/run-the-web-preview/) with Node.js 24.
 
 ## Development
 

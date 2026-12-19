@@ -3,12 +3,14 @@ export const groups = [
   ["Getting started", [
     ["try-glassloom-02", "Try Glassloom 0.2"],
     ["run-the-web-preview", "Run the Web preview"],
-    ["install-from-cratesio", "Install from crates.io"],
+    ["platform-support", "Platform support"],
+    ["api-compatibility", "API compatibility"],
+  ]],
+  ["Published crate · 0.1.0", [
     ["start-a-standalone-app", "Your first app"],
+    ["install-from-cratesio", "Install from crates.io"],
     ["install-into-an-existing-app", "Existing apps"],
     ["add-the-crate-to-an-app", "Cargo.toml dependency"],
-    ["api-compatibility", "API compatibility"],
-    ["platform-support", "Platform support"],
   ]],
   ["Materials and drawing", [
     ["put-glass-behind-content", "Glass surfaces"],

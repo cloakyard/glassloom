@@ -79,18 +79,25 @@ for (const doc of [landing.doc, (await page("/docs/")).doc]) {
 const candidate = (await page(upgrade)).doc;
 const browserSetup = "/docs/run-the-web-preview/";
 const desktopCommands = shellCommands(candidate);
+const webCommands = shellCommands((await page(browserSetup)).doc);
 for (const python of ["python3", "python"]) {
   const block = [python + " scripts/install ../glassloom-02", "cd ../glassloom-02", "cargo run"].join("\n");
   assert(desktopCommands.includes(block), "Missing standalone install sequence for " + python);
+  assert(webCommands.includes("node ports/web/build.mjs ../glassloom-web\n" +
+    python + " -m http.server 8080 --bind 127.0.0.1 --directory ../glassloom-web"),
+    "Missing Web build and server sequence for " + python);
 }
+// The macOS and Windows installers do not ship the Linux renderer tree.
+const manifests = desktopCommands.filter(block => /^glassloom\s*=.*vendor\/glassloom/m.test(block));
+assert(manifests.some(block => !/windows-glass|gpui_linux/.test(block)), "Missing portable path dependency");
+assert(manifests.some(block => block.includes("windows-glass") && !block.includes("gpui_linux")),
+  "The D3D11 dependency must work without the Linux renderer");
+assert(manifests.some(block => block.includes("zed-linux/crates/gpui_linux") && !block.includes("windows-glass")),
+  "The Linux source install needs the direct gpui_linux path");
 assert(!desktopCommands.some(block => /^cargo add glassloom@0\.2/m.test(block)), "Unpublished install command");
 assert(shellCommands((await page(windows)).doc).includes("cargo run --locked --features windows-glass"),
   "The generated Windows app must enable glass without adding the registry dependency");
 assert(querySelector(candidate, `main a[href="${browserSetup}"]`), "Missing Web instructions");
-const webCommands = shellCommands((await page(browserSetup)).doc);
-assert(webCommands.includes("node ports/web/build.mjs ../glassloom-web\n" +
-  "python3 -m http.server 8080 --bind 127.0.0.1 --directory ../glassloom-web"),
-  "The standalone Web example must serve the directory it just built");
 for (const link of ["build-a-table", "adapt-a-toolbar-to-available-width", "size-controls-for-touch"]) {
   const href = "/docs/" + link + "/";
   assert(querySelector(candidate, `main a[href="${href}"]`), "Missing candidate example " + link);

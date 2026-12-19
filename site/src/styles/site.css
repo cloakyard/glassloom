@@ -234,6 +234,7 @@ main:has(input[name=appearance][value=dark]:checked) :is(a, span).capture-dark {
 .phase-track { display: flex; flex-basis: 100%; gap: var(--air-space-4); }
 .phase-track span { flex: 1; height: 6px; background: var(--air-line); }
 .phase-track .verified { background: var(--air-accent); }
+.reading-body img { display: block; max-inline-size: 100%; block-size: auto; margin-block: var(--air-space-16); }
 .reading-body pre, .table-scroll { max-inline-size: 100%; overflow-x: auto; }
 .reading-body pre { padding: var(--air-space-16); border: 1px solid var(--air-line); background: var(--air-surface); border-radius: var(--air-radius-control); }
 .astro-code span { color: var(--shiki-light); }

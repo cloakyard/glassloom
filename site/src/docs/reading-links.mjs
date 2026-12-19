@@ -1,6 +1,7 @@
 // Public routes for the evidence and examples linked from repository Markdown.
 export function readingLinks(html) {
   return html
+    .replaceAll('src="../site/public/media/', 'src="/media/')
     .replaceAll('href="../evidence/interaction/ranges/windows/touch/touch.json"', 'href="/source/windows-touch.txt"')
     .replaceAll('href="../evidence/interaction/ranges/windows/touch/ranges.json"', 'href="/source/windows-touch-controls.txt"')
     .replaceAll('href="../evidence/interaction/splits/x11-panes.json"', 'href="/source/x11-panes.txt"')
