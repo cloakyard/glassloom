@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Field Notes · Glassloom</title>
+<link rel="stylesheet" href="./glassloom/layout.css">
+<link rel="stylesheet" href="./glassloom/editor.css">
+<style>
+  :root { color-scheme: light dark; font: 1rem system-ui,sans-serif; }
+  body { margin: 0; background: light-dark(#e9edf1,#111820); }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  main {
+    position: relative;
+    height: 100dvh;
+    padding: max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right))
+             max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+  }
+  header, footer, .options { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  header { min-height: 44px; }
+  output { font-size: .875rem; }
+  label, #type { display: grid; gap: 8px; }
+  label { margin: 8px 0 16px; }
+  textarea { width: 100%; height: clamp(6rem,21vh,12rem); resize: vertical; }
+  button, input { font: inherit; }
+  footer button { padding: 0 16px; border: 0; border-radius: 24px; background: #075ac2; color: white; cursor: pointer; }
+  footer button:first-child { background: transparent; color: inherit; }
+  footer button:disabled { opacity: .55; cursor: default; }
+  .options { border-top: 1px solid var(--gl-line); margin-top: 8px; padding-top: 6px; flex-wrap: wrap; justify-content: start; gap: 14px; }
+  .options label { display: flex; align-items: center; margin: 0; }
+  .options input { width: 18px; margin: 0; }
+  .gl-stage:not([hidden]) { display: grid; place-items: center; }
+  .gl-stage article {
+    width: min(88%, 520px);
+    max-height: 95%;
+    overflow: auto;
+    box-sizing: border-box;
+    border-radius: 5px;
+    padding: clamp(20px, 5vw, 64px);
+    background: #fffdf7;
+    color: #202f32;
+    box-shadow: 0 8px 32px #0a1f3033;
+    overflow-wrap: anywhere;
+  }
+  article small { font: 650 .75rem system-ui; letter-spacing: .17em; color: #486059; }
+  h1 { font: 400 36px/1.08 Georgia,serif; letter-spacing: -.035em; margin: 1.3em 0 .5em; }
+  article p { font: 18px/1.5 Georgia,serif; white-space: pre-wrap; margin-bottom: 0; }
+</style>
+<canvas id="art" aria-hidden="true"></canvas><canvas id="glass" hidden aria-hidden="true"></canvas>
+<main aria-label="Field Notes">
+  <nav id="dock" aria-label="Workspace">
+    <div data-gl-section="views" role="tablist" aria-label="Views">
+      <button type="button" id="edit" role="tab" aria-controls="panel">Edit</button>
+      <button type="button" id="preview" role="tab" aria-controls="page">Preview</button>
+    </div>
+  </nav>
+  <aside id="panel" role="tabpanel" aria-labelledby="edit" class="gl-inspector">
+    <header><h2>Field Notes</h2><output aria-live="polite">Solid</output></header>
+    <div class="gl-body">
+      <label>Title<input id="title" value="Above the tree line"></label>
+      <label>Note<textarea id="note">The trail opened onto a still lake. For a moment the whole valley held the last light of the day.</textarea></label>
+      <div id="type"></div>
+      <div class="options">
+        <label><input type="checkbox" id="solid">Solid</label>
+        <label><input type="checkbox" id="lens">Tab lens</label>
+      </div>
+    </div>
+    <footer><button id="undo" disabled>Undo size</button><button id="copy">Save text</button></footer>
+  </aside>
+  <section role="tabpanel" id="page" class="gl-stage" aria-labelledby="preview" tabindex="0">
+    <article><small>FIELD NOTES</small><h1></h1><p></p></article>
+  </section>
+</main>
+<script type="module" src="./editor.mjs"></script>
+</html>

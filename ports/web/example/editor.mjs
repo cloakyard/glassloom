@@ -1,0 +1,112 @@
+import {mountIconRail, mountEditorLayout, mountTabDock, mountPrecisionField,
+  mountSurface, editorLayer, loadShader} from "./glassloom/index.mjs";
+
+const get = id => document.getElementById(id);
+const main = document.querySelector("main");
+const output = document.querySelector("output");
+const heading = document.querySelector("article h1");
+const body = document.querySelector("article p");
+const paths = {
+  Search:"M15 15l6 6 M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0",
+  X:"M6 6l12 12M18 6 6 18",
+  title:"M4 7V4h16v3 M12 4v16 M8 20h8",
+  note:"M4 5h16M4 10h16M4 15h10M4 20h13",
+  type:"M2 18 8 5l6 13 M5 13h6 M14 10h8 M18 10v8",
+  edit:"M5 15 16 4l4 4L9 19l-5 1z M14 6l4 4",
+  preview:"M2 12Q12-3 22 12 12 27 2 12 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+};
+function icon(key) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("viewBox","0 0 24 24");
+  svg.setAttribute("aria-hidden","true");
+  const path = document.createElementNS(svg.namespaceURI,"path");
+  path.setAttribute("stroke","currentColor");
+  path.setAttribute("stroke-linecap","round");
+  path.setAttribute("fill","none");
+  path.setAttribute("d",paths[key]);
+  svg.append(path);
+  return svg;
+}
+for (const id of ["edit","preview"]) get(id).prepend(icon(id));
+
+let surface;
+const invalidate = () => surface?.invalidate();
+mountEditorLayout(main,{writing:true,onChange:invalidate});
+const dock = mountTabDock(get("dock"),{adaptive:{container:main,showTogether:true,
+  fallbackFocus:get("title"),invalidate}});
+const undo = [];
+let size = 36;
+const scale = n => heading.style.fontSize = n+"px";
+const field = mountPrecisionField(get("type"),{label:"Title size",unit:"px",min:20,max:60,step:1,value:size,
+  onPreview:scale,onCancel:scale,onCommit(n) {
+    undo.push(size);
+    get("undo").disabled = false;
+    scale(size = n);
+  }});
+get("undo").onclick = () => {
+  if (!undo.length) return;
+  field.update(size = undo.pop());
+  scale(size);
+  get("undo").disabled = !undo.length;
+};
+const tools = mountIconRail(main,{container:main,section:true,selected:"title",icon,
+  items:["Title","Note","Type"].map(label => ({label,id:label.toLowerCase(),icon:label.toLowerCase()})),
+  strings:{title:"Sections",browse:"All sections",close:"Close",search:"Find a section",
+    count:(n,total) => n+" of "+total+" sections"},
+  onChoose(id) {
+    dock.update({selection:"edit"});
+    tools.update(id);
+    (id === "type" ? field.text : get(id)).focus();
+  }});
+get("panel").addEventListener("focusin",e => {
+  if (e.target.id === "title" || e.target.id === "note") tools.update(e.target.id);
+  else if (get("type").contains(e.target)) tools.update("type");
+});
+function preview() {
+  heading.textContent = get("title").value;
+  body.textContent = get("note").value;
+}
+preview();
+get("title").oninput = get("note").oninput = preview;
+get("copy").onclick = () => {
+  const url = URL.createObjectURL(new Blob([heading.textContent,"\n\n",body.textContent],{type:"text/plain"}));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "Field Notes.txt";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+};
+
+// Text and page content never enter the glass renderer.
+function landscape(canvas,dark) {
+  const ctx = canvas.getContext("2d"), w = canvas.width, h = canvas.height;
+  const sky = ctx.createLinearGradient(0,0,0,h);
+  sky.addColorStop(0,dark ? "#233057" : "#7fbed1");
+  sky.addColorStop(.52,dark ? "#ba8583" : "#ffdbac");
+  sky.addColorStop(1,dark ? "#163354" : "#508f96");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0,0,w,h);
+  ctx.fillStyle = "#fff4ce";
+  ctx.beginPath();
+  ctx.arc(.24*w,.29*h,.067*Math.min(w,h),0,2*Math.PI);
+  ctx.fill();
+  for (const [i,fill] of ["#637d92aa","#386579b8","#254e61","#103944"].entries()) {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.moveTo(0,h);
+    for (let x=0;x<=w;x+=2) {
+      const u = x/w;
+      ctx.lineTo(x,h*(.47+i*.15+.14*Math.sin(u*5+i*2)+.035*Math.cos(u*15+i)+.01*Math.cos(u*44)));
+    }
+    ctx.lineTo(w,h);
+    ctx.fill();
+  }
+}
+surface = mountSurface({art:get("art"),canvas:get("glass"),shader:loadShader,
+  opaque:() => get("solid").checked, paintBackdrop:landscape,backdropKey:() => true,
+  layers:[editorLayer(tools.rail),editorLayer(get("panel")),editorLayer(get("dock")),
+    {...editorLayer(dock.indicator,() => ({strength:.15})),enabled:() => get("lens").checked,
+      present({live}) { dock.indicator.toggleAttribute("data-gl-live",live && get("lens").checked); }}],
+  onState({backend,reason}) { output.value = backend ?? "Solid"; output.title = reason ?? ""; }});
+get("solid").onchange = invalidate;
+get("lens").onchange = invalidate;

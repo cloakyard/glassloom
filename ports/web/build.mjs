@@ -78,6 +78,7 @@ await mkdir(output);
 await mkdir(join(output, version));
 for (const [name, contents] of files) await writeFile(join(output, version, name), contents);
 await writeFile(join(output, "app.mjs"), app);
+for (const file of ["editor.html","editor.mjs"]) await writeFile(join(output,file), await consumer(file));
 await writeFile(join(output, "index.html"), html);
 await writeFile(join(output, "check-gpu.html"), check);
 console.log(version);

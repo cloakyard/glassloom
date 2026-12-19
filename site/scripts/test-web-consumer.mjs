@@ -1,4 +1,4 @@
-import {checkOverflow, checkRevocation, checkRail, checkInspector, checkDestinations} from "./test-editor-consumer.mjs";
+import {checkOverflow, checkRevocation, checkRail, checkInspector, checkDestinations, checkEditorPackage} from "./test-editor-consumer.mjs";
 import {checkContactConsumer} from "./test-contact-consumer.mjs";
 import {checkBackdropReuse} from "./check-backdrop-reuse.mjs";
 import {checkSurfaceScale, checkSurfaceBudget} from "./check-surface-scale.mjs";
@@ -355,6 +355,7 @@ try {
           await fallback.close();
         }
         results.surfaceBudget = await checkSurfaceBudget(browser, url, "/demo/" + version + "/index.mjs");
+        await checkEditorPackage(browser,url,assets);
         results.protection = {};
         for (const backend of ["WebGPU", "WebGL 2"]) {
           const editor = await browser.newPage();

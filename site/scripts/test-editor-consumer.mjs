@@ -466,3 +466,83 @@ export async function checkDestinations(page, src) {
     });
   }
 }
+
+// Cache policy belongs to the application. Install a test-only worker in
+// an isolated browser context. A waiting upgrade must not take over a draft.
+export async function checkEditorPackage(browser, url, assets) {
+  const worker = "/demo/editor-worker.mjs", editor = new URL("editor.html",url).href;
+  const paths = [...assets.keys()].filter(path => path.includes("/glassloom-") || path.includes("/editor."));
+  const install = version => assets.set(worker,Buffer.from(`
+    const name = "editor-${version}";
+    self.addEventListener("install", e => e.waitUntil(caches.open(name).then(c => c.addAll(${JSON.stringify(paths)}))));
+    self.addEventListener("fetch", e => e.respondWith(caches.open(name).then(c => c.match(e.request))));
+  `));
+  const page = await browser.newPage({viewport:{width:390,height:740}});
+  const errors = [];
+  page.on("pageerror",e => errors.push(e.message));
+  const title = page.locator("#title");
+  const draft = "Work in progress";
+  const live = () => page.waitForFunction(() => document.querySelector("output").value === "WebGPU");
+  try {
+    await page.addInitScript(() => {
+      const request = GPUAdapter.prototype.requestDevice;
+      window.devices = [];
+      GPUAdapter.prototype.requestDevice = async function(...args) {
+        const device = await request.apply(this,args);
+        devices.push(device);
+        return device;
+      };
+    });
+    await page.goto(editor);
+    await live();
+    install(1);
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.register("./editor-worker.mjs");
+      await navigator.serviceWorker.ready;
+    });
+    await page.context().setOffline(true);
+    await page.reload();
+    await live();
+    assert(await page.evaluate(() => !!navigator.serviceWorker.controller));
+    await page.locator("#lens").check();
+    await title.fill(draft);
+    await page.locator("#preview").click();
+    assert.equal(await page.locator("article h1").innerText(),draft);
+    await page.locator("#edit").click();
+    await title.focus();
+    await title.evaluate(el => el.setSelectionRange(2,6));
+    await page.context().setOffline(false);
+    install(2);
+    await page.evaluate(async () => (await navigator.serviceWorker.ready).update());
+    await page.waitForFunction(async () => !!(await navigator.serviceWorker.ready).waiting);
+    await page.evaluate(() => devices[0].destroy());
+    await page.waitForFunction(() => devices.length === 2);
+    await live();
+    await page.evaluate(() => devices[1].destroy());
+    await page.waitForFunction(() => document.querySelector("output").value === "Solid");
+    assert.deepEqual(await title.evaluate(el => [el.value,el.selectionStart,el.selectionEnd,el === document.activeElement]),
+      [draft,2,6,true]);
+    await page.locator("#preview").click();
+    assert.equal(await page.locator("article h1").innerText(),draft);
+    assert.deepEqual(errors,[]);
+  } finally {
+    assets.delete(worker);
+    await page.close();
+  }
+  const bad = await browser.newPage({viewport:{width:390,height:740}});
+  try {
+    let fail;
+    const held = new Promise(resolve => fail = resolve);
+    await bad.route("**/*.wgsl",async route => {
+      await held;
+      await route.fulfill({contentType:"text/plain",body:"stale shader"});
+    });
+    await bad.goto(editor);
+    await bad.locator("#title").fill(draft);
+    fail();
+    await bad.waitForFunction(() => document.querySelector("output").title.includes("shader"));
+    await bad.locator("#preview").click();
+    assert.equal(await bad.locator("article h1").innerText(),draft);
+    assert(await bad.locator("#glass").isHidden());
+  } finally { await bad.close(); }
+}

@@ -3,7 +3,7 @@
 :is(.gl-rail,.gl-index,.gl-name,.gl-destinations,.gl-inspector,.gl-precision) {
   --gl-face: light-dark(#f7f8fa, #20242c);
   --gl-text: light-dark(#171c25, #f7f8fc);
-  --gl-focus: light-dark(#0056be, #9edaff);
+  --gl-focus: light-dark(#004aa5, #aeedff);
   --gl-line: light-dark(#15233c38, #ffffff42);
   --gl-selected: light-dark(#cee2ff, #344f75);
   color: var(--gl-text);
@@ -18,7 +18,7 @@
 }
 :is(.gl-rail,.gl-destinations,.gl-inspector)[data-gl-live] {
   background: color-mix(in srgb, var(--gl-face) 72%, transparent);
-  box-shadow: none;
+  box-shadow: inset 0 1px 0 #ffffff52, inset 0 0 0 1px #ffffff24, 0 4px 16px #11203216;
 }
 :is(.gl-rail,.gl-index,.gl-destinations,.gl-precision) button {
   display: flex;
@@ -181,11 +181,28 @@
 [data-gl-editor=short] {
   grid-template: "stage stage inspector" minmax(0,1fr) "tabs rail inspector" 56px / minmax(0,1fr) 56px clamp(240px,43%,360px);
 }
-[data-gl-editor]:is([data-gl-editor=phone],[data-gl-editor=tablet]):has(.gl-inspector :is(input:not([type=range]),textarea,[contenteditable]):focus) {
-  grid-template-rows: 0 minmax(0,1fr) 56px;
+[data-gl-editor=phone]:not([data-gl-writing]):has(.gl-inspector :is(input[type=text],textarea,[contenteditable]):focus) {
+  grid-template-rows: minmax(0,1fr) minmax(0,76%) 56px;
 }
-[data-gl-editor=tablet][data-gl-editor]:has(.gl-inspector :is(input:not([type=range]),textarea,[contenteditable]):focus) {
-  grid-template-rows: auto minmax(0,1fr) minmax(0,80%);
+[data-gl-editor=tablet]:not([data-gl-writing]):has(.gl-inspector :is(input[type=text],textarea,[contenteditable]):focus) {
+  grid-template-rows: auto minmax(0,1fr) minmax(0,74%);
+}
+/* A writing form and its preview share one slot when shown as tab panels. */
+[data-gl-writing][data-gl-editor=wide] > .gl-stage { grid-row: 1/-1; }
+[data-gl-writing][data-gl-editor=tablet] > :is(.gl-stage,.gl-inspector) {
+  grid-row: 2/-1;
+  grid-column: 2;
+  width: min(100%,474px);
+  justify-self: center;
+}
+[data-gl-writing]:is([data-gl-editor=phone],[data-gl-editor=short]) {
+  grid-template: "stage stage" minmax(0,1fr) "tabs rail" 56px / minmax(0,1fr) 56px;
+}
+[data-gl-writing]:is([data-gl-editor=phone],[data-gl-editor=short]) > :is(.gl-stage,.gl-inspector) {
+  grid-row: 1;
+  grid-column: 1/-1;
+  width: min(100%,474px);
+  justify-self: center;
 }
 .gl-inspector:not([hidden]) {
   display: grid;
@@ -204,7 +221,7 @@
 }
 .gl-inspector :is(h1,h2,h3) { margin: 0; font-size: 1.25rem; font-weight: 600; }
 .gl-inspector :is(button,input,select), .gl-precision input { min-height: 44px; }
-.gl-inspector :is(textarea,input:not([type=range]),select), .gl-precision input[type=text] {
+.gl-inspector :is(textarea,input:not([type=range],[type=checkbox],[type=radio]),select), .gl-precision input[type=text] {
   box-sizing: border-box;
   min-width: 0;
   max-width: 100%;

@@ -99,7 +99,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   watchEditorSpace(container,signal,space => {
     const focus = root.getRootNode().activeElement;
     // If both panels were visible, keep the one being edited when splitting.
-    const current = joined && panels.findIndex(panel => panel.contains(focus));
+    const current = joined ? panels.findIndex(panel => panel.contains(focus)) : -1;
     joined = showTogether && space === "wide";
     root.dataset.glSpace = space;
     if (joined && root.contains(focus)) {
@@ -107,7 +107,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       (fallbackFocus ?? panel?.querySelector("input,textarea,button,a[href],[tabindex]"))?.focus({preventScroll:true});
     }
     root.hidden = original || joined;
-    refresh(current !== false && current >= 0 ? {selection:tabs[current].id} : {});
+    refresh(current >= 0 ? {selection:tabs[current].id} : {});
     sync();
   });
   return {sync,marker,destroy() {
