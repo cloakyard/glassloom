@@ -918,7 +918,9 @@ Run `python3 scripts/verify-table.py --check-recorded` to regrade the saved capt
 
 #### Direct contact in lists and tables
 
-The [Field Recordings view](../crates/glassloom/examples/rows/scene.rs) pairs a list of stations with a table of clips. Each has a branch and a scrollable viewport. The [Wayland](../evidence/interaction/rows/linux/wayland-touch.json) and [X11](../evidence/interaction/rows/linux/x11-touch.json) recordings agree on 208 steps across six scale settings. The first 157 samples also drive the Win32 and AppKit tests. A small motion across a row edge or from a disclosure into its label produced no selection. Panning 88 pt moved two rows. The next tap selected Clip 04.
+The [Field Recordings view](../crates/glassloom/examples/rows/scene.rs) pairs a list of stations with a table of clips. Each has a branch and a scrollable viewport. The [Wayland](../evidence/interaction/rows/linux/wayland-touch.json) and [X11](../evidence/interaction/rows/linux/x11-touch.json) recordings agree on 222 steps across six scale settings. The first 157 samples also drive the Win32 and AppKit tests. A small motion across a row edge or from a disclosure into its label produced no selection. Panning 88 pt moved two rows. The next tap selected Clip 04.
+
+On Linux, shifting the table by 16 pt during a touch or mouse drag left the folder in place. A fresh touch at the original grip moved Clip 01 and its child to the end. During a mouse resize the app replaced the 225 pt column width with 235 pt. Releasing the mouse elsewhere kept 235 pt.
 
 On Linux, Windows and macOS, holding Station 03 opened its actions while Station 02 stayed selected. A tap over another row dismissed the menu without selecting that row. Holding Clip 03 and releasing over Select Clip 03 left Clip 02 selected. Only a fresh tap changed the selection. Pausing over the grip still allowed a drag. On Linux the replay also waited past the hold deadline after a row replacement and after keyboard navigation in each control. No stale menu appeared.
 

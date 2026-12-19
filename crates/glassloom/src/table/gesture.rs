@@ -5,6 +5,7 @@ use gpui::{Bounds, fill};
 use std::time::Instant;
 
 pub(super) struct Resize {
+    pub(super) data: GlassTableData,
     pub(super) original: std::collections::BTreeMap<SharedString, Pixels>,
     pub(super) x: Pixels,
     pub(super) index: usize,
@@ -92,7 +93,8 @@ impl Drag {
         match self {
             Self::Header(g) => g.valid(data, slots),
             Self::Column(g) => {
-                g.slots.len() == slots.len()
+                g.data.same_snapshot(data)
+                    && g.slots.len() == slots.len()
                     && g.slots.iter().zip(slots).all(|(a, b)| a.index == b.index)
             }
             Self::TouchColumn(g) => g.data.same_snapshot(data) && g.slots.as_slice() == slots,
@@ -517,6 +519,20 @@ impl View {
         canvas(
             |_, _, _| (),
             move |bounds, _, w, cx| {
+                // This overlay stays fixed while the rows scroll. If the
+                // table itself moves, the old pointer coordinates no longer
+                // describe the same row, divider or scrollbar.
+                if tracking.live.read(cx).bounds != bounds {
+                    tracking.live.update(cx, |live, cx| {
+                        live.bounds = bounds;
+                        live.taps.cancel();
+                        if live.drag.is_some() {
+                            live.interrupt_drag();
+                            // Rows and column previews already painted this frame.
+                            w.defer(cx, |w, _| w.refresh());
+                        }
+                    });
+                }
                 let live = tracking.live.read(cx);
                 if let Some(Drag::Header(grab)) = &live.drag {
                     grab.paint(bounds, px(tracking.layout.header), w);

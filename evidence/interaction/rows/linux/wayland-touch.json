@@ -3,7 +3,7 @@
   "scales": {
     "1": {
       "scale": 1.0,
-      "frames": 208,
+      "frames": 222,
       "shared_samples": 157,
       "after_mouse_move": [
         1,
@@ -950,7 +950,7 @@
           ]
         ],
         [
-          207,
+          217,
           [
             3,
             true,
@@ -964,13 +964,47 @@
               1
             ],
             null
+          ]
+        ],
+        [
+          219,
+          [
+            3,
+            true,
+            1,
+            true,
+            false,
+            false,
+            3,
+            false,
+            [
+              1
+            ],
+            225.0
+          ]
+        ],
+        [
+          220,
+          [
+            3,
+            true,
+            1,
+            true,
+            false,
+            false,
+            3,
+            false,
+            [
+              1
+            ],
+            235.0
           ]
         ]
       ]
     },
     "2": {
       "scale": 2.0,
-      "frames": 208,
+      "frames": 222,
       "shared_samples": 157,
       "after_mouse_move": [
         1,
@@ -1917,7 +1951,7 @@
           ]
         ],
         [
-          207,
+          217,
           [
             3,
             true,
@@ -1931,6 +1965,40 @@
               1
             ],
             null
+          ]
+        ],
+        [
+          219,
+          [
+            3,
+            true,
+            1,
+            true,
+            false,
+            false,
+            3,
+            false,
+            [
+              1
+            ],
+            225.0
+          ]
+        ],
+        [
+          220,
+          [
+            3,
+            true,
+            1,
+            true,
+            false,
+            false,
+            3,
+            false,
+            [
+              1
+            ],
+            235.0
           ]
         ]
       ]

@@ -283,6 +283,7 @@ impl View {
                         view.focus(w, cx);
                         view.live.update(cx, |live, _| {
                             live.drag = Some(Drag::Column(Resize {
+                                data: view.data.clone(),
                                 original: live.state.widths.clone(),
                                 index,
                                 x: event.position.x,

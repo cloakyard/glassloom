@@ -274,6 +274,7 @@ impl GlassTable {
 }
 
 struct Interaction {
+    bounds: gpui::Bounds<Pixels>,
     layout: Layout,
     taps: Taps,
     focus: FocusHandle,
@@ -515,6 +516,7 @@ impl RenderOnce for GlassTable {
             })
             .detach();
             Interaction {
+                bounds: Default::default(),
                 layout,
                 taps: Taps::default(),
                 reader: GlassScrollReader::new(),
@@ -557,9 +559,14 @@ impl RenderOnce for GlassTable {
                     w.defer(app, move |w, cx| focus::focus(&table, w, cx));
                 }
             }
-            if matches!(live.drag, Some(Drag::Header(_)))
-                && (!self.reorderable || live.state != self.state)
-            {
+            // Mouse resizing publishes each change via edit(). A different
+            // width on the next render belongs to the host and wins.
+            let replaced = match &live.drag {
+                Some(Drag::Header(_)) => !self.reorderable || live.state != self.state,
+                Some(Drag::Column(_)) => live.state.widths != self.state.widths,
+                _ => false,
+            };
+            if replaced {
                 live.interrupt_drag();
             }
             if let Some(edit) = &live.editor

@@ -1836,6 +1836,8 @@ Drag horizontally near a column divider to preview new widths. The table accepts
 
 With `GlassRowSize::Touch` and `on_move`, a 44 pt grip appears on rows that have siblings. It needs at least 88 pt in the last visible column. Drag the grip vertically to move a row. Hold it near the top or bottom of the table to scroll. Release over a valid gap to send one move request. Cancelling restores the starting scroll position. Swipe anywhere else on the row to scroll normally. Sorting hides the grips.
 
+**On the development branch**, moving or resizing the table cancels a held drag. A row move restores the original scroll position. Touch resizing discards the preview. Mouse resizing keeps the last width the app accepted. Retain the same `GlassTableData` snapshot until content changes. Replacing it or setting a new column width ends the mouse resize, so a late release cannot overwrite your update.
+
 ### Select and move rows
 
 Use Left and Right for disclosure and Up and Down to move through the expanded rows. With multiple selection enabled, Shift extends a range and Command-click toggles a row on Mac. Use Control-click on Linux and Windows. Attach `on_context_menu` to handle a hold or right-click on a row, or Shift-F10 on the current visible row.

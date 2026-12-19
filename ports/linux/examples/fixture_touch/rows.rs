@@ -9,7 +9,24 @@ use scene::Recordings;
 use serde_json::{Value, json};
 use std::time::{Duration, Instant};
 
+// Move the same table without changing its data, focus or row metrics.
+struct Host {
+    view: Entity<Recordings>,
+    offset: Pixels,
+}
+
+impl Render for Host {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div()
+            .relative()
+            .size_full()
+            .top(self.offset)
+            .child(self.view.clone())
+    }
+}
+
 struct Replay {
+    host: Entity<Host>,
     view: Entity<Recordings>,
     contacts: Stream,
     sequence: Vec<Value>,
@@ -81,7 +98,8 @@ impl Replay {
         let delivery = if step < self.sequence.len() {
             self.contacts.sample(&self.sequence, step)
         } else {
-            match step - self.sequence.len() {
+            let action = step - self.sequence.len();
+            match action {
                 0 => {
                     assert_eq!(width, Some(px(225.)));
                     self.view.update(cx, |s, cx| {
@@ -164,11 +182,16 @@ impl Replay {
                     key("home");
                     None
                 }
-                28 => {
-                    assert_eq!(clip, Some(9));
+                28 | 53 | 61 => {
+                    assert_eq!(clip, Some(if action == 28 { 9 } else { 1 }));
+                    let position = if action == 61 {
+                        point(px(435.), px(31.)) // First column divider.
+                    } else {
+                        point(px(330.), px(80.))
+                    };
                     w.dispatch_event(
                         PlatformInput::MouseDown(MouseDownEvent {
-                            position: point(px(330.), px(80.)),
+                            position,
                             button: MouseButton::Left,
                             click_count: 1,
                             ..Default::default()
@@ -177,10 +200,15 @@ impl Replay {
                     );
                     None
                 }
-                29 => {
+                29 | 54 | 62 => {
+                    let position = if action == 62 {
+                        point(px(459.), px(31.))
+                    } else {
+                        point(px(330.), px(225.))
+                    };
                     w.dispatch_event(
                         PlatformInput::MouseMove(MouseMoveEvent {
-                            position: point(px(330.), px(225.)),
+                            position,
                             pressed_button: Some(MouseButton::Left),
                             ..Default::default()
                         }),
@@ -188,10 +216,15 @@ impl Replay {
                     );
                     None
                 }
-                30 => {
+                30 | 56 | 64 => {
+                    let position = if action == 64 {
+                        point(px(480.), px(31.))
+                    } else {
+                        point(px(330.), px(225.))
+                    };
                     w.dispatch_event(
                         PlatformInput::MouseUp(MouseUpEvent {
-                            position: point(px(330.), px(225.)),
+                            position,
                             button: MouseButton::Left,
                             click_count: 1,
                             ..Default::default()
@@ -215,7 +248,12 @@ impl Replay {
                     self.contacts.down(1, 1, 459., 31.)
                 }
                 36 => self.contacts.motion(1, 520., 31.),
-                37 => {
+                37 | 63 => {
+                    // Touch previews stay local. Mouse changes are live.
+                    // In either case the app's later update must win.
+                    if action == 63 {
+                        assert_eq!(width, Some(px(225.)));
+                    }
                     self.view.update(cx, |s, cx| {
                         s.clips.set_width("name", px(235.));
                         cx.notify();
@@ -247,24 +285,46 @@ impl Replay {
                     key("home");
                     None
                 }
-                44 | 48 => {
+                44 | 48 | 58 => {
                     assert_eq!(clip, Some(1));
-                    // The second drag must find the original folder at the
-                    // very same coordinates after cancelling the first.
+                    // Each drag must find the same folder after cancellation,
+                    // even if the previous drag scrolled to the edge.
                     self.contacts.down(1, 1, 535., 83.)
                 }
-                45 | 49 => self.contacts.motion(1, 535., 277.),
+                45 | 49 | 59 => self.contacts.motion(1, 535., 277.),
                 46 => {
                     key("escape");
                     None
                 }
-                47 | 50 => self.contacts.up(1),
+                47 | 51 | 60 => self.contacts.up(1),
+                50 | 55 => {
+                    self.host.update(cx, |host, cx| {
+                        host.offset = px(16.);
+                        cx.notify();
+                    });
+                    None
+                }
+                52 | 57 => {
+                    let s = self.view.read(cx);
+                    assert_eq!(clip, Some(1));
+                    assert_eq!(
+                        &s.data.visible_rows(&s.clips)[..5],
+                        &self.after_mouse_move,
+                        "a release after reflow moved a row"
+                    );
+                    self.host.update(cx, |host, cx| {
+                        host.offset = px(0.);
+                        cx.notify();
+                    });
+                    None
+                }
                 _ => {
                     let s = self.view.read(cx);
                     let order = s.data.visible_rows(&s.clips);
                     assert_eq!(clip, Some(1));
                     assert_eq!(&order[..3], &[3, 9, 4]);
                     assert_eq!(&order[17..], &[20, 1, 2]);
+                    assert_eq!(width, Some(px(235.)));
                     println!(
                         "{}",
                         json!({"scale": w.scale_factor(), "frames":step,
@@ -358,8 +418,8 @@ impl Replay {
             // Keep the contact down past the timer after replacement or
             // keyboard navigation. A late hold must not follow the new row.
             Some(2 | 7 | 12) => self.hold(Instant::now() + Duration::from_millis(780), w, cx),
-            Some(45) => self.hold(Instant::now() + Duration::from_millis(400), w, cx),
-            Some(49) => self.hold_edge(Duration::from_secs(2), w),
+            Some(45 | 49) => self.hold(Instant::now() + Duration::from_millis(400), w, cx),
+            Some(59) => self.hold_edge(Duration::from_secs(2), w),
             _ => w.on_next_frame(move |w, _| w.on_next_frame(move |w, cx| self.advance(w, cx))),
         }
     }
@@ -369,15 +429,20 @@ pub fn open(cx: &mut App, steps: &str) {
     let sequence = serde_json::from_str(steps).unwrap();
     cx.open_window(WindowOptions::default(), |w, cx| {
         let view = cx.new(|_| Recordings::new(false));
-        let replay = Replay {
+        let host = cx.new(|_| Host {
             view: view.clone(),
+            offset: px(0.),
+        });
+        let replay = Replay {
+            host: host.clone(),
+            view,
             contacts: Stream::new(w),
             sequence,
             trace: Vec::new(),
             after_mouse_move: Vec::new(),
         };
         w.on_next_frame(move |w, _| w.on_next_frame(move |w, cx| replay.advance(w, cx)));
-        view
+        host
     })
     .detach_and_log_err(cx);
     cx.activate(true);
