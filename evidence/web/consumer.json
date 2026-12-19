@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-18b9a0f384c018d1",
+  "version": "glassloom-5c7d607f85ebd558",
   "sha256": "1fe0b87783e752aafb95424567e44716637570735e3f4b80f24b6f9bdfb4225c",
   "reproducible": true,
   "browsers": {
@@ -9,7 +9,16 @@
         "status": "WebGPU · Shared glass shader",
         "detail": "",
         "volume": "51%",
-        "shaderRequests": 1
+        "shaderRequests": 1,
+        "fader": {
+          "keys": [
+            "ArrowUp",
+            "ArrowDown"
+          ],
+          "frosted": "touch",
+          "clear": "click",
+          "comparedPixels": true
+        }
       },
       "stale": {
         "status": "Opaque · WebGPU unavailable",
@@ -398,6 +407,74 @@
         "locked": "2024-05-22",
         "resumed": "2024-06-22"
       },
+      "sliderTracking": {
+        "grip": {
+          "tap": [],
+          "jitter": [],
+          "upper": [
+            100,
+            "change"
+          ],
+          "lower": [
+            0,
+            "change"
+          ]
+        },
+        "interrupted": {
+          "width": [
+            75,
+            50
+          ],
+          "origin": [
+            75,
+            50
+          ],
+          "direction": [
+            75,
+            50
+          ],
+          "step": [
+            75,
+            50
+          ],
+          "limit": [
+            75,
+            50
+          ],
+          "writing": [
+            75,
+            50
+          ],
+          "finalInput": [
+            75,
+            50
+          ]
+        },
+        "afterReset": 50,
+        "recovery": [
+          50,
+          75,
+          "change"
+        ],
+        "vertical": {
+          "vertical-lr": {
+            "pan": "pan-x pinch-zoom",
+            "events": [
+              75,
+              100,
+              "change"
+            ]
+          },
+          "vertical-rl": {
+            "pan": "pan-x pinch-zoom",
+            "events": [
+              25,
+              0,
+              "change"
+            ]
+          }
+        }
+      },
       "surfaceWidths": [
         125,
         200,
@@ -408,7 +485,16 @@
         "status": "Opaque · WebGPU unavailable",
         "detail": "This page is secure, but the browser did not expose WebGPU. WebGL 2 is also unavailable.",
         "volume": "51%",
-        "shaderRequests": 0
+        "shaderRequests": 0,
+        "fader": {
+          "keys": [
+            "ArrowUp",
+            "ArrowDown"
+          ],
+          "frosted": "click",
+          "clear": "click",
+          "comparedPixels": false
+        }
       },
       "backdropReuse": {
         "WebGPU": {
@@ -943,6 +1029,74 @@
         "locked": "2024-05-22",
         "resumed": "2024-06-22"
       },
+      "sliderTracking": {
+        "grip": {
+          "tap": [],
+          "jitter": [],
+          "upper": [
+            100,
+            "change"
+          ],
+          "lower": [
+            0,
+            "change"
+          ]
+        },
+        "interrupted": {
+          "width": [
+            75,
+            50
+          ],
+          "origin": [
+            75,
+            50
+          ],
+          "direction": [
+            75,
+            50
+          ],
+          "step": [
+            75,
+            50
+          ],
+          "limit": [
+            75,
+            50
+          ],
+          "writing": [
+            75,
+            50
+          ],
+          "finalInput": [
+            75,
+            50
+          ]
+        },
+        "afterReset": 50,
+        "recovery": [
+          50,
+          75,
+          "change"
+        ],
+        "vertical": {
+          "vertical-lr": {
+            "pan": "pan-x pinch-zoom",
+            "events": [
+              75,
+              100,
+              "change"
+            ]
+          },
+          "vertical-rl": {
+            "pan": "pan-x pinch-zoom",
+            "events": [
+              25,
+              0,
+              "change"
+            ]
+          }
+        }
+      },
       "surfaceWidths": [
         125,
         200,
@@ -953,7 +1107,16 @@
         "status": "Opaque · WebGPU unavailable",
         "detail": "This page is secure, but the browser did not expose WebGPU. WebGL 2 is also unavailable.",
         "volume": "51%",
-        "shaderRequests": 0
+        "shaderRequests": 0,
+        "fader": {
+          "keys": [
+            "ArrowUp",
+            "ArrowDown"
+          ],
+          "frosted": "click",
+          "clear": "click",
+          "comparedPixels": false
+        }
       }
     },
     "webkit": {
@@ -1339,6 +1502,74 @@
         "locked": "2024-05-22",
         "resumed": "2024-06-22"
       },
+      "sliderTracking": {
+        "grip": {
+          "tap": [],
+          "jitter": [],
+          "upper": [
+            100,
+            "change"
+          ],
+          "lower": [
+            0,
+            "change"
+          ]
+        },
+        "interrupted": {
+          "width": [
+            75,
+            50
+          ],
+          "origin": [
+            75,
+            50
+          ],
+          "direction": [
+            75,
+            50
+          ],
+          "step": [
+            75,
+            50
+          ],
+          "limit": [
+            75,
+            50
+          ],
+          "writing": [
+            75,
+            50
+          ],
+          "finalInput": [
+            75,
+            50
+          ]
+        },
+        "afterReset": 50,
+        "recovery": [
+          50,
+          75,
+          "change"
+        ],
+        "vertical": {
+          "vertical-lr": {
+            "pan": "pan-x pinch-zoom",
+            "events": [
+              75,
+              100,
+              "change"
+            ]
+          },
+          "vertical-rl": {
+            "pan": "pan-x pinch-zoom",
+            "events": [
+              25,
+              0,
+              "change"
+            ]
+          }
+        }
+      },
       "surfaceWidths": [
         125,
         200,
@@ -1349,7 +1580,16 @@
         "status": "Opaque · WebGPU unavailable",
         "detail": "This page is secure, but the browser did not expose WebGPU. WebGL 2 is also unavailable.",
         "volume": "51%",
-        "shaderRequests": 0
+        "shaderRequests": 0,
+        "fader": {
+          "keys": [
+            "ArrowUp",
+            "ArrowDown"
+          ],
+          "frosted": "click",
+          "clear": "click",
+          "comparedPixels": false
+        }
       }
     }
   }

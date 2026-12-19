@@ -277,19 +277,23 @@ Keep the server running while you edit. Press Ctrl+C to stop it. To serve the sa
 
 ### Make the material follow the slider
 
-In the generated `glassloom-web/app.mjs`, try these three edits. Leave the hashed module directory unchanged.
+Choose **Try the glass fader** under Volume or open [Glass strength](http://127.0.0.1:8080/?glass). The same build includes both examples. Drag up to increase the frost. With the slider focused, press Up to go from 50% to 51% and Down to return to 50%. Home and End follow the browser’s native direction. WebKit reverses these two keys compared with Chromium and Firefox on this vertical slider.
 
-1. Replace `mountSurface({` with `const surface = mountSurface({`.
-2. In the `layers` callback, replace `strength: 0.5` with `strength: volume.valueAsNumber / 100`.
-3. Add this line after the closing `});` at the end of the file.
+| Position | Where to tap | What to look for |
+| --- | --- | --- |
+| 0% · Clear | Bottom | Follow the blue curve through the panel. |
+| 50% · Regular | Middle | Compare the curve inside the panel with the sharp edge outside it. |
+| 100% · Frosted | Top | Look for a softer edge and a stronger tint inside the panel. |
 
-```js
-volume.addEventListener("input", () => surface.invalidate());
-```
+If the status says **Opaque**, you can still try the controls. [Check the renderer](http://127.0.0.1:8080/check-gpu.html) to see which step failed. Choose **Back to Volume** to try a horizontal slider that leaves the material at Regular.
 
-Reload Volume. The slider now changes both the readout and the material. With a live renderer, compare the blue curve through the panel at **0%** (Clear), **50%** (Regular) and **100%** (Frosted). An opaque fallback still updates the number.
+To use the fader in your own page, open the generated `glassloom-web/app.mjs`. Three details connect the control to the material.
 
-Volume uses `backdropKey: () => true` to reuse the drawing behind the slider. Size and appearance changes repaint it automatically. If you replace the gradient with album art, [use the cover image as the key](../ports/web/README.md#reuse-an-unchanged-backdrop) and call `surface.invalidate()` when the track changes. Remove `backdropKey` for a continuously moving background.
+1. Set `writing-mode: vertical-lr` and `direction: rtl` on the range **before** calling `mountTouchSlider(volume)`. This puts the maximum at the top. The [slider guide](../ports/web/README.md#add-a-touch-slider) covers thumb size, cancelling a drag and applying a value from your app.
+2. Read `volume.valueAsNumber / 100` inside the `shapeLayer` callback. That maps the range from 0–100 to the material’s 0–1 strength.
+3. Call `surface.invalidate()` on `input` so the glass follows the drag and rolls back on cancellation. Use `change` to save a committed value.
+
+Both examples use `backdropKey: () => true` because the drawing behind the glass stays still. Size and appearance changes repaint it automatically. If you replace the gradient with album art, [use the cover image as the key](../ports/web/README.md#reuse-an-unchanged-backdrop) and call `surface.invalidate()` when the track changes. Remove `backdropKey` for a continuously moving background.
 
 ### Test on a phone or another computer
 

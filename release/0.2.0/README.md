@@ -16,7 +16,7 @@
 
 ## Try the candidate
 
-The [0.2 setup and migration guide](https://glassloom.cloakyard.com/docs/try-glassloom-02/) includes a sparse checkout, a slider smoke test and the changes for existing apps. For Web, [build the standalone Volume example](https://glassloom.cloakyard.com/docs/run-the-web-preview/). See [browser startup and recovery](../../ports/web/README.md#renderer-selection-and-recovery) and [backdrop copy measurements](../../ports/web/README.md#browser-backdrop-copy-area).
+The [0.2 setup and migration guide](https://glassloom.cloakyard.com/docs/try-glassloom-02/) includes a sparse checkout, a slider smoke test and the changes for existing apps. For Web, [build Volume and the interactive glass fader](https://glassloom.cloakyard.com/docs/run-the-web-preview/). See [browser startup and recovery](../../ports/web/README.md#renderer-selection-and-recovery) and [backdrop copy measurements](../../ports/web/README.md#browser-backdrop-copy-area).
 
 From a `dev` checkout, use Python 3.11 or newer, Git and Rust with the [platform prerequisites](../../docs/integration.md#choose-your-desktop). Choose a new directory. On Windows use Git Bash with the MSVC toolchain and substitute `python` if necessary.
 

@@ -3,13 +3,31 @@ import {mountTouchSlider, mountSurface, shapeLayer, loadShader} from "./glassloo
 const volume = document.querySelector("#volume");
 const readout = document.querySelector("output");
 const status = document.querySelector("[role=status]");
+const fader = new URLSearchParams(location.search).has("glass");
+if (fader) {
+  document.title = "Glassloom · Glass strength";
+  document.querySelector("section").classList.add("fader");
+  document.querySelector("section").setAttribute("aria-label", "Material");
+  document.querySelector("#name").textContent = "Glass strength";
+  const link = document.querySelector("a");
+  link.href = "./";
+  link.textContent = "Back to Volume";
+}
 mountTouchSlider(volume);
-volume.addEventListener("input", () => { readout.value = volume.value + "%"; });
-mountSurface({
+function showValue() {
+  readout.value = volume.value + "%";
+  const stop = fader && ({0:"Clear", 50:"Regular", 100:"Frosted"})[volume.value];
+  volume.setAttribute("aria-valuetext", stop ? readout.value + " " + stop : readout.value);
+}
+showValue();
+const surface = mountSurface({
   art: document.querySelector("#art"),
   canvas: document.querySelector("#lens"),
   diagnostic: document.querySelector("#diagnostic"),
-  layers: [shapeLayer(document.querySelector("label"), () => ({continuous: true, strength: 0.5}))],
+  layers: [shapeLayer(document.querySelector("label"), () => ({
+    continuous: true,
+    strength: fader ? volume.valueAsNumber / 100 : 0.5,
+  }))],
   shader: loadShader,
   backdropKey: () => true,
   paintBackdrop(canvas, dark) {
@@ -26,4 +44,8 @@ mountSurface({
     ctx.fill();
   },
   onState({mode}) { status.textContent = mode; },
+});
+volume.addEventListener("input", () => {
+  showValue();
+  if (fader) surface.invalidate();
 });
