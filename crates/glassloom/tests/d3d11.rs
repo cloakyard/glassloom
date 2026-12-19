@@ -607,7 +607,9 @@ fn warp_refreshes_reused_mips_after_clear_frames() -> Result<()> {
     // so sampling an old blurred image cannot reproduce the reference.
     let steps = [
         (0., 0.9, 1),
-        (0.5, 4., 3),
+        // Match the Metal replay at 10% and 2×. The Regular preset has
+        // a tighter crop that would exercise a different cache entry.
+        (0.1, 3.92, 3),
         (1., 60., 5),
         (0., 0.9, 1),
         (1., 60., 5),

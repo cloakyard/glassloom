@@ -253,13 +253,6 @@ jobs:
       - name: Build native tests and library
         id: build
         run: cargo build --locked -p glassloom --features windows-glass --test d3d11 --example calibration --example library --example fields --example surface --example forms --example sidebar --example button_sizes --example stacks --example navigation --example search --example scroll_glass --example menu --example sheet --example images --example gradients --example shapes --example indicators --example toolbar
-      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        if: steps.cargo-cache.outputs.cache-hit != 'true'
-        with:
-          path: |
-            ~/.cargo/registry
-            target/debug
-          key: ${{ steps.cargo-cache.outputs.cache-primary-key }}
       - name: Install image tools
         run: python -m pip install -r ports/windows/requirements.txt
       - name: Test the root library and verify calibration against macOS recordings
@@ -286,6 +279,13 @@ jobs:
             target/windows-study/environment.json
             target/windows-study/warp.txt
             target/windows-study/warp/
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        if: steps.cargo-cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            ~/.cargo/registry
+            target/debug
+          key: ${{ steps.cargo-cache.outputs.cache-primary-key }}
       - name: Compare embedded and runtime glass shader startup
         shell: bash
         run: python ports/windows/menu_startup.py target/debug/examples/menu.exe target/windows-study/startup
