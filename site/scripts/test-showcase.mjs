@@ -7,9 +7,19 @@ const origin = process.env.SITE_URL || "http://127.0.0.1:4321";
 const pages = ["/", "/showcase/", "/showcase/calibration/", "/showcase/web/", "/showcase/library/", "/showcase/navigation/", "/showcase/layout/", "/showcase/folders/", "/showcase/drawing/", "/showcase/materials/", "/showcase/palette/", "/showcase/search/", "/showcase/splits/", "/showcase/waypoints/", "/showcase/atlas/", "/showcase/table/", "/showcase/almanac/", "/showcase/studio/", "/showcase/shapes/", "/showcase/notebook/", "/showcase/dispatch/", "/showcase/lightbox/", "/showcase/postcard/", "/showcase/folio/", "/showcase/quill/", "/showcase/daybreak/", "/showcase/paths/", "/showcase/collections/", "/showcase/scroll-bars/", "/showcase/adaptive/", "/showcase/toolbar/", "/showcase/layers/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
 
 async function checkPreviewFilm(page) {
+  const film = page.locator("#orbit");
+  await page.goto(origin);
+  assert.equal(await page.evaluate(() => performance.getEntriesByType("resource")
+    .some(item => item.name.endsWith("/glassloom-0.2-preview.mp4"))), false, "Loading the page fetched the film");
+  // A visitor can jump to a scene before the browser has the movie metadata.
+  const clearButton = page.locator(".stills").getByRole("button", {name: "Clear", exact: true});
+  await clearButton.click();
+  await page.waitForFunction(time => {
+    const v = document.querySelector("#orbit");
+    return v.paused && !v.seeking && v.readyState >= 2 && Math.abs(v.currentTime - time) < .05;
+  }, Number(await clearButton.getAttribute("data-time")), {timeout: 30000});
   await page.goto(new URL("/showcase/preview/", origin).href, {waitUntil: "commit"});
   await page.waitForURL(new URL("/#film", origin).href);
-  const film = page.locator("#orbit");
   await page.waitForFunction(() => document.querySelector("#orbit")?.readyState >= 1);
   assert.deepEqual(await film.evaluate(v => [v.videoWidth, v.videoHeight, v.paused]), [1920, 1080, true]);
   await film.evaluate(v => {
@@ -23,7 +33,7 @@ async function checkPreviewFilm(page) {
   // Wait for both before sending the next command, especially on WebKit.
   const checkFrame = (time, text) => page.waitForFunction(({time, text}) => {
     const video = document.querySelector("#orbit");
-    return !video.seeking && video.paused && Math.abs(video.currentTime - time) < 0.05
+    return video.readyState >= 2 && !video.seeking && video.paused && Math.abs(video.currentTime - time) < 0.05
       && video.textTracks[0].activeCues?.[0]?.text.includes(text);
   }, {time, text}, {timeout: 30000});
   for (const [time, text] of [[1, "dawn"], [8.5, "heart"], [17, "Blue Hour"], [38, "WebGPU"], [42, "Final chord"]]) {
@@ -34,7 +44,25 @@ async function checkPreviewFilm(page) {
     const button = page.locator(".scenes").getByRole("button", {name, exact: true});
     await button.click();
     await checkFrame(Number(await button.getAttribute("data-time")), cue);
+    assert.deepEqual(await page.locator('.stills [aria-current="true"]').allInnerTexts(), [name]);
   }
+  const transition = page.getByRole("button", {name: "Play transition"});
+  const beginComparison = async () => {
+    await transition.click();
+    await page.waitForFunction(() => {
+      const v = document.querySelector("#orbit");
+      return !v.seeking && !v.paused && v.currentTime > 19.4 && v.currentTime < 22;
+    });
+  };
+  await beginComparison();
+  const frostedButton = page.locator(".stills").getByRole("button", {name: "Frosted"});
+  await checkFrame(Number(await frostedButton.getAttribute("data-time")), "Frosted");
+  await beginComparison();
+  // Scrubbing past the end must release the stop and keep normal playback.
+  await film.evaluate(v => { v.currentTime = 27; });
+  await page.waitForFunction(() => document.querySelector("#orbit").currentTime > 27.2);
+  await clearButton.click();
+  await checkFrame(Number(await clearButton.getAttribute("data-time")), "Dark Mode");
   await page.locator("#chapters summary").click();
   const targets = [
     ["Glassloom", "dawn"], ["First Light", "Light Mode"], ["Seek", "waveform"], ["Up Next", "sunset"],
@@ -56,6 +84,8 @@ async function checkPreviewFilm(page) {
   async function forest(time, cue) {
     await film.evaluate((v, time) => { v.currentTime = time; }, time);
     await checkFrame(time, cue);
+    // The new cue and decoded frame can arrive before the compositor paints.
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const frame = await film.screenshot();
     return page.evaluate(async url => {
       const image = new Image();
@@ -95,7 +125,7 @@ async function checkPreviewFilm(page) {
   const moving = await forest(21.3, "softens");
   const frosted = await forest(23.25, "Frosted");
   const equalizer = await forest(25.5, "sliders");
-  assert(day.trees - clear.trees > 70, "The track change should switch to Dark Mode");
+  assert(day.trees - clear.trees > 70, `The track change should switch to Dark Mode: ${[day.trees, clear.trees]}`);
   assert(clear.contrast > moving.contrast && moving.contrast > frosted.contrast
     && clear.contrast > 2 * frosted.contrast && frosted.contrast > 0,
     `Blue Hour contrast should fall: ${[clear.contrast, moving.contrast, frosted.contrast]}`);
@@ -1088,7 +1118,11 @@ async function checkMaterials(page) {
   await toggle.click();
   assert.equal(await samples.locator("img.capture-light:visible").count(), 4);
   assert.deepEqual(await samples.locator("h3").allTextContents(),
-    ["macOS Metal", "Windows D3D11", "Linux wgpu", "Web WebGPU"]);
+    ["macOS Metal", "Windows D3D11", "Linux wgpu · Vulkan", "Web WebGPU · WebGL 2"]);
+  const setup = await samples.locator("a").evaluateAll(links => links.map(link => link.getAttribute("href")));
+  assert.deepEqual(setup, ["macos", "windows", "linux"].map(os => "/docs/try-glassloom-02/#" + os + "-setup")
+    .concat("/showcase/web/"));
+  assert(await page.locator('#platforms a[href="/check-gpu/"]').isVisible());
   const strength = page.locator("#strength");
   const amount = page.locator("#strength-value");
   const split = page.locator("#split");
