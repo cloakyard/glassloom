@@ -17,6 +17,7 @@ import darkFrosted from "../../../evidence/macos/dark/strength/swiftui-frosted.p
 import darkAtlas from "../../../evidence/interaction/scroll-glass/regular-rim/charts/dark/gpui-strength.webp?url";
 import clear from "../../../evidence/macos/clear-rim/results.json";
 import regular from "../../../evidence/interaction/scroll-glass/regular-rim/results.json";
+const series = import.meta.env.GLASSLOOM_VERSION.split(".").slice(0, 2).join(".");
 const comparisons = [
   { level: 0, name: "Clear", scores: clear },
   { level: 50, name: "Regular", scores: regular.charts },
@@ -113,7 +114,7 @@ const references = [
 
   <section class="chapter closing" aria-labelledby="use-title">
     <div><h2 id="use-title">Add Glassloom to a GPUI window</h2>
-      <p class="release"><span>0.2</span><a href="https://crates.io/crates/glassloom/0.2.0">Get Glassloom on crates.io</a></p></div>
+      <p class="release"><span>{series}</span><a href="https://crates.io/crates/glassloom">Get Glassloom on crates.io</a></p></div>
     <div class="air-page-actions">
       <a class="air-button air-button--primary" href="/docs/start-a-standalone-app/">Build your first app <Icon name="link" size={16} /></a>
       <a class="air-button air-button--quiet" href="/docs/">Read the documentation <Icon name="link" size={16} /></a>

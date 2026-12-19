@@ -21,6 +21,7 @@ on:
       - '.github/workflows/release-candidate.yml'
       - 'release/0.2.0/Cargo.lock'
       - 'release/0.2.0/SHA256SUMS'
+      - 'release/*/crate-README.md'
       - 'release/0.2.0/slider.rs'
       - 'crates/glassloom/README.md'
       - 'crates/glassloom/src/**'

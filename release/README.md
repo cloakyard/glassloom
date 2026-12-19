@@ -5,7 +5,7 @@ Run from a full checkout on Ubuntu 24.04 with the release Rust toolchain, Python
 ## Check the candidate
 
 1. Review the changelog, upgrade instructions and package versions. After package inputs change, run `prepare-dev` in a new directory and review the new lockfile and hashes before running `prepare`.
-2. Run the rehearsal. It does not upload packages.
+2. Run the rehearsal. It does not upload packages. To reproduce a published archive after editing its README, keep the original package README as `release/<version>/crate-README.md`. Only `prepare` uses this snapshot. `prepare-dev` always uses `crates/glassloom/README.md`.
 
 ```sh
 python3 -m unittest discover -s scripts -p 'test_install.py'

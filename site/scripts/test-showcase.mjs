@@ -215,11 +215,11 @@ async function checkShell(page, route, width, textSize) {
   if (route === "/guide/") {
     const registry = page.locator('section[aria-labelledby="install-from-cratesio"]');
     assert.equal(await registry.locator('a[href="#try-glassloom-02"]').count(), 1);
-    assert.equal((await registry.locator("pre").innerText()).trim(), "cargo add glassloom@" + registryVersion);
+    assert.equal((await registry.locator("pre").innerText()).trim(), "cargo add glassloom");
     assert.equal(await registry.locator('a[href="/roadmap/#cratesio-release"]').count(), 1);
     const firstApp = page.locator('section[aria-labelledby="start-a-standalone-app"]');
     assert.match(await firstApp.innerText(), /cargo new my-glassloom-app/);
-    assert((await firstApp.innerText()).includes("cargo add glassloom@" + registryVersion));
+    assert.match(await firstApp.innerText(), /^cargo add glassloom$/m);
     const sampleURL = await firstApp.locator('a[href="/source/registry-slider.rs.txt"]').getAttribute("href");
     const sample = await page.request.get(new URL(sampleURL, origin).href);
     assert.equal(sample.status(), 200);
@@ -317,7 +317,7 @@ async function checkShell(page, route, width, textSize) {
     assert(!/\b0\.[12]\b/.test(await page.locator("header").innerText() + await page.locator(".hero").innerText()));
     assert.equal(await page.locator(".release span").innerText(), registryVersion.split(".").slice(0, 2).join("."));
     assert.equal(await page.locator(".release a").getAttribute("href"),
-      "https://crates.io/crates/glassloom/" + registryVersion);
+      "https://crates.io/crates/glassloom");
     assert.doesNotMatch(await page.locator("main").innerText(), /release candidate|awaiting publication/i);
     assert(!/\b0\.1\b/.test(await page.locator("main").innerText()));
     assert.equal(await page.locator("#chapters summary").innerText(), "Chapters and transcript");

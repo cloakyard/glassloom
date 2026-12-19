@@ -66,7 +66,7 @@ gpui_linux = {{ workspace = true, default-features = true }}
 """
 
 
-def stage(work, inputs):
+def stage(work, inputs, *, development):
     from registry_linux import stage_linux
     from tomllib import loads
 
@@ -97,7 +97,11 @@ pub use gpui_linux;"""))
     }"""))
     with (lib / "THIRD_PARTY.md").open("a") as notices:
         notices.write("\nLinux renderer\n\n" + (inputs / "linux/THIRD_PARTY.md").read_text())
-    shutil.copy(LIB / "README.md", lib)
+    # The README is part of the signed-off archive. A development rehearsal
+    # always exercises the current docs, even before the version bump.
+    archived = ROOT / "release" / version / "crate-README.md"
+    readme = archived if not development and archived.is_file() else LIB / "README.md"
+    shutil.copy(readme, lib / "README.md")
     (lib / "examples").mkdir()
     shutil.copy(ROOT / "release" / version / "slider.rs", lib / "examples/slider.rs")
     # Keep the upstream crate name in [lib] for macro expansion. Only the
@@ -330,9 +334,10 @@ def prepare_lock(work, lock, development):
 def package(inputs, archives, candidate=None, development=False):
     with tempfile.TemporaryDirectory(prefix="glassloom-packages-") as folder:
         work = Path(folder).resolve()
-        version, names = stage(work, inputs)
+        development = development or candidate is None
+        version, names = stage(work, inputs, development=development)
         lock = ROOT / "release" / version / "Cargo.lock"
-        prepare_lock(work, lock, development or candidate is None)
+        prepare_lock(work, lock, development)
         run(work, "cargo", "package", "--registry", "crates-io", "--locked", "--workspace", "--no-verify")
         shutil.copytree(work / "target/package/tmp-registry", archives, dirs_exist_ok=True)
         (archives / "packages.json").write_text(json.dumps({"version": version, "names": names}))
