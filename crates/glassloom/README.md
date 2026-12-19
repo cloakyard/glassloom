@@ -2,7 +2,7 @@
 
 Liquid Glass controls for Rust apps built with GPUI. Scroll a photograph behind a toolbar and the image bends at the rim while the labels stay sharp.
 
-[![Orbit playing First Light. The forest shows through the glass player beside a sunlit tent on the album cover.](https://raw.githubusercontent.com/cloakyard/glassloom/536c13226b59f9aaee9430712bf85a23e50c502e/site/public/media/glassloom-0.2-poster.webp)](https://glassloom.cloakyard.com/showcase/preview/)
+[![Orbit playing First Light. The forest shows through the glass player beside a sunlit tent on the album cover.](https://raw.githubusercontent.com/cloakyard/glassloom/fa6e077828a1d764550f49f6f5a71649c0c36bf5/site/public/media/glassloom-0.2-poster.webp)](https://glassloom.cloakyard.com/showcase/preview/)
 
 [Watch the 44-second film](https://glassloom.cloakyard.com/showcase/preview/) · [Compare with SwiftUI](https://glassloom.cloakyard.com/showcase/studies/) · [Rust guide](https://glassloom.cloakyard.com/docs/)
 
