@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-b4eb88d1a19ee5fd",
+  "version": "glassloom-10feee15b6a9256a",
   "sha256": "1fe0b87783e752aafb95424567e44716637570735e3f4b80f24b6f9bdfb4225c",
   "reproducible": true,
   "browsers": {
@@ -498,7 +498,7 @@
       },
       "backdropReuse": {
         "WebGPU": {
-          "frames": 67,
+          "frames": 79,
           "errors": [],
           "baseline": {
             "paints": 8,
@@ -509,6 +509,30 @@
             "paints": 0,
             "uploads": 0,
             "filters": 0
+          },
+          "drag": {
+            "baseline": {
+              "paints": 8,
+              "uploads": 8,
+              "filters": 32
+            },
+            "reused": {
+              "paints": 0,
+              "uploads": 0,
+              "filters": 4
+            }
+          },
+          "deeper": {
+            "baseline": {
+              "paints": 1,
+              "uploads": 1,
+              "filters": 4
+            },
+            "reused": {
+              "paints": 0,
+              "uploads": 0,
+              "filters": 1
+            }
           },
           "overlap": {
             "baseline": {
@@ -524,7 +548,7 @@
           }
         },
         "WebGL 2": {
-          "frames": 67,
+          "frames": 79,
           "errors": [],
           "baseline": {
             "paints": 8,
@@ -535,6 +559,30 @@
             "paints": 0,
             "uploads": 0,
             "filters": 0
+          },
+          "drag": {
+            "baseline": {
+              "paints": 8,
+              "uploads": 8,
+              "filters": 8
+            },
+            "reused": {
+              "paints": 0,
+              "uploads": 0,
+              "filters": 0
+            }
+          },
+          "deeper": {
+            "baseline": {
+              "paints": 1,
+              "uploads": 1,
+              "filters": 1
+            },
+            "reused": {
+              "paints": 0,
+              "uploads": 0,
+              "filters": 1
+            }
           },
           "overlap": {
             "baseline": {

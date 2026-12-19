@@ -16,7 +16,7 @@ To replay locally, run `python3 scripts/check-registry host --archives target/gl
 
 ## Web refinements
 
-The [browser replay](../../evidence/web/consumer.json) matched a full repaint for 67 frames on each of WebGPU and WebGL 2. Moving a lens eight times over a stationary panel needed no new backdrop uploads after warm-up. [Check your device](https://glassloom.cloakyard.com/check-gpu/).
+The [browser replay](../../evidence/web/consumer.json) matched a full repaint for 79 frames on each of WebGPU and WebGL 2. Moving a lens eight times over a stationary panel needed no new backdrop uploads after warm-up. [Check your device](https://glassloom.cloakyard.com/check-gpu/).
 
 ## Limits
 

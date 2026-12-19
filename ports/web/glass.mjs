@@ -165,6 +165,18 @@ function covers(outer, inner) {
     && outer.y + outer.height >= inner.y + inner.height;
 }
 
+// A drag often exposes just a few more pixels per frame. On a retained
+// backdrop, extend only the advancing edges. Bound the extra work for
+// small lenses and keep the exact footprint on first draw or a jump.
+function extendFilter(previous, rect, width, height) {
+  if (!previous || !intersects(previous, rect)) return rect;
+  const {x, y, width: w, height: h} = rect;
+  const dx = Math.min(32, w / 8), dy = Math.min(32, h / 8);
+  return region(x - (x < previous.x ? dx : 0), y - (y < previous.y ? dy : 0),
+    x + w + (x + w > previous.x + previous.width ? dx : 0),
+    y + h + (y + h > previous.y + previous.height ? dy : 0), width, height);
+}
+
 // The final batch reads one snapshot. Its lenses may move or change finish
 // without changing the pixels under them. Compare packed materials and the
 // actual write scissors in paint order. A canvas can change in place.
@@ -395,7 +407,7 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       }
       if (base || retained?.reuse) encoder.copyTextureToTexture({texture: backdrop}, {texture: frame}, {width, height});
       const footprint = batches[0]?.updates[0];
-      function filter(changes, first, end) {
+      function filter(changes, first, end, bounds = footprint) {
         let w = Math.max(1, width >> first), h = Math.max(1, height >> first);
         for (let n = first; n < end; n++) {
           const level = levels[n];
@@ -415,9 +427,9 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
             }
           } else {
             // First use only needs the projected sampling footprint.
-            const rect = region(footprint.x * u / width, footprint.y * v / height,
-              (footprint.x + footprint.width) * u / width,
-              (footprint.y + footprint.height) * v / height, u, v);
+            const rect = region(bounds.x * u / width, bounds.y * v / height,
+              (bounds.x + bounds.width) * u / width,
+              (bounds.y + bounds.height) * v / height, u, v);
             pass.setScissorRect(rect.x, rect.y, rect.width, rect.height);
             pass.draw(3);
           }
@@ -445,9 +457,14 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
           }
           // The base is complete, but the mip levels only cover the last
           // filtered area. A move or a stronger blur may expand the reads.
-          if (depth && (!filtered || filtered.depth < depth || !covers(filtered.rect, footprint))) {
-            filter(null, 0, depth);
-            filtered = {rect: footprint, depth};
+          if (depth) {
+            const inside = filtered && covers(filtered.rect, footprint);
+            const readyDepth = inside ? filtered.depth : 0;
+            if (readyDepth < depth) {
+              const rect = inside ? filtered.rect : extendFilter(filtered?.rect, footprint, width, height);
+              filter(null, readyDepth, depth, rect);
+              filtered = {rect, depth};
+            }
           }
         } else {
           const refresh = Math.min(ready, remainingDepth);

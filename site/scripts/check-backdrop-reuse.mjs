@@ -108,6 +108,31 @@ export async function checkBackdropReuse(browser, url, src) {
           key = 0; await draw();
           const singleRestore = restoredPixels;
 
+          // A steady drag grows the sample footprint even at a fixed finish.
+          // Start warm, cross a filter boundary, then reverse on the same art.
+          const drag = work = {paints:0,uploads:0,filters:0};
+          for (let i = 1; i <= 8; i++) {
+            first.style.left = (249 - i * 4) + "px";
+            await draw();
+          }
+          work = null;
+          first.style.left = "181px"; await draw();
+          first.style.left = "249px"; await draw();
+
+          // A smaller, more heavily blurred lens can reuse the shallow
+          // levels of a wider one. Change the art to force a cold start.
+          key++;
+          first.style.left = "0px";
+          first.style.width = "419px";
+          strength = .5;
+          await draw();
+          first.style.left = "249px";
+          first.style.width = "110px";
+          strength = 1;
+          const deeper = work = {paints:0,uploads:0,filters:0};
+          await draw();
+          work = null;
+
           // Slide a control over a stationary panel. Warm the entire travel
           // area at the deepest blur before counting commands on the drag.
           first.style.cssText += ";left:63px;width:289px;height:105px;top:22px";
@@ -166,17 +191,24 @@ export async function checkBackdropReuse(browser, url, src) {
           layers.length = 0; await draw();
           surface.destroy();
           host.remove();
-          return {sweep,overlap,singleRestore};
+          return {sweep,drag,deeper,overlap,singleRestore};
         }
         const fresh = await run(false), cached = await run(true);
         if (!reference[1].some((v,i) => v !== reference[2][i])) throw new Error("Clear and Frosted were identical");
         return {frames:reference.length,errors,baseline:fresh.sweep,reused:cached.sweep,
+          drag:{baseline:fresh.drag,reused:cached.drag},
+          deeper:{baseline:fresh.deeper,reused:cached.deeper},
           overlap:{baseline:fresh.overlap,reused:cached.overlap},
           ...(gl ? {restoredPixels:cached.singleRestore, fullRestorePixels:8*reference[1].length/4} : {})};
       }, {backend, src});
       assert.deepEqual(result.errors, [], backend + " differed from a full repaint");
       assert(result.baseline.filters > 0 && result.baseline.uploads === 8 && result.baseline.paints === 8);
       assert.deepEqual(result.reused, {paints:0,uploads:0,filters:0}, backend + " repeated static artwork work");
+      const gpu = backend === "WebGPU";
+      assert.equal(result.drag.baseline.filters, gpu ? 32 : 8);
+      assert.deepEqual(result.drag.reused, {paints:0,uploads:0,filters:gpu ? 4 : 0}, backend + " refiltered the drag");
+      assert.equal(result.deeper.baseline.filters, gpu ? 4 : 1);
+      assert.deepEqual(result.deeper.reused, {paints:0,uploads:0,filters:1}, backend + " failed to extend the blur");
       assert.equal(result.overlap.baseline.uploads, 8);
       assert(result.overlap.baseline.draws >= 16);
       assert.deepEqual(result.overlap.reused, {paints:0,uploads:0,draws:8}, backend + " repeated lower layers");

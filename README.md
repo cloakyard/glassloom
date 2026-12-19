@@ -51,7 +51,7 @@ In a [Metal test on an M2 Max](docs/research.md#metal-frame-times) I moved a pho
 
 Both layouts delivered 120 distinct updates per second. Each ran once on the built-in display, which clipped the outer edges of the 4K window. [See all 32 measurements](evidence/performance/metal/results.json) · [Build a shared toolbar](crates/glassloom/README.md#give-three-buttons-one-surface)
 
-The Web preview can [reuse a static backdrop](ports/web/README.md#reuse-an-unchanged-backdrop) as the glass changes. In a Chromium software rendering test, eight moves of a lens over a stationary panel needed **zero new background uploads** after warm-up on both WebGPU and WebGL 2. All 67 frames per renderer matched a full repaint pixel for pixel. [Try moving the lens](https://glassloom.cloakyard.com/showcase/interaction/).
+On the Web, [reuse the backdrop](ports/web/README.md#reuse-an-unchanged-backdrop) while a lens moves. In a [Chromium software GPU replay](evidence/web/consumer.json), eight 4 px moves took **4 WebGPU filter passes instead of 32**. All 79 frames on each of WebGPU and WebGL 2 matched a full repaint. [Try the moving lens](https://glassloom.cloakyard.com/showcase/interaction/).
 
 ### Platform support
 
@@ -89,7 +89,7 @@ cd ../glassloom-02
 cargo run
 ```
 
-Focus **Glass strength** and press Right. The readout should change from 50% to 55%. On Windows, close the window and run `cargo run --locked --features windows-glass` to enable D3D11. [Make your first edit](docs/integration.md#make-your-first-edit) · [Use 0.2 in an existing app](docs/integration.md#try-02-in-an-existing-app) · [Release notes](release/0.2.0/README.md)
+Focus **Glass strength** and press Right. The readout should change from 50% to 55%. On Windows, close the window and run `cargo run --locked --features windows-glass` to enable D3D11. [Make your first edit](docs/integration.md#make-your-first-edit) · [Release notes](release/0.2.0/README.md)
 
 ### Add to an existing app
 

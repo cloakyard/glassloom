@@ -51,29 +51,18 @@ In [Glass in motion](https://glassloom.cloakyard.com/showcase/interaction/), sel
 For the same effect in your app, supply the panel first and the moving lens last in `layers`. Use a stable `backdropKey` for the artwork. Call `surface.invalidate()` when the lens moves. The renderer checks which layers can share a snapshot and handles reuse automatically.
 
 - Independent lenses can share the original artwork immediately.
-- For overlapping layers, the renderer waits for the same lower layers to draw twice before saving a full copy in the existing sampling texture. On subsequent draws it can restore that composition and draw just the top group. WebGPU rebuilds filters when the lens needs a larger region or deeper blur. WebGL 2 restores the previous lens bounds.
+- For overlapping layers, the renderer waits for the same lower layers to draw twice before saving a full copy in the existing sampling texture. On subsequent draws it can restore that composition and draw just the top group. WebGPU extends the filtered area in the direction of travel and reuses existing blur levels when possible. WebGL 2 restores the previous lens bounds.
 - A different artwork key, lower material, geometry, clip, layer order or canvas size invalidates the stored composition. A lower layer with foreground artwork can change in place, so it always redraws. Layers that paint directly into the backdrop, including scroll edges, always get a fresh base.
 
-The [replay](../../site/scripts/check-backdrop-reuse.mjs) compares 67 frames per renderer against fresh repaints in Chromium on SwiftShader. It moves, hides and reorders lenses, changes a clip, edits foreground pixels, resizes the canvas and switches appearance. The [recorded run](../../evidence/web/consumer.json) matched every pixel on both renderers.
+The [browser replay](../../site/scripts/check-backdrop-reuse.mjs) checks each frame against a fresh repaint, including reversals, new artwork, overlapping layers and a resize. All 79 frames matched pixel for pixel on each renderer in Chromium with SwiftShader.
 
-**Single lens.** After warming the Frosted filter, eight finish changes over a 393 × 157 px backdrop produced these counts.
-
-| Work across eight changes | Fresh repaint | Reused backdrop |
+| Work after warm-up | Full repaint | Reuse |
 | --- | ---: | ---: |
-| Canvas paints per renderer | 8 | 0 |
-| Background uploads per renderer | 8 | 0 |
-| WebGPU filter passes | 21 | 0 |
-| WebGL 2 mipmap generations | 6 | 0 |
+| WebGPU filter passes for eight 4 px moves of a Frosted lens | 32 | 4 |
+| WebGPU filter passes for a deeper blur inside an existing region | 4 | 1 |
+| Background uploads for eight moves over a fixed panel, per renderer | 8 | 0 |
 
-**Overlapping lenses.** A second test moved a lens and varied its strength over a stationary Regular panel on a 419 × 157 px backdrop. The table counts commands across eight draws after warm-up.
-
-| Work across eight moves | Fresh repaint | Reused lower panel |
-| --- | ---: | ---: |
-| Background uploads per renderer | 8 | 0 |
-| WebGPU draw calls, including filter passes | 61 | 8 |
-| WebGL 2 draw calls | 16 | 8 |
-
-WebGL 2 uses a separate mipmap operation for filtering. Its draw count excludes those operations. Both renderers still present every frame. These counts measure work avoided on each backend. Hardware frame times need separate measurement.
+Both renderers still present every frame. The [recorded counts](../../evidence/web/consumer.json) measure commands. Use a device trace to measure frame time.
 
 ### Tune a shared glass profile
 
