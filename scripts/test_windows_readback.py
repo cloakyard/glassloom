@@ -1,14 +1,59 @@
 """Check the Windows capture retry decision using damaged DWM captures."""
+import json
 from pathlib import Path
 import runpy
+import shutil
+import tempfile
 import unittest
 
+import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 readback = runpy.run_path(str(ROOT / "ports/windows/window_pixels.py"))
 missing_band = readback["missing_client_band"]
 frame_ready = readback["frame_ready"]
+surface = runpy.run_path(str(ROOT / "ports/windows/verify-surface.py"))["measure"]
+
+
+class SurfaceReadback(unittest.TestCase):
+    recorded = ROOT / "evidence/windows/surface"
+
+    def test_remote_software_adapter_does_not_count_as_hardware(self):
+        # The recorded GpuSpecs flag alone says this is a hardware GPU.
+        with self.assertRaisesRegex(ValueError, "Microsoft Basic Render Driver"):
+            surface(self.recorded, require_hardware=True)
+
+    def test_fractional_bounds_and_resize_spill(self):
+        # Exercise the grader with synthetic DPI variants of the same readback.
+        # Window resize deltas stay in device pixels at every scale.
+        for dpi in (120, 144, 168, 192):
+            with self.subTest(dpi=dpi), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp) / "surface"
+                shutil.copytree(self.recorded, root)
+                scale = dpi / 96
+                for variant in ("glass", "opaque"):
+                    folder = root / variant
+                    path = folder / "observations.json"
+                    data = json.loads(path.read_text())
+                    for row in data["states"]:
+                        large = row["state"] == "larger"
+                        size = [int(370 * scale) + 80 * large, int(180 * scale) + 40 * large]
+                        row.update(dpi=dpi, size=size)
+                        frame = folder / (row["state"] + ".png")
+                        with Image.open(frame) as im:
+                            pixels = np.asarray(im.convert("RGB"))
+                        y, x = np.ogrid[:size[1], :size[0]]
+                        sample = pixels[((y+.5)/scale).astype(int), ((x+.5)/scale).astype(int)]
+                        Image.fromarray(sample).save(frame)
+                    path.write_text(json.dumps(data))
+                self.assertEqual(surface(root)["dpi"], dpi)
+                frame = root / "glass/larger.png"
+                with Image.open(frame) as im:
+                    im.putpixel((im.width - 2, im.height - 2), (0, 0, 0))
+                    im.save(frame)
+                with self.assertRaisesRegex(AssertionError, "escaped.*larger"):
+                    surface(root)
 
 
 class WindowReadback(unittest.TestCase):

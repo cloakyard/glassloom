@@ -27,5 +27,7 @@
     370,
     180
   ],
-  "changed_capsule_pixels": 15481
+  "changed_capsule_pixels": 15481,
+  "dpi": 96,
+  "adapter": "Microsoft Basic Render Driver"
 }
