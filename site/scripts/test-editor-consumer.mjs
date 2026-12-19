@@ -221,7 +221,7 @@ export async function checkRail(page, src) {
       root.style.height = "210px";
       const chosen = [];
       const api = mountIconRail(root, {container:host,
-        items:names.map((label,i) => ({id:String(i), label, group:i < 4 ? "First" : "More",
+        items:names.map((label,i) => ({id:String(i), label, disabled:i === names.length-1, group:i < 4 ? "First" : "More",
           aliases:i === names.length-1 ? ["tail"] : []})),
         strings:{title,browse:"All "+title,search:"Find",close:"Close",count:(n,total) => n+" / "+total},
         icon:() => document.createElementNS("http://www.w3.org/2000/svg","svg"),
@@ -258,6 +258,9 @@ export async function checkRail(page, src) {
     await first.press("End");
     assert(await last.evaluate(el => el === document.activeElement));
     assert.equal(await hint.textContent(),names.at(-1));
+    assert(await last.isDisabled());
+    await page.keyboard.press("Enter");
+    assert.deepEqual(await page.evaluate(() => catalog.chosen),[]);
     assert.equal((await opener.boundingBox()).y,top);
     const selected = title === "Sections" ? "aria-current" : "aria-pressed";
     assert.equal(await first.getAttribute(selected),i === 2 ? "page" : "true");
@@ -274,6 +277,24 @@ export async function checkRail(page, src) {
     assert(await search.evaluate(el => el === document.activeElement));
     const rows = page.locator(".gl-result:visible");
     assert.equal(await rows.count(),names.length);
+    assert(await rows.last().isDisabled());
+    await search.fill("tail");
+    await search.press("Enter");
+    assert.deepEqual(await page.evaluate(() => catalog.chosen),[]);
+    assert(await search.isVisible());
+    await search.fill("");
+    const key = String(names.length-1);
+    // A host can revoke access as focus returns from the native dialog.
+    await page.evaluate(key => {
+      const {api} = catalog;
+      api.setDisabled(key,false);
+      api.launcher.addEventListener("focus",() => api.setDisabled(key,true),{once:true});
+    },key);
+    await rows.last().tap();
+    assert.deepEqual(await page.evaluate(() => catalog.chosen),[]);
+    await opener.tap();
+    await page.evaluate(key => catalog.api.setDisabled(key,false),key);
+    assert(await rows.last().isEnabled());
     await rows.last().tap();
     assert(await opener.evaluate(el => el === document.activeElement));
     await page.evaluate(() => catalog.layer.present({live:false}));
@@ -314,7 +335,7 @@ export async function checkInspector(page, src) {
     const commits = [], cancelled = [], values = host.querySelector("#values");
     const exposure = mountPrecisionField(values,{label:"Exposure",unit:"EV",min:-3,max:3,step:.1,value:0,
       onCommit:n => commits.push(n),onCancel:n => cancelled.push(n)});
-    const stroke = mountPrecisionField(values,{label:"Stroke",unit:"pt",min:.5,max:10,step:.5,value:1});
+    const stroke = mountPrecisionField(values,{commitOnBlur:false,label:"Stroke",unit:"pt",min:.5,max:10,step:.5,value:1});
     const field = host.querySelector("textarea");
     field.focus();
     field.setSelectionRange(2,7,"backward");
@@ -358,7 +379,18 @@ export async function checkInspector(page, src) {
     await resize(innerHeight,1);
     return [zoom,visible,host.clientHeight,exposure.text === document.activeElement];
   }),[370,true,370,true]);
+  const stroke = page.getByRole("spinbutton",{name:/Stroke/});
+  await stroke.fill("2,5");
+  await text.focus();
+  assert.equal(await page.evaluate(() => editor.stroke.value),1);
+  await stroke.press("ArrowUp");
+  assert.equal(await stroke.inputValue(),"3");
+  assert.equal(await stroke.getAttribute("aria-valuetext"),"3 pt");
+  await stroke.press("ArrowDown");
+  assert.equal(await page.evaluate(() => editor.stroke.value),2.5);
   await text.fill("-");
+  await text.press("ArrowUp");
+  assert.equal(await text.inputValue(),"-");
   await text.press("Enter");
   assert.equal(await text.inputValue(),"-");
   assert.equal(await text.getAttribute("aria-invalid"),"true");
@@ -449,9 +481,15 @@ export async function checkDestinations(page, src) {
     await first.press("End");
     assert(await page.evaluate(() => views.dock.value === "t1" && views.aligned()));
     await second.evaluate(el => el.hidden = true);
+    assert(await second.isHidden());
     assert(await page.evaluate(() => views.dock.value === "t0" && views.aligned()));
     await second.evaluate(el => el.hidden = false);
     assert(await page.evaluate(() => views.dock.value === "t1" && views.aligned()));
+    await first.evaluate(el => el.setAttribute("aria-disabled","true"));
+    await second.press("Home");
+    await first.evaluate(el => el.click());
+    assert.deepEqual(await page.evaluate(() => views.changes),["t1"]);
+    await first.evaluate(el => el.removeAttribute("aria-disabled"));
     await page.evaluate(() => views.layer.present({live:true}));
     const a = await first.boundingBox(), b = await second.boundingBox();
     for (const interrupt of [true,false]) {

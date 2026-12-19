@@ -53,8 +53,10 @@ export function mountIconRail(root, {items, strings, icon, onChoose, selected, s
   count.setAttribute("role", "status");
   const results = make("div", "gl-results", dialog);
   const buttons = [], entries = [];
+  const indices = new Map(items.map(({id},i) => [id,i]));
+  const disabled = new Set();
   const labels = items.map(item => [item.label, item.group, ...(item.aliases ?? [])].join(" ").toLocaleLowerCase());
-  let active, pointed, shown, timer, hideTimer;
+  let active, focused, pointed, shown, timer, hideTimer;
   function hide() {
     win.clearTimeout(timer);
     win.clearTimeout(hideTimer);
@@ -99,10 +101,13 @@ export function mountIconRail(root, {items, strings, icon, onChoose, selected, s
   }
   help(launcher);
   listen(doc, "keydown", e => {
-    if (e.key === "Escape" && shown && !e.isComposing && !dialog.open) {
+    if (e.key === "Escape" && shown && !e.isComposing && !dialog.open && !e.defaultPrevented) {
+      const visible = !hint.hidden;
       hide();
-      e.preventDefault();
-      e.stopPropagation();
+      if (visible) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
     }
   }, {capture:true});
   listen(list, "scroll", () => {
@@ -111,20 +116,39 @@ export function mountIconRail(root, {items, strings, icon, onChoose, selected, s
   });
   listen(win, "resize", hide);
   function rove(i) {
-    buttons.forEach((b, j) => b.tabIndex = i === j ? 0 : -1);
+    if (i === focused) return;
+    if (focused != null) buttons[focused].tabIndex = -1;
+    focused = i;
+    buttons[i].tabIndex = 0;
+  }
+  // An unavailable tool stays discoverable with a name and a focus stop
+  // in the toolbar's arrow order. Both presentations share one gate.
+  function setDisabled(id, unavailable) {
+    const i = indices.get(id);
+    if (signal.aborted || i == null || typeof unavailable !== "boolean") return false;
+    if (disabled.has(i) === unavailable) return true;
+    if (unavailable) disabled.add(i);
+    else disabled.delete(i);
+    for (const node of [buttons[i],entries[i]]) {
+      if (unavailable) node.setAttribute("aria-disabled","true");
+      else node.removeAttribute("aria-disabled");
+    }
+    return true;
+  }
+  function mark(i, selected) {
+    for (const node of [buttons[i],entries[i]]) {
+      if (!section) node.setAttribute("aria-pressed",String(selected));
+      else if (selected) node.setAttribute("aria-current","page");
+      else node.removeAttribute("aria-current");
+    }
   }
   function update(id) {
-    if (signal.aborted) return false;
-    const index = items.findIndex(item => item.id === id);
-    if (id != null && index < 0) return false;
-    active = index;
-    for (let j = 0; j < items.length; j++) {
-      for (const b of [buttons[j], entries[j]]) {
-        if (section) {
-          if (j === index) b.setAttribute("aria-current", "page");
-          else b.removeAttribute("aria-current");
-        } else b.setAttribute("aria-pressed", String(j === index));
-      }
+    if (signal.aborted || (id != null && !indices.has(id))) return false;
+    const index = indices.get(id) ?? -1;
+    if (active !== index) {
+      if (active >= 0) mark(active,false);
+      if (index >= 0) mark(index,true);
+      active = index;
     }
     if (!list.contains(rail.getRootNode().activeElement)) {
       rove(Math.max(0,index));
@@ -156,11 +180,18 @@ export function mountIconRail(root, {items, strings, icon, onChoose, selected, s
     make("span", "", row, item.label);
     if (item.group) make("small", "", row, item.group);
     b.dataset.key = row.dataset.key = item.id;
+    b.tabIndex = -1;
+    mark(i,false);
+    if (item.disabled) setDisabled(item.id,true);
     help(b);
+    const available = () => !signal.aborted && !disabled.has(i) && rail.isConnected &&
+      !b.matches(':disabled, [aria-disabled="true" i]') && !row.matches(':disabled, [aria-disabled="true" i]');
     for (const node of [b,row]) listen(node, "click", () => {
+      if (!available() || (node === row ? !dialog.open || row.hidden : list.hidden)) return;
       hide();
       if (node === row) popup.dismiss();
-      if (!signal.aborted) onChoose(item.id);
+      // Focus restoration can revoke the command before the click is delivered.
+      if (available()) onChoose(item.id);
     });
     listen(b, "focus", () => rove(i));
     listen(b, "keydown", e => {
@@ -211,7 +242,7 @@ export function mountIconRail(root, {items, strings, icon, onChoose, selected, s
     if (!compact && active >= 0) update(items[active].id);
   });
   if (!update(selected)) update(null);
-  return {rail, launcher, update, open:() => popup.open(), dismiss:popup.dismiss,
+  return {rail, launcher, update, setDisabled, open:() => popup.open(), dismiss:popup.dismiss,
     destroy() {
       events.abort();
       hide();

@@ -52,7 +52,7 @@ export function mountEditorLayout(root, {writing = false, onChange} = {}) {
 // Keep the number as text until commit. A number input sanitizes intermediate
 // signs and decimal separators before an app has a chance to retain the draft.
 export function mountPrecisionField(root, {label,unit,min,max,step,value,resetValue = value,
-  resetLabel = "Reset",invalidLabel = "Check the range and step",onPreview,onCommit,onCancel}) {
+  commitOnBlur = true,resetLabel = "Reset",invalidLabel = "Check the range and step",onPreview,onCommit,onCancel}) {
   const doc = root.ownerDocument;
   const events = new AbortController(), {signal} = events;
   function valid(n) {
@@ -75,6 +75,9 @@ export function mountPrecisionField(root, {label,unit,min,max,step,value,resetVa
   caption.textContent = label;
   suffix.textContent = unit;
   range.setAttribute("aria-label", label+" ("+unit+")");
+  text.setAttribute("role","spinbutton");
+  text.setAttribute("aria-valuemin",min);
+  text.setAttribute("aria-valuemax",max);
   Object.assign(range,{min,max,step});
   reset.textContent = resetLabel;
   reset.setAttribute("aria-label",resetLabel+" · "+label);
@@ -91,10 +94,15 @@ export function mountPrecisionField(root, {label,unit,min,max,step,value,resetVa
     text.setCustomValidity(invalid ? invalidLabel : "");
     error.textContent = invalid ? invalidLabel : "";
   }
+  function describe(n) {
+    text.setAttribute("aria-valuenow",n);
+    text.setAttribute("aria-valuetext",n+" "+unit);
+    range.setAttribute("aria-valuetext",n+" "+unit);
+  }
   function display(n) {
     preview = n;
     text.value = String(n);
-    range.setAttribute("aria-valuetext",n+" "+unit);
+    describe(n);
     feedback(false);
   }
   function update(n) {
@@ -129,9 +137,14 @@ export function mountPrecisionField(root, {label,unit,min,max,step,value,resetVa
     if (composing) return;
     const n = parse();
     feedback(false);
-    if (!valid(n) || preview === n) return;
+    if (!valid(n)) {
+      text.removeAttribute("aria-valuenow");
+      text.setAttribute("aria-valuetext",text.value);
+      return;
+    }
+    describe(n);
+    if (preview === n) return;
     slider.setValue(n);
-    range.setAttribute("aria-valuetext",n+" "+unit);
     preview = n;
     onPreview?.(n);
   }
@@ -140,6 +153,20 @@ export function mountPrecisionField(root, {label,unit,min,max,step,value,resetVa
   text.addEventListener("input",typed,{signal});
   text.addEventListener("keydown",e => {
     if (e.isComposing || composing || e.keyCode === 229) return;
+    if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+    if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+      e.preventDefault();
+      e.stopPropagation();
+      const n = parse();
+      if (!valid(n)) return feedback(true);
+      // Let the native range do decimal stepping and clamping. Never
+      // replace a partial draft or generate history for a clamped edit.
+      slider.setValue(n);
+      if (e.key === "ArrowUp") range.stepUp();
+      else range.stepDown();
+      commit(range.valueAsNumber);
+      return;
+    }
     if (e.key !== "Escape" && e.key !== "Enter") return;
     if (e.key === "Escape" && text.value === String(value)) return;
     e.preventDefault();
@@ -148,7 +175,7 @@ export function mountPrecisionField(root, {label,unit,min,max,step,value,resetVa
     else commit();
   },{signal});
   text.addEventListener("blur",e => {
-    if (e.relatedTarget !== reset && text.value !== String(value)) commit();
+    if (commitOnBlur && e.relatedTarget !== reset && text.value !== String(value)) commit();
   },{signal});
   range.addEventListener("input",() => {
     display(range.valueAsNumber);

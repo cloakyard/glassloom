@@ -1,4 +1,4 @@
-import {bindEditorDock} from "./editor-dock.mjs";
+import {availableTab, bindEditorDock} from "./editor-dock.mjs";
 import {bindDivider} from "./panes.mjs";
 
 // Controls report user changes. Hosts can restore a snapshot with update()
@@ -24,7 +24,7 @@ export function mountTabs(group, onChange = () => {}) {
   }
   // Read the live order so Home, End and arrow keys follow reordered sections.
   const enabled = () => [...group.querySelectorAll('button[role="tab"]')].filter(tab =>
-    tabs.includes(tab) && !tab.disabled && !tab.hidden && !tab.closest("[data-gl-section][hidden]"));
+    tabs.includes(tab) && availableTab(tab));
   let active;
   function activate(next) {
     if (next === active) return false;
@@ -49,6 +49,7 @@ export function mountTabs(group, onChange = () => {}) {
   }
   update(initial.id);
   for (const tab of tabs) tab.addEventListener("click", () => {
+    if (!availableTab(tab)) return;
     if (update(tab.id)) onChange(tab.id);
     tab.focus();
   }, {signal});
@@ -100,7 +101,7 @@ export function mountTabDock(root, {selection, hiddenSections = [], order = [], 
   // Explicitly choosing the temporary fallback replaces a hidden key.
   function reselect(event) {
     const tab = event.target.closest('button[role="tab"]');
-    if (tab && tab.id === tabs.value && selection !== tab.id) select(tab.id);
+    if (tab && availableTab(tab) && tab.id === tabs.value && selection !== tab.id) select(tab.id);
   }
   root.addEventListener("click", reselect);
   selection ??= tabs.value;

@@ -1,6 +1,11 @@
 import {bindContact} from "./contact.mjs";
 import {watchEditorSpace} from "./editor-space.mjs";
 
+export function availableTab(tab) {
+  return !tab.hidden && !tab.matches(':disabled, [aria-disabled="true" i]') &&
+    !tab.closest("[data-gl-section][hidden]");
+}
+
 // The indicator has no semantics or hit target. A host can optionally include
 // it after the dock in its surface stack for a second, refracting lens.
 export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocument.documentElement,
@@ -17,8 +22,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   root.classList.add("gl-destinations");
   root.prepend(marker);
   let joined = false, drag, frame = 0;
-  const visible = tab => !tab.disabled && !tab.hidden && !tab.closest("[data-gl-section][hidden]");
-  const selected = () => tabs.find(tab => visible(tab) && tab.getAttribute("aria-selected") === "true");
+  const selected = () => tabs.find(tab => availableTab(tab) && tab.getAttribute("aria-selected") === "true");
   function position(tab = selected()) {
     if (signal.aborted) return;
     const box = tab?.getBoundingClientRect();
@@ -52,20 +56,20 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   const cancel = bindContact(root,{signal,capture:false,
     begin(e) {
       const tab = e.target.closest('button[role="tab"]');
-      if (!tabs.includes(tab) || !visible(tab) || joined) return false;
-      drag = {box:root.getBoundingClientRect(), tab};
+      if (!tabs.includes(tab) || !availableTab(tab) || joined) return false;
+      drag = {box:root.getBoundingClientRect(), tab, rtl:root.matches(":dir(rtl)")};
     },
     move({axis},e) {
       if (!drag || !axis) return;
       const area = root.getBoundingClientRect(), {box} = drag;
-      if (axis !== "x" || ["width","height","left","top"].some(k => area[k] !== box[k])) {
+      if (axis !== "x" || drag.rtl !== root.matches(":dir(rtl)") || ["width","height","left","top"].some(k => area[k] !== box[k])) {
         reset();
         cancel();
         return;
       }
       root.setAttribute("data-gl-tracking","");
       drag.tab = tabs.find(tab => {
-        if (!visible(tab)) return false;
+        if (!availableTab(tab)) return false;
         const r = tab.getBoundingClientRect();
         return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
       });
@@ -74,27 +78,31 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     end({axis}) {
       const next = drag?.tab;
       reset();
-      if (axis === "x" && next && visible(next)) next.click();
+      if (axis === "x" && next && availableTab(next)) next.click();
     },
     cancel:reset,
   });
   function sync() {
     cancel();
     if (showTogether) panels.forEach((panel,i) => {
-      panel.hidden = joined ? !visible(tabs[i]) : tabs[i] !== selected();
+      panel.hidden = joined ? !availableTab(tabs[i]) : tabs[i] !== selected();
     });
     position();
   }
   root.addEventListener("keydown",cancel,{signal});
+  root.addEventListener("focusout",e => {
+    if (!root.contains(e.relatedTarget)) cancel();
+  },{signal});
   const sizes = new win.ResizeObserver(() => {
     if (drag) cancel();
     position();
   });
   sizes.observe(root);
   const changes = new win.MutationObserver(() => refresh());
+  changes.observe(root,{attributes:true,attributeFilter:["dir"]});
   for (const tab of tabs) {
     sizes.observe(tab);
-    changes.observe(tab,{attributes:true, attributeFilter:["hidden","disabled","dir"]});
+    changes.observe(tab,{attributes:true, attributeFilter:["hidden","disabled","aria-disabled","dir"]});
   }
   watchEditorSpace(container,signal,space => {
     const focus = root.getRootNode().activeElement;
