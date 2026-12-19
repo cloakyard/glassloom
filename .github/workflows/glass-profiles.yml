@@ -24,6 +24,8 @@ on:
       - 'site/scripts/test-navigation-columns.mjs'
       - 'evidence/web/consumer.json'
       - 'site/scripts/test-profiles.mjs'
+      - 'scripts/package-web'
+      - 'crates/glassloom/Cargo.toml'
       - 'scripts/fixture.py'
       - 'scripts/verify-web-glass.py'
       - 'evidence/linux/calibration/**/*.calibration'
@@ -103,3 +105,10 @@ jobs:
         run: |
           /usr/bin/python3 scripts/verify-web-glass.py --capture
           /usr/bin/python3 scripts/verify-web-glass.py --capture --webgl
+      - name: Package the tested browser module and standalone app
+        run: python3 scripts/package-web "$RUNNER_TEMP/web"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          path: ${{ runner.temp }}/web/Glassloom-Web-*.zip
+          archive: false
+          if-no-files-found: error
