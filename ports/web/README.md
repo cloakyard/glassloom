@@ -17,6 +17,49 @@ To integrate Glassloom, copy the generated `glassloom-<hash>` folder beside your
 
 [The host](surface.mjs) accepts separate background and output canvases, a DOM target, a drawing function and a material function. Pass `shader: loadShader` to load the file only after acquiring a rendering context. A material supplies at least a radius in CSS pixels. Call `invalidate()` after a backdrop, position or finish change and `destroy()` when removing the view. Size and appearance changes update automatically. The host keeps the output hidden on failure. Give the foreground an opaque default fill.
 
+## Bring the editor controls into an app
+
+On `dev`, open [Field Notes](http://127.0.0.1:4321/editor.html) after the build above. The [markup](example/editor.html) and [module](example/editor.mjs) are a working integration. The released 0.2 ZIP predates these controls. Load `layout.css` and then `editor.css` from the same generated folder as `index.mjs`. Set `color-scheme: light dark` for automatic appearance.
+
+### Start with the sidebar
+
+Mount the rail in a box with a definite height. Pass the editor as `container` when the app shares a window. Supply a fresh trusted SVG element for each icon, including Search and X. The host chooses the active item and can decline a change while an edit is invalid.
+
+```js
+const tools = mountIconRail(slot, {
+  container: editor, items, icon, selected: "crop",
+  strings: {
+    title: "Tools", browse: "All tools", search: "Find a tool", close: "Close",
+    count: (shown, total) => shown + " of " + total + " tools",
+  },
+  onChoose(id) {
+    if (showTool(id)) tools.update(id)
+  },
+})
+```
+
+Each item has a unique string `id`, `label`, `icon` key and optional `group` and `aliases`. Use `section: true` to mark the current section instead of a pressed tool. Arrow keys, Home and End move focus. Enter or Space chooses. Labels appear after 300 ms of hover or immediately on keyboard focus. The search button stays outside the scrolling list. It opens the full catalog even on touch. The separate `mountSearch` suggestion limit is unchanged. Use `tools.open()` for an app shortcut and `tools.destroy()` on teardown.
+
+### Preview the inspector and tabs
+
+- **Layout** — `mountEditorLayout(editor, {writing: true})` arranges direct children `.gl-rail`, `.gl-destinations`, `.gl-inspector` and `.gl-stage`. Give the editor a definite size and apply safe-area padding once. Put the heading, scrolling `.gl-body` and completion actions in three consecutive children of the inspector. Leave out `writing` for tools beside a stage or in a tablet tray.
+- **Navigation** — Pass `adaptive: {container: editor, showTogether: true, invalidate}` to `mountTabDock` for two writing panels. Both stay visible at 1000 px wide and above when taller than 560 px. Omit `showTogether` for mutually exclusive destinations. Below 700 px wide or at most 560 px tall, tabs and search move to the bottom. Keep actions outside the tab list and use `mountPicker` for values.
+- **Glass** — Add `editorLayer(tools.rail)` and a layer for each visible group to one `mountSurface`. For the optional selection lens, add `editorLayer(dock.indicator)` after its group and pass a callback that calls `surface.invalidate()` while the indicator moves. The default highlight works without a second lens. Keep text and icons in the DOM.
+- **Numbers** — `mountPrecisionField(slot, {label: "Exposure", unit: "EV", min: -3, max: 3, step: 0.1, value: 0, onPreview, onCommit, onCancel})` pairs a slider with a decimal draft. Supply `resetValue`, `resetLabel` and `invalidLabel` as needed. Preview without writing history. Record only `onCommit`. Call `commit()` before Apply and stop if it returns false. Escape cancels a draft. Restore external state with `update(number)`.
+
+Destroy each controller before removing its nodes. The application owns undo, file access, persistence and upgrades. Cache the entire generated module, styles and shader together. Activate updates after the host saves or discards the current draft. Field Notes saves a text file only on request. Its test worker is absent from the package.
+
+### Revoke artwork before switching files
+
+An opaque control can still paint its background. To stop access, call `surface.setBackdrop(null)` **before** replacing an image or entering a protected tool. This cancels scheduled paints, drops the painter and key, clears the source canvas and hides the glass. Controls and focus remain mounted.
+
+```js
+surface.setBackdrop(null)
+previousPreview.close() // The host owns the ImageBitmap.
+```
+
+After authorizing a new viewport-sized preview, pass `surface.setBackdrop({paintBackdrop, backdropKey})`. The first frame must repaint even when the key matches the old file. Keep the painter synchronous. Cancel outstanding app-side decodes separately and check the document identity before binding their results. For PDF, résumé and private fields, use a procedural background or leave the source revoked. Never give the renderer the document, export pixels or a private foreground layer.
+
 ### Reuse an unchanged backdrop
 
 When you move a slider over a photo, the glass can change on every frame while the photo stays the same. Pass a `backdropKey` function to `mountSurface` so the renderer can reuse the artwork. The [Volume example](example/app.mjs) uses `backdropKey: () => true` because its drawing depends only on canvas size and appearance. Both invalidate automatically.

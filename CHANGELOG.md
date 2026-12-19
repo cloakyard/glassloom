@@ -4,8 +4,14 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ## Unreleased
 
+### Added
+
+- The Web package includes a searchable icon sidebar and a Field Notes example. Adaptive tabs, a responsive inspector and precision fields are in preview.
+- Web apps can call `surface.setBackdrop(null)` to revoke artwork without closing an editor.
+
 ### Fixed
 
+- Toolbar overflow rechecks native and ARIA availability before activation and skips removed commands.
 - Linux windows retry the current scene once after an outdated or suboptimal surface. A resize can now finish painting without another input event.
 - Native tables cancel a row move if the table shifts or resizes. A late mouse release leaves a replacement column width set by the app intact.
 - Web tables cancel column drags on a layout shift or keyboard takeover. Releasing a row after an app move no longer sends a second request. Touches that span a page suspension or row removal no longer select a row on return.

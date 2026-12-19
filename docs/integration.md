@@ -278,6 +278,14 @@ python -m http.server 8080 --bind 127.0.0.1 --directory ../glassloom-web
 
 Keep the server running while you edit. Press Ctrl+C to stop it. To serve the same build again, repeat only the Python command. If port 8080 is busy, replace it in the command and the URL. The builder refuses to overwrite an existing output directory.
 
+### Try the editor on dev
+
+For the [Web editor preview](https://github.com/cloakyard/glassloom/issues/25), use a fresh checkout with `--branch dev` in step 1. Build and serve it as above, then open [Field Notes](http://127.0.0.1:8080/editor.html). The published 0.2 ZIP contains the slider. The editor is available from the development branch.
+
+Edit the note and narrow the window. Switch to Preview and back, then open **All sections** and choose **Type**. Drag the size slider and press Escape to cancel. Turn on **Solid** to compare the same controls without refraction. **Save text** downloads the current title and note locally.
+
+Load `editor.css` after `layout.css`. Keep both beside their matching JS and shader. Follow the [sidebar, inspector and privacy guide](https://github.com/cloakyard/glassloom/blob/dev/ports/web/README.md#bring-the-editor-controls-into-an-app). Call `surface.setBackdrop(null)` before switching photos or opening a protected tool. Solid mode alone still permits backdrop reads.
+
 ### Make the material follow the slider
 
 Choose **Try the glass fader** under Volume or open [Glass strength](http://127.0.0.1:8080/?glass). The same build includes both examples. Drag up to increase the frost. With the slider focused, press Up to go from 50% to 51% and Down to return to 50%. Home and End follow the browser’s native direction. WebKit reverses these two keys compared with Chromium and Firefox on this vertical slider.
