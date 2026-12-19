@@ -155,3 +155,83 @@
     outline-offset: -1px;
   }
 }
+
+/* The host sets a definite width and height and applies safe area insets
+   once. The scrollable middle row can shrink without hiding Done or Apply. */
+[data-gl-editor] {
+  display: grid;
+  box-sizing: border-box;
+  max-height: var(--gl-visible, none);
+  grid-template: "rail tabs inspector" auto "rail stage inspector" minmax(0,1fr) / 60px minmax(0,1fr) clamp(286px,27%,360px);
+  gap: 12px;
+}
+[data-gl-editor] > .gl-rail { grid-area: rail; min-height: 0; }
+[data-gl-editor] > .gl-stage { grid-area: stage; min-height: 0; min-width: 0; }
+[data-gl-editor] > .gl-destinations { grid-area: tabs; justify-self: center; }
+[data-gl-editor] > .gl-inspector { grid-area: inspector; }
+[data-gl-editor=wide][data-gl-writing] {
+  grid-template-columns: 60px minmax(0,1fr) clamp(340px,36%,474px);
+}
+[data-gl-editor=tablet] {
+  grid-template: "rail tabs" auto "rail stage" minmax(0,1fr) "rail inspector" minmax(0,42%) / 60px minmax(0,1fr);
+}
+[data-gl-editor=phone] {
+  grid-template: "stage stage" minmax(0,1fr) "inspector inspector" minmax(0,60%) "tabs rail" 56px / minmax(0,1fr) 56px;
+}
+[data-gl-editor=short] {
+  grid-template: "stage stage inspector" minmax(0,1fr) "tabs rail inspector" 56px / minmax(0,1fr) 56px clamp(240px,43%,360px);
+}
+[data-gl-editor]:is([data-gl-editor=phone],[data-gl-editor=tablet]):has(.gl-inspector :is(input:not([type=range]),textarea,[contenteditable]):focus) {
+  grid-template-rows: 0 minmax(0,1fr) 56px;
+}
+[data-gl-editor=tablet][data-gl-editor]:has(.gl-inspector :is(input:not([type=range]),textarea,[contenteditable]):focus) {
+  grid-template-rows: auto minmax(0,1fr) minmax(0,80%);
+}
+.gl-inspector:not([hidden]) {
+  display: grid;
+  grid-template-rows: auto minmax(0,1fr) auto;
+  min-height: 0;
+  min-width: 0;
+  border-radius: 24px;
+  padding: 12px 16px;
+  gap: 8px;
+}
+.gl-inspector > .gl-body {
+  overflow: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+  scroll-padding-block: 8px;
+}
+.gl-inspector :is(h1,h2,h3) { margin: 0; font-size: 1.25rem; font-weight: 600; }
+.gl-inspector :is(button,input,select), .gl-precision input { min-height: 44px; }
+.gl-inspector :is(textarea,input:not([type=range]),select), .gl-precision input[type=text] {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  background: light-dark(white,#141921);
+  color: var(--gl-text);
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--gl-line);
+  font: inherit;
+  font-size: max(16px,1rem);
+}
+.gl-precision {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 2px 10px;
+  font-variant-numeric: tabular-nums;
+}
+.gl-precision label {
+  grid-column: 1/-1;
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0,1fr) minmax(4em,30%) auto;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.gl-precision input[type=text] { text-align: end; width: 100%; }
+.gl-precision input[type=range] { width: 100%; margin: 0; min-width: 0; }
+.gl-precision button { color: var(--gl-focus); padding-inline: 6px; }
+.gl-precision small { grid-column: 1/-1; color: light-dark(#9a1320,#ffb9b9); }
+.gl-precision small:empty { display: none; }

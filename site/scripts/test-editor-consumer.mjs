@@ -240,6 +240,7 @@ export async function checkRail(page, src) {
       el.addEventListener("pointerenter", () => {
         const start = performance.now();
         const observer = new MutationObserver(() => {
+          if (document.querySelector(".gl-name").hidden) return;
           el.dataset.delay = performance.now()-start;
           observer.disconnect();
         });
@@ -295,4 +296,100 @@ export async function checkRail(page, src) {
     result.push(names.length);
   }
   return result;
+}
+
+export async function checkInspector(page, src) {
+  await page.evaluate(async src => {
+    const {mountEditorLayout,mountPrecisionField} = await import(src);
+    const host = document.createElement("main");
+    host.style.cssText = "position:fixed;inset:0 auto auto 0;width:1050px;height:700px";
+    host.innerHTML = '<aside class="gl-inspector"><h2>Settings</h2><div class="gl-body">' +
+      '<textarea style="width:100%">Local draft</textarea><div id="values"></div></div><button>Apply</button></aside>';
+    document.body.append(host);
+    const layout = mountEditorLayout(host,{writing:true});
+    const commits = [], cancelled = [], values = host.querySelector("#values");
+    const exposure = mountPrecisionField(values,{label:"Exposure",unit:"EV",min:-3,max:3,step:.1,value:0,
+      onCommit:n => commits.push(n),onCancel:n => cancelled.push(n)});
+    const stroke = mountPrecisionField(values,{label:"Stroke",unit:"pt",min:.5,max:10,step:.5,value:1});
+    const field = host.querySelector("textarea");
+    field.focus();
+    field.setSelectionRange(2,7,"backward");
+    const changes = [];
+    for (const type of ["blur","compositionend"]) field.addEventListener(type,() => changes.push(type));
+    field.dispatchEvent(new CompositionEvent("compositionstart",{bubbles:true}));
+    window.editor = {exposure,stroke,layout,field,host,commits,cancelled,changes};
+  },src);
+  for (const [width,height,space] of [[820,720,"tablet"],[350,580,"phone"],[568,320,"short"],[340,370,"phone"]]) {
+    await page.evaluate(([w,h]) => {
+      editor.host.style.width = w+"px";
+      editor.host.style.height = h+"px";
+    },[width,height]);
+    await page.locator('[data-gl-editor="'+space+'"]').waitFor();
+    assert.deepEqual(await page.evaluate(() => {
+      const {field,host,changes} = editor;
+      const panel = host.querySelector("aside"), action = panel.lastElementChild.getBoundingClientRect();
+      return [field === document.activeElement, field.value, field.selectionStart,field.selectionEnd,changes,
+        action.bottom <= host.clientHeight && action.height >= 44, panel.scrollWidth <= panel.clientWidth];
+    }),[true,"Local draft",2,7,[],true,true]);
+  }
+  await page.evaluate(() => editor.field.dispatchEvent(new CompositionEvent("compositionend",{bubbles:true})));
+  const text = page.locator(".gl-precision input[type=text]").first();
+  await text.fill("-");
+  await text.press("Enter");
+  assert.equal(await text.inputValue(),"-");
+  assert.equal(await text.getAttribute("aria-invalid"),"true");
+  await text.press("Escape");
+  assert.equal(await text.inputValue(),"0");
+  await text.fill("-0.3");
+  await text.press("Enter");
+  assert.deepEqual(await page.evaluate(() => {
+    const {stroke,exposure,commits} = editor;
+    stroke.text.value = "1.25";
+    const invalid = stroke.commit();
+    stroke.text.value = "2,5";
+    const valid = stroke.commit();
+    stroke.reset.click();
+    return [invalid,valid,stroke.value,exposure.value,commits];
+  }),[false,true,1,-.3,[-.3]]);
+  await page.evaluate(() => {
+    editor.host.style.height = "640px";
+    editor.exposure.update(0);
+    editor.exposure.range.focus();
+  });
+  await page.locator(".gl-precision [type=range]").first().scrollIntoViewIfNeeded();
+  const cancellations = await page.evaluate(async () => {
+    const {exposure,commits,host} = editor, range = exposure.range;
+    const fire = (type,x,id=4) => {
+      const box = range.getBoundingClientRect();
+      range.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:id,
+        pointerType:"touch",isPrimary:id===4,clientX:box.left+box.width*x,clientY:box.top+12,buttons:1}));
+    };
+    for (const abort of [
+      () => range.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true})),
+      () => fire("lostpointercapture",.8),
+      () => range.blur(),
+      () => { host.style.width = "330px"; dispatchEvent(new Event("resize")); },
+      () => fire("pointerdown",.5,7),
+    ]) {
+      fire("pointerdown",.5);
+      fire("pointermove",.8);
+      if (!range.valueAsNumber) throw Error("Missing range preview");
+      abort();
+      fire("pointerup",.8);
+      if (range.valueAsNumber || commits.length !== 1) throw Error("Interrupted edit added history");
+    }
+    fire("pointerdown",.5); fire("pointermove",.85); fire("pointerup",.85);
+    fire("pointerdown",.5); fire("pointermove",.3);
+    window.finishRange = () => fire("pointerup",.3);
+    return commits.length;
+  });
+  assert.equal(cancellations,2);
+  await page.keyboard.press("ArrowRight");
+  await page.evaluate(() => finishRange());
+  assert.equal(await page.evaluate(() => editor.commits.length),3);
+  await page.evaluate(() => {
+    const {host,exposure,stroke,layout} = editor;
+    exposure.destroy(); stroke.destroy(); layout.destroy(); host.remove();
+    delete window.editor; delete window.finishRange;
+  });
 }

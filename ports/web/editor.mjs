@@ -1,0 +1,162 @@
+import {mountTouchSlider} from "./slider.mjs";
+import {watchEditorSpace} from "./editor-space.mjs";
+import {followEditingViewport} from "./editing-viewport.mjs";
+
+// CSS changes the composition without reparenting the field, replacing the
+// active panel or touching the document model. Leave pinch zoom to the UA.
+export function mountEditorLayout(root, {writing = false, onChange} = {}) {
+  const events = new AbortController(), {signal} = events;
+  const win = root.ownerDocument.defaultView;
+  const viewport = win.visualViewport, keyboard = win.navigator.virtualKeyboard;
+  const original = root.style.getPropertyValue("--gl-visible");
+  let space, followed, tracking;
+  function fit() {
+    const active = root.getRootNode().activeElement;
+    const field = root.contains(active) && active?.matches("textarea,input,[contenteditable]");
+    const area = root.getBoundingClientRect();
+    let edge = win.innerHeight;
+    if (viewport) edge = viewport.offsetTop + viewport.height;
+    const box = keyboard?.boundingRect;
+    if (box?.height && box.left < area.right && box.right > area.left) edge = Math.min(edge,box.top);
+    const occluded = field && (!viewport || viewport.scale === 1) && edge < win.innerHeight - 1;
+    root.style.setProperty("--gl-visible", occluded ? Math.max(0,edge-area.top)+"px" : original);
+    if (followed !== active) {
+      tracking?.abort();
+      followed = field ? active : null;
+      if (field) {
+        tracking = new AbortController();
+        followEditingViewport(active,tracking.signal);
+      }
+    }
+  }
+  root.toggleAttribute("data-gl-writing",writing);
+  watchEditorSpace(root,signal,next => {
+    space = next;
+    root.dataset.glEditor = space;
+    onChange?.(space);
+  });
+  viewport?.addEventListener("resize",fit,{signal});
+  keyboard?.addEventListener("geometrychange",fit,{signal});
+  root.addEventListener("focusin",fit,{signal});
+  root.addEventListener("focusout",() => win.queueMicrotask(() => { if (!signal.aborted) fit(); }),{signal});
+  fit();
+  return {get space() { return space; }, destroy() {
+    events.abort();
+    tracking?.abort();
+    root.removeAttribute("data-gl-editor");
+    root.removeAttribute("data-gl-writing");
+    root.style.setProperty("--gl-visible",original);
+  }};
+}
+
+// Keep the number as text until commit. A number input sanitizes intermediate
+// signs and decimal separators before an app has a chance to retain the draft.
+export function mountPrecisionField(root, {label,unit,min,max,step,value,resetValue = value,
+  resetLabel = "Reset",invalidLabel = "Check the range and step",onPreview,onCommit,onCancel}) {
+  const doc = root.ownerDocument;
+  const events = new AbortController(), {signal} = events;
+  function valid(n) {
+    if (!Number.isFinite(n) || n < min || n > max) return false;
+    const offset = (n-min)/step;
+    return Number.isSafeInteger(Math.round(offset)) &&
+      Math.abs(offset-Math.round(offset)) <= 8*Number.EPSILON*Math.max(1,Math.abs(offset),Math.abs(min/step));
+  }
+  if (![min,max,step].every(Number.isFinite) || !(max > min && step > 0) ||
+      !valid(value) || !valid(resetValue) || !label?.trim() || !unit?.trim()) {
+    throw new RangeError("Expected a label, unit and values on a finite range with a positive step");
+  }
+  const group = doc.createElement("div");
+  group.className = "gl-precision";
+  group.innerHTML = '<label><span></span><input type="text" inputmode="decimal" autocomplete="off"><span></span></label>' +
+    '<input type="range"><button type="button"></button><small role="status"></small>';
+  const [caption,suffix] = group.querySelectorAll("span");
+  const [text,range] = group.querySelectorAll("input");
+  const reset = group.querySelector("button"), error = group.querySelector("small");
+  caption.textContent = label;
+  suffix.textContent = unit;
+  range.setAttribute("aria-label", label+" ("+unit+")");
+  Object.assign(range,{min,max,step});
+  reset.textContent = resetLabel;
+  reset.setAttribute("aria-label",resetLabel+" · "+label);
+  root.append(group);
+  let composing = false, preview = value;
+  const slider = mountTouchSlider(range,{mouse:true, onCancel() {
+    if (!signal.aborted) {
+      update(value);
+      onCancel?.(value);
+    }
+  }});
+  function feedback(invalid) {
+    text.setAttribute("aria-invalid",String(invalid));
+    text.setCustomValidity(invalid ? invalidLabel : "");
+    error.textContent = invalid ? invalidLabel : "";
+  }
+  function display(n) {
+    preview = n;
+    text.value = String(n);
+    range.setAttribute("aria-valuetext",n+" "+unit);
+    feedback(false);
+  }
+  function update(n) {
+    if (signal.aborted || !valid(n)) return false;
+    slider.setValue(n);
+    value = n;
+    display(n);
+    return true;
+  }
+  function parse() {
+    const draft = text.value.trim().replace(",",".");
+    return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(draft) ? Number(draft) : NaN;
+  }
+  function commit(n = parse()) {
+    if (composing || signal.aborted) return false;
+    if (!valid(n)) {
+      feedback(true);
+      return false;
+    }
+    const changed = value !== n;
+    update(n);
+    if (changed) onCommit?.(n);
+    return true;
+  }
+  function cancel() {
+    if (signal.aborted) return;
+    const changed = text.value !== String(value) || preview !== value;
+    update(value);
+    if (changed) onCancel?.(value);
+  }
+  function typed() {
+    if (composing) return;
+    const n = parse();
+    feedback(false);
+    if (!valid(n) || preview === n) return;
+    slider.setValue(n);
+    range.setAttribute("aria-valuetext",n+" "+unit);
+    preview = n;
+    onPreview?.(n);
+  }
+  text.addEventListener("compositionstart",() => composing = true,{signal});
+  text.addEventListener("compositionend",() => { composing = false; typed(); },{signal});
+  text.addEventListener("input",typed,{signal});
+  text.addEventListener("keydown",e => {
+    if (e.isComposing || composing || e.keyCode === 229) return;
+    if (e.key !== "Escape" && e.key !== "Enter") return;
+    if (e.key === "Escape" && text.value === String(value)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.key === "Escape") cancel();
+    else commit();
+  },{signal});
+  text.addEventListener("blur",e => {
+    if (e.relatedTarget !== reset && text.value !== String(value)) commit();
+  },{signal});
+  range.addEventListener("input",() => {
+    display(range.valueAsNumber);
+    onPreview?.(preview);
+  },{signal});
+  range.addEventListener("change",() => commit(range.valueAsNumber),{signal});
+  reset.addEventListener("click",() => commit(resetValue),{signal});
+  update(value);
+  return {text,range,reset,get value() { return value; },update,commit:() => commit(),cancel,
+    destroy() { events.abort(); slider.destroy(); group.remove(); }};
+}

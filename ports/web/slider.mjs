@@ -2,7 +2,7 @@ import {bindContact} from "./contact.mjs";
 
 // The native range retains labels, focus, keyboard and ordinary mouse handling.
 // Finger and pen previews use its own range/step sanitization, including decimal steps.
-export function mountTouchSlider(field, {inset = 8} = {}) {
+export function mountTouchSlider(field, {inset = 8, mouse = false, onCancel} = {}) {
   if (field.tagName !== "INPUT" || field.type !== "range") throw new TypeError("Expected a range input");
   if (!Number.isFinite(inset) || inset < 0) throw new RangeError("Invalid thumb inset");
   const events = new AbortController(), {signal} = events;
@@ -84,6 +84,7 @@ export function mountTouchSlider(field, {inset = 8} = {}) {
     releaseTrack();
     if (field.type === "range" && field.value === preview && preview !== original) write(original);
     else preview = field.value;
+    onCancel?.();
   }
   // Native range controls can also move their thumb in response to the
   // Touch Events following pointerdown, even when pointerdown was cancelled.
@@ -132,7 +133,7 @@ export function mountTouchSlider(field, {inset = 8} = {}) {
       // Keep filtering compatibility events from a displaced finger until
       // it actually lifts, even if the new pointer has already finished.
       finger = event.pointerType === "touch";
-      if (!finger && event.pointerType !== "pen" && !(touching && event.pointerType === "mouse")) return false;
+      if (!finger && event.pointerType !== "pen" && !((touching || mouse) && event.pointerType === "mouse")) return false;
       if (field.matches(":disabled")) return false;
       event.preventDefault();
       field.focus({preventScroll:true});
